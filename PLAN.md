@@ -190,9 +190,9 @@ B4, B5, B8 are worksheets.
   - [x] Phone check
   - [x] Generator tests
 - [ ] 5.7 B5 Parallel
-  - [ ] Scenarios: sockets of a room and the fuse, car lights, bulbs in a house, …
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A7, A10 (A17 after M7, A21 after M9)
+  - [x] Scenarios: sockets of a room and the fuse, car lights, bulbs in a house, …
+  - [x] Gegeben variants
+  - [x] Worksheet: A7, A10 (A17 after M7, A21 after M9)
   - [x] Info cards: parallel connection
   - [ ] Phone check
   - [ ] Generator tests
