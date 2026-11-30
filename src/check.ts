@@ -36,7 +36,10 @@ export const valueOf = (solution: Kirchhoff | null, part: string, quantity: Quan
 
 /** What `wanted` asks for, as the engine has it: a LaTeX result, and the number and unit if known. */
 export async function expectedOf(wanted: ValueCheck, context: Context): Promise<Pick<CircuitValue, 'result' | 'value' | 'unit'> | null> {
-  if (wanted.expected !== undefined) return { result: wanted.expected, value: null, unit: null };
+  if (wanted.expected !== undefined) {
+    const value = await api.evaluate(wanted.expected);
+    return { result: wanted.expected, value: value.value, unit: value.unit };
+  }
   const value = valueOf(context.solution, wanted.part, wanted.quantity);
   return value?.result ? value : null;
 }
@@ -48,7 +51,9 @@ export async function expectedOf(wanted: ValueCheck, context: Context): Promise<
 export function rounded(value: Pick<CircuitValue, 'result' | 'value' | 'unit'> | null, language: string): string | null {
   if (!value?.value || !value.unit) return value?.result ?? null;
   const number = Number(Number(value.value).toPrecision(4)).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 6 });
-  return `${number.replace(',', '{,}')}\\,\\mathrm{${value.unit}}`;
+  // Quantus names units in Unicode: kΩ, µA.
+  const unit = value.unit.replace(/Ω/g, '\\Omega ').replace(/[µμ]/g, '\\mu ');
+  return `${number.replace(',', '{,}')}\\,\\mathrm{${unit}}`;
 }
 
 /** An answer as learners type it, made readable for Quantus: `0,05` and `3e-3`. */

@@ -35,6 +35,7 @@
     "check.missing": "Something right is still missing.",
     "check.some": "{n} of them are not right yet.",
     "check.someOne": "One of them is not right yet.",
+    "estimate": "An estimate counts if it is within a factor of {factor} either way.",
     "check.unreadable": "Quantus cannot read this: {reason}",
     "check.waiting": "The circuit is still being solved.",
     "own.part": "Part",

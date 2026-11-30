@@ -260,6 +260,21 @@ export const KIRCHHOFF: Worksheet = {
           },
         },
         {
+          id: 'current-amperes',
+          kind: 'A14',
+          title: { en: '$I_1$ in amperes', de: '$I_1$ in Ampere' },
+          question: { en: 'Write the current through $R_1$ in amperes, without a prefix.', de: 'Schreibe den Strom durch $R_1$ in Ampere, ohne Vorsatz.' },
+          check: { type: 'value', part: 'R1', quantity: 'current', unit: 'A' },
+          placeholder: '0.012A',
+          after: ['current-r1'],
+          hints: [
+            { text: { en: 'What does the “m” in mA stand for?', de: 'Wofür steht das „m“ in mA?' } },
+            { text: { en: 'Milli is a thousandth.', de: 'Milli ist ein Tausendstel.' } },
+            { text: { en: '$1\\,\\mathrm{mA} = 0.001\\,\\mathrm{A}$: move the decimal point three places to the left.', de: '$1\\,\\mathrm{mA} = 0{,}001\\,\\mathrm{A}$: Schiebe das Komma um drei Stellen nach links.' } },
+          ],
+          solution: { en: 'Divide the value in mA by 1000.', de: 'Teile den Wert in mA durch 1000.' },
+        },
+        {
           id: 'own',
           kind: 'A11',
           title: { en: 'Your own intermediate result', de: 'Eigenes Zwischenergebnis' },
@@ -389,6 +404,25 @@ export const KIRCHHOFF: Worksheet = {
         en: '$P_q = 100\\,\\mathrm{V} \\cdot I_1$; the resistors turn all of it into heat.',
         de: '$P_q = 100\\,\\mathrm{V} \\cdot I_1$; die Widerstände setzen alles in Wärme um.',
       },
+    },
+    {
+      id: 'energy-hour',
+      kind: 'A14',
+      title: { en: 'An hour long', de: 'Eine Stunde lang' },
+      question: {
+        en: 'The circuit runs for an hour. Roughly how much energy does the source give off, in watt-hours?',
+        de: 'Die Schaltung läuft eine Stunde. Ungefähr wie viel Energie gibt die Quelle ab, in Wattstunden?',
+      },
+      check: { type: 'value', expected: '\\frac{20}{3}\\,\\mathrm{Wh}', factor: 2, unit: 'Wh' },
+      placeholder: '1Wh',
+      after: ['power-source'],
+      cards: ['power'],
+      hints: [
+        { text: { en: 'Energy is power times time.', de: 'Energie ist Leistung mal Zeit.' }, card: 'power' },
+        { text: { en: 'You know the power of the source; an hour is the time.', de: 'Die Leistung der Quelle kennst du; die Zeit ist eine Stunde.' } },
+        { text: { en: '$W = P \\cdot t$; watts times hours gives watt-hours.', de: '$W = P \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
+      ],
+      solution: { en: '$W = P_q \\cdot 1\\,\\mathrm{h}$', de: '$W = P_q \\cdot 1\\,\\mathrm{h}$' },
     },
   ],
   cards: [

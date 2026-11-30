@@ -46,8 +46,9 @@ describe('check', () => {
     expect(await check('0.3A', { ...current, factor: 3 }, context)).toEqual({ kind: 'wrong' });
   });
 
-  it('checks against a fixed value', async () => {
+  it('checks against a fixed value, and names it rounded', async () => {
     expect(await check('1500 mA', { expected: '1.5\\,\\mathrm{A}' }, context)).toEqual({ kind: 'right' });
+    expect(await solutionValue({ type: 'value', expected: '\\frac{20}{3}\\,\\mathrm{Wh}' }, null, context, 'en')).toBe('6.667\\,\\mathrm{Wh}');
   });
 
   it('diagnoses a missing unit', async () => {
@@ -109,6 +110,11 @@ describe('rounded', () => {
   it('gives four significant digits in the language', () => {
     expect(rounded(precise, 'en')).toBe('66.67\\,\\mathrm{mA}');
     expect(rounded(precise, 'de')).toBe('66{,}67\\,\\mathrm{mA}');
+  });
+
+  it('writes Unicode units in LaTeX', () => {
+    expect(rounded({ result: '', value: '1.5', unit: 'kΩ' }, 'en')).toBe('1.5\\,\\mathrm{k\\Omega }');
+    expect(rounded({ result: '', value: '5', unit: 'µA' }, 'en')).toBe('5\\,\\mathrm{\\mu A}');
   });
 
   it('falls back to the exact result, or nothing', () => {

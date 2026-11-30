@@ -35,6 +35,7 @@
     "check.missing": "Etwas Richtiges fehlt noch.",
     "check.some": "{n} davon stimmen noch nicht.",
     "check.someOne": "Eins davon stimmt noch nicht.",
+    "estimate": "Eine Schätzung zählt, wenn sie höchstens um den Faktor {factor} daneben liegt.",
     "check.unreadable": "Quantus kann das nicht lesen: {reason}",
     "check.waiting": "Die Schaltung wird noch berechnet.",
     "own.part": "Bauteil",

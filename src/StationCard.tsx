@@ -110,6 +110,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
       <p className="learn-question">
         <Rich text={local(station.question)} /> {station.cards?.map(cardLink)}
       </p>
+      {station.check.type === 'value' && station.check.factor && <p className="learn-lock">{t('estimate', { factor: String(station.check.factor) })}</p>}
       {locked && (
         <p className="learn-lock">
           {waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') })}

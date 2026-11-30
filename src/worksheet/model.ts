@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11';
+export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11' | 'A14';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
