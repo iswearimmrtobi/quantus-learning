@@ -28,4 +28,9 @@ npm run typecheck
 cargo test --manifest-path engine/Cargo.toml
 ```
 
+## Branches
+
+Work on `dev`, the default branch; nothing runs there. A pull request from `dev` into `master` is
+built and tested; merging it publishes the site.
+
 Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodule commit.

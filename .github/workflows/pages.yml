@@ -1,9 +1,12 @@
 name: Pages
 
-# Builds the engine to WebAssembly and the site, and publishes it on GitHub Pages.
+# Builds the engine to WebAssembly and the site. A pull request into master is built and tested;
+# merging it publishes the site on GitHub Pages. Nothing runs on dev.
 on:
+  pull_request:
+    branches: [master]
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -11,9 +14,10 @@ permissions:
   pages: write
   id-token: write
 
+# One run per pull request or branch; a deploy is never cancelled halfway.
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: pages-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -40,11 +44,14 @@ jobs:
       - run: npm run engine
       - run: npm run typecheck
       - run: npx vite build
-      - uses: actions/upload-pages-artifact@v3
+      - if: github.ref == 'refs/heads/master'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
   deploy:
+    # Only the merge into master (or a run started by hand on master) publishes.
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
