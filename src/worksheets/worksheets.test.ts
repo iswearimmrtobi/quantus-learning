@@ -129,6 +129,12 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
   });
 });
 
+it('lists one worksheet per family, in the order of the catalogue', () => {
+  const numbers = WORKSHEETS.map((w) => Number(w.family.slice(1)));
+  expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+  expect(new Set(numbers).size).toBe(numbers.length);
+});
+
 describe.each(WORKSHEETS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
   it('draws the same task from the same seed', () => {
     for (const { id } of generator.given)

@@ -233,7 +233,8 @@ body {
   gap: 8px;
 }
 .learn-lessons a {
-  display: block;
+  display: flex;
+  align-items: baseline;
   padding: 12px 14px;
   border: 1px solid var(--learn-line);
   border-radius: var(--learn-radius);
@@ -243,6 +244,13 @@ body {
 }
 .learn-lessons a:hover {
   border-color: var(--learn-ink);
+}
+/* The task family's code before its title, as the catalogue numbers it; a long title wraps beside it. */
+.learn-family {
+  flex: none;
+  min-width: 2.6em;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The page's type, as in the example worksheet; the figure keeps the Quantus fonts. */
@@ -293,7 +301,8 @@ body {
   box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
 }
 .learn-menu a {
-  display: block;
+  display: flex;
+  align-items: baseline;
   padding: 8px 10px;
   border-radius: 6px;
   color: inherit;

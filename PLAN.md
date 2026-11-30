@@ -203,7 +203,7 @@ B4, B5, B8 are worksheets.
   - [x] Info cards: divider, loaded divider
   - [x] Phone check
   - [x] Generator tests
-- [ ] 5.9 The "Lektionen" menu lists the families
+- [x] 5.9 The "Lektionen" menu lists the families
 
 ## M6 Drawing it yourself: arrows, junctions, loops
 

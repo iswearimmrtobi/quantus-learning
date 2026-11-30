@@ -112,7 +112,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   );
 }
 
-/** "Lektionen ▾": the worksheets, as links; closes when one is chosen. */
+/** "Lektionen ▾": the task families, as links; closes when one is chosen. */
 function LessonMenu({ current }: { current?: string }) {
   const t = useLearnT();
   const local = useLocalized();
@@ -129,7 +129,7 @@ function LessonMenu({ current }: { current?: string }) {
         {WORKSHEETS.map((w) => (
           <li key={w.id}>
             <a href={routeHash({ kind: 'lesson', id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
-              {local(w.title)}
+              <span className="learn-family">{w.family}</span> {local(w.title)}
             </a>
           </li>
         ))}
