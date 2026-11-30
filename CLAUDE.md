@@ -41,8 +41,12 @@ and `vite build`.
   imported as `@quantus/…` (= `quantus/desktop/src`), repo files as `@quantus-root/…`. React,
   KaTeX and MathLive are deduped so the submodule never brings a second copy.
 - `src/` is the learning app only: worksheets (`src/worksheet/`: the model of worksheets and
-  stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: the
-  worksheets themselves, circuits loaded from Quantus's `example_circuits`), answer checking
+  stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: one
+  `WorksheetGenerator` per task family, `make(random, given)` drawing scenario, values and circuit
+  from the URL's seed and the "Gegeben" variant, with its `*.test.ts` checking a sample of seeds
+  against the engine; `kirchhoff.ts` is still written out), the generator core (`src/generate/`:
+  seeded `Random`, E-series and battery values written exactly for Quantus, series/parallel
+  networks laid out as a framed loop on the grid), answer checking
   (`src/check.ts`: every station kind; a value by the engine's `answer / expected`, a dimensionless
   ≈1 is right, else a diagnosis; tendencies and variations by solving the changed circuit; choices
   in `src/worksheet/answers.ts`), settings in local storage (`src/settings.ts`: language, theme, and
