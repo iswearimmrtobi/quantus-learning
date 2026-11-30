@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
+import { circuitKit } from '@quantus/circuit/kit';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
+import { crossingFrames, frameLayouts } from '@quantus/schematic/frames';
 import { loadEngineForTests } from '../test/engine';
-import { loop, network, part, partsOf, resistance, resistors, series, type Net, type Part } from './circuit';
+import { loop, network, parallel, part, partsOf, resistance, resistors, series, type Circuit, type Net, type Part } from './circuit';
 import { Random } from './random';
 import { resistor } from './values';
 
@@ -74,5 +76,33 @@ describe('loop', () => {
     expect(frames.find((f) => f.id === 'load')).toEqual({ id: 'load', members: ['RL'], terminals: [{ part: 'RL', pin: 0 }, { part: 'RL', pin: 1 }] });
     const solution = await solved(elements);
     expect(currentOf(solution, 'RL')).toBeCloseTo(2, 9);
+  });
+});
+
+describe('room for frames', () => {
+  const kit = circuitKit(['resistor', 'voltageSource', 'wire']);
+  /** The frames as drawn: none crosses another, none covers a part it does not hold. */
+  const roomy = ({ elements, frames }: Circuit) => {
+    const layouts = frameLayouts(
+      frames.map((f) => ({ ...f, label: 'Label' })),
+      elements,
+      kit,
+    );
+    expect(crossingFrames(layouts)).toEqual([]);
+    for (const { frame, rect } of layouts)
+      for (const other of elements)
+        if (other.kind !== 'wire' && !frame.members.includes(other.id))
+          for (const box of kit.obstacles(other)) {
+            const overlaps = box.x < rect.x + rect.w && rect.x < box.x + box.w && box.y < rect.y + rect.h && rect.y < box.y + box.h;
+            expect(overlaps, `${frame.id} covers ${other.id}`).toBe(false);
+          }
+  };
+  const lamp = (k: number) => part({ id: `R${k}`, kind: 'resistor', r: '10\\Omega' }, { id: `lamp${k}` });
+
+  it('leaves room for a frame around each part in series and in parallel', () => {
+    const battery = series([part(SOURCE), part({ id: 'Ri', kind: 'resistor', r: '1\\Omega' })], { id: 'battery', terminals: ['A', 'B'] });
+    roomy(loop(battery, series([1, 2, 3, 4].map(lamp), { id: 'chain' })));
+    roomy(loop(battery, parallel([1, 2, 3].map(lamp), { id: 'loads' })));
+    roomy(loop(part(SOURCE, { id: 'source' }), series([lamp(1), parallel([lamp(2), series([lamp(3), lamp(4)])])])));
   });
 });

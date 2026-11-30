@@ -163,9 +163,9 @@ B4, B5, B8 are worksheets.
   - [x] Value ranges; E12/E24 resistors, real battery voltages
   - [x] Values that come out sensibly; exact results from Quantus
   - [x] Test: the same seed gives the same task
-- [ ] 5.2 Circuit generator
+- [x] 5.2 Circuit generator
   - [x] Series, parallel, mixed networks of growing size
-  - [ ] Layout that leaves room for frames
+  - [x] Layout that leaves room for frames
 - [ ] 5.3 "Gegeben" variants, random or chosen in the header
 - [ ] 5.4 B6 Real sources (the example worksheet)
   - [ ] Scenarios: motorhome battery, tool battery, car battery, 9 V block, e-bike; batteries in
