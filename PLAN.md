@@ -147,9 +147,9 @@ with its check, en/de texts and tests.
   - [x] The choice fills the "?" frame in the figure
 - [x] 4.4 A5 Assign given values: values from the text to quantities of the figure
 - [x] 4.5 A6 Concept question: single or multiple choice, an explanation per wrong option
-- [ ] 4.6 A7 Tendency ↑ ↓ =
+- [x] 4.6 A7 Tendency ↑ ↓ =
   - [x] Both circuits solved, compared per quantity
-  - [ ] The figure then shows the change live
+  - [x] The figure then shows the change live
 - [ ] 4.7 A14 Unit conversion and estimate: value within a factor
 - [ ] 4.8 A22 Think further: a variation answered as A6, A7 or A10
 

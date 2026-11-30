@@ -5,7 +5,7 @@ import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
-import { emptyAnswer, ready } from './worksheet/answers';
+import { changesOf, emptyAnswer, ready } from './worksheet/answers';
 import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
@@ -24,6 +24,9 @@ interface Props {
   /** Opens the next hint. */
   onHint(): void;
   onShowSolution(): void;
+  /** Whether the figure shows this station's change, and the switch for it. */
+  previewing: boolean;
+  onPreview(): void;
   language: string;
 }
 
@@ -54,7 +57,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, language }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -145,6 +148,16 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
           <Rich text={feedback(shown, t, local)} />
         </p>
+      )}
+      {(status === 'solved' || status === 'shown') && changesOf(station.check) && (
+        <div className="learn-row">
+          <button type="button" aria-pressed={previewing} onClick={onPreview}>
+            {previewing ? t('preview.hide') : t('preview.show')}
+          </button>
+          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
+            {t('toFigure')}
+          </a>
+        </div>
       )}
       {!locked && (
         <>

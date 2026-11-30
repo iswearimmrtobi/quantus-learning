@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Context } from './check';
+import { changed, type Context } from './check';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
 import { LearnCircuit } from './LearnCircuit';
@@ -11,7 +11,7 @@ import { Rich } from './Rich';
 import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
-import { chosenModels } from './worksheet/answers';
+import { changesOf, chosenModels } from './worksheet/answers';
 import type { Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
@@ -37,7 +37,13 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   const device = useDevice();
   const [elements, setElements] = useState<EditorElement[]>(worksheet.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
-  const solved = useCallback((next: Kirchhoff | null) => setSolution(next), []);
+  /** The station whose change the figure shows, once it is done (A7). */
+  const [preview, setPreview] = useState<string | null>(null);
+  /** While the figure shows a change, its solution is not the task's. */
+  const previewing = useRef(false);
+  const solved = useCallback((next: Kirchhoff | null) => {
+    if (!previewing.current) setSolution(next);
+  }, []);
   const [states, setStates] = useState<Record<string, StationState>>({});
   /** Every result checked, and how many were right, for the Protokoll. */
   const [checks, setChecks] = useState({ checked: 0, right: 0 });
@@ -67,9 +73,17 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
 
   const update = (id: string, change: (state: StationState) => StationState) => {
     setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
-    // The caption goes back to what the stations ask of the figure.
+    // The figure and its caption go back to the task and what the stations ask of it.
     setFrame(null);
+    setPreview(null);
   };
+  /** The change the figure shows, if it shows one. */
+  const changes = useMemo(() => {
+    const station = preview ? slots.find((slot) => slot.id === preview)?.station : null;
+    return station ? changesOf(station.check) : null;
+  }, [preview, slots]);
+  previewing.current = changes !== null;
+  const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({
@@ -97,6 +111,11 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
       figureId={FIGURE_ID}
       cards={worksheet.cards}
       onOpenCard={setCard}
+      previewing={preview === slot.id}
+      onPreview={() => {
+        setPreview((open) => (open === slot.id ? null : slot.id));
+        setFrame(null);
+      }}
       onHint={() => update(slot.id, (state) => ({ ...state, hints: Math.min(3, state.hints + 1) }))}
       onShowSolution={() => update(slot.id, (state) => ({ ...state, solutionShown: true }))}
       language={language}
@@ -144,10 +163,13 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
             <LearnCircuit
-              elements={shown}
-              // Only the worksheet's own parts change, such as a flipped arrow; a model stays as chosen.
-              onChange={(next) => setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
+              elements={figure}
+              // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
+              // chosen, and a change shown is not the task's.
+              onChange={(next) => !changes && setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
               incomplete={incomplete}
+              values={changes !== null}
+              marked={changes?.map((c) => c.part)}
               aids={aids}
               language={language}
               onSolved={solved}
@@ -157,7 +179,7 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
               }}
-              caption={frame ? t('frame.tapped', { label: frame.label }) : <Rich text={local(caption)} />}
+              caption={frame ? t('frame.tapped', { label: frame.label }) : changes ? t('preview.caption') : <Rich text={local(caption)} />}
             />
           </div>
         </div>
