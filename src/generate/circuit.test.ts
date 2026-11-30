@@ -79,6 +79,17 @@ describe('loop', () => {
   });
 });
 
+describe('a flipped part', () => {
+  it('pushes against the current: a source flipped on the load side is a fixed drop', async () => {
+    const drop = { id: 'D', kind: 'voltageSource' as const, u: '2V', flipped: true };
+    const { elements } = loop(part(SOURCE), series([part({ id: 'R1', kind: 'resistor', r: '100\\Omega' }), part(drop)]));
+    const solution = await solved(elements);
+    // (12 V − 2 V) / 100 Ω
+    expect(currentOf(solution, 'R1')).toBeCloseTo(0.1, 12);
+    expect(elements.find((e) => e.id === 'D')).not.toHaveProperty('flipped');
+  });
+});
+
 describe('room for frames', () => {
   const kit = circuitKit(['resistor', 'voltageSource', 'wire']);
   /** The frames as drawn: none crosses another, none covers a part it does not hold. */

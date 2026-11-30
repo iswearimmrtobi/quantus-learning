@@ -4,8 +4,12 @@ import { rotate, type Point } from '@quantus/schematic/geometry';
 import type { Random } from './random';
 import { engine, ohms } from './values';
 
-/** A two-terminal part of a generated circuit: its id, kind and values, placed by the layout. */
-export type Part = Pick<EditorElement, 'id' | 'kind'> & Partial<Omit<EditorElement, 'id' | 'kind' | 'x' | 'y' | 'rotation'>>;
+/**
+ * A two-terminal part of a generated circuit: its id, kind and values, placed by the layout.
+ * `flipped` turns it round, its second terminal first: a source then pushes against the current,
+ * as the fixed drop of an LED does.
+ */
+export type Part = Pick<EditorElement, 'id' | 'kind'> & Partial<Omit<EditorElement, 'id' | 'kind' | 'x' | 'y' | 'rotation'>> & { flipped?: boolean };
 
 /** The id of the frame drawn around a piece of the circuit, and its terminals' names. */
 export interface Framed {
@@ -91,8 +95,8 @@ class Layout {
     return { ...block, frames: [...block.frames, frame] };
   }
 
-  private part(p: Part): Block {
-    return { elements: [{ ...p, x: LENGTH / 2, y: 0, rotation: 0 } as EditorElement], frames: [], w: LENGTH, h: 0 };
+  private part({ flipped, ...p }: Part): Block {
+    return { elements: [{ ...p, x: LENGTH / 2, y: 0, rotation: flipped ? 2 : 0 } as EditorElement], frames: [], w: LENGTH, h: 0 };
   }
 
   private series(nets: Net[]): Block {
