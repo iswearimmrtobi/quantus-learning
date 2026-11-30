@@ -20,6 +20,7 @@ repo first; this repo adds only UI and storage.
 - [x] One lesson (Kirchhoff's rules) with value-and-unit tasks checked by the engine
 - [x] Start dialog on the first visit, again from "About": no guarantee of correctness, link to
       Quantus on GitHub, made with the help of AI; shown again when `WELCOME_VERSION` is raised
+- [x] Footer "Powered by Quantus" with the submodule's version, linking quantus.tobifrosch.dev
 
 ## 1. Worksheets: stations, hints, feedback
 

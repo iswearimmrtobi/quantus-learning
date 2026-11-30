@@ -62,6 +62,13 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         {ready ? <LessonView key={lesson.id} lesson={lesson} aids={settings.aids} language={settings.language} /> : <p className="learn-muted learn-loading">{t('loading')}</p>}
         {settingsOpen && <SettingsPanel settings={settings} onChange={onSettings} onClose={() => setSettingsOpen(false)} />}
       </main>
+      <footer className="learn-footer">
+        {t('footer.powered')}{' '}
+        <a href="https://quantus.tobifrosch.dev" target="_blank" rel="noreferrer">
+          Quantus
+        </a>
+        {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
+      </footer>
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
     </div>
   );

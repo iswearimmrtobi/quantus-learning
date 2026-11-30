@@ -40,6 +40,9 @@ Replaces the current full-screen editor with a text column.
 - The lesson list moves out of the header into a menu ("Lektionen"); the page header belongs to
   the worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten".
 
+Under everything a thin footer: "Powered by Quantus" and the Quantus version, linking
+quantus.tobifrosch.dev.
+
 ## Narrow (phone, < 900 px)
 
 Stacked: header, task card, figure (not sticky), stations. Stations that work on the figure get a
