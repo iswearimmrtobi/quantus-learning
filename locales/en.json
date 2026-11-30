@@ -20,6 +20,7 @@
     "lessons": "Lessons",
     "lessons.intro": "Choose a lesson.",
     "task": "Task",
+    "device.notOffered": "Only on a larger screen.",
     "answer": "Your answer",
     "check": "Check",
     "check.right": "Right!",

@@ -56,9 +56,9 @@ page has its own look.
   - [x] Colour tokens with `light-dark()`: paper, ink, muted, copper (currents), blue (voltages),
         green and red (right and wrong)
   - [x] Dark mode follows the theme setting; the Quantus themes stay for the figure
-- [ ] 1.5 Device classes (design/exercise-types.md § F)
-  - [ ] `useDevice()`: desktop ≥ 900 px with a fine pointer, tablet ≥ 600 px touch, phone < 600 px
-  - [ ] Stations can declare the devices they need
+- [x] 1.5 Device classes (design/exercise-types.md § F)
+  - [x] `useDevice()`: desktop ≥ 900 px with a fine pointer, tablet ≥ 600 px touch, phone < 600 px
+  - [x] Stations can declare the devices they need
 
 ## M2 The figure: the Quantus editor embedded
 

@@ -1,4 +1,5 @@
 import { fromFile, type EditorElement } from '@quantus/circuit/model';
+import type { Device } from '../device';
 import type { Localized } from '../texts';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
 
@@ -10,6 +11,8 @@ export interface Task {
   quantity: 'current' | 'voltage';
   /** How far the answer may be off, relatively; 1 % by default. */
   tolerance?: number;
+  /** The devices the task is offered on; all if not given. */
+  devices?: Device[];
 }
 
 export interface Lesson {

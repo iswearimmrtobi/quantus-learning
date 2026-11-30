@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import { check, type Verdict } from './check';
+import { offeredOn, useDevice } from './device';
 import { LearnCircuit } from './LearnCircuit';
 import type { Lesson, Task } from './lessons';
 import { Rich } from './Rich';
@@ -17,6 +18,7 @@ interface Props {
 /** A lesson: its text and tasks on the left, its circuit in the editor on the right. */
 export function LessonView({ lesson, aids, language }: Props) {
   const local = useLocalized();
+  const device = useDevice();
   const [elements, setElements] = useState<EditorElement[]>(lesson.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const solved = useCallback((next: Kirchhoff | null) => setSolution(next), []);
@@ -30,14 +32,31 @@ export function LessonView({ lesson, aids, language }: Props) {
             <Rich text={local(paragraph)} />
           </p>
         ))}
-        {lesson.tasks.map((task, index) => (
-          <TaskCard key={index} number={index + 1} task={task} solution={solution} />
-        ))}
+        {lesson.tasks.map((task, index) =>
+          offeredOn(task.devices, device) ? (
+            <TaskCard key={index} number={index + 1} task={task} solution={solution} />
+          ) : (
+            <Skipped key={index} number={index + 1} />
+          ),
+        )}
       </article>
       <div className="learn-circuit">
         <LearnCircuit elements={elements} onChange={setElements} aids={aids} language={language} onSolved={solved} />
       </div>
     </div>
+  );
+}
+
+/** A task not offered on this device; the next ones go on without it. */
+function Skipped({ number }: { number: number }) {
+  const t = useLearnT();
+  return (
+    <section className="learn-task">
+      <h2>
+        {t('task')} {number}
+      </h2>
+      <p className="learn-muted">{t('device.notOffered')}</p>
+    </section>
   );
 }
 
