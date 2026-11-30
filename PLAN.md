@@ -183,8 +183,8 @@ B4, B5, B8 are worksheets.
   - [x] Phone check
   - [x] Generator tests
 - [ ] 5.6 B4 Series
-  - [ ] Scenarios: fairy lights, LED with series resistor (fixed drop), two heating stages, …
-  - [ ] Gegeben variants
+  - [x] Scenarios: fairy lights, LED with series resistor (fixed drop), two heating stages, …
+  - [x] Gegeben variants
   - [ ] Worksheet: A7, A10 (A2 after M6, A15 after M9)
   - [ ] Info cards: series connection
   - [ ] Phone check
