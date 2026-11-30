@@ -10,7 +10,7 @@ import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
 import type { Worksheet } from './worksheet/model';
-import { checked, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
+import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
@@ -44,8 +44,13 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   const slots = useMemo(() => slotsOf(layout), [layout]);
   const frames = useMemo(() => worksheet.frames.map((f) => ({ ...f, label: local(f.label) })), [worksheet, local]);
 
-  const update = (id: string, change: (state: StationState) => StationState) =>
+  const update = (id: string, change: (state: StationState) => StationState) => {
     setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
+    // The caption goes back to what the stations ask of the figure.
+    setFrame(null);
+  };
+  /** What the figure expects now: the station to work on says so, or the worksheet. */
+  const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
 
   const stationCard = (slot: Slot) => (
     <StationCard
@@ -117,7 +122,7 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
               }}
-              caption={frame ? t('frame.tapped', { label: frame.label }) : <Rich text={local(worksheet.caption)} />}
+              caption={frame ? t('frame.tapped', { label: frame.label }) : <Rich text={local(caption)} />}
             />
           </div>
         </div>

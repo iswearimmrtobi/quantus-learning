@@ -119,7 +119,7 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [x] Card list left, card right; stacked on a phone
   - [x] Formulas in KaTeX, figures from 2.4
   - [x] Opened from hints, station texts, frame labels and the header
-- [ ] 3.7 Figure caption: each station says what the figure expects now
+- [x] 3.7 Figure caption: each station says what the figure expects now
 - [ ] 3.8 Protokoll
   - [ ] Working time; intermediate results checked and how many right
   - [ ] A row per station: status, wrong tries, tips used
