@@ -569,3 +569,45 @@
   font-family: 'Barlow Semi Condensed', sans-serif;
   font-size: 17px;
 }
+
+/* The Protokoll. */
+.learn-protocol table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.learn-protocol :is(th, td) {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--learn-line);
+  text-align: left;
+  vertical-align: top;
+}
+.learn-protocol th {
+  font-weight: 600;
+  color: var(--learn-muted);
+}
+.learn-protocol .learn-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.learn-scroll {
+  overflow-x: auto;
+}
+.learn-protocol .learn-row {
+  margin-top: 12px;
+}
+.learn-protocol-text {
+  white-space: pre-wrap;
+  background: var(--learn-sheet);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .learn-protocol table {
+    font-size: 13px;
+  }
+  .learn-protocol :is(th, td) {
+    padding: 6px 4px;
+  }
+}

@@ -120,10 +120,10 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [x] Formulas in KaTeX, figures from 2.4
   - [x] Opened from hints, station texts, frame labels and the header
 - [x] 3.7 Figure caption: each station says what the figure expects now
-- [ ] 3.8 Protokoll
-  - [ ] Working time; intermediate results checked and how many right
-  - [ ] A row per station: status, wrong tries, tips used
-  - [ ] "Protokoll kopieren" as text; "Neue Aufgabe"
+- [x] 3.8 Protokoll
+  - [x] Working time; intermediate results checked and how many right
+  - [x] A row per station: status, wrong tries, tips used
+  - [x] "Protokoll kopieren" as text; "Neue Aufgabe"
 - [x] 3.9 Weiterdenken section after the stations
 - [x] 3.10 The Kirchhoff lesson ported to the worksheet model
 

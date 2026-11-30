@@ -48,7 +48,6 @@
     "station.locked": "gesperrt",
     "station.solved": "gelöst ✓",
     "station.shown": "Lösung angesehen",
-    "station.skipped": "nur auf größerem Bildschirm",
     "lock.one": "Erst Station {n} lösen.",
     "lock.many": "Erst Stationen {list} lösen.",
     "toFigure": "Zum Schaltbild",
@@ -65,6 +64,23 @@
     "solution.later": "Lösung (nach 3 Tipps oder 3 Versuchen)",
     "solution.value": "Ergebnis:",
     "further": "Weiterdenken",
-    "further.intro": "Abwandlungen der Aufgabe: Was ändert sich, und warum?"
+    "further.intro": "Abwandlungen der Aufgabe: Was ändert sich, und warum?",
+    "protocol": "Protokoll",
+    "protocol.time": "Bearbeitungszeit: {time}",
+    "protocol.checked": "Ergebnisse geprüft: {checked} (richtig: {right})",
+    "protocol.row": "Station {number} {title}: {status}, Fehlversuche {tries}, Tipps {hints}",
+    "protocol.station": "Station",
+    "protocol.status": "Status",
+    "protocol.tries": "Fehlversuche",
+    "protocol.hints": "Tipps",
+    "protocol.copy": "Protokoll kopieren",
+    "protocol.copied": "Kopiert",
+    "protocol.status.open": "offen",
+    "protocol.status.started": "begonnen",
+    "protocol.status.locked": "gesperrt",
+    "protocol.status.solved": "gelöst",
+    "protocol.status.shown": "Lösung angesehen",
+    "protocol.status.skipped": "nur auf größerem Bildschirm",
+    "station.skipped": "nur auf größerem Bildschirm"
   }
 }

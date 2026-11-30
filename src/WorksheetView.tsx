@@ -5,11 +5,13 @@ import type { Frame } from '@quantus/schematic/frames';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
 import { LearnCircuit } from './LearnCircuit';
+import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
 import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
 import type { Worksheet } from './worksheet/model';
+import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
 
 interface Props {
@@ -35,6 +37,9 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const solved = useCallback((next: Kirchhoff | null) => setSolution(next), []);
   const [states, setStates] = useState<Record<string, StationState>>({});
+  /** Every result checked, and how many were right, for the Protokoll. */
+  const [checks, setChecks] = useState({ checked: 0, right: 0 });
+  const [started] = useState(Date.now);
   const [given, setGiven] = useState(worksheet.given[0]?.id ?? '');
   const [frame, setFrame] = useState<Frame | null>(null);
   /** The info card shown in the overlay, or null while it is closed. */
@@ -60,7 +65,10 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
       waitingFor={waitingFor(slot, slots, states)}
       state={states[slot.id] ?? FRESH}
       solution={solution}
-      onChecked={(answer, verdict) => update(slot.id, (state) => checked(state, answer, verdict))}
+      onChecked={(answer, verdict) => {
+        update(slot.id, (state) => checked(state, answer, verdict));
+        if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
+      }}
       figureId={FIGURE_ID}
       cards={worksheet.cards}
       onOpenCard={setCard}
@@ -142,6 +150,24 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
               {layout.further.map(stationCard)}
             </section>
           )}
+          <ProtocolView
+            started={started}
+            onNew={onNew}
+            protocol={{
+              title: local(worksheet.title),
+              ...checks,
+              rows: slots.map((slot) => {
+                const state = states[slot.id] ?? FRESH;
+                return {
+                  number: slot.number,
+                  title: slot.station ? local(slot.station.title) : '',
+                  status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
+                  tries: state.tries,
+                  hints: state.hints,
+                };
+              }),
+            }}
+          />
         </div>
       </div>
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}

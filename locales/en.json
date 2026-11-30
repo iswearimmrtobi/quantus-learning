@@ -48,7 +48,6 @@
     "station.locked": "locked",
     "station.solved": "solved ✓",
     "station.shown": "solution seen",
-    "station.skipped": "only on a larger screen",
     "lock.one": "Solve station {n} first.",
     "lock.many": "Solve stations {list} first.",
     "toFigure": "To the circuit",
@@ -65,6 +64,23 @@
     "solution.later": "Solution (after 3 tips or 3 tries)",
     "solution.value": "Result:",
     "further": "Think further",
-    "further.intro": "Variations on the task: what changes, and why?"
+    "further.intro": "Variations on the task: what changes, and why?",
+    "protocol": "Record",
+    "protocol.time": "Working time: {time}",
+    "protocol.checked": "Results checked: {checked} (right: {right})",
+    "protocol.row": "Station {number} {title}: {status}, wrong tries {tries}, tips {hints}",
+    "protocol.station": "Station",
+    "protocol.status": "Status",
+    "protocol.tries": "Wrong tries",
+    "protocol.hints": "Tips",
+    "protocol.copy": "Copy the record",
+    "protocol.copied": "Copied",
+    "protocol.status.open": "open",
+    "protocol.status.started": "started",
+    "protocol.status.locked": "locked",
+    "protocol.status.solved": "solved",
+    "protocol.status.shown": "solution seen",
+    "protocol.status.skipped": "only on a larger screen",
+    "station.skipped": "only on a larger screen"
   }
 }
