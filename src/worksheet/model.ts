@@ -131,9 +131,12 @@ export interface Named {
   symbol: string;
 }
 
-/** A5: a value from the text (LaTeX), with the words around it, and the symbols it may go to. */
+/**
+ * A5: a value from the text (LaTeX, per language where it has a decimal comma), with the words
+ * around it, and the symbols it may go to.
+ */
 export interface GivenValue {
-  value: string;
+  value: string | Localized;
   note?: Localized;
   answers: string[];
 }

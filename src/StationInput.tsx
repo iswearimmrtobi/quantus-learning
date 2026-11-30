@@ -84,27 +84,30 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
       const wrong = verdict?.kind === 'some' ? verdict.wrong : [];
       return (
         <ul className="learn-assign">
-          {check.items.map((item, index) => (
-            <li key={index} className={wrong.includes(String(index)) ? 'wrong' : undefined}>
-              <span>
-                <Katex latex={item.value} /> {item.note && <Rich text={local(item.note)} />}
-              </span>
-              <span className="learn-options chips" role="radiogroup" aria-label={item.value}>
-                {check.symbols.map((symbol) => (
-                  <label key={symbol.id} className={chosen[index] === symbol.id ? 'chosen' : undefined}>
-                    <input
-                      type="radio"
-                      name={`${id}-${index}`}
-                      checked={chosen[index] === symbol.id}
-                      disabled={disabled}
-                      onChange={() => onAnswer({ ...chosen, [index]: symbol.id })}
-                    />
-                    <Katex latex={symbol.symbol} />
-                  </label>
-                ))}
-              </span>
-            </li>
-          ))}
+          {check.items.map((item, index) => {
+            const value = typeof item.value === 'string' ? item.value : local(item.value);
+            return (
+              <li key={index} className={wrong.includes(String(index)) ? 'wrong' : undefined}>
+                <span>
+                  <Katex latex={value} /> {item.note && <Rich text={local(item.note)} />}
+                </span>
+                <span className="learn-options chips" role="radiogroup" aria-label={value}>
+                  {check.symbols.map((symbol) => (
+                    <label key={symbol.id} className={chosen[index] === symbol.id ? 'chosen' : undefined}>
+                      <input
+                        type="radio"
+                        name={`${id}-${index}`}
+                        checked={chosen[index] === symbol.id}
+                        disabled={disabled}
+                        onChange={() => onAnswer({ ...chosen, [index]: symbol.id })}
+                      />
+                      <Katex latex={symbol.symbol} />
+                    </label>
+                  ))}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       );
     }

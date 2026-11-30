@@ -189,7 +189,7 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     }
     case 'assign':
       // Each value with the first symbol it may go to.
-      return wanted.items.map((item) => `${item.value} \\to ${wanted.symbols.find((s) => s.id === item.answers[0])?.symbol ?? '?'}`).join(',\\quad ');
+      return wanted.items.map((item) => `${typeof item.value === 'string' ? item.value : (item.value[language] ?? item.value.en)} \\to ${wanted.symbols.find((s) => s.id === item.answers[0])?.symbol ?? '?'}`).join(',\\quad ');
     case 'tendency': {
       const right = await tendencies(wanted, context);
       return right && wanted.quantities.map((q) => `${q.symbol}\\,${ARROWS[right[q.id]]}`).join(',\\quad ');
