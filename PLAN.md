@@ -51,11 +51,11 @@ page has its own look.
 - [x] 1.3 Routing
   - [x] Hash routes `#/lesson/<id>?seed=…&aids=…`
   - [x] Back and forward work; an unknown route shows the lesson list
-- [ ] 1.4 Look (design/layout.md § Look)
-  - [ ] Barlow and Barlow Semi Condensed self-hosted (SIL OFL), no font CDN
-  - [ ] Colour tokens with `light-dark()`: paper, ink, muted, copper (currents), blue (voltages),
+- [x] 1.4 Look (design/layout.md § Look)
+  - [x] Barlow and Barlow Semi Condensed self-hosted (SIL OFL), no font CDN
+  - [x] Colour tokens with `light-dark()`: paper, ink, muted, copper (currents), blue (voltages),
         green and red (right and wrong)
-  - [ ] Dark mode follows the theme setting; the Quantus themes stay for the figure
+  - [x] Dark mode follows the theme setting; the Quantus themes stay for the figure
 - [ ] 1.5 Device classes (design/exercise-types.md § F)
   - [ ] `useDevice()`: desktop ≥ 900 px with a fine pointer, tablet ≥ 600 px touch, phone < 600 px
   - [ ] Stations can declare the devices they need

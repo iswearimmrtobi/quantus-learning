@@ -3,8 +3,13 @@
  * the figure, the Quantus editor inside .learn-circuit, keeps the Quantus theme's.
  */
 
-/* Light or dark with the theme: Quantus sets `color-scheme` from it, and light-dark() follows. */
+/*
+ * Light or dark with the theme setting: Quantus sets `color-scheme` from the theme it shows (the
+ * system's light or dark one for "Like the system"), and light-dark() follows. Until the engine
+ * has loaded the theme, the system decides, not Quantus's dark default.
+ */
 :root {
+  color-scheme: light dark;
   --learn-paper: light-dark(#ffffff, #121417);
   --learn-ink: light-dark(#15171a, #e9ebee);
   --learn-muted: light-dark(#5b6168, #9ea5ad);
