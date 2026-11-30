@@ -45,9 +45,9 @@ page has its own look.
   - [x] Vitest with jsdom, `npm test`
   - [x] CI runs `npm test`
   - [x] Tests for `check.ts`: right, wrong, unit, unreadable, decimal comma
-- [ ] 1.2 Texts in `locales/`, like Quantus
-  - [ ] The strings of `src/texts.ts` move to `locales/en.json` and `locales/de.json`
-  - [ ] A test that both files have the same keys
+- [x] 1.2 Texts in `locales/`, like Quantus
+  - [x] The strings of `src/texts.ts` move to `locales/en.json` and `locales/de.json`
+  - [x] A test that both files have the same keys
 - [ ] 1.3 Routing
   - [ ] Hash routes `#/lesson/<id>?seed=…&aids=…`
   - [ ] Back and forward work; an unknown route shows the lesson list
