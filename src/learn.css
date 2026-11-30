@@ -39,6 +39,7 @@ body {
   min-height: 100vh;
   display: grid;
   grid-template-rows: 44px 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .learn-topbar {
@@ -617,5 +618,30 @@ body {
   }
   .learn-protocol :is(th, td) {
     padding: 6px 4px;
+  }
+}
+
+/*
+ * On a phone Quantus gives the editor a row for its palette above the drawing; the figure has no
+ * palette, so it is one row as high as the drawing.
+ */
+.learn-circuit .schematic-editor.without-palette {
+  grid-template-rows: auto;
+}
+
+/* On a phone the top bar keeps to the width of the screen. */
+@media (max-width: 600px) {
+  .learn-topbar {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .learn-home {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .learn-menu summary {
+    white-space: nowrap;
   }
 }
