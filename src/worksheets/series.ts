@@ -2,9 +2,9 @@ import { loop, part, series, type Net } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
+import type { Change, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, SERIES_CARD } from './cards';
-import { CAPTION, INTRO } from './common';
+import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
 
 /**
@@ -48,6 +48,18 @@ interface Scenario {
   unknown: string[];
   /** The part whose voltage is measured, or asked for. */
   measured: string;
+  /** A7: a change to the chain, given its parts' values as Quantus reads them, and what it asks. */
+  tendency(exact: Record<string, string>): Tendency;
+  /** A22: what breaks, as the start of a sentence. */
+  breaks: Localized;
+}
+
+interface Tendency {
+  question: Localized;
+  changes: Change[];
+  quantities: { id: string; symbol: string; part: string; quantity: Quantity }[];
+  hints: Station['hints'];
+  solution: Localized;
 }
 
 /** The current a chain takes from its supply. */
@@ -70,6 +82,28 @@ export const SCENARIOS: Scenario[] = [
     current: [0.05, 1, 0.05],
     unknown: ['R1', 'R2', 'R3', 'R4', 'R5'],
     measured: 'R1',
+    tendency: () => ({
+      question: {
+        en: 'The lamp $R_2$ shorts inside and now conducts like a wire. Does each quantity rise, fall or stay?',
+        de: 'Das Lämpchen $R_2$ schließt innen kurz und leitet jetzt wie ein Draht. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
+      quantities: [
+        { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
+        { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
+        { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
+      ],
+      hints: [
+        { text: { en: 'What happens to the total resistance?', de: 'Was passiert mit dem Gesamtwiderstand?' } },
+        { text: { en: 'One lamp less resists: the total falls, and more current flows.', de: 'Ein Lämpchen weniger hemmt: Der Gesamtwiderstand sinkt, und mehr Strom fließt.' }, card: 'series' },
+        { text: { en: 'The other lamps share the whole voltage: each gets more, $U_1 = R_1 \\cdot I$.', de: 'Die übrigen Lämpchen teilen sich die ganze Spannung: Jedes bekommt mehr, $U_1 = R_1 \\cdot I$.' } },
+      ],
+      solution: {
+        en: 'All rise: less total resistance, more current, so more voltage and power at each remaining lamp.',
+        de: 'Alle steigen: weniger Gesamtwiderstand, mehr Strom, also mehr Spannung und Leistung an jedem übrigen Lämpchen.',
+      },
+    }),
+    breaks: { en: 'One lamp burns out', de: 'Ein Lämpchen brennt durch' },
   },
   {
     id: 'led',
@@ -90,6 +124,28 @@ export const SCENARIOS: Scenario[] = [
     current: [0.005, 0.025, 0.001],
     unknown: ['Rv'],
     measured: 'Rv',
+    tendency: (exact) => ({
+      question: {
+        en: 'The series resistor $R_v$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
+        de: 'Der Vorwiderstand $R_v$ wird gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'Rv', set: { r: `2\\cdot ${exact.Rv}` } }],
+      quantities: [
+        { id: 'I', symbol: 'I', part: 'Rv', quantity: 'current' },
+        { id: 'UF', symbol: 'U_F', part: 'LED', quantity: 'voltage' },
+        { id: 'Uv', symbol: 'U_v', part: 'Rv', quantity: 'voltage' },
+      ],
+      hints: [
+        { text: { en: 'Which voltage stays fixed whatever the current?', de: 'Welche Spannung bleibt bei jedem Strom gleich?' } },
+        { text: { en: 'The LED takes $U_F$; so $R_v$ always gets $U - U_F$.', de: 'Die LED nimmt $U_F$; also bekommt $R_v$ immer $U - U_F$.' }, card: 'series' },
+        { text: { en: '$I = \\frac{U - U_F}{R_v}$: twice $R_v$, half the current.', de: '$I = \\frac{U - U_F}{R_v}$: doppeltes $R_v$, halber Strom.' } },
+      ],
+      solution: {
+        en: '$U_F$ and $U_v = U - U_F$ stay; the current halves, and the LED gets dimmer.',
+        de: '$U_F$ und $U_v = U - U_F$ bleiben; der Strom halbiert sich, und die LED wird dunkler.',
+      },
+    }),
+    breaks: { en: 'The LED breaks', de: 'Die LED geht kaputt' },
   },
   {
     id: 'heater',
@@ -108,6 +164,28 @@ export const SCENARIOS: Scenario[] = [
     current: [0.5, 8, 0.1],
     unknown: ['R2'],
     measured: 'R1',
+    tendency: () => ({
+      question: {
+        en: 'For the high stage, a switch bridges $R_2$. Does each quantity rise, fall or stay?',
+        de: 'Für die große Stufe überbrückt ein Schalter $R_2$. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
+      quantities: [
+        { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
+        { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
+        { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
+      ],
+      hints: [
+        { text: { en: 'What is left for the current to pass?', de: 'Was bleibt dem Strom noch zu durchfließen?' } },
+        { text: { en: 'Only $R_1$: less resistance, more current.', de: 'Nur $R_1$: weniger Widerstand, mehr Strom.' }, card: 'series' },
+        { text: { en: '$R_1$ now gets the whole voltage: $P_1 = \\frac{U^2}{R_1}$.', de: '$R_1$ bekommt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$.' }, card: 'power' },
+      ],
+      solution: {
+        en: 'All rise: only $R_1$ is left, with the whole voltage across it; the seat gets warmer.',
+        de: 'Alle steigen: Nur $R_1$ bleibt, mit der ganzen Spannung; der Sitz wird wärmer.',
+      },
+    }),
+    breaks: { en: 'The heating element $R_1$ breaks', de: 'Das Heizelement $R_1$ reißt' },
   },
   {
     id: 'cable',
@@ -127,6 +205,33 @@ export const SCENARIOS: Scenario[] = [
     current: [0.3, 5, 0.1],
     unknown: ['RK'],
     measured: 'RL',
+    tendency: (exact) => ({
+      question: {
+        en: 'The cable is swapped for one with twice the cross-section: $R_K$ halves. Does each quantity rise, fall or stay?',
+        de: 'Das Kabel wird gegen eines mit doppeltem Querschnitt getauscht: $R_K$ halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'RK', set: { r: `0.5\\cdot ${exact.RK}` } }],
+      quantities: [
+        { id: 'I', symbol: 'I', part: 'RL', quantity: 'current' },
+        { id: 'UL', symbol: 'U_L', part: 'RL', quantity: 'voltage' },
+        { id: 'UK', symbol: 'U_K', part: 'RK', quantity: 'voltage' },
+      ],
+      hints: [
+        { text: { en: 'What does a smaller $R_K$ do to the total resistance?', de: 'Was macht ein kleineres $R_K$ mit dem Gesamtwiderstand?' } },
+        { text: { en: 'The total falls a little: a little more current flows.', de: 'Der Gesamtwiderstand sinkt etwas: Es fließt etwas mehr Strom.' }, card: 'series' },
+        {
+          text: {
+            en: 'The cable takes $U_K = R_K \\cdot I$: half the resistance at barely more current. The lamp gets the rest.',
+            de: 'Das Kabel nimmt $U_K = R_K \\cdot I$: halber Widerstand bei kaum mehr Strom. Die Lampe bekommt den Rest.',
+          },
+        },
+      ],
+      solution: {
+        en: 'The current and the lamp’s voltage rise; the drop on the cable falls.',
+        de: 'Der Strom und die Spannung an der Lampe steigen; der Spannungsfall am Kabel sinkt.',
+      },
+    }),
+    breaks: { en: 'One wire of the cable breaks', de: 'Eine Ader des Kabels bricht' },
   },
 ];
 
@@ -224,6 +329,182 @@ function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Lo
   }
 }
 
+/** The value stations of part b), as the variant asks. */
+function calculations(scenario: Scenario, c: Chain & { exact: Record<string, string> }, given: string): Station[] {
+  const resistors = c.links.filter((l) => !l.drop);
+  const drops = c.links.filter((l) => l.drop);
+  const measured = c.links.find((l) => l.id === scenario.measured)!;
+  const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
+  const sum = resistors.map((l) => l.symbol).join(' + ');
+  const both = (text: string): Localized => ({ en: text, de: text });
+  const subscript = (l: Link) => l.symbol.replace(/^R_/, '');
+  const value = (id: string, title: Localized, question: Localized, part: string, quantity: Quantity, after: string[], hints: Station['hints'], cards: string[]): Station => ({
+    id,
+    kind: 'A10',
+    title,
+    question,
+    check: { type: 'value', part, quantity },
+    placeholder: PLACEHOLDER[quantity],
+    after,
+    cards,
+    hints,
+    solution: hints[2].text,
+  });
+  const current = (after: string[]): Station =>
+    value(
+      'current',
+      { en: 'Current $I$', de: 'Strom $I$' },
+      { en: 'Which current flows through the chain?', de: 'Welcher Strom fließt durch die Reihe?' },
+      measured.id,
+      'current',
+      after,
+      given === 'voltage'
+        ? [
+            { text: { en: `You know the voltage across $${measured.symbol}$ and its resistance.`, de: `Du kennst die Spannung an $${measured.symbol}$ und seinen Widerstand.` } },
+            { text: { en: 'In series that is the current through every part.', de: 'In Reihe ist das der Strom durch jedes Bauteil.' }, card: 'series' },
+            { text: both(`$I = \\frac{U_{${subscript(measured)}}}{${measured.symbol}}$`), card: 'ohm' },
+          ]
+        : [
+            { text: { en: 'One current flows through every part. What drives it, and what holds it back?', de: 'Ein Strom fließt durch jedes Bauteil. Was treibt ihn, was hemmt ihn?' } },
+            drops.length
+              ? { text: { en: 'The LED takes $U_F$ of the supply; $R_v$ gets the rest.', de: 'Die LED nimmt $U_F$ von der Versorgung; $R_v$ bekommt den Rest.' }, card: 'series' }
+              : { text: { en: 'The total resistance stands against the supply voltage.', de: 'Der Gesamtwiderstand steht der Versorgungsspannung gegenüber.' }, card: 'series' },
+            { text: both(drops.length ? `$I = \\frac{U - U_F}{${sum}}$` : `$I = \\frac{U}{${sum}}$`), card: 'ohm' },
+          ],
+      ['series'],
+    );
+
+  if (given === 'current') {
+    const others = c.links.filter((l) => !scenario.unknown.includes(l.id));
+    const rest = others.map((l) => (l.drop ? l.symbol : `${l.symbol} \\cdot I`)).join(' - ');
+    const count = c.links.filter((l) => scenario.unknown.includes(l.id)).length;
+    const voltage = `U_{${subscript(unknown)}}`;
+    return [
+      value(
+        'voltage',
+        { en: `Voltage across $${unknown.symbol}$`, de: `Spannung an $${unknown.symbol}$` },
+        { en: `Which voltage lies across $${unknown.symbol}$?`, de: `Welche Spannung liegt an $${unknown.symbol}$?` },
+        unknown.id,
+        'voltage',
+        [],
+        [
+          { text: { en: 'What do the other parts take of the supply voltage?', de: 'Was nehmen die anderen Bauteile von der Versorgungsspannung?' } },
+          { text: { en: 'In series the voltages add up to $U$.', de: 'In Reihe ergeben die Spannungen zusammen $U$.' }, card: 'series' },
+          { text: both(others.length ? `$${voltage} = U - ${rest}$` : `$${voltage} = \\frac{U}{${count}}$`) },
+        ],
+        ['series'],
+      ),
+      value(
+        'resistance',
+        { en: `Resistance $${unknown.symbol}$`, de: `Widerstand $${unknown.symbol}$` },
+        { en: `Which resistance does $${unknown.symbol}$ have?`, de: `Welchen Widerstand hat $${unknown.symbol}$?` },
+        unknown.id,
+        'resistance',
+        ['voltage'],
+        [
+          { text: { en: 'You know the voltage across it and the current through it.', de: 'Du kennst die Spannung daran und den Strom hindurch.' } },
+          { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
+          { text: both(`$${unknown.symbol} = \\frac{${voltage}}{I}$`) },
+        ],
+        ['ohm'],
+      ),
+    ];
+  }
+  if (given === 'voltage')
+    return [
+      current([]),
+      value(
+        'supply',
+        { en: 'Supply voltage $U$', de: 'Versorgungsspannung $U$' },
+        { en: 'Which voltage does the supply give?', de: 'Welche Spannung liefert die Versorgung?' },
+        SOURCE,
+        'voltage',
+        ['current'],
+        [
+          { text: { en: 'What do all the parts take together?', de: 'Was nehmen alle Bauteile zusammen?' } },
+          { text: { en: 'In series the voltages add up to the supply voltage.', de: 'In Reihe ergeben die Spannungen zusammen die Versorgungsspannung.' }, card: 'series' },
+          { text: both(`$U = I \\cdot (${sum})${drops.length ? ' + U_F' : ''}$`) },
+        ],
+        ['series'],
+      ),
+    ];
+  const total: Station[] = drops.length
+    ? []
+    : [
+        {
+          id: 'total',
+          kind: 'A10',
+          title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
+          question: { en: 'Which resistance does the supply see?', de: 'Welchen Widerstand sieht die Versorgung?' },
+          check: { type: 'value', expected: resistors.map((l) => `(${c.exact[l.id]})`).join(' + ') },
+          placeholder: PLACEHOLDER.resistance,
+          cards: ['series'],
+          hints: [
+            { text: { en: 'How do resistances in series combine?', de: 'Wie fassen sich Widerstände in Reihe zusammen?' }, card: 'series' },
+            { text: { en: 'They add up.', de: 'Sie addieren sich.' } },
+            { text: both(`$R_{\\mathrm{ges}} = ${sum}$`) },
+          ],
+          solution: both(`$R_{\\mathrm{ges}} = ${sum}$`),
+        },
+      ];
+  return [
+    ...total,
+    current(total.length ? ['total'] : []),
+    value(
+      'voltage',
+      { en: `Voltage across $${measured.symbol}$`, de: `Spannung an $${measured.symbol}$` },
+      { en: `Which voltage lies across $${measured.symbol}$?`, de: `Welche Spannung liegt an $${measured.symbol}$?` },
+      measured.id,
+      'voltage',
+      ['current'],
+      [
+        { text: { en: 'You know the current through it and its resistance.', de: 'Du kennst den Strom hindurch und seinen Widerstand.' } },
+        { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
+        { text: both(`$U_{${subscript(measured)}} = ${measured.symbol} \\cdot I$`) },
+      ],
+      ['ohm'],
+    ),
+  ];
+}
+
+/** A22: a part breaks and opens the loop. */
+function breakStation(random: Random, scenario: Scenario): Station {
+  return {
+    id: 'break',
+    kind: 'A22',
+    title: { en: 'A break', de: 'Eine Unterbrechung' },
+    question: { en: `${scenario.breaks.en}. What happens?`, de: `${scenario.breaks.de}. Was passiert?` },
+    check: {
+      type: 'choice',
+      options: random.shuffle([
+        { id: 'off', text: { en: 'No current flows anywhere: everything goes off.', de: 'Nirgends fließt mehr Strom: Alles geht aus.' }, right: true },
+        {
+          id: 'others-more',
+          text: { en: 'The other parts get its share of the voltage and work harder.', de: 'Die anderen Bauteile bekommen seinen Teil der Spannung und arbeiten stärker.' },
+          why: { en: 'That would need a current; in an open loop none flows.', de: 'Dafür bräuchte es einen Strom; in einem offenen Kreis fließt keiner.' },
+        },
+        {
+          id: 'only-it',
+          text: { en: 'Only that part stops; the rest carries on.', de: 'Nur dieses Bauteil fällt aus; der Rest läuft weiter.' },
+          why: { en: 'In series there is only one path; with a gap in it, the whole loop stops.', de: 'In Reihe gibt es nur einen Weg; mit einer Lücke darin steht der ganze Kreis.' },
+        },
+        {
+          id: 'more-current',
+          text: { en: 'The current rises, as there is less to hold it back.', de: 'Der Strom steigt, weil ihn weniger hemmt.' },
+          why: { en: 'A break is not less resistance but an endless one: the current falls to zero.', de: 'Eine Unterbrechung ist nicht weniger Widerstand, sondern ein unendlicher: Der Strom fällt auf null.' },
+        },
+      ]),
+    },
+    cards: ['series'],
+    hints: [
+      { text: { en: 'How many paths does the current have in series?', de: 'Wie viele Wege hat der Strom in einer Reihe?' } },
+      { text: { en: 'Just one, through every part in turn.', de: 'Nur einen, durch jedes Bauteil nacheinander.' }, card: 'series' },
+      { text: { en: 'A gap anywhere in that one path stops the current everywhere.', de: 'Eine Lücke irgendwo auf diesem einen Weg stoppt den Strom überall.' } },
+    ],
+    solution: { en: 'The loop is open: no current flows, and every part goes off.', de: 'Der Kreis ist offen: Es fließt kein Strom, und alle Bauteile gehen aus.' },
+  };
+}
+
 export function makeSeries(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
   const c = drawChain(random, scenario, given);
@@ -245,6 +526,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
     { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
     ...framed.map((f) => ({ ...circuit.frames.find((laid) => laid.id === f.id)!, label: f.label })),
   ];
+  const tendency = scenario.tendency(c.exact);
   const asked: Localized =
     given === 'current'
       ? { en: `Calculate the voltage across $${unknown.symbol}$ and its resistance.`, de: `Berechnen Sie die Spannung an $${unknown.symbol}$ und seinen Widerstand.` }
@@ -266,8 +548,26 @@ export function makeSeries(random: Random, given: string): Worksheet {
     frames,
     frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
     caption: CAPTION,
-    parts: [],
-    further: [],
+    parts: [
+      { title: { en: 'a) Calculation', de: 'a) Berechnung' }, stations: [...calculations(scenario, c, given), ownStation([])] },
+      {
+        title: { en: 'b) A change', de: 'b) Eine Änderung' },
+        stations: [
+          {
+            id: 'tendency',
+            kind: 'A7',
+            title: { en: 'What changes?', de: 'Was ändert sich?' },
+            question: tendency.question,
+            check: { type: 'tendency', changes: tendency.changes, quantities: random.shuffle(tendency.quantities) },
+            cards: ['series'],
+            caption: { en: 'Think through what the change does to the chain, from the supply on.', de: 'Überlege, was die Änderung mit der Reihe macht, von der Versorgung aus.' },
+            hints: tendency.hints,
+            solution: tendency.solution,
+          },
+        ],
+      },
+    ],
+    further: [breakStation(random, scenario)],
     cards: [SERIES_CARD, OHM, POWER],
   };
 }
