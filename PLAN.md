@@ -97,9 +97,9 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [x] `Station`: kind, title, question, check, three hints, info cards, what it builds on, devices
   - [x] Station state: open, locked or solved; tries, hints used, last answer
   - [x] Replaces `Lesson` and `Task`
-- [ ] 3.2 Layout
+- [x] 3.2 Layout
   - [x] Thin top bar: "Lektionen" menu, settings
-  - [ ] Worksheet header: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten"
+  - [x] Worksheet header: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten"
   - [x] Left column, sticky: task card, figure, caption
   - [x] Right column: part headings, station cards
   - [x] Narrow layout stacked, with "Zum Schaltbild" links
@@ -116,8 +116,8 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [ ] The solution after 3 hints or 3 wrong tries
   - [ ] Each hint can link its info card
 - [ ] 3.6 Info card overlay
-  - [ ] Card list left, card right; stacked on a phone
-  - [ ] Formulas in KaTeX, figures from 2.4
+  - [x] Card list left, card right; stacked on a phone
+  - [x] Formulas in KaTeX, figures from 2.4
   - [ ] Opened from hints, station texts, frame labels and the header
 - [ ] 3.7 Figure caption: each station says what the figure expects now
 - [ ] 3.8 Protokoll

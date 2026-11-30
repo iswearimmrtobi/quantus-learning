@@ -51,6 +51,8 @@
     "station.skipped": "nur auf größerem Bildschirm",
     "lock.one": "Erst Station {n} lösen.",
     "lock.many": "Erst Stationen {list} lösen.",
-    "toFigure": "Zum Schaltbild"
+    "toFigure": "Zum Schaltbild",
+    "cards": "Infokarten",
+    "card.link": "Infokarte: {title}"
   }
 }

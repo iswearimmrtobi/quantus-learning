@@ -3,6 +3,7 @@ import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { useDevice } from './device';
+import { InfoCards } from './InfoCards';
 import { LearnCircuit } from './LearnCircuit';
 import { Rich } from './Rich';
 import type { Aids } from './settings';
@@ -36,6 +37,8 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   const [states, setStates] = useState<Record<string, StationState>>({});
   const [given, setGiven] = useState(worksheet.given[0]?.id ?? '');
   const [frame, setFrame] = useState<Frame | null>(null);
+  /** The info card shown in the overlay, or null while it is closed. */
+  const [card, setCard] = useState<string | null>(null);
 
   const layout = useMemo(() => layOut(worksheet, device), [worksheet, device]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
@@ -44,7 +47,7 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   const update = (id: string, change: (state: StationState) => StationState) =>
     setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
 
-  const card = (slot: Slot) => (
+  const stationCard = (slot: Slot) => (
     <StationCard
       key={slot.id}
       slot={slot}
@@ -54,6 +57,8 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
       solution={solution}
       onChecked={(answer, verdict) => update(slot.id, (state) => checked(state, answer, verdict))}
       figureId={FIGURE_ID}
+      cards={worksheet.cards}
+      onOpenCard={setCard}
     />
   );
 
@@ -78,6 +83,7 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
           <button className="learn-primary" onClick={onNew}>
             {t('newTask')}
           </button>
+          {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
         </div>
       </header>
       <div className="learn-columns">
@@ -103,7 +109,11 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
               language={language}
               onSolved={solved}
               frames={frames}
-              onTapFrame={setFrame}
+              onTapFrame={(tapped) => {
+                setFrame(tapped);
+                const linked = worksheet.frameCards?.[tapped.id];
+                if (linked) setCard(linked);
+              }}
               caption={frame ? t('frame.tapped', { label: frame.label }) : <Rich text={local(worksheet.caption)} />}
             />
           </div>
@@ -114,11 +124,12 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
               <h2 className="learn-part">
                 <Rich text={local(part.title)} />
               </h2>
-              {part.slots.map(card)}
+              {part.slots.map(stationCard)}
             </section>
           ))}
         </div>
       </div>
+      {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );
 }

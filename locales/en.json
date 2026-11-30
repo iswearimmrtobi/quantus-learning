@@ -51,6 +51,8 @@
     "station.skipped": "only on a larger screen",
     "lock.one": "Solve station {n} first.",
     "lock.many": "Solve stations {list} first.",
-    "toFigure": "To the circuit"
+    "toFigure": "To the circuit",
+    "cards": "Info cards",
+    "card.link": "Info card: {title}"
   }
 }

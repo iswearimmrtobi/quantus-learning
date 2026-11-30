@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import { check, type Verdict } from './check';
+import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
+import type { InfoCard } from './worksheet/model';
 import type { Slot, StationState, Status } from './worksheet/state';
 
 interface Props {
@@ -14,18 +16,24 @@ interface Props {
   solution: Kirchhoff | null;
   onChecked(answer: string, verdict: Verdict): void;
   figureId: string;
+  cards: InfoCard[];
+  onOpenCard(id: string): void;
 }
 
 /**
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, solution, onChecked, figureId }: Props) {
+export function StationCard({ slot, status, waitingFor, state, solution, onChecked, figureId, cards, onOpenCard }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [answer, setAnswer] = useState(state.answer);
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   const station = slot.station;
+  const cardLink = (id: string) => {
+    const linked = cards.find((c) => c.id === id);
+    return linked && <CardLink key={id} card={linked} onOpen={onOpenCard} />;
+  };
 
   if (!station)
     return (
@@ -56,7 +64,7 @@ export function StationCard({ slot, status, waitingFor, state, solution, onCheck
         <span className="learn-badge">{t(`station.${status}`)}</span>
       </header>
       <p className="learn-question">
-        <Rich text={local(station.question)} />
+        <Rich text={local(station.question)} /> {station.cards?.map(cardLink)}
       </p>
       {locked && (
         <p className="learn-lock">
