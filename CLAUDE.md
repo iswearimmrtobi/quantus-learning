@@ -42,11 +42,13 @@ and `vite build`.
   KaTeX and MathLive are deduped so the submodule never brings a second copy.
 - `src/` is the learning app only: worksheets (`src/worksheet/`: the model of worksheets and
   stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: the
-  worksheets themselves, circuits loaded from Quantus's `example_circuits`), answer checking (`src/check.ts`: the engine evaluates
-  `|answer / expected|`, a dimensionless ≈1 is right), settings in local storage (`src/settings.ts`:
-  language, theme, and the "aids" the editor draws — whatever is off the learner works out), and
-  the app's own en/de texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring
-  theirs from `quantus/locales`).
+  worksheets themselves, circuits loaded from Quantus's `example_circuits`), answer checking
+  (`src/check.ts`: every station kind; a value by the engine's `answer / expected`, a dimensionless
+  ≈1 is right, else a diagnosis; tendencies and variations by solving the changed circuit; choices
+  in `src/worksheet/answers.ts`), settings in local storage (`src/settings.ts`: language, theme, and
+  the "aids" the editor draws — whatever is off the learner works out), and the app's own en/de
+  texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring theirs from
+  `quantus/locales`).
 - `__QUANTUS_VERSION__` is read from `quantus/Cargo.toml` at build time for the footer.
 
 Engine features (equation checking, learner-chosen loops, component frames, …) go into
