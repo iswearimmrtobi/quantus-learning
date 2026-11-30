@@ -49,13 +49,33 @@ export interface Part {
 /** The station kinds built so far (design/exercise-types.md § A). */
 export type StationKind = 'A10';
 
-/** A10: a value with its unit, checked against the engine's value of a part's quantity. */
-export interface ValueCheck {
-  part: string;
-  quantity: 'current' | 'voltage' | 'power';
+/** A quantity the engine works out for a part of the circuit. */
+export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
+
+/**
+ * A10, A14, A22: a value with its unit, checked against the engine's value of a part's quantity,
+ * or against a fixed one (`expected`, LaTeX).
+ */
+export type ValueCheck = ({ part: string; quantity: Quantity; expected?: never } | { expected: string; part?: never; quantity?: never }) & {
   /** How far the answer may be off, relatively; 1 % by default. */
   tolerance?: number;
-}
+  /** An estimate: right within this factor either way (A14). */
+  factor?: number;
+  /** The sign counts: it follows the reference arrows drawn. */
+  signed?: boolean;
+  /** The answer must be given in this unit, as typed (A14 conversion), e.g. `mA`. */
+  unit?: string;
+};
+
+/** How a station is answered and checked; its kind names the station in the catalogue. */
+export type Check = { type: 'value' } & ValueCheck;
+
+/** What a check says. `swapped`: the value of another station's quantity. */
+export type Verdict =
+  | { kind: 'right' | 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
+  | { kind: 'unitAsked'; unit: string }
+  | { kind: 'swapped'; with: Localized }
+  | { kind: 'unreadable'; reason: string };
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {
@@ -71,7 +91,7 @@ export interface Station {
   kind: StationKind;
   title: Localized;
   question: Localized;
-  check: ValueCheck;
+  check: Check;
   /** Thought prompt → hint → approach. */
   hints: [Hint, Hint, Hint];
   /** How the solution is reached; the value itself comes from the engine. */

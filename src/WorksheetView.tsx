@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
+import type { Context } from './check';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
 import { LearnCircuit } from './LearnCircuit';
@@ -54,6 +55,15 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
     // The caption goes back to what the stations ask of the figure.
     setFrame(null);
   };
+  /** What values are checked against: the circuit, its solution, and every value asked for. */
+  const context = useMemo<Context>(
+    () => ({
+      elements,
+      solution,
+      others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
+    }),
+    [elements, solution, slots],
+  );
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
 
@@ -64,7 +74,7 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
       status={statusOf(slot, slots, states)}
       waitingFor={waitingFor(slot, slots, states)}
       state={states[slot.id] ?? FRESH}
-      solution={solution}
+      context={context}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));

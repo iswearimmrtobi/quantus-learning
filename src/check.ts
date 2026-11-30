@@ -1,40 +1,98 @@
-import { api, ApiError, type Kirchhoff } from '@quantus/api';
-import type { ValueCheck } from './worksheet/model';
+import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
+import type { EditorElement } from '@quantus/circuit/model';
+import type { Localized } from './texts';
+import type { Quantity, ValueCheck, Verdict } from './worksheet/model';
 
-export type Verdict = { kind: 'right' | 'wrong' | 'unit' | 'waiting' } | { kind: 'unreadable'; reason: string };
+/** What a value is checked against: the circuit as the figure shows it, and its solution. */
+export interface Context {
+  elements: EditorElement[];
+  solution: Kirchhoff | null;
+  /** The worksheet's other value stations, to notice an answer that belongs to one of them. */
+  others?: { title: Localized; check: ValueCheck }[];
+}
 
-/** The engine's value (LaTeX) of what `wanted` asks for, if the circuit is solved. */
-export const expectedValue = (wanted: ValueCheck, solution: Kirchhoff | null): string | null =>
-  solution?.elements.find((e) => e.id === wanted.part)?.[wanted.quantity].result ?? null;
+/** A part's quantity in a solution. */
+export const valueOf = (solution: Kirchhoff | null, part: string, quantity: Quantity): CircuitValue | null =>
+  solution?.elements.find((e) => e.id === part)?.[quantity] ?? null;
+
+/** What `wanted` asks for, as the engine has it: a LaTeX result, and the number and unit if known. */
+export async function expectedOf(wanted: ValueCheck, context: Context): Promise<Pick<CircuitValue, 'result' | 'value' | 'unit'> | null> {
+  if (wanted.expected !== undefined) return { result: wanted.expected, value: null, unit: null };
+  const value = valueOf(context.solution, wanted.part, wanted.quantity);
+  return value?.result ? value : null;
+}
 
 /**
- * The engine's value of what `wanted` asks for as the solution shows it: four significant digits,
- * with the decimal comma in German, LaTeX.
+ * A value as the solution shows it: four significant digits, with the decimal comma in German,
+ * LaTeX; the exact result where there is no number.
  */
-export function roundedValue(wanted: ValueCheck, solution: Kirchhoff | null, language: string): string | null {
-  const value = solution?.elements.find((e) => e.id === wanted.part)?.[wanted.quantity];
+export function rounded(value: Pick<CircuitValue, 'result' | 'value' | 'unit'> | null, language: string): string | null {
   if (!value?.value || !value.unit) return value?.result ?? null;
   const number = Number(Number(value.value).toPrecision(4)).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 6 });
   return `${number.replace(',', '{,}')}\\,\\mathrm{${value.unit}}`;
 }
 
+/** An answer as learners type it, made readable for Quantus: `0,05` and `3e-3`. */
+export const normalized = (answer: string) =>
+  answer
+    .trim()
+    // Quantus writes a decimal comma `0{,}05`.
+    .replace(/(\d),(\d)/g, '$1{,}$2')
+    .replace(/(\d)[eE]([+-]?\d+)/g, '$1\\cdot 10^{$2}');
+
+/** The number an answer starts with, and how many significant digits it was given to. */
+export function leadingNumber(answer: string): { value: number; digits: number } | null {
+  const match = /^\s*[+-]?(\d*)(?:[.,](\d+))?(?:[eE]([+-]?\d+))?/.exec(answer);
+  if (!match || !(match[1] || match[2])) return null;
+  const [, whole = '', fraction = '', exponent = '0'] = match;
+  let digits = (whole + fraction).replace(/^0+/, '');
+  // Without a fraction, trailing zeros of a whole number do not count: 70 is one digit.
+  if (!fraction) digits = digits.replace(/0+$/, '');
+  return { value: Number(`${whole || '0'}.${fraction || '0'}e${exponent}`), digits: Math.max(1, digits.length) };
+}
+
+const significant = (x: number, digits: number) => Number(x.toPrecision(digits));
+
 /**
- * Checks `answer` (LaTeX, with a unit) against the engine's value for the station. Quantus divides
- * the two: a right answer leaves a plain number close to 1, whatever prefixes the units carry.
+ * Checks `answer` (a number with a unit) against what `wanted` asks for. Quantus divides the two:
+ * a right answer leaves a plain number close to 1, whatever prefixes the units carry. A wrong one
+ * gets the likeliest diagnosis: no unit, the wrong quantity, the sign, a prefix, rounding, or the
+ * value of another station.
  */
-export async function check(answer: string, wanted: ValueCheck, solution: Kirchhoff | null): Promise<Verdict> {
-  // `0,05` is a decimal comma, as learners type it; Quantus writes that `0{,}05`.
-  answer = answer.trim().replace(/(\d),(\d)/g, '$1{,}$2');
-  const expected = expectedValue(wanted, solution);
-  if (!expected) return { kind: 'waiting' };
+export async function check(answer: string, wanted: ValueCheck, context: Context): Promise<Verdict> {
+  const typed = answer;
+  answer = normalized(answer);
+  const expected = await expectedOf(wanted, context);
+  if (!expected?.result) return { kind: 'waiting' };
+  let given;
   try {
-    await api.evaluate(answer);
+    given = await api.evaluate(answer);
   } catch (error) {
     return { kind: 'unreadable', reason: error instanceof ApiError ? error.message : String(error) };
   }
-  // Signs depend on the chosen reference direction, so only the magnitude counts.
-  const ratio = await api.evaluate(`\\left|\\frac{${answer}}{${expected}}\\right|`);
-  // A plain number has the dimension `one`; anything else is the wrong quantity.
-  if (ratio.dimension !== 'one') return { kind: 'unit' };
-  return Math.abs(Number(ratio.value) - 1) <= (wanted.tolerance ?? 0.01) ? { kind: 'right' } : { kind: 'wrong' };
+  const ratioTo = async (other: string) => {
+    const ratio = await api.evaluate(`\\frac{${answer}}{${other}}`);
+    // A plain number has the dimension `one`; anything else is another quantity.
+    return ratio.dimension === 'one' ? Number(ratio.value) : null;
+  };
+  const ratio = await ratioTo(expected.result);
+  if (ratio === null) return { kind: given.dimension === 'one' ? 'noUnit' : 'dimension' };
+
+  const near = (r: number) => (wanted.factor ? r >= 1 / wanted.factor && r <= wanted.factor : Math.abs(r - 1) <= (wanted.tolerance ?? 0.01));
+  const size = Math.abs(ratio);
+  if (near(size)) {
+    if (wanted.signed && ratio < 0) return { kind: 'sign' };
+    if (wanted.unit && (await api.evaluate(`1\\,${normalized(wanted.unit)}`)).unit !== given.unit) return { kind: 'unitAsked', unit: wanted.unit };
+    return { kind: 'right' };
+  }
+  for (const other of context.others ?? []) {
+    if (other.check === wanted || (other.check.part === wanted.part && other.check.quantity === wanted.quantity)) continue;
+    const value = await expectedOf(other.check, context);
+    const r = value?.result ? await ratioTo(value.result) : null;
+    if (r !== null && Math.abs(Math.abs(r) - 1) <= (other.check.tolerance ?? 0.01)) return { kind: 'swapped', with: other.title };
+  }
+  if (near(size / 1000) || near(size * 1000)) return { kind: 'prefix' };
+  const number = leadingNumber(typed);
+  if (number && number.value !== 0 && significant(Math.abs(number.value) / size, number.digits) === Math.abs(number.value)) return { kind: 'rounded' };
+  return { kind: 'wrong' };
 }

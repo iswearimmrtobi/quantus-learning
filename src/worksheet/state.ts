@@ -1,10 +1,9 @@
-import type { Verdict } from '../check';
 import { offeredOn, type Device } from '../device';
-import type { Station, Worksheet } from './model';
+import type { Station, Verdict, Worksheet } from './model';
 
 /** Where the learner is with a station. */
 export interface StationState {
-  /** Wrong tries: a wrong value or unit, not one Quantus could not read. */
+  /** Wrong tries: any wrong answer, not one Quantus could not read. */
   tries: number;
   /** Hints opened, 0 to 3. */
   hints: number;
@@ -75,7 +74,8 @@ export const solutionOffered = (state: StationState) => state.hints >= 3 || stat
 
 /** The state after `answer` was checked. */
 export function checked(state: StationState, answer: string, verdict: Verdict): StationState {
-  const wrong = verdict.kind === 'wrong' || verdict.kind === 'unit';
+  // What could not be read, or not yet be checked, is no try.
+  const wrong = verdict.kind !== 'right' && verdict.kind !== 'unreadable' && verdict.kind !== 'waiting';
   return { ...state, answer, verdict, tries: state.tries + (wrong ? 1 : 0), solved: state.solved || verdict.kind === 'right' };
 }
 

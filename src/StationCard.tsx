@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import type { Kirchhoff } from '@quantus/api';
+import { useEffect, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
-import { check, roundedValue, type Verdict } from './check';
+import { check, expectedOf, rounded, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
-import { useLearnT, useLocalized } from './texts';
-import type { InfoCard } from './worksheet/model';
+import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
+import type { InfoCard, Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
 interface Props {
@@ -14,7 +13,8 @@ interface Props {
   /** The numbers of the stations it waits for, while locked. */
   waitingFor: number[];
   state: StationState;
-  solution: Kirchhoff | null;
+  /** The circuit and its solution, which values are checked against. */
+  context: Context;
   onChecked(answer: string, verdict: Verdict): void;
   figureId: string;
   cards: InfoCard[];
@@ -27,16 +27,40 @@ interface Props {
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
 
+/** The feedback for a verdict; `$…$` in it is LaTeX. */
+export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<string, string>) => string, local: (text: Localized) => string): string {
+  switch (verdict.kind) {
+    case 'unreadable':
+      return t('check.unreadable', { reason: verdict.reason });
+    case 'swapped':
+      return t('check.swapped', { title: local(verdict.with) });
+    case 'unitAsked':
+      return t('check.unitAsked', { unit: verdict.unit });
+    default:
+      return t(`check.${verdict.kind}`);
+  }
+}
+
 /**
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, solution, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, language }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, language }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [answer, setAnswer] = useState(state.answer);
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   const station = slot.station;
+  /** The value the solution names, worked out once it is shown. */
+  const [value, setValue] = useState<string | null>(null);
+  useEffect(() => {
+    if (!state.solutionShown || !station) return;
+    let current = true;
+    void expectedOf(station.check, context).then((expected) => current && setValue(rounded(expected, language)));
+    return () => {
+      current = false;
+    };
+  }, [state.solutionShown, station, context, language]);
   const cardLink = (id: string) => {
     const linked = cards.find((c) => c.id === id);
     return linked && <CardLink key={id} card={linked} onOpen={onOpenCard} />;
@@ -56,7 +80,7 @@ export function StationCard({ slot, status, waitingFor, state, solution, onCheck
   const done = status === 'solved' || status === 'shown';
   const submit = async () => {
     if (!answer.trim()) return;
-    const verdict = await check(answer, station.check, solution);
+    const verdict = await check(answer, station.check, context);
     setShown(verdict);
     // Only a real check counts; "still being solved" is not a try.
     if (verdict.kind !== 'waiting') onChecked(answer, verdict);
@@ -106,7 +130,7 @@ export function StationCard({ slot, status, waitingFor, state, solution, onCheck
       </form>
       {shown && (
         <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
-          {shown.kind === 'unreadable' ? t('check.unreadable', { reason: shown.reason }) : t(`check.${shown.kind}`)}
+          <Rich text={feedback(shown, t, local)} />
         </p>
       )}
       {!locked && (
@@ -130,7 +154,7 @@ export function StationCard({ slot, status, waitingFor, state, solution, onCheck
                 <li>
                   <b>{t('solution')}:</b> <Rich text={local(station.solution)} />
                   <br />
-                  {t('solution.value')} <Katex latex={roundedValue(station.check, solution, language) ?? '?'} />
+                  {t('solution.value')} <Katex latex={value ?? '?'} />
                 </li>
               )}
             </ul>

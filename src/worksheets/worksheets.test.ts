@@ -24,7 +24,7 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
 
   it('asks only for parts of its circuit', () => {
     const parts = worksheet.circuit.map((e) => e.id);
-    for (const station of stations) expect(parts, station.id).toContain(station.check.part);
+    for (const station of stations) if (station.check.type === 'value' && station.check.part) expect(parts, station.id).toContain(station.check.part);
   });
 
   it('has every text in English and German', () => {

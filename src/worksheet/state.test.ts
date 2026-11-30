@@ -7,7 +7,7 @@ const station = (id: string, more: Partial<Station> = {}): Station => ({
   kind: 'A10',
   title: { en: id },
   question: { en: '' },
-  check: { part: 'R1', quantity: 'current' },
+  check: { type: 'value', part: 'R1', quantity: 'current' },
   hints: [{ text: { en: '' } }, { text: { en: '' } }, { text: { en: '' } }],
   solution: { en: '' },
   ...more,
@@ -76,9 +76,9 @@ describe('locks', () => {
 });
 
 describe('tries and hints', () => {
-  it('counts wrong values and units, not what could not be read', () => {
+  it('counts every wrong answer, not what could not be read', () => {
     let state = checked(FRESH, '1V', { kind: 'wrong' });
-    state = checked(state, '1A', { kind: 'unit' });
+    state = checked(state, '1A', { kind: 'dimension' });
     state = checked(state, '1)', { kind: 'unreadable', reason: '' });
     expect(state.tries).toBe(2);
     expect(state.solved).toBe(false);

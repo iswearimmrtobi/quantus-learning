@@ -132,15 +132,15 @@ cards and a Protokoll, in the layout of design/layout.md.
 Needs M3. Done when B1, B4, B5, B6, B8 can be built from these stations alone. Each station comes
 with its check, en/de texts and tests.
 
-- [ ] 4.1 A10 Value with unit
-  - [ ] Number and unit, any prefix, decimal comma or point
-  - [ ] Diagnosis: no unit
-  - [ ] Diagnosis: wrong quantity (dimension)
-  - [ ] Diagnosis: right magnitude, wrong sign (check your arrows)
-  - [ ] Diagnosis: off by a factor 1000 (prefix)
-  - [ ] Diagnosis: rounded too coarsely
-  - [ ] Diagnosis: swapped with another quantity asked for
-  - [ ] A test per diagnosis
+- [x] 4.1 A10 Value with unit
+  - [x] Number and unit, any prefix, decimal comma or point
+  - [x] Diagnosis: no unit
+  - [x] Diagnosis: wrong quantity (dimension)
+  - [x] Diagnosis: right magnitude, wrong sign (check your arrows)
+  - [x] Diagnosis: off by a factor 1000 (prefix)
+  - [x] Diagnosis: rounded too coarsely
+  - [x] Diagnosis: swapped with another quantity asked for
+  - [x] A test per diagnosis
 - [ ] 4.2 A11 Own intermediate result: any quantity of the solved circuit
 - [ ] 4.3 A1 Choose the model
   - [ ] 2–4 options drawn with 2.4
