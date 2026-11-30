@@ -7,8 +7,8 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 // The Quantus frontend is used from the submodule as it is: its calls to Tauri go to the engine
 // compiled to WebAssembly instead (src/engine), and the desktop-only plugins are never called.
 export default defineConfig({
-  // GitHub Pages serves the project at /quantus-learning/.
-  base: process.env.BASE_PATH ?? '/quantus-learning/',
+  // Served at the root of learn.tobifrosch.dev.
+  base: process.env.BASE_PATH ?? '/',
   plugins: [react()],
   resolve: {
     alias: {

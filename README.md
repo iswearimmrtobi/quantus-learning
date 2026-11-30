@@ -1,7 +1,7 @@
 # Quantus Learning
 
 Learning electronics in the browser, on the [Quantus](https://github.com/iswearimmrtobi/quantus)
-engine and its circuit editor. Hosted on GitHub Pages; everything runs in the browser.
+engine and its circuit editor. Hosted on GitHub Pages at <https://learn.tobifrosch.dev>; everything runs in the browser.
 
 ## How it is built
 
