@@ -1,0 +1,154 @@
+/* The learning app's own layout; colours and the editor's look come from the Quantus styles. */
+
+.learn-app {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+}
+
+.learn-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+}
+.learn-spacer {
+  flex: 1;
+}
+
+.learn-app button,
+.learn-app select,
+.learn-app input:not([type='checkbox']) {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  padding: 4px 10px;
+}
+.learn-app button:hover {
+  background: var(--surface-hover);
+}
+
+.learn-main {
+  position: relative;
+  min-height: 0;
+}
+
+.learn-lesson {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+}
+
+.learn-text {
+  overflow: auto;
+  padding: 16px 20px 32px;
+  border-right: 1px solid var(--hairline);
+  line-height: 1.55;
+}
+.learn-text h1 {
+  font-size: 1.35rem;
+  margin: 0 0 12px;
+}
+
+.learn-task {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.learn-task h2 {
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--text-muted);
+}
+.learn-task form {
+  display: flex;
+  gap: 8px;
+}
+.learn-task input {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-verdict {
+  margin: 8px 0 0;
+}
+.learn-verdict.right {
+  color: var(--primary);
+}
+.learn-verdict.wrong,
+.learn-verdict.unit,
+.learn-verdict.unreadable {
+  color: var(--danger);
+}
+
+.learn-circuit {
+  min-width: 0;
+  min-height: 0;
+}
+.learn-circuit .schematic-centre {
+  display: flex;
+  flex-direction: column;
+}
+.learn-working {
+  max-height: 40%;
+  border-top: 1px solid var(--hairline);
+}
+
+.learn-muted {
+  color: var(--text-muted);
+}
+.learn-loading {
+  padding: 24px;
+}
+
+.learn-settings {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 300px;
+  overflow: auto;
+  padding: 12px 16px;
+  background: var(--surface-raised);
+  border-left: 1px solid var(--hairline-strong);
+  box-shadow: 0 0 24px var(--overlay);
+  z-index: 20;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.learn-settings header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.learn-settings h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.learn-settings > label {
+  display: grid;
+  gap: 4px;
+}
+.learn-settings fieldset {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  display: grid;
+  gap: 6px;
+}
+.learn-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.learn-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}

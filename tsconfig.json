@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "useDefineForClassFields": true,
+    "noEmit": true,
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@quantus/*": ["quantus/desktop/src/*"],
+      "@quantus-root/*": ["quantus/*"],
+      "@tauri-apps/api/core": ["src/engine/tauri-core.ts"],
+      "@tauri-apps/api/event": ["src/engine/tauri-stubs.ts"],
+      "@tauri-apps/plugin-clipboard-manager": ["src/engine/tauri-stubs.ts"],
+      "@tauri-apps/plugin-dialog": ["src/engine/tauri-stubs.ts"]
+    }
+  },
+  "include": ["src"]
+}

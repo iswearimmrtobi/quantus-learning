@@ -1,0 +1,27 @@
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+// The Quantus frontend is used from the submodule as it is: its calls to Tauri go to the engine
+// compiled to WebAssembly instead (src/engine), and the desktop-only plugins are never called.
+export default defineConfig({
+  // GitHub Pages serves the project at /quantus-learning/.
+  base: process.env.BASE_PATH ?? '/quantus-learning/',
+  plugins: [react()],
+  resolve: {
+    alias: {
+      '@quantus': here('./quantus/desktop/src'),
+      '@quantus-root': here('./quantus'),
+      '@tauri-apps/api/core': here('./src/engine/tauri-core.ts'),
+      '@tauri-apps/api/event': here('./src/engine/tauri-stubs.ts'),
+      '@tauri-apps/plugin-clipboard-manager': here('./src/engine/tauri-stubs.ts'),
+      '@tauri-apps/plugin-dialog': here('./src/engine/tauri-stubs.ts'),
+    },
+    // The submodule's own node_modules, if installed, must not bring a second React.
+    dedupe: ['react', 'react-dom', 'katex', 'mathlive'],
+  },
+  server: { fs: { allow: ['.'] } },
+  build: { outDir: 'dist', emptyOutDir: true },
+});

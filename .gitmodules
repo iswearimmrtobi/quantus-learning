@@ -1,0 +1,4 @@
+[submodule "quantus"]
+	path = quantus
+	url = https://github.com/iswearimmrtobi/quantus.git
+	branch = dev
