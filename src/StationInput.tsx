@@ -71,7 +71,7 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
           {check.options.map((option) => (
             <label key={option.id} className={answer === option.id ? 'chosen' : undefined}>
               <input type="radio" name={id} value={option.id} checked={answer === option.id} disabled={disabled} onChange={() => onAnswer(option.id)} />
-              <CircuitPicture elements={option.elements} alt={local(option.label)} />
+              <CircuitPicture elements={option.picture ?? option.elements} alt={local(option.label)} />
               <span>
                 <Rich text={local(option.label)} />
               </span>

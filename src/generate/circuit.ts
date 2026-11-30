@@ -138,13 +138,16 @@ const turnedPoint = (p: Point, quarters: number): Point => {
   return { x: q.x + 0, y: q.y + 0 };
 };
 
+/** Elements turned by quarter turns about (0, 0), such as a standing piece laid across for a picture. */
+export const turnedElements = (elements: EditorElement[], quarters: number) => turned({ elements, frames: [], w: 0, h: 0 }, quarters).elements;
+
 /** A block turned by quarter turns about (0, 0), its parts with it. */
 function turned(block: Block, quarters: number): { elements: EditorElement[]; frames: Block['frames'] } {
   const rotate = turnedPoint;
   return {
     elements: block.elements.map((e) => {
       const at = rotate({ x: e.x, y: e.y }, quarters);
-      if (e.kind !== 'wire') return { ...e, ...at, rotation: (e.rotation + quarters) % 4 };
+      if (e.kind !== 'wire') return { ...e, ...at, rotation: (((e.rotation + quarters) % 4) + 4) % 4 };
       const to = rotate({ x: e.x2!, y: e.y2! }, quarters);
       return { ...e, ...at, x2: to.x, y2: to.y };
     }),

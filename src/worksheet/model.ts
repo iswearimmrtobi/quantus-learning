@@ -109,6 +109,8 @@ export interface ModelOption {
   label: Localized;
   /** Its parts, placed where the frame stands in the figure. */
   elements: EditorElement[];
+  /** The small picture of it, where the parts as placed would draw too narrow; the parts by default. */
+  picture?: EditorElement[];
   /** The frame's terminals with this model in it. */
   terminals?: FrameTerminal[];
   right?: boolean;
