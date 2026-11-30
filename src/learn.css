@@ -25,6 +25,14 @@
   --learn-radius: 8px;
 }
 
+/* The page scrolls as a whole (Quantus keeps its window fixed), so the figure can stay sticky. */
+html {
+  overflow: auto;
+}
+body {
+  overflow: visible;
+}
+
 .learn-app {
   background: var(--learn-paper);
   color: var(--learn-ink);
