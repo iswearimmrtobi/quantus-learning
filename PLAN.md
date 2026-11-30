@@ -92,24 +92,24 @@ component frames.
 Needs M1, M2. Done when the Kirchhoff lesson runs as a worksheet with stations, locks, hints, info
 cards and a Protokoll, in the layout of design/layout.md.
 
-- [ ] 3.1 Data model
-  - [ ] `Worksheet`: family, scenario text, parts a), b), c), stations, Weiterdenken
-  - [ ] `Station`: kind, title, question, check, three hints, info cards, what it builds on, devices
-  - [ ] Station state: open, locked or solved; tries, hints used, last answer
-  - [ ] Replaces `Lesson` and `Task`
+- [x] 3.1 Data model
+  - [x] `Worksheet`: family, scenario text, parts a), b), c), stations, Weiterdenken
+  - [x] `Station`: kind, title, question, check, three hints, info cards, what it builds on, devices
+  - [x] Station state: open, locked or solved; tries, hints used, last answer
+  - [x] Replaces `Lesson` and `Task`
 - [ ] 3.2 Layout
-  - [ ] Thin top bar: "Lektionen" menu, settings
+  - [x] Thin top bar: "Lektionen" menu, settings
   - [ ] Worksheet header: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten"
-  - [ ] Left column, sticky: task card, figure, caption
-  - [ ] Right column: part headings, station cards
-  - [ ] Narrow layout stacked, with "Zum Schaltbild" links
-- [ ] 3.3 Station card
-  - [ ] Number, title, badge: offen, gesperrt (with the reason), gelöst ✓
-  - [ ] Question in muted text, the inputs, one feedback box, hidden when empty
-  - [ ] Touch targets ≥ 44 px
-- [ ] 3.4 Locks and devices
-  - [ ] A station unlocks when the ones it builds on are solved
-  - [ ] A station not offered on the device is replaced, or skipped with "Nur auf größerem
+  - [x] Left column, sticky: task card, figure, caption
+  - [x] Right column: part headings, station cards
+  - [x] Narrow layout stacked, with "Zum Schaltbild" links
+- [x] 3.3 Station card
+  - [x] Number, title, badge: offen, gesperrt (with the reason), gelöst ✓
+  - [x] Question in muted text, the inputs, one feedback box, hidden when empty
+  - [x] Touch targets ≥ 44 px
+- [x] 3.4 Locks and devices
+  - [x] A station unlocks when the ones it builds on are solved
+  - [x] A station not offered on the device is replaced, or skipped with "Nur auf größerem
         Bildschirm"; the worksheet is never blocked
 - [ ] 3.5 Hints
   - [ ] Three stages: thought prompt → hint → approach, "Tipp n von 3"
@@ -125,7 +125,7 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [ ] A row per station: status, wrong tries, tips used
   - [ ] "Protokoll kopieren" as text; "Neue Aufgabe"
 - [ ] 3.9 Weiterdenken section after the stations
-- [ ] 3.10 The Kirchhoff lesson ported to the worksheet model
+- [x] 3.10 The Kirchhoff lesson ported to the worksheet model
 
 ## M4 First station kinds
 
