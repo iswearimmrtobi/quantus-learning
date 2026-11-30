@@ -197,10 +197,10 @@ B4, B5, B8 are worksheets.
   - [x] Phone check
   - [x] Generator tests
 - [ ] 5.8 B8 Voltage and current divider
-  - [ ] Scenarios: volume potentiometer, sensor with NTC or LDR, loaded divider, level shifting
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A1, A7, A10 (A15, A19 after M9)
-  - [ ] Info cards: divider, loaded divider
+  - [x] Scenarios: volume potentiometer, sensor with NTC or LDR, loaded divider, level shifting
+  - [x] Gegeben variants
+  - [x] Worksheet: A1, A7, A10 (A15, A19 after M9)
+  - [x] Info cards: divider, loaded divider
   - [ ] Phone check
   - [ ] Generator tests
 - [ ] 5.9 The "Lektionen" menu lists the families

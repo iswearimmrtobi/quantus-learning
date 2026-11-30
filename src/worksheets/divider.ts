@@ -1,0 +1,503 @@
+import { circuitKit } from '@quantus/circuit/kit';
+import { terminals, type EditorElement } from '@quantus/circuit/model';
+import { frameAround, frameLayouts } from '@quantus/schematic/frames';
+import { loop, parallel, part, series, turnedElements } from '../generate/circuit';
+import type { Random } from '../generate/random';
+import { drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import type { Localized } from '../texts';
+import type { Change, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, SERIES_CARD } from './cards';
+import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { writer } from './text';
+
+/**
+ * B8 Voltage and current divider: two resistors in series split the supply voltage; the output is
+ * the voltage across the lower one. A volume knob, a temperature or a light sensor, a loaded
+ * divider (whose load takes part of the current), level shifting. The task gives both resistors,
+ * or the output voltage and the upper resistor.
+ */
+
+/** A divider as drawn: supply, upper and lower resistor, and a load across the lower one if any; ohms and volts. */
+export interface Divider {
+  u: number;
+  r1: number;
+  r2: number;
+  rl?: number;
+}
+
+interface Scenario {
+  id: string;
+  setting: Localized;
+  /** The divider's frame label. */
+  label: Localized;
+  draw(random: Random): Divider;
+  /** A7: what changes, as the change to the circuit and the text that tells it. */
+  tendency(d: Divider): { question: Localized; changes: Change[]; hint: Localized; solution: Localized };
+}
+
+export const SCENARIOS: Scenario[] = [
+  {
+    id: 'volume',
+    setting: {
+      en: 'A volume knob is a potentiometer: its wiper splits the track into an upper part $R_1$ and a lower part $R_2$; the output is taken across $R_2$.',
+      de: 'Ein Lautstärkeregler ist ein Potentiometer: Sein Schleifer teilt die Bahn in einen oberen Teil $R_1$ und einen unteren Teil $R_2$; abgegriffen wird an $R_2$.',
+    },
+    label: { en: 'Potentiometer', de: 'Potentiometer' },
+    draw(random) {
+      const total = random.pick([1000, 4700, 10000, 22000, 47000]);
+      const x = stepped(random, 0.2, 0.8, 0.1);
+      return { u: random.pick([3.3, 5]), r1: significant((1 - x) * total, 12), r2: significant(x * total, 12) };
+    },
+    tendency: (d) => ({
+      question: {
+        en: 'The knob is turned up: the wiper moves so that $R_2$ grows by as much as $R_1$ shrinks. Does each quantity rise, fall or stay?',
+        de: 'Der Regler wird aufgedreht: Der Schleifer wandert, sodass $R_2$ um so viel wächst, wie $R_1$ schrumpft. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [
+        { part: 'R1', set: { r: engine(ohms(significant(d.r1 * 0.5, 12))) } },
+        { part: 'R2', set: { r: engine(ohms(significant(d.r2 + d.r1 * 0.5, 12))) } },
+      ],
+      hint: { en: 'The track as a whole stays: the current stays. The lower part gets the larger share.', de: 'Die Bahn als Ganzes bleibt: Der Strom bleibt. Der untere Teil bekommt den größeren Anteil.' },
+      solution: { en: 'The current stays; $U_2$ rises and $U_1$ falls.', de: 'Der Strom bleibt; $U_2$ steigt und $U_1$ sinkt.' },
+    }),
+  },
+  {
+    id: 'ntc',
+    setting: {
+      en: 'A thermometer measures the temperature with an NTC thermistor $R_2$ under a fixed resistor $R_1$; an NTC conducts better the warmer it gets.',
+      de: 'Ein Thermometer misst die Temperatur mit einem Heißleiter (NTC) $R_2$ unter einem festen Widerstand $R_1$; ein NTC leitet umso besser, je wärmer er wird.',
+    },
+    label: { en: 'Sensor', de: 'Sensor' },
+    draw(random) {
+      return { u: random.pick([3.3, 5]), r1: resistor(random, 4700, 22000), r2: resistor(random, 2200, 33000) };
+    },
+    tendency: (d) => ({
+      question: {
+        en: 'It gets warmer, and the NTC’s resistance halves. Does each quantity rise, fall or stay?',
+        de: 'Es wird wärmer, und der Widerstand des NTC halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'R2', set: { r: engine(ohms(significant(d.r2 / 2, 12))) } }],
+      hint: { en: 'A smaller $R_2$ takes a smaller share of the voltage, and lets more current through.', de: 'Ein kleineres $R_2$ bekommt einen kleineren Teil der Spannung und lässt mehr Strom durch.' },
+      solution: { en: 'The current rises; $U_2$ falls and $U_1$ rises.', de: 'Der Strom steigt; $U_2$ sinkt und $U_1$ steigt.' },
+    }),
+  },
+  {
+    id: 'ldr',
+    setting: {
+      en: 'A night light switches on in the dark. It senses the light with a photoresistor (LDR) $R_1$ above a fixed resistor $R_2$; an LDR conducts better the brighter it is.',
+      de: 'Ein Nachtlicht schaltet sich im Dunkeln ein. Es misst das Licht mit einem Fotowiderstand (LDR) $R_1$ über einem festen Widerstand $R_2$; ein LDR leitet umso besser, je heller es ist.',
+    },
+    label: { en: 'Sensor', de: 'Sensor' },
+    draw(random) {
+      return { u: 5, r1: resistor(random, 1000, 100000), r2: resistor(random, 4700, 47000) };
+    },
+    tendency: (d) => ({
+      question: {
+        en: 'Dusk falls, and the LDR’s resistance grows to four times. Does each quantity rise, fall or stay?',
+        de: 'Es dämmert, und der Widerstand des LDR wächst auf das Vierfache. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'R1', set: { r: engine(ohms(4 * d.r1)) } }],
+      hint: { en: 'A larger $R_1$ takes a larger share of the voltage, and lets less current through.', de: 'Ein größeres $R_1$ bekommt einen größeren Teil der Spannung und lässt weniger Strom durch.' },
+      solution: { en: 'The current falls; $U_1$ rises and $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt und $U_2$ sinkt.' },
+    }),
+  },
+  {
+    id: 'loaded',
+    setting: {
+      en: 'A divider of $R_1$ and $R_2$ makes a lower voltage from a $12\\,\\mathrm{V}$ supply. A small device $R_L$ is connected across $R_2$, and takes part of the current.',
+      de: 'Ein Teiler aus $R_1$ und $R_2$ macht aus einer Versorgung mit $12\\,\\mathrm{V}$ eine kleinere Spannung. Ein kleines Gerät $R_L$ ist an $R_2$ angeschlossen und nimmt einen Teil des Stroms.',
+    },
+    label: { en: 'Divider', de: 'Spannungsteiler' },
+    draw(random) {
+      const r = resistor(random, 1000, 10000);
+      return { u: 12, r1: r, r2: random.pick([r, resistor(random, 1000, 10000)]), rl: resistor(random, 2200, 47000) };
+    },
+    tendency: () => ({
+      question: {
+        en: 'The device $R_L$ is unplugged. Does each quantity rise, fall or stay?',
+        de: 'Das Gerät $R_L$ wird abgesteckt. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'RL', remove: true }],
+      hint: {
+        en: 'Without $R_L$ the lower half is $R_2$ alone, larger than $R_2$ and $R_L$ in parallel.',
+        de: 'Ohne $R_L$ ist die untere Hälfte $R_2$ allein, größer als $R_2$ und $R_L$ parallel.',
+      },
+      solution: { en: 'The current falls; $U_2$ rises back to the unloaded value, and $U_1$ falls.', de: 'Der Strom sinkt; $U_2$ steigt auf den unbelasteten Wert, und $U_1$ sinkt.' },
+    }),
+  },
+  {
+    id: 'level',
+    setting: {
+      en: 'A $5\\,\\mathrm{V}$ sensor talks to a $3.3\\,\\mathrm{V}$ microcontroller. A divider of $R_1$ and $R_2$ shifts its signal down to a level the input can take.',
+      de: 'Ein Sensor mit $5\\,\\mathrm{V}$ spricht mit einem Mikrocontroller für $3{,}3\\,\\mathrm{V}$. Ein Teiler aus $R_1$ und $R_2$ setzt sein Signal auf einen Pegel herab, den der Eingang verträgt.',
+    },
+    label: { en: 'Level shifter', de: 'Pegelwandler' },
+    draw(random) {
+      return { u: 5, r1: resistor(random, 1000, 4700), r2: resistor(random, 1800, 10000) };
+    },
+    tendency: (d) => ({
+      question: {
+        en: 'For a safer margin, $R_1$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
+        de: 'Für mehr Reserve wird $R_1$ gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
+      },
+      changes: [{ part: 'R1', set: { r: engine(ohms(2 * d.r1)) } }],
+      hint: { en: 'A larger $R_1$ takes a larger share of the $5\\,\\mathrm{V}$.', de: 'Ein größeres $R_1$ bekommt einen größeren Teil der $5\\,\\mathrm{V}$.' },
+      solution: { en: 'The current falls; $U_1$ rises and the signal $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt, und das Signal $U_2$ sinkt.' },
+    }),
+  },
+];
+
+/** What the task gives: both resistors, or the output voltage and the upper resistor. */
+export const GIVEN: Variant[] = [
+  { id: 'resistances', label: { en: 'Supply voltage and resistors', de: 'Versorgungsspannung und Widerstände' } },
+  { id: 'output', label: { en: 'Output voltage and the upper resistor', de: 'Ausgangsspannung und oberer Widerstand' } },
+];
+
+export const SOURCE = 'U';
+
+/** The resistance of the lower half: $R_2$, or $R_2$ with the load in parallel. */
+const lower = (d: Divider) => (d.rl ? (d.r2 * d.rl) / (d.r2 + d.rl) : d.r2);
+/** The output voltage, across $R_2$. */
+export const outputOf = (d: Divider) => significant((d.u * lower(d)) / (d.r1 + lower(d)), 12);
+
+/**
+ * Draws a divider whose output is a sensible share of the supply (a tenth to nine tenths). With
+ * the output given, it must have few digits; the lower resistor is then worked out from it.
+ */
+export function drawDivider(random: Random, scenario: Scenario, given: string): Divider & { exact: { r2: string } } {
+  return drawUntil(
+    () => {
+      const d = scenario.draw(random);
+      if (given !== 'output') return { ...d, exact: { r2: engine(ohms(d.r2)) } };
+      // The output is given to a tenth of a volt; the lower resistor is what gives exactly that.
+      const u2 = significant(Math.round(outputOf(d) * 10) / 10, 12);
+      const rp = `\\frac{${u2}\\cdot ${d.r1}}{${significant(d.u - u2, 12)}}`;
+      const lowerValue = (u2 * d.r1) / (d.u - u2);
+      const r2 = d.rl ? (lowerValue * d.rl) / (d.rl - lowerValue) : lowerValue;
+      const exact = d.rl ? `\\frac{1}{\\frac{1}{${rp}} - \\frac{1}{${d.rl}}}\\Omega` : `${rp}\\Omega`;
+      return { ...d, r2: significant(r2, 12), exact: { r2: exact } };
+    },
+    (d) => {
+      const share = outputOf(d) / d.u;
+      return d.r2 > 0 && share > 0.1 && share < 0.9 && (given !== 'output' || isNice(outputOf(d), 3));
+    },
+  );
+}
+
+const KIT = circuitKit(['voltageSource', 'resistor', 'wire']);
+
+/** A wire where `element` stands, under the id given. */
+function wireFor(element: EditorElement, id: string): EditorElement {
+  const { a, b } = terminals(element);
+  return { id, kind: 'wire', x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
+}
+
+/** A1: the divider, and two that do not divide: one resistor alone, a wire in place of the other. */
+function models(random: Random, inside: EditorElement[], frameTerminals: ModelOption['terminals'], loaded: boolean): ModelOption[] {
+  const [r1, r2] = [inside.find((e) => e.id === 'R1')!, inside.find((e) => e.id === 'R2')!];
+  const swapped = (from: EditorElement, to: EditorElement) => ({
+    elements: inside.map((e) => (e.id === from.id ? to : e)),
+    terminals: frameTerminals?.map((t) => ({ ...t, part: t.part === from.id ? to.id : t.part })),
+  });
+  const options: ModelOption[] = [
+    {
+      id: 'divider',
+      label: { en: '$R_1$ and $R_2$ in series, the output across $R_2$', de: '$R_1$ und $R_2$ in Reihe, abgegriffen an $R_2$' },
+      elements: inside,
+      terminals: frameTerminals,
+      right: true,
+    },
+    {
+      id: 'lower-only',
+      label: { en: '$R_2$ alone', de: '$R_2$ allein' },
+      ...swapped(r1, wireFor(r1, 'W1x')),
+      why: {
+        en: `Then the output is joined straight to the supply: it always shows the full supply voltage${loaded ? '' : ', whatever $R_2$ is'}. Nothing divides it.`,
+        de: `Dann hängt der Ausgang direkt an der Versorgung: Er zeigt immer die volle Versorgungsspannung${loaded ? '' : ', egal wie groß $R_2$ ist'}. Nichts teilt sie.`,
+      },
+    },
+    {
+      id: 'upper-only',
+      label: { en: '$R_1$ alone, a wire in place of $R_2$', de: '$R_1$ allein, ein Draht statt $R_2$' },
+      ...swapped(r2, wireFor(r2, 'W2x')),
+      why: {
+        en: 'A wire has no voltage across it: the output would always show $0\\,\\mathrm{V}$.',
+        de: 'An einem Draht liegt keine Spannung: Der Ausgang zeigte immer $0\\,\\mathrm{V}$.',
+      },
+    },
+  ];
+  return random.shuffle(options.map((o) => ({ ...o, picture: turnedElements(o.elements, 3) })));
+}
+
+/** The value stations as the variant asks: the output and the current, or the lower resistor. */
+function calculations(d: Divider, given: string): Station[] {
+  const both = (text: string): Localized => ({ en: text, de: text });
+  const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
+  const output: Station = {
+    id: 'output',
+    kind: 'A10',
+    title: { en: 'Output voltage $U_2$', de: 'Ausgangsspannung $U_2$' },
+    question: { en: 'Which voltage lies across $R_2$?', de: 'Welche Spannung liegt an $R_2$?' },
+    check: { type: 'value', part: 'R2', quantity: 'voltage' },
+    placeholder: PLACEHOLDER.voltage,
+    after: ['model'],
+    onFigure: true,
+    cards: ['divider'],
+    caption: { en: 'Follow the supply voltage down through $R_1$ and $R_2$.', de: 'Verfolge die Versorgungsspannung abwärts durch $R_1$ und $R_2$.' },
+    hints: [
+      { text: { en: 'How do two resistors in series share a voltage?', de: 'Wie teilen sich zwei Widerstände in Reihe eine Spannung?' } },
+      {
+        text: d.rl
+          ? { en: 'In the ratio of their resistances; below, $R_2$ and $R_L$ in parallel act as one.', de: 'Im Verhältnis ihrer Widerstände; unten wirken $R_2$ und $R_L$ parallel wie einer.' }
+          : { en: 'In the ratio of their resistances.', de: 'Im Verhältnis ihrer Widerstände.' },
+        card: d.rl ? 'loaded-divider' : 'divider',
+      },
+      { text: both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`) },
+    ],
+    solution: both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`),
+  };
+  const current: Station = {
+    id: 'current',
+    kind: 'A10',
+    title: { en: 'Current through $R_1$', de: 'Strom durch $R_1$' },
+    question: { en: 'Which current flows through $R_1$?', de: 'Welcher Strom fließt durch $R_1$?' },
+    check: { type: 'value', part: 'R1', quantity: 'current' },
+    placeholder: '2.5mA',
+    after: [given === 'output' ? 'model' : 'output'],
+    cards: ['ohm'],
+    hints: [
+      { text: { en: 'Which voltage lies across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' } },
+      { text: { en: 'What the output does not take: $U_1 = U - U_2$.', de: 'Was der Ausgang nicht nimmt: $U_1 = U - U_2$.' }, card: 'series' },
+      { text: both('$I_1 = \\frac{U - U_2}{R_1}$'), card: 'ohm' },
+    ],
+    solution: both('$I_1 = \\frac{U - U_2}{R_1}$'),
+  };
+  if (given === 'output')
+    return [
+      current,
+      {
+        id: 'lower',
+        kind: 'A10',
+        title: { en: 'Lower resistor $R_2$', de: 'Unterer Widerstand $R_2$' },
+        question: { en: 'Which resistance must $R_2$ have?', de: 'Welchen Widerstand muss $R_2$ haben?' },
+        check: { type: 'value', part: 'R2', quantity: 'resistance' },
+        placeholder: PLACEHOLDER.resistance,
+        after: ['current'],
+        cards: ['divider'],
+        hints: d.rl
+          ? [
+              { text: { en: 'Which current flows through $R_2$?', de: 'Welcher Strom fließt durch $R_2$?' } },
+              { text: { en: 'The current from $R_1$ splits between $R_2$ and $R_L$.', de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ auf.' }, card: 'loaded-divider' },
+              { text: both('$R_2 = \\frac{U_2}{I_1 - \\frac{U_2}{R_L}}$') },
+            ]
+          : [
+              { text: { en: 'Which current flows through $R_2$?', de: 'Welcher Strom fließt durch $R_2$?' } },
+              { text: { en: 'In series, the same as through $R_1$.', de: 'In Reihe derselbe wie durch $R_1$.' }, card: 'series' },
+              { text: both('$R_2 = \\frac{U_2}{I_1}$') },
+            ],
+        solution: both(d.rl ? '$R_2 = \\frac{U_2}{I_1 - \\frac{U_2}{R_L}}$' : '$R_2 = \\frac{U_2}{I_1}$'),
+      },
+    ];
+  const stations = [output, current];
+  if (d.rl)
+    stations.push({
+      id: 'load-current',
+      kind: 'A10',
+      title: { en: 'Current through $R_L$', de: 'Strom durch $R_L$' },
+      question: { en: 'Which share of the current goes through the device $R_L$?', de: 'Welcher Teil des Stroms fließt durch das Gerät $R_L$?' },
+      check: { type: 'value', part: 'RL', quantity: 'current' },
+      placeholder: '2.5mA',
+      after: ['output'],
+      cards: ['loaded-divider'],
+      hints: [
+        { text: { en: 'Which voltage lies across $R_L$?', de: 'Welche Spannung liegt an $R_L$?' } },
+        { text: { en: 'The output voltage, as across $R_2$.', de: 'Die Ausgangsspannung, wie an $R_2$.' }, card: 'loaded-divider' },
+        { text: both('$I_L = \\frac{U_2}{R_L}$') },
+      ],
+      solution: both('$I_L = \\frac{U_2}{R_L}$'),
+    });
+  return stations;
+}
+
+export function makeDivider(random: Random, given: string): Worksheet {
+  const scenario = random.pick(SCENARIOS);
+  const d = drawDivider(random, scenario, given);
+  const say = writer({ u: volts(d.u), r1: ohms(d.r1), r2: ohms(d.r2), rl: ohms(d.rl ?? 0), u2: volts(outputOf(d)) });
+  const upper = part({ id: 'R1', kind: 'resistor', r: engine(ohms(d.r1)) });
+  const r2 = part({ id: 'R2', kind: 'resistor', r: d.exact.r2 });
+  // The load side is drawn from the bottom up: R2 first, so that R1 is on top, at the supply's plus.
+  const load = d.rl ? series([parallel([r2, part({ id: 'RL', kind: 'resistor', r: engine(ohms(d.rl)) })]), upper]) : series([r2, upper]);
+  const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }), load);
+  // The divider is what lies on the line of R1 and R2, between them: the load's branch stays outside.
+  const r1At = circuit.elements.find((e) => e.id === 'R1')!;
+  const ends = ['R1', 'R2'].flatMap((id) => Object.values(terminals(circuit.elements.find((e) => e.id === id)!)).map((p) => p!.y));
+  const [top, bottom] = [Math.min(...ends), Math.max(...ends)];
+  const onLine = (e: EditorElement) =>
+    Object.values(terminals(e)).every((p) => p!.x === r1At.x && p!.y >= top && p!.y <= bottom);
+  const members = circuit.elements.filter(onLine).map((e) => e.id);
+  const around = frameAround(circuit.elements, members, KIT, '', []);
+  const [laid] = frameLayouts([around], circuit.elements, KIT);
+  const inside = circuit.elements.filter((e) => members.includes(e.id));
+  const tendency = scenario.tendency(d);
+  const resistorsText = say(
+    (v) => `$R_1 = ${v.r1}$, $R_2 = ${v.r2}$${d.rl ? `, $R_L = ${v.rl}$` : ''}`,
+    (v) => `$R_1 = ${v.r1}$, $R_2 = ${v.r2}$${d.rl ? `, $R_L = ${v.rl}$` : ''}`,
+  );
+  const outputText = say(
+    (v) => `$R_1 = ${v.r1}$${d.rl ? `, $R_L = ${v.rl}$` : ''}; the output is to be $U_2 = ${v.u2}$`,
+    (v) => `$R_1 = ${v.r1}$${d.rl ? `, $R_L = ${v.rl}$` : ''}; am Ausgang sollen $U_2 = ${v.u2}$ liegen`,
+  );
+  const known = given === 'output' ? outputText : resistorsText;
+  const supply = say(
+    (v) => v.u,
+    (v) => v.u,
+  );
+
+  return {
+    id: 'divider',
+    family: 'B8',
+    title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
+    intro: INTRO,
+    scenario: {
+      en: `${scenario.setting.en} Supply: $U = ${supply.en}$; ${known.en}.`,
+      de: `${scenario.setting.de} Versorgung: $U = ${supply.de}$; ${known.de}.`,
+    },
+    tasks: [
+      { en: 'Draw the divider.', de: 'Zeichnen Sie den Teiler.' },
+      given === 'output'
+        ? { en: 'Calculate the current through $R_1$ and the resistance $R_2$ must have.', de: 'Berechnen Sie den Strom durch $R_1$ und den nötigen Widerstand $R_2$.' }
+        : {
+            en: `Calculate the output voltage $U_2$ and the current through $R_1$${d.rl ? ', and the current through $R_L$' : ''}.`,
+            de: `Berechnen Sie die Ausgangsspannung $U_2$ und den Strom durch $R_1$${d.rl ? ', sowie den Strom durch $R_L$' : ''}.`,
+          },
+    ],
+    circuit: circuit.elements.filter((e) => !members.includes(e.id)),
+    frames: [
+      { ...circuit.frames.find((f) => f.id === 'source')!, label: { en: 'Supply', de: 'Versorgung' } },
+      { id: 'divider', label: scenario.label, members: [], terminals: [], closed: true, box: laid.rect },
+    ],
+    frameCards: { source: 'divider', divider: d.rl ? 'loaded-divider' : 'divider' },
+    caption: CAPTION,
+    parts: [
+      {
+        title: { en: 'a) The divider', de: 'a) Der Teiler' },
+        stations: [
+          {
+            id: 'model',
+            kind: 'A1',
+            title: { en: 'What divides the voltage?', de: 'Was teilt die Spannung?' },
+            question: { en: `The frame “${scenario.label.en}” is still empty. Which circuit fits?`, de: `Der Rahmen „${scenario.label.de}“ ist noch leer. Welche Schaltung passt?` },
+            check: { type: 'model', frame: 'divider', options: models(random, inside, around.terminals, !!d.rl) },
+            caption: { en: 'Choose in station 1 what goes into the frame “?”.', de: 'Wähle in Station 1, was in den Rahmen „?“ gehört.' },
+            cards: ['divider'],
+            hints: [
+              { text: { en: 'The output should be a part of the supply voltage, not all of it and not none.', de: 'Der Ausgang soll einen Teil der Versorgungsspannung bekommen, nicht alles und nicht nichts.' } },
+              { text: { en: 'Two resistors in series share the voltage between them.', de: 'Zwei Widerstände in Reihe teilen sich die Spannung.' }, card: 'series' },
+              { text: { en: 'The output is taken across the lower one.', de: 'Abgegriffen wird am unteren.' }, card: 'divider' },
+            ],
+            solution: { en: '$R_1$ and $R_2$ in series; the output is the voltage across $R_2$.', de: '$R_1$ und $R_2$ in Reihe; der Ausgang ist die Spannung an $R_2$.' },
+          },
+        ],
+      },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...calculations(d, given), ownStation(['model'])] },
+      {
+        title: { en: 'c) A change', de: 'c) Eine Änderung' },
+        stations: [
+          {
+            id: 'tendency',
+            kind: 'A7',
+            title: { en: 'What changes?', de: 'Was ändert sich?' },
+            question: tendency.question,
+            check: {
+              type: 'tendency',
+              changes: tendency.changes,
+              quantities: random.shuffle([
+                { id: 'I', symbol: 'I_1', part: 'R1', quantity: 'current' as const },
+                { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' as const },
+                { id: 'U2', symbol: 'U_2', part: 'R2', quantity: 'voltage' as const },
+              ]),
+            },
+            after: ['model'],
+            cards: ['divider'],
+            hints: [
+              { text: { en: 'What happens to the total resistance, and so to the current?', de: 'Was passiert mit dem Gesamtwiderstand, und damit mit dem Strom?' } },
+              { text: tendency.hint, card: 'divider' },
+              { text: { en: '$U_1 + U_2 = U$: what one gains, the other loses.', de: '$U_1 + U_2 = U$: Was der eine gewinnt, verliert der andere.' } },
+            ],
+            solution: tendency.solution,
+          },
+        ],
+      },
+    ],
+    further: [
+      {
+        id: 'supply',
+        kind: 'A22',
+        title: { en: 'A higher supply', de: 'Eine höhere Versorgung' },
+        question: writer({ u: volts(significant(d.u * 1.5, 12)) })(
+          (v) => `The supply is raised to $${v.u}$. Which voltage lies across $R_2$ now?`,
+          (v) => `Die Versorgung wird auf $${v.u}$ erhöht. Welche Spannung liegt jetzt an $R_2$?`,
+        ),
+        check: { type: 'value', part: 'R2', quantity: 'voltage', changes: [{ part: SOURCE, set: { u: engine(volts(significant(d.u * 1.5, 12))) } }] },
+        placeholder: PLACEHOLDER.voltage,
+        after: ['model'],
+        cards: ['divider'],
+        hints: [
+          { text: { en: 'Does the ratio of the divider change?', de: 'Ändert sich das Verhältnis des Teilers?' } },
+          { text: { en: 'No: the resistors stay, so the output keeps its share of the supply.', de: 'Nein: Die Widerstände bleiben, also behält der Ausgang seinen Anteil an der Versorgung.' }, card: 'divider' },
+          { text: { en: 'One and a half times the supply, one and a half times the output.', de: 'Anderthalbfache Versorgung, anderthalbfacher Ausgang.' } },
+        ],
+        solution: { en: 'The output grows in proportion: $1.5 \\cdot U_2$.', de: 'Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$.' },
+      },
+    ],
+    cards: [
+      {
+        id: 'divider',
+        title: { en: 'Voltage divider', de: 'Spannungsteiler' },
+        body: [
+          {
+            en: 'Two resistors in series share the supply voltage in the ratio of their resistances. The output is the voltage across the lower one.',
+            de: 'Zwei Widerstände in Reihe teilen sich die Versorgungsspannung im Verhältnis ihrer Widerstände. Der Ausgang ist die Spannung am unteren.',
+          },
+          {
+            en: 'A sensor whose resistance changes (an NTC with heat, an LDR with light) turns into a voltage a microcontroller can read this way.',
+            de: 'Ein Sensor, dessen Widerstand sich ändert (ein NTC mit der Wärme, ein LDR mit dem Licht), wird so zu einer Spannung, die ein Mikrocontroller lesen kann.',
+          },
+        ],
+        formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
+        figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
+      },
+      {
+        id: 'loaded-divider',
+        title: { en: 'Loaded divider and current divider', de: 'Belasteter Teiler und Stromteiler' },
+        body: [
+          {
+            en: 'A load $R_L$ across the output lies in parallel with $R_2$: together they are smaller than $R_2$, so the output sags. The larger $R_L$ against $R_2$, the less it sags.',
+            de: 'Eine Last $R_L$ am Ausgang liegt parallel zu $R_2$: Zusammen sind sie kleiner als $R_2$, also sinkt die Ausgangsspannung. Je größer $R_L$ gegenüber $R_2$, desto weniger sinkt sie.',
+          },
+          {
+            en: 'The current from $R_1$ splits between $R_2$ and $R_L$ in the inverse ratio of their resistances: the smaller one takes more. That is the current divider.',
+            de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ im umgekehrten Verhältnis ihrer Widerstände auf: Der kleinere nimmt mehr. Das ist der Stromteiler.',
+          },
+        ],
+        formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
+        figure: {
+          elements: loop(
+            part({ id: 'U', kind: 'voltageSource', u: '10V' }),
+            series([parallel([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'RL', kind: 'resistor', r: '10k\\Omega' })]), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })]),
+          ).elements,
+        },
+      },
+      SERIES_CARD,
+      OHM,
+    ],
+  };
+}
+
+export const DIVIDER: WorksheetGenerator = {
+  id: 'divider',
+  family: 'B8',
+  title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
+  given: GIVEN,
+  make: makeDivider,
+};
