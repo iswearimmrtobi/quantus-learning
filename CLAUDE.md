@@ -17,12 +17,13 @@ npm run dev          # builds the engine to WASM (npm run engine), then the Vite
 npm run build        # engine + site into dist/
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
+npm test             # Vitest (jsdom); needs the engine built, the tests call it
 cargo test --manifest-path engine/Cargo.toml
 cargo test --manifest-path engine/Cargo.toml solves_a_one_loop_network   # a single test
 ```
 
-There are no frontend tests yet. CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run
-engine`, typecheck and `vite build`.
+CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, typecheck, `npm test`
+and `vite build`.
 
 ## Architecture
 
