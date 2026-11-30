@@ -40,8 +40,9 @@ and `vite build`.
   Tauri imports to empty stubs in `src/engine/tauri-stubs.ts`. Quantus frontend modules are
   imported as `@quantus/…` (= `quantus/desktop/src`), repo files as `@quantus-root/…`. React,
   KaTeX and MathLive are deduped so the submodule never brings a second copy.
-- `src/` is the learning app only: lessons (`src/lessons/index.ts`, circuits loaded from Quantus's
-  `example_circuits`), answer checking (`src/check.ts`: the engine evaluates
+- `src/` is the learning app only: worksheets (`src/worksheet/`: the model of worksheets and
+  stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: the
+  worksheets themselves, circuits loaded from Quantus's `example_circuits`), answer checking (`src/check.ts`: the engine evaluates
   `|answer / expected|`, a dimensionless ≈1 is right), settings in local storage (`src/settings.ts`:
   language, theme, and the "aids" the editor draws — whatever is off the learner works out), and
   the app's own en/de texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring
