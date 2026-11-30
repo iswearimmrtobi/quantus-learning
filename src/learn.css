@@ -249,3 +249,19 @@
 .learn-lessons a:hover {
   background: var(--surface-hover);
 }
+
+/* The page's type, as in the example worksheet; the figure keeps the Quantus fonts. */
+.learn-app {
+  font-family: Barlow, system-ui, sans-serif;
+}
+.learn-app h1,
+.learn-app h2,
+.learn-app h3 {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  letter-spacing: -0.01em;
+}
+.learn-circuit,
+.learn-circuit :is(h1, h2, h3) {
+  font-family: var(--sans);
+  letter-spacing: normal;
+}
