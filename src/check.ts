@@ -1,7 +1,8 @@
-import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
+import { api, ApiError, type CircuitValue, type Kirchhoff, type LearnerResult } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
 import { checkAssign, checkChoice, checkItems, checkModel } from './worksheet/answers';
+import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
@@ -10,6 +11,26 @@ export interface Context {
   solution: Kirchhoff | null;
   /** The worksheet's other value stations, to notice an answer that belongs to one of them. */
   others?: { title: Localized; check: ValueCheck }[];
+  /** The marks on the figure, the learner's with the engine's for what they are not asked to draw. */
+  drawing?: Drawing;
+}
+
+/** The rules in the learner's marks, the circuit solved anew with them. */
+export async function learnerOf(context: Context): Promise<LearnerResult | null> {
+  if (!context.drawing) return null;
+  try {
+    const solved = await api.solveKirchhoff({ ...toKirchhoffRequest(context.elements), learner: toLearnerRequest(context.drawing, context.elements) });
+    return solved.learner ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** A8: the terms of the rule a station asks the signs of, in the learner's marks. */
+export function ruleOf(wanted: Check & { type: 'signs' }, learner: LearnerResult | null | undefined) {
+  if (!learner) return null;
+  const rule = wanted.rule === 'loop' ? learner.loops[wanted.index] : learner.junctions.filter((j) => !j.dropped)[wanted.index];
+  return rule && rule.terms.length ? rule : null;
 }
 
 /** `elements` with `changes` made. */
@@ -175,6 +196,19 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       const right = await tendencies(wanted, context);
       return right ? checkItems(right, answer as Record<string, string>) : { kind: 'waiting' };
     }
+    case 'arrows':
+    case 'junctions':
+    case 'loops': {
+      const drawing = context.drawing;
+      const learner = await learnerOf(context);
+      if (!drawing || !learner) return { kind: 'waiting' };
+      if (wanted.type === 'arrows') return checkArrows(wanted, drawing, learner, context.elements);
+      return wanted.type === 'junctions' ? checkJunctions(drawing.junctions, learner) : checkLoops(drawing.loops, learner);
+    }
+    case 'signs': {
+      const rule = ruleOf(wanted, await learnerOf(context));
+      return rule ? checkSigns(rule.terms, answer as Record<string, string>) : { kind: 'waiting' };
+    }
   }
 }
 
@@ -194,6 +228,8 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
       const right = await tendencies(wanted, context);
       return right && wanted.quantities.map((q) => `${q.symbol}\\,${ARROWS[right[q.id]]}`).join(',\\quad ');
     }
+    case 'signs':
+      return ruleOf(wanted, await learnerOf(context))?.latex ?? null;
     default:
       return null;
   }

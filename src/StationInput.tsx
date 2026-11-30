@@ -1,5 +1,6 @@
 import { CircuitPicture } from '@quantus/circuit/picture';
-import type { Context } from './check';
+import { ruleOf, type Context } from './check';
+import type { Tool } from './useFigureMarks';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
 import { Katex } from '@quantus/components/Katex';
@@ -17,6 +18,8 @@ interface Props {
   placeholder?: string;
   /** What the last check said, to mark the items it found wrong. */
   verdict: Verdict | null;
+  /** For A2: which arrows a tap places, and whether a voltage arrow waits for its second point. */
+  figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
@@ -31,7 +34,7 @@ const TENDENCIES: { id: Tendency; sign: string }[] = [
  * model among small pictures, a symbol for each value given, options of a question, a tendency
  * for each quantity.
  */
-export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   switch (check.type) {
@@ -151,6 +154,48 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
             </li>
           ))}
         </ul>
+      );
+    }
+    case 'arrows': {
+      const both = check.currents && check.voltages && !check.given?.length;
+      return (
+        <>
+          {both && figure && (
+            <span className="learn-options chips" role="radiogroup" aria-label={t('tool')}>
+              {(['current', 'voltage'] as const).map((tool) => (
+                <label key={tool} className={`${figure.tool === tool ? 'chosen' : ''} learn-tool-${tool}`}>
+                  <input type="radio" name={`${id}-tool`} checked={figure.tool === tool} disabled={disabled} onChange={() => figure.onTool(tool)} />
+                  <span>{t(`tool.${tool}`)}</span>
+                </label>
+              ))}
+            </span>
+          )}
+          {figure?.pending && <span className="learn-muted">{t('tool.second')}</span>}
+        </>
+      );
+    }
+    case 'junctions':
+    case 'loops':
+      return null;
+    case 'signs': {
+      const rule = ruleOf(check, context.solution?.learner);
+      if (!rule) return <span className="learn-muted">{t('signs.waiting')}</span>;
+      const chosen = answer as Record<string, string>;
+      const wrong = verdict?.kind === 'some' ? verdict.wrong : [];
+      return (
+        <span className="learn-signs" role="group" aria-label={t('answer')}>
+          {rule.terms.map((term, k) => (
+            <span key={k} className={wrong.includes(String(k)) ? 'learn-term wrong' : 'learn-term'}>
+              <select aria-label={t('signs.sign')} value={chosen[k] ?? ''} disabled={disabled} onChange={(e) => onAnswer({ ...chosen, [k]: e.target.value })}>
+                <option value="">±</option>
+                <option value="+">+</option>
+                <option value="-">−</option>
+              </select>
+              <Katex latex={term.latex} />
+            </span>
+          ))}
+          <Katex latex="= 0" />
+        </span>
       );
     }
   }

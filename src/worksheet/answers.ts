@@ -14,6 +14,13 @@ export function emptyAnswer(check: Check): Answer {
       return {};
     case 'choice':
       return [];
+    case 'signs':
+      return {};
+    case 'arrows':
+    case 'junctions':
+    case 'loops':
+      // The marks on the figure are the answer.
+      return '';
   }
 }
 
@@ -33,6 +40,12 @@ export function ready(check: Check, answer: Answer): boolean {
       return (answer as string[]).length > 0;
     case 'tendency':
       return check.quantities.every((q) => (answer as Record<string, string>)[q.id]);
+    case 'signs':
+      return Object.keys(answer as Record<string, string>).length > 0;
+    case 'arrows':
+    case 'junctions':
+    case 'loops':
+      return true;
   }
 }
 

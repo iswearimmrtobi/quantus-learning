@@ -3,6 +3,7 @@ import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
+import type { ArrowsAsked, Drawing, Problem } from './drawing';
 
 /**
  * A worksheet (design/layout.md): one task family's scenario on a circuit, its parts a), b), c)
@@ -69,7 +70,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11' | 'A14' | 'A22';
+export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A10' | 'A11' | 'A14' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -155,7 +156,25 @@ export type Check =
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */
-  | { type: 'tendency'; changes: Change[]; quantities: (Named & { part: string; quantity: Quantity })[] };
+  | { type: 'tendency'; changes: Change[]; quantities: (Named & { part: string; quantity: Quantity })[] }
+  /**
+   * A2: arrows drawn on the figure. `given`: current arrows already there, in random directions
+   * (the learner fits the voltage arrows to them).
+   */
+  | ({ type: 'arrows'; given?: { id: string; forward: boolean }[] } & ArrowsAsked)
+  /** A3: the junctions marked on the figure. */
+  | { type: 'junctions' }
+  /** A4: loops drawn in the meshes of the figure. */
+  | { type: 'loops' }
+  /**
+   * A8: the sign of each term of a rule in the learner's own arrows: the junction rule of the
+   * `index`-th junction that is not left out, or the rule of the `index`-th loop.
+   */
+  | { type: 'signs'; rule: 'junction' | 'loop'; index: number };
+
+/** The stations that are answered on the figure. */
+export const ON_FIGURE = ['arrows', 'junctions', 'loops'] as const;
+export const onFigure = (check: Check): check is Extract<Check, { type: (typeof ON_FIGURE)[number] }> => (ON_FIGURE as readonly string[]).includes(check.type);
 
 /**
  * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong
@@ -168,7 +187,9 @@ export type Verdict =
   | { kind: 'swapped'; with: Localized }
   | { kind: 'unreadable'; reason: string }
   | { kind: 'explained'; why: Localized[]; missing: boolean }
-  | { kind: 'some'; wrong: string[] };
+  | { kind: 'some'; wrong: string[] }
+  /** The marks drawn on the figure: what is wrong with them, and which marks are (by `markKey`). */
+  | { kind: 'marks'; problems: Problem[]; wrong: string[] };
 
 /** A11: the quantity chosen and the value found for it. */
 export interface OwnAnswer {
@@ -179,9 +200,9 @@ export interface OwnAnswer {
 
 /**
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
- * its value; or a choice per item, by the item's key.
+ * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string>;
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {

@@ -233,3 +233,29 @@ export function network(random: Random, parts: Part[], shape: 'series' | 'parall
   };
   return mixed(parts, true, 0);
 }
+
+/**
+ * Branches standing side by side between a top and a bottom rail, each laid from the top down
+ * (a source's plus terminal first is at the top), `across` apart: the circuit of Kirchhoff's rules,
+ * with a junction where each inner branch meets a rail.
+ */
+export function ladder(branches: Net[], spacing: Partial<Spacing> = {}): Circuit {
+  const space = { ...SPACING, ...spacing };
+  const layout = new Layout(space);
+  const blocks = branches.map((net) => layout.block(net));
+  const height = Math.max(...blocks.map((b) => b.w));
+  const elements: EditorElement[] = [];
+  const frames: Block['frames'] = [];
+  blocks.forEach((block, k) => {
+    const x = k * space.across;
+    const standing = turned(block, 1);
+    elements.push(...standing.elements.map((e) => ({ ...e, x: e.x + x, ...(e.kind === 'wire' ? { x2: e.x2! + x } : {}) })));
+    frames.push(...standing.frames.map((f) => ({ ...f, ends: f.ends.map((p) => ({ x: p.x + x, y: p.y })) as [Point, Point] })));
+    if (block.w < height) elements.push(layout.wire({ x, y: block.w }, { x, y: height }));
+  });
+  for (let k = 1; k < blocks.length; k++) {
+    elements.push(layout.wire({ x: (k - 1) * space.across, y: 0 }, { x: k * space.across, y: 0 }));
+    elements.push(layout.wire({ x: (k - 1) * space.across, y: height }, { x: k * space.across, y: height }));
+  }
+  return { elements, frames: frames.map((f) => framed(f, elements)) };
+}

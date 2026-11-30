@@ -11,8 +11,9 @@ import { Rich } from './Rich';
 import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
+import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
-import type { Variant, Worksheet } from './worksheet/model';
+import { onFigure, type Variant, type Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
 
@@ -88,14 +89,18 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   }, [preview, slots]);
   previewing.current = changes !== null;
   const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
+  const active = current(slots, states)?.station ?? undefined;
+  const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
+  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown });
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({
       elements: shown,
       solution,
       others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
+      drawing: marks.drawing,
     }),
-    [shown, solution, slots],
+    [shown, solution, slots, marks.drawing],
   );
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
@@ -110,6 +115,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       context={context}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
+        if (slot.station && onFigure(slot.station.check)) marks.setWrong(new Set(verdict.kind === 'marks' ? verdict.wrong : []));
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
       }}
       figureId={FIGURE_ID}
@@ -121,8 +127,12 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
         setFrame(null);
       }}
       onHint={() => update(slot.id, (state) => ({ ...state, hints: Math.min(3, state.hints + 1) }))}
-      onShowSolution={() => update(slot.id, (state) => ({ ...state, solutionShown: true }))}
+      onShowSolution={() => {
+        update(slot.id, (state) => ({ ...state, solutionShown: true }));
+        if (slot.station) marks.showSolution(slot.station);
+      }}
       language={language}
+      figure={slot.station === active && active?.check.type === 'arrows' ? { tool: marks.tool, onTool: marks.setTool, pending: marks.pending !== null } : undefined}
     />
   );
 
@@ -181,8 +191,13 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
               aids={aids}
               language={language}
               onSolved={solved}
+              learner={changes ? undefined : marks.learner}
+              drawing={changes ? undefined : marks.drawn}
+              wrong={marks.wrong}
+              taps={changes ? undefined : marks.taps}
               frames={frames}
               onTapFrame={(tapped) => {
+                if (!changes && marks.tapFrame(tapped)) return;
                 setFrame(tapped);
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
@@ -192,7 +207,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
           </div>
         </div>
         <div className="learn-stations">
-          {layout.parts.map((part, index) => (
+          {layout.parts.map((part, index) => part.slots.length > 0 && (
             <section key={index}>
               <h2 className="learn-part">
                 <Rich text={local(part.title)} />

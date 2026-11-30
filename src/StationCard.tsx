@@ -4,9 +4,10 @@ import { checkStation, solutionValue, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
+import type { Tool } from './useFigureMarks';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
 import { changesOf, emptyAnswer, ready } from './worksheet/answers';
-import type { Answer, InfoCard, Verdict } from './worksheet/model';
+import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
 interface Props {
@@ -28,6 +29,8 @@ interface Props {
   previewing: boolean;
   onPreview(): void;
   language: string;
+  /** For a station on the figure: which arrows a tap places, and so on. */
+  figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -48,6 +51,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
     }
     case 'some':
       return verdict.wrong.length === 1 ? t('check.someOne') : t('check.some', { n: String(verdict.wrong.length) });
+    case 'marks':
+      return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:
       return t(`check.${verdict.kind}`);
   }
@@ -57,7 +62,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -92,11 +97,13 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   // A quantity of one's own can be checked again and again.
   const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
   const submit = async () => {
-    if (!ready(station.check, answer)) return;
-    const verdict = await checkStation(station.check, answer, context);
+    // On the figure, the marks drawn are the answer.
+    const given = onFigure(station.check) && context.drawing ? context.drawing : answer;
+    if (!ready(station.check, given)) return;
+    const verdict = await checkStation(station.check, given, context);
     setShown(verdict);
     // Only a real check counts; "still being solved" is not a try.
-    if (verdict.kind !== 'waiting') onChecked(answer, verdict);
+    if (verdict.kind !== 'waiting') onChecked(given, verdict);
   };
 
   return (
@@ -135,6 +142,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           context={context}
           placeholder={station.placeholder}
           verdict={shown}
+          figure={figure}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}

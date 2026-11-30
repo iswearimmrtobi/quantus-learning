@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, ApiError, type Kirchhoff } from '@quantus/api';
+import { api, ApiError, type Kirchhoff, type LearnerRequest } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type Shown } from '@quantus/circuit/model';
 import { currentArrows, KirchhoffOverlay, overlayLabels, overlayReserved, voltageArrows, type Hover } from '@quantus/components/KirchhoffOverlay';
 import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
 import type { Frame } from '@quantus/schematic/frames';
+import type { Face } from '@quantus/schematic/taps';
+import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
 import type { Aids } from './settings';
+import type { Drawing } from './worksheet/drawing';
 import { useLearnT } from './texts';
 
 /** The figure is the Quantus editor without its own controls, fitted to the column, not editable. */
@@ -30,20 +33,34 @@ interface Props {
   values?: boolean;
   /** Parts marked, such as the ones a change touched. */
   marked?: string[];
+  /** The learner's conventions, sent with the circuit: the solution's `learner` writes the rules in them. */
+  learner?: LearnerRequest;
+  /** The learner's marks to draw, and those a check found wrong. */
+  drawing?: Drawing;
+  wrong?: ReadonlySet<string>;
+  /** Taps on the figure, while a station asks for marks on it. */
+  taps?: {
+    part?(element: EditorElement): void;
+    wire?(wire: EditorElement): void;
+    face?(face: Face): void;
+    node?(point: { x: number; y: number }): void;
+  };
 }
+
+const NONE: ReadonlySet<string> = new Set();
 
 /**
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [shown, setShown] = useState<Shown>({ ...SHOWN, voltage: false, current: false });
 
-  const request = useMemo(() => toKirchhoffRequest(elements), [elements]);
+  const request = useMemo(() => ({ ...toKirchhoffRequest(elements), learner }), [elements, learner]);
 
   useEffect(() => {
     let current = true;
@@ -78,15 +95,17 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
     const voltages = aids.voltageArrows ? voltageArrows(solution, elements) : [];
     // The overlay draws a loop for each of the solution's; without the aid it gets none.
     const drawn: Kirchhoff = aids.loops ? solution : { ...solution, loops: [] };
+    const own = drawing ? layMarks(drawing, elements, solution.learner, language) : null;
     return {
       drawn,
       junctions,
       arrows,
       voltages,
-      labels: overlayLabels(drawn, junctions, arrows),
-      reserved: overlayReserved(drawn, [...arrows, ...voltages]),
+      own,
+      labels: [...overlayLabels(drawn, junctions, arrows), ...(own ? marksLabels(own) : [])],
+      reserved: [...overlayReserved(drawn, [...arrows, ...voltages]), ...(own ? marksReserved(own) : [])],
     };
-  }, [solution, elements, aids]);
+  }, [solution, elements, aids, drawing, language]);
 
   const highlight = useMemo(
     () => (hover?.kind === 'loop' && aids.loops ? solution?.loops[hover.index]?.members.map((m) => m.id) : marked),
@@ -107,17 +126,24 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       fields={IDEAL_FIELDS}
       // The values at the parts would give the answers away; they show with the working only.
       results={aids.working || values ? solution?.elements : undefined}
+      onTapPart={taps?.part}
+      onTapWire={taps?.wire}
+      onTapFace={taps?.face}
+      onTapNode={taps?.node}
       overlay={
         marks && (
-          <KirchhoffOverlay
-            solution={marks.drawn}
-            junctions={marks.junctions}
-            arrows={marks.arrows}
-            voltages={marks.voltages}
-            hover={hover}
-            onHover={setHover}
-            onFlip={flip}
-          />
+          <>
+            <KirchhoffOverlay
+              solution={marks.drawn}
+              junctions={marks.junctions}
+              arrows={marks.arrows}
+              voltages={marks.voltages}
+              hover={hover}
+              onHover={setHover}
+              onFlip={flip}
+            />
+            {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} />}
+          </>
         )
       }
       labels={marks?.labels}

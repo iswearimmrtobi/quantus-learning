@@ -740,3 +740,42 @@ body {
   min-width: 44px;
   justify-content: center;
 }
+
+/* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */
+.learn-marks {
+  pointer-events: none;
+}
+.learn-current line {
+  stroke: var(--learn-copper);
+  stroke-width: 1.6;
+}
+.learn-current polygon {
+  fill: var(--learn-copper);
+}
+.learn-voltage line,
+.learn-voltage polyline {
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 1.4;
+}
+.learn-junction {
+  fill: var(--learn-ink);
+}
+.learn-current.wrong line,
+.learn-voltage.wrong line,
+.learn-voltage.wrong polyline,
+.learn-loop.wrong path {
+  stroke: var(--learn-red);
+}
+.learn-current.wrong polygon,
+.learn-loop.wrong polygon,
+.learn-loop.wrong .kirchhoff-loop-name,
+.learn-junction.wrong {
+  fill: var(--learn-red);
+}
+.learn-current-name {
+  color: var(--learn-copper);
+}
+.learn-voltage-name {
+  color: var(--learn-blue);
+}
