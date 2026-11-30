@@ -29,7 +29,10 @@ A lesson is a worksheet of stations, done in order; a station unlocks when the o
 - [ ] The worksheet layout of design/layout.md: header with "Gegeben", "Neue Aufgabe", "Infokarten";
       task card and figure sticky on the left, stations on the right; Weiterdenken; Protokoll
 - [ ] Quantus editor: embedded mode without palette, toolbar and status bar; taps on parts, wires,
-      faces; labelled frames (in the Quantus repo)
+      faces (in the Quantus repo)
+- [ ] Component frames (design/layout.md § Component frames): a dashed, labelled frame around the
+      parts that model one real device (Batterie = U_q + R_i), with terminals A, B; closed or open;
+      a `Frame` element in the Quantus schematic model, drawn by the editor and `picture.tsx`
 
 - [ ] Station kinds
   - [ ] Choice with pictures: e.g. which model is a real source (ideal source + R in series, …);
@@ -70,6 +73,16 @@ With an aid off, the learner draws it on the circuit and the app checks it.
 - [ ] Values that come out nicely (E-series resistors, round voltages), exact answers from Quantus
 - [ ] A seed in the URL: the same link gives the same task (homework, comparing answers)
 
+## 3b. Exam tasks
+
+Long real-life tasks over several families, as in exams (design/exercise-types.md § D, E).
+
+- [ ] Families declare what they build on; a family is offered once those are done
+- [ ] Exam task = scenario + parts drawn from families' stations; later parts use earlier results
+- [ ] Carried results: a later part checked against the learner's own wrong earlier value
+- [ ] Exam mode: aids and hints off, no locks, points per part in the Protokoll
+- [ ] First exam task: Wohnmobil (B6, B3, B5, B22, B2, B10)
+
 ## 4. Knowledge
 
 - [ ] Info cards: real source, open circuit and short circuit, reference arrow systems, junction
@@ -99,6 +112,9 @@ With an aid off, the learner draws it on the circuit and the app checks it.
 - [ ] Own design, as in the example: paper and ink, copper currents, blue voltages, green/red
       test lamps; light and dark; Quantus themes stay for the editor
 - [ ] Phone layout: task, circuit, stations stacked; the editor usable by touch
+- [ ] Device classes (desktop, tablet, phone): stations that do not fit a device (building a
+      circuit, sketching a graph) are replaced or skipped there, never blocking the worksheet
+      (design/exercise-types.md § F)
 - [ ] Texts in `locales/` files like Quantus, checked for completeness
 - [ ] Load the engine lazily and split the bundle; offline as a PWA
 - [ ] Tests: Vitest for the checks and generators, a browser test of a lesson in CI

@@ -132,6 +132,66 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 - **Difficulty**: the aids in the settings (junctions, arrows, loops, working) and the number of
   hints decide how much the learner does alone; the stations stay the same.
 
+---
+
+## D. Building on each other
+
+Most families build on others; a family is offered (not forced) once the ones it builds on are done.
+
+```
+B1 Ohm/power ─┬─ B2 energy and cost
+              ├─ B3 line resistance
+              ├─ B4 series ──┬─ B8 divider ── B11 bridge
+              └─ B5 parallel ┴─ B7 mixed ─┬─ B10 Kirchhoff ── B12 equivalent source
+B4 + B5 ── B6 real sources ───────────────┘
+B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
+B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
+```
+
+Stations build on each other the same way inside a worksheet (A2 arrows before A8 signs before
+A9 equation), and the short drills of a family (one value, one loop) come before its long tasks.
+
+## E. Exam tasks (Prüfungsaufgaben)
+
+Exams ask longer tasks from real life that run through several families at once. An exam task is
+one scenario with parts a), b), c) …, each part a family's worksheet section, and later parts use
+the results of earlier ones.
+
+Example, **Wohnmobil**: a) model the battery from two measurements (B6); b) the voltage drop on the
+5 m cable to the fridge (B3); c) fridge, lights and pump in parallel: total current, does the 15 A
+fuse hold (B5, B22); d) how long the battery lasts overnight (B2); e) the solar panel charges while
+the fridge runs: currents with Kirchhoff (B10). Others: **Werkstatt** (tool battery, extension
+reel, loaded divider of a sensor), **Fahrrad** (dynamo, LED lights with series resistor, bridge
+for a speed sensor), **Smart Home** (gates for the alarm, number systems of the sensor values).
+
+- **Carried results (Folgefehler)**: a later part is checked against the learner's own earlier
+  result when that was wrong, as an examiner would; the feedback says so.
+- **Generated like the rest**: scenario, values and which parts appear are drawn per seed; the
+  parts are the families' own stations, nothing written twice.
+- **Exam mode**: aids off, no hints, no lock between parts, points per part instead of the
+  station badges; the Protokoll shows the points. Practice mode (hints, locks) stays the default.
+- **Unlocked** when the families it uses are done (section D), or at once from a teacher link.
+
+## F. Devices
+
+From desktop to phone. A station that needs more room or a finer pointer than the device has is
+**not offered** there; no cramped version.
+
+| Device | Detection | Not offered |
+|---|---|---|
+| Desktop, laptop | ≥ 900 px wide, fine pointer | – |
+| Tablet | ≥ 600 px, touch | A15 build the circuit (unless the editor proves usable by touch) |
+| Phone | < 600 px | A15 build the circuit; A20 sketching a graph (reading one stays); A16 on networks too large to tap reliably |
+
+- Tapping stations (A2, A3, A4, A17, A18) stay on the phone: the figure can be zoomed and panned,
+  touch targets ≥ 44 px, and the tapped part is highlighted before it counts.
+- A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
+  circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
+  line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:
+  the next station unlocks.
+- Families and exam tasks state which stations they lose on a phone; a family that is mostly
+  A15 (B16 filters) is listed but marked for larger screens.
+
 ## Order of building
 
 1. The worksheet frame (layout, stations, hints, Protokoll) with A1, A5, A6, A7, A10, A11, A22;
@@ -141,3 +201,6 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 4. A15, A19, A20, A21; families B2, B3, B12.
 5. Digital: A25, A26; families B19–B21.
 6. Core work for B9, B13–B18 one family at a time.
+
+Device rules (F) hold from step 1; exam tasks (E) come after step 3, when B2, B3, B5, B6 and B10
+exist for the first one (Wohnmobil).
