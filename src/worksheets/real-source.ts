@@ -4,7 +4,8 @@ import { loop, part, series, type LaidFrame } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import type { InfoCard, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM } from './cards';
 import { capital, writer, type Language } from './text';
 
 /**
@@ -167,6 +168,64 @@ function circuitOf(values: Values) {
 
 const KIT = circuitKit(['voltageSource', 'resistor', 'wire']);
 
+/** A battery of 12 V with 50 mΩ inside, feeding 2 Ω, for the cards. */
+const EXAMPLE = circuitOf({ uq: 12, ri: 0.05, rl: 2, i: 0, ukl: 0, ik: 0 }).elements;
+
+/** The info cards: the real source, open circuit and short circuit, power; and Ohm's law. */
+export const CARDS: InfoCard[] = [
+  {
+    id: 'real-source',
+    title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
+    body: [
+      {
+        en: 'A battery is modelled as an ideal source voltage $U_q$ with an inner resistance $R_i$ in series. Without a load no current flows, and the terminals show $U_q$ itself.',
+        de: 'Eine Batterie wird als ideale Quellenspannung $U_q$ mit einem Innenwiderstand $R_i$ in Reihe beschrieben. Ohne Last fließt kein Strom, und an den Klemmen liegt $U_q$ selbst.',
+      },
+      {
+        en: 'With a load the current $I$ also flows through $R_i$: the voltage $R_i \cdot I$ drops inside the battery and is missing at the terminals. The more current, the lower the terminal voltage $U_{\mathrm{Kl}}$.',
+        de: 'Mit Last fließt der Strom $I$ auch durch $R_i$: Die Spannung $R_i \cdot I$ fällt in der Batterie ab und fehlt an den Klemmen. Je mehr Strom, desto kleiner die Klemmenspannung $U_{\mathrm{Kl}}$.',
+      },
+    ],
+    formula: 'U_{\mathrm{Kl}} = U_q - R_i \cdot I \qquad I = \frac{U_q}{R_i + R_L}',
+    figure: { elements: EXAMPLE },
+  },
+  {
+    id: 'open-short',
+    title: { en: 'Open circuit and short circuit', de: 'Leerlauf und Kurzschluss' },
+    body: [
+      {
+        en: 'Open circuit: nothing is connected, no current flows, nothing drops across $R_i$. A voltmeter at the terminals shows the open-circuit voltage $U_0 = U_q$.',
+        de: 'Leerlauf: Nichts ist angeschlossen, es fließt kein Strom, an $R_i$ fällt nichts ab. Ein Voltmeter an den Klemmen zeigt die Leerlaufspannung $U_0 = U_q$.',
+      },
+      {
+        en: 'Short circuit: the terminals are joined, $R_L = 0$. All of $U_q$ lies across $R_i$, and the short-circuit current $I_k$ flows: the most the battery can give, and dangerous for it.',
+        de: 'Kurzschluss: Die Klemmen sind verbunden, $R_L = 0$. Die ganze $U_q$ liegt an $R_i$, und der Kurzschlussstrom $I_k$ fließt: das Höchste, was die Batterie hergibt, und gefährlich für sie.',
+      },
+      {
+        en: 'Two measurements give the inner resistance: from the open-circuit voltage and the short-circuit current, or from the voltage without and with a load.',
+        de: 'Zwei Messungen ergeben den Innenwiderstand: aus Leerlaufspannung und Kurzschlussstrom, oder aus der Spannung ohne und mit Last.',
+      },
+    ],
+    formula: 'I_k = \frac{U_q}{R_i} \qquad R_i = \frac{U_q}{I_k} = \frac{U_0 - U_{\mathrm{Kl}}}{I}',
+  },
+  {
+    id: 'power',
+    title: { en: 'Power and efficiency', de: 'Leistung und Wirkungsgrad' },
+    body: [
+      {
+        en: 'The battery converts $P_q = U_q \cdot I$; the load takes $P_L = U_{\mathrm{Kl}} \cdot I = R_L \cdot I^2$. The rest heats the battery. The efficiency is the share that reaches the load.',
+        de: 'Die Batterie setzt $P_q = U_q \cdot I$ um; die Last nimmt $P_L = U_{\mathrm{Kl}} \cdot I = R_L \cdot I^2$ auf. Der Rest erwärmt die Batterie. Der Wirkungsgrad ist der Anteil, der bei der Last ankommt.',
+      },
+      {
+        en: 'The load takes the most power when $R_L = R_i$ (load matching). Then only half the power reaches it: $\eta = 50\,\%$. Batteries are run far from that, with $R_L \gg R_i$.',
+        de: 'Die Last nimmt die größte Leistung auf, wenn $R_L = R_i$ (Leistungsanpassung). Dann kommt nur die Hälfte bei ihr an: $\eta = 50\,\%$. Batterien betreibt man weit davon entfernt, mit $R_L \gg R_i$.',
+      },
+    ],
+    formula: '\eta = \frac{P_L}{P_q} = \frac{U_{\mathrm{Kl}}}{U_q} = \frac{R_L}{R_i + R_L}',
+  },
+  OHM,
+];
+
 type Say = ReturnType<typeof writer<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>>;
 
 /** What happens, and what the task gives as it would be on paper. */
@@ -237,13 +296,14 @@ export function makeRealSource(random: Random, given: string): Worksheet {
       { id: 'battery', label: scenario.source, members: [], terminals: [], closed: true, box: laid.rect },
       { ...(load as LaidFrame), label: scenario.load },
     ],
+    frameCards: { battery: 'real-source', load: 'ohm' },
     caption: {
       en: 'Tap the label of a frame to see what it stands for.',
       de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
     },
     parts: [],
     further: [],
-    cards: [],
+    cards: CARDS,
   };
 }
 

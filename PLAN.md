@@ -172,7 +172,7 @@ B4, B5, B8 are worksheets.
         series and in parallel; load matching and efficiency
   - [x] Gegeben variants: open-circuit voltage, terminal voltage, current, …
   - [ ] Worksheet: A1, A5, A6, A10, A11, A22 (A2 and A8 follow in 6.9)
-  - [ ] Info cards: real source, open circuit and short circuit, power
+  - [x] Info cards: real source, open circuit and short circuit, power
   - [ ] Phone check
   - [ ] Generator tests
 - [ ] 5.5 B1 Ohm's law and power
