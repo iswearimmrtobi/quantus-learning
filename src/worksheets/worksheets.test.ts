@@ -102,3 +102,9 @@ describe.each(WORKSHEETS.flatMap((g) => SEEDS.map((seed) => [`${g.id} ?seed=${se
     }
   });
 });
+
+describe.each(WORKSHEETS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
+  it('draws the same task from the same seed', () => {
+    for (const seed of SEEDS) expect(JSON.stringify(generator.make(new Random(seed))), seed).toBe(JSON.stringify(generator.make(new Random(seed))));
+  });
+});
