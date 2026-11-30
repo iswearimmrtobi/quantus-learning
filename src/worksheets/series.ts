@@ -250,7 +250,7 @@ export const SOURCE = 'U';
  * current or voltage, the current one a meter shows, the unknown resistors or the supply then
  * worked out from it, exactly.
  */
-function drawChain(random: Random, scenario: Scenario, given: string): Chain & { exact: Record<string, string>; exactU: string } {
+export function drawChain(random: Random, scenario: Scenario, given: string): Chain & { exact: Record<string, string>; exactU: string } {
   const [low, high, step] = scenario.current;
   return drawUntil(
     () => {

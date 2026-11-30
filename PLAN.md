@@ -182,13 +182,13 @@ B4, B5, B8 are worksheets.
   - [x] Info cards: U, I, R; Ohm's law; units and prefixes
   - [x] Phone check
   - [x] Generator tests
-- [ ] 5.6 B4 Series
+- [x] 5.6 B4 Series
   - [x] Scenarios: fairy lights, LED with series resistor (fixed drop), two heating stages, …
   - [x] Gegeben variants
   - [x] Worksheet: A7, A10 (A2 after M6, A15 after M9)
   - [x] Info cards: series connection
-  - [ ] Phone check
-  - [ ] Generator tests
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 5.7 B5 Parallel
   - [ ] Scenarios: sockets of a room and the fuse, car lights, bulbs in a house, …
   - [ ] Gegeben variants
