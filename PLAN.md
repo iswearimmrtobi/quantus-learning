@@ -160,7 +160,7 @@ B4, B5, B8 are worksheets.
 
 - [ ] 5.1 Generator core
   - [x] Seeded random numbers; the seed in the URL
-  - [ ] Value ranges; E12/E24 resistors, real battery voltages
+  - [x] Value ranges; E12/E24 resistors, real battery voltages
   - [ ] Values that come out sensibly; exact results from Quantus
   - [ ] Test: the same seed gives the same task
 - [ ] 5.2 Circuit generator
