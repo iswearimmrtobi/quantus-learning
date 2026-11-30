@@ -47,10 +47,22 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A5' | 'A6' | 'A10' | 'A11';
+export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
+
+/** A change to the circuit, for a tendency (A7) or a variation (A22). */
+export interface Change {
+  part: string;
+  /** New parameters, such as `{ r: '2k\\Omega' }`. */
+  set?: Partial<EditorElement>;
+  /** The part is taken out. */
+  remove?: boolean;
+}
+
+/** Whether a quantity rises, falls or stays (A7). */
+export type Tendency = 'up' | 'down' | 'same';
 
 /**
  * A10, A14, A22: a value with its unit, checked against the engine's value of a part's quantity,
@@ -89,7 +101,7 @@ export interface ChoiceOption {
   why?: Localized;
 }
 
-/** A quantity of the figure, as a symbol (LaTeX), that a value can be assigned to (A5). */
+/** A quantity of the figure as a symbol (LaTeX): a value is assigned to it (A5), its tendency asked (A7). */
 export interface Named {
   id: string;
   symbol: string;
@@ -112,7 +124,9 @@ export type Check =
   /** A5: each value from the text goes to one of `symbols`. */
   | { type: 'assign'; symbols: Named[]; items: GivenValue[] }
   /** A6: one option is right, or with `multiple` several. */
-  | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] };
+  | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
+  /** A7: whether each quantity rises, falls or stays when the circuit changes so. */
+  | { type: 'tendency'; changes: Change[]; quantities: (Named & { part: string; quantity: Quantity })[] };
 
 /**
  * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong

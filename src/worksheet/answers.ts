@@ -10,6 +10,7 @@ export function emptyAnswer(check: Check): Answer {
     case 'own':
       return { part: '', quantity: 'current', value: '' };
     case 'assign':
+    case 'tendency':
       return {};
     case 'choice':
       return [];
@@ -30,6 +31,8 @@ export function ready(check: Check, answer: Answer): boolean {
       return check.items.every((_, index) => (answer as Record<string, string>)[index]);
     case 'choice':
       return (answer as string[]).length > 0;
+    case 'tendency':
+      return check.quantities.every((q) => (answer as Record<string, string>)[q.id]);
   }
 }
 
@@ -70,3 +73,12 @@ export function checkChoice(options: ChoiceOption[], chosen: string[]): Verdict 
   if (!wrong.length && !missing) return { kind: 'right' };
   return { kind: 'explained', why: wrong.flatMap((o) => (o.why ? [o.why] : [])), missing: missing && !wrong.length };
 }
+
+/** A choice per item against the right ones: right, or which items are wrong. */
+export function checkItems(right: Record<string, string>, answer: Record<string, string>): Verdict {
+  const wrong = Object.keys(right).filter((key) => answer[key] !== right[key]);
+  return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
+}
+
+/** The changes a station makes to the circuit, which the figure can show once it is done. */
+export const changesOf = (check: Check) => (check.type === 'tendency' ? check.changes : null);

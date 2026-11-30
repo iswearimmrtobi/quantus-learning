@@ -1,8 +1,8 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
-import type { EditorElement } from '@quantus/circuit/model';
+import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import { checkAssign, checkChoice, checkModel } from './worksheet/answers';
-import type { Answer, Check, OwnAnswer, Quantity, ValueCheck, Verdict } from './worksheet/model';
+import { checkAssign, checkChoice, checkItems, checkModel } from './worksheet/answers';
+import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
 export interface Context {
@@ -10,6 +10,24 @@ export interface Context {
   solution: Kirchhoff | null;
   /** The worksheet's other value stations, to notice an answer that belongs to one of them. */
   others?: { title: Localized; check: ValueCheck }[];
+}
+
+/** `elements` with `changes` made. */
+export const changed = (elements: EditorElement[], changes: Change[]): EditorElement[] =>
+  elements.flatMap((element) => {
+    const change = changes.find((c) => c.part === element.id);
+    if (!change) return [element];
+    return change.remove ? [] : [{ ...element, ...change.set }];
+  });
+
+/** The solution of `elements` with `changes` made, or null if it has none. */
+export async function solveChanged(elements: EditorElement[], changes: Change[]): Promise<Kirchhoff | null> {
+  try {
+    const solved = await api.solveKirchhoff(toKirchhoffRequest(changed(elements, changes)));
+    return solved.error ? null : solved;
+  } catch {
+    return null;
+  }
 }
 
 /** A part's quantity in a solution. */
@@ -98,6 +116,37 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
   return { kind: 'wrong' };
 }
 
+/**
+ * A7: how each quantity asked for changes, by its id: both circuits solved and compared by
+ * magnitude. A part taken out carries nothing. Null while either has no solution.
+ */
+export async function tendencies(wanted: Check & { type: 'tendency' }, context: Context): Promise<Record<string, Tendency> | null> {
+  const after = await solveChanged(context.elements, wanted.changes);
+  if (!context.solution || !after) return null;
+  const found: Record<string, Tendency> = {};
+  for (const q of wanted.quantities) {
+    const value = valueOf(context.solution, q.part, q.quantity);
+    const before = value?.result;
+    if (!before) return null;
+    const now = valueOf(after, q.part, q.quantity)?.result;
+    if (!now) {
+      found[q.id] = Number(value.value) === 0 ? 'same' : 'down';
+      continue;
+    }
+    try {
+      const relative = await api.evaluate(`\\frac{\\left|${now}\\right|-\\left|${before}\\right|}{\\left|${now}\\right|+\\left|${before}\\right|}`);
+      const r = Number(relative.value);
+      found[q.id] = r > 1e-9 ? 'up' : r < -1e-9 ? 'down' : 'same';
+    } catch {
+      // Zero before and after.
+      found[q.id] = 'same';
+    }
+  }
+  return found;
+}
+
+const ARROWS: Record<Tendency, string> = { up: '\\uparrow', down: '\\downarrow', same: '{=}' };
+
 /** Checks a station's answer, whatever its kind. */
 export async function checkStation(wanted: Check, answer: Answer, context: Context): Promise<Verdict> {
   switch (wanted.type) {
@@ -114,6 +163,10 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       return checkAssign(wanted.items, answer as Record<string, string>);
     case 'choice':
       return checkChoice(wanted.options, answer as string[]);
+    case 'tendency': {
+      const right = await tendencies(wanted, context);
+      return right ? checkItems(right, answer as Record<string, string>) : { kind: 'waiting' };
+    }
   }
 }
 
@@ -129,6 +182,10 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     case 'assign':
       // Each value with the first symbol it may go to.
       return wanted.items.map((item) => `${item.value} \\to ${wanted.symbols.find((s) => s.id === item.answers[0])?.symbol ?? '?'}`).join(',\\quad ');
+    case 'tendency': {
+      const right = await tendencies(wanted, context);
+      return right && wanted.quantities.map((q) => `${q.symbol}\\,${ARROWS[right[q.id]]}`).join(',\\quad ');
+    }
     default:
       return null;
   }

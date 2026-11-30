@@ -722,3 +722,7 @@ body {
   margin: 0;
   flex: none;
 }
+.learn-options.chips label {
+  min-width: 44px;
+  justify-content: center;
+}

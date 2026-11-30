@@ -3,7 +3,7 @@ import type { Context } from './check';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
 import { Katex } from '@quantus/components/Katex';
-import type { Answer, Check, OwnAnswer, Quantity, Verdict } from './worksheet/model';
+import type { Answer, Check, OwnAnswer, Quantity, Tendency, Verdict } from './worksheet/model';
 
 interface Props {
   /** The station's id, naming its groups of options. */
@@ -20,10 +20,16 @@ interface Props {
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
+const TENDENCIES: { id: Tendency; sign: string }[] = [
+  { id: 'up', sign: '↑' },
+  { id: 'down', sign: '↓' },
+  { id: 'same', sign: '=' },
+];
 
 /**
  * The inputs of a station, as its kind asks: a value, a quantity of one's own with its value, a
- * model among small pictures, a symbol for each value given, options of a question, …
+ * model among small pictures, a symbol for each value given, options of a question, a tendency
+ * for each quantity.
  */
 export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict }: Props) {
   const t = useLearnT();
@@ -121,6 +127,27 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
             </label>
           ))}
         </div>
+      );
+    }
+    case 'tendency': {
+      const chosen = answer as Record<string, string>;
+      const wrong = verdict?.kind === 'some' ? verdict.wrong : [];
+      return (
+        <ul className="learn-assign">
+          {check.quantities.map((q) => (
+            <li key={q.id} className={wrong.includes(q.id) ? 'wrong' : undefined}>
+              <Katex latex={q.symbol} />
+              <span className="learn-options chips" role="radiogroup" aria-label={q.symbol}>
+                {TENDENCIES.map((tendency) => (
+                  <label key={tendency.id} className={chosen[q.id] === tendency.id ? 'chosen' : undefined} title={t(`tendency.${tendency.id}`)}>
+                    <input type="radio" name={`${id}-${q.id}`} checked={chosen[q.id] === tendency.id} disabled={disabled} onChange={() => onAnswer({ ...chosen, [q.id]: tendency.id })} />
+                    <span aria-label={t(`tendency.${tendency.id}`)}>{tendency.sign}</span>
+                  </label>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
       );
     }
   }

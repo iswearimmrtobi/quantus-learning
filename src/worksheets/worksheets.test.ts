@@ -40,6 +40,11 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
     // A part may also come with a model chosen into the figure (A1).
     const models = stations.flatMap((s) => (s.check.type === 'model' ? s.check.options.flatMap((o) => o.elements) : []));
     const parts = [...worksheet.circuit, ...models].map((e) => e.id);
+    for (const station of stations)
+      if (station.check.type === 'tendency') {
+        for (const q of station.check.quantities) expect(parts, station.id).toContain(q.part);
+        for (const c of station.check.changes) expect(parts, station.id).toContain(c.part);
+      }
     for (const station of stations) if (station.check.type === 'value' && station.check.part) expect(parts, station.id).toContain(station.check.part);
   });
 

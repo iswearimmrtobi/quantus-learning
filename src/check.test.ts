@@ -1,7 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
-import { check, checkStation, leadingNumber, rounded, solutionValue, type Context } from './check';
-import type { ValueCheck } from './worksheet/model';
+import { fromFile } from '@quantus/circuit/model';
+import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
+import { check, checkStation, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
+import type { Check, ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
 beforeAll(loadEngineForTests);
@@ -124,5 +126,34 @@ describe('own intermediate result (A11)', () => {
   it('names the value of the quantity chosen as the solution', async () => {
     expect(await solutionValue({ type: 'own' }, { part: 'R2', quantity: 'voltage', value: '' }, context, 'en')).toBe('1\\,\\mathrm{V}');
     expect(await solutionValue({ type: 'own' }, null, context, 'en')).toBeNull();
+  });
+});
+
+describe('tendency (A7)', () => {
+  /** 100 V, R1 in series with R2 and R3 in parallel, 1 kΩ each. */
+  const elements = fromFile(basicKirchhoff);
+  const quantities = [
+    { id: 'I1', symbol: 'I_1', part: 'R1', quantity: 'current' as const },
+    { id: 'I2', symbol: 'I_2', part: 'R2', quantity: 'current' as const },
+    { id: 'I3', symbol: 'I_3', part: 'R3', quantity: 'current' as const },
+    { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' as const },
+  ];
+  const doubled: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', set: { r: '2k\\Omega' } }], quantities };
+  const removed: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', remove: true }], quantities };
+  const louder: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R2', set: { r: '1000\\Omega' } }], quantities };
+
+  it('solves both circuits and compares each quantity', async () => {
+    const solution = await solveChanged(elements, []);
+    const context = { elements, solution };
+    expect(await tendencies(doubled, context)).toEqual({ I1: 'down', I2: 'up', I3: 'down', U1: 'down' });
+    expect(await tendencies(removed, context)).toEqual({ I1: 'down', I2: 'up', I3: 'down', U1: 'down' });
+    expect(await tendencies(louder, context)).toEqual({ I1: 'same', I2: 'same', I3: 'same', U1: 'same' });
+  });
+
+  it('marks the quantities guessed wrong, and names the right ones as the solution', async () => {
+    const context = { elements, solution: await solveChanged(elements, []) };
+    expect(await checkStation(doubled, { I1: 'down', I2: 'up', I3: 'down', U1: 'down' }, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(doubled, { I1: 'down', I2: 'down', I3: 'down', U1: 'up' }, context)).toEqual({ kind: 'some', wrong: ['I2', 'U1'] });
+    expect(await solutionValue(doubled, null, context, 'en')).toBe('I_1\\,\\downarrow,\\quad I_2\\,\\uparrow,\\quad I_3\\,\\downarrow,\\quad U_1\\,\\downarrow');
   });
 });

@@ -324,6 +324,49 @@ export const KIRCHHOFF: Worksheet = {
           ],
           solution: { en: '$U_1 = 100\\,\\mathrm{V} - U_2$', de: '$U_1 = 100\\,\\mathrm{V} - U_2$' },
         },
+        {
+          id: 'r3-doubled',
+          kind: 'A7',
+          title: { en: 'If $R_3$ were larger', de: 'Wenn $R_3$ größer wäre' },
+          question: {
+            en: '$R_3$ is replaced by $2\\,\\mathrm{k\\Omega}$. Does each quantity rise, fall or stay?',
+            de: '$R_3$ wird durch $2\\,\\mathrm{k\\Omega}$ ersetzt. Steigt, sinkt oder bleibt jede Größe?',
+          },
+          check: {
+            type: 'tendency',
+            changes: [{ part: 'R3', set: { r: '2k\\Omega' } }],
+            quantities: [
+              { id: 'I1', symbol: 'I_1', part: 'R1', quantity: 'current' },
+              { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
+              { id: 'U2', symbol: 'U_2', part: 'R2', quantity: 'voltage' },
+              { id: 'I2', symbol: 'I_2', part: 'R2', quantity: 'current' },
+            ],
+          },
+          after: ['voltage-r1'],
+          cards: ['series-parallel'],
+          caption: { en: 'Think through what the larger $R_3$ changes, from the source on.', de: 'Überlege, was das größere $R_3$ ändert, von der Quelle aus.' },
+          hints: [
+            { text: { en: 'What happens to the resistance the source sees?', de: 'Was passiert mit dem Widerstand, den die Quelle sieht?' } },
+            {
+              text: {
+                en: 'The parallel pair gets larger, so the whole gets larger: less current through $R_1$.',
+                de: 'Das parallele Paar wird größer, also das Ganze auch: weniger Strom durch $R_1$.',
+              },
+              card: 'series-parallel',
+            },
+            {
+              text: {
+                en: 'Less current means less voltage across $R_1$; the rest of the $100\\,\\mathrm{V}$ lies across $R_2$.',
+                de: 'Weniger Strom heißt weniger Spannung an $R_1$; der Rest der $100\\,\\mathrm{V}$ liegt an $R_2$.',
+              },
+              card: 'loop',
+            },
+          ],
+          solution: {
+            en: '$I_1$ and $U_1$ fall; $U_2 = 100\\,\\mathrm{V} - U_1$ rises, and with it $I_2 = \\frac{U_2}{R_2}$.',
+            de: '$I_1$ und $U_1$ sinken; $U_2 = 100\\,\\mathrm{V} - U_1$ steigt, und mit ihr $I_2 = \\frac{U_2}{R_2}$.',
+          },
+        },
       ],
     },
   ],
