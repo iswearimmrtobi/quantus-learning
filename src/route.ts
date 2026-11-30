@@ -38,7 +38,7 @@ export function routeHash(route: Route): string {
   return `#/lesson/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
 }
 
-/** The current route, following back and forward; `go` adds a history entry. */
+/** The current route, following back and forward; `go` adds a history entry, `replace` does not. */
 export function useRoute() {
   const [route, setRoute] = useState(() => parseRoute(location.hash));
   useEffect(() => {
@@ -49,5 +49,8 @@ export function useRoute() {
   const go = useCallback((next: Route) => {
     location.hash = routeHash(next);
   }, []);
-  return [route, go] as const;
+  const replace = useCallback((next: Route) => {
+    location.replace(routeHash(next));
+  }, []);
+  return [route, go, replace] as const;
 }

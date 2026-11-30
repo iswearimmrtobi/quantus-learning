@@ -3,6 +3,7 @@ import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
+import { newSeed, Random } from './generate/random';
 import { LessonList } from './LessonList';
 import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
@@ -39,11 +40,17 @@ export function App() {
 
 function Shell({ ready, settings, onSettings }: { ready: boolean; settings: ReturnType<typeof useLearnSettings>[0]; onSettings(next: typeof settings): void }) {
   const t = useLearnT();
-  const [route, go] = useRoute();
+  const [route, go, replace] = useRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   // An unknown lesson shows the list, as any unknown route does.
-  const worksheet = route.kind === 'lesson' ? WORKSHEETS.find((w) => w.id === route.id) : undefined;
+  const generator = route.kind === 'lesson' ? WORKSHEETS.find((w) => w.id === route.id) : undefined;
+  const seed = route.kind === 'lesson' ? route.seed : undefined;
+  // A lesson opened without a seed gets one, so its link gives the same task again.
+  useEffect(() => {
+    if (generator && route.kind === 'lesson' && !route.seed) replace({ ...route, seed: newSeed() });
+  }, [generator, route, replace]);
+  const worksheet = useMemo(() => (generator && seed ? generator.make(new Random(seed)) : undefined), [generator, seed]);
   const aids = (route.kind === 'lesson' && route.aids) || settings.aids;
 
   return (
@@ -52,15 +59,15 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <a className="learn-home" href="#/">
           {t('title')}
         </a>
-        <LessonMenu current={worksheet?.id} />
+        <LessonMenu current={generator?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
         <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
       </header>
       <main className="learn-main">
-        {!worksheet || route.kind !== 'lesson' ? (
+        {!generator || route.kind !== 'lesson' ? (
           <LessonList />
-        ) : ready ? (
+        ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.
             key={`${worksheet.id}?${route.seed ?? ''}`}
@@ -92,9 +99,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     </div>
   );
 }
-
-/** A seed for a new task; the generator (M5) draws the task from it. */
-const newSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36);
 
 /** "Lektionen ▾": the worksheets, as links; closes when one is chosen. */
 function LessonMenu({ current }: { current?: string }) {

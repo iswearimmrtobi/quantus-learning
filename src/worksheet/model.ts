@@ -1,6 +1,7 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Device } from '../device';
+import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
 
 /**
@@ -31,6 +32,20 @@ export interface Worksheet {
   further: Station[];
   cards: InfoCard[];
 }
+
+/**
+ * A worksheet as it is drawn anew for every seed: what the "Lektionen" menu lists. `make` draws
+ * the scenario and its values from `random`, so the same seed makes the same worksheet.
+ */
+export interface WorksheetGenerator {
+  id: string;
+  family: string;
+  title: Localized;
+  make(random: Random): Worksheet;
+}
+
+/** A worksheet written out, the same for every seed. */
+export const fixed = (worksheet: Worksheet): WorksheetGenerator => ({ id: worksheet.id, family: worksheet.family, title: worksheet.title, make: () => worksheet });
 
 export type WorksheetFrame = Omit<Frame, 'label'> & { label: Localized };
 

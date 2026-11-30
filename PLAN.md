@@ -159,7 +159,7 @@ Needs M4. Done when "Neue Aufgabe" draws a new task, the seed in the URL reprodu
 B4, B5, B8 are worksheets.
 
 - [ ] 5.1 Generator core
-  - [ ] Seeded random numbers; the seed in the URL
+  - [x] Seeded random numbers; the seed in the URL
   - [ ] Value ranges; E12/E24 resistors, real battery voltages
   - [ ] Values that come out sensibly; exact results from Quantus
   - [ ] Test: the same seed gives the same task

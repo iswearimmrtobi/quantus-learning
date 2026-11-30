@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Localized } from '../texts';
 import type { Station } from '../worksheet/model';
+import { Random } from '../generate/random';
 import { WORKSHEETS } from '.';
 
 /** The texts of a station's check: its options and why they are wrong. */
@@ -20,7 +21,10 @@ const checkTexts = ({ check }: Station): Localized[] => {
 /** Every station, with what replaces it on smaller devices. */
 const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [s, ...(s.instead ? stationsOf([s.instead]) : [])]);
 
-describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) => {
+/** A sample of seeds: every worksheet drawn from them must hold what these tests ask. */
+const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
+
+describe.each(WORKSHEETS.flatMap((g) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}`, g.make(new Random(seed))] as const)))('%s', (_, worksheet) => {
   const stations = stationsOf([...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]);
   const cards = new Set(worksheet.cards.map((c) => c.id));
 
