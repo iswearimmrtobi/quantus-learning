@@ -1,0 +1,104 @@
+import type { EditorElement } from '@quantus/circuit/model';
+import type { Frame } from '@quantus/schematic/frames';
+import type { Device } from '../device';
+import type { Localized } from '../texts';
+
+/**
+ * A worksheet (design/layout.md): one task family's scenario on a circuit, its parts a), b), c)
+ * with their stations, then Weiterdenken. Texts are given per language; `$…$` in them is LaTeX.
+ */
+export interface Worksheet {
+  id: string;
+  /** The task family it belongs to (design/exercise-types.md § B), e.g. `B10`. */
+  family: string;
+  title: Localized;
+  /** One line under the title. */
+  intro: Localized;
+  /** The task card: what happens, then the sub-tasks a., b., c. as the learner would get them on paper. */
+  scenario: Localized;
+  tasks: Localized[];
+  /** What the task gives: the choices for "Gegeben"; the first is the one shown. */
+  given: Variant[];
+  circuit: EditorElement[];
+  /** Frames around the parts that model one real thing, their labels per language. */
+  frames: WorksheetFrame[];
+  /** The info card a frame's label opens, by frame id. */
+  frameCards?: Record<string, string>;
+  /** Under the figure while no station asks anything of it. */
+  caption: Localized;
+  parts: Part[];
+  /** Weiterdenken: variations after the parts. */
+  further: Station[];
+  cards: InfoCard[];
+}
+
+export type WorksheetFrame = Omit<Frame, 'label'> & { label: Localized };
+
+/** A choice of what the task gives. */
+export interface Variant {
+  id: string;
+  label: Localized;
+}
+
+/** A part a), b), c) of the worksheet: a heading and its stations. */
+export interface Part {
+  title: Localized;
+  stations: Station[];
+}
+
+/** The station kinds built so far (design/exercise-types.md § A). */
+export type StationKind = 'A10';
+
+/** A10: a value with its unit, checked against the engine's value of a part's quantity. */
+export interface ValueCheck {
+  part: string;
+  quantity: 'current' | 'voltage' | 'power';
+  /** How far the answer may be off, relatively; 1 % by default. */
+  tolerance?: number;
+}
+
+/** One stage of help: a thought prompt, a hint, the approach. */
+export interface Hint {
+  text: Localized;
+  /** The info card it links. */
+  card?: string;
+}
+
+/** One interaction of a worksheet, as a card with its number, title, question and check. */
+export interface Station {
+  /** Unique in the worksheet; locks and the Protokoll refer to it. */
+  id: string;
+  kind: StationKind;
+  title: Localized;
+  question: Localized;
+  check: ValueCheck;
+  /** Thought prompt → hint → approach. */
+  hints: [Hint, Hint, Hint];
+  /** How the solution is reached; the value itself comes from the engine. */
+  solution: Localized;
+  /** Info cards the question links. */
+  cards?: string[];
+  /** The stations it builds on, by id: it is locked until they are done. */
+  after?: string[];
+  /** The devices it is offered on; all if not given. */
+  devices?: Device[];
+  /** Offered instead where this one is not; without it the station is skipped there. */
+  instead?: Station;
+  /** What the figure expects while this station is the one to work on. */
+  caption?: Localized;
+  /** Works on the figure: on a narrow page it links back up to it. */
+  onFigure?: boolean;
+  /** An example answer for the empty input. */
+  placeholder?: string;
+}
+
+/** An info card: a short explanation with formulas and a small figure. */
+export interface InfoCard {
+  id: string;
+  title: Localized;
+  /** Paragraphs. */
+  body: Localized[];
+  /** A formula shown on its own line, LaTeX. */
+  formula?: string;
+  figure?: { elements: EditorElement[]; frames?: Frame[] };
+}

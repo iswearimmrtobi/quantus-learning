@@ -1,14 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
 import { check } from './check';
-import type { Task } from './lessons';
+import type { ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
 beforeAll(loadEngineForTests);
 
-const question = { en: '' };
-const current: Task = { question, part: 'R1', quantity: 'current' };
-const voltage: Task = { question, part: 'R1', quantity: 'voltage' };
+const current: ValueCheck = { part: 'R1', quantity: 'current' };
+const voltage: ValueCheck = { part: 'R1', quantity: 'voltage' };
 
 /** A solution with only what `check` reads: the values at R1. */
 const solution = { elements: [{ id: 'R1', current: { result: '\\frac{2}{30}\\,\\mathrm{A}' }, voltage: { result: '2\\,\\mathrm{V}' } }] } as unknown as Kirchhoff;
