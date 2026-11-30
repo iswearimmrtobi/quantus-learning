@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError, type Kirchhoff } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
-import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type EditorKind, type Shown } from '@quantus/circuit/model';
+import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type Shown } from '@quantus/circuit/model';
 import { currentArrows, KirchhoffOverlay, overlayLabels, overlayReserved, voltageArrows, type Hover } from '@quantus/components/KirchhoffOverlay';
 import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
+import type { Frame } from '@quantus/schematic/frames';
 import type { Aids } from './settings';
 import { useLearnT } from './texts';
 
-const PALETTE: EditorKind[] = ['voltageSource', 'currentSource', 'resistor', 'wire'];
+/** The figure is the Quantus editor without its own controls, fitted to the column, not editable. */
+const FIGURE = { palette: true, zoom: true, status: true, shown: true };
 
 interface Props {
   elements: EditorElement[];
@@ -16,13 +18,19 @@ interface Props {
   language: string;
   /** Every new solution, or null while there is none; the lesson checks answers against it. */
   onSolved(solution: Kirchhoff | null): void;
+  /** Frames around the parts that model one real thing. */
+  frames: Frame[];
+  /** A frame tapped on its label. */
+  onTapFrame(frame: Frame): void;
+  /** Says what the figure shows now, under it. */
+  caption?: ReactNode;
 }
 
 /**
- * The Quantus circuit editor with the Kirchhoff working, like the desktop's Kirchhoff mode, but
- * only with the aids the settings leave on: junctions, current and voltage arrows, loops.
+ * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
+ * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -85,7 +93,11 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
     <CircuitEditor
       elements={elements}
       onChange={onChange}
-      palette={PALETTE}
+      hide={FIGURE}
+      fitted
+      readOnly
+      frames={frames}
+      onTapFrame={onTapFrame}
       fields={IDEAL_FIELDS}
       // The values at the parts would give the answers away; they show with the working only.
       results={aids.working ? solution?.elements : undefined}
@@ -108,6 +120,8 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
       failure={failure ?? solution?.error}
       below={
         <section className="kirchhoff-working learn-working">
+          {caption && <p className="learn-caption">{caption}</p>}
+          {(failure ?? solution?.error) && <p className="learn-failure">{failure ?? solution?.error}</p>}
           {aids.working ? (
             <KirchhoffWorking solution={solution} failure={failure} empty={elements.length === 0} stepsHidden={false} hover={hover} onHover={setHover} />
           ) : (

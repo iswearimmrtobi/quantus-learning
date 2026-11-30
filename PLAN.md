@@ -65,27 +65,27 @@ page has its own look.
 Needs M0. Done when the figure is the Quantus editor without its chrome, reports taps, and draws
 component frames.
 
-- [ ] 2.1 (Q) Embedded mode of the circuit editor
-  - [ ] Props to hide the palette, the zoom toolbar and the status bar
-  - [ ] Fitted to its content, scaled with its container
-  - [ ] Read-only flag: no dragging, no deleting
-- [ ] 2.2 (Q) Taps
-  - [ ] `onTapPart`, `onTapWire`, `onTapFace`, `onTapNode`
-  - [ ] Hit areas ≥ 44 px on touch; the tapped thing is highlighted before it counts
-- [ ] 2.3 (Q) Component frames (design/layout.md § Component frames)
-  - [ ] A `Frame` element in the schematic model: label, member ids, terminals, closed
-  - [ ] Saved and loaded with the circuit file
-  - [ ] Drawn by `view.tsx` and `picture.tsx`: dash 6 5, stroke 1.3, radius 10; the label placed off
+- [x] 2.1 (Q) Embedded mode of the circuit editor
+  - [x] Props to hide the palette, the zoom toolbar and the status bar
+  - [x] Fitted to its content, scaled with its container
+  - [x] Read-only flag: no dragging, no deleting
+- [x] 2.2 (Q) Taps
+  - [x] `onTapPart`, `onTapWire`, `onTapFace`, `onTapNode`
+  - [x] Hit areas ≥ 44 px on touch; the tapped thing is highlighted before it counts
+- [x] 2.3 (Q) Component frames (design/layout.md § Component frames)
+  - [x] A `Frame` element in the schematic model: label, member ids, terminals, closed
+  - [x] Saved and loaded with the circuit file
+  - [x] Drawn by `view.tsx` and `picture.tsx`: dash 6 5, stroke 1.3, radius 10; the label placed off
         the wires; terminals as dots with their letters
-  - [ ] A closed frame drawn as a black box; the "?" placeholder
-  - [ ] Frames may nest, never cross
-  - [ ] "Rahmen um Auswahl" in the editor
-  - [ ] Tests
-- [ ] 2.4 (Q) Small pictures: `picture.tsx` renders a circuit snippet as SVG for options and info cards
-- [ ] 2.5 Here
-  - [ ] Submodule bump
-  - [ ] `LearnCircuit` uses the embedded mode
-  - [ ] Frame labels are tappable
+  - [x] A closed frame drawn as a black box; the "?" placeholder
+  - [x] Frames may nest, never cross
+  - [x] "Rahmen um Auswahl" in the editor
+  - [x] Tests
+- [x] 2.4 (Q) Small pictures: `picture.tsx` renders a circuit snippet as SVG for options and info cards
+- [x] 2.5 Here
+  - [x] Submodule bump
+  - [x] `LearnCircuit` uses the embedded mode
+  - [x] Frame labels are tappable
 
 ## M3 The worksheet frame
 

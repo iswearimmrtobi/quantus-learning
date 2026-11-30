@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
+import type { Frame } from '@quantus/schematic/frames';
 import { check, type Verdict } from './check';
 import { offeredOn, useDevice } from './device';
 import { LearnCircuit } from './LearnCircuit';
@@ -22,6 +23,9 @@ export function LessonView({ lesson, aids, language }: Props) {
   const [elements, setElements] = useState<EditorElement[]>(lesson.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const solved = useCallback((next: Kirchhoff | null) => setSolution(next), []);
+  /** The frame last tapped on its label; its info card comes with the worksheet (M3). */
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const t = useLearnT();
 
   return (
     <div className="learn-lesson">
@@ -41,7 +45,16 @@ export function LessonView({ lesson, aids, language }: Props) {
         )}
       </article>
       <div className="learn-circuit">
-        <LearnCircuit elements={elements} onChange={setElements} aids={aids} language={language} onSolved={solved} />
+        <LearnCircuit
+          elements={elements}
+          onChange={setElements}
+          aids={aids}
+          language={language}
+          onSolved={solved}
+          frames={lesson.frames}
+          onTapFrame={setFrame}
+          caption={frame && t('frame.tapped', { label: frame.label })}
+        />
       </div>
     </div>
   );

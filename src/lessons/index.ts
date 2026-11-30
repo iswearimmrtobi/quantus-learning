@@ -1,4 +1,5 @@
-import { fromFile, type EditorElement } from '@quantus/circuit/model';
+import { framesFromFile, fromFile, type EditorElement } from '@quantus/circuit/model';
+import type { Frame } from '@quantus/schematic/frames';
 import type { Device } from '../device';
 import type { Localized } from '../texts';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
@@ -21,6 +22,8 @@ export interface Lesson {
   /** Paragraphs; `$…$` is LaTeX. */
   body: Localized[];
   circuit: EditorElement[];
+  /** Frames around the parts that model one real thing, from the circuit's file. */
+  frames: Frame[];
   tasks: Task[];
 }
 
@@ -43,6 +46,7 @@ export const LESSONS: Lesson[] = [
       },
     ],
     circuit: fromFile(basicKirchhoff),
+    frames: framesFromFile(basicKirchhoff),
     tasks: [
       {
         question: { en: 'Which current flows through $R_1$?', de: 'Welcher Strom fließt durch $R_1$?' },

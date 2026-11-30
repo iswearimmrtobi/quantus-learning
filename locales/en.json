@@ -29,6 +29,7 @@
     "check.unreadable": "Quantus cannot read this: {reason}",
     "check.waiting": "The circuit is still being solved.",
     "working.hidden": "The working is hidden. Turn it on in the settings to compare your equations.",
+    "frame.tapped": "The frame “{label}” holds the parts that together model this device.",
     "loading": "Loading the Quantus engine…",
     "about": "About",
     "footer.powered": "Powered by",

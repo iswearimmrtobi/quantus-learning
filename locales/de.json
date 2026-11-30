@@ -29,6 +29,7 @@
     "check.unreadable": "Quantus kann das nicht lesen: {reason}",
     "check.waiting": "Die Schaltung wird noch berechnet.",
     "working.hidden": "Der Rechenweg ist ausgeblendet. Schalte ihn in den Einstellungen ein, um deine Gleichungen zu vergleichen.",
+    "frame.tapped": "Der Rahmen „{label}“ umfasst die Bauteile, die zusammen dieses Gerät modellieren.",
     "loading": "Die Quantus-Engine wird geladen…",
     "about": "Über",
     "footer.powered": "Powered by",
