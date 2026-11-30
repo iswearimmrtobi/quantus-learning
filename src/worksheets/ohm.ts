@@ -2,9 +2,9 @@ import { loop, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
-import { CAPTION, INTRO } from './common';
+import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
 
 /**
@@ -145,6 +145,207 @@ function scenarioText(scenario: Scenario, given: string, say: Say): Localized {
 export const SOURCE = 'U';
 export const DEVICE = 'R';
 
+type Asked = 'current' | 'resistance' | 'power';
+
+/** A5: the two values the text gives, each to its symbol. */
+function givenStation(given: string, say: Say): Station {
+  const value = (key: 'u' | 'i' | 'r' | 'p') => say((v) => v[key], (v) => v[key]);
+  const second = given === 'ui' ? 'i' : given === 'ur' ? 'r' : 'p';
+  return {
+    id: 'given',
+    kind: 'A5',
+    title: { en: 'What is given?', de: 'Was ist gegeben?' },
+    question: { en: 'Which quantity does each value from the text stand for?', de: 'Für welche Größe steht jeder Wert aus dem Text?' },
+    check: {
+      type: 'assign',
+      symbols: [
+        { id: 'u', symbol: 'U' },
+        { id: 'i', symbol: 'I' },
+        { id: 'r', symbol: 'R' },
+        { id: 'p', symbol: 'P' },
+      ],
+      items: [
+        { value: value('u'), answers: ['u'] },
+        { value: value(second), answers: [second] },
+      ],
+    },
+    cards: ['quantities'],
+    hints: [
+      { text: { en: 'Look at the unit of each value.', de: 'Sieh dir die Einheit jedes Werts an.' } },
+      { text: { en: 'Volts are a voltage, amperes a current, ohms a resistance, watts a power.', de: 'Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand, Watt eine Leistung.' }, card: 'quantities' },
+      { text: { en: 'A prefix such as m or k does not change the quantity: mA is still a current.', de: 'Ein Vorsatz wie m oder k ändert die Größe nicht: mA ist immer noch ein Strom.' }, card: 'units' },
+    ],
+    solution: { en: 'Each value goes to its quantity:', de: 'Jeder Wert gehört zu seiner Größe:' },
+  };
+}
+
+/** A10: a quantity of the device, from the two given, with the hints for the way there. */
+function calculation(asked: Asked, given: string, after: string[], scenario: Scenario, say: Say): Station {
+  const { en, de } = scenario.names;
+  const titles: Record<Asked, Localized> = {
+    current: { en: 'Current $I$', de: 'Strom $I$' },
+    resistance: { en: 'Resistance $R$', de: 'Widerstand $R$' },
+    power: { en: 'Power $P$', de: 'Leistung $P$' },
+  };
+  const questions: Record<Asked, Localized> = {
+    current: { en: `Which current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
+    resistance: { en: `Which resistance does ${en.device} have?`, de: `Welchen Widerstand hat ${de.device}?` },
+    power: { en: `Which power does ${en.device} take?`, de: `Welche Leistung nimmt ${de.device} auf?` },
+  };
+  const ohm = (formula: string): Station['hints'] => [
+    { text: { en: 'Which law links voltage, current and resistance?', de: 'Welches Gesetz verbindet Spannung, Strom und Widerstand?' }, card: 'ohm' },
+    { text: { en: "Ohm's law, solved for what is asked.", de: 'Das ohmsche Gesetz, nach der gesuchten Größe umgestellt.' }, card: 'ohm' },
+    { text: { en: `$${formula}$`, de: `$${formula}$` } },
+  ];
+  const power = (formula: string): Station['hints'] => [
+    { text: { en: 'What links power, voltage and current?', de: 'Was verbindet Leistung, Spannung und Strom?' }, card: 'power' },
+    { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
+    { text: { en: `$${formula}$`, de: `$${formula}$` } },
+  ];
+  // The way from the two given to what is asked.
+  const ways: Record<string, { hints: Station['hints']; solution: Localized }> = {
+    'ui-resistance': { hints: ohm('R = \\frac{U}{I}'), solution: say((v) => `$R = \\frac{${v.u}}{${v.i}}$`, (v) => `$R = \\frac{${v.u}}{${v.i}}$`) },
+    'ui-power': { hints: power('P = U \\cdot I'), solution: say((v) => `$P = ${v.u} \\cdot ${v.i}$`, (v) => `$P = ${v.u} \\cdot ${v.i}$`) },
+    'ur-current': { hints: ohm('I = \\frac{U}{R}'), solution: say((v) => `$I = \\frac{${v.u}}{${v.r}}$`, (v) => `$I = \\frac{${v.u}}{${v.r}}$`) },
+    'ur-power': {
+      hints: power('P = U \\cdot I = \\frac{U^2}{R}'),
+      solution: say((v) => `$P = \\frac{(${v.u})^2}{${v.r}}$`, (v) => `$P = \\frac{(${v.u})^2}{${v.r}}$`),
+    },
+    'up-current': { hints: power('I = \\frac{P}{U}'), solution: say((v) => `$I = \\frac{${v.p}}{${v.u}}$`, (v) => `$I = \\frac{${v.p}}{${v.u}}$`) },
+    'up-resistance': {
+      hints: ohm('R = \\frac{U}{I} = \\frac{U^2}{P}'),
+      solution: say((v) => `$R = \\frac{(${v.u})^2}{${v.p}}$`, (v) => `$R = \\frac{(${v.u})^2}{${v.p}}$`),
+    },
+  };
+  const way = ways[`${given}-${asked}`];
+  return {
+    id: asked,
+    kind: 'A10',
+    title: titles[asked],
+    question: questions[asked],
+    check: { type: 'value', part: DEVICE, quantity: asked },
+    placeholder: PLACEHOLDER[asked],
+    after,
+    cards: [asked === 'power' || given === 'up' ? 'power' : 'ohm'],
+    hints: way.hints,
+    solution: way.solution,
+  };
+}
+
+/** The stations: given; the two asked, a current in mA, the energy, one's own; a lower voltage; double the resistance. */
+function stationsOf(random: Random, given: string, scenario: Scenario, values: Values, say: Say, asked: Asked[]): Pick<Worksheet, 'parts' | 'further'> {
+  const { en, de } = scenario.names;
+  const lower = significant(values.u * 0.8, 3);
+  const time = scenario.time;
+  return {
+    parts: [
+      { title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' }, stations: [givenStation(given, say)] },
+      {
+        title: { en: 'b) Calculation', de: 'b) Berechnung' },
+        stations: [
+          calculation(asked[0], given, ['given'], scenario, say),
+          calculation(asked[1], given, [asked[0]], scenario, say),
+          {
+            id: 'milliamperes',
+            kind: 'A14',
+            title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
+            question: { en: 'Write the current through the device in milliamperes.', de: 'Schreibe den Strom durch das Gerät in Milliampere.' },
+            check: { type: 'value', part: DEVICE, quantity: 'current', unit: 'mA' },
+            placeholder: '250mA',
+            after: [asked.includes('current') ? 'current' : 'given'],
+            cards: ['units'],
+            hints: [
+              { text: { en: 'What does the “m” in mA stand for?', de: 'Wofür steht das „m“ in mA?' } },
+              { text: { en: 'Milli is a thousandth: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.', de: 'Milli ist ein Tausendstel: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.' }, card: 'units' },
+              { text: { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' } },
+            ],
+            solution: { en: 'Multiply the value in amperes by 1000.', de: 'Multipliziere den Wert in Ampere mit 1000.' },
+          },
+          {
+            id: 'energy',
+            kind: 'A14',
+            title: { en: 'Energy', de: 'Energie' },
+            question: {
+              en: `How much energy does ${en.device} take in ${time.text.en}? Give it in watt-hours.`,
+              de: `Wie viel Energie nimmt ${de.device} in ${time.text.de} auf? Gib sie in Wattstunden an.`,
+            },
+            check: { type: 'value', expected: `${engine(watts(values.p))}\\cdot ${time.hours}\\,\\mathrm{h}`, unit: 'Wh' },
+            placeholder: '10Wh',
+            after: [asked.includes('power') ? 'power' : asked[1]],
+            cards: ['power'],
+            hints: [
+              { text: { en: 'Energy is power times time.', de: 'Energie ist Leistung mal Zeit.' }, card: 'power' },
+              { text: { en: 'Write the time in hours.', de: 'Schreibe die Zeit in Stunden.' }, card: 'units' },
+              { text: { en: '$W = P \\cdot t$; watts times hours give watt-hours.', de: '$W = P \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
+            ],
+            solution: say(
+              (v) => `$W = ${v.p} \\cdot ${time.hours}\\,\\mathrm{h}$`,
+              (v) => `$W = ${v.p} \\cdot ${String(time.hours).replace('.', '{,}')}\\,\\mathrm{h}$`,
+            ),
+          },
+          ownStation(['given']),
+        ],
+      },
+      {
+        title: { en: 'c) Less voltage', de: 'c) Weniger Spannung' },
+        stations: [
+          {
+            id: 'lower',
+            kind: 'A7',
+            title: { en: 'If the voltage falls', de: 'Wenn die Spannung sinkt' },
+            question: writer({ lower: volts(lower) })(
+              (v) => `The voltage at ${en.object} falls to $${v.lower}$. Does each quantity rise, fall or stay?`,
+              (v) => `Die Spannung am Gerät sinkt auf $${v.lower}$. Steigt, sinkt oder bleibt jede Größe?`,
+            ),
+            check: {
+              type: 'tendency',
+              changes: [{ part: SOURCE, set: { u: engine(volts(lower)) } }],
+              quantities: random.shuffle([
+                { id: 'I', symbol: 'I', part: DEVICE, quantity: 'current' },
+                { id: 'R', symbol: 'R', part: DEVICE, quantity: 'resistance' },
+                { id: 'P', symbol: 'P', part: DEVICE, quantity: 'power' },
+              ]),
+            },
+            after: ['given'],
+            cards: ['quantities'],
+            caption: { en: 'Think through what the lower voltage changes at the device.', de: 'Überlege, was die kleinere Spannung am Gerät ändert.' },
+            hints: [
+              { text: { en: 'Which of the three belongs to the device itself?', de: 'Welche der drei Größen gehört zum Gerät selbst?' }, card: 'quantities' },
+              { text: { en: 'The resistance stays; with less voltage, less current flows.', de: 'Der Widerstand bleibt; mit weniger Spannung fließt weniger Strom.' }, card: 'ohm' },
+              { text: { en: '$P = U \\cdot I$: both factors are smaller.', de: '$P = U \\cdot I$: Beide Faktoren werden kleiner.' } },
+            ],
+            solution: {
+              en: '$R$ stays, $I = \\frac{U}{R}$ falls, and $P = U \\cdot I$ falls even more.',
+              de: '$R$ bleibt, $I = \\frac{U}{R}$ sinkt, und $P = U \\cdot I$ sinkt noch stärker.',
+            },
+          },
+        ],
+      },
+    ],
+    further: [
+      {
+        id: 'double',
+        kind: 'A22',
+        title: { en: 'Twice the resistance', de: 'Doppelter Widerstand' },
+        question: {
+          en: `${capital(en.device)} is swapped for one with twice the resistance, at the same voltage. Which power does it take?`,
+          de: `${capital(de.device)} wird gegen ein Gerät mit doppeltem Widerstand getauscht, an derselben Spannung. Welche Leistung nimmt es auf?`,
+        },
+        check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}` } }] },
+        placeholder: PLACEHOLDER.power,
+        after: [asked.includes('power') ? 'power' : asked[1]],
+        cards: ['power'],
+        hints: [
+          { text: { en: 'At the same voltage, what does twice the resistance do to the current?', de: 'Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?' } },
+          { text: { en: 'Half the current flows, at the same voltage.', de: 'Es fließt der halbe Strom, bei gleicher Spannung.' }, card: 'ohm' },
+          { text: { en: '$P = \\frac{U^2}{R}$: twice $R$ gives half the power.', de: '$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung.' }, card: 'power' },
+        ],
+        solution: { en: 'Half the power: $P = \\frac{U^2}{2R}$.', de: 'Die halbe Leistung: $P = \\frac{U^2}{2R}$.' },
+      },
+    ],
+  };
+}
+
 export function makeOhm(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
   const values = drawValues(random, scenario, given);
@@ -155,7 +356,7 @@ export function makeOhm(random: Random, given: string): Worksheet {
     part({ id: DEVICE, kind: 'resistor', r: values.exactR }, { id: 'device' }),
   );
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
-  const asked = given === 'ui' ? ['resistance', 'power'] : given === 'ur' ? ['current', 'power'] : ['current', 'resistance'];
+  const asked: Asked[] = given === 'ui' ? ['resistance', 'power'] : given === 'ur' ? ['current', 'power'] : ['current', 'resistance'];
   const names: Record<string, Localized> = {
     current: { en: 'the current', de: 'den Strom' },
     resistance: { en: 'the resistance', de: 'den Widerstand' },
@@ -186,8 +387,7 @@ export function makeOhm(random: Random, given: string): Worksheet {
     ],
     frameCards: { source: 'quantities', device: 'ohm' },
     caption: CAPTION,
-    parts: [],
-    further: [],
+    ...stationsOf(random, given, scenario, values, say, asked),
     cards: [QUANTITIES, OHM, POWER, UNITS],
   };
 }
