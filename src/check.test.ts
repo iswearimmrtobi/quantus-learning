@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
-import { check } from './check';
+import { check, roundedValue } from './check';
 import type { ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -47,5 +47,19 @@ describe('check', () => {
 
   it('waits while there is no solution', async () => {
     expect(await check('2V', voltage, null)).toEqual({ kind: 'waiting' });
+  });
+});
+
+describe('roundedValue', () => {
+  const precise = { elements: [{ id: 'R1', current: { result: '', value: '66.666666666666666667', unit: 'mA' } }] } as unknown as Kirchhoff;
+
+  it('gives four significant digits in the language', () => {
+    expect(roundedValue(current, precise, 'en')).toBe('66.67\\,\\mathrm{mA}');
+    expect(roundedValue(current, precise, 'de')).toBe('66{,}67\\,\\mathrm{mA}');
+  });
+
+  it('falls back to the exact result, or nothing', () => {
+    expect(roundedValue(voltage, solution, 'en')).toBe('2\\,\\mathrm{V}');
+    expect(roundedValue(voltage, null, 'en')).toBeNull();
   });
 });

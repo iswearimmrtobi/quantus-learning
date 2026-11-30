@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
-import { check, type Verdict } from './check';
+import { Katex } from '@quantus/components/Katex';
+import { check, roundedValue, type Verdict } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
 import type { InfoCard } from './worksheet/model';
-import type { Slot, StationState, Status } from './worksheet/state';
+import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
 interface Props {
   slot: Slot;
@@ -18,13 +19,19 @@ interface Props {
   figureId: string;
   cards: InfoCard[];
   onOpenCard(id: string): void;
+  /** Opens the next hint. */
+  onHint(): void;
+  onShowSolution(): void;
+  language: string;
 }
+
+const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
 
 /**
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, solution, onChecked, figureId, cards, onOpenCard }: Props) {
+export function StationCard({ slot, status, waitingFor, state, solution, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, language }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [answer, setAnswer] = useState(state.answer);
@@ -101,6 +108,34 @@ export function StationCard({ slot, status, waitingFor, state, solution, onCheck
         <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
           {shown.kind === 'unreadable' ? t('check.unreadable', { reason: shown.reason }) : t(`check.${shown.kind}`)}
         </p>
+      )}
+      {!locked && (
+        <>
+          <div className="learn-row learn-help">
+            <button type="button" onClick={onHint} disabled={state.hints >= 3}>
+              {state.hints >= 3 ? t('hint.all') : t('hint.next', { n: String(state.hints + 1) })}
+            </button>
+            <button type="button" onClick={onShowSolution} disabled={!solutionOffered(state) || state.solutionShown}>
+              {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
+            </button>
+          </div>
+          {(state.hints > 0 || state.solutionShown) && (
+            <ul className="learn-hints">
+              {station.hints.slice(0, state.hints).map((hint, index) => (
+                <li key={index}>
+                  <b>{t(STAGES[index])}:</b> <Rich text={local(hint.text)} /> {hint.card && cardLink(hint.card)}
+                </li>
+              ))}
+              {state.solutionShown && (
+                <li>
+                  <b>{t('solution')}:</b> <Rich text={local(station.solution)} />
+                  <br />
+                  {t('solution.value')} <Katex latex={roundedValue(station.check, solution, language) ?? '?'} />
+                </li>
+              )}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

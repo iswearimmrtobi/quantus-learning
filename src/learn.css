@@ -552,3 +552,20 @@
     background: var(--learn-sheet);
   }
 }
+
+/* Hints in three stages, then the solution. */
+.learn-hints {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-hints li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--learn-sheet);
+  margin-top: 8px;
+}
+.learn-hints b {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-size: 17px;
+}

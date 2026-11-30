@@ -59,6 +59,9 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
       figureId={FIGURE_ID}
       cards={worksheet.cards}
       onOpenCard={setCard}
+      onHint={() => update(slot.id, (state) => ({ ...state, hints: Math.min(3, state.hints + 1) }))}
+      onShowSolution={() => update(slot.id, (state) => ({ ...state, solutionShown: true }))}
+      language={language}
     />
   );
 

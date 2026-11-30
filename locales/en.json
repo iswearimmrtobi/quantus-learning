@@ -53,6 +53,16 @@
     "lock.many": "Solve stations {list} first.",
     "toFigure": "To the circuit",
     "cards": "Info cards",
-    "card.link": "Info card: {title}"
+    "card.link": "Info card: {title}",
+    "hint.next": "Tip {n} of 3",
+    "hint.all": "All tips shown",
+    "hint.prompt": "Thought prompt",
+    "hint.hint": "Hint",
+    "hint.approach": "Approach",
+    "solution": "Solution",
+    "solution.show": "Show the solution",
+    "solution.shown": "Solution shown",
+    "solution.later": "Solution (after 3 tips or 3 tries)",
+    "solution.value": "Result:"
   }
 }

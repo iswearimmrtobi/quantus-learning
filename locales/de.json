@@ -53,6 +53,16 @@
     "lock.many": "Erst Stationen {list} lösen.",
     "toFigure": "Zum Schaltbild",
     "cards": "Infokarten",
-    "card.link": "Infokarte: {title}"
+    "card.link": "Infokarte: {title}",
+    "hint.next": "Tipp {n} von 3",
+    "hint.all": "Alle Tipps gezeigt",
+    "hint.prompt": "Denkanstoß",
+    "hint.hint": "Hinweis",
+    "hint.approach": "Ansatz",
+    "solution": "Lösung",
+    "solution.show": "Lösung zeigen",
+    "solution.shown": "Lösung gezeigt",
+    "solution.later": "Lösung (nach 3 Tipps oder 3 Versuchen)",
+    "solution.value": "Ergebnis:"
   }
 }

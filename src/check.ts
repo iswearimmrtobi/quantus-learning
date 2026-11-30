@@ -8,6 +8,17 @@ export const expectedValue = (wanted: ValueCheck, solution: Kirchhoff | null): s
   solution?.elements.find((e) => e.id === wanted.part)?.[wanted.quantity].result ?? null;
 
 /**
+ * The engine's value of what `wanted` asks for as the solution shows it: four significant digits,
+ * with the decimal comma in German, LaTeX.
+ */
+export function roundedValue(wanted: ValueCheck, solution: Kirchhoff | null, language: string): string | null {
+  const value = solution?.elements.find((e) => e.id === wanted.part)?.[wanted.quantity];
+  if (!value?.value || !value.unit) return value?.result ?? null;
+  const number = Number(Number(value.value).toPrecision(4)).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 6 });
+  return `${number.replace(',', '{,}')}\\,\\mathrm{${value.unit}}`;
+}
+
+/**
  * Checks `answer` (LaTeX, with a unit) against the engine's value for the station. Quantus divides
  * the two: a right answer leaves a plain number close to 1, whatever prefixes the units carry.
  */

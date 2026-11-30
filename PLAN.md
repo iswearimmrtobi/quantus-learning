@@ -111,14 +111,14 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [x] A station unlocks when the ones it builds on are solved
   - [x] A station not offered on the device is replaced, or skipped with "Nur auf größerem
         Bildschirm"; the worksheet is never blocked
-- [ ] 3.5 Hints
-  - [ ] Three stages: thought prompt → hint → approach, "Tipp n von 3"
-  - [ ] The solution after 3 hints or 3 wrong tries
-  - [ ] Each hint can link its info card
-- [ ] 3.6 Info card overlay
+- [x] 3.5 Hints
+  - [x] Three stages: thought prompt → hint → approach, "Tipp n von 3"
+  - [x] The solution after 3 hints or 3 wrong tries
+  - [x] Each hint can link its info card
+- [x] 3.6 Info card overlay
   - [x] Card list left, card right; stacked on a phone
   - [x] Formulas in KaTeX, figures from 2.4
-  - [ ] Opened from hints, station texts, frame labels and the header
+  - [x] Opened from hints, station texts, frame labels and the header
 - [ ] 3.7 Figure caption: each station says what the figure expects now
 - [ ] 3.8 Protokoll
   - [ ] Working time; intermediate results checked and how many right
