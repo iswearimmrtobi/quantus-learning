@@ -107,8 +107,16 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** What the task gives (Gegeben). */
-export const GIVEN: Variant[] = [{ id: 'source', label: { en: 'Source voltage, inner and load resistance', de: 'Quellenspannung, Innen- und Lastwiderstand' } }];
+/**
+ * What the task gives (Gegeben): the battery's model and the load; what a voltmeter shows without
+ * and with the load, and the current; or the datasheet's open-circuit voltage and short-circuit
+ * current, and the load.
+ */
+export const GIVEN: Variant[] = [
+  { id: 'source', label: { en: 'Source voltage, inner and load resistance', de: 'Quellenspannung, Innen- und Lastwiderstand' } },
+  { id: 'terminal', label: { en: 'Voltage without and with load, current', de: 'Spannung ohne und mit Last, Strom' } },
+  { id: 'short', label: { en: 'Open-circuit voltage and short-circuit current', de: 'Leerlaufspannung und Kurzschlussstrom' } },
+];
 
 /** The values of a task: source voltage, inner and load resistance, current, terminal voltage, short-circuit current. */
 interface Values {
@@ -122,9 +130,10 @@ interface Values {
 
 /**
  * Draws the values from the scenario's ranges until they come out sensibly: the battery keeps
- * most of its voltage under load, and what the task gives has few digits.
+ * most of its voltage under load, and what the task gives has few digits; the load resistance,
+ * worked out from the voltmeter, may have four.
  */
-function drawValues(random: Random, scenario: Scenario): Values {
+function drawValues(random: Random, scenario: Scenario, given: string): Values {
   return drawUntil(
     () => {
       const uq = random.pick(scenario.uq);
@@ -133,7 +142,7 @@ function drawValues(random: Random, scenario: Scenario): Values {
       const ukl = significant(uq - i * ri, 10);
       return { uq, ri, i, ukl, rl: significant(ukl / i, 10), ik: significant(uq / ri, 10) };
     },
-    (v) => v.ukl > 0.6 * v.uq && isNice(v.rl, 3),
+    (v) => v.ukl > 0.6 * v.uq && isNice(v.rl, given === 'terminal' ? 4 : 3) && (given !== 'short' || isNice(v.ik, 3)),
   );
 }
 
@@ -158,9 +167,37 @@ function circuitOf(values: Values) {
 
 const KIT = circuitKit(['voltageSource', 'resistor', 'wire']);
 
-export function makeRealSource(random: Random, _given: string): Worksheet {
+type Say = ReturnType<typeof writer<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>>;
+
+/** What happens, and what the task gives as it would be on paper. */
+function scenarioText(scenario: Scenario, given: string, say: Say) {
+  const { en, de } = scenario.names;
+  switch (given) {
+    case 'terminal':
+      return say(
+        (v) => `${scenario.setting.en} Without a load, a voltmeter ${en.at} shows $${v.uq}$. With ${en.load} running it shows $${v.ukl}$, and $${v.i}$ flow.`,
+        (v) => `${scenario.setting.de} Ohne Last zeigt ein Voltmeter ${de.at} $${v.uq}$. Läuft ${de.load}, zeigt es $${v.ukl}$, und es fließen $${v.i}$.`,
+      );
+    case 'short':
+      return say(
+        (v) =>
+          `${scenario.setting.en} The datasheet gives ${en.object} an open-circuit voltage of $${v.uq}$ and a short-circuit current of $${v.ik}$; ${en.load} acts as a resistance of $${v.rl}$.`,
+        (v) =>
+          `${scenario.setting.de} Laut Datenblatt hat ${de.source} eine Leerlaufspannung von $${v.uq}$ und einen Kurzschlussstrom von $${v.ik}$; ${de.load} wirkt wie ein Widerstand von $${v.rl}$.`,
+      );
+    default:
+      return say(
+        (v) =>
+          `${scenario.setting.en} ${capital(en.source)} has an open-circuit voltage of $${v.uq}$ and an inner resistance of $${v.ri}$; ${en.load} acts as a resistance of $${v.rl}$.`,
+        (v) =>
+          `${scenario.setting.de} ${capital(de.source)} hat eine Leerlaufspannung von $${v.uq}$ und einen Innenwiderstand von $${v.ri}$; ${de.load} wirkt wie ein Widerstand von $${v.rl}$.`,
+      );
+  }
+}
+
+export function makeRealSource(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const values = drawValues(random, scenario);
+  const values = drawValues(random, scenario, given);
   const say = writer({ uq: volts(values.uq), ri: ohms(values.ri), rl: ohms(values.rl), i: amperes(values.i), ukl: volts(values.ukl), ik: amperes(values.ik) });
   const { en, de } = scenario.names;
   const circuit = circuitOf(values);
@@ -176,18 +213,23 @@ export function makeRealSource(random: Random, _given: string): Worksheet {
       en: 'Work it out yourself and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.',
       de: 'Löse die Aufgabe selbst und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
     },
-    scenario: say(
-      (v) =>
-        `${scenario.setting.en} ${capital(en.source)} has an open-circuit voltage of $${v.uq}$ and an inner resistance of $${v.ri}$; ${en.load} acts as a resistance of $${v.rl}$.`,
-      (v) =>
-        `${scenario.setting.de} ${capital(de.source)} hat eine Leerlaufspannung von $${v.uq}$ und einen Innenwiderstand von $${v.ri}$; ${de.load} wirkt wie ein Widerstand von $${v.rl}$.`,
-    ),
+    scenario: scenarioText(scenario, given, say),
     tasks: [
       { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
-      {
-        en: `Calculate the current, the terminal voltage and the power that ${en.load} takes.`,
-        de: `Berechnen Sie den Strom, die Klemmenspannung und die Leistung, die ${de.load} aufnimmt.`,
-      },
+      given === 'source'
+        ? {
+            en: `Calculate the current, the terminal voltage and the power that ${en.load} takes.`,
+            de: `Berechnen Sie den Strom, die Klemmenspannung und die Leistung, die ${de.load} aufnimmt.`,
+          }
+        : given === 'terminal'
+          ? {
+              en: `Calculate the inner resistance of ${en.object} and the resistance of ${en.load}.`,
+              de: `Berechnen Sie den Innenwiderstand der Quelle und den Lastwiderstand.`,
+            }
+          : {
+              en: `Calculate the inner resistance, then the current and the terminal voltage with ${en.load} connected.`,
+              de: `Berechnen Sie den Innenwiderstand, dann Strom und Klemmenspannung, wenn ${de.load} angeschlossen ist.`,
+            },
     ],
     // The battery's parts come with the model chosen in station 2; until then its frame is a "?".
     circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),

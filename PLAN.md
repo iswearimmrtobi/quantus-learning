@@ -170,7 +170,7 @@ B4, B5, B8 are worksheets.
 - [ ] 5.4 B6 Real sources (the example worksheet)
   - [ ] Scenarios: motorhome battery, tool battery, car battery, 9 V block, e-bike; batteries in
         series and in parallel; load matching and efficiency
-  - [ ] Gegeben variants: open-circuit voltage, terminal voltage, current, …
+  - [x] Gegeben variants: open-circuit voltage, terminal voltage, current, …
   - [ ] Worksheet: A1, A5, A6, A10, A11, A22 (A2 and A8 follow in 6.9)
   - [ ] Info cards: real source, open circuit and short circuit, power
   - [ ] Phone check
