@@ -1,5 +1,7 @@
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
-import { parseRoute, routeHash, type Route } from './route';
+import { parseRoute, routeHash, useRoute, type Route } from './route';
 import { AIDS_OFF } from './settings';
 
 describe('routes', () => {
@@ -28,5 +30,44 @@ describe('routes', () => {
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
     expect(routeHash(routes[3])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
+  });
+});
+
+describe('useRoute', () => {
+  it('follows the hash, back and forward included', async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+    let seen: Route | null = null;
+    let go: ((route: Route) => void) | null = null;
+    function Probe() {
+      [seen, go] = useRoute();
+      return null;
+    }
+    const hashChange = () => new Promise((resolve) => window.addEventListener('hashchange', resolve, { once: true }));
+
+    location.hash = '';
+    const root = createRoot(document.createElement('div'));
+    await act(async () => root.render(createElement(Probe)));
+    expect(seen).toEqual({ kind: 'lessons' });
+
+    await act(async () => {
+      go!({ kind: 'lesson', id: 'kirchhoff-rules', seed: '3' });
+      await hashChange();
+    });
+    expect(location.hash).toBe('#/lesson/kirchhoff-rules?seed=3');
+    expect(seen).toEqual({ kind: 'lesson', id: 'kirchhoff-rules', seed: '3' });
+
+    await act(async () => {
+      history.back();
+      await hashChange();
+    });
+    expect(seen).toEqual({ kind: 'lessons' });
+
+    await act(async () => {
+      history.forward();
+      await hashChange();
+    });
+    expect(seen).toEqual({ kind: 'lesson', id: 'kirchhoff-rules', seed: '3' });
+    root.unmount();
   });
 });

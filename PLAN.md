@@ -48,9 +48,9 @@ page has its own look.
 - [x] 1.2 Texts in `locales/`, like Quantus
   - [x] The strings of `src/texts.ts` move to `locales/en.json` and `locales/de.json`
   - [x] A test that both files have the same keys
-- [ ] 1.3 Routing
-  - [ ] Hash routes `#/lesson/<id>?seed=…&aids=…`
-  - [ ] Back and forward work; an unknown route shows the lesson list
+- [x] 1.3 Routing
+  - [x] Hash routes `#/lesson/<id>?seed=…&aids=…`
+  - [x] Back and forward work; an unknown route shows the lesson list
 - [ ] 1.4 Look (design/layout.md § Look)
   - [ ] Barlow and Barlow Semi Condensed self-hosted (SIL OFL), no font CDN
   - [ ] Colour tokens with `light-dark()`: paper, ink, muted, copper (currents), blue (voltages),

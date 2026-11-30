@@ -8,11 +8,13 @@ const AIDS: (keyof Aids)[] = ['junctions', 'currentArrows', 'voltageArrows', 'lo
 
 interface Props {
   settings: LearnSettings;
+  /** The route sets the aids; the saved ones apply again elsewhere. */
+  aidsFixed: boolean;
   onChange(next: LearnSettings): void;
   onClose(): void;
 }
 
-export function SettingsPanel({ settings, onChange, onClose }: Props) {
+export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props) {
   const t = useLearnT();
   const set = (patch: Partial<LearnSettings>) => onChange({ ...settings, ...patch });
   return (
@@ -45,6 +47,7 @@ export function SettingsPanel({ settings, onChange, onClose }: Props) {
       <fieldset>
         <legend>{t('aids')}</legend>
         <p className="learn-muted">{t('aids.hint')}</p>
+        {aidsFixed && <p className="learn-muted">{t('aids.fixed')}</p>}
         {AIDS.map((aid) => (
           <label key={aid} className="learn-check">
             <input type="checkbox" checked={settings.aids[aid]} onChange={(e) => set({ aids: { ...settings.aids, [aid]: e.target.checked } })} />
