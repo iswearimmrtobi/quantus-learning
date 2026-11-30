@@ -1,0 +1,143 @@
+# Exercise types
+
+What a learner can be asked to do, and on which topics. Two lists that combine freely:
+
+- **A. Station kinds**: the building blocks of a worksheet, one interaction each.
+- **B. Task families**: topics with everyday scenarios; each worksheet is a family plus a choice
+  of stations, generated anew with every "Neue Aufgabe".
+
+The worksheet "Reale Spannungsquelle" (example.html) is one family (B6) using stations A1, A2, A5,
+A6, A8, A10, A11 and A22. The point of this list is that the same blocks carry every other topic.
+
+**Engine status** per item: *now* means Quantus already computes what is needed; *core* names
+what `quantus-core` (in the Quantus repo) still needs.
+
+---
+
+## A. Station kinds
+
+### Understanding the circuit
+
+| # | Station | The learner … | Checked by | Engine |
+|---|---|---|---|---|
+| A1 | **Choose the model** | picks one of 2–4 small schematics (ideal/real source, which equivalent circuit, which wiring); the choice then appears in the main figure | the option's id | now (pictures drawn by the Quantus editor) |
+| A2 | **Draw arrows** | taps parts, wires or the gap between them to place current and voltage arrows; tap again flips, a third time removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
+| A3 | **Mark junctions** | taps the nodes that count as junctions (Knoten), names them | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
+| A4 | **Draw loops** | places a loop arrow inside each mesh and picks its turn | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
+| A5 | **Assign given values** | matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …) | the assignment | now |
+| A6 | **Concept question** | answers a single- or multiple-choice question on why something holds | the options; each wrong option has its own explanation | now |
+| A7 | **Tendency (je – desto)** | says for each quantity whether it rises, falls or stays (↑ ↓ =) when something changes | per quantity; then the figure shows the change live | now (solve both circuits, compare) |
+| A8 | **Signs in an equation** | sets + or − for each term of a mesh or junction equation | against the learner's own arrows from A2 | core: equations in the learner's conventions |
+
+### Calculating
+
+| # | Station | The learner … | Checked by | Engine |
+|---|---|---|---|---|
+| A9 | **Write the equation** | types an equation (MathLive), e.g. a mesh rule or a formula solved for R_L | equivalent to one that holds, up to a factor and the order of terms | core: equation equivalence check (shared with the Quantus practice mode idea, feature-ideas §7) |
+| A10 | **Value with unit** | types a number and picks or types a unit, any prefix | ratio to the right value; diagnoses: no unit, wrong quantity, sign (arrows!), ×1000 (prefix), rounded too coarsely, two quantities swapped | now |
+| A11 | **Own intermediate result** | picks any quantity of the circuit and checks the value they got on their own route | any quantity of the solved circuit | now |
+| A12 | **Fill in the table** | fills U, I, P per part (Tabelle) | per cell, with the A10 diagnoses | now |
+| A13 | **Power balance** | shows generated = consumed power | the sum | now (Kirchhoff power balance) |
+| A14 | **Unit conversion and estimate** | converts (mA → A, Wh → J, kWh → €) or estimates the order of magnitude | value within a factor | now |
+
+### Working with the circuit
+
+| # | Station | The learner … | Checked by | Engine |
+|---|---|---|---|---|
+| A15 | **Build the circuit** | draws a circuit in the editor to a spec ("from 12 V make 5 V at 10 mA"; "two lamps, each switchable") | the spec, solved by Quantus; any circuit that meets it counts | now for DC; core for switches |
+| A16 | **Reduce step by step** | selects two resistors in series or parallel and merges them, until one is left | each merge valid | now (Kirchhoff equivalent merges, star–delta) |
+| A17 | **Find the fault** | taps the wrong part: ammeter in parallel, broken wire, wrong polarity, a resistor that does not match the measurements | the part | now (solve the circuit with each candidate fault) |
+| A18 | **Place the meter** | puts a voltmeter or ammeter where it measures the asked quantity, then predicts the reading | position and reading | core: meter parts (ideal and with internal resistance) |
+| A19 | **Explore with a slider** | moves a slider (R_L, U_q, temperature) and watches the figure and a plot, then answers | the follow-up station | now; plots from the Quantus analysis mode |
+| A20 | **Read or sketch a graph** | reads a value from a characteristic curve, or drags points to sketch I(U), P(R_L), u_C(t) | values or the shape within tolerance | now for algebraic curves; core for transients |
+| A21 | **Choose a component** | picks from a real list: E12 resistor, power rating, fuse, cable cross-section, battery | meets the requirement with margin | now (+ E-series and material tables in the app) |
+
+### Around the worksheet
+
+| # | Station | The learner … | Checked by | Engine |
+|---|---|---|---|---|
+| A22 | **Think further** (Weiterdenken) | answers a variation: twice the current, a cold battery, a second load, short circuit | as A6, A7 or A10 | now |
+| A23 | **Order the steps** | puts the steps of a method in order (branch-current method, Thévenin) | the order; some swaps allowed | none |
+| A24 | **Read a datasheet** | takes values from a datasheet excerpt (battery, LED, resistor) | as A5 | none |
+| A25 | **Logic tasks** | fills a truth table, simplifies with a KV map, builds a gate circuit | the function | now (Quantus logic mode and editor) |
+| A26 | **Number systems** | converts bases, two's complement, IEEE 754 | value | now (Quantus Basis-N) |
+
+Every station shares: hints in three stages (thought prompt → hint → approach), each with a link to
+its info card; the solution after 3 hints or 3 wrong tries; a lock until the station it builds on
+is solved; and a line in the Protokoll.
+
+---
+
+## B. Task families
+
+Each family has several scenarios (everyday settings with value ranges) and several **variants of
+what is given** (the "Gegeben" choice). Values are drawn so they come out sensibly (E-series
+resistors, real battery voltages) and every result is computed exactly by Quantus.
+
+### Basics
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| B1 | **Ohm's law and power** | torch, heating wire, toaster, USB charger, phone charger | A5, A7, A10, A14 | now |
+| B2 | **Energy and cost** | kettle, standby devices over a year, e-car charge, solar panel yield | A10, A14, A21 | now |
+| B3 | **Line resistance and voltage drop** | extension cable on a reel, garden pump at 50 m, car cable, copper vs aluminium; warm vs cold (temperature coefficient) | A1, A10, A19, A21 | now (Quantus materials) |
+
+### Resistor networks
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| B4 | **Series** | fairy lights, LED with series resistor, two heating stages | A2, A7, A10, A15 | now (LED as fixed voltage drop) |
+| B5 | **Parallel** | sockets of a room and the fuse that trips, car lights, bulbs in a house | A7, A10, A17, A21 | now |
+| B6 | **Real sources** | motorhome battery, tool battery, car battery, 9 V block, e-bike (the example); batteries in series and in parallel; load matching and efficiency | A1, A2, A5, A6, A8, A10, A19, A22 | now |
+| B7 | **Mixed networks and equivalent resistance** | resistor networks of growing size, bridges, ladder networks | A16, A10, A12 | now (incl. star–delta) |
+| B8 | **Voltage and current divider** | volume potentiometer, sensor with NTC or LDR, loaded divider (why it sags), level shifting | A1, A7, A10, A15, A19 | now |
+| B9 | **Measuring** | range extension with a shunt or series resistor, meter internal resistance, measurement error of current- vs voltage-correct wiring | A18, A10, A17, A21 | core: meter parts |
+| B10 | **Kirchhoff's rules** | two sources: jump-starting a car, solar panel charging a battery with a load, two chargers in parallel | A3, A4, A2, A8, A9, A12, A13 | now; core for learner loops (A4, A8) |
+| B11 | **Wheatstone bridge** | strain gauge, temperature sensor, balancing a bridge | A7, A10, A19 | now |
+| B12 | **Equivalent source and superposition** | Thévenin / Norton of a sensor circuit, superposition with two sources | A1, A9, A10, A23 | core: Thévenin/Norton between two terminals (the A–B resistance exists already) |
+
+### Beyond DC resistors (need engine work)
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| B13 | **Capacitor** | camera flash, RC delay of a stairwell light, buffer capacitor, energy stored | A10, A19, A20 | core: capacitor part, charging and discharging curves |
+| B14 | **Coil** | relay coil switching on, why a diode across it | A6, A20 | core: inductor, transients |
+| B15 | **AC basics** | mains RMS and peak, kettle on 230 V, phase angle, reactive power | A10, A14, A20 | now (complex arithmetic); core: AC circuit solver |
+| B16 | **Filters and resonance** | RC low-pass of an audio input, crossover in a speaker, tuning circuit | A15, A19, A20 | core: AC circuit solver, frequency sweep |
+| B17 | **Diode and LED** | LED series resistor from the datasheet, rectifier, polarity protection | A21, A24, A10 | core: diode as a model (fixed drop, then characteristic) |
+| B18 | **Transistor as a switch** | switching a relay or LED strip from a microcontroller pin | A10, A21 | core: transistor model |
+
+### Digital
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| B19 | **Gates and truth tables** | alarm system, staircase light (two switches), majority vote | A25, A15 | now |
+| B20 | **Simplifying** | KV maps for a seven-segment segment, a vending machine | A25 | now |
+| B21 | **Number systems** | sensor values in hex, two's complement temperature, float precision | A26 | now |
+
+### Safety (with care)
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| B22 | **Fuses and protection** | why the fuse trips, cable vs fuse rating, RCD (FI) principle; body current only as an orders-of-magnitude reading, no instructions for live work | A6, A21, A10 | now |
+
+---
+
+## C. What makes tasks diverse
+
+- **Scenario × variant × values**: every family has at least 4 scenarios and 2–3 "Gegeben"
+  variants; values come from ranges, so no two tasks are the same.
+- **Seed in the URL**: the same link gives the same task (homework, a teacher's test).
+- **Mixing**: a "Gemischte Übung" draws stations from the families already done.
+- **Difficulty**: the aids in the settings (junctions, arrows, loops, working) and the number of
+  hints decide how much the learner does alone; the stations stay the same.
+
+## Order of building
+
+1. The worksheet frame (layout, stations, hints, Protokoll) with A1, A5, A6, A7, A10, A11, A22;
+   families B1, B4, B5, B6, B8 work with these alone.
+2. Learner drawing: A2, A3, A4, A8 (core: reference directions and learner loops); family B10.
+3. A9 (core: equation check), A12, A13, A16, A17; families B7, B11.
+4. A15, A19, A20, A21; families B2, B3, B12.
+5. Digital: A25, A26; families B19–B21.
+6. Core work for B9, B13–B18 one family at a time.

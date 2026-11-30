@@ -4,6 +4,9 @@ Where Quantus Learning goes. The worksheet "Reale Spannungsquelle" (example.html
 repo) shows the kind of exercise; this app goes beyond it: every circuit is a real Quantus circuit,
 every number and equation is checked by the Quantus engine, and tasks are generated, not written out.
 
+The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A26,
+task families B1–B22, the order of building); the page is [design/layout.md](design/layout.md).
+
 Engine features (checking equations, learner-chosen loops, …) go into `quantus-core` in the Quantus
 repo first; this repo adds only UI and storage.
 
@@ -19,6 +22,11 @@ repo first; this repo adds only UI and storage.
 ## 1. Worksheets: stations, hints, feedback
 
 A lesson is a worksheet of stations, done in order; a station unlocks when the one before is solved.
+
+- [ ] The worksheet layout of design/layout.md: header with "Gegeben", "Neue Aufgabe", "Infokarten";
+      task card and figure sticky on the left, stations on the right; Weiterdenken; Protokoll
+- [ ] Quantus editor: embedded mode without palette, toolbar and status bar; taps on parts, wires,
+      faces; labelled frames (in the Quantus repo)
 
 - [ ] Station kinds
   - [ ] Choice with pictures: e.g. which model is a real source (ideal source + R in series, …);
