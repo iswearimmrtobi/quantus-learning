@@ -1,4 +1,4 @@
-import { fixed, type WorksheetGenerator } from '../worksheet/model';
+import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
 import { KIRCHHOFF } from './kirchhoff';
 import { OHM_LAW } from './ohm';
@@ -16,5 +16,5 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   PARALLEL,
   REAL_SOURCE,
   DIVIDER,
-  fixed(KIRCHHOFF, [{ id: 'source-resistors', label: { en: 'Source voltage and resistors', de: 'Quellenspannung und Widerstände' } }]),
+  KIRCHHOFF,
 ];
