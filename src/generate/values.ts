@@ -41,3 +41,70 @@ export const BATTERIES = {
   /** Cars and motorhomes. */
   leadAcid: [6, 12, 24],
 } as const;
+
+/** The units drawn values carry; `Ω` and `µ` as Quantus names them. */
+export type Unit = 'V' | 'A' | 'Ω' | 'W' | 'Wh' | 'Ah' | 'J' | 'h' | 's';
+
+/** A drawn value with its unit, in the unit without a prefix: 4700 Ω, 0.02 A. */
+export interface Amount {
+  value: number;
+  unit: Unit;
+}
+
+export const volts = (value: number): Amount => ({ value, unit: 'V' });
+export const amperes = (value: number): Amount => ({ value, unit: 'A' });
+export const ohms = (value: number): Amount => ({ value, unit: 'Ω' });
+export const watts = (value: number): Amount => ({ value, unit: 'W' });
+
+const PREFIXES: [number, string][] = [
+  [1e6, 'M'],
+  [1e3, 'k'],
+  [1, ''],
+  [1e-3, 'm'],
+  [1e-6, 'µ'],
+];
+
+/** `x` to `digits` significant digits, without the noise of binary fractions. */
+export const significant = (x: number, digits: number) => Number(x.toPrecision(digits));
+
+/** Whether `x` has at most `digits` significant digits: 4.7, 0.25, 1200 at 3, not 1/3. */
+export const isNice = (x: number, digits = 3) => Number.isFinite(x) && x !== 0 && Math.abs(significant(x, digits) - x) <= 1e-9 * Math.abs(x);
+
+/**
+ * Draws with `draw` until `ok` holds, so that values come out sensibly (a current with few digits,
+ * a voltage drop that is not tiny). Throws if no draw of `tries` holds: the ranges are wrong.
+ */
+export function drawUntil<T>(draw: () => T, ok: (drawn: T) => boolean, tries = 500): T {
+  for (let k = 0; k < tries; k++) {
+    const drawn = draw();
+    if (ok(drawn)) return drawn;
+  }
+  throw new Error(`No draw out of ${tries} came out sensibly.`);
+}
+
+/** The number in front of the prefix, and the prefix: 4700 Ω as 4.7 and k. Hours take none. */
+function prefixed({ value, unit }: Amount): [number, string] {
+  if (unit === 'h' || value === 0) return [significant(value, 6), ''];
+  const [factor, prefix] = PREFIXES.find(([f]) => Math.abs(value) >= f * 0.9999995) ?? PREFIXES[PREFIXES.length - 1];
+  return [significant(value / factor, 6), prefix];
+}
+
+/** A unit with its prefix in LaTeX: `k\Omega`, `\mu A`; ampere-hours as Quantus reads them, `A\cdot h`. */
+const unitLatex = (prefix: string, unit: Unit) =>
+  (prefix + (unit === 'Ah' ? 'A\\cdot h' : unit)).replace('µ', '\\mu ').replace('Ω', '\\Omega');
+
+/** As Quantus reads it in a part's field or an expression: `4.7k\Omega`, `20mA`. */
+export function engine(amount: Amount): string {
+  const [number, prefix] = prefixed(amount);
+  return `${number}${unitLatex(prefix, amount.unit)}`;
+}
+
+/** As a text shows it, LaTeX, with the decimal comma in German: `4{,}7\,\mathrm{k\Omega}`. */
+export function tex(amount: Amount, language: string): string {
+  const [number, prefix] = prefixed(amount);
+  const shown = language === 'de' ? String(number).replace('.', '{,}') : String(number);
+  return `${shown}\\,\\mathrm{${unitLatex(prefix, amount.unit)}}`;
+}
+
+/** A plain number as a text shows it: `2{,}5` in German. */
+export const num = (x: number, language: string) => (language === 'de' ? String(significant(x, 6)).replace('.', '{,}') : String(significant(x, 6)));
