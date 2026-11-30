@@ -164,7 +164,7 @@ B4, B5, B8 are worksheets.
   - [x] Values that come out sensibly; exact results from Quantus
   - [x] Test: the same seed gives the same task
 - [ ] 5.2 Circuit generator
-  - [ ] Series, parallel, mixed networks of growing size
+  - [x] Series, parallel, mixed networks of growing size
   - [ ] Layout that leaves room for frames
 - [ ] 5.3 "Gegeben" variants, random or chosen in the header
 - [ ] 5.4 B6 Real sources (the example worksheet)
