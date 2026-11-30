@@ -5,7 +5,7 @@ import { solveChanged, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { withRightModels } from '../worksheet/answers';
-import { layOut, slotsOf } from '../worksheet/state';
+import { expectAllOnPhone } from './family-tests';
 import { GIVEN, REAL_SOURCE } from './real-source';
 
 beforeAll(loadEngineForTests);
@@ -54,10 +54,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => {
-    const worksheet = REAL_SOURCE.make(new Random('phone'), given);
-    expect(slotsOf(layOut(worksheet, 'phone')).every((slot) => slot.station)).toBe(true);
-  });
+  it('loses no station on a phone', () => expectAllOnPhone(REAL_SOURCE.make(new Random('phone'), given)));
 
   it('draws different tasks from different seeds', () => {
     const tasks = new Set(SEEDS.map((seed) => JSON.stringify(REAL_SOURCE.make(new Random(seed), given).scenario)));

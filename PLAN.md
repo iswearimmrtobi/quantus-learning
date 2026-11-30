@@ -175,13 +175,13 @@ B4, B5, B8 are worksheets.
   - [x] Info cards: real source, open circuit and short circuit, power
   - [x] Phone check
   - [x] Generator tests
-- [ ] 5.5 B1 Ohm's law and power
+- [x] 5.5 B1 Ohm's law and power
   - [x] Scenarios: torch, heating wire, toaster, USB charger, phone charger
   - [x] Gegeben variants
   - [x] Worksheet: A5, A7, A10, A14
   - [x] Info cards: U, I, R; Ohm's law; units and prefixes
-  - [ ] Phone check
-  - [ ] Generator tests
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 5.6 B4 Series
   - [ ] Scenarios: fairy lights, LED with series resistor (fixed drop), two heating stages, …
   - [ ] Gegeben variants
