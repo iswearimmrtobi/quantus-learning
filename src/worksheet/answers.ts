@@ -60,6 +60,12 @@ export function chosenModels(worksheet: Worksheet, states: Record<string, Statio
   return chosen;
 }
 
+/** The circuit as the figure shows it once the right model is in every placeholder frame. */
+export const withRightModels = (worksheet: Worksheet) => [
+  ...worksheet.circuit,
+  ...[...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].flatMap((s) => (s.check.type === 'model' ? s.check.options.find((o) => o.right)!.elements : [])),
+];
+
 /** A5: every value went to a symbol it may go to; else which did not, by index. */
 export function checkAssign(items: GivenValue[], answer: Record<string, string>): Verdict {
   const wrong = items.flatMap((item, index) => (item.answers.includes(answer[index]) ? [] : [String(index)]));

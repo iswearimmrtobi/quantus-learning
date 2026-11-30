@@ -167,14 +167,14 @@ B4, B5, B8 are worksheets.
   - [x] Series, parallel, mixed networks of growing size
   - [x] Layout that leaves room for frames
 - [x] 5.3 "Gegeben" variants, random or chosen in the header
-- [ ] 5.4 B6 Real sources (the example worksheet)
+- [x] 5.4 B6 Real sources (the example worksheet)
   - [x] Scenarios: motorhome battery, tool battery, car battery, 9 V block, e-bike; batteries in
         series and in parallel; load matching and efficiency
   - [x] Gegeben variants: open-circuit voltage, terminal voltage, current, …
   - [x] Worksheet: A1, A5, A6, A10, A11, A22 (A2 and A8 follow in 6.9)
   - [x] Info cards: real source, open circuit and short circuit, power
-  - [ ] Phone check
-  - [ ] Generator tests
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 5.5 B1 Ohm's law and power
   - [ ] Scenarios: torch, heating wire, toaster, USB charger, phone charger
   - [ ] Gegeben variants

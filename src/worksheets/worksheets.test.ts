@@ -1,8 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import type { Localized } from '../texts';
-import type { Station } from '../worksheet/model';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { api } from '@quantus/api';
+import { toKirchhoffRequest } from '@quantus/circuit/model';
+import { expectedOf, tendencies, type Context } from '../check';
 import { Random } from '../generate/random';
+import { loadEngineForTests } from '../test/engine';
+import type { Localized } from '../texts';
+import { withRightModels } from '../worksheet/answers';
+import type { Station } from '../worksheet/model';
 import { WORKSHEETS } from '.';
+
+beforeAll(loadEngineForTests);
+
 
 /** The texts of a station's check: its options and why they are wrong. */
 const checkTexts = ({ check }: Station): Localized[] => {
@@ -83,6 +91,22 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
       if (station.check.type !== 'assign') continue;
       const symbols = station.check.symbols.map((s) => s.id);
       for (const item of station.check.items) for (const id of item.answers) expect(symbols, station.id).toContain(id);
+    }
+  });
+
+  it('solves, and every value and tendency asked for comes out of the solution', async () => {
+    const elements = withRightModels(worksheet);
+    const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
+    expect(solution.error).toBeFalsy();
+    const context: Context = { elements, solution };
+    for (const station of stations) {
+      const { check } = station;
+      if (check.type === 'value') {
+        const value = await expectedOf(check, context);
+        expect(value?.value, station.id).toBeTruthy();
+        expect(Number.isFinite(Number(value!.value)), station.id).toBe(true);
+      }
+      if (check.type === 'tendency') expect(await tendencies(check, context), station.id).not.toBeNull();
     }
   });
 
