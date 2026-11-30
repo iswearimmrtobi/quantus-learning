@@ -3,6 +3,16 @@ import type { Localized } from '../texts';
 import type { Station } from '../worksheet/model';
 import { WORKSHEETS } from '.';
 
+/** The texts of a station's check: its options and why they are wrong. */
+const checkTexts = ({ check }: Station): Localized[] => {
+  switch (check.type) {
+    case 'model':
+      return check.options.flatMap((o) => [o.label, ...(o.why ? [o.why] : [])]);
+    default:
+      return [];
+  }
+};
+
 /** Every station, with what replaces it on smaller devices. */
 const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [s, ...(s.instead ? stationsOf([s.instead]) : [])]);
 
@@ -23,8 +33,19 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
   });
 
   it('asks only for parts of its circuit', () => {
-    const parts = worksheet.circuit.map((e) => e.id);
+    // A part may also come with a model chosen into the figure (A1).
+    const models = stations.flatMap((s) => (s.check.type === 'model' ? s.check.options.flatMap((o) => o.elements) : []));
+    const parts = [...worksheet.circuit, ...models].map((e) => e.id);
     for (const station of stations) if (station.check.type === 'value' && station.check.part) expect(parts, station.id).toContain(station.check.part);
+  });
+
+  it('fills only placeholder frames it has, with one right model each', () => {
+    for (const station of stations) {
+      if (station.check.type !== 'model') continue;
+      const frame = worksheet.frames.find((f) => f.id === (station.check as { frame: string }).frame);
+      expect(frame?.closed && frame.members.length === 0, station.id).toBe(true);
+      expect(station.check.options.filter((o) => o.right)).toHaveLength(1);
+    }
   });
 
   it('has every text in English and German', () => {
@@ -37,7 +58,7 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
       ...worksheet.given.map((g) => g.label),
       ...worksheet.frames.map((f) => f.label),
       ...worksheet.parts.map((p) => p.title),
-      ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : [])]),
+      ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : []), ...checkTexts(s)]),
       ...worksheet.cards.flatMap((c) => [c.title, ...c.body]),
     ];
     for (const text of texts) {

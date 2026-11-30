@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { emptyAnswer, ready } from './answers';
-import type { Check } from './model';
+import { checkModel, chosenModels, emptyAnswer, ready } from './answers';
+import type { Check, ModelOption, Station, Worksheet } from './model';
+import { FRESH } from './state';
 
 const value: Check = { type: 'value', part: 'R1', quantity: 'current' };
 const own: Check = { type: 'own' };
@@ -11,5 +12,35 @@ describe('answers', () => {
     expect(ready(value, '2V')).toBe(true);
     expect(ready(own, emptyAnswer(own))).toBe(false);
     expect(ready(own, { part: 'R1', quantity: 'voltage', value: '2V' })).toBe(true);
+  });
+});
+
+describe('choose the model (A1)', () => {
+  const options: ModelOption[] = [
+    { id: 'ideal', label: { en: 'ideal' }, elements: [{ id: 'V1', kind: 'voltageSource', x: 0, y: 0, rotation: 0 }], right: true },
+    { id: 'current', label: { en: 'current' }, elements: [{ id: 'I1', kind: 'currentSource', x: 0, y: 0, rotation: 0 }], why: { en: 'no' } },
+    { id: 'none', label: { en: 'none' }, elements: [] },
+  ];
+  const station: Station = {
+    id: 'model',
+    kind: 'A1',
+    title: { en: '' },
+    question: { en: '' },
+    check: { type: 'model', frame: 'source', options },
+    hints: [{ text: { en: '' } }, { text: { en: '' } }, { text: { en: '' } }],
+    solution: { en: '' },
+  };
+  const sheet = { parts: [{ title: { en: '' }, stations: [station] }], further: [] } as unknown as Worksheet;
+
+  it('takes the right option and explains a wrong one', () => {
+    expect(checkModel(options, 'ideal')).toEqual({ kind: 'right' });
+    expect(checkModel(options, 'current')).toEqual({ kind: 'explained', why: [{ en: 'no' }], missing: false });
+    expect(checkModel(options, 'none')).toEqual({ kind: 'explained', why: [], missing: false });
+  });
+
+  it('fills the frame with the option checked, and with the right one once done', () => {
+    expect(chosenModels(sheet, {}).size).toBe(0);
+    expect(chosenModels(sheet, { model: { ...FRESH, answer: 'current' } }).get('source')?.id).toBe('current');
+    expect(chosenModels(sheet, { model: { ...FRESH, answer: 'current', solutionShown: true } }).get('source')?.id).toBe('ideal');
   });
 });

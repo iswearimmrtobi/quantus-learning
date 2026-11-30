@@ -11,6 +11,7 @@ import { Rich } from './Rich';
 import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
+import { chosenModels } from './worksheet/answers';
 import type { Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
@@ -48,7 +49,21 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
 
   const layout = useMemo(() => layOut(worksheet, device), [worksheet, device]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
-  const frames = useMemo(() => worksheet.frames.map((f) => ({ ...f, label: local(f.label) })), [worksheet, local]);
+  /** The models chosen in A1 stations, by the placeholder frame they fill. */
+  const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
+  /** The circuit as the figure shows it: with the models chosen in their frames. */
+  const shown = useMemo(() => [...elements, ...[...models.values()].flatMap((m) => m.elements)], [elements, models]);
+  const frames = useMemo(
+    () =>
+      worksheet.frames.map((f) => {
+        const model = models.get(f.id);
+        const frame = { ...f, label: local(f.label) };
+        return model ? { ...frame, members: model.elements.map((e) => e.id), terminals: model.terminals ?? f.terminals, closed: false, box: undefined } : frame;
+      }),
+    [worksheet, local, models],
+  );
+  /** A placeholder still empty: the circuit cannot be solved yet. */
+  const incomplete = worksheet.frames.some((f) => f.closed && !f.members.length && !models.has(f.id));
 
   const update = (id: string, change: (state: StationState) => StationState) => {
     setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
@@ -58,11 +73,11 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({
-      elements,
+      elements: shown,
       solution,
       others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
     }),
-    [elements, solution, slots],
+    [shown, solution, slots],
   );
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
@@ -129,8 +144,10 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
             <LearnCircuit
-              elements={elements}
-              onChange={setElements}
+              elements={shown}
+              // Only the worksheet's own parts change, such as a flipped arrow; a model stays as chosen.
+              onChange={(next) => setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
+              incomplete={incomplete}
               aids={aids}
               language={language}
               onSolved={solved}

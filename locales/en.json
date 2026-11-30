@@ -31,6 +31,8 @@
     "check.rounded": "Close, but rounded too coarsely: keep three significant digits.",
     "check.swapped": "That is the value of “{title}”, not of what is asked here.",
     "check.unitAsked": "The value is right; give it in {unit}.",
+    "check.notThis": "Not this one. Read the task again.",
+    "check.missing": "Something right is still missing.",
     "check.unreadable": "Quantus cannot read this: {reason}",
     "check.waiting": "The circuit is still being solved.",
     "own.part": "Part",

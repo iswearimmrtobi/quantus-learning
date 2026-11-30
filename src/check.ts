@@ -1,6 +1,7 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
+import { checkModel } from './worksheet/answers';
 import type { Answer, Check, OwnAnswer, Quantity, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
@@ -107,6 +108,8 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       // A quantity of the learner's own choosing is not another station's.
       return check(own.value, { part: own.part, quantity: own.quantity }, { ...context, others: [] });
     }
+    case 'model':
+      return checkModel(wanted.options, answer as string);
   }
 }
 
@@ -119,5 +122,7 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
       const own = answer as OwnAnswer | null;
       return own?.part ? rounded(await expectedOf({ part: own.part, quantity: own.quantity }, context), language) : null;
     }
+    default:
+      return null;
   }
 }

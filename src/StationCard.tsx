@@ -38,6 +38,11 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t('check.swapped', { title: local(verdict.with) });
     case 'unitAsked':
       return t('check.unitAsked', { unit: verdict.unit });
+    case 'explained': {
+      const why = verdict.why.map(local);
+      if (verdict.missing) why.push(t('check.missing'));
+      return why.length ? why.join(' ') : t('check.notThis');
+    }
     default:
       return t(`check.${verdict.kind}`);
   }

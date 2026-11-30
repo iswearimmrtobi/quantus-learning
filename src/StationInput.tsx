@@ -1,5 +1,7 @@
+import { CircuitPicture } from '@quantus/circuit/picture';
 import type { Context } from './check';
-import { useLearnT } from './texts';
+import { Rich } from './Rich';
+import { useLearnT, useLocalized } from './texts';
 import type { Answer, Check, OwnAnswer, Quantity } from './worksheet/model';
 
 interface Props {
@@ -14,9 +16,13 @@ interface Props {
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
 
-/** The inputs of a station, as its kind asks: a value, a quantity of one's own with its value, … */
+/**
+ * The inputs of a station, as its kind asks: a value, a quantity of one's own with its value, a
+ * model among small pictures, …
+ */
 export function StationInput({ check, answer, onAnswer, disabled, context, placeholder }: Props) {
   const t = useLearnT();
+  const local = useLocalized();
   switch (check.type) {
     case 'value':
       return <input aria-label={t('answer')} placeholder={placeholder} value={answer as string} disabled={disabled} onChange={(e) => onAnswer(e.target.value)} />;
@@ -48,5 +54,19 @@ export function StationInput({ check, answer, onAnswer, disabled, context, place
         </>
       );
     }
+    case 'model':
+      return (
+        <div className="learn-options pictures" role="radiogroup" aria-label={t('answer')}>
+          {check.options.map((option) => (
+            <label key={option.id} className={answer === option.id ? 'chosen' : undefined}>
+              <input type="radio" name={check.frame} value={option.id} checked={answer === option.id} disabled={disabled} onChange={() => onAnswer(option.id)} />
+              <CircuitPicture elements={option.elements} alt={local(option.label)} />
+              <span>
+                <Rich text={local(option.label)} />
+              </span>
+            </label>
+          ))}
+        </div>
+      );
   }
 }

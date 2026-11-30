@@ -1,5 +1,5 @@
 import type { EditorElement } from '@quantus/circuit/model';
-import type { Frame } from '@quantus/schematic/frames';
+import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Device } from '../device';
 import type { Localized } from '../texts';
 
@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A10' | 'A11';
+export type StationKind = 'A1' | 'A10' | 'A11';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -67,18 +67,37 @@ export type ValueCheck = ({ part: string; quantity: Quantity; expected?: never }
   unit?: string;
 };
 
+/** A1: one of the small schematics to choose from, put into the placeholder frame when chosen. */
+export interface ModelOption {
+  id: string;
+  label: Localized;
+  /** Its parts, placed where the frame stands in the figure. */
+  elements: EditorElement[];
+  /** The frame's terminals with this model in it. */
+  terminals?: FrameTerminal[];
+  right?: boolean;
+  /** Why it is not the model, for a wrong option. */
+  why?: Localized;
+}
+
 /** How a station is answered and checked; its kind names the station in the catalogue. */
 export type Check =
   | ({ type: 'value' } & ValueCheck)
   /** A11: any quantity of any part, as the learner chooses. */
-  | { type: 'own' };
+  | { type: 'own' }
+  /** A1: the frame `frame`, a "?" placeholder in the figure, gets the model chosen. */
+  | { type: 'model'; frame: string; options: ModelOption[] };
 
-/** What a check says. `swapped`: the value of another station's quantity. */
+/**
+ * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong
+ * options chosen, with why (and `missing`: a right one was not chosen).
+ */
 export type Verdict =
   | { kind: 'right' | 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
   | { kind: 'unitAsked'; unit: string }
   | { kind: 'swapped'; with: Localized }
-  | { kind: 'unreadable'; reason: string };
+  | { kind: 'unreadable'; reason: string }
+  | { kind: 'explained'; why: Localized[]; missing: boolean };
 
 /** A11: the quantity chosen and the value found for it. */
 export interface OwnAnswer {
@@ -87,7 +106,7 @@ export interface OwnAnswer {
   value: string;
 }
 
-/** A learner's answer: a value typed, or the quantity chosen with its value. */
+/** A learner's answer: a value typed or an option chosen, or the quantity chosen with its value. */
 export type Answer = string | OwnAnswer;
 
 /** One stage of help: a thought prompt, a hint, the approach. */

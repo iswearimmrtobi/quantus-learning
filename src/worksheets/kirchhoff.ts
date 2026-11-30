@@ -26,6 +26,11 @@ const JUNCTION: EditorElement[] = [
   { id: 'W6', kind: 'wire', x: 140, y: 200, x2: 240, y2: 200, rotation: 0 },
 ];
 
+/** The example circuit without its source: the learner chooses what goes there (A1). */
+const WIRED = fromFile(basicKirchhoff).filter((e) => e.id !== 'V1');
+/** Where the source stands, between the wires at x = 640 and 720. */
+const AT = { x: 680, y: 320, rotation: 0 };
+
 /**
  * Kirchhoff's rules on a source of 100 V and three resistors of 1 kΩ: R1 in series with R2 and R3
  * in parallel. The first lesson, until the family B10 is generated (M6).
@@ -47,8 +52,9 @@ export const KIRCHHOFF: Worksheet = {
     { en: 'Calculate the voltages across $R_1$ and $R_2$.', de: 'Berechnen Sie die Spannungen an $R_1$ und $R_2$.' },
   ],
   given: [{ id: 'source-resistors', label: { en: 'Source voltage and resistors', de: 'Quellenspannung und Widerstände' } }],
-  circuit: fromFile(basicKirchhoff),
-  frames: [{ id: 'source', label: { en: 'Source', de: 'Quelle' }, members: ['V1'], terminals: [] }],
+  circuit: WIRED,
+  // A placeholder until station 1 puts a model in it.
+  frames: [{ id: 'source', label: { en: 'Source', de: 'Quelle' }, members: [], terminals: [], closed: true, box: { x: 640, y: 300, w: 80, h: 40 } }],
   frameCards: { source: 'source' },
   caption: {
     en: 'Tap the label of a frame to see what it stands for.',
@@ -59,6 +65,58 @@ export const KIRCHHOFF: Worksheet = {
       title: { en: 'a) Currents', de: 'a) Ströme' },
       stations: [
         {
+          id: 'model',
+          kind: 'A1',
+          title: { en: 'What feeds the circuit?', de: 'Was speist die Schaltung?' },
+          question: {
+            en: 'The frame “Source” is still empty. Which model fits the task text?',
+            de: 'Der Rahmen „Quelle“ ist noch leer. Welches Modell passt zum Aufgabentext?',
+          },
+          check: {
+            type: 'model',
+            frame: 'source',
+            options: [
+              {
+                id: 'voltage',
+                label: { en: 'Ideal voltage source, $100\\,\\mathrm{V}$', de: 'Ideale Spannungsquelle, $100\\,\\mathrm{V}$' },
+                elements: [{ id: 'V1', kind: 'voltageSource', u: '100V', ...AT }],
+                right: true,
+              },
+              {
+                id: 'current',
+                label: { en: 'Ideal current source, $100\\,\\mathrm{mA}$', de: 'Ideale Stromquelle, $100\\,\\mathrm{mA}$' },
+                elements: [{ id: 'I1', kind: 'currentSource', i: '100mA', ...AT }],
+                why: {
+                  en: 'A current source holds its current, whatever the voltage. The text gives the source a voltage.',
+                  de: 'Eine Stromquelle hält ihren Strom, egal bei welcher Spannung. Der Text gibt der Quelle eine Spannung.',
+                },
+              },
+              {
+                id: 'resistor',
+                label: { en: 'A resistor of $100\\,\\Omega$', de: 'Ein Widerstand von $100\\,\\Omega$' },
+                elements: [{ id: 'R4', kind: 'resistor', r: '100\\Omega', ...AT }],
+                why: {
+                  en: 'A resistor only turns energy into heat; something has to drive the current.',
+                  de: 'Ein Widerstand setzt Energie nur in Wärme um; irgendetwas muss den Strom antreiben.',
+                },
+              },
+            ],
+          },
+          caption: {
+            en: 'Choose in station 1 what goes into the frame “?”.',
+            de: 'Wähle in Station 1, was in den Rahmen „?“ gehört.',
+          },
+          cards: ['source'],
+          hints: [
+            { text: { en: 'What does the text say about the source?', de: 'Was sagt der Text über die Quelle?' } },
+            { text: { en: 'It gives the source a voltage, not a current.', de: 'Er gibt der Quelle eine Spannung, keinen Strom.' }, card: 'source' },
+            {
+              text: { en: 'A source that keeps its voltage whatever current flows is an ideal voltage source.', de: 'Eine Quelle, die ihre Spannung bei jedem Strom hält, ist eine ideale Spannungsquelle.' },
+            },
+          ],
+          solution: { en: 'An ideal voltage source of $100\\,\\mathrm{V}$.', de: 'Eine ideale Spannungsquelle mit $100\\,\\mathrm{V}$.' },
+        },
+        {
           id: 'current-r1',
           kind: 'A10',
           title: { en: 'Current through $R_1$', de: 'Strom durch $R_1$' },
@@ -66,6 +124,7 @@ export const KIRCHHOFF: Worksheet = {
           check: { type: 'value', part: 'R1', quantity: 'current' },
           placeholder: '12mA',
           onFigure: true,
+          after: ['model'],
           cards: ['series-parallel'],
           caption: {
             en: 'Find in the figure which resistors lie in series and which in parallel.',
@@ -137,6 +196,7 @@ export const KIRCHHOFF: Worksheet = {
           },
           check: { type: 'own' },
           placeholder: '12V',
+          after: ['model'],
           hints: [
             { text: { en: 'Which value did you work out first on your way?', de: 'Welchen Wert hast du auf deinem Weg zuerst ausgerechnet?' } },
             {

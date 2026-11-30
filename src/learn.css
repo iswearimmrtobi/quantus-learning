@@ -645,3 +645,43 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Options of a station: small pictures (A1) or answers (A6), chosen with a tap. */
+.learn-options {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.learn-options.pictures {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.learn-options label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.learn-options.pictures label {
+  flex-direction: column;
+  text-align: center;
+}
+.learn-options.pictures input {
+  position: absolute;
+  opacity: 0;
+}
+.learn-options.pictures img {
+  max-width: 100%;
+  height: 64px;
+}
+.learn-options label.chosen,
+.learn-options label:has(input:focus-visible) {
+  border-color: var(--learn-blue);
+  box-shadow: 0 0 0 1px var(--learn-blue);
+}
+.learn-options label:has(input:disabled) {
+  cursor: default;
+}

@@ -24,13 +24,15 @@ interface Props {
   onTapFrame(frame: Frame): void;
   /** Says what the figure shows now, under it. */
   caption?: ReactNode;
+  /** A placeholder frame is still empty: nothing to solve, and no failure to show. */
+  incomplete?: boolean;
 }
 
 /**
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
   useEffect(() => {
     let current = true;
     const timer = window.setTimeout(() => {
-      if (request.elements.length === 0) {
+      if (request.elements.length === 0 || incomplete) {
         setSolution(null);
         setFailure(null);
         return;
@@ -56,7 +58,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       current = false;
       window.clearTimeout(timer);
     };
-  }, [request, language]);
+  }, [request, language, incomplete]);
 
   useEffect(() => onSolved(solution), [solution, onSolved]);
 
