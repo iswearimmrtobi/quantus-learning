@@ -8,6 +8,7 @@ import { LessonView } from './LessonView';
 import { SettingsPanel } from './SettingsPanel';
 import { useLearnSettings } from './settings';
 import { useLearnT, useLocalized } from './texts';
+import { Welcome, welcomeSeen } from './Welcome';
 
 export function App() {
   const [settings, setSettings] = useLearnSettings();
@@ -39,6 +40,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const local = useLocalized();
   const [lessonId, setLessonId] = useState(LESSONS[0].id);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const lesson = LESSONS.find((l) => l.id === lessonId) ?? LESSONS[0];
 
   return (
@@ -53,12 +55,14 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           ))}
         </select>
         <span className="learn-spacer" />
+        <button onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
         <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
       </header>
       <main className="learn-main">
         {ready ? <LessonView key={lesson.id} lesson={lesson} aids={settings.aids} language={settings.language} /> : <p className="learn-muted learn-loading">{t('loading')}</p>}
         {settingsOpen && <SettingsPanel settings={settings} onChange={onSettings} onClose={() => setSettingsOpen(false)} />}
       </main>
+      {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
     </div>
   );
 }

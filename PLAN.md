@@ -18,6 +18,8 @@ repo first; this repo adds only UI and storage.
 - [x] Settings in local storage: language, theme, and the aids the editor draws (junctions, current
       arrows, voltage arrows, loops, working)
 - [x] One lesson (Kirchhoff's rules) with value-and-unit tasks checked by the engine
+- [x] Start dialog on the first visit, again from "About": no guarantee of correctness, link to
+      Quantus on GitHub, made with the help of AI; shown again when `WELCOME_VERSION` is raised
 
 ## 1. Worksheets: stations, hints, feedback
 

@@ -29,6 +29,19 @@ const TEXTS = {
     'check.waiting': 'The circuit is still being solved.',
     'working.hidden': 'The working is hidden. Turn it on in the settings to compare your equations.',
     loading: 'Loading the Quantus engine…',
+    about: 'About',
+    'welcome.title': 'Welcome to Quantus Learning',
+    'welcome.intro': 'Learn electronics by doing: work through the tasks yourself and check every step here.',
+    'welcome.correctness.title': 'No guarantee of correctness',
+    'welcome.correctness':
+      'The tasks, texts and results are checked with care, but they can contain mistakes. Quantus Learning does not replace your teacher or your textbook; check important results yourself. Use it at your own risk.',
+    'welcome.quantus.title': 'Built on Quantus',
+    'welcome.quantus': 'Every calculation and the circuit editor come from Quantus, a free calculator for exact arithmetic with units. Its source code is on GitHub:',
+    'welcome.quantus.link': 'Quantus on GitHub',
+    'welcome.ai.title': 'Made with the help of AI',
+    'welcome.ai':
+      'Parts of this app, its code, texts and tasks, were written with the help of AI and then reviewed. If something looks wrong, it may be; please say so.',
+    'welcome.ok': 'Understood',
   },
   de: {
     title: 'Quantus Learning',
@@ -57,6 +70,19 @@ const TEXTS = {
     'check.waiting': 'Die Schaltung wird noch berechnet.',
     'working.hidden': 'Der Rechenweg ist ausgeblendet. Schalte ihn in den Einstellungen ein, um deine Gleichungen zu vergleichen.',
     loading: 'Die Quantus-Engine wird geladen…',
+    about: 'Über',
+    'welcome.title': 'Willkommen bei Quantus Learning',
+    'welcome.intro': 'Elektrotechnik lernen durch Tun: Löse die Aufgaben selbst und prüfe hier jeden Schritt.',
+    'welcome.correctness.title': 'Keine Gewähr für Richtigkeit',
+    'welcome.correctness':
+      'Aufgaben, Texte und Ergebnisse werden sorgfältig geprüft, können aber Fehler enthalten. Quantus Learning ersetzt weder deine Lehrkraft noch dein Lehrbuch; prüfe wichtige Ergebnisse selbst nach. Die Nutzung erfolgt auf eigene Verantwortung.',
+    'welcome.quantus.title': 'Auf Quantus gebaut',
+    'welcome.quantus': 'Alle Berechnungen und der Schaltungseditor stammen aus Quantus, einem freien Rechner für exakte Rechnungen mit Einheiten. Der Quellcode liegt auf GitHub:',
+    'welcome.quantus.link': 'Quantus auf GitHub',
+    'welcome.ai.title': 'Mit Hilfe von KI erstellt',
+    'welcome.ai':
+      'Teile dieser App, ihr Code, ihre Texte und Aufgaben, wurden mit Hilfe von KI geschrieben und danach geprüft. Wenn dir etwas falsch vorkommt, kann es das sein; sag gern Bescheid.',
+    'welcome.ok': 'Verstanden',
   },
 } as const;
 
