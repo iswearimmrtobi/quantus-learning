@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
-import { check, expectedOf, rounded, type Context } from './check';
+import { checkStation, solutionValue, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
+import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
-import type { InfoCard, Verdict } from './worksheet/model';
+import { emptyAnswer, ready } from './worksheet/answers';
+import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
 interface Props {
@@ -15,7 +17,7 @@ interface Props {
   state: StationState;
   /** The circuit and its solution, which values are checked against. */
   context: Context;
-  onChecked(answer: string, verdict: Verdict): void;
+  onChecked(answer: Answer, verdict: Verdict): void;
   figureId: string;
   cards: InfoCard[];
   onOpenCard(id: string): void;
@@ -48,19 +50,19 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
 export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, language }: Props) {
   const t = useLearnT();
   const local = useLocalized();
-  const [answer, setAnswer] = useState(state.answer);
-  const [shown, setShown] = useState<Verdict | null>(state.verdict);
   const station = slot.station;
+  const [answer, setAnswer] = useState<Answer>(state.answer ?? (station ? emptyAnswer(station.check) : ''));
+  const [shown, setShown] = useState<Verdict | null>(state.verdict);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);
   useEffect(() => {
     if (!state.solutionShown || !station) return;
     let current = true;
-    void expectedOf(station.check, context).then((expected) => current && setValue(rounded(expected, language)));
+    void solutionValue(station.check, state.answer, context, language).then((found) => current && setValue(found));
     return () => {
       current = false;
     };
-  }, [state.solutionShown, station, context, language]);
+  }, [state.solutionShown, state.answer, station, context, language]);
   const cardLink = (id: string) => {
     const linked = cards.find((c) => c.id === id);
     return linked && <CardLink key={id} card={linked} onOpen={onOpenCard} />;
@@ -77,10 +79,11 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
     );
 
   const locked = status === 'locked';
-  const done = status === 'solved' || status === 'shown';
+  // A quantity of one's own can be checked again and again.
+  const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
   const submit = async () => {
-    if (!answer.trim()) return;
-    const verdict = await check(answer, station.check, context);
+    if (!ready(station.check, answer)) return;
+    const verdict = await checkStation(station.check, answer, context);
     setShown(verdict);
     // Only a real check counts; "still being solved" is not a try.
     if (verdict.kind !== 'waiting') onChecked(answer, verdict);
@@ -109,15 +112,16 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           void submit();
         }}
       >
-        <input
-          aria-label={t('answer')}
-          placeholder={station.placeholder}
-          value={answer}
-          disabled={locked || done}
-          onChange={(event) => {
-            setAnswer(event.target.value);
+        <StationInput
+          check={station.check}
+          answer={answer}
+          onAnswer={(next) => {
+            setAnswer(next);
             setShown(null);
           }}
+          disabled={locked || done}
+          context={context}
+          placeholder={station.placeholder}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}
@@ -153,8 +157,12 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               {state.solutionShown && (
                 <li>
                   <b>{t('solution')}:</b> <Rich text={local(station.solution)} />
-                  <br />
-                  {t('solution.value')} <Katex latex={value ?? '?'} />
+                  {value && (
+                    <>
+                      <br />
+                      {t('solution.value')} <Katex latex={value} />
+                    </>
+                  )}
                 </li>
               )}
             </ul>

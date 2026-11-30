@@ -127,6 +127,25 @@ export const KIRCHHOFF: Worksheet = {
           ],
           solution: { en: '$I_2 = \\frac{I_1}{2}$, as $R_2 = R_3$.', de: '$I_2 = \\frac{I_1}{2}$, da $R_2 = R_3$.' },
         },
+        {
+          id: 'own',
+          kind: 'A11',
+          title: { en: 'Your own intermediate result', de: 'Eigenes Zwischenergebnis' },
+          question: {
+            en: 'Went another way? Choose any part and quantity and check the value you got for it.',
+            de: 'Einen anderen Weg gegangen? Wähle ein Bauteil und eine Größe und prüfe den Wert, den du dafür hast.',
+          },
+          check: { type: 'own' },
+          placeholder: '12V',
+          hints: [
+            { text: { en: 'Which value did you work out first on your way?', de: 'Welchen Wert hast du auf deinem Weg zuerst ausgerechnet?' } },
+            {
+              text: { en: 'Every part has a current, a voltage and a power; a resistor also its resistance.', de: 'Jedes Bauteil hat einen Strom, eine Spannung und eine Leistung; ein Widerstand auch seinen Widerstand.' },
+            },
+            { text: { en: "Ohm's law links the three at each resistor.", de: 'An jedem Widerstand verbindet das ohmsche Gesetz die drei.' }, card: 'ohm' },
+          ],
+          solution: { en: 'The value of the quantity you chose:', de: 'Der Wert der gewählten Größe:' },
+        },
       ],
     },
     {

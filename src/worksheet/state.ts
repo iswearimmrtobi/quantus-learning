@@ -1,5 +1,5 @@
 import { offeredOn, type Device } from '../device';
-import type { Station, Verdict, Worksheet } from './model';
+import type { Answer, Station, Verdict, Worksheet } from './model';
 
 /** Where the learner is with a station. */
 export interface StationState {
@@ -8,13 +8,13 @@ export interface StationState {
   /** Hints opened, 0 to 3. */
   hints: number;
   /** The last answer checked, and what the check said. */
-  answer: string;
+  answer: Answer | null;
   verdict: Verdict | null;
   solved: boolean;
   solutionShown: boolean;
 }
 
-export const FRESH: StationState = { tries: 0, hints: 0, answer: '', verdict: null, solved: false, solutionShown: false };
+export const FRESH: StationState = { tries: 0, hints: 0, answer: null, verdict: null, solved: false, solutionShown: false };
 
 /**
  * A station's place on the worksheet for this device: its number and what is shown there, the
@@ -73,7 +73,7 @@ export function statusOf(slot: Slot, slots: Slot[], states: Record<string, Stati
 export const solutionOffered = (state: StationState) => state.hints >= 3 || state.tries >= 3;
 
 /** The state after `answer` was checked. */
-export function checked(state: StationState, answer: string, verdict: Verdict): StationState {
+export function checked(state: StationState, answer: Answer, verdict: Verdict): StationState {
   // What could not be read, or not yet be checked, is no try.
   const wrong = verdict.kind !== 'right' && verdict.kind !== 'unreadable' && verdict.kind !== 'waiting';
   return { ...state, answer, verdict, tries: state.tries + (wrong ? 1 : 0), solved: state.solved || verdict.kind === 'right' };

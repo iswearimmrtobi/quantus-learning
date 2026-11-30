@@ -141,7 +141,7 @@ with its check, en/de texts and tests.
   - [x] Diagnosis: rounded too coarsely
   - [x] Diagnosis: swapped with another quantity asked for
   - [x] A test per diagnosis
-- [ ] 4.2 A11 Own intermediate result: any quantity of the solved circuit
+- [x] 4.2 A11 Own intermediate result: any quantity of the solved circuit
 - [ ] 4.3 A1 Choose the model
   - [ ] 2–4 options drawn with 2.4
   - [ ] The choice fills the "?" frame in the figure

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
-import { check, leadingNumber, rounded, type Context } from './check';
+import { check, checkStation, leadingNumber, rounded, solutionValue, type Context } from './check';
 import type { ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -112,5 +112,17 @@ describe('rounded', () => {
   it('falls back to the exact result, or nothing', () => {
     expect(rounded({ result: '2\\,\\mathrm{V}', value: null, unit: null }, 'en')).toBe('2\\,\\mathrm{V}');
     expect(rounded(null, 'en')).toBeNull();
+  });
+});
+
+describe('own intermediate result (A11)', () => {
+  it('checks the quantity the learner chose, not against other stations', async () => {
+    expect(await checkStation({ type: 'own' }, { part: 'R2', quantity: 'voltage', value: '1V' }, context)).toEqual({ kind: 'right' });
+    expect(await checkStation({ type: 'own' }, { part: 'R1', quantity: 'current', value: '33.3mA' }, context)).toEqual({ kind: 'wrong' });
+  });
+
+  it('names the value of the quantity chosen as the solution', async () => {
+    expect(await solutionValue({ type: 'own' }, { part: 'R2', quantity: 'voltage', value: '' }, context, 'en')).toBe('1\\,\\mathrm{V}');
+    expect(await solutionValue({ type: 'own' }, null, context, 'en')).toBeNull();
   });
 });

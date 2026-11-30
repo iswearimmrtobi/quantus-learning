@@ -1,7 +1,7 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import type { Quantity, ValueCheck, Verdict } from './worksheet/model';
+import type { Answer, Check, OwnAnswer, Quantity, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
 export interface Context {
@@ -95,4 +95,29 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
   const number = leadingNumber(typed);
   if (number && number.value !== 0 && significant(Math.abs(number.value) / size, number.digits) === Math.abs(number.value)) return { kind: 'rounded' };
   return { kind: 'wrong' };
+}
+
+/** Checks a station's answer, whatever its kind. */
+export async function checkStation(wanted: Check, answer: Answer, context: Context): Promise<Verdict> {
+  switch (wanted.type) {
+    case 'value':
+      return check(answer as string, wanted, context);
+    case 'own': {
+      const own = answer as OwnAnswer;
+      // A quantity of the learner's own choosing is not another station's.
+      return check(own.value, { part: own.part, quantity: own.quantity }, { ...context, others: [] });
+    }
+  }
+}
+
+/** The value the solution of a station names, LaTeX, if it names one. */
+export async function solutionValue(wanted: Check, answer: Answer | null, context: Context, language: string): Promise<string | null> {
+  switch (wanted.type) {
+    case 'value':
+      return rounded(await expectedOf(wanted, context), language);
+    case 'own': {
+      const own = answer as OwnAnswer | null;
+      return own?.part ? rounded(await expectedOf({ part: own.part, quantity: own.quantity }, context), language) : null;
+    }
+  }
 }

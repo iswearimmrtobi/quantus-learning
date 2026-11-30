@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A10';
+export type StationKind = 'A10' | 'A11';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -68,7 +68,10 @@ export type ValueCheck = ({ part: string; quantity: Quantity; expected?: never }
 };
 
 /** How a station is answered and checked; its kind names the station in the catalogue. */
-export type Check = { type: 'value' } & ValueCheck;
+export type Check =
+  | ({ type: 'value' } & ValueCheck)
+  /** A11: any quantity of any part, as the learner chooses. */
+  | { type: 'own' };
 
 /** What a check says. `swapped`: the value of another station's quantity. */
 export type Verdict =
@@ -76,6 +79,16 @@ export type Verdict =
   | { kind: 'unitAsked'; unit: string }
   | { kind: 'swapped'; with: Localized }
   | { kind: 'unreadable'; reason: string };
+
+/** A11: the quantity chosen and the value found for it. */
+export interface OwnAnswer {
+  part: string;
+  quantity: Quantity;
+  value: string;
+}
+
+/** A learner's answer: a value typed, or the quantity chosen with its value. */
+export type Answer = string | OwnAnswer;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {
