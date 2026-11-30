@@ -1,0 +1,124 @@
+import { useCallback, useMemo, useState } from 'react';
+import type { Kirchhoff } from '@quantus/api';
+import type { EditorElement } from '@quantus/circuit/model';
+import type { Frame } from '@quantus/schematic/frames';
+import { useDevice } from './device';
+import { LearnCircuit } from './LearnCircuit';
+import { Rich } from './Rich';
+import type { Aids } from './settings';
+import { StationCard } from './StationCard';
+import { useLearnT, useLocalized } from './texts';
+import type { Worksheet } from './worksheet/model';
+import { checked, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
+
+interface Props {
+  worksheet: Worksheet;
+  aids: Aids;
+  language: string;
+  /** Draws a new task: the same worksheet afresh. */
+  onNew(): void;
+}
+
+/** The figure's id, for the "Zum Schaltbild" links. */
+const FIGURE_ID = 'learn-figure';
+
+/**
+ * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
+ * while the stations on the right scroll; stacked on a narrow page.
+ */
+export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const device = useDevice();
+  const [elements, setElements] = useState<EditorElement[]>(worksheet.circuit);
+  const [solution, setSolution] = useState<Kirchhoff | null>(null);
+  const solved = useCallback((next: Kirchhoff | null) => setSolution(next), []);
+  const [states, setStates] = useState<Record<string, StationState>>({});
+  const [given, setGiven] = useState(worksheet.given[0]?.id ?? '');
+  const [frame, setFrame] = useState<Frame | null>(null);
+
+  const layout = useMemo(() => layOut(worksheet, device), [worksheet, device]);
+  const slots = useMemo(() => slotsOf(layout), [layout]);
+  const frames = useMemo(() => worksheet.frames.map((f) => ({ ...f, label: local(f.label) })), [worksheet, local]);
+
+  const update = (id: string, change: (state: StationState) => StationState) =>
+    setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
+
+  const card = (slot: Slot) => (
+    <StationCard
+      key={slot.id}
+      slot={slot}
+      status={statusOf(slot, slots, states)}
+      waitingFor={waitingFor(slot, slots, states)}
+      state={states[slot.id] ?? FRESH}
+      solution={solution}
+      onChecked={(answer, verdict) => update(slot.id, (state) => checked(state, answer, verdict))}
+      figureId={FIGURE_ID}
+    />
+  );
+
+  return (
+    <div className="learn-worksheet">
+      <header className="learn-sheet-header">
+        <div>
+          <h1>{local(worksheet.title)}</h1>
+          <p className="learn-muted">{local(worksheet.intro)}</p>
+        </div>
+        <div className="learn-controls">
+          <label className="learn-given">
+            {t('given')}
+            <select value={given} onChange={(e) => setGiven(e.target.value)} disabled={worksheet.given.length < 2}>
+              {worksheet.given.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  {local(variant.label)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="learn-primary" onClick={onNew}>
+            {t('newTask')}
+          </button>
+        </div>
+      </header>
+      <div className="learn-columns">
+        <div className="learn-left">
+          <section className="learn-taskcard" aria-label={t('task')}>
+            <h2>{t('task')}</h2>
+            <p>
+              <Rich text={local(worksheet.scenario)} />
+            </p>
+            <ol type="a">
+              {worksheet.tasks.map((task, index) => (
+                <li key={index}>
+                  <Rich text={local(task)} />
+                </li>
+              ))}
+            </ol>
+          </section>
+          <div className="learn-circuit" id={FIGURE_ID}>
+            <LearnCircuit
+              elements={elements}
+              onChange={setElements}
+              aids={aids}
+              language={language}
+              onSolved={solved}
+              frames={frames}
+              onTapFrame={setFrame}
+              caption={frame ? t('frame.tapped', { label: frame.label }) : <Rich text={local(worksheet.caption)} />}
+            />
+          </div>
+        </div>
+        <div className="learn-stations">
+          {layout.parts.map((part, index) => (
+            <section key={index}>
+              <h2 className="learn-part">
+                <Rich text={local(part.title)} />
+              </h2>
+              {part.slots.map(card)}
+            </section>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

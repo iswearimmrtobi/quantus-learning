@@ -16,7 +16,6 @@
     "aids.all": "All on",
     "aids.none": "All off",
     "aids.fixed": "The link you followed sets the aids for this lesson.",
-    "lesson": "Lesson",
     "lessons": "Lessons",
     "lessons.intro": "Choose a lesson.",
     "task": "Task",
@@ -42,6 +41,16 @@
     "welcome.quantus.link": "Quantus on GitHub",
     "welcome.ai.title": "Made with the help of AI",
     "welcome.ai": "Parts of this app, its code, texts and tasks, were written with the help of AI and then reviewed. If something looks wrong, it may be; please say so.",
-    "welcome.ok": "Understood"
+    "welcome.ok": "Understood",
+    "given": "Given",
+    "newTask": "New task",
+    "station.open": "open",
+    "station.locked": "locked",
+    "station.solved": "solved ✓",
+    "station.shown": "solution seen",
+    "station.skipped": "only on a larger screen",
+    "lock.one": "Solve station {n} first.",
+    "lock.many": "Solve stations {list} first.",
+    "toFigure": "To the circuit"
   }
 }

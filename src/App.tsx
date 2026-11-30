@@ -1,16 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
-import { LESSONS } from './lessons';
 import { LessonList } from './LessonList';
-import { LessonView } from './LessonView';
-import { useRoute } from './route';
+import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
 import { useLearnSettings } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
+import { WORKSHEETS } from './worksheets';
+import { WorksheetView } from './WorksheetView';
 
 export function App() {
   const [settings, setSettings] = useLearnSettings();
@@ -39,12 +39,11 @@ export function App() {
 
 function Shell({ ready, settings, onSettings }: { ready: boolean; settings: ReturnType<typeof useLearnSettings>[0]; onSettings(next: typeof settings): void }) {
   const t = useLearnT();
-  const local = useLocalized();
   const [route, go] = useRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   // An unknown lesson shows the list, as any unknown route does.
-  const lesson = route.kind === 'lesson' ? LESSONS.find((l) => l.id === route.id) : undefined;
+  const worksheet = route.kind === 'lesson' ? WORKSHEETS.find((w) => w.id === route.id) : undefined;
   const aids = (route.kind === 'lesson' && route.aids) || settings.aids;
 
   return (
@@ -53,28 +52,23 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <a className="learn-home" href="#/">
           {t('title')}
         </a>
-        <select
-          aria-label={t('lesson')}
-          value={lesson?.id ?? ''}
-          // Another lesson keeps aids fixed by the link, but not the seed.
-          onChange={(e) => go({ kind: 'lesson', id: e.target.value, aids: route.kind === 'lesson' ? route.aids : undefined })}
-        >
-          {!lesson && <option value="">{t('lessons')}</option>}
-          {LESSONS.map((l) => (
-            <option key={l.id} value={l.id}>
-              {local(l.title)}
-            </option>
-          ))}
-        </select>
+        <LessonMenu current={worksheet?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
         <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
       </header>
       <main className="learn-main">
-        {!lesson ? (
+        {!worksheet || route.kind !== 'lesson' ? (
           <LessonList />
         ) : ready ? (
-          <LessonView key={`${lesson.id}?${route.kind === 'lesson' ? route.seed : ''}`} lesson={lesson} aids={aids} language={settings.language} />
+          <WorksheetView
+            // A new seed is a new task: the worksheet starts afresh.
+            key={`${worksheet.id}?${route.seed ?? ''}`}
+            worksheet={worksheet}
+            aids={aids}
+            language={settings.language}
+            onNew={() => go({ ...route, seed: newSeed() })}
+          />
         ) : (
           <p className="learn-muted learn-loading">{t('loading')}</p>
         )}
@@ -96,5 +90,34 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
       </footer>
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
     </div>
+  );
+}
+
+/** A seed for a new task; the generator (M5) draws the task from it. */
+const newSeed = () => Math.floor(Math.random() * 36 ** 6).toString(36);
+
+/** "Lektionen ▾": the worksheets, as links; closes when one is chosen. */
+function LessonMenu({ current }: { current?: string }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = () => menu.current?.removeAttribute('open');
+    window.addEventListener('hashchange', close);
+    return () => window.removeEventListener('hashchange', close);
+  }, []);
+  return (
+    <details className="learn-menu" ref={menu}>
+      <summary>{t('lessons')}</summary>
+      <ul>
+        {WORKSHEETS.map((w) => (
+          <li key={w.id}>
+            <a href={routeHash({ kind: 'lesson', id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
+              {local(w.title)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

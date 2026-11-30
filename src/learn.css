@@ -28,9 +28,9 @@
 .learn-app {
   background: var(--learn-paper);
   color: var(--learn-ink);
-  height: 100vh;
+  min-height: 100vh;
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr) auto;
+  grid-template-rows: 44px 1fr auto;
 }
 
 .learn-topbar {
@@ -62,60 +62,11 @@
   min-height: 0;
 }
 
-.learn-lesson {
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-}
-
-.learn-text {
-  overflow: auto;
-  padding: 16px 20px 32px;
-  border-right: 1px solid var(--learn-line);
-  line-height: 1.55;
-}
-.learn-text h1 {
-  font-size: 1.35rem;
-  margin: 0 0 12px;
-}
-
-.learn-task {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-  background: var(--learn-sheet);
-}
-.learn-task h2 {
-  font-size: 0.95rem;
-  margin: 0;
-  color: var(--learn-muted);
-}
-.learn-task form {
-  display: flex;
-  gap: 8px;
-}
-.learn-task input {
-  flex: 1;
-  min-width: 0;
-}
-
-.learn-verdict {
-  margin: 8px 0 0;
-}
-.learn-verdict.right {
-  color: var(--learn-green);
-}
-.learn-verdict.wrong,
-.learn-verdict.unit,
-.learn-verdict.unreadable {
-  color: var(--learn-red);
-}
-
 .learn-circuit {
   min-width: 0;
-  min-height: 0;
-  overflow: auto;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
   background: var(--background);
   color: var(--text);
 }
@@ -143,8 +94,8 @@
 }
 
 .learn-settings {
-  position: absolute;
-  top: 0;
+  position: fixed;
+  top: 44px;
   right: 0;
   bottom: 0;
   width: 300px;
@@ -299,4 +250,231 @@
 .learn-circuit :is(h1, h2, h3) {
   font-family: var(--sans);
   letter-spacing: normal;
+}
+
+/* The "Lektionen" menu in the top bar. */
+.learn-menu {
+  position: relative;
+}
+.learn-menu summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border-radius: var(--learn-radius);
+}
+.learn-menu summary::after {
+  content: ' ▾';
+}
+.learn-menu[open] summary,
+.learn-menu summary:hover {
+  background: var(--learn-sheet);
+}
+.learn-menu ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
+}
+.learn-menu a {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.learn-menu a:hover,
+.learn-menu a[aria-current='page'] {
+  background: var(--learn-sheet);
+}
+
+/* The worksheet (design/layout.md): header, then task and figure left, stations right. */
+.learn-worksheet {
+  max-width: 1320px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+.learn-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 20px max(4vw, 16px) 16px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-sheet-header h1 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+}
+.learn-sheet-header p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+}
+.learn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.learn-given {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+.learn-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  padding: 24px max(4vw, 16px) 56px;
+}
+.learn-left {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.learn-taskcard {
+  background: var(--learn-sheet);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.learn-taskcard h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+.learn-taskcard p {
+  margin: 0;
+}
+.learn-taskcard ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+.learn-part {
+  font-size: 28px;
+  margin: 30px 0 12px;
+}
+.learn-stations > section:first-child .learn-part {
+  margin-top: 0;
+}
+
+/* A station card. */
+.learn-station {
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.learn-station.solved {
+  border-color: var(--learn-green);
+}
+.learn-station header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.learn-station h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.learn-badge {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--learn-muted);
+}
+.learn-station.solved .learn-badge {
+  color: var(--learn-green);
+}
+.learn-question {
+  color: var(--learn-muted);
+  margin: 0;
+}
+.learn-lock {
+  color: var(--learn-muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.learn-station .learn-row {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+.learn-station input {
+  width: 9em;
+}
+.learn-feedback {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 4px solid var(--learn-line);
+  background: var(--learn-sheet);
+}
+.learn-feedback.right {
+  border-color: var(--learn-green);
+  background: var(--learn-green-bg);
+}
+.learn-feedback.wrong {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+/* Touch targets of at least 44 px (design/layout.md § Stations). */
+.learn-worksheet :where(button, select, input:not([type='checkbox'])):not(.learn-circuit *) {
+  min-height: 44px;
+}
+.learn-app button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.learn-link,
+.learn-to-figure {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--learn-blue);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+}
+.learn-app .learn-link {
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--learn-blue);
+}
+.learn-to-figure {
+  display: none;
+}
+
+/* Narrow: stacked, the figure not sticky, stations link up to it. */
+@media (max-width: 900px) {
+  .learn-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn-left {
+    position: static;
+    max-height: none;
+  }
+  .learn-to-figure {
+    display: inline;
+  }
+}
+@media (max-width: 600px) {
+  .learn-part {
+    font-size: 24px;
+  }
 }

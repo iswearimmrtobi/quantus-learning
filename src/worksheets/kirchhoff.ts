@@ -1,0 +1,274 @@
+import { fromFile, type EditorElement } from '@quantus/circuit/model';
+import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
+import type { Worksheet } from '../worksheet/model';
+
+/** A source and two resistors in one loop, for the card on the loop rule. */
+const LOOP: EditorElement[] = [
+  { id: 'V1', kind: 'voltageSource', u: '12V', x: 100, y: 200, rotation: 0 },
+  { id: 'R1', kind: 'resistor', r: '100\\Omega', x: 100, y: 80, rotation: 0 },
+  { id: 'R2', kind: 'resistor', r: '200\\Omega', x: 220, y: 80, rotation: 0 },
+  { id: 'W1', kind: 'wire', x: 60, y: 80, x2: 60, y2: 200, rotation: 0 },
+  { id: 'W2', kind: 'wire', x: 140, y: 80, x2: 180, y2: 80, rotation: 0 },
+  { id: 'W3', kind: 'wire', x: 260, y: 80, x2: 260, y2: 200, rotation: 0 },
+  { id: 'W4', kind: 'wire', x: 140, y: 200, x2: 260, y2: 200, rotation: 0 },
+];
+
+/** A source feeding two resistors in parallel, for the card on the junction rule. */
+const JUNCTION: EditorElement[] = [
+  { id: 'V1', kind: 'voltageSource', u: '12V', x: 100, y: 200, rotation: 0 },
+  { id: 'R1', kind: 'resistor', r: '100\\Omega', x: 200, y: 80, rotation: 0 },
+  { id: 'R2', kind: 'resistor', r: '200\\Omega', x: 200, y: 140, rotation: 0 },
+  { id: 'W1', kind: 'wire', x: 60, y: 200, x2: 60, y2: 80, rotation: 0 },
+  { id: 'W2', kind: 'wire', x: 60, y: 80, x2: 160, y2: 80, rotation: 0 },
+  { id: 'W3', kind: 'wire', x: 160, y: 80, x2: 160, y2: 140, rotation: 0 },
+  { id: 'W4', kind: 'wire', x: 240, y: 80, x2: 240, y2: 140, rotation: 0 },
+  { id: 'W5', kind: 'wire', x: 240, y: 140, x2: 240, y2: 200, rotation: 0 },
+  { id: 'W6', kind: 'wire', x: 140, y: 200, x2: 240, y2: 200, rotation: 0 },
+];
+
+/**
+ * Kirchhoff's rules on a source of 100 V and three resistors of 1 kΩ: R1 in series with R2 and R3
+ * in parallel. The first lesson, until the family B10 is generated (M6).
+ */
+export const KIRCHHOFF: Worksheet = {
+  id: 'kirchhoff-rules',
+  family: 'B10',
+  title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
+  intro: {
+    en: 'Work it out yourself and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.',
+    de: 'Löse die Aufgabe selbst und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
+  },
+  scenario: {
+    en: 'A source of $100\\,\\mathrm{V}$ feeds three resistors of $1\\,\\mathrm{k\\Omega}$ each: $R_1$ in series, $R_2$ and $R_3$ in parallel behind it.',
+    de: 'Eine Quelle mit $100\\,\\mathrm{V}$ speist drei Widerstände von je $1\\,\\mathrm{k\\Omega}$: $R_1$ in Reihe, dahinter $R_2$ und $R_3$ parallel.',
+  },
+  tasks: [
+    { en: 'Calculate the currents through $R_1$ and $R_2$.', de: 'Berechnen Sie die Ströme durch $R_1$ und $R_2$.' },
+    { en: 'Calculate the voltages across $R_1$ and $R_2$.', de: 'Berechnen Sie die Spannungen an $R_1$ und $R_2$.' },
+  ],
+  given: [{ id: 'source-resistors', label: { en: 'Source voltage and resistors', de: 'Quellenspannung und Widerstände' } }],
+  circuit: fromFile(basicKirchhoff),
+  frames: [{ id: 'source', label: { en: 'Source', de: 'Quelle' }, members: ['V1'], terminals: [] }],
+  frameCards: { source: 'source' },
+  caption: {
+    en: 'Tap the label of a frame to see what it stands for.',
+    de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
+  },
+  parts: [
+    {
+      title: { en: 'a) Currents', de: 'a) Ströme' },
+      stations: [
+        {
+          id: 'current-r1',
+          kind: 'A10',
+          title: { en: 'Current through $R_1$', de: 'Strom durch $R_1$' },
+          question: { en: 'Which current flows through $R_1$?', de: 'Welcher Strom fließt durch $R_1$?' },
+          check: { part: 'R1', quantity: 'current' },
+          placeholder: '12mA',
+          onFigure: true,
+          cards: ['series-parallel'],
+          caption: {
+            en: 'Find in the figure which resistors lie in series and which in parallel.',
+            de: 'Suche im Schaltbild, welche Widerstände in Reihe und welche parallel liegen.',
+          },
+          hints: [
+            {
+              text: { en: 'All of the current from the source has to pass $R_1$. What resists it on its way?', de: 'Der ganze Strom der Quelle muss durch $R_1$. Was stellt sich ihm auf seinem Weg entgegen?' },
+            },
+            {
+              text: {
+                en: '$R_2$ and $R_3$ in parallel act like one resistor; the source sees it in series with $R_1$.',
+                de: '$R_2$ und $R_3$ parallel wirken wie ein einziger Widerstand; die Quelle sieht ihn in Reihe mit $R_1$.',
+              },
+              card: 'series-parallel',
+            },
+            {
+              text: {
+                en: '$R_{23} = \\frac{R_2 R_3}{R_2 + R_3}$, then $I_1 = \\frac{U_q}{R_1 + R_{23}}$.',
+                de: '$R_{23} = \\frac{R_2 R_3}{R_2 + R_3}$, dann $I_1 = \\frac{U_q}{R_1 + R_{23}}$.',
+              },
+              card: 'ohm',
+            },
+          ],
+          solution: {
+            en: '$R_{23} = 500\\,\\Omega$, so the source sees $1.5\\,\\mathrm{k\\Omega}$: $I_1 = \\frac{100\\,\\mathrm{V}}{1.5\\,\\mathrm{k\\Omega}}$.',
+            de: '$R_{23} = 500\\,\\Omega$, die Quelle sieht also $1{,}5\\,\\mathrm{k\\Omega}$: $I_1 = \\frac{100\\,\\mathrm{V}}{1{,}5\\,\\mathrm{k\\Omega}}$.',
+          },
+        },
+        {
+          id: 'current-r2',
+          kind: 'A10',
+          title: { en: 'Current through $R_2$', de: 'Strom durch $R_2$' },
+          question: { en: 'Which current flows through $R_2$?', de: 'Welcher Strom fließt durch $R_2$?' },
+          check: { part: 'R2', quantity: 'current' },
+          placeholder: '12mA',
+          onFigure: true,
+          after: ['current-r1'],
+          cards: ['junction'],
+          caption: {
+            en: 'Find the junction where the current of $R_1$ splits.',
+            de: 'Suche den Knoten, an dem sich der Strom von $R_1$ aufteilt.',
+          },
+          hints: [
+            { text: { en: 'Where does the current of $R_1$ go next?', de: 'Wohin fließt der Strom von $R_1$ weiter?' } },
+            {
+              text: {
+                en: 'At the junction it splits between $R_2$ and $R_3$; what flows in flows out.',
+                de: 'Am Knoten teilt er sich auf $R_2$ und $R_3$ auf; was hineinfließt, fließt hinaus.',
+              },
+              card: 'junction',
+            },
+            {
+              text: {
+                en: '$I_1 = I_2 + I_3$, and $R_2 = R_3$: both take the same share.',
+                de: '$I_1 = I_2 + I_3$, und $R_2 = R_3$: Beide nehmen den gleichen Anteil.',
+              },
+            },
+          ],
+          solution: { en: '$I_2 = \\frac{I_1}{2}$, as $R_2 = R_3$.', de: '$I_2 = \\frac{I_1}{2}$, da $R_2 = R_3$.' },
+        },
+      ],
+    },
+    {
+      title: { en: 'b) Voltages', de: 'b) Spannungen' },
+      stations: [
+        {
+          id: 'voltage-r2',
+          kind: 'A10',
+          title: { en: 'Voltage across $R_2$', de: 'Spannung an $R_2$' },
+          question: { en: 'Which voltage lies across $R_2$?', de: 'Welche Spannung liegt an $R_2$?' },
+          check: { part: 'R2', quantity: 'voltage' },
+          placeholder: '12V',
+          after: ['current-r2'],
+          cards: ['ohm'],
+          hints: [
+            { text: { en: 'You know the current through $R_2$ and its resistance.', de: 'Du kennst den Strom durch $R_2$ und seinen Widerstand.' } },
+            { text: { en: "Ohm's law links the three.", de: 'Das ohmsche Gesetz verbindet die drei.' }, card: 'ohm' },
+            { text: { en: '$U_2 = R_2 \\cdot I_2$', de: '$U_2 = R_2 \\cdot I_2$' } },
+          ],
+          solution: {
+            en: '$U_2 = 1\\,\\mathrm{k\\Omega} \\cdot I_2$, the same as across $R_3$.',
+            de: '$U_2 = 1\\,\\mathrm{k\\Omega} \\cdot I_2$, genauso viel wie an $R_3$.',
+          },
+        },
+        {
+          id: 'voltage-r1',
+          kind: 'A10',
+          title: { en: 'Voltage across $R_1$', de: 'Spannung an $R_1$' },
+          question: { en: 'Which voltage lies across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' },
+          check: { part: 'R1', quantity: 'voltage' },
+          placeholder: '12V',
+          onFigure: true,
+          after: ['voltage-r2'],
+          cards: ['loop'],
+          caption: {
+            en: 'Follow a loop through the source, $R_1$ and $R_2$.',
+            de: 'Folge einer Masche durch die Quelle, $R_1$ und $R_2$.',
+          },
+          hints: [
+            { text: { en: 'Go once around the loop through the source, $R_1$ and $R_2$.', de: 'Geh einmal um die Masche durch die Quelle, $R_1$ und $R_2$.' } },
+            { text: { en: 'Around a loop the voltages add up to zero.', de: 'In einer Masche ist die Summe der Spannungen null.' }, card: 'loop' },
+            { text: { en: '$U_q = U_1 + U_2$, so $U_1 = U_q - U_2$.', de: '$U_q = U_1 + U_2$, also $U_1 = U_q - U_2$.' } },
+          ],
+          solution: { en: '$U_1 = 100\\,\\mathrm{V} - U_2$', de: '$U_1 = 100\\,\\mathrm{V} - U_2$' },
+        },
+      ],
+    },
+  ],
+  further: [
+    {
+      id: 'power-source',
+      kind: 'A10',
+      title: { en: 'What the source delivers', de: 'Was die Quelle abgibt' },
+      question: { en: 'Which power does the source deliver?', de: 'Welche Leistung gibt die Quelle ab?' },
+      check: { part: 'V1', quantity: 'power' },
+      placeholder: '1W',
+      after: ['current-r1'],
+      cards: ['power'],
+      hints: [
+        { text: { en: 'Power is voltage times current. Which current leaves the source?', de: 'Leistung ist Spannung mal Strom. Welcher Strom verlässt die Quelle?' } },
+        { text: { en: 'It is the current through $R_1$.', de: 'Es ist der Strom durch $R_1$.' }, card: 'power' },
+        { text: { en: '$P_q = U_q \\cdot I_1$', de: '$P_q = U_q \\cdot I_1$' } },
+      ],
+      solution: {
+        en: '$P_q = 100\\,\\mathrm{V} \\cdot I_1$; the resistors turn all of it into heat.',
+        de: '$P_q = 100\\,\\mathrm{V} \\cdot I_1$; die Widerstände setzen alles in Wärme um.',
+      },
+    },
+  ],
+  cards: [
+    {
+      id: 'junction',
+      title: { en: 'Junction rule', de: 'Knotenregel' },
+      body: [
+        {
+          en: 'At every junction, the currents flowing in add up to the currents flowing out: no charge is lost or piles up.',
+          de: 'An jedem Knoten ist die Summe der zufließenden Ströme gleich der Summe der abfließenden: Ladung geht nicht verloren und staut sich nicht.',
+        },
+        { en: 'Here the current from the source splits between $R_1$ and $R_2$.', de: 'Hier teilt sich der Strom der Quelle auf $R_1$ und $R_2$ auf.' },
+      ],
+      formula: '\\sum I_\\text{in} = \\sum I_\\text{out}',
+      figure: { elements: JUNCTION },
+    },
+    {
+      id: 'loop',
+      title: { en: 'Loop rule', de: 'Maschenregel' },
+      body: [
+        {
+          en: 'Around every closed loop the voltages add up to zero. Going round in one direction, a voltage counts positive where its arrow points along, negative where it points against.',
+          de: 'In jeder geschlossenen Masche ist die Summe der Spannungen null. Beim Umlauf in einer Richtung zählt eine Spannung positiv, wenn ihr Pfeil mitläuft, negativ, wenn er entgegen zeigt.',
+        },
+        { en: 'Here: $U_q = U_1 + U_2$.', de: 'Hier: $U_q = U_1 + U_2$.' },
+      ],
+      formula: '\\sum U = 0',
+      figure: { elements: LOOP },
+    },
+    {
+      id: 'ohm',
+      title: { en: "Ohm's law", de: 'Ohmsches Gesetz' },
+      body: [
+        {
+          en: 'The voltage across a resistor is its resistance times the current through it.',
+          de: 'Die Spannung an einem Widerstand ist sein Widerstand mal der Strom durch ihn.',
+        },
+      ],
+      formula: 'U = R \\cdot I',
+    },
+    {
+      id: 'series-parallel',
+      title: { en: 'Series and parallel', de: 'Reihe und parallel' },
+      body: [
+        {
+          en: 'In series the same current flows through each part, and the resistances add up.',
+          de: 'In Reihe fließt durch jedes Bauteil derselbe Strom, und die Widerstände addieren sich.',
+        },
+        {
+          en: 'In parallel each part has the same voltage, and the conductances add up. For two resistors:',
+          de: 'Parallel liegt an jedem Bauteil dieselbe Spannung, und die Leitwerte addieren sich. Für zwei Widerstände:',
+        },
+      ],
+      formula: 'R_\\text{s} = R_1 + R_2 \\qquad R_\\text{p} = \\frac{R_1 R_2}{R_1 + R_2}',
+    },
+    {
+      id: 'power',
+      title: { en: 'Power', de: 'Leistung' },
+      body: [
+        {
+          en: 'Electric power is voltage times current. A source gives off what the resistors turn into heat.',
+          de: 'Elektrische Leistung ist Spannung mal Strom. Was eine Quelle abgibt, setzen die Widerstände in Wärme um.',
+        },
+      ],
+      formula: 'P = U \\cdot I = R \\cdot I^2 = \\frac{U^2}{R}',
+    },
+    {
+      id: 'source',
+      title: { en: 'Ideal voltage source', de: 'Ideale Spannungsquelle' },
+      body: [
+        {
+          en: 'An ideal voltage source keeps its voltage whatever current is drawn from it. A real one, a battery, also has an inner resistance; that comes with the worksheet on real sources.',
+          de: 'Eine ideale Spannungsquelle hält ihre Spannung, egal welcher Strom entnommen wird. Eine reale, etwa eine Batterie, hat zusätzlich einen Innenwiderstand; der kommt mit dem Arbeitsblatt zur realen Quelle.',
+        },
+      ],
+    },
+  ],
+};
