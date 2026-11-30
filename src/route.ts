@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { AIDS_OFF, type Aids } from './settings';
 
 /**
- * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&aids=…`, or the lesson list
- * for anything else. `seed` fixes the generated task; `aids` (the aids that are on, by name,
+ * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&aids=…`, or the
+ * lesson list for anything else. `seed` fixes the generated task, `given` the variant of what it
+ * gives (drawn from the seed without it); `aids` (the aids that are on, by name,
  * comma-separated, or `none`) overrides the settings, so a link can fix them, e.g. for a test.
  */
-export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; aids?: Aids };
+export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; aids?: Aids };
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -18,6 +19,8 @@ export function parseRoute(hash: string): Route {
   const route: Route = { kind: 'lesson', id: decodeURIComponent(match[1]) };
   const seed = params.get('seed');
   if (seed) route.seed = seed;
+  const given = params.get('given');
+  if (given) route.given = given;
   const aids = params.get('aids');
   if (aids !== null) {
     const on = new Set(aids.split(','));
@@ -30,6 +33,7 @@ export function routeHash(route: Route): string {
   if (route.kind === 'lessons') return '#/';
   const params = new URLSearchParams();
   if (route.seed) params.set('seed', route.seed);
+  if (route.given) params.set('given', route.given);
   if (route.aids) {
     const on = AID_NAMES.filter((name) => route.aids![name]);
     params.set('aids', on.length ? on.join(',') : 'none');

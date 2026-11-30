@@ -24,7 +24,10 @@ const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [
 /** A sample of seeds: every worksheet drawn from them must hold what these tests ask. */
 const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 
-describe.each(WORKSHEETS.flatMap((g) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}`, g.make(new Random(seed))] as const)))('%s', (_, worksheet) => {
+/** Every worksheet drawn from the seeds, in every variant of what is given. */
+const DRAWN = WORKSHEETS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const)));
+
+describe.each(DRAWN)('%s', (_, worksheet) => {
   const stations = stationsOf([...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]);
   const cards = new Set(worksheet.cards.map((c) => c.id));
 
@@ -90,7 +93,6 @@ describe.each(WORKSHEETS.flatMap((g) => SEEDS.map((seed) => [`${g.id} ?seed=${se
       worksheet.scenario,
       worksheet.caption,
       ...worksheet.tasks,
-      ...worksheet.given.map((g) => g.label),
       ...worksheet.frames.map((f) => f.label),
       ...worksheet.parts.map((p) => p.title),
       ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : []), ...checkTexts(s)]),
@@ -105,6 +107,13 @@ describe.each(WORKSHEETS.flatMap((g) => SEEDS.map((seed) => [`${g.id} ?seed=${se
 
 describe.each(WORKSHEETS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
   it('draws the same task from the same seed', () => {
-    for (const seed of SEEDS) expect(JSON.stringify(generator.make(new Random(seed))), seed).toBe(JSON.stringify(generator.make(new Random(seed))));
+    for (const { id } of generator.given)
+      for (const seed of SEEDS) expect(JSON.stringify(generator.make(new Random(seed), id)), seed).toBe(JSON.stringify(generator.make(new Random(seed), id)));
+  });
+
+  it('names every variant of what is given in English and German, each once', () => {
+    expect(generator.given.length).toBeGreaterThan(0);
+    expect(new Set(generator.given.map((v) => v.id)).size).toBe(generator.given.length);
+    for (const { label } of generator.given) expect(label.de?.trim() && label.en.trim()).toBeTruthy();
   });
 });

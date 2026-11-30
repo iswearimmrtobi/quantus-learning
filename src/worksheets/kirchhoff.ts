@@ -51,7 +51,6 @@ export const KIRCHHOFF: Worksheet = {
     { en: 'Calculate the currents through $R_1$ and $R_2$.', de: 'Berechnen Sie die Ströme durch $R_1$ und $R_2$.' },
     { en: 'Calculate the voltages across $R_1$ and $R_2$.', de: 'Berechnen Sie die Spannungen an $R_1$ und $R_2$.' },
   ],
-  given: [{ id: 'source-resistors', label: { en: 'Source voltage and resistors', de: 'Quellenspannung und Widerstände' } }],
   circuit: WIRED,
   // A placeholder until station 1 puts a model in it.
   frames: [{ id: 'source', label: { en: 'Source', de: 'Quelle' }, members: [], terminals: [], closed: true, box: { x: 640, y: 300, w: 80, h: 40 } }],

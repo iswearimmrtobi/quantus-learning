@@ -12,12 +12,17 @@ import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
 import { changesOf, chosenModels } from './worksheet/answers';
-import type { Worksheet } from './worksheet/model';
+import type { Variant, Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
+  /** The choices for "Gegeben", the one chosen (null: drawn at random), the one drawn, and the switch. */
+  variants: Variant[];
+  given: string | null;
+  drawnGiven: string;
+  onGiven(given: string | null): void;
   aids: Aids;
   language: string;
   /** Draws a new task: the same worksheet afresh. */
@@ -31,7 +36,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
+export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const device = useDevice();
@@ -48,7 +53,6 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
   /** Every result checked, and how many were right, for the Protokoll. */
   const [checks, setChecks] = useState({ checked: 0, right: 0 });
   const [started] = useState(Date.now);
-  const [given, setGiven] = useState(worksheet.given[0]?.id ?? '');
   const [frame, setFrame] = useState<Frame | null>(null);
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
@@ -132,8 +136,12 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
         <div className="learn-controls">
           <label className="learn-given">
             {t('given')}
-            <select value={given} onChange={(e) => setGiven(e.target.value)} disabled={worksheet.given.length < 2}>
-              {worksheet.given.map((variant) => (
+            <select value={given ?? ''} onChange={(e) => onGiven(e.target.value || null)} disabled={variants.length < 2}>
+              <option value="">
+                {t('given.random')}
+                {variants.length > 1 && `: ${local(variants.find((v) => v.id === drawnGiven)?.label ?? { en: '' })}`}
+              </option>
+              {variants.map((variant) => (
                 <option key={variant.id} value={variant.id}>
                   {local(variant.label)}
                 </option>

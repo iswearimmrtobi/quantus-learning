@@ -18,8 +18,6 @@ export interface Worksheet {
   /** The task card: what happens, then the sub-tasks a., b., c. as the learner would get them on paper. */
   scenario: Localized;
   tasks: Localized[];
-  /** What the task gives: the choices for "Gegeben"; the first is the one shown. */
-  given: Variant[];
   circuit: EditorElement[];
   /** Frames around the parts that model one real thing, their labels per language. */
   frames: WorksheetFrame[];
@@ -35,17 +33,26 @@ export interface Worksheet {
 
 /**
  * A worksheet as it is drawn anew for every seed: what the "Lektionen" menu lists. `make` draws
- * the scenario and its values from `random`, so the same seed makes the same worksheet.
+ * the scenario and its values from `random` for the variant of what is given, so the same seed
+ * and variant make the same worksheet.
  */
 export interface WorksheetGenerator {
   id: string;
   family: string;
   title: Localized;
-  make(random: Random): Worksheet;
+  /** The choices for "Gegeben"; one is drawn when none is chosen. */
+  given: Variant[];
+  make(random: Random, given: string): Worksheet;
 }
 
 /** A worksheet written out, the same for every seed. */
-export const fixed = (worksheet: Worksheet): WorksheetGenerator => ({ id: worksheet.id, family: worksheet.family, title: worksheet.title, make: () => worksheet });
+export const fixed = (worksheet: Worksheet, given: Variant[]): WorksheetGenerator => ({
+  id: worksheet.id,
+  family: worksheet.family,
+  title: worksheet.title,
+  given,
+  make: () => worksheet,
+});
 
 export type WorksheetFrame = Omit<Frame, 'label'> & { label: Localized };
 

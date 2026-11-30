@@ -166,7 +166,7 @@ B4, B5, B8 are worksheets.
 - [x] 5.2 Circuit generator
   - [x] Series, parallel, mixed networks of growing size
   - [x] Layout that leaves room for frames
-- [ ] 5.3 "Gegeben" variants, random or chosen in the header
+- [x] 5.3 "Gegeben" variants, random or chosen in the header
 - [ ] 5.4 B6 Real sources (the example worksheet)
   - [ ] Scenarios: motorhome battery, tool battery, car battery, 9 V block, e-bike; batteries in
         series and in parallel; load matching and efficiency

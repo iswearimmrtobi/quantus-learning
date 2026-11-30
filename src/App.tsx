@@ -50,7 +50,15 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   useEffect(() => {
     if (generator && route.kind === 'lesson' && !route.seed) replace({ ...route, seed: newSeed() });
   }, [generator, route, replace]);
-  const worksheet = useMemo(() => (generator && seed ? generator.make(new Random(seed)) : undefined), [generator, seed]);
+  const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
+  /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
+  const drawn = useMemo(() => {
+    if (!generator || !seed) return undefined;
+    const random = new Random(seed);
+    const given = random.pick(generator.given).id;
+    return { given, worksheet: generator.make(random, chosen ?? given) };
+  }, [generator, seed, chosen]);
+  const worksheet = drawn?.worksheet;
   const aids = (route.kind === 'lesson' && route.aids) || settings.aids;
 
   return (
@@ -70,8 +78,12 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.
-            key={`${worksheet.id}?${route.seed ?? ''}`}
+            key={`${worksheet.id}?${route.seed ?? ''}&${chosen ?? ''}`}
             worksheet={worksheet}
+            variants={generator.given}
+            given={chosen}
+            drawnGiven={drawn!.given}
+            onGiven={(given) => go({ ...route, given: given ?? undefined })}
             aids={aids}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}

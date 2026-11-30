@@ -20,7 +20,6 @@ const sheet = (stations: Station[], further: Station[] = []): Worksheet => ({
   intro: { en: '' },
   scenario: { en: '' },
   tasks: [],
-  given: [],
   circuit: [],
   frames: [],
   caption: { en: '' },

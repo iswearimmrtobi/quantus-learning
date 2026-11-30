@@ -25,11 +25,12 @@ describe('routes', () => {
       { kind: 'lessons' },
       { kind: 'lesson', id: 'kirchhoff-rules' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: '7' },
+      { kind: 'lesson', id: 'kirchhoff-rules', seed: '7', given: 'terminal' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: 'a b', aids: { ...AIDS_OFF, currentArrows: true, working: true } },
       { kind: 'lesson', id: 'kirchhoff-rules', aids: AIDS_OFF },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
-    expect(routeHash(routes[3])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
+    expect(routeHash(routes[4])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
   });
 });
 
