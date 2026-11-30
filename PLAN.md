@@ -176,8 +176,8 @@ B4, B5, B8 are worksheets.
   - [x] Phone check
   - [x] Generator tests
 - [ ] 5.5 B1 Ohm's law and power
-  - [ ] Scenarios: torch, heating wire, toaster, USB charger, phone charger
-  - [ ] Gegeben variants
+  - [x] Scenarios: torch, heating wire, toaster, USB charger, phone charger
+  - [x] Gegeben variants
   - [ ] Worksheet: A5, A7, A10, A14
   - [ ] Info cards: U, I, R; Ohm's law; units and prefixes
   - [ ] Phone check
