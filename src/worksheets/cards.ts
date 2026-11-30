@@ -1,4 +1,8 @@
+import { loop, part, series } from '../generate/circuit';
 import type { InfoCard } from '../worksheet/model';
+
+const resistorOf = (id: string, r: string) => part({ id, kind: 'resistor', r });
+const SUPPLY = part({ id: 'U', kind: 'voltageSource', u: '12V' });
 
 /** Info cards more than one worksheet links. */
 
@@ -68,4 +72,29 @@ export const POWER: InfoCard = {
     },
   ],
   formula: 'P = U \\cdot I = R \\cdot I^2 = \\frac{U^2}{R} \\qquad W = P \\cdot t',
+};
+
+export const SERIES_CARD: InfoCard = {
+  id: 'series',
+  title: { en: 'Series connection', de: 'Reihenschaltung' },
+  body: [
+    {
+      en: 'In series the parts lie one after another, with no branch between them: the same current flows through every part.',
+      de: 'In Reihe liegen die Bauteile hintereinander, ohne Abzweig dazwischen: Durch jedes Bauteil fließt derselbe Strom.',
+    },
+    {
+      en: 'The voltages across the parts add up to the supply voltage, and the resistances add up to the total resistance. The largest resistance takes the largest share of the voltage.',
+      de: 'Die Spannungen an den Bauteilen ergeben zusammen die Versorgungsspannung, und die Widerstände addieren sich zum Gesamtwiderstand. Der größte Widerstand bekommt den größten Teil der Spannung.',
+    },
+    {
+      en: 'An LED takes a fixed voltage $U_F$ whatever the current; its series resistor takes the rest, $U - U_F$, and sets the current.',
+      de: 'Eine LED nimmt eine feste Spannung $U_F$, egal bei welchem Strom; ihr Vorwiderstand nimmt den Rest, $U - U_F$, und legt den Strom fest.',
+    },
+    {
+      en: 'If one part breaks, the loop is open: no current flows anywhere.',
+      de: 'Fällt ein Bauteil aus und unterbricht, ist der Kreis offen: Es fließt nirgends mehr Strom.',
+    },
+  ],
+  formula: 'I = I_1 = I_2 \\qquad U = U_1 + U_2 \\qquad R_{\\mathrm{ges}} = R_1 + R_2',
+  figure: { elements: loop(SUPPLY, series([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
 };

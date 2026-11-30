@@ -186,7 +186,7 @@ B4, B5, B8 are worksheets.
   - [x] Scenarios: fairy lights, LED with series resistor (fixed drop), two heating stages, …
   - [x] Gegeben variants
   - [ ] Worksheet: A7, A10 (A2 after M6, A15 after M9)
-  - [ ] Info cards: series connection
+  - [x] Info cards: series connection
   - [ ] Phone check
   - [ ] Generator tests
 - [ ] 5.7 B5 Parallel

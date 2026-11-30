@@ -3,6 +3,7 @@ import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
+import { OHM, POWER, SERIES_CARD } from './cards';
 import { CAPTION, INTRO } from './common';
 import { writer } from './text';
 
@@ -263,10 +264,11 @@ export function makeSeries(random: Random, given: string): Worksheet {
     tasks: [asked],
     circuit: circuit.elements,
     frames,
+    frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
     caption: CAPTION,
     parts: [],
     further: [],
-    cards: [],
+    cards: [SERIES_CARD, OHM, POWER],
   };
 }
 
