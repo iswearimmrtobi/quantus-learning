@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
@@ -29,4 +30,6 @@ export default defineConfig({
   },
   server: { fs: { allow: ['.'] } },
   build: { outDir: 'dist', emptyOutDir: true },
+  // The app's tests only; the submodule runs its own.
+  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
 });
