@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from './model';
+import { AIDS_OFF, AIDS_ON } from '../settings';
 import { checked, current, FRESH, layOut, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
 
 const station = (id: string, more: Partial<Station> = {}): Station => ({
@@ -31,6 +32,21 @@ const sheet = (stations: Station[], further: Station[] = []): Worksheet => ({
 const solved: StationState = { ...FRESH, solved: true };
 
 describe('layOut', () => {
+  it('leaves out what the aids draw: junctions, loops, and the kind of arrow drawn', () => {
+    const stations = [
+      station('arrows', { kind: 'A2', check: { type: 'arrows', currents: true, voltages: true, system: 'consumer' } }),
+      station('junctions', { kind: 'A3', check: { type: 'junctions' } }),
+      station('loops', { kind: 'A4', check: { type: 'loops' } }),
+      station('value'),
+    ];
+    const ids = (aids: typeof AIDS_ON) => slotsOf(layOut(sheet(stations), 'desktop', aids)).map((slot) => [slot.id, slot.number]);
+    expect(ids(AIDS_OFF)).toHaveLength(4);
+    expect(ids(AIDS_ON)).toEqual([['value', 1]]);
+    const voltagesOnly = slotsOf(layOut(sheet(stations), 'desktop', { ...AIDS_OFF, currentArrows: true, loops: true }));
+    expect(voltagesOnly.map((slot) => slot.id)).toEqual(['arrows', 'junctions', 'value']);
+    expect(voltagesOnly[0].station?.check).toMatchObject({ currents: false, voltages: true });
+  });
+
   it('numbers the stations through, Weiterdenken last', () => {
     const layout = layOut(sheet([station('a'), station('b')], [station('c')]), 'desktop');
     expect(slotsOf(layout).map((slot) => [slot.id, slot.number])).toEqual([

@@ -215,17 +215,17 @@ Needs M5. Done when, with an aid off, the learner draws it on the circuit and th
   - [x] Response: equations in those conventions; whether the loops are independent and enough;
         which junction is redundant
   - [x] Tests; submodule bump
-- [ ] 6.2 The overlay draws the learner's marks in the Quantus look; a wrong one turns red after a check
-- [ ] 6.3 A2 Draw arrows
-  - [ ] Tap a part, a wire or the gap between two wires; again flips, a third time removes
-  - [ ] Current arrows copper, voltage arrows blue
-  - [ ] Checked for one reference system (Verbraucher-/Erzeugerzählpfeilsystem); a
+- [x] 6.2 The overlay draws the learner's marks in the Quantus look; a wrong one turns red after a check
+- [x] 6.3 A2 Draw arrows
+  - [x] Tap a part, a wire or the gap between two wires; again flips, a third time removes
+  - [x] Current arrows copper, voltage arrows blue
+  - [x] Checked for one reference system (Verbraucher-/Erzeugerzählpfeilsystem); a
         "random direction" variant
-  - [ ] Voltage arrows between a frame's terminals
-- [ ] 6.4 A3 Mark junctions: tap and name; missing or extra ones pointed out; redundant ones accepted
-- [ ] 6.5 A4 Draw loops: tap inside a mesh, again reverses; count and independence checked
-- [ ] 6.6 A8 Signs in an equation: + or − per term, against the learner's own arrows
-- [ ] 6.7 The aids in the settings decide which of these stations appear
+  - [x] Voltage arrows between a frame's terminals
+- [x] 6.4 A3 Mark junctions: tap and name; missing or extra ones pointed out; redundant ones accepted
+- [x] 6.5 A4 Draw loops: tap inside a mesh, again reverses; count and independence checked
+- [x] 6.6 A8 Signs in an equation: + or − per term, against the learner's own arrows
+- [x] 6.7 The aids in the settings decide which of these stations appear
 - [ ] 6.8 B10 Kirchhoff's rules (replaces the first lesson)
   - [ ] Scenarios: jump-starting a car, solar panel charging a battery with a load, two chargers
         in parallel, …

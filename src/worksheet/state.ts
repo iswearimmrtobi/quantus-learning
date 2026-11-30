@@ -1,4 +1,5 @@
 import { offeredOn, type Device } from '../device';
+import type { Aids } from '../settings';
 import type { Answer, Station, Verdict, Worksheet } from './model';
 
 /** Where the learner is with a station. */
@@ -35,13 +36,43 @@ export interface Layout {
 const shownOn = (station: Station, device: Device): Station | null =>
   offeredOn(station.devices, device) ? station : station.instead && offeredOn(station.instead.devices, device) ? station.instead : null;
 
-/** The stations as they are shown on `device`, numbered through from 1, Weiterdenken last. */
-export function layOut(worksheet: Worksheet, device: Device): Layout {
+/**
+ * A station as the aids leave it: what the editor draws by itself is not asked for. Drawing arrows
+ * (A2) asks only for the kind of arrow the editor does not draw; marking junctions (A3) and drawing
+ * loops (A4) go when the editor draws them. Null when nothing is left to ask.
+ */
+export function withAids(station: Station, aids: Aids | undefined): Station | null {
+  const check = station.check;
+  if (!aids) return station;
+  switch (check.type) {
+    case 'arrows': {
+      const currents = check.currents && !aids.currentArrows;
+      const voltages = check.voltages && !aids.voltageArrows;
+      return currents || voltages ? { ...station, check: { ...check, currents, voltages } } : null;
+    }
+    case 'junctions':
+      return aids.junctions ? null : station;
+    case 'loops':
+      return aids.loops ? null : station;
+    default:
+      return station;
+  }
+}
+
+/**
+ * The stations as they are shown on `device` with `aids`, numbered through from 1, Weiterdenken
+ * last. A station the aids make needless is left out, not skipped.
+ */
+export function layOut(worksheet: Worksheet, device: Device, aids?: Aids): Layout {
   let number = 0;
-  const slot = (station: Station): Slot => ({ id: station.id, number: ++number, station: shownOn(station, device) });
+  const slots = (stations: Station[]): Slot[] =>
+    stations.flatMap((written) => {
+      const station = withAids(written, aids);
+      return station ? [{ id: station.id, number: ++number, station: shownOn(station, device) }] : [];
+    });
   return {
-    parts: worksheet.parts.map((part) => ({ title: part.title, slots: part.stations.map(slot) })),
-    further: worksheet.further.map(slot),
+    parts: worksheet.parts.map((part) => ({ title: part.title, slots: slots(part.stations) })),
+    further: slots(worksheet.further),
   };
 }
 

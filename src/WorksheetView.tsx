@@ -58,7 +58,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
 
-  const layout = useMemo(() => layOut(worksheet, device), [worksheet, device]);
+  const layout = useMemo(() => layOut(worksheet, device, aids), [worksheet, device, aids]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
