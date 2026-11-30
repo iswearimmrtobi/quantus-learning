@@ -3,6 +3,7 @@ import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, POWER, QUANTITIES, UNITS } from './cards';
 import { CAPTION, INTRO } from './common';
 import { capital, writer, type Language } from './text';
 
@@ -183,10 +184,11 @@ export function makeOhm(random: Random, given: string): Worksheet {
       { ...source, label: scenario.source },
       { ...device, label: scenario.device },
     ],
+    frameCards: { source: 'quantities', device: 'ohm' },
     caption: CAPTION,
     parts: [],
     further: [],
-    cards: [],
+    cards: [QUANTITIES, OHM, POWER, UNITS],
   };
 }
 
