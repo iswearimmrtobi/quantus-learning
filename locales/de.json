@@ -63,6 +63,8 @@
     "solution.show": "Lösung zeigen",
     "solution.shown": "Lösung gezeigt",
     "solution.later": "Lösung (nach 3 Tipps oder 3 Versuchen)",
-    "solution.value": "Ergebnis:"
+    "solution.value": "Ergebnis:",
+    "further": "Weiterdenken",
+    "further.intro": "Abwandlungen der Aufgabe: Was ändert sich, und warum?"
   }
 }

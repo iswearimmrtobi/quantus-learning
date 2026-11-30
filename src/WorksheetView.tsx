@@ -135,6 +135,13 @@ export function WorksheetView({ worksheet, aids, language, onNew }: Props) {
               {part.slots.map(stationCard)}
             </section>
           ))}
+          {layout.further.length > 0 && (
+            <section>
+              <h2 className="learn-part">{t('further')}</h2>
+              <p className="learn-muted">{t('further.intro')}</p>
+              {layout.further.map(stationCard)}
+            </section>
+          )}
         </div>
       </div>
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}

@@ -124,7 +124,7 @@ cards and a Protokoll, in the layout of design/layout.md.
   - [ ] Working time; intermediate results checked and how many right
   - [ ] A row per station: status, wrong tries, tips used
   - [ ] "Protokoll kopieren" as text; "Neue Aufgabe"
-- [ ] 3.9 Weiterdenken section after the stations
+- [x] 3.9 Weiterdenken section after the stations
 - [x] 3.10 The Kirchhoff lesson ported to the worksheet model
 
 ## M4 First station kinds
