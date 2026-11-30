@@ -1,4 +1,4 @@
-import { loop, part, series } from '../generate/circuit';
+import { loop, parallel, part, series } from '../generate/circuit';
 import type { InfoCard } from '../worksheet/model';
 
 const resistorOf = (id: string, r: string) => part({ id, kind: 'resistor', r });
@@ -97,4 +97,25 @@ export const SERIES_CARD: InfoCard = {
   ],
   formula: 'I = I_1 = I_2 \\qquad U = U_1 + U_2 \\qquad R_{\\mathrm{ges}} = R_1 + R_2',
   figure: { elements: loop(SUPPLY, series([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
+};
+
+export const PARALLEL_CARD: InfoCard = {
+  id: 'parallel',
+  title: { en: 'Parallel connection', de: 'Parallelschaltung' },
+  body: [
+    {
+      en: 'In parallel every branch lies between the same two junctions: each part has the same voltage, the supply voltage.',
+      de: 'Parallel liegt jeder Zweig zwischen denselben zwei Knoten: An jedem Bauteil liegt dieselbe Spannung, die Versorgungsspannung.',
+    },
+    {
+      en: 'The currents of the branches add up to the current from the supply, and so do their powers. Each branch draws its own current, as if the others were not there.',
+      de: 'Die Ströme der Zweige ergeben zusammen den Strom aus der Versorgung, und ebenso ihre Leistungen. Jeder Zweig zieht seinen eigenen Strom, als gäbe es die anderen nicht.',
+    },
+    {
+      en: 'Every branch added lowers the total resistance and raises the total current: that is what a fuse watches. If one branch breaks, the others carry on.',
+      de: 'Jeder weitere Zweig senkt den Gesamtwiderstand und erhöht den Gesamtstrom: Den überwacht die Sicherung. Fällt ein Zweig aus, laufen die anderen weiter.',
+    },
+  ],
+  formula: 'U = U_1 = U_2 \\qquad I = I_1 + I_2 \\qquad \\frac{1}{R_{\\mathrm{ges}}} = \\frac{1}{R_1} + \\frac{1}{R_2}',
+  figure: { elements: loop(SUPPLY, parallel([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
 };
