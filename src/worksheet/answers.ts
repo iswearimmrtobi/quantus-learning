@@ -1,4 +1,4 @@
-import type { Answer, Check, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
+import type { Answer, Check, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
 
 /** The answer a station starts with: nothing typed or chosen. */
@@ -9,6 +9,8 @@ export function emptyAnswer(check: Check): Answer {
       return '';
     case 'own':
       return { part: '', quantity: 'current', value: '' };
+    case 'assign':
+      return {};
   }
 }
 
@@ -22,6 +24,8 @@ export function ready(check: Check, answer: Answer): boolean {
       const own = answer as OwnAnswer;
       return own.part !== '' && own.value.trim() !== '';
     }
+    case 'assign':
+      return check.items.every((_, index) => (answer as Record<string, string>)[index]);
   }
 }
 
@@ -47,4 +51,10 @@ export function chosenModels(worksheet: Worksheet, states: Record<string, Statio
     if (option) chosen.set(station.check.frame, option);
   }
   return chosen;
+}
+
+/** A5: every value went to a symbol it may go to; else which did not, by index. */
+export function checkAssign(items: GivenValue[], answer: Record<string, string>): Verdict {
+  const wrong = items.flatMap((item, index) => (item.answers.includes(answer[index]) ? [] : [String(index)]));
+  return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
 }

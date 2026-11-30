@@ -43,6 +43,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       if (verdict.missing) why.push(t('check.missing'));
       return why.length ? why.join(' ') : t('check.notThis');
     }
+    case 'some':
+      return verdict.wrong.length === 1 ? t('check.someOne') : t('check.some', { n: String(verdict.wrong.length) });
     default:
       return t(`check.${verdict.kind}`);
   }
@@ -118,6 +120,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         }}
       >
         <StationInput
+          id={slot.id}
           check={station.check}
           answer={answer}
           onAnswer={(next) => {
@@ -127,6 +130,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           disabled={locked || done}
           context={context}
           placeholder={station.placeholder}
+          verdict={shown}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkModel, chosenModels, emptyAnswer, ready } from './answers';
+import { checkAssign, checkModel, chosenModels, emptyAnswer, ready } from './answers';
 import type { Check, ModelOption, Station, Worksheet } from './model';
 import { FRESH } from './state';
 
@@ -42,5 +42,25 @@ describe('choose the model (A1)', () => {
     expect(chosenModels(sheet, {}).size).toBe(0);
     expect(chosenModels(sheet, { model: { ...FRESH, answer: 'current' } }).get('source')?.id).toBe('current');
     expect(chosenModels(sheet, { model: { ...FRESH, answer: 'current', solutionShown: true } }).get('source')?.id).toBe('ideal');
+  });
+});
+
+describe('assign given values (A5)', () => {
+  const items = [
+    { value: '100\\,\\mathrm{V}', answers: ['Uq'] },
+    { value: '1\\,\\mathrm{k\\Omega}', answers: ['R1', 'R2'] },
+  ];
+  const assign: Check = { type: 'assign', symbols: [], items };
+
+  it('is ready once every value has a symbol', () => {
+    expect(ready(assign, emptyAnswer(assign))).toBe(false);
+    expect(ready(assign, { 0: 'Uq' })).toBe(false);
+    expect(ready(assign, { 0: 'Uq', 1: 'R1' })).toBe(true);
+  });
+
+  it('takes any symbol a value may go to, and names the wrong ones', () => {
+    expect(checkAssign(items, { 0: 'Uq', 1: 'R2' })).toEqual({ kind: 'right' });
+    expect(checkAssign(items, { 0: 'R1', 1: 'R2' })).toEqual({ kind: 'some', wrong: ['0'] });
+    expect(checkAssign(items, { 0: 'R1', 1: 'Uq' })).toEqual({ kind: 'some', wrong: ['0', '1'] });
   });
 });

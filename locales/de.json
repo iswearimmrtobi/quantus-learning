@@ -33,6 +33,8 @@
     "check.unitAsked": "Der Wert stimmt; gib ihn in {unit} an.",
     "check.notThis": "Das ist es nicht. Lies die Aufgabe noch einmal.",
     "check.missing": "Etwas Richtiges fehlt noch.",
+    "check.some": "{n} davon stimmen noch nicht.",
+    "check.someOne": "Eins davon stimmt noch nicht.",
     "check.unreadable": "Quantus kann das nicht lesen: {reason}",
     "check.waiting": "Die Schaltung wird noch berechnet.",
     "own.part": "Bauteil",

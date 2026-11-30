@@ -2,9 +2,12 @@ import { CircuitPicture } from '@quantus/circuit/picture';
 import type { Context } from './check';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
-import type { Answer, Check, OwnAnswer, Quantity } from './worksheet/model';
+import { Katex } from '@quantus/components/Katex';
+import type { Answer, Check, OwnAnswer, Quantity, Verdict } from './worksheet/model';
 
 interface Props {
+  /** The station's id, naming its groups of options. */
+  id: string;
   check: Check;
   answer: Answer;
   onAnswer(answer: Answer): void;
@@ -12,15 +15,17 @@ interface Props {
   context: Context;
   /** An example answer for an empty value. */
   placeholder?: string;
+  /** What the last check said, to mark the items it found wrong. */
+  verdict: Verdict | null;
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
 
 /**
  * The inputs of a station, as its kind asks: a value, a quantity of one's own with its value, a
- * model among small pictures, …
+ * model among small pictures, a symbol for each value given, …
  */
-export function StationInput({ check, answer, onAnswer, disabled, context, placeholder }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   switch (check.type) {
@@ -59,7 +64,7 @@ export function StationInput({ check, answer, onAnswer, disabled, context, place
         <div className="learn-options pictures" role="radiogroup" aria-label={t('answer')}>
           {check.options.map((option) => (
             <label key={option.id} className={answer === option.id ? 'chosen' : undefined}>
-              <input type="radio" name={check.frame} value={option.id} checked={answer === option.id} disabled={disabled} onChange={() => onAnswer(option.id)} />
+              <input type="radio" name={id} value={option.id} checked={answer === option.id} disabled={disabled} onChange={() => onAnswer(option.id)} />
               <CircuitPicture elements={option.elements} alt={local(option.label)} />
               <span>
                 <Rich text={local(option.label)} />
@@ -68,5 +73,34 @@ export function StationInput({ check, answer, onAnswer, disabled, context, place
           ))}
         </div>
       );
+    case 'assign': {
+      const chosen = answer as Record<string, string>;
+      const wrong = verdict?.kind === 'some' ? verdict.wrong : [];
+      return (
+        <ul className="learn-assign">
+          {check.items.map((item, index) => (
+            <li key={index} className={wrong.includes(String(index)) ? 'wrong' : undefined}>
+              <span>
+                <Katex latex={item.value} /> {item.note && <Rich text={local(item.note)} />}
+              </span>
+              <span className="learn-options chips" role="radiogroup" aria-label={item.value}>
+                {check.symbols.map((symbol) => (
+                  <label key={symbol.id} className={chosen[index] === symbol.id ? 'chosen' : undefined}>
+                    <input
+                      type="radio"
+                      name={`${id}-${index}`}
+                      checked={chosen[index] === symbol.id}
+                      disabled={disabled}
+                      onChange={() => onAnswer({ ...chosen, [index]: symbol.id })}
+                    />
+                    <Katex latex={symbol.symbol} />
+                  </label>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      );
+    }
   }
 }

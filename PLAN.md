@@ -145,7 +145,7 @@ with its check, en/de texts and tests.
 - [x] 4.3 A1 Choose the model
   - [x] 2–4 options drawn with 2.4
   - [x] The choice fills the "?" frame in the figure
-- [ ] 4.4 A5 Assign given values: values from the text to quantities of the figure
+- [x] 4.4 A5 Assign given values: values from the text to quantities of the figure
 - [ ] 4.5 A6 Concept question: single or multiple choice, an explanation per wrong option
 - [ ] 4.6 A7 Tendency ↑ ↓ =
   - [ ] Both circuits solved, compared per quantity

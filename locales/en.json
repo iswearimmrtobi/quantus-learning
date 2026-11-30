@@ -33,6 +33,8 @@
     "check.unitAsked": "The value is right; give it in {unit}.",
     "check.notThis": "Not this one. Read the task again.",
     "check.missing": "Something right is still missing.",
+    "check.some": "{n} of them are not right yet.",
+    "check.someOne": "One of them is not right yet.",
     "check.unreadable": "Quantus cannot read this: {reason}",
     "check.waiting": "The circuit is still being solved.",
     "own.part": "Part",

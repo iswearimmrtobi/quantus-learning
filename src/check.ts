@@ -1,7 +1,7 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import { checkModel } from './worksheet/answers';
+import { checkAssign, checkModel } from './worksheet/answers';
 import type { Answer, Check, OwnAnswer, Quantity, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
@@ -110,6 +110,8 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
     }
     case 'model':
       return checkModel(wanted.options, answer as string);
+    case 'assign':
+      return checkAssign(wanted.items, answer as Record<string, string>);
   }
 }
 
@@ -122,6 +124,9 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
       const own = answer as OwnAnswer | null;
       return own?.part ? rounded(await expectedOf({ part: own.part, quantity: own.quantity }, context), language) : null;
     }
+    case 'assign':
+      // Each value with the first symbol it may go to.
+      return wanted.items.map((item) => `${item.value} \\to ${wanted.symbols.find((s) => s.id === item.answers[0])?.symbol ?? '?'}`).join(',\\quad ');
     default:
       return null;
   }

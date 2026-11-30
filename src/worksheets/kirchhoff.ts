@@ -65,6 +65,36 @@ export const KIRCHHOFF: Worksheet = {
       title: { en: 'a) Currents', de: 'a) Ströme' },
       stations: [
         {
+          id: 'given',
+          kind: 'A5',
+          title: { en: 'What is given?', de: 'Was ist gegeben?' },
+          question: { en: 'Which quantity of the figure does each value from the text stand for?', de: 'Für welche Größe im Schaltbild steht jeder Wert aus dem Text?' },
+          check: {
+            type: 'assign',
+            symbols: [
+              { id: 'Uq', symbol: 'U_q' },
+              { id: 'I1', symbol: 'I_1' },
+              { id: 'U1', symbol: 'U_1' },
+              { id: 'R', symbol: 'R_1 = R_2 = R_3' },
+            ],
+            items: [
+              { value: '100\\,\\mathrm{V}', note: { en: 'of the source', de: 'der Quelle' }, answers: ['Uq'] },
+              { value: '1\\,\\mathrm{k\\Omega}', note: { en: 'each', de: 'je' }, answers: ['R'] },
+            ],
+          },
+          hints: [
+            { text: { en: 'Look at the unit of each value: what kind of quantity is it?', de: 'Sieh dir die Einheit jedes Werts an: Welche Art Größe ist es?' } },
+            { text: { en: 'Volts are a voltage, ohms a resistance.', de: 'Volt ist eine Spannung, Ohm ein Widerstand.' } },
+            {
+              text: {
+                en: 'The $100\\,\\mathrm{V}$ belong to the source, not to $R_1$; the voltage across $R_1$ you work out later.',
+                de: 'Die $100\\,\\mathrm{V}$ gehören zur Quelle, nicht zu $R_1$; die Spannung an $R_1$ rechnest du später aus.',
+              },
+            },
+          ],
+          solution: { en: 'The source voltage and the three equal resistors are given:', de: 'Gegeben sind die Quellenspannung und die drei gleichen Widerstände:' },
+        },
+        {
           id: 'model',
           kind: 'A1',
           title: { en: 'What feeds the circuit?', de: 'Was speist die Schaltung?' },
@@ -103,8 +133,8 @@ export const KIRCHHOFF: Worksheet = {
             ],
           },
           caption: {
-            en: 'Choose in station 1 what goes into the frame “?”.',
-            de: 'Wähle in Station 1, was in den Rahmen „?“ gehört.',
+            en: 'Choose in station 2 what goes into the frame “?”.',
+            de: 'Wähle in Station 2, was in den Rahmen „?“ gehört.',
           },
           cards: ['source'],
           hints: [

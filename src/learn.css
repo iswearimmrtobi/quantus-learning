@@ -669,10 +669,6 @@ body {
   flex-direction: column;
   text-align: center;
 }
-.learn-options.pictures input {
-  position: absolute;
-  opacity: 0;
-}
 .learn-options.pictures img {
   max-width: 100%;
   height: 64px;
@@ -684,4 +680,38 @@ body {
 }
 .learn-options label:has(input:disabled) {
   cursor: default;
+}
+.learn-options.chips {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+}
+.learn-options.chips input,
+.learn-options.pictures input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A5: a row per value given, the symbols to assign it to beside it. */
+.learn-assign {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.learn-assign li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-left: 3px solid transparent;
+}
+.learn-assign li.wrong {
+  border-left-color: var(--learn-red);
+  background: var(--learn-red-bg);
 }

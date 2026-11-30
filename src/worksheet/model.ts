@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A10' | 'A11';
+export type StationKind = 'A1' | 'A5' | 'A10' | 'A11';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -80,24 +80,41 @@ export interface ModelOption {
   why?: Localized;
 }
 
+/** A quantity of the figure, as a symbol (LaTeX), that a value can be assigned to (A5). */
+export interface Named {
+  id: string;
+  symbol: string;
+}
+
+/** A5: a value from the text (LaTeX), with the words around it, and the symbols it may go to. */
+export interface GivenValue {
+  value: string;
+  note?: Localized;
+  answers: string[];
+}
+
 /** How a station is answered and checked; its kind names the station in the catalogue. */
 export type Check =
   | ({ type: 'value' } & ValueCheck)
   /** A11: any quantity of any part, as the learner chooses. */
   | { type: 'own' }
   /** A1: the frame `frame`, a "?" placeholder in the figure, gets the model chosen. */
-  | { type: 'model'; frame: string; options: ModelOption[] };
+  | { type: 'model'; frame: string; options: ModelOption[] }
+  /** A5: each value from the text goes to one of `symbols`. */
+  | { type: 'assign'; symbols: Named[]; items: GivenValue[] };
 
 /**
  * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong
- * options chosen, with why (and `missing`: a right one was not chosen).
+ * options chosen, with why (and `missing`: a right one was not chosen); `some`: these items (by
+ * key) are wrong.
  */
 export type Verdict =
   | { kind: 'right' | 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
   | { kind: 'unitAsked'; unit: string }
   | { kind: 'swapped'; with: Localized }
   | { kind: 'unreadable'; reason: string }
-  | { kind: 'explained'; why: Localized[]; missing: boolean };
+  | { kind: 'explained'; why: Localized[]; missing: boolean }
+  | { kind: 'some'; wrong: string[] };
 
 /** A11: the quantity chosen and the value found for it. */
 export interface OwnAnswer {
@@ -106,8 +123,11 @@ export interface OwnAnswer {
   value: string;
 }
 
-/** A learner's answer: a value typed or an option chosen, or the quantity chosen with its value. */
-export type Answer = string | OwnAnswer;
+/**
+ * A learner's answer: a value typed or an option chosen; the quantity chosen with its value; or a
+ * choice per item, by the item's key.
+ */
+export type Answer = string | OwnAnswer | Record<string, string>;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {
