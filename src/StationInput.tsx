@@ -23,7 +23,7 @@ const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
 
 /**
  * The inputs of a station, as its kind asks: a value, a quantity of one's own with its value, a
- * model among small pictures, a symbol for each value given, …
+ * model among small pictures, a symbol for each value given, options of a question, …
  */
 export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict }: Props) {
   const t = useLearnT();
@@ -100,6 +100,27 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
             </li>
           ))}
         </ul>
+      );
+    }
+    case 'choice': {
+      const chosen = answer as string[];
+      return (
+        <div className="learn-options" role={check.multiple ? 'group' : 'radiogroup'} aria-label={t('answer')}>
+          {check.options.map((option) => (
+            <label key={option.id} className={chosen.includes(option.id) ? 'chosen' : undefined}>
+              <input
+                type={check.multiple ? 'checkbox' : 'radio'}
+                name={id}
+                checked={chosen.includes(option.id)}
+                disabled={disabled}
+                onChange={(e) => onAnswer(!check.multiple ? [option.id] : e.target.checked ? [...chosen, option.id] : chosen.filter((c) => c !== option.id))}
+              />
+              <span>
+                <Rich text={local(option.text)} />
+              </span>
+            </label>
+          ))}
+        </div>
       );
     }
   }

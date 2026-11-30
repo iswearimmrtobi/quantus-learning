@@ -1,4 +1,4 @@
-import type { Answer, Check, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
+import type { Answer, Check, ChoiceOption, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
 
 /** The answer a station starts with: nothing typed or chosen. */
@@ -11,6 +11,8 @@ export function emptyAnswer(check: Check): Answer {
       return { part: '', quantity: 'current', value: '' };
     case 'assign':
       return {};
+    case 'choice':
+      return [];
   }
 }
 
@@ -26,6 +28,8 @@ export function ready(check: Check, answer: Answer): boolean {
     }
     case 'assign':
       return check.items.every((_, index) => (answer as Record<string, string>)[index]);
+    case 'choice':
+      return (answer as string[]).length > 0;
   }
 }
 
@@ -57,4 +61,12 @@ export function chosenModels(worksheet: Worksheet, states: Record<string, Statio
 export function checkAssign(items: GivenValue[], answer: Record<string, string>): Verdict {
   const wrong = items.flatMap((item, index) => (item.answers.includes(answer[index]) ? [] : [String(index)]));
   return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
+}
+
+/** A6: the options chosen are the right ones; else why the wrong ones are not, and whether one is missing. */
+export function checkChoice(options: ChoiceOption[], chosen: string[]): Verdict {
+  const wrong = options.filter((o) => !o.right && chosen.includes(o.id));
+  const missing = options.some((o) => o.right && !chosen.includes(o.id));
+  if (!wrong.length && !missing) return { kind: 'right' };
+  return { kind: 'explained', why: wrong.flatMap((o) => (o.why ? [o.why] : [])), missing: missing && !wrong.length };
 }

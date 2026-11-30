@@ -217,6 +217,49 @@ export const KIRCHHOFF: Worksheet = {
           solution: { en: '$I_2 = \\frac{I_1}{2}$, as $R_2 = R_3$.', de: '$I_2 = \\frac{I_1}{2}$, da $R_2 = R_3$.' },
         },
         {
+          id: 'why-equal',
+          kind: 'A6',
+          title: { en: 'Why the same current?', de: 'Warum derselbe Strom?' },
+          question: { en: 'Why do $R_2$ and $R_3$ carry the same current?', de: 'Warum fließt durch $R_2$ und $R_3$ derselbe Strom?' },
+          check: {
+            type: 'choice',
+            options: [
+              {
+                id: 'same-voltage',
+                text: { en: 'They lie across the same voltage and have the same resistance.', de: 'An ihnen liegt dieselbe Spannung, und sie haben denselben Widerstand.' },
+                right: true,
+              },
+              {
+                id: 'always-halves',
+                text: { en: 'At a junction the current always splits in half.', de: 'An einem Knoten teilt sich der Strom immer zur Hälfte.' },
+                why: {
+                  en: 'Only between equal resistances. A smaller resistance takes the larger share.',
+                  de: 'Nur zwischen gleichen Widerständen. Ein kleinerer Widerstand nimmt den größeren Anteil.',
+                },
+              },
+              {
+                id: 'series',
+                text: { en: 'They are in series.', de: 'Sie liegen in Reihe.' },
+                why: {
+                  en: 'They lie side by side between the same two junctions: that is parallel, not series.',
+                  de: 'Sie liegen nebeneinander zwischen denselben zwei Knoten: Das ist parallel, nicht in Reihe.',
+                },
+              },
+            ],
+          },
+          after: ['current-r2'],
+          cards: ['series-parallel'],
+          hints: [
+            { text: { en: 'What do two parts in parallel share?', de: 'Was haben zwei parallele Bauteile gemeinsam?' } },
+            { text: { en: 'In parallel each part has the same voltage.', de: 'Parallel liegt an jedem Bauteil dieselbe Spannung.' }, card: 'series-parallel' },
+            { text: { en: '$I = \\frac{U}{R}$: the same $U$ and the same $R$ give the same $I$.', de: '$I = \\frac{U}{R}$: Gleiches $U$ und gleiches $R$ ergeben gleiches $I$.' }, card: 'ohm' },
+          ],
+          solution: {
+            en: 'In parallel they lie across the same voltage; with equal resistances, $I = \\frac{U}{R}$ is the same for both.',
+            de: 'Parallel liegt an beiden dieselbe Spannung; bei gleichen Widerständen ist $I = \\frac{U}{R}$ für beide gleich.',
+          },
+        },
+        {
           id: 'own',
           kind: 'A11',
           title: { en: 'Your own intermediate result', de: 'Eigenes Zwischenergebnis' },

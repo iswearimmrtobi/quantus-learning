@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAssign, checkModel, chosenModels, emptyAnswer, ready } from './answers';
+import { checkAssign, checkChoice, checkModel, chosenModels, emptyAnswer, ready } from './answers';
 import type { Check, ModelOption, Station, Worksheet } from './model';
 import { FRESH } from './state';
 
@@ -62,5 +62,24 @@ describe('assign given values (A5)', () => {
     expect(checkAssign(items, { 0: 'Uq', 1: 'R2' })).toEqual({ kind: 'right' });
     expect(checkAssign(items, { 0: 'R1', 1: 'R2' })).toEqual({ kind: 'some', wrong: ['0'] });
     expect(checkAssign(items, { 0: 'R1', 1: 'Uq' })).toEqual({ kind: 'some', wrong: ['0', '1'] });
+  });
+});
+
+describe('concept question (A6)', () => {
+  const options = [
+    { id: 'a', text: { en: 'a' }, right: true },
+    { id: 'b', text: { en: 'b' }, right: true },
+    { id: 'c', text: { en: 'c' }, why: { en: 'not c' } },
+  ];
+
+  it('takes the right options, all of them', () => {
+    expect(ready({ type: 'choice', options }, [])).toBe(false);
+    expect(checkChoice(options, ['a', 'b'])).toEqual({ kind: 'right' });
+    expect(checkChoice(options, ['a'])).toEqual({ kind: 'explained', why: [], missing: true });
+  });
+
+  it('explains each wrong option chosen', () => {
+    expect(checkChoice(options, ['a', 'b', 'c'])).toEqual({ kind: 'explained', why: [{ en: 'not c' }], missing: false });
+    expect(checkChoice(options, ['c'])).toEqual({ kind: 'explained', why: [{ en: 'not c' }], missing: false });
   });
 });

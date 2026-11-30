@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A5' | 'A10' | 'A11';
+export type StationKind = 'A1' | 'A5' | 'A6' | 'A10' | 'A11';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -80,6 +80,15 @@ export interface ModelOption {
   why?: Localized;
 }
 
+/** A6: an option of a concept question. */
+export interface ChoiceOption {
+  id: string;
+  text: Localized;
+  right?: boolean;
+  /** Why it is wrong, shown when it is chosen. */
+  why?: Localized;
+}
+
 /** A quantity of the figure, as a symbol (LaTeX), that a value can be assigned to (A5). */
 export interface Named {
   id: string;
@@ -101,7 +110,9 @@ export type Check =
   /** A1: the frame `frame`, a "?" placeholder in the figure, gets the model chosen. */
   | { type: 'model'; frame: string; options: ModelOption[] }
   /** A5: each value from the text goes to one of `symbols`. */
-  | { type: 'assign'; symbols: Named[]; items: GivenValue[] };
+  | { type: 'assign'; symbols: Named[]; items: GivenValue[] }
+  /** A6: one option is right, or with `multiple` several. */
+  | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] };
 
 /**
  * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong
@@ -124,10 +135,10 @@ export interface OwnAnswer {
 }
 
 /**
- * A learner's answer: a value typed or an option chosen; the quantity chosen with its value; or a
- * choice per item, by the item's key.
+ * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
+ * its value; or a choice per item, by the item's key.
  */
-export type Answer = string | OwnAnswer | Record<string, string>;
+export type Answer = string | string[] | OwnAnswer | Record<string, string>;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {

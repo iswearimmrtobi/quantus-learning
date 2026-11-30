@@ -10,6 +10,8 @@ const checkTexts = ({ check }: Station): Localized[] => {
       return check.options.flatMap((o) => [o.label, ...(o.why ? [o.why] : [])]);
     case 'assign':
       return check.items.flatMap((i) => (i.note ? [i.note] : []));
+    case 'choice':
+      return check.options.flatMap((o) => [o.text, ...(o.why ? [o.why] : [])]);
     default:
       return [];
   }
@@ -47,6 +49,16 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
       const frame = worksheet.frames.find((f) => f.id === (station.check as { frame: string }).frame);
       expect(frame?.closed && frame.members.length === 0, station.id).toBe(true);
       expect(station.check.options.filter((o) => o.right)).toHaveLength(1);
+    }
+  });
+
+  it('has a right option in every question, one unless several may be chosen, and explains every wrong one', () => {
+    for (const station of stations) {
+      if (station.check.type !== 'choice') continue;
+      const right = station.check.options.filter((o) => o.right);
+      expect(right.length, station.id).toBeGreaterThan(0);
+      if (!station.check.multiple) expect(right, station.id).toHaveLength(1);
+      for (const option of station.check.options) if (!option.right) expect(option.why, `${station.id} ${option.id}`).toBeTruthy();
     }
   });
 

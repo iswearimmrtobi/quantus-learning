@@ -1,7 +1,7 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import { checkAssign, checkModel } from './worksheet/answers';
+import { checkAssign, checkChoice, checkModel } from './worksheet/answers';
 import type { Answer, Check, OwnAnswer, Quantity, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
@@ -112,6 +112,8 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       return checkModel(wanted.options, answer as string);
     case 'assign':
       return checkAssign(wanted.items, answer as Record<string, string>);
+    case 'choice':
+      return checkChoice(wanted.options, answer as string[]);
   }
 }
 
