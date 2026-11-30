@@ -41,10 +41,10 @@ skipped), generator tests (a sample of seeds all solve, answers in range).
 Needs M0. Done when tests run in CI, texts live in `locales/`, routes carry lesson and seed, and the
 page has its own look.
 
-- [ ] 1.1 Tests
-  - [ ] Vitest with jsdom, `npm test`
-  - [ ] CI runs `npm test`
-  - [ ] Tests for `check.ts`: right, wrong, unit, unreadable, decimal comma
+- [x] 1.1 Tests
+  - [x] Vitest with jsdom, `npm test`
+  - [x] CI runs `npm test`
+  - [x] Tests for `check.ts`: right, wrong, unit, unreadable, decimal comma
 - [ ] 1.2 Texts in `locales/`, like Quantus
   - [ ] The strings of `src/texts.ts` move to `locales/en.json` and `locales/de.json`
   - [ ] A test that both files have the same keys
