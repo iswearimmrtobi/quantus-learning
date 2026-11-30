@@ -40,7 +40,8 @@ export async function expectedOf(wanted: ValueCheck, context: Context): Promise<
     const value = await api.evaluate(wanted.expected);
     return { result: wanted.expected, value: value.value, unit: value.unit };
   }
-  const value = valueOf(context.solution, wanted.part, wanted.quantity);
+  const solution = wanted.changes ? await solveChanged(context.elements, wanted.changes) : context.solution;
+  const value = valueOf(solution, wanted.part, wanted.quantity);
   return value?.result ? value : null;
 }
 
@@ -110,7 +111,9 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
     return { kind: 'right' };
   }
   for (const other of context.others ?? []) {
-    if (other.check === wanted || (other.check.part === wanted.part && other.check.quantity === wanted.quantity)) continue;
+    // The same quantity asked again is no mix-up; the value before a change asked for is.
+    const same = other.check.part === wanted.part && other.check.quantity === wanted.quantity && !other.check.changes === !wanted.changes;
+    if (other.check === wanted || same) continue;
     const value = await expectedOf(other.check, context);
     const r = value?.result ? await ratioTo(value.result) : null;
     if (r !== null && Math.abs(Math.abs(r) - 1) <= (other.check.tolerance ?? 0.01)) return { kind: 'swapped', with: other.title };

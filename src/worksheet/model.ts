@@ -47,7 +47,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11' | 'A14';
+export type StationKind = 'A1' | 'A5' | 'A6' | 'A7' | 'A10' | 'A11' | 'A14' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -77,6 +77,8 @@ export type ValueCheck = ({ part: string; quantity: Quantity; expected?: never }
   signed?: boolean;
   /** The answer must be given in this unit, as typed (A14 conversion), e.g. `mA`. */
   unit?: string;
+  /** The value in the circuit after these changes (A22). */
+  changes?: Change[];
 };
 
 /** A1: one of the small schematics to choose from, put into the placeholder frame when chosen. */

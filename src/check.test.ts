@@ -163,3 +163,16 @@ describe('tendency (A7)', () => {
     expect(await solutionValue(doubled, null, context, 'en')).toBe('I_1\\,\\downarrow,\\quad I_2\\,\\uparrow,\\quad I_3\\,\\downarrow,\\quad U_1\\,\\downarrow');
   });
 });
+
+describe('variation (A22)', () => {
+  const elements = fromFile(basicKirchhoff);
+  const before: ValueCheck = { part: 'R1', quantity: 'current' };
+  const without: ValueCheck = { part: 'R1', quantity: 'current', changes: [{ part: 'R3', remove: true }] };
+
+  it('checks the value in the changed circuit, and notices the value from before the change', async () => {
+    const context: Context = { elements, solution: await solveChanged(elements, []), others: [{ title: { en: 'I1' }, check: before }, { title: { en: 'I1 without R3' }, check: without }] };
+    expect(await check('50mA', without, context)).toEqual({ kind: 'right' });
+    expect(await check('66.7mA', without, context)).toEqual({ kind: 'swapped', with: { en: 'I1' } });
+    expect(await solutionValue({ type: 'value', ...without }, null, context, 'en')).toBe('50\\,\\mathrm{mA}');
+  });
+});

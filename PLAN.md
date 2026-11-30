@@ -151,7 +151,7 @@ with its check, en/de texts and tests.
   - [x] Both circuits solved, compared per quantity
   - [x] The figure then shows the change live
 - [x] 4.7 A14 Unit conversion and estimate: value within a factor
-- [ ] 4.8 A22 Think further: a variation answered as A6, A7 or A10
+- [x] 4.8 A22 Think further: a variation answered as A6, A7 or A10
 
 ## M5 Generated tasks and the first families
 

@@ -387,6 +387,28 @@ export const KIRCHHOFF: Worksheet = {
   ],
   further: [
     {
+      id: 'without-r3',
+      kind: 'A22',
+      title: { en: 'Without $R_3$', de: 'Ohne $R_3$' },
+      question: {
+        en: '$R_3$ burns through and no longer conducts. Which current flows through $R_1$ now?',
+        de: '$R_3$ brennt durch und leitet nicht mehr. Welcher Strom fließt jetzt durch $R_1$?',
+      },
+      check: { type: 'value', part: 'R1', quantity: 'current', changes: [{ part: 'R3', remove: true }] },
+      placeholder: '12mA',
+      after: ['current-r1'],
+      cards: ['series-parallel'],
+      hints: [
+        { text: { en: 'Which paths are left for the current?', de: 'Welche Wege bleiben dem Strom?' } },
+        { text: { en: 'Only $R_1$ and $R_2$ remain, in series.', de: 'Nur $R_1$ und $R_2$ bleiben, in Reihe.' }, card: 'series-parallel' },
+        { text: { en: '$I_1 = \\frac{U_q}{R_1 + R_2}$', de: '$I_1 = \\frac{U_q}{R_1 + R_2}$' } },
+      ],
+      solution: {
+        en: '$I_1 = \\frac{100\\,\\mathrm{V}}{2\\,\\mathrm{k\\Omega}}$: less than before, as the source now sees more resistance.',
+        de: '$I_1 = \\frac{100\\,\\mathrm{V}}{2\\,\\mathrm{k\\Omega}}$: weniger als vorher, da die Quelle jetzt mehr Widerstand sieht.',
+      },
+    },
+    {
       id: 'power-source',
       kind: 'A10',
       title: { en: 'What the source delivers', de: 'Was die Quelle abgibt' },

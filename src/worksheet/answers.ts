@@ -81,4 +81,4 @@ export function checkItems(right: Record<string, string>, answer: Record<string,
 }
 
 /** The changes a station makes to the circuit, which the figure can show once it is done. */
-export const changesOf = (check: Check) => (check.type === 'tendency' ? check.changes : null);
+export const changesOf = (check: Check) => (check.type === 'tendency' || check.type === 'value' ? (check.changes ?? null) : null);

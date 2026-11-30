@@ -40,12 +40,16 @@ describe.each(WORKSHEETS.map((w) => [w.id, w] as const))('%s', (_, worksheet) =>
     // A part may also come with a model chosen into the figure (A1).
     const models = stations.flatMap((s) => (s.check.type === 'model' ? s.check.options.flatMap((o) => o.elements) : []));
     const parts = [...worksheet.circuit, ...models].map((e) => e.id);
-    for (const station of stations)
-      if (station.check.type === 'tendency') {
-        for (const q of station.check.quantities) expect(parts, station.id).toContain(q.part);
-        for (const c of station.check.changes) expect(parts, station.id).toContain(c.part);
-      }
-    for (const station of stations) if (station.check.type === 'value' && station.check.part) expect(parts, station.id).toContain(station.check.part);
+    for (const station of stations) {
+      const { check } = station;
+      const asked = check.type === 'value' ? (check.part ? [check.part] : []) : check.type === 'tendency' ? check.quantities.map((q) => q.part) : [];
+      const changed = check.type === 'value' || check.type === 'tendency' ? (check.changes ?? []).map((c) => c.part) : [];
+      for (const part of [...asked, ...changed]) expect(parts, station.id).toContain(part);
+    }
+  });
+
+  it('answers a variation (A22) as a concept question, a tendency or a value', () => {
+    for (const station of stations) if (station.kind === 'A22') expect(['choice', 'tendency', 'value'], station.id).toContain(station.check.type);
   });
 
   it('fills only placeholder frames it has, with one right model each', () => {
