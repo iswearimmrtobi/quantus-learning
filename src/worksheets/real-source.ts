@@ -7,6 +7,7 @@ import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts }
 import type { Localized } from '../texts';
 import type { GivenValue, InfoCard, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM } from './cards';
+import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
 
 /**
@@ -435,9 +436,6 @@ function givenStation(given: string, say: Say): Station {
   };
 }
 
-/** A10 on the load: the current through it, the terminal voltage, its power, its resistance. */
-const PLACEHOLDER = { current: '2.5A', voltage: '12V', power: '10W', resistance: '4.7Ohm' };
-
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
 function calculations(given: string, scenario: Scenario, say: Say): Station[] {
   const { en, de } = scenario.names;
@@ -576,26 +574,6 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
     },
   ];
 }
-
-/** A11: any quantity of the solved circuit. */
-const OWN: Station = {
-  id: 'own',
-  kind: 'A11',
-  title: { en: 'Your own intermediate result', de: 'Eigenes Zwischenergebnis' },
-  question: {
-    en: 'Went another way? Choose any part and quantity and check the value you got for it.',
-    de: 'Einen anderen Weg gegangen? Wähle ein Bauteil und eine Größe und prüfe den Wert, den du dafür hast.',
-  },
-  check: { type: 'own' },
-  placeholder: PLACEHOLDER.voltage,
-  after: ['model'],
-  hints: [
-    { text: { en: 'Which value did you work out first on your way?', de: 'Welchen Wert hast du auf deinem Weg zuerst ausgerechnet?' } },
-    { text: { en: 'Every part has a current, a voltage and a power; a resistor also its resistance.', de: 'Jedes Bauteil hat einen Strom, eine Spannung und eine Leistung; ein Widerstand auch seinen Widerstand.' } },
-    { text: { en: "Ohm's law links the three at each resistor.", de: 'An jedem Widerstand verbindet das ohmsche Gesetz die drei.' }, card: 'ohm' },
-  ],
-  solution: { en: 'The value of the quantity you chose:', de: 'Der Wert der gewählten Größe:' },
-};
 
 /** Weiterdenken: short circuit, a cold battery, a second battery, load matching, efficiency. */
 function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say): Station[] {
@@ -796,10 +774,7 @@ export function makeRealSource(random: Random, given: string): Worksheet {
     id: 'real-source',
     family: 'B6',
     title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
-    intro: {
-      en: 'Work it out yourself and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.',
-      de: 'Löse die Aufgabe selbst und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
-    },
+    intro: INTRO,
     scenario: scenarioText(scenario, given, say),
     tasks: [
       { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
@@ -825,10 +800,7 @@ export function makeRealSource(random: Random, given: string): Worksheet {
       { ...(load as LaidFrame), label: scenario.load },
     ],
     frameCards: { battery: 'real-source', load: 'ohm' },
-    caption: {
-      en: 'Tap the label of a frame to see what it stands for.',
-      de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
-    },
+    caption: CAPTION,
     parts: [
       {
         title: { en: 'a) Equivalent circuit', de: 'a) Ersatzschaltbild' },
@@ -863,7 +835,7 @@ export function makeRealSource(random: Random, given: string): Worksheet {
           whyDrop(random, scenario),
         ],
       },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...calculations(given, scenario, say), OWN] },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...calculations(given, scenario, say), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,
