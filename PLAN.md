@@ -189,13 +189,13 @@ B4, B5, B8 are worksheets.
   - [x] Info cards: series connection
   - [x] Phone check
   - [x] Generator tests
-- [ ] 5.7 B5 Parallel
+- [x] 5.7 B5 Parallel
   - [x] Scenarios: sockets of a room and the fuse, car lights, bulbs in a house, …
   - [x] Gegeben variants
   - [x] Worksheet: A7, A10 (A17 after M7, A21 after M9)
   - [x] Info cards: parallel connection
-  - [ ] Phone check
-  - [ ] Generator tests
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 5.8 B8 Voltage and current divider
   - [ ] Scenarios: volume potentiometer, sensor with NTC or LDR, loaded divider, level shifting
   - [ ] Gegeben variants
