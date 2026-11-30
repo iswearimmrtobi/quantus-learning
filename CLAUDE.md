@@ -44,8 +44,8 @@ and `vite build`.
   `example_circuits`), answer checking (`src/check.ts`: the engine evaluates
   `|answer / expected|`, a dimensionless ≈1 is right), settings in local storage (`src/settings.ts`:
   language, theme, and the "aids" the editor draws — whatever is off the learner works out), and
-  the app's own en/de texts (`src/texts.ts`; Quantus components bring theirs from
-  `quantus/locales`).
+  the app's own en/de texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring
+  theirs from `quantus/locales`).
 - `__QUANTUS_VERSION__` is read from `quantus/Cargo.toml` at build time for the footer.
 
 Engine features (equation checking, learner-chosen loops, component frames, …) go into
