@@ -209,12 +209,12 @@ B4, B5, B8 are worksheets.
 
 Needs M5. Done when, with an aid off, the learner draws it on the circuit and the app checks it.
 
-- [ ] 6.1 (Q) The learner's conventions in `KirchhoffRequest`
-  - [ ] Reference directions per part (current and voltage)
-  - [ ] Learner loops (members and turn)
-  - [ ] Response: equations in those conventions; whether the loops are independent and enough;
+- [x] 6.1 (Q) The learner's conventions in `KirchhoffRequest`
+  - [x] Reference directions per part (current and voltage)
+  - [x] Learner loops (members and turn)
+  - [x] Response: equations in those conventions; whether the loops are independent and enough;
         which junction is redundant
-  - [ ] Tests; submodule bump
+  - [x] Tests; submodule bump
 - [ ] 6.2 The overlay draws the learner's marks in the Quantus look; a wrong one turns red after a check
 - [ ] 6.3 A2 Draw arrows
   - [ ] Tap a part, a wire or the gap between two wires; again flips, a third time removes

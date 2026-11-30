@@ -34,6 +34,26 @@ fn solves_a_one_loop_network() {
 }
 
 #[test]
+fn writes_the_loop_rule_in_the_learners_arrows() {
+    // The same loop; the learner's current arrow points up through R1, its voltage arrow down.
+    let request = json!({ "request": { "elements": [
+        { "id": "V1", "kind": "voltageSource", "u": "10V", "pa": { "x": 0, "y": 0 }, "pb": { "x": 0, "y": 4 } },
+        { "id": "R1", "kind": "resistor", "r": "5\\Omega", "pa": { "x": 4, "y": 0 }, "pb": { "x": 4, "y": 4 } },
+        { "id": "W1", "kind": "wire", "pa": { "x": 0, "y": 0 }, "pb": { "x": 4, "y": 0 } },
+        { "id": "W2", "kind": "wire", "pa": { "x": 0, "y": 4 }, "pb": { "x": 4, "y": 4 } }
+    ], "learner": {
+        "currents": [{ "id": "R1", "forward": false }],
+        "voltages": [{ "id": "R1", "forward": true }],
+        "loops": [{ "members": ["V1", "W1", "R1", "W2"], "clockwise": true }]
+    } } });
+    let answer = call("solve_kirchhoff", request).unwrap();
+    let learner = &answer["learner"];
+    assert_eq!(learner["currents"][0]["value"]["result"], "-2\\,\\mathrm{A}", "{learner}");
+    assert_eq!(learner["loops"][0]["latex"], "U_{R1} - U_{V1} = 0");
+    assert_eq!(learner["enough"], true);
+}
+
+#[test]
 fn has_the_built_in_themes() {
     let theme = call("theme", json!({ "id": "dark" })).unwrap();
     assert_eq!(theme["dark"], true);
