@@ -340,6 +340,11 @@ body {
   align-items: center;
   font-weight: 600;
 }
+/* A variant's label can be long; the select stays within the page and cuts it off. */
+.learn-given select {
+  max-width: min(60vw, 26rem);
+  text-overflow: ellipsis;
+}
 .learn-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
