@@ -17,7 +17,7 @@ import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
-import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
+import { checked, current, FRESH, helpOffered, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
@@ -174,6 +174,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
         }
       }
       working={aids.working}
+      help={helpOffered(view)}
     />
   );
 

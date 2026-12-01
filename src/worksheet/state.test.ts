@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from './model';
 import { AIDS_OFF, AIDS_ON } from '../settings';
-import { checked, current, FRESH, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
+import { checked, current, FRESH, helpOffered, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
 
 const station = (id: string, more: Partial<Station> = {}): Station => ({
   id,
@@ -98,6 +98,13 @@ describe('locks', () => {
     expect(waitingFor(slots[1], slots, {})).toEqual([1]);
     expect(statusOf(slots[1], slots, { a: solved })).toBe('open');
     expect(statusOf(slots[1], slots, { a: { ...FRESH, solutionShown: true } })).toBe('open');
+  });
+
+  it('locks nothing on the exam level, and offers no help there', () => {
+    const exam = slotsOf(layOut(sheet([station('a'), station('b', { after: ['a'] })]), 'desktop', viewOf(4)));
+    expect(statusOf(exam[1], exam, {})).toBe('open');
+    expect(helpOffered(viewOf(4))).toBe(false);
+    expect(helpOffered(viewOf(3))).toBe(true);
   });
 
   it('never waits for a skipped station', () => {

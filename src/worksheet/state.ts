@@ -55,13 +55,15 @@ const TYPED_GIVEN = {
  * editor draws by itself is not asked for: drawing arrows (A2) asks only for the kind of arrow the
  * editor does not draw; marking junctions (A3) and drawing loops (A4) go when the editor draws
  * them. "What is given?" (A5) is chips on level 1 and typed above; "What is asked?" (A28) and
- * drawing the circuit (A27) come only from the levels that have them.
+ * drawing the circuit (A27) come only from the levels that have them. On the exam level nothing
+ * is locked.
  */
-export function forLevel(station: Station, view: View | undefined): Station | null {
-  if (!view) return station;
+export function forLevel(written: Station, view: View | undefined): Station | null {
+  if (!view) return written;
   const { level, aids } = view;
-  const from = FROM_LEVEL[station.kind];
+  const from = FROM_LEVEL[written.kind];
   if (from && level < from) return null;
+  const station = level === 4 ? unlocked(written) : written;
   const check = station.check;
   switch (check.type) {
     case 'arrows': {
@@ -85,6 +87,11 @@ export function forLevel(station: Station, view: View | undefined): Station | nu
       return station;
   }
 }
+
+const unlocked = (station: Station): Station => ({ ...station, after: undefined, instead: station.instead && unlocked(station.instead) });
+
+/** Hints and the solution are offered on every level but the exam. */
+export const helpOffered = (view: View | undefined) => view?.level !== 4;
 
 /** The view of a level with its own aids. */
 export const viewOf = (level: Level, custom?: Aids | null): View => ({ level, aids: custom ?? levelAids(level) });

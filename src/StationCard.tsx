@@ -37,6 +37,8 @@ interface Props {
   explore?: { value: number; onValue(value: number): void };
   /** The values at the parts are shown (the settings' working). */
   working: boolean;
+  /** Hints and the solution are offered: not on the exam level. */
+  help: boolean;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -94,7 +96,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -224,7 +226,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           </a>
         </div>
       )}
-      {!locked && (
+      {!locked && help && (
         <>
           <div className="learn-row learn-help">
             <button type="button" onClick={onHint} disabled={state.hints >= 3}>
