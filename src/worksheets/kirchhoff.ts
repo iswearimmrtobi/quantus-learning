@@ -3,9 +3,9 @@ import { ladder, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { ARROWS_CARD, LOOP_CARD, OHM } from './cards';
-import { INTRO, ownStation, PLACEHOLDER } from './common';
+import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';
+import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { writer } from './text';
 
 /**
@@ -370,6 +370,25 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
       );
   const text: Localized = { en: `${scenario.setting.en} ${first.en}${second.en}`, de: `${scenario.setting.de} ${first.de}${second.de}` };
   const delivers = drawn.i2 > 0;
+  // A5: the sources, their internal resistances and the load, the voltage measured; A28: what part c) asks.
+  const value = (key: 'u1' | 'r1' | 'u2' | 'r2' | 'r3' | 'u') => say((v) => v[key], (v) => v[key]);
+  const values: Given[] = [
+    { id: 'Uq1', symbol: 'U_{q1}', value: value('u1') },
+    { id: 'R1', symbol: 'R_1', value: value('r1') },
+    ...(terminal ? [] : [{ id: 'Uq2', symbol: 'U_{q2}', value: value('u2') }]),
+    { id: 'R2', symbol: 'R_2', value: value('r2') },
+    { id: 'R3', symbol: 'R_3', value: value('r3') },
+    ...(terminal ? [{ id: 'UAB', symbol: 'U_{\\mathrm{AB}}', names: ['U_{\\mathrm{AB}}', 'U_3'], value: value('u') }] : []),
+  ];
+  const asked: Named[] = terminal
+    ? [
+        { id: 'Uq2', symbol: 'U_{q2}' },
+        { id: 'I1', symbol: 'I_1' },
+      ]
+    : [
+        { id: 'I3', symbol: 'I_3' },
+        { id: 'I2', symbol: 'I_2' },
+      ];
   const marks = marking(random);
   const plain = writer({ i2: amperes(significant(Math.abs(drawn.i2), 2)) });
 
@@ -474,7 +493,7 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
     frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
     caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },
     parts: [
-      { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, stations: marks.slice(0, 3) },
+      { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, stations: [givenStation(values), askedStation(asked), ...marks.slice(0, 3)] },
       { title: { en: 'b) The rules', de: 'b) Die Regeln' }, stations: marks.slice(3) },
       { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...calculations, ownStation(['loop-signs'])] },
       { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, stations: balance(calculations.map((c) => c.id)) },
@@ -535,6 +554,7 @@ const JUNCTION: EditorElement[] = [
 ];
 
 export const CARDS: InfoCard[] = [
+  QUANTITIES,
   {
     id: 'junction',
     title: { en: 'Junction rule', de: 'Knotenregel' },
