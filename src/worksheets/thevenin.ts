@@ -1,7 +1,6 @@
 import { terminals } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
-import { bridged } from '../check';
 import { loop, parallel, part, series, type Net, type Part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '../generate/values';
@@ -413,7 +412,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
             en: `Replace $${scenario.symbols[other.id]}$ by a wire. Which voltage $${symbol}$ does $${scenario.symbols[id]}$ alone give between A and B, with the load off?`,
             de: `Ersetze $${scenario.symbols[other.id]}$ durch einen Draht. Welche Spannung $${symbol}$ gibt $${scenario.symbols[id]}$ allein zwischen A und B, ohne Last?`,
           },
-          check: sourceCheck('voltage', at, network, [{ part: other.id, set: bridged(other) }]),
+          check: sourceCheck('voltage', at, network, [{ part: other.id, bridge: true }]),
           placeholder: PLACEHOLDER.voltage,
           after: ['model'],
           cards: ['superposition'],

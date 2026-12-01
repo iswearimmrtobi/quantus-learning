@@ -1,4 +1,3 @@
-import { bridged } from '../check';
 import { loop, parallel, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '../generate/values';
@@ -264,7 +263,6 @@ export function makeFuses(random: Random, given: string): Worksheet {
     }
     case 'short': {
       const lamp = d.devices[0];
-      const lampCircuit = circuit.elements.find((e) => e.id === lamp.id)!;
       stations.push(
         { ...total, title: { en: 'The lamp’s current', de: 'Der Strom der Lampe' }, question: { en: 'Which current flows while the lamp is on and the cord is whole?', de: 'Welcher Strom fließt, solange die Lampe brennt und die Leitung heil ist?' } },
         {
@@ -272,7 +270,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
           kind: 'A10',
           title: { en: 'Short-circuit current', de: 'Kurzschlussstrom' },
           question: { en: 'The cores touch: the lamp is bridged. Which current flows now, until the breaker trips?', de: 'Die Adern berühren sich: Die Lampe ist überbrückt. Welcher Strom fließt jetzt, bis der Schalter auslöst?' },
-          check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: lamp.id, set: bridged(lampCircuit) }] },
+          check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: lamp.id, bridge: true }] },
           placeholder: '300A',
           after: ['total'],
           cards: ['fuse'],

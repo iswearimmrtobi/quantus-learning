@@ -110,6 +110,8 @@ export interface Change {
   set?: Partial<EditorElement>;
   /** The part is taken out. */
   remove?: boolean;
+  /** The part is replaced by an ideal wire between its terminals, wherever it is drawn. */
+  bridge?: boolean;
 }
 
 /** Whether a quantity rises, falls or stays (A7). */

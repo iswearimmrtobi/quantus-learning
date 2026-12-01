@@ -46,7 +46,8 @@ export const changed = (elements: EditorElement[], changes: Change[]): EditorEle
   elements.flatMap((element) => {
     const change = changes.find((c) => c.part === element.id);
     if (!change) return [element];
-    return change.remove ? [] : [{ ...element, ...change.set }];
+    if (change.remove) return [];
+    return [{ ...element, ...(change.bridge ? bridged(element) : {}), ...change.set }];
   });
 
 /** The solution of `elements` with `changes` made, or null if it has none. */
