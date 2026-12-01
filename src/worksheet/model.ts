@@ -70,7 +70,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A14' | 'A22';
+export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -177,6 +177,16 @@ export type Check =
    * the quantity it is solved for. `definitions` (symbol → expression) and `values` (symbol →
    * number in SI units) let other forms count, as the engine's `check_equation` takes them.
    */
+  /**
+   * A12: U, I and P (the `quantities`) of each part in `rows`, a value with its unit per cell, each
+   * checked as A10 is. A cell's key is `part:quantity`.
+   */
+  | { type: 'table'; rows: { part: string; symbol: string }[]; quantities: Quantity[] }
+  /**
+   * A13: the power the sources give and the power taken, which must be equal. A source being
+   * charged may count either way: as a source giving negative power, or as taking power.
+   */
+  | { type: 'balance' }
   | { type: 'equation'; rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
 
 /** The stations that are answered on the figure. */
@@ -195,6 +205,8 @@ export type Verdict =
   | { kind: 'unreadable'; reason: string }
   | { kind: 'explained'; why: Localized[]; missing: boolean }
   | { kind: 'some'; wrong: string[] }
+  /** A12, A13: what each cell's check said, by its key. */
+  | { kind: 'cells'; cells: Record<string, Verdict> }
   /** A9: one term with the wrong sign, one too many or one missing (LaTeX). */
   | { kind: 'term'; slip: 'sign' | 'extra' | 'missing'; term: string }
   /** A9: quantities the circuit does not have. */

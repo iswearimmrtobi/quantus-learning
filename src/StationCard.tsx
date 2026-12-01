@@ -35,6 +35,14 @@ interface Props {
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
 
+/** A cell of A12 (`R1:voltage`) or A13 (`generated`) as LaTeX for the feedback. */
+function cellLabel(key: string): string {
+  if (key === 'generated' || key === 'consumed') return `$\\sum P_{\\mathrm{${key === 'generated' ? 'gen' : 'cons'}}}$`;
+  const [part, quantity] = key.split(':');
+  const letter = { current: 'I', voltage: 'U', power: 'P', resistance: 'R' }[quantity] ?? quantity;
+  return `$${letter}_{\\mathrm{${part}}}$`;
+}
+
 /** The feedback for a verdict; `$…$` in it is LaTeX. */
 export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<string, string>) => string, local: (text: Localized) => string): string {
   switch (verdict.kind) {
@@ -51,6 +59,10 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
     }
     case 'some':
       return verdict.wrong.length === 1 ? t('check.someOne') : t('check.some', { n: String(verdict.wrong.length) });
+    case 'cells':
+      return Object.entries(verdict.cells)
+        .map(([key, cell]) => `${cellLabel(key)}: ${feedback(cell, t, local)}`)
+        .join(' ');
     case 'term':
       return t(`check.term.${verdict.slip}`, { term: verdict.term });
     case 'symbols':

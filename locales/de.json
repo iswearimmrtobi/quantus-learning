@@ -43,6 +43,8 @@
     "check.term.missing": "Ein Glied fehlt: ${term}$.",
     "check.symbols": "Die Schaltung hat kein {list}: Nimm die Namen, die das Schaltbild zeigt.",
     "check.noEquation": "Das ist noch keine Gleichung: Schreibe beide Seiten, mit „=“ dazwischen.",
+    "balance.generated": "Von den Quellen abgegebene Leistung",
+    "balance.consumed": "Aufgenommene Leistung",
     "equation.names": "Namen wie im Schaltbild: $I_1$, $I_2$, … für deine Strompfeile; $U_{R1}$ oder $R_1 I_1$ für die Spannung an einem Widerstand; $U_{q1}$ für eine Quelle.",
     "own.part": "Bauteil",
     "own.quantity": "Größe",

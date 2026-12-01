@@ -12,6 +12,8 @@ export function emptyAnswer(check: Check): Answer {
       return { part: '', quantity: 'current', value: '' };
     case 'assign':
     case 'tendency':
+    case 'table':
+    case 'balance':
       return {};
     case 'choice':
       return [];
@@ -44,11 +46,28 @@ export function ready(check: Check, answer: Answer): boolean {
       return check.quantities.every((q) => (answer as Record<string, string>)[q.id]);
     case 'signs':
       return Object.keys(answer as Record<string, string>).length > 0;
+    case 'table':
+      return tableKeys(check).every((key) => (answer as Record<string, string>)[key]?.trim());
+    case 'balance':
+      return BALANCE.every((key) => (answer as Record<string, string>)[key]?.trim());
     case 'arrows':
     case 'junctions':
     case 'loops':
       return true;
   }
+}
+
+/** A12: the cells of a table, `part:quantity`, row by row. */
+export const tableKeys = (check: Check & { type: 'table' }) => check.rows.flatMap((row) => check.quantities.map((q) => `${row.part}:${q}`));
+
+/** A13: the two sums asked. */
+export const BALANCE = ['generated', 'consumed'] as const;
+
+/** All cells right, or which are not with what their checks said. */
+export function cellsVerdict(cells: Record<string, Verdict>): Verdict {
+  if (Object.values(cells).some((v) => v.kind === 'waiting')) return { kind: 'waiting' };
+  const wrong = Object.fromEntries(Object.entries(cells).filter(([, v]) => v.kind !== 'right'));
+  return Object.keys(wrong).length ? { kind: 'cells', cells: wrong } : { kind: 'right' };
 }
 
 /** A1: the model chosen is the right one, or why not. */

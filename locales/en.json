@@ -43,6 +43,8 @@
     "check.term.missing": "A term is missing: ${term}$.",
     "check.symbols": "The circuit has no {list}: use the names the figure shows.",
     "check.noEquation": "That is no equation yet: write both sides, with “=” between them.",
+    "balance.generated": "Power the sources give",
+    "balance.consumed": "Power taken",
     "equation.names": "Names as in the figure: $I_1$, $I_2$, … for your current arrows; $U_{R1}$ or $R_1 I_1$ for the voltage at a resistor; $U_{q1}$ for a source.",
     "own.part": "Part",
     "own.quantity": "Quantity",

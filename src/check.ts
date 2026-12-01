@@ -1,7 +1,7 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff, type LearnerResult } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import { checkAssign, checkChoice, checkItems, checkModel } from './worksheet/answers';
+import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkItems, checkModel, tableKeys } from './worksheet/answers';
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
@@ -212,7 +212,66 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
     }
     case 'equation':
       return checkEquation(wanted, answer as string, context);
+    case 'table':
+      return checkTable(wanted, answer as Record<string, string>, context);
+    case 'balance':
+      return checkBalance(answer as Record<string, string>, context);
   }
+}
+
+/** The letter of a quantity. */
+const LETTER: Record<Quantity, string> = { current: 'I', voltage: 'U', power: 'P', resistance: 'R' };
+
+/** A12: the cell `part:quantity` as a value check, titled `U_{R1}` for the mix-up diagnosis. */
+const cellOf = (key: string) => {
+  const [part, quantity] = key.split(':') as [string, Quantity];
+  const symbol = `$${LETTER[quantity]}_{\\mathrm{${part}}}$`;
+  return { title: { en: symbol, de: symbol }, check: { part, quantity } as ValueCheck };
+};
+
+/** A12: every cell checked as a value with its unit; a value of another cell is named. */
+export async function checkTable(wanted: Check & { type: 'table' }, answer: Record<string, string>, context: Context): Promise<Verdict> {
+  const keys = tableKeys(wanted);
+  const cells = keys.map(cellOf);
+  const found: Record<string, Verdict> = {};
+  for (const [k, key] of keys.entries()) found[key] = await check(answer[key] ?? '', cells[k].check, { ...context, others: cells });
+  return cellsVerdict(found);
+}
+
+/**
+ * A13: the power the sources give, and the power the resistors take, as the engine's balance has
+ * them. A source being charged counts either as giving negative power, or with the power taken.
+ */
+export async function balancesOf(context: Context): Promise<{ generated: string; consumed: string }[] | null> {
+  const balance = context.solution?.powerBalance;
+  if (!balance?.generated.result || !balance.consumed.result) return null;
+  const net = { generated: balance.generated.result, consumed: balance.consumed.result };
+  // Each source's power by its size, in watts: their sum and the net give what the delivering ones give.
+  const inWatts = async (result: string | null | undefined) => (result ? Number((await api.evaluate(`\\frac{${result}}{1\\,\\mathrm{W}}`)).value) : NaN);
+  let sizes = 0;
+  for (const part of context.solution!.elements) {
+    if (context.elements.find((e) => e.id === part.id)?.kind !== 'voltageSource') continue;
+    sizes += Math.abs(await inWatts(part.power?.result));
+  }
+  const generated = await inWatts(balance.generated.result);
+  const gross = (sizes + generated) / 2;
+  if (!Number.isFinite(gross) || Math.abs(gross - generated) <= 1e-9 * Math.abs(gross)) return [net];
+  const watts = `${normalized(gross.toPrecision(12))}\\,\\mathrm{W}`;
+  return [net, { generated: watts, consumed: watts }];
+}
+
+export async function checkBalance(answer: Record<string, string>, context: Context): Promise<Verdict> {
+  const ways = await balancesOf(context);
+  if (!ways) return { kind: 'waiting' };
+  let first: Verdict | null = null;
+  for (const way of ways) {
+    const cells: Record<string, Verdict> = {};
+    for (const key of BALANCE) cells[key] = await check(answer[key] ?? '', { expected: way[key] }, { ...context, others: [] });
+    const verdict = cellsVerdict(cells);
+    if (verdict.kind === 'right') return verdict;
+    first ??= verdict;
+  }
+  return first!;
 }
 
 /** A9: the equation typed, checked by the engine against the rules in the learner's marks. */
@@ -245,6 +304,19 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     }
     case 'signs':
       return ruleOf(wanted, await learnerOf(context))?.latex ?? null;
+    case 'table': {
+      const rows = [];
+      for (const row of wanted.rows) {
+        const cells = await Promise.all(wanted.quantities.map(async (quantity) => rounded(await expectedOf({ part: row.part, quantity }, context), language) ?? '?'));
+        rows.push(`${row.symbol} & ${cells.join(' & ')}`);
+      }
+      const head = wanted.quantities.map((q) => LETTER[q]).join(' & ');
+      return `\\begin{array}{l${'r'.repeat(wanted.quantities.length)}} & ${head} \\\\ \\hline ${rows.join(' \\\\ ')} \\end{array}`;
+    }
+    case 'balance': {
+      const ways = await balancesOf(context);
+      return ways ? `\\sum P_{\\mathrm{gen}} = ${rounded((await expectedOf({ expected: ways[0].generated }, context)), language)} = \\sum P_{\\mathrm{cons}}` : null;
+    }
     case 'equation': {
       // The first equation that holds, in the learner's marks.
       const learner = wanted.rules?.length ? await learnerOf(context) : null;

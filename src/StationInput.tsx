@@ -2,6 +2,7 @@ import { CircuitPicture } from '@quantus/circuit/picture';
 import { ruleOf, type Context } from './check';
 import type { Tool } from './useFigureMarks';
 import { Rich } from './Rich';
+import { PLACEHOLDER } from './worksheets/common';
 import { useLearnT, useLocalized } from './texts';
 import { Katex } from '@quantus/components/Katex';
 import { MathField } from '@quantus/components/MathField';
@@ -180,6 +181,67 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     case 'junctions':
     case 'loops':
       return null;
+    case 'table': {
+      const cells = answer as Record<string, string>;
+      const wrong = verdict?.kind === 'cells' ? verdict.cells : {};
+      return (
+        <table className="learn-table">
+          <thead>
+            <tr>
+              <th />
+              {check.quantities.map((q) => (
+                <th key={q} scope="col">
+                  {t(`quantity.${q}`)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {check.rows.map((row) => (
+              <tr key={row.part}>
+                <th scope="row">
+                  <Katex latex={row.symbol} />
+                </th>
+                {check.quantities.map((q) => {
+                  const key = `${row.part}:${q}`;
+                  return (
+                    <td key={q} className={wrong[key] ? 'wrong' : undefined}>
+                      <input
+                        aria-label={`${t(`quantity.${q}`)} ${row.part}`}
+                        placeholder={PLACEHOLDER[q]}
+                        value={cells[key] ?? ''}
+                        disabled={disabled}
+                        onChange={(e) => onAnswer({ ...cells, [key]: e.target.value })}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    }
+    case 'balance': {
+      const sums = answer as Record<string, string>;
+      const wrong = verdict?.kind === 'cells' ? verdict.cells : {};
+      return (
+        <span className="learn-balance">
+          {(['generated', 'consumed'] as const).map((key) => (
+            <label key={key} className={wrong[key] ? 'wrong' : undefined}>
+              <Katex latex={key === 'generated' ? '\\sum P_{\\mathrm{gen}} =' : '\\sum P_{\\mathrm{cons}} ='} />
+              <input
+                aria-label={t(`balance.${key}`)}
+                placeholder={PLACEHOLDER.power}
+                value={sums[key] ?? ''}
+                disabled={disabled}
+                onChange={(e) => onAnswer({ ...sums, [key]: e.target.value })}
+              />
+            </label>
+          ))}
+        </span>
+      );
+    }
     case 'equation':
       return (
         <span className="learn-equation">

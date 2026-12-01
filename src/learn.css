@@ -799,3 +799,41 @@ body {
   font-size: 20px;
   color: var(--learn-ink);
 }
+
+/* A12: U, I, P per part; A13: the two sums of the power balance. */
+.learn-table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.learn-table th,
+.learn-table td {
+  padding: 4px;
+  text-align: left;
+}
+.learn-table thead th {
+  font-weight: 500;
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.learn-station .learn-table input {
+  width: 7em;
+}
+.learn-table td.wrong input,
+.learn-balance .wrong input {
+  border-color: var(--learn-red);
+}
+.learn-balance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.learn-balance label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 599px) {
+  .learn-station .learn-table input {
+    width: 5.5em;
+  }
+}
