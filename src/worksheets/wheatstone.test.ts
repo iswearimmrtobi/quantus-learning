@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
-import { check, tendencies, valueOf } from '../check';
+import { check, curveAt, solveChanged, tendencies, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
-import { drawnAndSolved, expectAllOnPhone } from './family-tests';
+import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
 import { balancingValue, bridgeVoltage, drawBridge, GIVEN, SCENARIOS, SOURCE, WHEATSTONE } from './wheatstone';
 
 beforeAll(loadEngineForTests);
@@ -51,6 +51,22 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
     if (first.type !== 'value') throw new Error('No value');
     const expected = first.expected ?? valueOf(solution, first.part!, first.quantity!)!.result!;
     expect(await check((await api.evaluate(expected)).result, first, { elements, solution })).toEqual({ kind: 'right' });
+  });
+
+  it('balances the bridge on the slider where the plot crosses zero', async () => {
+    for (const seed of SEEDS) {
+      const { worksheet, elements } = await drawnAndSolved(WHEATSTONE, seed, given);
+      const explore = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'explore')!;
+      if (explore.check.type !== 'value' || !explore.check.expected || !explore.plot || !explore.slider) throw new Error('No A19 station.');
+      const balanced = Number((await api.evaluate(`\\frac{${explore.check.expected}}{1\\,\\Omega}`)).value);
+      expect(balanced > explore.slider.min && balanced < explore.slider.max, seed).toBe(true);
+      const [ud] = (await curveAt(explore.plot.latex, [balanced]))!;
+      expect(Math.abs(ud), seed).toBeLessThan(1e-9);
+      // The figure with R2 there shows no current through the middle: both middles at the same voltage.
+      const after = await solveChanged(elements, [{ part: 'R2', set: { r: explore.check.expected } }]);
+      const [u3, u4] = [await magnitude(valueOf(after, 'R3', 'voltage'), 'V'), await magnitude(valueOf(after, 'R4', 'voltage'), 'V')];
+      expect(u3 / u4, seed).toBeCloseTo(1, 9);
+    }
   });
 
   it('loses no station on a phone', () => expectAllOnPhone(WHEATSTONE.make(new Random('phone'), given)));

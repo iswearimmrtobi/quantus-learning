@@ -5,6 +5,7 @@ import type { Localized } from '../texts';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, SERIES_CARD } from './cards';
 import { INTRO, ownStation, PLACEHOLDER } from './common';
+import { exploreStation, sliderStep } from './building';
 import { writer } from './text';
 
 /**
@@ -272,7 +273,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
   };
 
   const sags = random.chance(0.5);
-  return {
+  const sheet: Worksheet = {
     id: 'wheatstone',
     family: 'B11',
     title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
@@ -339,6 +340,48 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     ],
     cards: [BRIDGE, SERIES_CARD, OHM],
   };
+  sheet.parts.push({ title: { en: 'c) Balancing by hand', de: 'c) Von Hand abgleichen' }, stations: [exploreBridge(drawn, calculations[0].id)] });
+  return sheet;
+}
+
+/**
+ * A19: the adjustable $R_2$ on a slider, the bridge voltage plotted over it; where it crosses
+ * zero, the bridge is balanced.
+ */
+function exploreBridge(drawn: Drawn, after: string): Station {
+  const balanced = (drawn.r1 * drawn.r4) / drawn.r3;
+  const scale = 10 ** Math.floor(Math.log10(balanced));
+  const [min, max] = [Math.floor((0.5 * balanced) / scale) * scale, Math.ceil((1.5 * balanced) / scale) * scale].map((v) => Number(v.toPrecision(6)));
+  const step = sliderStep(min, max);
+  const left = drawn.r3 / (drawn.r1 + drawn.r3);
+  const at = (x: number) => drawn.u * (left - drawn.r4 / (x + drawn.r4));
+  const reach = Math.max(Math.abs(at(min)), Math.abs(at(max)));
+  const height = Number((Math.ceil(reach / 10 ** Math.floor(Math.log10(reach)) * 2) / 2 * 10 ** Math.floor(Math.log10(reach))).toPrecision(6));
+  const start = Math.min(max, Math.max(min, Number((Math.round(drawn.r2 / step) * step).toPrecision(6))));
+  return exploreStation({
+    id: 'explore',
+    title: { en: 'Balance it by hand', de: 'Von Hand abgleichen' },
+    question: {
+      en: 'Turn the adjustable $R_2$ with the slider: the figure and the plot of the bridge voltage $U_D$ follow. At which $R_2$ is the bridge balanced?',
+      de: 'Stelle den einstellbaren $R_2$ mit dem Schieberegler: Schaltbild und Diagramm der Brückenspannung $U_D$ folgen. Bei welchem $R_2$ ist die Brücke abgeglichen?',
+    },
+    slider: { part: 'R2', field: 'r', symbol: 'R_2', unit: '\\Omega', min, max, step, start },
+    plot: {
+      latex: `${drawn.u}\\cdot\\left(\\frac{${drawn.r3}}{${drawn.r1 + drawn.r3}} - \\frac{${drawn.r4}}{x + ${drawn.r4}}\\right)`,
+      x: { symbol: 'R_2', unit: '\\Omega', min, max },
+      y: { symbol: 'U_D', unit: 'V', min: -height, max: height },
+    },
+    check: { expected: balancingValue(drawn), tolerance: 0.02 },
+    placeholder: PLACEHOLDER.resistance,
+    after: [after],
+    cards: ['bridge'],
+    hints: [
+      { text: { en: 'What does the meter between the middles show when the bridge is balanced?', de: 'Was zeigt das Messgerät zwischen den Mitten, wenn die Brücke abgeglichen ist?' } },
+      { text: { en: 'Zero: find where the curve crosses the axis.', de: 'Null: Suche, wo die Kurve die Achse schneidet.' }, card: 'bridge' },
+      { text: { en: 'Read $R_2$ there; it is $\\frac{R_1 R_4}{R_3}$.', de: 'Lies dort $R_2$ ab; es ist $\\frac{R_1 R_4}{R_3}$.' } },
+    ],
+    solution: { en: '$U_D = 0$ at $R_2 = \\frac{R_1 R_4}{R_3}$.', de: '$U_D = 0$ bei $R_2 = \\frac{R_1 R_4}{R_3}$.' },
+  });
 }
 
 export const BRIDGE: InfoCard = {
