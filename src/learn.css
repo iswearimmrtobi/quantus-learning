@@ -275,6 +275,15 @@ body {
 .learn-lessons a:hover {
   border-color: var(--learn-ink);
 }
+/* An exam not unlocked yet: like a link, but dashed and muted. */
+.learn-lessons .learn-locked {
+  display: flex;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 1px dashed var(--learn-line);
+  border-radius: var(--learn-radius);
+  color: var(--learn-muted);
+}
 .learn-lessons h2 {
   margin: 24px 0 4px;
   font-size: 1.15rem;

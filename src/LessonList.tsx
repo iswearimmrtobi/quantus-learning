@@ -1,7 +1,8 @@
 import { useProgress } from './progress';
 import { routeHash } from './route';
 import { useLearnT, useLocalized } from './texts';
-import { familiesDone, waitsFor } from './worksheet/families';
+import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
+import { EXAMS } from './exams';
 import { learningPath, type Step } from './worksheet/path';
 import type { WorksheetGenerator } from './worksheet/model';
 import { WORKSHEETS } from './worksheets';
@@ -36,6 +37,13 @@ export function LessonList() {
         </ul>
       )}
       <LessonLinks lessons={offered} done={done} />
+      {EXAMS.length > 0 && (
+        <>
+          <h2>{t('exams')}</h2>
+          <p className="learn-muted">{t('exams.intro')}</p>
+          <ExamLinks done={done} />
+        </>
+      )}
       {later.length > 0 && (
         <>
           <h2>{t('lessons.later')}</h2>
@@ -64,6 +72,42 @@ function LessonLinks({ lessons, done, waiting }: { lessons: WorksheetGenerator[]
           </a>
         </li>
       ))}
+    </ul>
+  );
+}
+
+/** The exams: a link each once the families it uses are done; until then their names, and what is missing. */
+function ExamLinks({ done }: { done: Set<string> }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  return (
+    <ul className="learn-exams">
+      {EXAMS.map((exam) => {
+        const waiting = examWaitsFor(exam.families, done, WORKSHEETS);
+        const title = (
+          <span className="learn-lesson-title">
+            {local(exam.title)}
+            <span className="learn-muted learn-builds-on">
+              {waiting.length ? t('exams.locked', { families: waiting.join(', ') }) : t('exams.uses', { families: exam.families.join(', ') })}
+            </span>
+          </span>
+        );
+        return (
+          <li key={exam.id}>
+            {waiting.length ? (
+              <span className="learn-locked" aria-disabled="true">
+                <span className="learn-family">E</span>
+                {title}
+              </span>
+            ) : (
+              <a href={routeHash({ kind: 'exam', id: exam.id })}>
+                <span className="learn-family">E</span>
+                {title}
+              </a>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

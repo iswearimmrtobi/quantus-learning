@@ -46,3 +46,12 @@ export function waitsFor(family: string, done: Set<string>, lessons: Lesson[]): 
   const exist = new Set(lessons.map((lesson) => lesson.family));
   return (BUILDS_ON[family] ?? []).filter((before) => exist.has(before) && !done.has(before));
 }
+
+/**
+ * The families an exam still waits for: those its parts come from that are not done. An exam is
+ * unlocked once there are none (a teacher's link opens it at once).
+ */
+export function examWaitsFor(families: string[], done: Set<string>, lessons: Lesson[]): string[] {
+  const exist = new Set(lessons.map((lesson) => lesson.family));
+  return families.filter((family) => exist.has(family) && !done.has(family));
+}

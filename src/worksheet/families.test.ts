@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS, type Progress } from '../progress';
 import { WORKSHEETS } from '../worksheets';
-import { BUILDS_ON, familiesDone, waitsFor } from './families';
+import { BUILDS_ON, examWaitsFor, familiesDone, waitsFor } from './families';
 
 const lessons = WORKSHEETS.map(({ id, family }) => ({ id, family }));
 const finished = (...ids: string[]): Progress => ({
@@ -43,5 +43,16 @@ describe('family dependencies', () => {
       for (let step = 0; step < 10 && open.length; step++) open = open.flatMap((f) => BUILDS_ON[f] ?? []);
       expect(open).toEqual([]);
     }
+  });
+});
+
+describe('exams', () => {
+  it('are unlocked once every family they use is done', () => {
+    expect(examWaitsFor(['B6', 'B3', 'B5'], new Set(['B1', 'B3']), lessons)).toEqual(['B6', 'B5']);
+    expect(examWaitsFor(['B6', 'B3', 'B5'], new Set(['B3', 'B5', 'B6']), lessons)).toEqual([]);
+  });
+
+  it('are not held up by a family that has no lesson yet', () => {
+    expect(examWaitsFor(['B6', 'B17'], new Set(['B6']), lessons)).toEqual([]);
   });
 });

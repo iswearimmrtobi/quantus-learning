@@ -160,7 +160,7 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
   - [x] Practice (the learner's level) or exam (level 4), chosen on the exam page and in the link
   - [x] Points: 2 for a station right the first time, 1 when right later, a carried result
         counts; per part in the tabs and in the exam's Protokoll (copied as text too); tests
-- [ ] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
+- [x] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
       listed under the lessons; tests
 - [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10)
   - [ ] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
