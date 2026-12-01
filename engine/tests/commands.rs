@@ -64,3 +64,12 @@ fn has_the_built_in_themes() {
 fn an_unknown_command_is_refused() {
     assert!(call("save_file", json!({})).is_err());
 }
+
+#[test]
+fn checks_a_typed_equation_and_names_the_term_that_is_off() {
+    let expected = ["U_{V1} - U_{R1} - U_{R2} = 0"];
+    let right = call("check_equation", json!({ "request": { "equation": "U_{V1} = U_{R1} + U_{R2}", "expected": expected } })).unwrap();
+    assert_eq!(right["verdict"], "right");
+    let sign = call("check_equation", json!({ "request": { "equation": "U_{V1} + U_{R1} = U_{R2}", "expected": expected } })).unwrap();
+    assert_eq!((sign["verdict"].as_str(), sign["term"].as_str()), (Some("sign"), Some("U_{R1}")));
+}
