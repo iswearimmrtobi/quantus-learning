@@ -206,9 +206,10 @@ describe('the stations that work with the circuit', () => {
     const { a, b } = terminals(circuit.find((e) => e.id === 'R2')!);
     const at: [Point, Point] = [b!, a!];
     const here: Context = { elements: circuit, solution: null };
-    expect(await check('6V', { source: 'voltage', at }, here)).toEqual({ kind: 'right' });
-    expect(await check('1Ohm', { source: 'resistance', at }, here)).toEqual({ kind: 'right' });
-    expect(await check('6A', { source: 'current', at }, here)).toEqual({ kind: 'right' });
+    const network = circuit.map((e) => e.id);
+    expect(await check('6V', { source: 'voltage', at, network }, here)).toEqual({ kind: 'right' });
+    expect(await check('1Ohm', { source: 'resistance', at, network }, here)).toEqual({ kind: 'right' });
+    expect(await check('6A', { source: 'current', at, network }, here)).toEqual({ kind: 'right' });
   });
 });
 

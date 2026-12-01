@@ -90,7 +90,7 @@ export async function expectedOf(wanted: ValueCheck, context: Context): Promise<
     return { result: wanted.expected, value: value.value, unit: value.unit };
   }
   if (wanted.source !== undefined) {
-    const elements = wanted.changes ? changed(context.elements, wanted.changes) : context.elements;
+    const elements = (wanted.changes ? changed(context.elements, wanted.changes) : context.elements).filter((e) => wanted.network.includes(e.id));
     const value = (await sourceOf(elements, wanted.at))?.[wanted.source as SourceQuantity];
     return value?.result ? value : null;
   }
@@ -395,7 +395,7 @@ export async function checkBalance(answer: Record<string, string>, context: Cont
 }
 
 /** A part replaced by an ideal wire between its terminals. */
-function bridged(element: EditorElement): Partial<EditorElement> {
+export function bridged(element: EditorElement): Partial<EditorElement> {
   const { a, b } = terminals(element);
   return { kind: 'wire', r: undefined, x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
 }

@@ -187,5 +187,7 @@ describe.each(WORKSHEETS.map((g) => [g.id, g] as const))('%s, drawn', (_, genera
     expect(generator.given.length).toBeGreaterThan(0);
     expect(new Set(generator.given.map((v) => v.id)).size).toBe(generator.given.length);
     for (const { label } of generator.given) expect(label.de?.trim() && label.en.trim()).toBeTruthy();
+    // A select shows plain text: no LaTeX in a variant's name.
+    for (const { label } of generator.given) expect(label.en + label.de).not.toContain('$');
   });
 });

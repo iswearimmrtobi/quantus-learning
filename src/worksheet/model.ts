@@ -124,10 +124,11 @@ export type ValueCheck = (
   /** The resistance the rest of the circuit has between the terminals of the source `between`. */
   | { between: string; part?: never; quantity?: never; expected?: never; source?: never }
   /**
-   * The equivalent source between the points `at` (A, then B; drawing units): its open-circuit
-   * voltage from A to B, its internal resistance, or its short-circuit current.
+   * The equivalent source of the parts `network` between the points `at` (A, then B; drawing
+   * units), with the load taken off: its open-circuit voltage from A to B, its internal
+   * resistance, or its short-circuit current.
    */
-  | { source: SourceQuantity; at: [Point, Point]; part?: never; quantity?: never; expected?: never; between?: never }
+  | { source: SourceQuantity; at: [Point, Point]; network: string[]; part?: never; quantity?: never; expected?: never; between?: never }
 ) & {
   /** How far the answer may be off, relatively; 1 % by default. */
   tolerance?: number;

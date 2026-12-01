@@ -8,6 +8,7 @@ import { OHM_LAW } from './ohm';
 import { PARALLEL } from './parallel';
 import { REAL_SOURCE } from './real-source';
 import { SERIES } from './series';
+import { THEVENIN } from './thevenin';
 import { WHEATSTONE } from './wheatstone';
 
 /**
@@ -25,4 +26,5 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   DIVIDER,
   KIRCHHOFF,
   WHEATSTONE,
+  THEVENIN,
 ];

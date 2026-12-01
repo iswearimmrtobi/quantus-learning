@@ -302,13 +302,13 @@ Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B
   - [x] Info cards: specific resistance, temperature coefficient
   - [x] Phone check
   - [x] Generator tests
-- [ ] 9.10 B12 Equivalent source and superposition
-  - [ ] Scenarios: Thévenin/Norton of a sensor circuit, superposition with two sources, …
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A1 (a closed frame asks what replaces it), A9, A10, A23
-  - [ ] Info cards: Thévenin, Norton, superposition
-  - [ ] Phone check
-  - [ ] Generator tests
+- [x] 9.10 B12 Equivalent source and superposition
+  - [x] Scenarios: Thévenin/Norton of a sensor circuit, superposition with two sources, …
+  - [x] Gegeben variants
+  - [x] Worksheet: A1 (a closed frame asks what replaces it), A9, A10, A23
+  - [x] Info cards: Thévenin, Norton, superposition
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 9.11 B22 Fuses and protection (body current only as orders of magnitude, no instructions for live work)
   - [ ] Scenarios: why the fuse trips, cable vs fuse rating, RCD principle
   - [ ] Gegeben variants
