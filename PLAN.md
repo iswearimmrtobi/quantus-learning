@@ -108,7 +108,7 @@ parts are which real component.
         a test per check kind
   - [x] The learner's drawing becomes the figure; their part names join the learner's names
   - [x] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
-- [ ] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
+- [x] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
       lines and a reshuffled, renamed copy of the circuit check as right
   - [x] B2 Energy and cost
   - [x] B3 Line resistance

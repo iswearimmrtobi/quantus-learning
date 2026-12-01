@@ -64,6 +64,11 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     }
   });
 
+  it('asks what is given and what is asked', () => {
+    expect(stations.some((s) => s.check.type === 'assign')).toBe(true);
+    expect(stations.some((s) => s.check.type === 'asked')).toBe(true);
+  });
+
   it('gives on Gegeben only values the text has, as it writes them', () => {
     for (const { check } of stations) {
       if (check.type !== 'assign') continue;
