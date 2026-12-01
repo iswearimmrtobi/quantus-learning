@@ -142,6 +142,43 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs, points };
 }
 
+/** The fields of a resistor or source that `framedCircuits` replaces by a tag. */
+const TAGGED = ['r', 'ratedU', 'ratedP', 'u', 'i', 'internalResistance', 'internalConductance'] as const;
+const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> = { resistor: ['r', '\\Omega'], voltageSource: ['u', 'V'], currentSource: ['i', 'A'] };
+
+/**
+ * Parts alike may pair either way: two resistors without a value in one loop. For a pairing that
+ * keeps the frames too, the circuits to compare again, once `mapping` (learner's → reference part)
+ * has shown them the same: every resistor and source valued by a tag for its kind, its value (open
+ * as one) and its frame, the learner's by the reference part it was paired with and the frame
+ * drawn around it, matched by label. No part is open in them.
+ */
+export function framedCircuits(check: { circuit: EditorElement[]; frames: WorksheetFrame[]; open?: string[] }, drawn: DrawnCircuit, mapping: Record<string, string>) {
+  const classOf = (id: string) => {
+    const e = check.circuit.find((x) => x.id === id);
+    if (!e) return '';
+    return `${e.kind}|${check.open?.includes(id) ? 'open' : JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+  };
+  const tags = new Map<string, number>();
+  const tagged = (e: EditorElement, key: string): EditorElement => {
+    const unit = UNIT[e.kind];
+    if (!unit) return e;
+    if (!tags.has(key)) tags.set(key, tags.size + 1);
+    return { ...e, ...Object.fromEntries(TAGGED.map((field) => [field, undefined])), [unit[0]]: `${tags.get(key)}${unit[1]}` };
+  };
+  const referenceFrame = (id: string) => `${check.frames.findIndex((f) => f.members.includes(id))}`;
+  const learnerFrame = (id: string) => {
+    const mine = drawn.frames.find((f) => f.members.includes(id));
+    if (!mine) return '-1';
+    const k = check.frames.findIndex((f) => Object.values(f.label).map(label).includes(label(mine.label)));
+    return k < 0 ? `drawn:${label(mine.label)}` : `${k}`;
+  };
+  return {
+    reference: check.circuit.map((e) => tagged(e, `${classOf(e.id)}|${referenceFrame(e.id)}`)),
+    learner: drawn.elements.map((e) => (mapping[e.id] === undefined ? e : tagged(e, `${classOf(mapping[e.id])}|${learnerFrame(e.id)}`))),
+  };
+}
+
 /** The fields that give a part its value. */
 const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
 

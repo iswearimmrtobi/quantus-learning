@@ -56,6 +56,32 @@ describe('A27 checkDrawing', () => {
   });
 });
 
+describe('A27 with parts the text gives no value for', () => {
+  const sheet = REAL_SOURCE.make(new Random('1'), 'terminal');
+  const check = drawStation(sheet).check as Check & { type: 'draw' };
+
+  it('takes them drawn without a value', async () => {
+    expect(sheet.open).toEqual(['Ri', 'RL']);
+    const elements = check.circuit.map((e) => (sheet.open!.includes(e.id) ? { ...e, r: '' } : e));
+    expect(await checkDrawing(check, { elements, frames: check.frames.map((f) => ({ id: f.id, label: f.label.de!, members: f.members, terminals: [] })) })).toMatchObject({ kind: 'right' });
+  });
+
+  it('pairs them by their frames, the inner resistance drawn on the other side of the source', async () => {
+    // The load's resistor where the sheet has R_i, the battery's where it has R_L, both without a value.
+    const elements = check.circuit.map((e) => (e.id === 'Ri' ? { ...e, id: 'R1', r: '' } : e.id === 'RL' ? { ...e, id: 'R2', r: '' } : e)).reverse();
+    const battery = check.frames.find((f) => f.id === 'battery')!;
+    const frames = [
+      { id: 'a', label: battery.label.de!, members: ['Uq', 'R2'], terminals: [] },
+      { id: 'b', label: check.frames.find((f) => f.id !== 'battery')!.label.de!, members: ['R1'], terminals: [] },
+    ];
+    expect(await checkDrawing(check, { elements, frames })).toMatchObject({ kind: 'right', parts: { Ri: 'R2', RL: 'R1', Uq: 'Uq' } });
+    expect(await checkDrawing(check, { elements, frames: [{ ...frames[0], members: ['Uq', 'R1'] }, { ...frames[1], members: ['R2', 'R1'] }] })).toMatchObject({
+      kind: 'drawing',
+      problem: { kind: 'frameMembers' },
+    });
+  });
+});
+
 describe('partSymbol', () => {
   it('writes a name as a symbol with an index', () => {
     expect(partSymbol('Ri')).toBe('R_{i}');

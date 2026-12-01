@@ -6,7 +6,7 @@ import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import { invoke } from '@tauri-apps/api/core';
-import { judgeDrawing, type Comparison, type DrawnCircuit } from './worksheet/draw';
+import { framedCircuits, judgeDrawing, type Comparison, type DrawnCircuit } from './worksheet/draw';
 import { filled, judgeAsked, judgeGiven, letterOf, plainName, splitLine, type SplitLine } from './worksheet/lines';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
@@ -217,8 +217,15 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
 export async function checkDrawing(wanted: Check & { type: 'draw' }, drawn: DrawnCircuit): Promise<Verdict> {
   try {
     const points = (wanted.points ?? []).map((p) => ({ x: p.x / GRID, y: p.y / GRID }));
-    const request = { reference: toKirchhoffRequest(wanted.circuit).elements, learner: toKirchhoffRequest(drawn.elements).elements, points, open: wanted.open ?? [] };
-    return judgeDrawing(wanted, drawn, await invoke<Comparison>('compare_circuits', { request }));
+    const compare = (reference: EditorElement[], learner: EditorElement[], open: string[]) =>
+      invoke<Comparison>('compare_circuits', { request: { reference: toKirchhoffRequest(reference).elements, learner: toKirchhoffRequest(learner).elements, points, open } });
+    const comparison = await compare(wanted.circuit, drawn.elements, wanted.open ?? []);
+    const verdict = judgeDrawing(wanted, drawn, comparison);
+    if (verdict.kind !== 'drawing' || verdict.problem.kind !== 'frameMembers' || !comparison.mapping) return verdict;
+    // The parts may pair another way that keeps the frames too.
+    const framed = framedCircuits(wanted, drawn, comparison.mapping);
+    const again = await compare(framed.reference, framed.learner, []);
+    return again.mapping ? judgeDrawing(wanted, drawn, again) : verdict;
   } catch (error) {
     return { kind: 'unreadable', reason: error instanceof ApiError ? error.message : ((error as { error?: string }).error ?? String(error)) };
   }
