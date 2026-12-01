@@ -10,7 +10,7 @@ import { familiesDone } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
-import { useLearnSettings } from './settings';
+import { aidsOf, useLearnSettings } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WORKSHEETS } from './worksheets';
@@ -75,7 +75,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     return { given, worksheet: generator.make(random, chosen ?? given) };
   }, [generator, seed, chosen]);
   const worksheet = drawn?.worksheet;
-  const aids = (route.kind === 'lesson' && route.aids) || settings.aids;
+  const aids = (route.kind === 'lesson' && route.aids) || aidsOf(settings);
 
   return (
     <div className="learn-app">

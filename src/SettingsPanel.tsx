@@ -2,7 +2,7 @@ import { LANGUAGE_NAMES, LANGUAGES } from '@quantus/i18n';
 import { SYSTEM_THEME } from '@quantus/theme';
 import { useRef, useState } from 'react';
 import { exportText, importText, loadProgress, saveProgress } from './progress';
-import { AIDS_OFF, AIDS_ON, type Aids, type LearnSettings } from './settings';
+import { AIDS_OFF, AIDS_ON, aidsOf, type Aids, type LearnSettings } from './settings';
 import { useLearnT } from './texts';
 
 const THEMES = ['dark', 'light', 'black', 'paper', 'contrast-dark', 'contrast-light'];
@@ -52,13 +52,13 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
         {aidsFixed && <p className="learn-muted">{t('aids.fixed')}</p>}
         {AIDS.map((aid) => (
           <label key={aid} className="learn-check">
-            <input type="checkbox" checked={settings.aids[aid]} onChange={(e) => set({ aids: { ...settings.aids, [aid]: e.target.checked } })} />
+            <input type="checkbox" checked={aidsOf(settings)[aid]} onChange={(e) => set({ custom: { ...aidsOf(settings), [aid]: e.target.checked } })} />
             {t(`aids.${aid}`)}
           </label>
         ))}
         <div className="learn-row">
-          <button onClick={() => set({ aids: AIDS_ON })}>{t('aids.all')}</button>
-          <button onClick={() => set({ aids: AIDS_OFF })}>{t('aids.none')}</button>
+          <button onClick={() => set({ custom: AIDS_ON })}>{t('aids.all')}</button>
+          <button onClick={() => set({ custom: AIDS_OFF })}>{t('aids.none')}</button>
         </div>
       </fieldset>
       <ProgressFile />
