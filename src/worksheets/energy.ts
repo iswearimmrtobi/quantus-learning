@@ -24,7 +24,7 @@ interface Use {
   period: Localized;
 }
 
-interface Scenario {
+export interface Scenario {
   id: string;
   setting: Localized;
   source: Localized;
@@ -276,7 +276,11 @@ function scenarioText(scenario: Scenario, d: Drawn, given: string): Localized {
 
 export function makeEnergy(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const d = drawEnergy(random, scenario, given);
+  return energySheet(given, scenario, drawEnergy(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
+export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksheet {
   const { en, de } = scenario.names;
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }),

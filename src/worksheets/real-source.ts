@@ -16,7 +16,7 @@ import { capital, writer, type Language } from './text';
  * battery's values, or what a voltmeter shows with and without the load, or its datasheet.
  */
 
-interface Scenario {
+export interface Scenario {
   id: string;
   /** The frames' labels: the battery and the load. */
   source: Localized;
@@ -123,7 +123,7 @@ export const GIVEN: Variant[] = [
 ];
 
 /** The values of a task: source voltage, inner and load resistance, current, terminal voltage, short-circuit current. */
-interface Values {
+export interface Values {
   uq: number;
   ri: number;
   rl: number;
@@ -137,7 +137,7 @@ interface Values {
  * most of its voltage under load, and what the task gives has few digits; the load resistance,
  * worked out from the voltmeter, may have four.
  */
-function drawValues(random: Random, scenario: Scenario, given: string): Values {
+export function drawValues(random: Random, scenario: Scenario, given: string): Values {
   return drawUntil(
     () => {
       const uq = random.pick(scenario.uq);
@@ -854,7 +854,11 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
 
 export function makeRealSource(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const values = drawValues(random, scenario, given);
+  return realSourceSheet(random, given, scenario, drawValues(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `values` drawn for it, as an exam part takes it too. */
+export function realSourceSheet(random: Random, given: string, scenario: Scenario, values: Values): Worksheet {
   const say = writer({ uq: volts(values.uq), ri: ohms(values.ri), rl: ohms(values.rl), i: amperes(values.i), ukl: volts(values.ukl), ik: amperes(values.ik) });
   const { en, de } = scenario.names;
   const circuit = circuitOf(values);

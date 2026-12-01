@@ -25,7 +25,7 @@ export const METALS = {
 } as const;
 type Metal = keyof typeof METALS;
 
-interface Scenario {
+export interface Scenario {
   id: string;
   setting: Localized;
   source: Localized;
@@ -315,7 +315,11 @@ const askedOf = (measured: boolean): Named[] => [
 
 export function makeLine(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const d = drawLine(random, scenario, given);
+  return lineSheet(random, given, scenario, drawLine(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
+export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn): Worksheet {
   const circuit = lineCircuit(d, given);
   const say = writer({ u: volts(d.u), p: watts(d.p) });
   const rated = say(

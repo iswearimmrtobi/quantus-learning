@@ -29,7 +29,7 @@ interface Source {
   r: Range;
 }
 
-interface Scenario {
+export interface Scenario {
   id: string;
   setting: Localized;
   sources: [Source, Source];
@@ -350,7 +350,11 @@ function balance(after: string[]): Station[] {
 
 export function makeKirchhoff(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const drawn = drawValues(random, scenario, given);
+  return kirchhoffSheet(random, given, scenario, drawValues(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
+export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Worksheet {
   const circuit = circuitOf(drawn);
   const [s1, s2] = scenario.sources;
   const say = writer({ u1: volts(drawn.u1), r1: ohms(drawn.r1), u2: volts(drawn.u2Value), r2: ohms(drawn.r2), r3: ohms(drawn.r3), u: volts(drawn.u) });

@@ -21,7 +21,7 @@ interface Device {
   p: number;
 }
 
-interface Scenario {
+export interface Scenario {
   id: string;
   setting: Localized;
   source: Localized;
@@ -288,7 +288,11 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
 
 export function makeParallel(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const drawn = drawDevices(random, scenario, given);
+  return parallelSheet(random, given, scenario, drawDevices(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
+export function parallelSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Worksheet {
   const u = scenario.u;
   // A device by its rating; the unknown one is a resistance U²/P, written exactly, that the text does not give.
   const unknown = given === 'total' ? drawn.devices[drawn.devices.length - 1].id : undefined;

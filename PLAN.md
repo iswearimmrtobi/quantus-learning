@@ -163,7 +163,7 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
 - [x] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
       listed under the lessons; tests
 - [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10)
-  - [ ] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
+  - [x] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
   - [ ] Scenarios "Wohnmobil" where a family has none: B3 the cable to the fridge, B5 fridge,
         lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts),
         B10 the solar panel charging while the fridge runs
