@@ -79,6 +79,15 @@ export const SCENARIOS: Scenario[] = [
     sources: [source('battery 1', 'Batterie 1', [12.6, 12.9, 0.1], [0.022, 0.047]), source('battery 2', 'Batterie 2', [12.0, 12.4, 0.1], [0.033, 0.082])],
     load: { name: { en: 'fridge', de: 'Kühlschrank' }, r: { min: 2.7, max: 4.7 } },
   },
+  {
+    id: 'motorhome',
+    setting: {
+      en: 'On a motorhome a solar panel on the roof charges the leisure battery while the fridge runs from both.',
+      de: 'Auf einem Wohnmobil lädt ein Solarmodul auf dem Dach die Bordbatterie, während der Kühlschrank an beiden läuft.',
+    },
+    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7]), source('leisure battery', 'Bordbatterie', [12.6, 12.8, 0.1], [0.01, 0.047])],
+    load: { name: { en: 'fridge', de: 'Kühlschrank' }, r: { min: 2.7, max: 4.7 } },
+  },
 ];
 
 /** What the task gives: both sources and the load, or the first source, the load and the voltage across it. */

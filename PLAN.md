@@ -164,8 +164,8 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
       listed under the lessons; tests
 - [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10)
   - [x] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
-  - [ ] Scenarios "Wohnmobil" where a family has none: B3 the cable to the fridge, B5 fridge,
-        lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts),
+  - [x] Scenarios "Wohnmobil" where a family has none: B3 the cable to the fridge, B5 fridge,
+        lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts, its store in Wh: Quantus has no Ah),
         B10 the solar panel charging while the fridge runs
   - [ ] B3 and B10 take the fridge and the battery's inner resistance carried from a)
   - [ ] The exam: a) the battery from two measurements, b) the drop on the 5 m cable, c) total

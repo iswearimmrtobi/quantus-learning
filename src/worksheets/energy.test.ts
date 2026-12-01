@@ -4,7 +4,7 @@ import { expectedOf, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { rightComponent } from '../worksheet/answers';
-import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, GIVEN, SCENARIOS } from './energy';
+import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, energySheet, GIVEN, SCENARIOS } from './energy';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
 
 beforeAll(loadEngineForTests);
@@ -51,4 +51,26 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B2 given %s', (given) => {
 it('draws every scenario from some seed', () => {
   const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
   expect(seen.size).toBe(SCENARIOS.length);
+});
+
+describe('B2 on a battery', () => {
+  const motorhome = SCENARIOS.find((s) => s.id === 'motorhome')!;
+
+  it.each(GIVEN.map((v) => v.id))('asks how long the full battery lasts (given %s)', async (given) => {
+    for (const seed of SEEDS) {
+      const d = drawEnergy(new Random(seed), motorhome, given);
+      const worksheet = energySheet(given, motorhome, d);
+      const lasts = worksheet.parts.flatMap((part) => part.stations).find((s) => s.id === 'lasts')!;
+      if (lasts.check.type !== 'value') throw new Error('No station "lasts".');
+      const hours = await inUnit(lasts.check.expected!, 'h');
+      expect(hours / (d.wh! / d.p), seed).toBeCloseTo(1, 9);
+      expect(worksheet.scenario.de, seed).toContain(`${d.wh}\\,\\mathrm{Wh}`);
+    }
+  });
+
+  it('asks nothing of a battery where the device runs from the mains', () => {
+    const kettle = SCENARIOS.find((s) => s.id === 'kettle')!;
+    const worksheet = energySheet('power', kettle, drawEnergy(new Random('k'), kettle, 'power'));
+    expect(worksheet.parts.flatMap((part) => part.stations).some((s) => s.id === 'lasts')).toBe(false);
+  });
 });

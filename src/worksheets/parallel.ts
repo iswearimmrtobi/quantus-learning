@@ -98,6 +98,22 @@ export const SCENARIOS: Scenario[] = [
       device('soldering iron', 'Lötkolben', 60),
     ],
   },
+  {
+    id: 'motorhome',
+    setting: { en: 'In a motorhome the devices on board hang side by side on the leisure battery.', de: 'In einem Wohnmobil hängen die Geräte an Bord nebeneinander an der Bordbatterie.' },
+    source: { en: 'Leisure battery', de: 'Bordbatterie' },
+    loads: { en: 'On board', de: 'Bordnetz' },
+    u: 12,
+    fuse: 15,
+    devices: [
+      device('fridge', 'Kühlschrank', 60),
+      device('water pump', 'Wasserpumpe', 50),
+      device('interior lights', 'Innenbeleuchtung', 25),
+      device('heating fan', 'Heizungsgebläse', 35),
+      device('television', 'Fernseher', 45),
+      device('phone charger', 'Handy-Ladegerät', 15),
+    ],
+  },
 ];
 
 /** What the task gives: every device's power, or the total current and every device but the last. */
@@ -456,14 +472,18 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
 /** A21: the smallest fuse that holds with every device on. */
 function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
   const car = scenario.id === 'car';
+  // A vehicle's supply has blade fuses; the mains has circuit breakers.
+  const blade = scenario.u < 50;
   const better = { en: 'It holds, but a smaller one does too, and protects the wiring better.', de: 'Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser.' };
   return componentStation({
     id: 'rating',
     title: { en: 'Which fuse?', de: 'Welche Sicherung?' },
     question: car
       ? { en: 'The lights get a blade fuse of their own. Which is the smallest that holds with every light on?', de: 'Die Beleuchtung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Lampen brennen?' }
-      : { en: 'The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?', de: 'Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?' },
-    ratings: car ? BLADE_FUSES : BREAKERS,
+      : blade
+        ? { en: 'The devices get a blade fuse of their own. Which is the smallest that holds with every device on?', de: 'Die Geräte bekommen eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Geräte laufen?' }
+        : { en: 'The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?', de: 'Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?' },
+    ratings: blade ? BLADE_FUSES : BREAKERS,
     need: drawn.i,
     unit: 'A',
     why: { low: { en: 'The devices together draw more: it would trip.', de: 'Die Geräte ziehen zusammen mehr: Sie würde auslösen.' }, high: better, best: better },

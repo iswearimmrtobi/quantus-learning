@@ -42,6 +42,8 @@ export interface Scenario {
   sells?: boolean;
   /** A21: what is chosen for it, if anything: the breaker of its circuit, or a home battery. */
   component?: 'breaker' | 'storage';
+  /** It runs from a battery that stores this much, watt-hours (from, to, step): how long it lasts is asked. */
+  battery?: [number, number, number];
 }
 
 const hoursText = (hours: number, language: Language) => `${num(hours, language)}\\,\\mathrm{h}`;
@@ -156,6 +158,29 @@ export const SCENARIOS: Scenario[] = [
     sells: true,
     component: 'storage',
   },
+  {
+    id: 'motorhome',
+    setting: {
+      en: 'A motorhome stands overnight without shore power: the fridge, the lights and the heating fan run from the leisure battery.',
+      de: 'Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse laufen an der Bordbatterie.',
+    },
+    source: { en: 'Leisure battery', de: 'Bordbatterie' },
+    device: { en: 'On-board loads', de: 'Bordnetz' },
+    names: { en: { subject: 'the on-board supply', object: 'the on-board supply' }, de: { subject: 'das Bordnetz', object: 'das Bordnetz' } },
+    u: [12],
+    power: [60, 120, 5],
+    current: [5, 10, 0.5],
+    use(random) {
+      const hours = random.int(10, 14);
+      return {
+        hours,
+        text: { en: `The night lasts ${hours} hours.`, de: `Die Nacht dauert ${hours} Stunden.` },
+        period: { en: 'one night', de: 'einer Nacht' },
+      };
+    },
+    price: [0.5, 0.8, 0.05],
+    battery: [1000, 1500, 100],
+  },
 ];
 
 /** What the task gives: the rating plate, the voltage and current measured, or a meter's count. */
@@ -179,31 +204,38 @@ export interface Drawn {
   price: number;
   /** The power as Quantus reads it, exactly. */
   exactP: string;
+  /** What the full battery stores, watt-hours, where it runs from one. */
+  wh?: number;
 }
 
 export function drawEnergy(random: Random, scenario: Scenario, given: string): Drawn {
   return drawUntil(
     () => {
-      const u = random.pick(scenario.u);
-      const use = scenario.use(random);
-      const price = stepped(random, ...scenario.price);
-      if (given === 'current') {
-        const i = stepped(random, ...scenario.current);
-        const p = significant(u * i, 12);
-        return { u, p, i, use, price, kwh: significant((p * use.hours) / 1000, 12), exactP: `${u}\\cdot ${i}\\,\\mathrm{W}` };
-      }
-      const p = stepped(random, ...scenario.power);
-      if (given === 'meter') {
-        // A meter shows the energy to two digits; the power is what gives exactly that.
-        const kwh = significant((p * use.hours) / 1000, 2);
-        const exact = significant((kwh * 1000) / use.hours, 12);
-        return { u, p: exact, i: significant(exact / u, 12), use, price, kwh, exactP: `\\frac{${significant(kwh * 1000, 12)}}{${use.hours}}\\,\\mathrm{W}` };
-      }
-      return { u, p, i: significant(p / u, 12), use, price, kwh: significant((p * use.hours) / 1000, 12), exactP: engine(watts(p)) };
+      const drawn = drawDevice();
+      return scenario.battery ? { ...drawn, wh: stepped(random, ...scenario.battery) } : drawn;
     },
     // Some cents at least; an e-car's charge or a heater's winter not more than a few hundred euros.
     (d) => d.kwh * d.price >= 0.5 && d.kwh * d.price < 1000 && (given !== 'meter' || isNice(d.kwh, 2)),
   );
+
+  function drawDevice(): Drawn {
+    const u = random.pick(scenario.u);
+    const use = scenario.use(random);
+    const price = stepped(random, ...scenario.price);
+    if (given === 'current') {
+      const i = stepped(random, ...scenario.current);
+      const p = significant(u * i, 12);
+      return { u, p, i, use, price, kwh: significant((p * use.hours) / 1000, 12), exactP: `${u}\\cdot ${i}\\,\\mathrm{W}` };
+    }
+    const p = stepped(random, ...scenario.power);
+    if (given === 'meter') {
+      // A meter shows the energy to two digits; the power is what gives exactly that.
+      const kwh = significant((p * use.hours) / 1000, 2);
+      const exact = significant((kwh * 1000) / use.hours, 12);
+      return { u, p: exact, i: significant(exact / u, 12), use, price, kwh, exactP: `\\frac{${significant(kwh * 1000, 12)}}{${use.hours}}\\,\\mathrm{W}` };
+    }
+    return { u, p, i: significant(p / u, 12), use, price, kwh: significant((p * use.hours) / 1000, 12), exactP: engine(watts(p)) };
+  }
 }
 
 /** The energy in the period, as Quantus reads it. */
@@ -250,6 +282,12 @@ const COST_CARD: InfoCard = {
   formula: '\\text{Kosten} = W \\cdot \\text{Preis} \\qquad 2\\,\\mathrm{kWh} \\cdot 0{,}35\\,\\tfrac{\\text{€}}{\\mathrm{kWh}} = 0{,}70\\,\\text{€}',
 };
 
+/** What a battery stores as a text writes it: `1200\,\mathrm{Wh}`. */
+const storedText = (wh: number) => `${wh}\\,\\mathrm{Wh}`;
+
+/** How long the full battery runs the device, as Quantus reads it. */
+export const lastsOf = (d: Drawn) => `\\frac{${storedText(d.wh!)}}{${d.exactP}}`;
+
 /** A price per kWh as a text writes it: `0{,}35\,€/kWh`. */
 const priceText = (price: number, language: Language) => `${num(price, language)}\\,\\text{€}/\\mathrm{kWh}`;
 
@@ -268,9 +306,10 @@ function scenarioText(scenario: Scenario, d: Drawn, given: string): Localized {
   const price = scenario.sells
     ? { en: `Each kWh fed in earns $${priceText(d.price, 'en')}$.`, de: `Jede eingespeiste kWh bringt $${priceText(d.price, 'de')}$.` }
     : { en: `Electricity costs $${priceText(d.price, 'en')}$.`, de: `Strom kostet $${priceText(d.price, 'de')}$.` };
+  const battery = d.wh ? { en: ` The full battery stores $W_B = ${storedText(d.wh)}$.`, de: ` Die volle Batterie speichert $W_B = ${storedText(d.wh)}$.` } : { en: '', de: '' };
   return {
-    en: `${scenario.setting.en} ${known.en} ${d.use.text.en} ${price.en}`,
-    de: `${scenario.setting.de} ${known.de} ${d.use.text.de} ${price.de}`,
+    en: `${scenario.setting.en} ${known.en} ${d.use.text.en}${battery.en} ${price.en}`,
+    de: `${scenario.setting.de} ${known.de} ${d.use.text.de}${battery.de} ${price.de}`,
   };
 }
 
@@ -390,6 +429,23 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     solution: { en: 'Energy in kWh times the price per kWh.', de: 'Energie in kWh mal den Preis je kWh.' },
   };
 
+  const lasts: Station = {
+    id: 'lasts',
+    kind: 'A10',
+    title: { en: 'How long the battery lasts', de: 'Wie lange die Batterie reicht' },
+    question: { en: `How many hours can the full battery run ${en.object}?`, de: `Wie viele Stunden kann die volle Batterie ${de.object} versorgen?` },
+    check: { type: 'value', expected: lastsOf(d) },
+    placeholder: '10h',
+    after: [first.id],
+    cards: ['energy'],
+    hints: [
+      { text: { en: 'How much energy does the full battery hold?', de: 'Wie viel Energie steckt in der vollen Batterie?' } },
+      { text: { en: 'It gives its energy away at the power the loads take.', de: 'Sie gibt ihre Energie mit der Leistung ab, die die Verbraucher nehmen.' }, card: 'energy' },
+      { text: { en: '$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$.', de: '$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$.' } },
+    ],
+    solution: { en: '$t = \\frac{W_B}{P}$', de: '$t = \\frac{W_B}{P}$' },
+  };
+
   const sheet: Worksheet = {
     id: 'energy',
     family: 'B2',
@@ -404,6 +460,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
             en: `Calculate the energy in ${period.en} and what it ${sells ? 'earns' : 'costs'}.`,
             de: `Berechnen Sie die Energie in ${period.de} und was sie ${sells ? 'einbringt' : 'kostet'}.`,
           },
+      ...(d.wh ? [{ en: 'Calculate how long the full battery lasts.', de: 'Berechnen Sie, wie lange die volle Batterie reicht.' }] : []),
     ],
     circuit: circuit.elements,
     ...(given === 'power' ? {} : { open: [DEVICE] }),
@@ -414,8 +471,8 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     frameCards: { source: 'power', device: 'energy' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The device', de: 'a) Das Gerät' }, stations: [givenStation(givenOf(d, given)), askedStation(askedOf(given)), first, ownStation([])] },
-      { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, stations: [...(given === 'meter' ? [] : [energy]), joules, cost] },
+      { title: { en: 'a) The device', de: 'a) Das Gerät' }, stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given)), first, ownStation([])] },
+      { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },
     ],
     further: [
       {
@@ -454,13 +511,15 @@ function givenOf(d: Drawn, given: string): Given[] {
       : given === 'meter'
         ? { id: 'W', symbol: 'W', names: ['W', 'E'], value: { en: `${num(d.kwh, 'en')}\\,\\mathrm{kWh}`, de: `${num(d.kwh, 'de')}\\,\\mathrm{kWh}` } }
         : { id: 'P', symbol: 'P', value: value('p') };
-  return [{ id: 'U', symbol: 'U', value: value('u') }, second];
+  const battery: Given[] = d.wh ? [{ id: 'WB', symbol: 'W_B', names: ['W_B', 'W_{\\mathrm{Bat}}', 'E_B'], value: storedText(d.wh) }] : [];
+  return [{ id: 'U', symbol: 'U', value: value('u') }, second, ...battery];
 }
 
-/** A28: the device's current or power, and the energy where the meter does not give it. */
-function askedOf(given: string): Named[] {
+/** A28: the device's current or power, the energy where the meter does not give it, and how long a battery lasts. */
+function askedOf(d: Drawn, given: string): Named[] {
   const energy: Named = { id: 'W', symbol: 'W', names: ['W', 'E'] };
-  return given === 'power' ? [{ id: 'I', symbol: 'I' }, energy] : given === 'meter' ? [{ id: 'P', symbol: 'P' }] : [{ id: 'P', symbol: 'P' }, energy];
+  const asked: Named[] = given === 'power' ? [{ id: 'I', symbol: 'I' }, energy] : given === 'meter' ? [{ id: 'P', symbol: 'P' }] : [{ id: 'P', symbol: 'P' }, energy];
+  return d.wh ? [...asked, { id: 't', symbol: 't', names: ['t', 't_B'] }] : asked;
 }
 
 /** A21: the breaker of the device's circuit, or the home battery that stores a day's yield. */

@@ -111,6 +111,19 @@ export const SCENARIOS: Scenario[] = [
     areas: [4, 6],
     temp: 60,
   },
+  {
+    id: 'motorhome',
+    setting: { en: 'In a motorhome the fridge stands at the back, on a cable from the leisure battery at the front.', de: 'In einem Wohnmobil steht der Kühlschrank hinten, an einem Kabel von der Bordbatterie vorne.' },
+    source: { en: 'Leisure battery', de: 'Bordbatterie' },
+    load: { en: 'Fridge', de: 'Kühlschrank' },
+    loadName: { en: 'the fridge', de: 'der Kühlschrank' },
+    u: [12],
+    power: [40, 70, 5],
+    metal: 'copper',
+    length: [3, 6, 0.5],
+    areas: [1.5, 2.5],
+    temp: 20,
+  },
 ];
 
 /** What the task gives: the cable's data, or each core's resistance as an ohmmeter shows it. */
