@@ -146,6 +146,7 @@ B1 Ohm/power ─┬─ B2 energy and cost
 B4 + B5 ── B6 real sources ───────────────┘
 B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
 B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
+B5 ── B22 fuses and protection
 ```
 
 Stations build on each other the same way inside a worksheet (A2 arrows before A8 signs before

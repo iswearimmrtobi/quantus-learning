@@ -309,13 +309,13 @@ Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B
   - [x] Info cards: Thévenin, Norton, superposition
   - [x] Phone check
   - [x] Generator tests
-- [ ] 9.11 B22 Fuses and protection (body current only as orders of magnitude, no instructions for live work)
-  - [ ] Scenarios: why the fuse trips, cable vs fuse rating, RCD principle
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A6, A21, A10
-  - [ ] Info cards: fuse, RCD
-  - [ ] Phone check
-  - [ ] Generator tests
+- [x] 9.11 B22 Fuses and protection (body current only as orders of magnitude, no instructions for live work)
+  - [x] Scenarios: why the fuse trips, cable vs fuse rating, RCD principle
+  - [x] Gegeben variants
+  - [x] Worksheet: A6, A21, A10
+  - [x] Info cards: fuse, RCD
+  - [x] Phone check
+  - [x] Generator tests
 
 ## M10 Exam tasks
 

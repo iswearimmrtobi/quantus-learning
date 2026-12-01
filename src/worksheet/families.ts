@@ -24,6 +24,7 @@ export const BUILDS_ON: Record<string, string[]> = {
   B18: ['B17'],
   B19: ['B21'],
   B20: ['B19'],
+  B22: ['B5'],
 };
 
 /** A lesson as far as the path is concerned: its id and its task family. */

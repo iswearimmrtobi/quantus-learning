@@ -1,6 +1,7 @@
 import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
 import { ENERGY } from './energy';
+import { FUSES } from './fuses';
 import { KIRCHHOFF } from './kirchhoff';
 import { LINE } from './line';
 import { MIXED } from './mixed';
@@ -27,4 +28,5 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   KIRCHHOFF,
   WHEATSTONE,
   THEVENIN,
+  FUSES,
 ];
