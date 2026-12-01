@@ -89,11 +89,13 @@ export function equationRequest(
   drawing: Drawing | undefined,
   elements: EditorElement[],
   solution: Kirchhoff | null,
+  /** The learner's names for quantities, as the figure's (`U_0` → `U_q`). */
+  aliases: Record<string, string> = {},
 ): EquationCheckRequest | null {
   const fromRules = wanted.rules?.length ? (learner ? rulesOf(wanted.rules, learner) : null) : [];
   if (fromRules === null || (wanted.rules?.length && !fromRules.length)) return null;
   const definitions = learner && drawing ? definitionsOf(learner, drawing, elements, solution) : {};
-  return { equation, expected: [...fromRules, ...(wanted.expected ?? [])], definitions: { ...definitions, ...wanted.definitions }, values: wanted.values };
+  return { equation, expected: [...fromRules, ...(wanted.expected ?? [])], definitions: { ...aliases, ...definitions, ...wanted.definitions }, values: wanted.values };
 }
 
 /** The engine's answer as a verdict. */

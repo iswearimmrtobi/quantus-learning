@@ -1,4 +1,5 @@
 import type { StationState } from './state';
+import { plainName } from './lines';
 import type { Worksheet } from './model';
 
 /**
@@ -27,3 +28,13 @@ export function learnerNames(states: Record<string, StationState>): Record<strin
 
 /** `text` with each `\sym{key}` written as its name, braced so it holds an index of its own. */
 export const withNames = (text: string, names: Record<string, string>) => text.replace(/\\sym\{(\w+)\}/g, (_, key: string) => `{${names[key] ?? key}}`);
+
+/**
+ * What the learner's names stand for, as an equation's definitions take them: each name of theirs
+ * that is not the figure's, as the figure's (`U_0` → `U_q`).
+ */
+export function aliases(figure: Record<string, string>, learner: Record<string, string>): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const [key, name] of Object.entries(learner)) if (figure[key] && plainName(figure[key]) !== plainName(name)) found[name] = figure[key];
+  return found;
+}

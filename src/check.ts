@@ -17,6 +17,8 @@ export interface Context {
   others?: { title: Localized; check: ValueCheck }[];
   /** The marks on the figure, the learner's with the engine's for what they are not asked to draw. */
   drawing?: Drawing;
+  /** The learner's names for quantities, as the figure's (`U_0` → `U_q`), for equations. */
+  aliases?: Record<string, string>;
 }
 
 /** The rules in the learner's marks, the circuit solved anew with them. */
@@ -477,7 +479,7 @@ export async function faultFits(part: string, readings: Reading[], elements: Edi
 /** A9: the equation typed, checked by the engine against the rules in the learner's marks. */
 export async function checkEquation(wanted: Check & { type: 'equation' }, typed: string, context: Context): Promise<Verdict> {
   const learner = wanted.rules?.length ? await learnerOf(context) : null;
-  const request = equationRequest(wanted, typed, learner, context.drawing, context.elements, context.solution);
+  const request = equationRequest(wanted, typed, learner, context.drawing, context.elements, context.solution, context.aliases);
   if (!request) return { kind: 'waiting' };
   try {
     return equationVerdict(await api.checkEquation(request));
@@ -528,7 +530,7 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     case 'equation': {
       // The first equation that holds, in the learner's marks.
       const learner = wanted.rules?.length ? await learnerOf(context) : null;
-      return equationRequest(wanted, '', learner, context.drawing, context.elements, context.solution)?.expected[0] ?? null;
+      return equationRequest(wanted, '', learner, context.drawing, context.elements, context.solution, context.aliases)?.expected[0] ?? null;
     }
     default:
       return null;

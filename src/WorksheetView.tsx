@@ -16,7 +16,7 @@ import { NamesContext, useLearnT, useLocalized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
-import { figureNames, learnerNames } from './worksheet/names';
+import { aliases, figureNames, learnerNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, helpOffered, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
@@ -77,6 +77,9 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
+  // Only a name changed makes new aliases: the context stays while the learner works on.
+  const aliasKey = JSON.stringify(aliases(figureNames(worksheet), learnerNames(states)));
+  const nameAliases = useMemo(() => JSON.parse(aliasKey) as Record<string, string>, [aliasKey]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
@@ -131,8 +134,9 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       solution,
       others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
       drawing: marks.drawing,
+      aliases: nameAliases,
     }),
-    [shown, solution, slots, marks.drawing],
+    [shown, solution, slots, marks.drawing, nameAliases],
   );
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;

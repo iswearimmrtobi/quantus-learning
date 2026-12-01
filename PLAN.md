@@ -86,7 +86,7 @@ parts are which real component.
   - [x] Input: math-field lines, Enter adds one, Backspace in an empty one removes it
   - [x] The learner's names: kept with the sheet's progress (in the right verdict of the station that
         took them, so the format stays); `\sym{key}` in station texts shows them
-  - [ ] Equations (A9) read the learner's names: they join the check's definitions
+  - [x] Equations (A9) read the learner's names: they join the check's definitions
   - [ ] B1 and B6 move to it
 - [ ] 14.5 A28 "Gesucht"
   - [ ] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRESH } from './state';
-import { learnerNames, withNames } from './names';
+import { aliases, learnerNames, withNames } from './names';
 
 describe('the learner\'s names', () => {
   it('are taken from the right answers of solved stations', () => {
@@ -14,5 +14,9 @@ describe('the learner\'s names', () => {
   it('stand in texts where \\sym{key} is written', () => {
     expect(withNames('$\\sym{Uq} = \\sym{I} \\cdot R_i$', { Uq: 'U_0', I: 'I' })).toBe('${U_0} = {I} \\cdot R_i$');
     expect(withNames('$\\sym{x}$', {})).toBe('${x}$');
+  });
+
+  it('stand for the figure\'s in equations', () => {
+    expect(aliases({ Uq: 'U_q', I: 'I', Ukl: 'U_{\\mathrm{Kl}}' }, { Uq: 'U_0', I: 'I', Ukl: 'U_{Kl}' })).toEqual({ U_0: 'U_q' });
   });
 });

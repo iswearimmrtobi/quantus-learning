@@ -4,7 +4,7 @@ import { fromFile, terminals, type EditorElement } from '@quantus/circuit/model'
 import type { Point } from '@quantus/schematic/geometry';
 import { loop, part, series } from './generate/circuit';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
-import { check, checkBuild, checkGiven, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
+import { check, checkBuild, checkEquation, checkGiven, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
 import type { Check, ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -264,5 +264,14 @@ describe('checkGiven', () => {
   it('marks a line it cannot read', async () => {
     expect(await checkGiven(items, ['U_q = 12V', 'I 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }], wrong: ['1'] });
     expect(await checkGiven(items, ['U_q = 12V', 'I = 2.5)'])).toMatchObject({ problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }] });
+  });
+});
+
+describe('the learner\'s names in equations', () => {
+  it('reads a name of theirs as the figure\'s', async () => {
+    const wanted = { type: 'equation' as const, expected: ['U_q = R_i I + U_{\\mathrm{Kl}}'] };
+    const context: Context = { elements: [], solution: null, aliases: { U_0: 'U_q' } };
+    expect(await checkEquation(wanted, 'U_0 = R_i I + U_{\\mathrm{Kl}}', context)).toEqual({ kind: 'right' });
+    expect(await checkEquation(wanted, 'U_0 = R_i I + U_{\\mathrm{Kl}}', { ...context, aliases: {} })).not.toEqual({ kind: 'right' });
   });
 });
