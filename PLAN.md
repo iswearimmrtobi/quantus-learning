@@ -118,7 +118,7 @@ parts are which real component.
   - [x] B8 Divider
   - [x] B10 Kirchhoff
   - [x] B11 Bridge
-  - [ ] B12 Equivalent source
+  - [x] B12 Equivalent source
   - [ ] B22 Fuses
 - [ ] 14.9 Checked in the browser on B1 and B6 at every level
 

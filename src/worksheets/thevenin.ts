@@ -7,8 +7,8 @@ import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts
 import type { Localized } from '../texts';
 import { checkOrder } from '../worksheet/answers';
 import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, PARALLEL_CARD, SERIES_CARD } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
 
 /**
@@ -448,7 +448,23 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     frameCards: { network: norton ? 'norton' : 'thevenin', load: 'ohm' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Seen from A and B', de: 'a) Von A und B aus gesehen' }, stations: [modelStation(random)] },
+      {
+        title: { en: 'a) Seen from A and B', de: 'a) Von A und B aus gesehen' },
+        stations: [
+          givenStation(
+            ids.map((id) => {
+              const amount = id === 'Iq' ? amperes(v[id]) : id.startsWith('U') ? volts(v[id]) : ohms(v[id]);
+              return { id, symbol: scenario.symbols[id], value: writer({ x: amount })((w) => w.x, (w) => w.x) };
+            }),
+          ),
+          askedStation([
+            norton ? { id: 'Ik', symbol: 'I_k', names: ['I_k', 'I_K'] } : { id: 'U0', symbol: 'U_0', names: ['U_0', 'U_q'] },
+            { id: 'Ri', symbol: 'R_i' },
+            { id: 'IL', symbol: 'I_L' },
+          ]),
+          modelStation(random),
+        ],
+      },
       {
         title: norton ? { en: 'b) The equivalent current source', de: 'b) Die Ersatzstromquelle' } : { en: 'b) The equivalent voltage source', de: 'b) Die Ersatzspannungsquelle' },
         stations: [...shares, first, equation, resistance, load, ownStation(['model'])],
@@ -476,7 +492,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
         solution: { en: '$I_L = \\frac{U_0}{R_i + R_L}$, the equivalent source as before.', de: '$I_L = \\frac{U_0}{R_i + R_L}$, mit der Ersatzquelle wie vorher.' },
       },
     ],
-    cards: [THEVENIN_CARD, NORTON_CARD, SUPERPOSITION_CARD, SERIES_CARD, PARALLEL_CARD, OHM],
+    cards: [THEVENIN_CARD, NORTON_CARD, SUPERPOSITION_CARD, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
   };
   return sheet;
 }
