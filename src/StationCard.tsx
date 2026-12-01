@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from './Graph';
@@ -147,7 +147,10 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         <span className="learn-badge">{t(`station.${status}`)}</span>
       </header>
       <p className="learn-question">
-        <Rich text={local(station.question)} /> {station.cards?.map(cardLink)}
+        <Rich text={local(station.question)} />
+        {station.cards?.map((id) => (
+          <Fragment key={id}> {cardLink(id)}</Fragment>
+        ))}
       </p>
       {station.check.type === 'value' && station.check.factor && <p className="learn-lock">{t('estimate', { factor: String(station.check.factor) })}</p>}
       {!locked && station.slider && explore && (
