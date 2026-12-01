@@ -870,6 +870,32 @@ body {
   color: var(--learn-ink);
 }
 
+/* A5 typed, A28: a math field per line. */
+.learn-lines {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 18em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-lines .math-host {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  background: var(--learn-sheet);
+}
+.learn-lines li.wrong .math-host {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-lines .math-input {
+  font-size: 20px;
+  color: var(--learn-ink);
+}
+
 /* A12: U, I, P per part; A13: the two sums of the power balance. */
 .learn-table {
   border-collapse: collapse;

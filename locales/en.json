@@ -169,6 +169,7 @@
     "lines.again": "Two lines in red give the same value: the text gives it once.",
     "lines.missing": "{n} values of the text are still missing.",
     "lines.missing.one": "One value of the text is still missing.",
+    "lines.add": "+ Line (Enter)",
     "protocol.copy": "Copy the record",
     "protocol.copied": "Copied",
     "protocol.status.open": "open",

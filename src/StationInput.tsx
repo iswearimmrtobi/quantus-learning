@@ -6,6 +6,7 @@ import { Graph } from './Graph';
 import { ruleOf, type Context } from './check';
 import type { Tool } from './useFigureMarks';
 import { ReduceInput } from './ReduceInput';
+import { TypedLines } from './TypedLines';
 import { Rich } from './Rich';
 import { PLACEHOLDER } from './worksheets/common';
 import { useLearnT, useLocalized } from './texts';
@@ -338,7 +339,15 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     }
     case 'given':
     case 'asked':
-      return null;
+      return (
+        <TypedLines
+          lines={answer as string[]}
+          onLines={onAnswer}
+          disabled={disabled}
+          wrong={verdict?.kind === 'lines' ? verdict.wrong : []}
+          placeholder={placeholder}
+        />
+      );
     case 'reduce':
       return <ReduceInput id={id} source={check.source} elements={context.elements} answer={answer as Reduction} onAnswer={onAnswer} disabled={disabled} />;
     case 'equation':

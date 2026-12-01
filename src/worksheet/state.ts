@@ -83,7 +83,7 @@ export function forLevel(written: Station, view: View | undefined): Station | nu
         const named = check.symbols.find((s) => s.id === item.answers[0])!;
         return { id: named.id, value: item.value, names: namesOf(named) };
       });
-      return { ...station, question: TYPED_GIVEN, check: { type: 'given', items } };
+      return { ...station, question: TYPED_GIVEN, placeholder: 'U = 12\\,\\mathrm{V}', check: { type: 'given', items } };
     }
     default:
       return station;

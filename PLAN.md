@@ -83,7 +83,7 @@ parts are which real component.
         10 V); errors: a value missing (how many, not which), a value not in the text or worked
         out, letter and unit apart, a name twice, a line unreadable (marked); warning: another
         index; tests per case
-  - [ ] Input: math-field lines, Enter adds one, Backspace in an empty one removes it
+  - [x] Input: math-field lines, Enter adds one, Backspace in an empty one removes it
   - [ ] The learner's names: kept with the sheet's progress (format version raised); `\sym{key}`
         in station texts shows them
   - [ ] Equations (A9) read the learner's names: they join the check's definitions
