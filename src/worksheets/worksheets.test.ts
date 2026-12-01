@@ -64,6 +64,17 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     }
   });
 
+  it('gives on Gegeben only values the text has, as it writes them', () => {
+    for (const { check } of stations) {
+      if (check.type !== 'assign') continue;
+      for (const item of check.items) {
+        const value = typeof item.value === 'string' ? { en: item.value, de: item.value } : item.value;
+        expect(worksheet.scenario.en, value.en).toContain(value.en);
+        expect(worksheet.scenario.de, value.de).toContain(value.de ?? value.en);
+      }
+    }
+  });
+
   it('writes \\sym{key} only for quantities the sheet names', () => {
     const names = figureNames(worksheet);
     const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
