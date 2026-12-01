@@ -131,7 +131,11 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     case 'choice': {
       const chosen = answer as string[];
       return (
-        <div className="learn-options" role={check.multiple ? 'group' : 'radiogroup'} aria-label={t('answer')}>
+        <div
+          className={check.options.some((o) => o.picture || o.plot) ? 'learn-options pictures choices' : 'learn-options'}
+          role={check.multiple ? 'group' : 'radiogroup'}
+          aria-label={t('answer')}
+        >
           {check.options.map((option) => (
             <label key={option.id} className={chosen.includes(option.id) ? 'chosen' : undefined}>
               <input

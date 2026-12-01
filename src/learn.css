@@ -1053,3 +1053,17 @@ body {
 .learn-build-editor .schematic-stage {
   max-height: none;
 }
+/* A circuit or a curve chosen in place of building or sketching it: larger pictures. */
+.learn-options.pictures.choices {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+}
+.learn-options.pictures.choices img {
+  height: 110px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.learn-options.pictures.choices input[type='checkbox'] {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+}
