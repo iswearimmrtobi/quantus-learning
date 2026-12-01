@@ -12,10 +12,11 @@ import { Rich } from './Rich';
 import type { Route } from './route';
 import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
-import { useLearnT, useLocalized } from './texts';
+import { NamesContext, useLearnT, useLocalized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
+import { figureNames, learnerNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, helpOffered, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
@@ -74,6 +75,8 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const [sharing, setSharing] = useState(false);
 
   const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
+  /** The quantities' names: the learner's where they gave one, else the figure's. */
+  const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
@@ -178,7 +181,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
     />
   );
 
-  return (
+  const sheet = (
     <div className="learn-worksheet">
       <header className="learn-sheet-header">
         <div>
@@ -294,4 +297,5 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );
+  return <NamesContext.Provider value={names}>{sheet}</NamesContext.Provider>;
 }

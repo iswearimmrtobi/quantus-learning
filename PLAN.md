@@ -84,8 +84,8 @@ parts are which real component.
         out, letter and unit apart, a name twice, a line unreadable (marked); warning: another
         index; tests per case
   - [x] Input: math-field lines, Enter adds one, Backspace in an empty one removes it
-  - [ ] The learner's names: kept with the sheet's progress (format version raised); `\sym{key}`
-        in station texts shows them
+  - [x] The learner's names: kept with the sheet's progress (in the right verdict of the station that
+        took them, so the format stays); `\sym{key}` in station texts shows them
   - [ ] Equations (A9) read the learner's names: they join the check's definitions
   - [ ] B1 and B6 move to it
 - [ ] 14.5 A28 "Gesucht"

@@ -1,4 +1,6 @@
+import { createContext, useContext } from 'react';
 import { useT } from '@quantus/i18n';
+import { withNames } from './worksheet/names';
 import english from '../locales/en.json';
 
 /** The learning app's texts, one file per language in `locales/`, like Quantus's in `quantus/locales`. */
@@ -27,7 +29,12 @@ export function useLearnT() {
 /** A text given in several languages, as the lessons give theirs. */
 export type Localized = Record<string, string> & { en: string };
 
+/** The names of quantities on the worksheet, the learner's where they gave one, by key. */
+export const NamesContext = createContext<Record<string, string>>({});
+
+/** A text in the language set, with `\sym{key}` written as the quantity's name. */
 export function useLocalized() {
   const { language } = useT();
-  return (text: Localized) => text[language] ?? text.en;
+  const names = useContext(NamesContext);
+  return (text: Localized) => withNames(text[language] ?? text.en, names);
 }
