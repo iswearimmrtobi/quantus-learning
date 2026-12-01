@@ -10,7 +10,7 @@ import { familiesDone } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
-import { aidsOf, useLearnSettings } from './settings';
+import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WORKSHEETS } from './worksheets';
@@ -75,8 +75,11 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     return { given, worksheet: generator.make(random, chosen ?? given) };
   }, [generator, seed, chosen]);
   const worksheet = drawn?.worksheet;
-  const aids = (route.kind === 'lesson' && route.aids) || aidsOf(settings);
-  const view = useMemo(() => ({ level: settings.level, aids }), [settings.level, aids]);
+  // A link that fixes the level brings its aids, not the learner's own.
+  const fixed: { level?: Level; aids?: Aids } = route.kind === 'lesson' ? route : {};
+  const level = fixed.level ?? settings.level;
+  const aids = fixed.aids ?? (fixed.level ? levelAids(fixed.level) : aidsOf(settings));
+  const view = useMemo(() => ({ level, aids }), [level, aids]);
 
   return (
     <div className="learn-app">
@@ -116,7 +119,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         {settingsOpen && (
           <SettingsPanel
             settings={settings}
-            aidsFixed={route.kind === 'lesson' && route.aids !== undefined}
+            aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
             onChange={onSettings}
             onClose={() => setSettingsOpen(false)}
           />

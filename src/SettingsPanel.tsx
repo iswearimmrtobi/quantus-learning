@@ -48,6 +48,7 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
       </label>
       <fieldset>
         <legend>{t('level')}</legend>
+        {aidsFixed && <p className="learn-muted">{t('aids.fixed')}</p>}
         {LEVELS.map((level) => (
           <label key={level} className="learn-level">
             <input type="radio" name="learn-level" checked={settings.level === level} onChange={() => set({ level, custom: null })} />
@@ -62,7 +63,6 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
           <p className="learn-muted">
             {t('aids')}: {t('aids.hint')}
           </p>
-          {aidsFixed && <p className="learn-muted">{t('aids.fixed')}</p>}
           {AIDS.map((aid) => (
             <label key={aid} className="learn-check">
               <input type="checkbox" checked={aidsOf(settings)[aid]} onChange={(e) => set({ custom: { ...aidsOf(settings), [aid]: e.target.checked } })} />

@@ -16,10 +16,15 @@ describe('routes', () => {
     expect(parseRoute('#/lesson/x?aids=none')).toEqual({ kind: 'lesson', id: 'x', aids: AIDS_OFF });
   });
 
-  it('makes a teacher\'s link that fixes lesson, seed, variant and aids', () => {
-    const link = teacherLink('https://learn.example/', { kind: 'lesson', id: 'series', seed: '7', given: 'current' }, AIDS_OFF);
-    expect(link).toBe('https://learn.example/#/lesson/series?seed=7&given=current&aids=none');
-    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', id: 'series', seed: '7', given: 'current', aids: AIDS_OFF });
+  it('reads a level, and only one of 1–4', () => {
+    expect(parseRoute('#/lesson/x?level=3')).toEqual({ kind: 'lesson', id: 'x', level: 3 });
+    expect(parseRoute('#/lesson/x?level=9')).toEqual({ kind: 'lesson', id: 'x' });
+  });
+
+  it('makes a teacher\'s link that fixes lesson, seed, variant and level', () => {
+    const link = teacherLink('https://learn.example/', { kind: 'lesson', id: 'series', seed: '7', given: 'current', aids: AIDS_OFF }, 4);
+    expect(link).toBe('https://learn.example/#/lesson/series?seed=7&given=current&level=4');
+    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', id: 'series', seed: '7', given: 'current', level: 4 });
   });
 
   it('shows the lesson list for anything else', () => {
@@ -34,6 +39,7 @@ describe('routes', () => {
       { kind: 'lesson', id: 'kirchhoff-rules', seed: '7', given: 'terminal' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: 'a b', aids: { ...AIDS_OFF, currentArrows: true, working: true } },
       { kind: 'lesson', id: 'kirchhoff-rules', aids: AIDS_OFF },
+      { kind: 'lesson', id: 'kirchhoff-rules', level: 2, aids: AIDS_OFF },
       { kind: 'lesson', id: 'practice', seed: '7', from: ['B1', 'B4'] },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);

@@ -288,7 +288,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
           />
         </div>
       </div>
-      {sharing && <ShareLink route={route} aids={aids} onClose={() => setSharing(false)} />}
+      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );

@@ -1,25 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { teacherLink, type Route } from './route';
-import { AIDS_OFF, AIDS_ON, type Aids } from './settings';
+import { LEVELS, type Level } from './settings';
 import { useLearnT } from './texts';
-
-type Choice = 'now' | 'off' | 'on';
 
 interface Props {
   /** The task as it is: lesson, seed, the variant drawn, the families of a practice. */
   route: Extract<Route, { kind: 'lesson' }>;
-  aids: Aids;
+  /** The level the learner works on now, chosen at first. */
+  level: Level;
   onClose(): void;
 }
 
-/** "Link für Lehrkräfte": the task's link with the aids fixed, e.g. all off for a test. */
-export function ShareLink({ route, aids, onClose }: Props) {
+/** "Link für Lehrkräfte": the task's link with the level fixed, e.g. 4 for a test. */
+export function ShareLink({ route, level, onClose }: Props) {
   const t = useLearnT();
-  const [choice, setChoice] = useState<Choice>('off');
+  const [choice, setChoice] = useState<Level>(level);
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus(), []);
-  const link = teacherLink(location.origin + location.pathname, route, choice === 'now' ? aids : choice === 'on' ? AIDS_ON : AIDS_OFF);
+  const link = teacherLink(location.origin + location.pathname, route, choice);
   const copy = () =>
     navigator.clipboard.writeText(link).then(
       () => {
@@ -35,11 +34,14 @@ export function ShareLink({ route, aids, onClose }: Props) {
         <h2 id="share-title">{t('share.title')}</h2>
         <p>{t('share.intro')}</p>
         <fieldset>
-          <legend>{t('share.aids')}</legend>
-          {(['off', 'now', 'on'] as const).map((option) => (
-            <label key={option} className="learn-check">
-              <input type="radio" name="share-aids" checked={choice === option} onChange={() => setChoice(option)} />
-              {t(`share.aids.${option}`)}
+          <legend>{t('level')}</legend>
+          {LEVELS.map((option) => (
+            <label key={option} className="learn-level">
+              <input type="radio" name="share-level" checked={choice === option} onChange={() => setChoice(option)} />
+              <span>
+                {t(`level.${option}`)}
+                <small className="learn-muted">{t(`level.${option}.hint`)}</small>
+              </span>
             </label>
           ))}
         </fieldset>

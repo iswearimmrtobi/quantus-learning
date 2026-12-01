@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AIDS_OFF, type Aids } from './settings';
+import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
- * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&aids=…`, or the
- * lesson list for anything else. `seed` fixes the generated task, `given` the variant of what it
- * gives (drawn from the seed without it); `aids` (the aids that are on, by name,
- * comma-separated, or `none`) overrides the settings, so a link can fix them, e.g. for a test.
+ * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&level=…&aids=…`, or
+ * the lesson list for anything else. `seed` fixes the generated task, `given` the variant of what
+ * it gives (drawn from the seed without it); `level` (1–4) and `aids` (the aids that are on, by
+ * name, comma-separated, or `none`) override the settings, so a link can fix them, e.g. for a test.
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated.
  */
-export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; aids?: Aids; from?: string[] };
+export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[] };
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -24,6 +24,8 @@ export function parseRoute(hash: string): Route {
   if (given) route.given = given;
   const from = params.get('from');
   if (from) route.from = from.split(',').filter(Boolean);
+  const level = Number(params.get('level')) as Level;
+  if (LEVELS.includes(level)) route.level = level;
   const aids = params.get('aids');
   if (aids !== null) {
     const on = new Set(aids.split(','));
@@ -38,6 +40,7 @@ export function routeHash(route: Route): string {
   if (route.seed) params.set('seed', route.seed);
   if (route.given) params.set('given', route.given);
   if (route.from?.length) params.set('from', route.from.join(','));
+  if (route.level) params.set('level', String(route.level));
   if (route.aids) {
     const on = AID_NAMES.filter((name) => route.aids![name]);
     params.set('aids', on.length ? on.join(',') : 'none');
@@ -48,9 +51,10 @@ export function routeHash(route: Route): string {
 
 /**
  * A teacher's link: the page `base` with the task as `route` gives it (lesson, seed, the variant
- * given, the families of a practice) and `aids` fixed, e.g. all off for a test.
+ * given, the families of a practice) and the `level` fixed, e.g. 4 for a test; the level's own aids.
  */
-export const teacherLink = (base: string, route: Extract<Route, { kind: 'lesson' }>, aids: Aids) => `${base}${routeHash({ ...route, aids })}`;
+export const teacherLink = (base: string, route: Extract<Route, { kind: 'lesson' }>, level: Level) =>
+  `${base}${routeHash({ ...route, level, aids: undefined })}`;
 
 /** The current route, following back and forward; `go` adds a history entry, `replace` does not. */
 export function useRoute() {
