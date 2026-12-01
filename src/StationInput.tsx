@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import type { EditorElement } from '@quantus/circuit/model';
 import { BuildEditor } from './BuildEditor';
+import { DrawEditor } from './DrawEditor';
+import type { DrawnCircuit } from './worksheet/draw';
 import { Graph } from './Graph';
 import { ruleOf, type Context } from './check';
 import type { Tool } from './useFigureMarks';
@@ -168,6 +170,19 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
           {building && (
             <BuildEditor elements={built} onChange={onAnswer} palette={check.palette} requirements={check.requirements} values={working} onClose={() => setBuilding(false)} />
           )}
+        </>
+      );
+    }
+    case 'draw': {
+      const drawn = answer as DrawnCircuit;
+      const parts = drawn.elements.filter((e) => e.kind !== 'wire').length;
+      return (
+        <>
+          <button type="button" onClick={() => setBuilding(true)} disabled={disabled}>
+            {t('draw.open')}
+          </button>
+          <span className="learn-muted">{t('draw.count', { parts: String(parts), frames: String(drawn.frames.length) })}</span>
+          {building && <DrawEditor drawn={drawn} onChange={onAnswer} palette={check.palette} frames={check.frames} onClose={() => setBuilding(false)} />}
         </>
       );
     }
