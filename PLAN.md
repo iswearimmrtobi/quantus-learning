@@ -288,13 +288,13 @@ Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B
 - [x] 9.5 A23 Order the steps of a method
 - [x] 9.6 (Q) Thévenin and Norton between two terminals
 - [x] 9.7 The earlier families get their A15, A19, A21 stations (B4, B5, B8, B11)
-- [ ] 9.8 B2 Energy and cost
-  - [ ] Scenarios: kettle, standby over a year, e-car charge, solar panel yield
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A10, A14, A21
-  - [ ] Info cards: energy, kWh and cost
-  - [ ] Phone check
-  - [ ] Generator tests
+- [x] 9.8 B2 Energy and cost
+  - [x] Scenarios: kettle, standby over a year, e-car charge, solar panel yield
+  - [x] Gegeben variants
+  - [x] Worksheet: A10, A14, A21
+  - [x] Info cards: energy, kWh and cost
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 9.9 B3 Line resistance and voltage drop
   - [ ] Scenarios: extension reel, garden pump at 50 m, car cable, copper vs aluminium, warm vs cold
   - [ ] Gegeben variants
