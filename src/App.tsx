@@ -148,7 +148,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         )}
       </main>
       <footer className="learn-footer">
-        {t('footer.powered')}{' '}
+        {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
         <a href="https://quantus.tobifrosch.dev" target="_blank" rel="noreferrer">
           Quantus
         </a>

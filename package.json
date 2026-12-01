@@ -1,6 +1,6 @@
 {
   "name": "quantus-learning",
-  "version": "0.1.0",
+  "version": "0.0.1-dev",
   "private": true,
   "description": "Learning electronics with Quantus: lessons and exercises on the Quantus engine, in the browser",
   "type": "module",
