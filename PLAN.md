@@ -168,7 +168,7 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
         lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts, its store in Wh: Quantus has no Ah),
         B10 the solar panel charging while the fridge runs
   - [x] B3 and B10 take the fridge and the battery's inner resistance carried from a)
-  - [ ] The exam: a) the battery from two measurements, b) the drop on the 5 m cable, c) total
+  - [x] The exam: a) the battery from two measurements, b) the drop on the 5 m cable, c) total
         current and the fuse, d) the night on the battery, e) Kirchhoff with the solar panel;
         generator tests (every part solves, given values in the text, carried results check)
   - [ ] Checked in the browser, practice and exam mode

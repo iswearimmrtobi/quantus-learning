@@ -9,6 +9,7 @@ import { checkOrder, rightComponent, withRightModels } from '../worksheet/answer
 import { namesOf, type Station } from '../worksheet/model';
 import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
+import { EXAMS } from '../exams';
 import { expectLevelsRight } from './family-tests';
 
 beforeAll(loadEngineForTests);
@@ -40,8 +41,11 @@ const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [
 /** A sample of seeds: every worksheet drawn from them must hold what these tests ask. */
 const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 
-/** Every worksheet drawn from the seeds, in every variant of what is given. */
-const DRAWN = WORKSHEETS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const)));
+/** Every worksheet drawn from the seeds, in every variant of what is given, and every part of every exam. */
+const DRAWN = [
+  ...WORKSHEETS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const))),
+  ...EXAMS.flatMap((e) => SEEDS.flatMap((seed) => e.make(new Random(seed)).parts.map((p) => [`exam ${e.id} ?seed=${seed} ${p.letter})`, p.worksheet] as const))),
+];
 
 describe.each(DRAWN)('%s', (_, worksheet) => {
   const stations = stationsOf([...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]);
