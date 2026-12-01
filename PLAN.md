@@ -51,7 +51,9 @@ parts are which real component.
 
 **Rules.**
 - Typed lines are Quantus math fields (MathLive): `\frac`, `\sqrt`, indices format as they are
-  typed. A line `U_q = 10\,V` is read by Quantus `define_variable` in a scratch session.
+  typed. A line `U_q = 10\,V` is split at `=`: the name is the app's to check, the value is read
+  by Quantus `evaluate` (value, unit, dimension). `define_variable` is not used: Quantus names
+  need an index, and `I`, `U`, `R` have none.
 - Names: each quantity has the names it may take, the figure's first (`U_q`, `U_0`). Another index
   is a **warning**, not an error: the answer counts and the learner's name is used from then on, in
   station texts, equations and the figure. A letter that does not fit the unit (`I = 10 V`) or a
@@ -75,7 +77,7 @@ parts are which real component.
 - [x] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
       in the Protokoll
 - [ ] 14.4 A5 typed "Gegeben"
-  - [ ] `define_variable` match arm in `engine/src/lib.rs`, with a test
+  - [x] ~~`define_variable` match arm~~: not needed, the lines are read with `evaluate` (see the rules)
   - [ ] Accepted names per quantity (`Named.names`)
   - [ ] The check: each line matched to a value of the text by the engine (10 000 mV counts as
         10 V); errors: a value missing (how many, not which), a value not in the text or worked
