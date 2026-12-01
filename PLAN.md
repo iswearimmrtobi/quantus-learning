@@ -99,7 +99,7 @@ parts are which real component.
         wrong connection, wrong value); tests
   - [x] A part's name editable in the editor, kept unique (if it is not yet)
   - [x] Submodule bump; match arm in `engine/src/lib.rs`, with a test
-- [ ] 14.7 A27 Draw the circuit from the text (level 3 and 4)
+- [x] 14.7 A27 Draw the circuit from the text (level 3 and 4)
   - [x] Station first on the sheet; the figure hidden until it is solved
   - [x] The editor empty, the family's palette, the scenario's real components as frame labels
   - [x] Check: the circuit by 14.6, each frame with the right members and label; part names as in
@@ -107,7 +107,7 @@ parts are which real component.
   - [x] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
         a test per check kind
   - [x] The learner's drawing becomes the figure; their part names join the learner's names
-  - [ ] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
+  - [x] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
 - [ ] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
       lines and a reshuffled, renamed copy of the circuit check as right
   - [ ] B2 Energy and cost

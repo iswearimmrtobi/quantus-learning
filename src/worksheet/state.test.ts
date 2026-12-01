@@ -80,6 +80,17 @@ describe('layOut', () => {
     expect(slotsOf(layOut(sheet([model, value]), 'desktop', viewOf(2))).map((slot) => slot.id)).toEqual(['model', 'value']);
   });
 
+  it('keeps the figure and its model choices where the editor is not offered', () => {
+    const model = station('model', { kind: 'A1', check: { type: 'model', frame: 'f', options: [{ id: 'm', label: { en: '' }, elements: [], right: true }] } });
+    const phone = slotsOf(layOut(sheet([model, station('value', { after: ['model'] })]), 'phone', viewOf(3)));
+    expect(phone.map((slot) => [slot.id, slot.station?.id ?? null])).toEqual([
+      ['draw', null],
+      ['model', 'model'],
+      ['value', 'value'],
+    ]);
+    expect(phone[2].station?.after).toEqual(['model']);
+  });
+
   it('numbers the stations through, Weiterdenken last', () => {
     const layout = layOut(sheet([station('a'), station('b')], [station('c')]), 'desktop');
     expect(slotsOf(layout).map((slot) => [slot.id, slot.number])).toEqual([
