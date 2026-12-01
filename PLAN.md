@@ -94,7 +94,7 @@ parts are which real component.
   - [x] Input (the same lines); its names join the learner's names
   - [x] B1 and B6; the calculations of part a) come after it
 - [ ] 14.6 (Q) Drawing checked by Quantus
-  - [ ] `compare_circuits(reference, learner)`: wires to nodes, parts matched by kind and value;
+  - [x] `compare_circuits(reference, learner)`: wires to nodes, parts matched by kind and value;
         the mapping of the learner's parts, or the first difference (part missing, extra part,
         wrong connection, wrong value); tests
   - [ ] A part's name editable in the editor, kept unique (if it is not yet)
