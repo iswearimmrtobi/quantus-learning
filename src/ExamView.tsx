@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { carriedChanges } from './exam/carried';
+import { useDevice } from './device';
+import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from './exam/model';
 import { sheetKey, useProgress } from './progress';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
 import { useLearnT, useLocalized } from './texts';
-import type { View } from './worksheet/state';
+import { layOut, slotsOf, type View } from './worksheet/state';
 import { WorksheetView } from './WorksheetView';
 
 interface Props {
@@ -42,6 +44,10 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
   const progress = useProgress();
   /** Where the learner is in each part, by index. */
   const states = exam.parts.map((p) => progress.sheets[partKey(examId, seed, p.letter)]?.states);
+  const device = useDevice();
+  /** Each part's stations as shown here. */
+  const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);
+  const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
 
   return (
     <div className="learn-worksheet learn-exam">
@@ -81,6 +87,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
         {exam.parts.map((p, k) => (
           <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
             {t('exam.part', { letter: p.letter })}
+            {examMode && <span className="learn-exam-points">{t('points.short', { earned: String(points[k].earned), max: String(points[k].max) })}</span>}
           </button>
         ))}
       </nav>
@@ -99,9 +106,74 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}
-        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states) }}
+        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode }}
       />
+      <ExamProtocol title={local(exam.title)} parts={points} />
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
     </div>
+  );
+}
+
+/** The exam's Protokoll: the points of each part and the total, copied as text for a teacher. */
+function ExamProtocol({ title, parts }: { title: string; parts: PartPoints[] }) {
+  const t = useLearnT();
+  const [copied, setCopied] = useState(false);
+  const [fallback, setFallback] = useState<string | null>(null);
+  const total = parts.reduce((sum, part) => sum + part.earned, 0);
+  const max = parts.reduce((sum, part) => sum + part.max, 0);
+  const copy = () => {
+    const text = examProtocolText(title, parts, t);
+    navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      },
+      () => setFallback(text),
+    );
+  };
+  return (
+    <section className="learn-protocol learn-exam-protocol" aria-labelledby="exam-protocol-title">
+      <h2 className="learn-part" id="exam-protocol-title">
+        {t('exam.protocol')}
+      </h2>
+      <div className="learn-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>{t('exam.protocol.partHead')}</th>
+              <th className="learn-number">{t('exam.protocol.done')}</th>
+              <th className="learn-number">{t('exam.protocol.points')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {parts.map((part) => (
+              <tr key={part.letter}>
+                <td>{t('exam.part', { letter: part.letter })}</td>
+                <td className="learn-number">
+                  {part.done} / {part.rows.length}
+                </td>
+                <td className="learn-number">
+                  {part.earned} / {part.max}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>{t('exam.protocol.sum')}</th>
+              <td />
+              <th className="learn-number">
+                {total} / {max}
+              </th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p className="learn-muted">{t('exam.protocol.rule')}</p>
+      <div className="learn-row">
+        <button onClick={copy}>{copied ? t('protocol.copied') : t('protocol.copy')}</button>
+      </div>
+      {fallback && <pre className="learn-protocol-text">{fallback}</pre>}
+    </section>
   );
 }

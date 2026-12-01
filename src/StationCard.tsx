@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from './Graph';
+import { STATION_POINTS } from './exam/points';
 import { checkStation, solutionValue, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
@@ -39,6 +40,8 @@ interface Props {
   working: boolean;
   /** Hints and the solution are offered: not on the exam level. */
   help: boolean;
+  /** In an exam's exam mode: the points it earned, shown instead of the badge. */
+  points?: number;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -112,7 +115,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help, points }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -162,7 +165,9 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         <h3 id={`station-${slot.id}`}>
           {slot.number} · <Rich text={local(station.title)} />
         </h3>
-        <span className="learn-badge">{t(`station.${status}`)}</span>
+        <span className="learn-badge">
+          {points !== undefined && status !== 'locked' ? t('points.short', { earned: String(points), max: String(STATION_POINTS) }) : t(`station.${status}`)}
+        </span>
       </header>
       <p className="learn-question">
         <Rich text={local(station.question)} />

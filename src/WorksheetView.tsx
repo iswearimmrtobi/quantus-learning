@@ -4,6 +4,7 @@ import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { changed, type Context } from './check';
 import type { Carried } from './exam/carried';
+import { stationPoints } from './exam/points';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
 import { loadProgress, recordSheet, saveProgress } from './progress';
@@ -44,7 +45,7 @@ interface Props {
    * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
    * with. The exam's page has the header and the Protokoll.
    */
-  inExam?: { letter: string; carried: Carried | null };
+  inExam?: { letter: string; carried: Carried | null; points: boolean };
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -212,6 +213,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       }
       working={aids.working}
       help={helpOffered(view)}
+      // In exam mode a station shows its points instead of its badge.
+      points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
     />
   );
 

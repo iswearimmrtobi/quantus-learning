@@ -156,9 +156,9 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
         earlier results, is right and says so ("mit deinem Ergebnis aus a)"); tests
   - [x] The exam page passes the carried changes, in the learner's part names once drawn; a
         carried part is open in A27
-- [ ] 10.3 Exam mode
+- [x] 10.3 Exam mode
   - [x] Practice (the learner's level) or exam (level 4), chosen on the exam page and in the link
-  - [ ] Points: 2 for a station right the first time, 1 when right later, a carried result
+  - [x] Points: 2 for a station right the first time, 1 when right later, a carried result
         counts; per part in the tabs and in the exam's Protokoll (copied as text too); tests
 - [ ] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
       listed under the lessons; tests
