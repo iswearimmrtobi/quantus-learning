@@ -27,8 +27,13 @@ describe('routes', () => {
     expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', id: 'series', seed: '7', given: 'current', level: 4 });
   });
 
+  it('reads an exam with its seed and level, and gives a teacher\'s link to it', () => {
+    expect(parseRoute('#/exam/motorhome?seed=5&level=4')).toEqual({ kind: 'exam', id: 'motorhome', seed: '5', level: 4 });
+    expect(teacherLink('https://learn.example/', { kind: 'exam', id: 'motorhome', seed: '5' }, 4)).toBe('https://learn.example/#/exam/motorhome?seed=5&level=4');
+  });
+
   it('shows the lesson list for anything else', () => {
-    for (const hash of ['', '#', '#/', '#/nothing', '#/lesson/', '#/lesson/a/b']) expect(parseRoute(hash)).toEqual({ kind: 'lessons' });
+    for (const hash of ['', '#', '#/', '#/nothing', '#/lesson/', '#/lesson/a/b', '#/exam/', '#/exams/a']) expect(parseRoute(hash)).toEqual({ kind: 'lessons' });
   });
 
   it('writes what it reads', () => {
@@ -41,6 +46,7 @@ describe('routes', () => {
       { kind: 'lesson', id: 'kirchhoff-rules', aids: AIDS_OFF },
       { kind: 'lesson', id: 'kirchhoff-rules', level: 2, aids: AIDS_OFF },
       { kind: 'lesson', id: 'practice', seed: '7', from: ['B1', 'B4'] },
+      { kind: 'exam', id: 'motorhome', seed: '7', level: 4 },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
     expect(routeHash(routes[4])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');

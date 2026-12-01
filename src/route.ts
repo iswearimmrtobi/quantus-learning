@@ -6,18 +6,22 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * the lesson list for anything else. `seed` fixes the generated task, `given` the variant of what
  * it gives (drawn from the seed without it); `level` (1–4) and `aids` (the aids that are on, by
  * name, comma-separated, or `none`) override the settings, so a link can fix them, e.g. for a test.
- * `from` names the task families a "Gemischte Übung" draws from, comma-separated.
+ * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
+ * `#/exam/<id>?seed=…&level=…`, the same but for the variant and the families.
  */
-export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[] };
+export type Route = { kind: 'lessons' } | Task;
+
+/** A worksheet or an exam, as its link gives it. */
+export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[] };
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
-  const match = /^\/lesson\/([^/]+)\/?$/.exec(path);
+  const match = /^\/(lesson|exam)\/([^/]+)\/?$/.exec(path);
   if (!match) return { kind: 'lessons' };
   const params = new URLSearchParams(query);
-  const route: Route = { kind: 'lesson', id: decodeURIComponent(match[1]) };
+  const route: Task = { kind: match[1] as Task['kind'], id: decodeURIComponent(match[2]) };
   const seed = params.get('seed');
   if (seed) route.seed = seed;
   const given = params.get('given');
@@ -46,14 +50,15 @@ export function routeHash(route: Route): string {
     params.set('aids', on.length ? on.join(',') : 'none');
   }
   const query = params.toString().replace(/%2C/g, ',');
-  return `#/lesson/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
+  return `#/${route.kind}/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
 }
 
 /**
- * A teacher's link: the page `base` with the task as `route` gives it (lesson, seed, the variant
- * given, the families of a practice) and the `level` fixed, e.g. 4 for a test; the level's own aids.
+ * A teacher's link: the page `base` with the task as `route` gives it (lesson or exam, seed, the
+ * variant given, the families of a practice) and the `level` fixed, e.g. 4 for a test; the level's
+ * own aids.
  */
-export const teacherLink = (base: string, route: Extract<Route, { kind: 'lesson' }>, level: Level) =>
+export const teacherLink = (base: string, route: Task, level: Level) =>
   `${base}${routeHash({ ...route, level, aids: undefined })}`;
 
 /** The current route, following back and forward; `go` adds a history entry, `replace` does not. */

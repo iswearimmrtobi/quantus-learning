@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { teacherLink, type Route } from './route';
+import { teacherLink, type Task } from './route';
 import { LEVELS, type Level } from './settings';
 import { useLearnT } from './texts';
 
 interface Props {
-  /** The task as it is: lesson, seed, the variant drawn, the families of a practice. */
-  route: Extract<Route, { kind: 'lesson' }>;
+  /** The task as it is: lesson or exam, seed, the variant drawn, the families of a practice. */
+  route: Task;
   /** The level the learner works on now, chosen at first. */
   level: Level;
   onClose(): void;

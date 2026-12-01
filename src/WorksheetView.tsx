@@ -9,7 +9,7 @@ import { loadProgress, recordSheet, saveProgress } from './progress';
 import { LearnCircuit } from './LearnCircuit';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
-import type { Route } from './route';
+import type { Task } from './route';
 import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
@@ -38,7 +38,7 @@ interface Props {
   lesson: string;
   seed: string;
   /** The route that gives this task again, for the teacher's link. */
-  route: Extract<Route, { kind: 'lesson' }>;
+  route: Task;
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
