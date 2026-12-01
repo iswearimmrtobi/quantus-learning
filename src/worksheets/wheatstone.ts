@@ -3,8 +3,8 @@ import type { Random } from '../generate/random';
 import { drawUntil, E12, engine, ohms, resistor, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, SERIES_CARD } from './cards';
-import { INTRO, ownStation, PLACEHOLDER } from './common';
+import { OHM, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from './common';
 import { exploreStation, sliderStep } from './building';
 import { writer } from './text';
 
@@ -290,7 +290,29 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     frameCards: { sensor: 'bridge' },
     caption: { en: 'Two dividers side by side: the bridge voltage lies between their middles.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mitten.' },
     parts: [
-      { title: { en: 'a) Calculation', de: 'a) Berechnung' }, stations: [...calculations, ownStation([calculations[0].id])] },
+      {
+        title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        stations: [
+          givenStation([
+            { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
+            { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
+            { id: 'R2', symbol: 'R_2', value: say((v) => v.r2, (v) => v.r2) },
+            { id: 'R3', symbol: 'R_3', value: say((v) => v.r3, (v) => v.r3) },
+            // As the scenario writes the sensor's value.
+            { id: 'R4', symbol: 'R_4', value: { en: /R_4 = ([^$]+)\$/.exec(drawn.state.en)![1], de: /R_4 = ([^$]+)\$/.exec(drawn.state.de ?? drawn.state.en)![1] } },
+          ]),
+          askedStation(
+            balance
+              ? [{ id: 'R2', symbol: 'R_2' }]
+              : [
+                  { id: 'U3', symbol: 'U_3' },
+                  { id: 'Ud', symbol: 'U_d', names: ['U_d', 'U_{\\mathrm{Br}}', 'U_B'] },
+                ],
+          ),
+          ...calculations,
+          ownStation([calculations[0].id]),
+        ],
+      },
       { title: { en: 'b) The sensor changes', de: 'b) Der Sensor ändert sich' }, stations: [tendency] },
     ],
     further: [
@@ -338,7 +360,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
           : { en: 'The balance needs only $R_1 R_4 = R_2 R_3$; the supply cancels out.', de: 'Der Abgleich braucht nur $R_1 R_4 = R_2 R_3$; die Versorgung kürzt sich heraus.' },
       },
     ],
-    cards: [BRIDGE, SERIES_CARD, OHM],
+    cards: [BRIDGE, SERIES_CARD, OHM, QUANTITIES],
   };
   sheet.parts.push({ title: { en: 'c) Balancing by hand', de: 'c) Von Hand abgleichen' }, stations: [exploreBridge(drawn, calculations[0].id)] });
   return sheet;

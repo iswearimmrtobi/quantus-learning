@@ -47,7 +47,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
 
   it('checks the first value station against the engine', async () => {
     const { worksheet, elements, solution } = await drawnAndSolved(WHEATSTONE, 'b11-check', given);
-    const first = worksheet.parts[0].stations[0].check;
+    const first = worksheet.parts[0].stations.find((s) => s.kind === 'A10')!.check;
     if (first.type !== 'value') throw new Error('No value');
     const expected = first.expected ?? valueOf(solution, first.part!, first.quantity!)!.result!;
     expect(await check((await api.evaluate(expected)).result, first, { elements, solution })).toEqual({ kind: 'right' });
