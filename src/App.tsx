@@ -92,7 +92,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     <div className="learn-app">
       <header className="learn-topbar">
         <a className="learn-home" href="#/">
-          {t('title')}
+          <img className="learn-logo" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="28" height="28" />
+          <span>{t('title')}</span>
         </a>
         <span className="learn-beta">{t('beta')}</span>
         <LessonMenu current={generator?.id} />

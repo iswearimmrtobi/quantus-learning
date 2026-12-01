@@ -254,9 +254,16 @@ body {
 }
 
 .learn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 700;
   color: inherit;
   text-decoration: none;
+}
+.learn-logo {
+  flex: none;
+  display: block;
 }
 /* The app is not finished: said next to its name, at the top and in "About". */
 .learn-beta {
@@ -840,10 +847,12 @@ body {
     padding: 0 8px;
   }
   .learn-home {
+    min-width: 0;
+  }
+  .learn-home span {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    min-width: 0;
   }
   .learn-menu summary {
     white-space: nowrap;
