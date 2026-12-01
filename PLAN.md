@@ -97,7 +97,7 @@ parts are which real component.
   - [x] `compare_circuits(reference, learner)`: wires to nodes, parts matched by kind and value;
         the mapping of the learner's parts, or the first difference (part missing, extra part,
         wrong connection, wrong value); tests
-  - [ ] A part's name editable in the editor, kept unique (if it is not yet)
+  - [x] A part's name editable in the editor, kept unique (if it is not yet)
   - [ ] Submodule bump; match arm in `engine/src/lib.rs`, with a test
 - [ ] 14.7 A27 Draw the circuit from the text (level 3 and 4)
   - [ ] Station first on the sheet; the figure hidden until it is solved
