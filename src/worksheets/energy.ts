@@ -2,9 +2,9 @@ import { loop, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, POWER, UNITS } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, POWER, QUANTITIES, UNITS } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { BREAKERS, componentStation } from './components';
 import { capital, writer, type Language } from './text';
 
@@ -403,7 +403,7 @@ export function makeEnergy(random: Random, given: string): Worksheet {
     frameCards: { source: 'power', device: 'energy' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The device', de: 'a) Das Gerät' }, stations: [first, ownStation([])] },
+      { title: { en: 'a) The device', de: 'a) Das Gerät' }, stations: [givenStation(givenOf(d, given)), askedStation(askedOf(given)), first, ownStation([])] },
       { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, stations: [...(given === 'meter' ? [] : [energy]), joules, cost] },
     ],
     further: [
@@ -426,11 +426,30 @@ export function makeEnergy(random: Random, given: string): Worksheet {
         solution: { en: 'Energy in kWh times the rise in price.', de: 'Energie in kWh mal die Preiserhöhung.' },
       },
     ],
-    cards: [ENERGY_CARD, COST_CARD, POWER, UNITS, OHM],
+    cards: [ENERGY_CARD, COST_CARD, POWER, UNITS, OHM, QUANTITIES],
   };
   const component = componentFor(scenario, d, first.id);
   if (component) sheet.parts.push({ title: { en: 'c) Choosing', de: 'c) Auswählen' }, stations: [component] });
   return sheet;
+}
+
+/** A5: the device's voltage, and its current, power or the energy counted, as the text gives them. */
+function givenOf(d: Drawn, given: string): Given[] {
+  const say = writer({ u: volts(d.u), p: watts(d.p), i: amperes(d.i) });
+  const value = (key: 'u' | 'p' | 'i') => say((v) => v[key], (v) => v[key]);
+  const second: Given =
+    given === 'current'
+      ? { id: 'I', symbol: 'I', value: value('i') }
+      : given === 'meter'
+        ? { id: 'W', symbol: 'W', names: ['W', 'E'], value: { en: `${num(d.kwh, 'en')}\\,\\mathrm{kWh}`, de: `${num(d.kwh, 'de')}\\,\\mathrm{kWh}` } }
+        : { id: 'P', symbol: 'P', value: value('p') };
+  return [{ id: 'U', symbol: 'U', value: value('u') }, second];
+}
+
+/** A28: the device's current or power, and the energy where the meter does not give it. */
+function askedOf(given: string): Named[] {
+  const energy: Named = { id: 'W', symbol: 'W', names: ['W', 'E'] };
+  return given === 'power' ? [{ id: 'I', symbol: 'I' }, energy] : given === 'meter' ? [{ id: 'P', symbol: 'P' }] : [{ id: 'P', symbol: 'P' }, energy];
 }
 
 /** A21: the breaker of the device's circuit, or the home battery that stores a day's yield. */

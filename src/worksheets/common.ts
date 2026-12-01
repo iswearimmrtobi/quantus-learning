@@ -1,5 +1,5 @@
 import type { Localized } from '../texts';
-import type { Named, Station } from '../worksheet/model';
+import type { GivenValue, Named, Station } from '../worksheet/model';
 
 /** What the generated worksheets share: the line under the title, the figure's caption, A11. */
 
@@ -59,3 +59,42 @@ export const askedStation = (quantities: Named[], after: string[] = []): Station
   ],
   solution: { en: 'The quantities asked:', de: 'Die gesuchten Größen:' },
 });
+
+/** A value the text gives (LaTeX, per language where it has a decimal comma) and its quantity. */
+export interface Given extends Named {
+  value: string | Localized;
+  /** The words around it in the text. */
+  note?: Localized;
+}
+
+/** Quantities offered beside the ones given, so the choice on level 1 is a choice. */
+const DECOYS: Named[] = [
+  { id: 'U', symbol: 'U' },
+  { id: 'I', symbol: 'I' },
+  { id: 'R', symbol: 'R' },
+  { id: 'P', symbol: 'P' },
+];
+
+/**
+ * A5 "What is given?": each value of the text to its quantity, chips on level 1 and typed lines
+ * above. Beside the quantities given, the letters U, I, R, P that none of them has are offered.
+ */
+export function givenStation(given: Given[], card = 'quantities'): Station {
+  const letters = new Set(given.map((g) => g.symbol[0]));
+  const symbols: Named[] = [...given.map(({ id, symbol, names }) => ({ id, symbol, ...(names ? { names } : {}) })), ...DECOYS.filter((d) => !letters.has(d.symbol))];
+  const items: GivenValue[] = given.map((g) => ({ value: g.value, ...(g.note ? { note: g.note } : {}), answers: [g.id] }));
+  return {
+    id: 'given',
+    kind: 'A5',
+    title: { en: 'What is given?', de: 'Was ist gegeben?' },
+    question: { en: 'Which quantity does each value from the text stand for?', de: 'Für welche Größe steht jeder Wert aus dem Text?' },
+    check: { type: 'assign', symbols, items },
+    cards: [card],
+    hints: [
+      { text: { en: 'Look at the unit of each value, and at the words around it in the text.', de: 'Sieh dir die Einheit jedes Werts an, und die Worte um ihn herum im Text.' } },
+      { text: { en: 'Volts are a voltage, amperes a current, ohms a resistance, watts a power.', de: 'Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand, Watt eine Leistung.' }, card },
+      { text: { en: 'Where there are several of a kind, the index says which part it belongs to.', de: 'Gibt es mehrere einer Art, sagt der Index, zu welchem Bauteil sie gehört.' } },
+    ],
+    solution: { en: 'Each value goes to its quantity:', de: 'Jeder Wert gehört zu seiner Größe:' },
+  };
+}

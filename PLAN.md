@@ -110,7 +110,7 @@ parts are which real component.
   - [x] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
 - [ ] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
       lines and a reshuffled, renamed copy of the circuit check as right
-  - [ ] B2 Energy and cost
+  - [x] B2 Energy and cost
   - [ ] B3 Line resistance
   - [ ] B4 Series
   - [ ] B5 Parallel
