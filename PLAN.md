@@ -100,7 +100,7 @@ parts are which real component.
   - [x] A part's name editable in the editor, kept unique (if it is not yet)
   - [x] Submodule bump; match arm in `engine/src/lib.rs`, with a test
 - [ ] 14.7 A27 Draw the circuit from the text (level 3 and 4)
-  - [ ] Station first on the sheet; the figure hidden until it is solved
+  - [x] Station first on the sheet; the figure hidden until it is solved
   - [ ] The editor empty, the family's palette, the scenario's real components as frame labels
   - [ ] Check: the circuit by 14.6, each frame with the right members and label; part names as in
         the rules; tests

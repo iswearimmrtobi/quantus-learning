@@ -1,5 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Answer, Check, ChoiceOption, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
+import type { DrawnCircuit } from './draw';
 import type { StationState } from './state';
 
 /** The answer a station starts with: nothing typed or chosen. */
@@ -13,6 +14,8 @@ export function emptyAnswer(check: Check): Answer {
     case 'asked':
       // One empty line to start.
       return [''];
+    case 'draw':
+      return { elements: [], frames: [] };
     case 'own':
       return { part: '', quantity: 'current', value: '' };
     case 'assign':
@@ -59,6 +62,8 @@ export function ready(check: Check, answer: Answer): boolean {
     }
     case 'assign':
       return check.items.every((_, index) => (answer as Record<string, string>)[index]);
+    case 'draw':
+      return (answer as DrawnCircuit).elements?.some((e) => e.kind !== 'wire') ?? false;
     case 'given':
     case 'asked':
       return Array.isArray(answer) && answer.some((line) => typeof line === 'string' && line.trim() !== '');

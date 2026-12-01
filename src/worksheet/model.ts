@@ -5,6 +5,7 @@ import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
+import type { DrawnCircuit } from './draw';
 import type { LineProblem } from './lines';
 import type { Reduction, StepError } from './reduce';
 
@@ -289,6 +290,11 @@ export type Check =
   | { type: 'given'; items: TypedValue[] }
   /** A28: the quantities asked, a line with a name each. */
   | { type: 'asked'; quantities: Named[] }
+  /**
+   * A27: the circuit drawn in an empty editor with the parts of `palette`; right if Quantus finds it
+   * is `circuit` and each of `frames` is drawn around the same parts, with its label.
+   */
+  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[] }
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */
@@ -421,7 +427,7 @@ export interface OwnAnswer {
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
  * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[];
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[] | DrawnCircuit;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {

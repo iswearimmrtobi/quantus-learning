@@ -1,4 +1,5 @@
 import { offeredOn, type Device } from '../device';
+import { drawStation, DRAW_ID } from './draw';
 import { levelAids, type Aids, type Level } from '../settings';
 import { namesOf, type Answer, type Station, type Verdict, type Worksheet } from './model';
 
@@ -57,15 +58,17 @@ const TYPED_GIVEN = {
  * editor draws by itself is not asked for: drawing arrows (A2) asks only for the kind of arrow the
  * editor does not draw; marking junctions (A3) and drawing loops (A4) go when the editor draws
  * them. "What is given?" (A5) is chips on level 1 and typed above; "What is asked?" (A28) and
- * drawing the circuit (A27) come only from the levels that have them. On the exam level nothing
- * is locked.
+ * drawing the circuit (A27) come only from the levels that have them; where the learner draws
+ * it, the drawing answers the model choices (A1), and every other station waits for it. On the
+ * exam level nothing is locked.
  */
 export function forLevel(written: Station, view: View | undefined): Station | null {
   if (!view) return written;
   const { level, aids } = view;
   const from = FROM_LEVEL[written.kind];
   if (from && level < from) return null;
-  const station = level === 4 ? unlocked(written) : written;
+  if (level >= 3 && written.check.type === 'model') return null;
+  const station = level === 4 ? unlocked(written) : level === 3 && written.kind !== 'A27' ? afterDrawing(written) : written;
   const check = station.check;
   switch (check.type) {
     case 'arrows': {
@@ -90,6 +93,8 @@ export function forLevel(written: Station, view: View | undefined): Station | nu
   }
 }
 
+const afterDrawing = (station: Station): Station => ({ ...station, after: [...(station.after ?? []), DRAW_ID] });
+
 const unlocked = (station: Station): Station => ({ ...station, after: undefined, instead: station.instead && unlocked(station.instead) });
 
 /** Hints and the solution are offered on every level but the exam. */
@@ -103,6 +108,9 @@ export const viewOf = (level: Level, custom?: Aids | null): View => ({ level, ai
  * last. A station the level or the aids make needless is left out, not skipped.
  */
 export function layOut(worksheet: Worksheet, device: Device, view?: View): Layout {
+  // From level 3 the learner draws the circuit first.
+  if (view && view.level >= 3)
+    worksheet = { ...worksheet, parts: worksheet.parts.map((part, k) => (k === 0 ? { ...part, stations: [drawStation(worksheet), ...part.stations] } : part)) };
   let number = 0;
   const slots = (stations: Station[]): Slot[] =>
     stations.flatMap((written) => {

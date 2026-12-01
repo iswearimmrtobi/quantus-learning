@@ -60,14 +60,24 @@ describe('layOut', () => {
       },
     });
     const asked = station('asked', { kind: 'A28', check: { type: 'asked', quantities: [{ id: 'i', symbol: 'I' }] } });
-    const draw = station('draw', { kind: 'A27' });
-    const at = (level: 1 | 2 | 3 | 4) => slotsOf(layOut(sheet([draw, given, asked]), 'desktop', viewOf(level)));
+    const at = (level: 1 | 2 | 3 | 4) => slotsOf(layOut(sheet([given, asked]), 'desktop', viewOf(level)));
     expect(at(1).map((slot) => slot.id)).toEqual(['given']);
     expect(at(1)[0].station?.check.type).toBe('assign');
     expect(at(2).map((slot) => slot.id)).toEqual(['given', 'asked']);
     expect(at(2)[0].station?.check).toEqual({ type: 'given', items: [{ id: 'u', value: '12\\,\\mathrm{V}', names: ['U_q', 'U_0'] }] });
     expect(at(3).map((slot) => slot.id)).toEqual(['draw', 'given', 'asked']);
+    expect(at(3)[0].station?.kind).toBe('A27');
     expect(at(4)).toHaveLength(3);
+  });
+
+  it('from level 3 has the circuit drawn first, in place of choosing a model, and waits for it', () => {
+    const model = station('model', { kind: 'A1', check: { type: 'model', frame: 'f', options: [{ id: 'm', label: { en: '' }, elements: [], right: true }] } });
+    const value = station('value', { after: ['model'] });
+    const three = slotsOf(layOut(sheet([model, value]), 'desktop', viewOf(3)));
+    expect(three.map((slot) => slot.id)).toEqual(['draw', 'value']);
+    expect(three[1].station?.after).toEqual(['model', 'draw']);
+    expect(statusOf(three[1], three, {})).toBe('locked');
+    expect(slotsOf(layOut(sheet([model, value]), 'desktop', viewOf(2))).map((slot) => slot.id)).toEqual(['model', 'value']);
   });
 
   it('numbers the stations through, Weiterdenken last', () => {

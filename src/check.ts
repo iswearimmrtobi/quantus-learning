@@ -276,6 +276,8 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       return checkGiven(wanted.items, answer as string[]);
     case 'asked':
       return judgeAsked(wanted.quantities, answer as string[]);
+    case 'draw':
+      return { kind: 'waiting' };
     case 'tendency': {
       const right = await tendencies(wanted, context);
       return right ? checkItems(right, answer as Record<string, string>) : { kind: 'waiting' };

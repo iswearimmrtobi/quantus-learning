@@ -16,9 +16,10 @@ import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
+import { DRAW_ID } from './worksheet/draw';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
-import { checked, current, FRESH, helpOffered, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
+import { checked, current, FRESH, helpOffered, isDone, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
@@ -83,6 +84,8 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const aliasKey = JSON.stringify(aliases(figureNames(worksheet), learnerNames(states)));
   const nameAliases = useMemo(() => JSON.parse(aliasKey) as Record<string, string>, [aliasKey]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
+  /** From level 3 the figure shows once the learner has drawn the circuit (A27). */
+  const toDraw = slots.some((slot) => slot.id === DRAW_ID && slot.station) && !isDone(states[DRAW_ID]);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
   /** The circuit as the figure shows it: with the models chosen in their frames. */
@@ -234,6 +237,9 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
             )}
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
+            {toDraw ? (
+              <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
+            ) : (
             <LearnCircuit
               elements={figure}
               // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
@@ -260,6 +266,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
                 frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
               }
             />
+            )}
           </div>
         </div>
         <div className="learn-stations">

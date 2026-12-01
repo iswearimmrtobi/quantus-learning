@@ -172,6 +172,7 @@
     "lines.missingAsked": "Es fehlen noch {n} gesuchte Größen.",
     "lines.missingAsked.one": "Es fehlt noch eine gesuchte Größe.",
     "lines.add": "+ Zeile (Enter)",
+    "draw.first": "Das Schaltbild erscheint, sobald du die Schaltung in Station 1 gezeichnet hast.",
     "protocol.copy": "Protokoll kopieren",
     "protocol.copied": "Kopiert",
     "protocol.status.open": "offen",

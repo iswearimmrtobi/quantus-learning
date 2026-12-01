@@ -172,6 +172,7 @@
     "lines.missingAsked": "{n} quantities asked are still missing.",
     "lines.missingAsked.one": "One quantity asked is still missing.",
     "lines.add": "+ Line (Enter)",
+    "draw.first": "The figure appears once you have drawn the circuit in station 1.",
     "protocol.copy": "Copy the record",
     "protocol.copied": "Copied",
     "protocol.status.open": "open",
