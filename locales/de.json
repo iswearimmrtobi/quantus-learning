@@ -214,7 +214,7 @@
     "lines.add": "+ Zeile (Enter)",
     "draw.first": "Das Schaltbild erscheint, sobald du die Schaltung in Station 1 gezeichnet hast.",
     "draw.title": "Zeichne die Schaltung",
-    "draw.help": "Nimm die Bauteile aus der Palette, gib ihnen die Werte aus dem Text und verbinde sie. Einen Namen gibst du einem Bauteil in seinem Inspektor (Doppelklick). Wähle die Bauteile eines echten Geräts aus und rahme sie ein, dann gib dem Rahmen seinen Namen.",
+    "draw.help": "Nimm die Bauteile aus der Palette, gib ihnen die Werte aus dem Text und verbinde sie. Einen Namen gibst du einem Bauteil in seinem Inspektor (Doppelklick). Wähle die Bauteile eines echten Geräts aus und rahme sie ein, dann wähle seinen Namen im Inspektor des Rahmens.",
     "draw.frames": "Die Rahmen: {list}",
     "draw.quoted": "„{label}“",
     "draw.open": "Editor öffnen",

@@ -17,7 +17,8 @@ interface Props {
 
 /**
  * A27: the full Quantus editor, empty at first, with the parts the circuit has. The learner draws
- * the circuit, names its parts in their inspectors, and frames each real component, labelled.
+ * the circuit, names its parts in their inspectors, and frames each real component, its label
+ * chosen from the sheet's devices.
  */
 export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props) {
   const t = useLearnT();
@@ -45,6 +46,7 @@ export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props)
             onChange={(elements) => onChange({ ...drawn, elements })}
             frames={drawn.frames}
             onFramesChange={(next) => onChange({ ...drawn, frames: next })}
+            frameLabels={frames.map((f) => local(f.label))}
             palette={palette}
             fields={IDEAL_FIELDS}
             shown={shown}
