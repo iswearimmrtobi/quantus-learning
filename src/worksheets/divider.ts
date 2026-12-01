@@ -3,9 +3,10 @@ import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
 import { loop, parallel, part, series, turnedElements } from '../generate/circuit';
 import type { Random } from '../generate/random';
-import { drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Change, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { buildStation, exploreStation, sliderStep, withoutWires } from './building';
 import { OHM, SERIES_CARD } from './cards';
 import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
@@ -353,7 +354,8 @@ export function makeDivider(random: Random, given: string): Worksheet {
     (v) => v.u,
   );
 
-  return {
+  const stations = calculations(d, given);
+  const sheet: Worksheet = {
     id: 'divider',
     family: 'B8',
     title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
@@ -399,7 +401,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
           },
         ],
       },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...calculations(d, given), ownStation(['model'])] },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...stations, ownStation(['model'])] },
       {
         title: { en: 'c) A change', de: 'c) Eine Änderung' },
         stations: [
@@ -492,6 +494,152 @@ export function makeDivider(random: Random, given: string): Worksheet {
       OHM,
     ],
   };
+  // Drawn after the rest, so that a seed gives the stations above as it did before these came.
+  sheet.parts.push({
+    title: { en: 'd) Working with the circuit', de: 'd) Mit der Schaltung arbeiten' },
+    stations: [buildDivider(random, d), exploreDivider(d, stations.map((s) => s.id))],
+  });
+  return sheet;
+}
+
+/** The input a divider without a load of its own feeds: a microcontroller's or a meter's, ohms. */
+const INPUT = 10e6;
+
+/** The divider drawn as a circuit of its own: supply, R1 on top, R2 below with the load across it. */
+function dividerCircuit(d: Divider, r2: string, swap = false) {
+  const rl = part({ id: 'RL', kind: 'resistor', r: engine(ohms(d.rl ?? INPUT)) });
+  const [top, bottom] = swap
+    ? [part({ id: 'R2', kind: 'resistor', r: r2 }), part({ id: 'R1', kind: 'resistor', r: engine(ohms(d.r1)) })]
+    : [part({ id: 'R1', kind: 'resistor', r: engine(ohms(d.r1)) }), part({ id: 'R2', kind: 'resistor', r: r2 })];
+  return loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }), series([parallel([bottom, rl]), top])).elements;
+}
+
+/**
+ * A15: a divider built to the task's output, into the load it feeds, drawing no more than twice
+ * the current the task's divider draws. Off a desktop, the one that does is chosen.
+ */
+function buildDivider(random: Random, d: Divider & { exact: { r2: string } }): Station {
+  const example = dividerCircuit(d, d.exact.r2);
+  const output = outputOf(d);
+  const current = significant(d.u / (d.r1 + lower(d)), 12);
+  const say = writer({ u2: volts(output), i: amperes(significant(2 * current, 2)), rl: ohms(d.rl ?? INPUT) });
+  const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) });
+  const rl = part({ id: 'RL', kind: 'resistor', r: engine(ohms(d.rl ?? INPUT)) });
+  const r1 = part({ id: 'R1', kind: 'resistor', r: engine(ohms(d.r1)) });
+  const r2 = part({ id: 'R2', kind: 'resistor', r: d.exact.r2 });
+  const equal = Math.abs(d.r1 - d.r2) < 1e-9 * d.r1;
+  const options: ChoiceOption[] = [
+    { id: 'divider', text: { en: '$R_1$ on top, $R_2$ below with $R_L$ across it', de: '$R_1$ oben, $R_2$ unten mit $R_L$ daran' }, picture: example, right: true },
+    equal
+      ? {
+          id: 'no-upper',
+          text: { en: '$R_2$ with $R_L$ across it, without $R_1$', de: '$R_2$ mit $R_L$ daran, ohne $R_1$' },
+          picture: loop(supply, parallel([r2, rl])).elements,
+          why: { en: 'Without $R_1$ nothing divides: $R_L$ gets the full supply voltage.', de: 'Ohne $R_1$ teilt nichts: $R_L$ bekommt die volle Versorgungsspannung.' },
+        }
+      : {
+          id: 'swapped',
+          text: { en: '$R_2$ on top, $R_1$ below with $R_L$ across it', de: '$R_2$ oben, $R_1$ unten mit $R_L$ daran' },
+          picture: dividerCircuit(d, d.exact.r2, true),
+          why: { en: 'Then $R_L$ gets the share of $R_1$, not of $R_2$.', de: 'Dann bekommt $R_L$ den Anteil von $R_1$, nicht den von $R_2$.' },
+        },
+    {
+      id: 'across-supply',
+      text: { en: '$R_L$ across the supply, beside $R_1$ and $R_2$', de: '$R_L$ an der Versorgung, neben $R_1$ und $R_2$' },
+      picture: loop(supply, parallel([series([r2, r1]), rl])).elements,
+      why: { en: 'Then $R_L$ gets the full supply voltage; the divider beside it changes nothing.', de: 'Dann bekommt $R_L$ die volle Versorgungsspannung; der Teiler daneben ändert nichts.' },
+    },
+  ];
+  const load = d.rl ? { en: 'the device $R_L$', de: 'das Gerät $R_L$' } : say((v) => `the input it feeds, $R_L = ${v.rl}$`, (v) => `den Eingang, den er speist, $R_L = ${v.rl}$`);
+  return buildStation({
+    id: 'build',
+    title: { en: 'Build the divider', de: 'Den Teiler bauen' },
+    question: {
+      en: `Build a divider from the supply that gives ${load.en} the output voltage of the task. Choose the resistors yourself.`,
+      de: `Baue aus der Versorgung einen Teiler, der ${load.de} die Ausgangsspannung der Aufgabe gibt. Die Widerstände wählst du selbst.`,
+    },
+    start: withoutWires(example).filter((e) => e.id === SOURCE || e.id === 'RL'),
+    palette: ['resistor', 'wire'],
+    requirements: [
+      {
+        part: 'RL',
+        quantity: 'voltage',
+        min: engine(volts(significant(output * 0.98, 12))),
+        max: engine(volts(significant(output * 1.02, 12))),
+        text: say((v) => `$R_L$ gets $U_2 = ${v.u2}$, to within 2 %.`, (v) => `An $R_L$ liegen $U_2 = ${v.u2}$, auf 2 % genau.`),
+      },
+      {
+        part: SOURCE,
+        quantity: 'current',
+        max: engine(amperes(significant(2 * current, 2))),
+        text: say((v) => `The supply gives at most $${v.i}$.`, (v) => `Die Versorgung gibt höchstens $${v.i}$ ab.`),
+      },
+    ],
+    example,
+    after: ['model'],
+    cards: ['divider', 'loaded-divider'],
+    hints: [
+      { text: { en: 'Which ratio must the two halves have?', de: 'Welches Verhältnis müssen die beiden Hälften haben?' } },
+      { text: { en: 'Below, $R_2$ and $R_L$ act together; above, $R_1$ takes the rest of the voltage.', de: 'Unten wirken $R_2$ und $R_L$ zusammen; oben nimmt $R_1$ den Rest der Spannung.' }, card: 'loaded-divider' },
+      { text: { en: 'Choose $R_1$, then $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$.', de: 'Wähle $R_1$, dann ist $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$.' } },
+    ],
+    solution: { en: 'For example the task’s own divider; any $R_1$ and $R_2$ in that ratio, not too small, do as well.', de: 'Zum Beispiel der Teiler der Aufgabe; jedes $R_1$ und $R_2$ in diesem Verhältnis, nicht zu klein, geht ebenso.' },
+    choose: {
+      question: { en: 'Which circuit gives $R_L$ the output voltage of the task?', de: 'Welche Schaltung gibt $R_L$ die Ausgangsspannung der Aufgabe?' },
+      options: random.shuffle(options),
+    },
+  });
+}
+
+/** Kilo-ohms as a plain number in a formula of the plot. */
+const kilo = (r: number) => String(significant(r / 1000, 8));
+
+/**
+ * A19: $R_2$ on a slider, the output voltage plotted over it; the value of $R_2$ asked that gives
+ * a round share of the supply. Once the calculation is done, as the figure then shows the values.
+ */
+function exploreDivider(d: Divider, after: string[]): Station {
+  const shares = [0.5, 0.4, 0.3, 0.25, 0.2, 0.6];
+  // The share of the supply asked: the first that a value of R2 reaches with the load across it.
+  const f = shares.find((share) => !d.rl || (d.r1 * share) / (1 - share) < 0.8 * d.rl)!;
+  const half = significant((d.r1 * f) / (1 - f), 12);
+  const r2 = d.rl ? significant(1 / (1 / half - 1 / d.rl), 12) : half;
+  const expected = d.rl
+    ? `\\frac{1}{\\frac{${significant(1 - f, 12)}}{${d.r1}\\cdot ${f}} - \\frac{1}{${d.rl}}}\\,\\Omega`
+    : `\\frac{${d.r1}\\cdot ${f}}{${significant(1 - f, 12)}}\\,\\Omega`;
+  const max = Number((Math.max(3 * d.r1, 1.5 * r2, 1.2 * d.r2) / 1000).toPrecision(1));
+  const top = Math.ceil(max / 10 ** Math.floor(Math.log10(max))) * 10 ** Math.floor(Math.log10(max));
+  const step = sliderStep(0, top);
+  const lowerLatex = d.rl ? `\\frac{${kilo(d.rl)} x}{x + ${kilo(d.rl)}}` : 'x';
+  const target = writer({ u2: volts(significant(f * d.u, 12)) });
+  return exploreStation({
+    id: 'explore',
+    title: { en: 'Turn $R_2$', de: '$R_2$ verstellen' },
+    question: target(
+      (v) => `Move the slider: the figure and the plot follow. At which $R_2$ does the output reach $U_2 = ${v.u2}$?`,
+      (v) => `Bewege den Schieberegler: Schaltbild und Diagramm folgen ihm. Bei welchem $R_2$ erreicht der Ausgang $U_2 = ${v.u2}$?`,
+    ),
+    slider: { part: 'R2', field: 'r', symbol: 'R_2', unit: 'k\\Omega', min: step, max: top, step, start: Math.min(top, Math.max(step, Number((Math.round(d.r2 / 1000 / step) * step).toPrecision(6)))) },
+    plot: {
+      latex: `\\frac{${d.u}\\cdot ${lowerLatex}}{${kilo(d.r1)} + ${lowerLatex}}`,
+      x: { symbol: 'R_2', unit: 'k\\Omega', min: 0, max: top },
+      y: { symbol: 'U_2', unit: 'V', min: 0, max: d.u },
+    },
+    check: { expected, tolerance: 0.04 },
+    placeholder: PLACEHOLDER.resistance,
+    after,
+    cards: ['divider', ...(d.rl ? ['loaded-divider'] : [])],
+    hints: [
+      { text: { en: 'Where does the curve cross the height asked?', de: 'Wo schneidet die Kurve die verlangte Höhe?' } },
+      { text: { en: 'Read $R_2$ below that point, or move the slider until the figure shows it.', de: 'Lies $R_2$ unter diesem Punkt ab, oder bewege den Regler, bis das Schaltbild es zeigt.' } },
+      d.rl
+        ? { text: { en: 'Or work it out: $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$.', de: 'Oder rechne: $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$.' }, card: 'loaded-divider' }
+        : { text: { en: 'Or work it out: $R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$.', de: 'Oder rechne: $R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$.' }, card: 'divider' },
+    ],
+    solution: d.rl
+      ? { en: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, solved for $R_2$.', de: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, nach $R_2$ aufgelöst.' }
+      : { en: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$', de: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$' },
+  });
 }
 
 export const DIVIDER: WorksheetGenerator = {

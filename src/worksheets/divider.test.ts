@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { valueOf } from '../check';
+import { curveAt, solveChanged, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { DIVIDER, drawDivider, GIVEN, outputOf, SCENARIOS } from './divider';
@@ -30,6 +30,24 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B8 given %s', (given) => {
       const random = new Random(seed);
       const d = drawDivider(random, random.pick(SCENARIOS), given);
       expect(Math.round(outputOf(d) * 10) / 10).toBeCloseTo(outputOf(d), 9);
+    }
+  });
+
+  it('asks on the slider for the R2 that gives a round share of the supply, which the plot shows', async () => {
+    for (const seed of SEEDS) {
+      const random = new Random(seed);
+      const d = drawDivider(random, random.pick(SCENARIOS), given);
+      const { worksheet, elements } = await drawnAndSolved(DIVIDER, seed, given);
+      const explore = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'explore')!;
+      if (explore.check.type !== 'value' || !explore.check.expected || !explore.plot) throw new Error('No A19 station.');
+      const after = await solveChanged(elements, [{ part: 'R2', set: { r: explore.check.expected } }]);
+      const share = (await magnitude(valueOf(after, 'R2', 'voltage'), 'V')) / d.u;
+      expect([0.5, 0.4, 0.3, 0.25, 0.2, 0.6].some((f) => Math.abs(share - f) < 1e-9), `${seed} ${share}`).toBe(true);
+      // The plot is the output over R2 in kΩ.
+      const r2 = (await magnitude(valueOf(after, 'R2', 'resistance'), 'Ω')) / 1000;
+      const [plotted] = (await curveAt(explore.plot.latex, [r2]))!;
+      expect(plotted / (share * d.u), seed).toBeCloseTo(1, 6);
+      expect(r2, seed).toBeLessThanOrEqual(explore.slider!.max);
     }
   });
 
