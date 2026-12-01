@@ -1,10 +1,10 @@
 import { bridge, loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '../generate/circuit';
 import type { Random } from '../generate/random';
-import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, volts } from '../generate/values';
+import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, PARALLEL_CARD, SERIES_CARD } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { writer } from './text';
 
 /**
@@ -205,6 +205,13 @@ export function makeMixed(random: Random, given: string): Worksheet {
   };
   const bridged = 'bridge' in drawn.net;
   const broken = drawn.breakable;
+  const inBoth = (f: (language: 'en' | 'de') => string): Localized => ({ en: f('en'), de: f('de') });
+  // A5: each resistor and the supply's voltage or current; A28: the equivalent resistance and what the supply leaves open.
+  const values: Given[] = [
+    ...ids.map((id) => ({ id, symbol: `R_{${id.slice(1)}}`, value: inBoth((language) => tex(ohms(drawn.values[id]), language)) })),
+    current ? { id: 'I', symbol: 'I', value: inBoth((language) => tex(amperes(drawn.i), language)) } : { id: 'U', symbol: 'U', value: inBoth((language) => tex(volts(drawn.u), language)) },
+  ];
+  const asked: Named[] = [{ id: 'Rges', symbol: 'R_{\\mathrm{ges}}', names: ['R_{\\mathrm{ges}}', 'R_{\\mathrm{ers}}', 'R_g'] }, current ? { id: 'U', symbol: 'U' } : { id: 'I', symbol: 'I' }];
 
   const reduce: Station = {
     id: 'reduce',
@@ -320,7 +327,7 @@ export function makeMixed(random: Random, given: string): Worksheet {
     frames: [],
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Equivalent resistance', de: 'a) Ersatzwiderstand' }, stations: [reduce, equivalent] },
+      { title: { en: 'a) Equivalent resistance', de: 'a) Ersatzwiderstand' }, stations: [givenStation(values), askedStation(asked), reduce, equivalent] },
       { title: { en: 'b) Currents and voltages', de: 'b) Ströme und Spannungen' }, stations: [supplyStation, table, ownStation(['supply'])] },
     ],
     further: [
@@ -344,7 +351,7 @@ export function makeMixed(random: Random, given: string): Worksheet {
         solution: { en: 'Reduced without it:', de: 'Ohne ihn zusammengefasst:' },
       },
     ],
-    cards: [EQUIVALENT, STAR_DELTA, SERIES_CARD, PARALLEL_CARD, OHM],
+    cards: [EQUIVALENT, STAR_DELTA, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
   };
 }
 
