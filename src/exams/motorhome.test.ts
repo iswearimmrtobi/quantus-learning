@@ -42,7 +42,7 @@ describe('Wohnmobil', () => {
     for (const seed of SEEDS) {
       const [a, b, , , e] = MOTORHOME.make(new Random(seed)).parts.map((p) => p.worksheet);
       const [sa, sb, se] = [await solve(a), await solve(b), await solve(e)];
-      const resistance = async (s: typeof sa, part: string) => (await api.evaluate(valueOf(s.solution, part, 'resistance')!.result)).value;
+      const resistance = async (s: typeof sa, part: string) => (await api.evaluate(valueOf(s.solution, part, 'resistance')!.result!)).value;
       expect(await resistance(sb, 'RL'), seed).toBe(await resistance(sa, 'RL'));
       expect(await resistance(se, 'R3'), seed).toBe(await resistance(sa, 'RL'));
       expect(await resistance(se, 'R2'), seed).toBe(await resistance(sa, 'Ri'));
@@ -55,7 +55,7 @@ describe('Wohnmobil', () => {
       const [a, b, , , e] = exam.parts.map((p) => p.worksheet);
       const { solution } = await solve(a);
       // The learner gets R_i and R_L of a) 20 % too large.
-      const wrongly = async (part: string) => `${Number((await api.evaluate(valueOf(solution, part, 'resistance')!.result)).value) * 1.2}Ohm`;
+      const wrongly = async (part: string) => `${Number((await api.evaluate(valueOf(solution, part, 'resistance')!.result!)).value) * 1.2}Ohm`;
       const answered = (answer: string): StationState => ({ ...FRESH, answer, verdict: { kind: 'wrong' }, tries: 1 });
       const states = [{ inner: answered(await wrongly('Ri')), 'load-resistance': answered(await wrongly('RL')) }];
       expect(await check(states[0]['load-resistance'].answer as string, valueCheck(a, 'load-resistance'), { elements: withRightModels(a), solution }), seed).toEqual({ kind: 'wrong' });

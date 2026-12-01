@@ -51,21 +51,28 @@ export interface ExamGenerator {
 
 /**
  * `worksheet` with only the stations `keep` (by id) of its parts and Weiterdenken, in its order,
- * as one part of an exam: the models that complete its figure (A1) stay, a station waits only for
- * stations kept, and the sub-tasks are the exam's.
+ * as one part of an exam under the heading `title`: the models that complete its figure (A1) stay,
+ * a station waits for the stations kept that it waited for, through those left out, and the
+ * sub-task is the exam's.
  */
-export function examSheet(worksheet: Worksheet, keep: string[], task: Localized): Worksheet {
+export function examSheet(worksheet: Worksheet, keep: string[], task: Localized, title: Localized = task): Worksheet {
   const all = [...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further];
   const missing = keep.filter((id) => !all.some((s) => s.id === id));
   if (missing.length) throw new Error(`${worksheet.id} has no station ${missing.join(', ')}`);
   // A model chosen fills a frame of the figure: without it the circuit is not complete.
   const kept = new Set([...keep, ...all.filter((s) => s.check.type === 'model').map((s) => s.id)]);
-  const only = (stations: Station[]) =>
-    stations.filter((s) => kept.has(s.id)).map((s) => (s.after ? { ...s, after: s.after.filter((id) => kept.has(id)) } : s));
+  // What a station waits for among those kept: through a station left out, what that one waited for.
+  const waits = (ids: string[], seen = new Set<string>()): string[] =>
+    ids.flatMap((id) => {
+      if (seen.has(id)) return [];
+      seen.add(id);
+      return kept.has(id) ? [id] : waits(all.find((s) => s.id === id)?.after ?? [], seen);
+    });
+  const only = (stations: Station[]) => stations.filter((s) => kept.has(s.id)).map((s) => (s.after ? { ...s, after: [...new Set(waits(s.after))] } : s));
   return {
     ...worksheet,
     tasks: [task],
-    parts: [{ title: task, stations: only([...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further]) }],
+    parts: [{ title, stations: only([...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further]) }],
     further: [],
   };
 }
@@ -75,7 +82,7 @@ export function examSheet(worksheet: Worksheet, keep: string[], task: Localized)
  * carries set are open in A27, as the text gives no value for them.
  */
 export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], carries: Carry[] = []): ExamPart {
-  const sheet = examSheet(worksheet, keep, task);
+  const sheet = examSheet(worksheet, keep, task, { en: `Part ${letter})`, de: `Teil ${letter})` });
   const open = [...new Set([...(sheet.open ?? []), ...carries.map((c) => c.element)])];
   return { letter, task, worksheet: open.length ? { ...sheet, open } : sheet, ...(carries.length ? { carries } : {}) };
 }
