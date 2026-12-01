@@ -58,7 +58,14 @@ export function drawStation(worksheet: Worksheet): Station {
     devices: ['desktop'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
-      { text: { en: 'Which parts model each of them: a source, a resistor, both?', de: 'Welche Bauteile bilden jedes davon nach: eine Quelle, ein Widerstand, beides?' } },
+      circuit.some((e) => e.ratedP)
+        ? {
+            text: {
+              en: 'Which parts model each of them? A device known by its rating plate is a resistor with its rated voltage and power.',
+              de: 'Welche Bauteile bilden jedes davon nach? Ein Gerät, das man von seinem Typenschild kennt, ist ein Widerstand mit Nennspannung und Nennleistung.',
+            },
+          }
+        : { text: { en: 'Which parts model each of them: a source, a resistor, both?', de: 'Welche Bauteile bilden jedes davon nach: eine Quelle, ein Widerstand, beides?' } },
       { text: { en: 'Join them with wires as the text says: one after the other is in series, side by side in parallel.', de: 'Verbinde sie mit Leitungen, wie der Text es sagt: nacheinander ist in Reihe, nebeneinander parallel.' } },
     ],
     solution: { en: 'The circuit as the figure shows it.', de: 'Die Schaltung, wie das Schaltbild sie zeigt.' },
