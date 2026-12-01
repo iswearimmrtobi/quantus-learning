@@ -29,6 +29,7 @@ describe('A28 Gesucht', () => {
     expect(askedName('I')).toBe('I');
     expect(askedName('I = ?')).toBe('I');
     expect(askedName('P_{L}=\\,?')).toBe('P_{L}');
+    expect(askedName('I=')).toBe('I');
     expect(askedName('I = 3A')).toBeNull();
   });
 
@@ -53,6 +54,6 @@ describe('A28 Gesucht', () => {
 
   it('marks a name twice and a line that names nothing', () => {
     expect(judgeAsked(asked, ['I', 'I', 'P_L'])).toEqual({ kind: 'lines', problems: [{ key: 'twice' }], wrong: ['0', '1'] });
-    expect(judgeAsked(asked, ['I', 'P_L', '3 + 4'])).toEqual({ kind: 'lines', problems: [{ key: 'unreadable' }], wrong: ['2'] });
+    expect(judgeAsked(asked, ['I', 'P_L', '3 + 4'])).toEqual({ kind: 'lines', problems: [{ key: 'unreadableAsked' }], wrong: ['2'] });
   });
 });

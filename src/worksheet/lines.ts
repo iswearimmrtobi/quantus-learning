@@ -8,7 +8,7 @@ import { namesOf, type Named, type TypedValue, type Verdict, type Warning } from
 
 /** What is wrong with the lines; `n` counts, for "2 values are missing". */
 export interface LineProblem {
-  key: 'unreadable' | 'notGiven' | 'letter' | 'twice' | 'again' | 'missing' | 'missingAsked';
+  key: 'unreadable' | 'unreadableAsked' | 'notGiven' | 'letter' | 'twice' | 'again' | 'missing' | 'missingAsked';
   n?: number;
 }
 
@@ -90,9 +90,9 @@ export function judgeGiven(items: TypedValue[], lines: { k: number; split: Split
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names };
 }
 
-/** A28: a line naming what is asked, `I` or `I = ?`; its name, or null if it is not one. */
+/** A28: a line naming what is asked, `I`, `I = ?` or `I =`; its name, or null if it is not one. */
 export function askedName(latex: string): string | null {
-  const name = latex.replace(/=\s*(\\[,;: ]\s*)*\?\s*$/, '').trim();
+  const name = latex.replace(/=\s*(\\[,;: ]\s*)*\??\s*$/, '').trim();
   return isName(name) ? name : null;
 }
 
@@ -109,7 +109,7 @@ export function judgeAsked(quantities: Named[], typed: string[]): Verdict {
     if (k !== undefined) wrong.add(String(k));
   };
   const lines = filled(typed).map(({ line, k }) => ({ k, name: askedName(line) }));
-  for (const { k, name } of lines) if (!name) add('unreadable', k);
+  for (const { k, name } of lines) if (!name) add('unreadableAsked', k);
   const named = lines.filter((l): l is { k: number; name: string } => l.name !== null);
   named.forEach((a, i) => named.slice(i + 1).forEach((b) => plainName(a.name) === plainName(b.name) && (add('twice', a.k), add('twice', b.k))));
   // Each line to a quantity: by one of its names, else by its letter.

@@ -45,11 +45,11 @@ export const askedStation = (quantities: Named[], after: string[] = []): Station
   kind: 'A28',
   title: { en: 'What is asked?', de: 'Was ist gesucht?' },
   question: {
-    en: 'Write down the quantities the task asks for, a line each, such as $I = ?$.',
-    de: 'Schreibe die Größen auf, nach denen die Aufgabe fragt, eine Zeile je Größe, etwa $I = ?$.',
+    en: 'Write down the symbols of the quantities the task asks for, a line each, such as $I$.',
+    de: 'Schreibe die Formelzeichen der Größen auf, nach denen die Aufgabe fragt, eine Zeile je Größe, etwa $I$.',
   },
   check: { type: 'asked', quantities },
-  placeholder: 'I = ?',
+  placeholder: 'I',
   after,
   cards: ['quantities'],
   hints: [

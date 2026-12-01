@@ -163,6 +163,7 @@
     "warning.extra": "{name} ist hier nicht gesucht.",
     "warning.partName": "{name} ist ein ungewöhnlicher Name für diese Art Bauteil.",
     "lines.unreadable": "Eine rote Zeile ist nicht lesbar: Schreibe sie als Name = Wert mit Einheit, etwa $U = 12\\,\\mathrm{V}$.",
+    "lines.unreadableAsked": "Eine rote Zeile nennt keine Größe: Schreibe nur ihr Formelzeichen, etwa $I$ oder $U_2$.",
     "lines.notGiven": "Ein roter Wert steht nicht im Text; vielleicht ist er ausgerechnet, oder eine Ziffer stimmt nicht.",
     "lines.letter": "In einer roten Zeile passt der Buchstabe nicht zur Einheit: Eine Spannung ist $U$, ein Strom $I$, ein Widerstand $R$, eine Leistung $P$.",
     "lines.twice": "Zwei rote Zeilen haben denselben Namen: Jede Größe braucht ihren eigenen.",

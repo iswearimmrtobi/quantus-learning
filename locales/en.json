@@ -163,6 +163,7 @@
     "warning.extra": "{name} is not asked here.",
     "warning.partName": "{name} is an unusual name for this kind of part.",
     "lines.unreadable": "A line in red cannot be read: write it as name = value with a unit, such as $U = 12\\,\\mathrm{V}$.",
+    "lines.unreadableAsked": "A line in red names no quantity: write its symbol alone, such as $I$ or $U_2$.",
     "lines.notGiven": "A value in red is not given in the text; perhaps it is worked out, or a digit is off.",
     "lines.letter": "In a line in red the letter does not fit the unit: a voltage is $U$, a current $I$, a resistance $R$, a power $P$.",
     "lines.twice": "Two lines in red have the same name: each quantity needs one of its own.",
