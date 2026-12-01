@@ -280,6 +280,71 @@ function marking(random: Random): Station[] {
       ],
       solution: { en: 'In your arrows the rule reads:', de: 'In deinen Pfeilen lautet die Regel:' },
     },
+    {
+      id: 'loop-equation',
+      kind: 'A9',
+      title: { en: 'Write a loop rule', de: 'Eine Maschenregel aufschreiben' },
+      question: {
+        en: 'Write the loop rule of your other loop, or of the outer one, as an equation. Put Ohm’s law in where you like: $R_1 I_1$ for $U_{R1}$.',
+        de: 'Schreibe die Maschenregel deines anderen Umlaufs oder des äußeren als Gleichung auf. Setze das ohmsche Gesetz ein, wo du willst: $R_1 I_1$ für $U_{R1}$.',
+      },
+      check: { type: 'equation', rules: ['loop'] },
+      placeholder: 'U_{q2} = R_2 I_2 + R_3 I_3',
+      cards: ['loop'],
+      after: ['loop-signs'],
+      hints: [
+        { text: { en: 'Pick a loop and a direction to go round it; start at any part.', de: 'Wähle eine Masche und eine Umlaufrichtung; fang bei irgendeinem Bauteil an.' } },
+        { text: { en: 'A voltage whose arrow points along the loop counts $+$, against it $-$; all together give zero.', de: 'Eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, dagegen $-$; zusammen ergeben alle null.' }, card: 'loop' },
+        { text: { en: 'At a resistor, $U = R I$ with the current of its branch; the sign follows your arrows.', de: 'Am Widerstand ist $U = R I$ mit dem Strom seines Zweigs; das Vorzeichen folgt deinen Pfeilen.' }, card: 'ohm' },
+      ],
+      solution: { en: 'One loop rule in your arrows:', de: 'Eine Maschenregel in deinen Pfeilen:' },
+    },
+  ];
+}
+
+/** U, I, P of every resistor, then the power balance (A12, A13), once the currents are worked out. */
+function balance(after: string[]): Station[] {
+  return [
+    {
+      id: 'table',
+      kind: 'A12',
+      title: { en: 'Fill in the table', de: 'Tabelle ausfüllen' },
+      question: {
+        en: 'Give voltage, current and power of each resistor, by their sizes.',
+        de: 'Gib Spannung, Strom und Leistung jedes Widerstands an, jeweils dem Betrag nach.',
+      },
+      check: {
+        type: 'table',
+        rows: ['R1', 'R2', 'R3'].map((part) => ({ part, symbol: `R_${part.slice(1)}` })),
+        quantities: ['voltage', 'current', 'power'],
+      },
+      cards: ['ohm'],
+      after,
+      hints: [
+        { text: { en: 'You know every current now. What follows at each resistor?', de: 'Jetzt kennst du jeden Strom. Was folgt daraus an jedem Widerstand?' } },
+        { text: { en: 'Ohm’s law gives the voltage, $P = U I$ the power.', de: 'Das ohmsche Gesetz liefert die Spannung, $P = U I$ die Leistung.' }, card: 'ohm' },
+        { text: both('$U = R I$, $P = U I = R I^2$') },
+      ],
+      solution: { en: 'Resistor by resistor:', de: 'Widerstand für Widerstand:' },
+    },
+    {
+      id: 'balance',
+      kind: 'A13',
+      title: { en: 'Power balance', de: 'Leistungsbilanz' },
+      question: {
+        en: 'Show that the power the sources give equals the power taken. A source being charged counts either as giving negative power, or among what takes power.',
+        de: 'Zeige, dass die von den Quellen abgegebene Leistung gleich der aufgenommenen ist. Eine Quelle, die geladen wird, zählt entweder mit negativer abgegebener Leistung oder bei dem, was Leistung aufnimmt.',
+      },
+      check: { type: 'balance' },
+      cards: ['arrows'],
+      after: ['table'],
+      hints: [
+        { text: { en: 'Where does power come from, and where does it go?', de: 'Woher kommt Leistung, und wohin geht sie?' } },
+        { text: { en: 'A source gives $U_q I$ when the current leaves its plus terminal; the resistors take what the table says.', de: 'Eine Quelle gibt $U_q I$ ab, wenn der Strom ihren Pluspol verlässt; die Widerstände nehmen auf, was die Tabelle sagt.' }, card: 'arrows' },
+        { text: both('$U_{q1} I_1 + U_{q2} I_2 = P_{R1} + P_{R2} + P_{R3}$') },
+      ],
+      solution: { en: 'Both sides of the balance:', de: 'Beide Seiten der Bilanz:' },
+    },
   ];
 }
 
@@ -398,6 +463,7 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
       terminal
         ? { en: 'Calculate the source voltage of the second source and the current of the first.', de: 'Berechnen Sie die Quellenspannung der zweiten Quelle und den Strom der ersten.' }
         : { en: 'Calculate the current through the load and through the second source.', de: 'Berechnen Sie den Strom durch den Verbraucher und durch die zweite Quelle.' },
+      { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
     ],
     circuit: circuit.elements,
     frames: [
@@ -411,6 +477,7 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
       { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, stations: marks.slice(0, 3) },
       { title: { en: 'b) The rules', de: 'b) Die Regeln' }, stations: marks.slice(3) },
       { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...calculations, ownStation(['loop-signs'])] },
+      { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, stations: balance(calculations.map((c) => c.id)) },
     ],
     further: [
       {

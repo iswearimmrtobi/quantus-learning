@@ -248,7 +248,7 @@ Needs M6. Done when typed equations are checked and B7, B11 are worksheets.
 - [x] 7.4 A13 Power balance
 - [x] 7.5 A16 Reduce step by step: series and parallel merges, star–delta
 - [x] 7.6 A17 Find the fault
-- [ ] 7.7 B10 gets A9, A12, A13
+- [x] 7.7 B10 gets A9, A12, A13
 - [ ] 7.8 B7 Mixed networks and equivalent resistance
   - [ ] Scenarios: networks of growing size, bridges, ladder networks, …
   - [ ] Gegeben variants
