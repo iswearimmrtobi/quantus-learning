@@ -149,12 +149,12 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
         on stations left out; tests
   - [x] The exam page: the story, a tab per part with its worksheet, progress kept per part
   - [x] `#/exam/<id>?seed=…` in routes and the teacher's link
-- [ ] 10.2 Carried results (Folgefehler)
+- [x] 10.2 Carried results (Folgefehler)
   - [x] `carriedChanges`: the learner's own wrong earlier answers, as changes to a later part's
         circuit; tests
   - [x] The value check: wrong against the task, right against the circuit with the learner's
         earlier results, is right and says so ("mit deinem Ergebnis aus a)"); tests
-  - [ ] The exam page passes the carried changes, in the learner's part names once drawn; a
+  - [x] The exam page passes the carried changes, in the learner's part names once drawn; a
         carried part is open in A27
 - [ ] 10.3 Exam mode
   - [ ] Practice (the learner's level) or exam (level 4), chosen on the exam page and in the link

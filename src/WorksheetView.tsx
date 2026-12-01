@@ -3,6 +3,7 @@ import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { changed, type Context } from './check';
+import type { Carried } from './exam/carried';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
 import { loadProgress, recordSheet, saveProgress } from './progress';
@@ -39,8 +40,11 @@ interface Props {
   seed: string;
   /** The route that gives this task again, for the teacher's link. */
   route: Task;
-  /** As a part of an exam: its letter. The exam's page has the header and the Protokoll. */
-  inExam?: { letter: string };
+  /**
+   * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
+   * with. The exam's page has the header and the Protokoll.
+   */
+  inExam?: { letter: string; carried: Carried | null };
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -144,6 +148,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
   }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, progressKey]);
+  /** The earlier results carried, set on the learner's own parts once they drew the circuit. */
+  const carriedKey = JSON.stringify(inExam?.carried ? { ...inExam.carried, changes: inExam.carried.changes.map((c) => ({ ...c, part: drawnRight?.parts[c.part] ?? c.part })) } : null);
+  const carried = useMemo(() => JSON.parse(carriedKey) as Carried | null, [carriedKey]);
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({
@@ -152,8 +159,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
       drawing: marks.drawing,
       aliases: nameAliases,
+      carried,
     }),
-    [shown, solution, slots, marks.drawing, nameAliases],
+    [shown, solution, slots, marks.drawing, nameAliases, carried],
   );
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;

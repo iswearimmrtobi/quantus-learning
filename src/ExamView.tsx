@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { carriedChanges } from './exam/carried';
 import type { Exam } from './exam/model';
-import { sheetKey } from './progress';
+import { sheetKey, useProgress } from './progress';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
@@ -34,6 +35,9 @@ export function ExamView({ exam, examId, seed, view, language, onNew, route }: P
   const [tab, setTab] = useState(0);
   const [sharing, setSharing] = useState(false);
   const part = exam.parts[tab];
+  const progress = useProgress();
+  /** Where the learner is in each part, by index. */
+  const states = exam.parts.map((p) => progress.sheets[partKey(examId, seed, p.letter)]?.states);
 
   return (
     <div className="learn-worksheet learn-exam">
@@ -83,7 +87,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, route }: P
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}
-        inExam={{ letter: part.letter }}
+        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states) }}
       />
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
     </div>
