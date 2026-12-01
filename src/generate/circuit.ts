@@ -1,6 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
-import { rotate, type Point } from '@quantus/schematic/geometry';
+import { GRID, rotate, type Point } from '@quantus/schematic/geometry';
 import type { Random } from './random';
 import { engine, ohms } from './values';
 
@@ -258,4 +258,59 @@ export function ladder(branches: Net[], spacing: Partial<Spacing> = {}): Circuit
     elements.push(layout.wire({ x: (k - 1) * space.across, y: height }, { x: k * space.across, y: height }));
   }
   return { elements, frames: frames.map((f) => framed(f, elements)) };
+}
+
+/** The arms of a bridge: top left, bottom left, top right, bottom right, each laid from the top down. */
+export interface Arms {
+  topLeft: Net;
+  bottomLeft: Net;
+  topRight: Net;
+  bottomRight: Net;
+}
+
+/**
+ * A bridge fed by `feed` standing on the left (plus at the top): two arms side by side between a
+ * top and a bottom rail, each split at its middle node, and `middle` lying across between the two
+ * middle nodes, or nothing there. `mids` are the middle nodes, left and right, for a voltage
+ * between them.
+ */
+export function bridge(feed: Net, arms: Arms, middle: Net | null, spacing: Partial<Spacing> = {}): Circuit & { mids: [Point, Point] } {
+  const space = { ...SPACING, ...spacing };
+  const layout = new Layout(space);
+  const [f, tl, bl, tr, br] = [feed, arms.topLeft, arms.bottomLeft, arms.topRight, arms.bottomRight].map((net) => layout.block(net));
+  const m = layout.block(middle ?? series([]));
+  const mid = Math.max(tl.w, tr.w) + 2 * GRID;
+  const low = mid + 2 * GRID;
+  const height = Math.max(low + Math.max(bl.w, br.w), f.w);
+  const left = space.across;
+  const right = middle ? left + m.w + 2 * space.gap : left + space.across;
+  const elements: EditorElement[] = [];
+  const frames: Block['frames'] = [];
+  /** A block standing at `x` from `y` down, with a wire on to `to` below it. */
+  const stand = (block: Block, x: number, y: number, to: number) => {
+    const standing = moved({ ...block, ...turned(block, 1) }, x, y);
+    elements.push(...standing.elements);
+    frames.push(...standing.frames);
+    if (y + block.w < to) elements.push(layout.wire({ x, y: y + block.w }, { x, y: to }));
+  };
+  stand(f, 0, 0, height);
+  for (const [x, top, bottom] of [
+    [left, tl, bl],
+    [right, tr, br],
+  ] as const) {
+    stand(top, x, 0, mid);
+    elements.push(layout.wire({ x, y: mid }, { x, y: low }));
+    stand(bottom, x, low, height);
+  }
+  if (middle) {
+    const placed = moved(m, left + space.gap, mid);
+    elements.push(layout.wire({ x: left, y: mid }, { x: left + space.gap, y: mid }), ...placed.elements, layout.wire({ x: left + space.gap + m.w, y: mid }, { x: right, y: mid }));
+    frames.push(...placed.frames);
+  }
+  for (const y of [0, height]) elements.push(layout.wire({ x: 0, y }, { x: left, y }), layout.wire({ x: left, y }, { x: right, y }));
+  const mids: [Point, Point] = [
+    { x: left, y: mid },
+    { x: right, y: mid },
+  ];
+  return { elements, frames: frames.map((frame) => framed(frame, elements)), mids };
 }
