@@ -1,7 +1,7 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
-import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
+import type { Change, Check, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
  * A27 "Draw the circuit from the text" (levels 3 and 4): the learner draws the worksheet's circuit
@@ -114,4 +114,56 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
     if (letters && !letters.includes(mine[0])) warnings.push({ kind: 'partName', name: partSymbol(mine) });
   }
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs };
+}
+
+/** `station` with every part its check, slider and replacement refer to named by `to`. */
+export function renamedStation(station: Station, to: (id: string) => string): Station {
+  const changes = (list: Change[] | undefined) => list?.map((c) => ({ ...c, part: to(c.part) }));
+  const elements = (list: EditorElement[]) => list.map((e) => ({ ...e, id: to(e.id) }));
+  const check = ((): Check => {
+    const c = station.check;
+    switch (c.type) {
+      case 'value':
+        return {
+          ...c,
+          ...(c.part !== undefined ? { part: to(c.part) } : {}),
+          ...(c.between !== undefined ? { between: to(c.between) } : {}),
+          ...(c.source !== undefined ? { network: c.network.map(to) } : {}),
+          ...(c.changes ? { changes: changes(c.changes) } : {}),
+        } as Check;
+      case 'tendency':
+        return { ...c, changes: changes(c.changes)!, quantities: c.quantities.map((q) => ({ ...q, part: to(q.part) })) };
+      case 'table':
+        return { ...c, rows: c.rows.map((r) => ({ ...r, part: to(r.part) })) };
+      case 'reduce':
+        return { ...c, source: to(c.source) };
+      case 'fault':
+        return { ...c, part: to(c.part), readings: c.readings.map((r) => ({ ...r, part: to(r.part) })) };
+      case 'build':
+        return { ...c, start: elements(c.start), example: elements(c.example), requirements: c.requirements.map((r) => ({ ...r, part: to(r.part) })) };
+      case 'arrows':
+        return c.given ? { ...c, given: c.given.map((g) => ({ ...g, id: to(g.id) })) } : c;
+      default:
+        return c;
+    }
+  })();
+  return {
+    ...station,
+    check,
+    ...(station.slider ? { slider: { ...station.slider, part: to(station.slider.part), ...(station.slider.also ? { also: station.slider.also.map(to) } : {}) } } : {}),
+    ...(station.instead ? { instead: renamedStation(station.instead, to) } : {}),
+  };
+}
+
+/**
+ * The worksheet with its parts renamed as `parts` says (its id → the learner's, from A27's verdict):
+ * every check refers to the learner's parts, so the sheet goes on in their drawing.
+ */
+export function renameParts(worksheet: Worksheet, parts: Record<string, string>): Worksheet {
+  const to = (id: string) => parts[id] ?? id;
+  return {
+    ...worksheet,
+    parts: worksheet.parts.map((part) => ({ ...part, stations: part.stations.map((s) => renamedStation(s, to)) })),
+    further: worksheet.further.map((s) => renamedStation(s, to)),
+  };
 }

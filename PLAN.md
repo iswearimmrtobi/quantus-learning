@@ -104,7 +104,7 @@ parts are which real component.
   - [x] The editor empty, the family's palette, the scenario's real components as frame labels
   - [x] Check: the circuit by 14.6, each frame with the right members and label; part names as in
         the rules; tests
-  - [ ] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
+  - [x] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
         a test per check kind
   - [ ] The learner's drawing becomes the figure; their part names join the learner's names
   - [ ] Phone and tablet: replaced by today's figure with A1 where the editor is not offered

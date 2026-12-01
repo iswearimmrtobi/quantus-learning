@@ -4,8 +4,8 @@ import { checkDrawing } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { REAL_SOURCE } from '../worksheets/real-source';
-import { drawStation, partSymbol, type DrawnCircuit } from './draw';
-import type { Check } from './model';
+import { drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
+import type { Check, Station } from './model';
 
 beforeAll(loadEngineForTests);
 
@@ -60,5 +60,56 @@ describe('partSymbol', () => {
   it('writes a name as a symbol with an index', () => {
     expect(partSymbol('Ri')).toBe('R_{i}');
     expect(partSymbol('R')).toBe('R');
+  });
+});
+
+describe('renameParts', () => {
+  const to = (id: string) => ({ R1: 'Ra', V1: 'Uq' })[id] ?? id;
+  const station = (check: Check, more: Partial<Station> = {}): Station => ({
+    id: 's',
+    kind: 'A10',
+    title: { en: '' },
+    question: { en: '' },
+    check,
+    hints: [{ text: { en: '' } }, { text: { en: '' } }, { text: { en: '' } }],
+    solution: { en: '' },
+    ...more,
+  });
+  const renamed = (check: Check) => renamedStation(station(check), to).check;
+  const change = [{ part: 'R1', set: { r: '2\\Omega' } }];
+
+  it('renames a value check: its part, the parts changed, the source seen from, the network', () => {
+    expect(renamed({ type: 'value', part: 'R1', quantity: 'current', changes: change })).toEqual({ type: 'value', part: 'Ra', quantity: 'current', changes: [{ ...change[0], part: 'Ra' }] });
+    expect(renamed({ type: 'value', between: 'V1' })).toEqual({ type: 'value', between: 'Uq' });
+    expect(renamed({ type: 'value', source: 'voltage', at: [{ x: 0, y: 0 }, { x: 1, y: 0 }], network: ['R1', 'R2'] })).toMatchObject({ network: ['Ra', 'R2'] });
+  });
+
+  it('renames a tendency, a table, a reduction and a fault', () => {
+    expect(renamed({ type: 'tendency', changes: change, quantities: [{ id: 'I', symbol: 'I', part: 'R1', quantity: 'current' }] })).toMatchObject({ changes: [{ part: 'Ra' }], quantities: [{ part: 'Ra' }] });
+    expect(renamed({ type: 'table', rows: [{ part: 'R1', symbol: 'R_1' }], quantities: ['current'] })).toMatchObject({ rows: [{ part: 'Ra' }] });
+    expect(renamed({ type: 'reduce', source: 'V1' })).toEqual({ type: 'reduce', source: 'Uq' });
+    expect(renamed({ type: 'fault', part: 'R1', readings: [{ part: 'V1', quantity: 'voltage', value: '1V' }] })).toMatchObject({ part: 'Ra', readings: [{ part: 'Uq' }] });
+  });
+
+  it('renames a build, the arrows given, a slider and the station in its place', () => {
+    const start = [{ id: 'V1', kind: 'voltageSource', x: 0, y: 0, rotation: 0 }] as EditorElement[];
+    expect(renamed({ type: 'build', start, palette: [], requirements: [{ part: 'R1', quantity: 'current', text: { en: '' } }], example: start })).toMatchObject({
+      start: [{ id: 'Uq' }],
+      example: [{ id: 'Uq' }],
+      requirements: [{ part: 'Ra' }],
+    });
+    expect(renamed({ type: 'arrows', currents: true, voltages: false, system: 'consumer', given: [{ id: 'R1', forward: true }] })).toMatchObject({ given: [{ id: 'Ra' }] });
+    const slider = { part: 'R1', also: ['V1'], field: 'r' as const, symbol: 'R', unit: '\\Omega', min: 0, max: 1, step: 1, start: 0 };
+    const value: Check = { type: 'value', part: 'R1', quantity: 'current' };
+    const moved = renamedStation(station(value, { slider, instead: station(value) }), to);
+    expect(moved.slider).toMatchObject({ part: 'Ra', also: ['Uq'] });
+    expect(moved.instead?.check).toMatchObject({ part: 'Ra' });
+  });
+
+  it('renames every station of a worksheet, Weiterdenken too', () => {
+    const sheet = renameParts(worksheet, { RL: 'Rlast' });
+    const all = [...sheet.parts.flatMap((p) => p.stations), ...sheet.further];
+    expect(JSON.stringify(all.map((s) => s.check))).not.toMatch(/"part":"RL"/);
+    expect(JSON.stringify(all.map((s) => s.check))).toMatch(/"part":"Rlast"/);
   });
 });
