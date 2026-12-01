@@ -139,6 +139,11 @@ export type ValueCheck = (
   unit?: string;
   /** The value in the circuit after these changes (A22). */
   changes?: Change[];
+  /**
+   * An amount of money in euros, `expected` a plain number: the answer may carry €, EUR or Euro,
+   * or be given in cents (ct).
+   */
+  currency?: boolean;
 };
 
 /** A17: a quantity of a part as measured, LaTeX with its unit. */

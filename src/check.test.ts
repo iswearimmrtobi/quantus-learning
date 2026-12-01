@@ -211,3 +211,14 @@ describe('the stations that work with the circuit', () => {
     expect(await check('6A', { source: 'current', at }, here)).toEqual({ kind: 'right' });
   });
 });
+
+describe('money', () => {
+  const cost: ValueCheck = { expected: '\\frac{1234}{100}', currency: true };
+  it('takes euros with or without their sign, and cents', async () => {
+    for (const answer of ['12.34', '12,34 €', '12.34€', '12.34 EUR', '1234 ct']) expect(await check(answer, cost, context), answer).toEqual({ kind: 'right' });
+    expect(await check('12.00 €', cost, context)).toEqual({ kind: 'wrong' });
+  });
+  it('names the amount with the euro sign', async () => {
+    expect(await solutionValue({ type: 'value', ...cost }, null, context, 'de')).toBe('12{,}34\\,€');
+  });
+});

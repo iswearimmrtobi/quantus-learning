@@ -112,6 +112,8 @@ export function rounded(value: Pick<CircuitValue, 'result' | 'value' | 'unit'> |
   if (!value?.value || !value.unit) return value?.result ?? null;
   const number = Number(Number(value.value).toPrecision(4)).toLocaleString(language === 'de' ? 'de-DE' : 'en-GB', { maximumFractionDigits: 6 });
   // Quantus names units in Unicode: kΩ, µA.
+  // A plain number has the unit 1, which is not written.
+  if (value.unit === '1') return number.replace(',', '{,}');
   const unit = value.unit.replace(/Ω/g, '\\Omega ').replace(/[µμ]/g, '\\mu ');
   return `${number.replace(',', '{,}')}\\,\\mathrm{${unit}}`;
 }
@@ -123,6 +125,14 @@ export const normalized = (answer: string) =>
     // Quantus writes a decimal comma `0{,}05`.
     .replace(/(\d),(\d)/g, '$1{,}$2')
     .replace(/(\d)[eE]([+-]?\d+)/g, '$1\\cdot 10^{$2}');
+
+/** An amount of money as a plain number of euros: `12,50 €` as `12,50`, `35 ct` as `\frac{35}{100}`. */
+export function euros(answer: string): string {
+  const match = /^\s*(.*?)\s*(€|eur|euros?|ct|cents?)?\s*$/i.exec(answer);
+  if (!match) return answer;
+  const [, amount, unit = ''] = match;
+  return /^(ct|cents?)$/i.test(unit) ? `\\frac{${amount}}{100}` : amount;
+}
 
 /** The number an answer starts with, and how many significant digits it was given to. */
 export function leadingNumber(answer: string): { value: number; digits: number } | null {
@@ -145,7 +155,7 @@ const significant = (x: number, digits: number) => Number(x.toPrecision(digits))
  */
 export async function check(answer: string, wanted: ValueCheck, context: Context): Promise<Verdict> {
   const typed = answer;
-  answer = normalized(answer);
+  answer = normalized(wanted.currency ? euros(answer) : answer);
   const expected = await expectedOf(wanted, context);
   if (!expected?.result) return { kind: 'waiting' };
   let given;
@@ -445,8 +455,10 @@ export async function checkEquation(wanted: Check & { type: 'equation' }, typed:
 /** The value the solution of a station names, LaTeX, if it names one. */
 export async function solutionValue(wanted: Check, answer: Answer | null, context: Context, language: string): Promise<string | null> {
   switch (wanted.type) {
-    case 'value':
-      return rounded(await expectedOf(wanted, context), language);
+    case 'value': {
+      const value = rounded(await expectedOf(wanted, context), language);
+      return value && wanted.currency ? `${value}\\,€` : value;
+    }
     case 'own': {
       const own = answer as OwnAnswer | null;
       return own?.part ? rounded(await expectedOf({ part: own.part, quantity: own.quantity }, context), language) : null;
