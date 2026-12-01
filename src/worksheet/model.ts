@@ -296,7 +296,7 @@ export type Check =
    * A27: the circuit drawn in an empty editor with the parts of `palette`; right if Quantus finds it
    * is `circuit` and each of `frames` is drawn around the same parts, with its label.
    */
-  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[] }
+  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[] }
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */
@@ -378,9 +378,10 @@ export type Verdict =
   /**
    * Right, perhaps with warnings: what counts but is not as the figure has it. `names`: the
    * learner's names for quantities (A5 typed, A28) and parts (A27), by the quantity's key or the
-   * part's id; `parts` (A27): the learner's part for each part of the worksheet, by id.
+   * part's id; `parts` (A27): the learner's part for each part of the worksheet, by id; `points`
+   * (A27): where the points the checks name are in the drawing.
    */
-  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string>; parts?: Record<string, string> }
+  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string>; parts?: Record<string, string>; points?: Record<string, Point> }
   /** A27: what keeps the drawing from being the circuit of the text. */
   | { kind: 'drawing'; problem: DrawProblem }
   /** Typed lines (A5 typed, A28): what is wrong with them, and which lines are (by index). */

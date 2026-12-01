@@ -77,9 +77,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
 
   /** The circuit the learner drew (A27) and how their parts pair with the sheet's, once it is right. */
   const drawState = states[DRAW_ID];
-  const drawnRight = drawState?.solved && drawState.verdict?.kind === 'right' ? { drawn: drawState.answer as DrawnCircuit, parts: drawState.verdict.parts ?? {} } : null;
+  const drawnRight = drawState?.solved && drawState.verdict?.kind === 'right' ? { drawn: drawState.answer as DrawnCircuit, parts: drawState.verdict.parts ?? {}, points: drawState.verdict.points } : null;
   /** The sheet in the learner's part names once they drew it. */
-  const worksheet = useMemo(() => (drawnRight ? renameParts(written, drawnRight.parts) : written), [written, drawnRight?.parts]);
+  const worksheet = useMemo(() => (drawnRight ? renameParts(written, drawnRight.parts, drawnRight.points) : written), [written, drawnRight?.parts, drawnRight?.points]);
   /** The frames of the figure: the learner's drawn ones, the right ones once the drawing's solution is seen, else the sheet's. */
   const sheetFrames = useMemo(
     () => (drawnRight ? drawnFrames(referenceFrames(written), drawnRight.drawn.frames) : drawState?.solutionShown ? referenceFrames(written) : written.frames),

@@ -1,4 +1,5 @@
-import type { EditorElement, EditorKind } from '@quantus/circuit/model';
+import { GRID, type EditorElement, type EditorKind } from '@quantus/circuit/model';
+import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
 import type { Change, Check, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
@@ -31,6 +32,16 @@ export function referenceFrames(worksheet: Worksheet): WorksheetFrame[] {
   });
 }
 
+/** The points the checks name on the figure (an equivalent source between A and B), each once. */
+function pointsOf(worksheet: Worksheet): Point[] {
+  const all = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].flatMap((s) => [s, ...(s.instead ? [s.instead] : [])]);
+  const points = all.flatMap((s) => (s.check.type === 'value' && s.check.source !== undefined ? s.check.at : []));
+  return points.filter((p, k) => points.findIndex((q) => q.x === p.x && q.y === p.y) === k);
+}
+
+/** A point as a key of `points` in A27's verdict. */
+export const pointKey = (p: Point) => `${p.x},${p.y}`;
+
 /** The station, first on the sheet: the palette has the kinds of parts the circuit has, and wires. */
 export function drawStation(worksheet: Worksheet): Station {
   const circuit = withRightModels(worksheet);
@@ -43,7 +54,7 @@ export function drawStation(worksheet: Worksheet): Station {
       en: 'Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.',
       de: 'Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.',
     },
-    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette },
+    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette, points: pointsOf(worksheet) },
     devices: ['desktop'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
@@ -57,6 +68,8 @@ export function drawStation(worksheet: Worksheet): Station {
 /** What Quantus's `compare_circuits` answers. */
 export interface Comparison {
   mapping: Record<string, string> | null;
+  /** For each point asked, in grid steps, one of the drawing on the same node. */
+  points?: ({ x: number; y: number } | null)[];
   difference: { kind: 'missing' | 'extra' | 'connection'; part: string } | { kind: 'value'; part: string; reference: string } | null;
 }
 
@@ -81,7 +94,7 @@ const label = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
  * Right, the verdict carries the pairing (`parts`, reference part → learner's) and the learner's
  * names for the parts they renamed.
  */
-export function judgeDrawing(check: { circuit: EditorElement[]; frames: WorksheetFrame[] }, drawn: DrawnCircuit, comparison: Comparison): Verdict {
+export function judgeDrawing(check: { circuit: EditorElement[]; frames: WorksheetFrame[]; points?: Point[] }, drawn: DrawnCircuit, comparison: Comparison): Verdict {
   const { mapping, difference } = comparison;
   if (difference || !mapping) {
     const found = difference ?? { kind: 'connection' as const, part: '' };
@@ -113,11 +126,17 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
     const letters = kind && LETTERS[kind];
     if (letters && !letters.includes(mine[0])) warnings.push({ kind: 'partName', name: partSymbol(mine) });
   }
-  return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs };
+  // The points the checks name, where they are in the drawing (drawing units).
+  const points: Record<string, Point> = {};
+  (check.points ?? []).forEach((p, k) => {
+    const found = comparison.points?.[k];
+    if (found) points[pointKey(p)] = { x: found.x * GRID, y: found.y * GRID };
+  });
+  return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs, points };
 }
 
 /** `station` with every part its check, slider and replacement refer to named by `to`. */
-export function renamedStation(station: Station, to: (id: string) => string): Station {
+export function renamedStation(station: Station, to: (id: string) => string, at: (p: Point) => Point = (p) => p): Station {
   const changes = (list: Change[] | undefined) => list?.map((c) => ({ ...c, part: to(c.part) }));
   const elements = (list: EditorElement[]) => list.map((e) => ({ ...e, id: to(e.id) }));
   const check = ((): Check => {
@@ -128,7 +147,7 @@ export function renamedStation(station: Station, to: (id: string) => string): St
           ...c,
           ...(c.part !== undefined ? { part: to(c.part) } : {}),
           ...(c.between !== undefined ? { between: to(c.between) } : {}),
-          ...(c.source !== undefined ? { network: c.network.map(to) } : {}),
+          ...(c.source !== undefined ? { network: c.network.map(to), at: [at(c.at[0]), at(c.at[1])] } : {}),
           ...(c.changes ? { changes: changes(c.changes) } : {}),
         } as Check;
       case 'tendency':
@@ -151,20 +170,22 @@ export function renamedStation(station: Station, to: (id: string) => string): St
     ...station,
     check,
     ...(station.slider ? { slider: { ...station.slider, part: to(station.slider.part), ...(station.slider.also ? { also: station.slider.also.map(to) } : {}) } } : {}),
-    ...(station.instead ? { instead: renamedStation(station.instead, to) } : {}),
+    ...(station.instead ? { instead: renamedStation(station.instead, to, at) } : {}),
   };
 }
 
 /**
- * The worksheet with its parts renamed as `parts` says (its id → the learner's, from A27's verdict):
- * every check refers to the learner's parts, so the sheet goes on in their drawing.
+ * The worksheet with its parts renamed as `parts` says (its id → the learner's, from A27's verdict)
+ * and the points its checks name moved as `points` says (by `pointKey`): every check refers to the
+ * learner's parts, so the sheet goes on in their drawing.
  */
-export function renameParts(worksheet: Worksheet, parts: Record<string, string>): Worksheet {
+export function renameParts(worksheet: Worksheet, parts: Record<string, string>, points: Record<string, Point> = {}): Worksheet {
   const to = (id: string) => parts[id] ?? id;
+  const at = (p: Point) => points[pointKey(p)] ?? p;
   return {
     ...worksheet,
-    parts: worksheet.parts.map((part) => ({ ...part, stations: part.stations.map((s) => renamedStation(s, to)) })),
-    further: worksheet.further.map((s) => renamedStation(s, to)),
+    parts: worksheet.parts.map((part) => ({ ...part, stations: part.stations.map((s) => renamedStation(s, to, at)) })),
+    further: worksheet.further.map((s) => renamedStation(s, to, at)),
   };
 }
 

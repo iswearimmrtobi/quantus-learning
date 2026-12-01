@@ -3,8 +3,11 @@ import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { Random } from '../generate/random';
 import { withRightModels } from '../worksheet/answers';
-import type { Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { layOut, slotsOf } from '../worksheet/state';
+import { checkDrawing, checkGiven, expectedOf } from '../check';
+import { renameParts, type DrawnCircuit } from '../worksheet/draw';
+import { judgeAsked } from '../worksheet/lines';
+import { namesOf, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
+import { layOut, slotsOf, viewOf } from '../worksheet/state';
 
 /** What the generator tests of a family share; for the tests only. */
 
@@ -47,4 +50,55 @@ export function expectAllOnPhone(worksheet: Worksheet) {
 export async function magnitude(value: CircuitValue | null, unit: string): Promise<number> {
   const plain = await api.evaluate(`\\frac{${value!.result}}{1\\,\\mathrm{${unit}}}`);
   return Math.abs(Number(plain.value));
+}
+
+/**
+ * `circuit` and its frames as a learner might draw them: moved elsewhere on the grid, the parts
+ * renamed by `rename`, the frames labelled in German.
+ */
+export function drawnCopy(circuit: EditorElement[], frames: WorksheetFrame[], rename: (id: string) => string): DrawnCircuit {
+  const moved = (e: EditorElement): EditorElement => ({
+    ...e,
+    id: e.kind === 'wire' ? e.id : rename(e.id),
+    x: e.x + 200,
+    y: e.y + 100,
+    ...(e.x2 !== undefined ? { x2: e.x2 + 200, y2: e.y2! + 100 } : {}),
+    ...(e.bends ? { bends: e.bends.map((p) => ({ x: p.x + 200, y: p.y + 100 })) } : {}),
+  });
+  const ids = new Map(circuit.map((e) => [e.id, e.kind === 'wire' ? e.id : rename(e.id)]));
+  return {
+    elements: circuit.map(moved),
+    frames: frames.map((f) => ({ id: f.id, label: f.label.de ?? f.label.en, members: f.members.map((id) => ids.get(id) ?? id), terminals: [] })),
+  };
+}
+
+/**
+ * The higher levels hold for the worksheet: the Gegeben lines as the text gives them, the names
+ * of what is asked, and the circuit drawn elsewhere under other names all check as right.
+ */
+export async function expectLevelsRight(worksheet: Worksheet) {
+  const stations = slotsOf(layOut(worksheet, 'desktop', viewOf(3))).flatMap((slot) => (slot.station ? [slot.station] : []));
+  for (const { check } of stations) {
+    if (check.type === 'given') {
+      const lines = check.items.map((item) => `${item.names[0]} = ${typeof item.value === 'string' ? item.value : item.value.en}`);
+      expect(await checkGiven(check.items, lines), lines.join('; ')).toMatchObject({ kind: 'right' });
+    } else if (check.type === 'asked') {
+      expect(judgeAsked(check.quantities, check.quantities.map((q) => `${namesOf(q)[0]} = ?`))).toMatchObject({ kind: 'right' });
+    } else if (check.type === 'draw') {
+      const drawn = drawnCopy(check.circuit, check.frames, (id) => `${id}x`);
+      const verdict = await checkDrawing(check, drawn);
+      expect(verdict, JSON.stringify(verdict)).toMatchObject({ kind: 'right' });
+      if (verdict.kind !== 'right') continue;
+      // The sheet goes on in the drawing: an equivalent source between A and B is the same there.
+      const renamed = renameParts(worksheet, verdict.parts!, verdict.points);
+      const before = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
+      const after = [...renamed.parts.flatMap((p) => p.stations), ...renamed.further];
+      for (const [k, station] of before.entries()) {
+        if (station.check.type !== 'value' || station.check.source === undefined) continue;
+        const was = await expectedOf(station.check, { elements: check.circuit, solution: null });
+        const is = await expectedOf(after[k].check as ValueCheck, { elements: drawn.elements, solution: null });
+        expect(is?.value, station.id).toBe(was?.value);
+      }
+    }
+  }
 }

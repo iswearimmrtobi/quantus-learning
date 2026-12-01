@@ -9,6 +9,7 @@ import { checkOrder, rightComponent, withRightModels } from '../worksheet/answer
 import { namesOf, type Station } from '../worksheet/model';
 import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
+import { expectLevelsRight } from './family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -67,6 +68,10 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     const names = figureNames(worksheet);
     const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
     for (const text of texts) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
+  });
+
+  it('checks as right on the higher levels: Gegeben and Gesucht typed, the circuit drawn', async () => {
+    await expectLevelsRight(worksheet);
   });
 
   it('links only info cards it has', () => {
