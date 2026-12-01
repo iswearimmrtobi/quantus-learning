@@ -75,6 +75,14 @@ fn checks_a_typed_equation_and_names_the_term_that_is_off() {
 }
 
 #[test]
+fn samples_a_function_and_tabulates_it() {
+    let sampled = call("sample_function", json!({ "request": { "latex": "x^2", "xMin": 0.0, "xMax": 2.0, "samples": 20, "yMin": 0.0, "yMax": 4.0 } })).unwrap();
+    assert!(!sampled["segments"].as_array().unwrap().is_empty(), "{sampled}");
+    let table = call("value_table", json!({ "request": { "latex": "x^2", "from": "3", "to": "3", "step": "1" } })).unwrap();
+    assert_eq!(table["rows"][0]["yValue"], 9.0, "{table}");
+}
+
+#[test]
 fn gives_the_equivalent_source_between_two_terminals() {
     // 10 V with 2 Ω above and 2 Ω below A: U_0 = 5 V, R_i = 1 Ω.
     let request = json!({ "request": { "elements": [

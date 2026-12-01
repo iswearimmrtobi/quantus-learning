@@ -35,6 +35,8 @@ pub fn run(store: &mut SessionStore, command: &str, mut args: Json) -> Result<St
         "solve_circuit" => answer(api::solve_circuit(&settings, &take(&mut args, "request")?)),
         "solve_kirchhoff" => answer(api::kirchhoff(&settings, &take(&mut args, "request")?)),
         "check_equation" => answer(api::check_equation(&take(&mut args, "request")?)),
+        "sample_function" => answer(api::sample_function(&settings, &take(&mut args, "request")?)),
+        "value_table" => answer(api::value_table(&settings, &take(&mut args, "request")?)),
         "solve_linear_system" => answer(api::linear_system(&settings, &take(&mut args, "request")?)),
         "constants" => ok(api::constants(settings.language)),
         "conversion_units" => ok(api::conversion_units(settings.language)),
