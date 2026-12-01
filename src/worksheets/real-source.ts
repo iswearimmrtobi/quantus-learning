@@ -901,7 +901,7 @@ export function makeRealSource(random: Random, given: string): Worksheet {
                 },
               },
             ],
-            solution: { en: 'A source voltage $ with the inner resistance $ in series.', de: 'Eine Quellenspannung $ mit dem Innenwiderstand $ in Reihe.' },
+            solution: { en: 'A source voltage $\\sym{Uq}$ with the inner resistance $\\sym{Ri}$ in series.', de: 'Eine Quellenspannung $\\sym{Uq}$ mit dem Innenwiderstand $\\sym{Ri}$ in Reihe.' },
           },
           whyDrop(random, scenario),
         ],
