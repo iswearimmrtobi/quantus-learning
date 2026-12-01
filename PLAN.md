@@ -137,15 +137,43 @@ parts are which real component.
 Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results
 (design/exercise-types.md § E).
 
-- [ ] 10.1 Exam task model: a scenario with parts a), b), c) … drawn from the families' stations;
-      later parts use earlier results
-- [ ] 10.2 Carried results (Folgefehler): a later part checked against the learner's own wrong
-      earlier value, and the feedback says so
-- [ ] 10.3 Exam mode: level 4 (M14), points per part in the Protokoll
-- [ ] 10.4 Unlocked by the family dependencies, or at once from a teacher link
-- [ ] 10.5 Wohnmobil (B6, B3, B5, B22, B2, B10)
-- [ ] 10.6 Werkstatt
-- [ ] 10.7 Fahrrad
+**How it is built.** An exam is a scenario told once and parts a), b), c) …, each a family's
+worksheet made in that scenario (the family's own stations, a few kept by id, with its own circuit
+and figure). The families take the exam's scenario and the values that run through it, and a
+quantity carried from an earlier part instead of a value of the text. The exam page shows the
+story, a tab per part with the part's worksheet, and the exam's Protokoll with the points.
+
+- [ ] 10.1 Exam task model
+  - [ ] `Exam`, `ExamPart`, `Carry`, `ExamGenerator`; `examSheet(worksheet, keep)`: a family's
+        worksheet with only the stations kept, the models that complete its figure, and no locks
+        on stations left out; tests
+  - [ ] The exam page: the story, a tab per part with its worksheet, progress kept per part
+  - [ ] `#/exam/<id>?seed=…` in routes and the teacher's link
+- [ ] 10.2 Carried results (Folgefehler)
+  - [ ] `carriedChanges`: the learner's own wrong earlier answers, as changes to a later part's
+        circuit; tests
+  - [ ] The value check: wrong against the task, right against the circuit with the learner's
+        earlier results, is right and says so ("mit deinem Ergebnis aus a)"); tests
+  - [ ] The exam page passes the carried changes, in the learner's part names once drawn; a
+        carried part is open in A27
+- [ ] 10.3 Exam mode
+  - [ ] Practice (the learner's level) or exam (level 4), chosen on the exam page and in the link
+  - [ ] Points: 2 for a station right the first time, 1 when right later, a carried result
+        counts; per part in the tabs and in the exam's Protokoll (copied as text too); tests
+- [ ] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
+      listed under the lessons; tests
+- [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10)
+  - [ ] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
+  - [ ] Scenarios "Wohnmobil" where a family has none: B3 the cable to the fridge, B5 fridge,
+        lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts),
+        B10 the solar panel charging while the fridge runs
+  - [ ] B3 and B10 take the fridge and the battery's inner resistance carried from a)
+  - [ ] The exam: a) the battery from two measurements, b) the drop on the 5 m cable, c) total
+        current and the fuse, d) the night on the battery, e) Kirchhoff with the solar panel;
+        generator tests (every part solves, given values in the text, carried results check)
+  - [ ] Checked in the browser, practice and exam mode
+- [ ] 10.6 Werkstatt (B6, B3, B8): the tool battery, the extension reel, the loaded divider of a sensor
+- [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
 - [ ] 10.8 Smart Home (after M11)
 
 ## M11 Digital
