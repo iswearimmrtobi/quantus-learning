@@ -112,7 +112,7 @@ parts are which real component.
       lines and a reshuffled, renamed copy of the circuit check as right
   - [x] B2 Energy and cost
   - [x] B3 Line resistance
-  - [ ] B4 Series
+  - [x] B4 Series
   - [ ] B5 Parallel
   - [ ] B7 Mixed networks
   - [ ] B8 Divider

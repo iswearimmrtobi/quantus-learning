@@ -3,11 +3,11 @@ import { loop, parallel, part, series, type Net } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Change, ChoiceOption, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
+import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
 import { buildStation, withoutWires } from './building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from './components';
-import { OHM, POWER, SERIES_CARD } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { OHM, POWER, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { writer } from './text';
 
 /**
@@ -332,6 +332,36 @@ function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Lo
   }
 }
 
+/** A link's voltage as a symbol: `U_1` for `R_1`, `U_F` for the LED's drop. */
+const voltageOf = (link: Link) => (link.drop ? link.symbol : link.symbol.replace(/^R/, 'U'));
+
+/** A5: the supply (or the voltage measured), the current where given, and each part the text names. */
+function givenOf(scenario: Scenario, c: Chain, given: string, say: Say): Given[] {
+  const value = (key: 'u' | 'i' | 'um') => say((v) => v[key], (v) => v[key]);
+  const measured = c.links.find((l) => l.id === scenario.measured)!;
+  const shown = c.links.filter((l) => given !== 'current' || !scenario.unknown.includes(l.id));
+  // Where every part is unknown (the lamps of a chain), the text gives none of them.
+  const parts: Given[] = knownList(c, scenario, given, 'en')
+    ? shown.map((l) => ({
+        id: l.id,
+        symbol: l.symbol,
+        value: { en: tex(l.drop ? volts(l.value) : ohms(l.value), 'en'), de: tex(l.drop ? volts(l.value) : ohms(l.value), 'de') },
+      }))
+    : [];
+  return [
+    ...(given === 'voltage' ? [{ id: `U${measured.id}`, symbol: voltageOf(measured), value: value('um') }] : [{ id: 'U', symbol: 'U', value: value('u') }]),
+    ...(given === 'current' ? [{ id: 'I', symbol: 'I', value: value('i') }] : []),
+    ...parts,
+  ];
+}
+
+/** A28: what the task asks, as the variant has it. */
+function askedOf(given: string, measured: Link, unknown: Link): Named[] {
+  if (given === 'current') return [{ id: `U${unknown.id}`, symbol: voltageOf(unknown) }, { id: unknown.id, symbol: unknown.symbol }];
+  if (given === 'voltage') return [{ id: 'I', symbol: 'I' }, { id: 'U', symbol: 'U' }];
+  return [{ id: 'Rges', symbol: 'R_{\\mathrm{ges}}', names: ['R_{\\mathrm{ges}}', 'R_g'] }, { id: 'I', symbol: 'I' }, { id: `U${measured.id}`, symbol: voltageOf(measured) }];
+}
+
 /** The value stations of part b), as the variant asks. */
 function calculations(scenario: Scenario, c: Chain & { exact: Record<string, string> }, given: string): Station[] {
   const resistors = c.links.filter((l) => !l.drop);
@@ -552,7 +582,10 @@ export function makeSeries(random: Random, given: string): Worksheet {
     frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Calculation', de: 'a) Berechnung' }, stations: [...calculations(scenario, c, given), ownStation([])] },
+      {
+        title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        stations: [givenStation(givenOf(scenario, c, given, say)), askedStation(askedOf(given, measured, unknown)), ...calculations(scenario, c, given), ownStation([])],
+      },
       {
         title: { en: 'b) A change', de: 'b) Eine Änderung' },
         stations: [
@@ -571,7 +604,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
       },
     ],
     further: [breakStation(random, scenario)],
-    cards: [SERIES_CARD, OHM, POWER],
+    cards: [SERIES_CARD, OHM, POWER, QUANTITIES],
   };
   // Drawn after the rest, so that a seed gives the stations above as it did before these came.
   const building = buildingFor(random, scenario, c, links, circuit.elements, say);
