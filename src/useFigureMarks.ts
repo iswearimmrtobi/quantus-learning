@@ -126,6 +126,11 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
         return { node: (point: Point) => edit(markKey.junction(point), (d) => ({ ...d, junctions: toggleJunction(d.junctions, point) })) };
       case 'loops':
         return { face: (face: Face) => setOwn((d) => ({ ...d, loops: cycleLoop(d.loops, face) })) };
+      case 'fault': {
+        // A tap picks a part or wire; a tap on it again lets it go.
+        const pick = (element: EditorElement) => setOwn((d) => ({ ...d, tapped: d.tapped === element.id ? undefined : element.id }));
+        return { part: pick, wire: pick };
+      }
       default:
         return undefined;
     }
@@ -161,6 +166,9 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
         break;
       case 'loops':
         setOwn((d) => ({ ...d, loops: right.loops }));
+        break;
+      case 'fault':
+        setOwn((d) => ({ ...d, tapped: (station.check as { part: string }).part }));
         break;
     }
     setWrong(new Set());

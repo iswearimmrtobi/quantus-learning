@@ -24,6 +24,7 @@ export function emptyAnswer(check: Check): Answer {
     case 'arrows':
     case 'junctions':
     case 'loops':
+    case 'fault':
       // The marks on the figure are the answer.
       return '';
   }
@@ -58,6 +59,8 @@ export function ready(check: Check, answer: Answer): boolean {
     case 'junctions':
     case 'loops':
       return true;
+    case 'fault':
+      return !!(answer as { tapped?: string }).tapped;
   }
 }
 

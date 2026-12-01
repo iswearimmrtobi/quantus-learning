@@ -183,6 +183,10 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     case 'junctions':
     case 'loops':
       return null;
+    case 'fault': {
+      const tapped = context.drawing?.tapped;
+      return <span className="learn-muted">{tapped ? t('fault.tapped', { part: tapped }) : t('fault.tap')}</span>;
+    }
     case 'table': {
       const cells = answer as Record<string, string>;
       const wrong = verdict?.kind === 'cells' ? verdict.cells : {};

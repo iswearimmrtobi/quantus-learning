@@ -1,11 +1,11 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff, type LearnerResult } from '@quantus/api';
-import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
+import { terminals, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
 import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkItems, checkModel, tableKeys } from './worksheet/answers';
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
-import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
+import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Tendency, ValueCheck, Verdict } from './worksheet/model';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
 export interface Context {
@@ -235,6 +235,11 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       return checkTable(wanted, answer as Record<string, string>, context);
     case 'balance':
       return checkBalance(answer as Record<string, string>, context);
+    case 'fault': {
+      const tapped = (answer as Drawing).tapped;
+      if (!tapped) return { kind: 'waiting' };
+      return (await faultFits(tapped, wanted.readings, context.elements)) ? { kind: 'right' } : { kind: 'notFault' };
+    }
     case 'reduce': {
       const { network, error } = replay(networkOf(context.elements, wanted.source), (answer as Reduction).steps);
       if (error) return { kind: 'step', ...error };
@@ -296,6 +301,52 @@ export async function checkBalance(answer: Record<string, string>, context: Cont
     first ??= verdict;
   }
   return first!;
+}
+
+/** A part replaced by an ideal wire between its terminals. */
+function bridged(element: EditorElement): Partial<EditorElement> {
+  const { a, b } = terminals(element);
+  return { kind: 'wire', r: undefined, x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
+}
+
+/** A17: the faults a part can have: broken, bridged, or a source the wrong way round. */
+export function faultsOf(element: EditorElement): Change[][] {
+  const broken: Change[] = [{ part: element.id, remove: true }];
+  switch (element.kind) {
+    case 'resistor':
+      return [broken, [{ part: element.id, set: bridged(element) }]];
+    case 'voltageSource':
+    case 'currentSource':
+      return [[{ part: element.id, set: { rotation: (element.rotation + 2) % 4 } }], broken];
+    default:
+      return [broken];
+  }
+}
+
+/** Whether a fault of `part` makes the circuit give every reading. */
+export async function faultFits(part: string, readings: Reading[], elements: EditorElement[]): Promise<boolean> {
+  const element = elements.find((e) => e.id === part);
+  if (!element) return false;
+  for (const changes of faultsOf(element)) {
+    const after = await solveChanged(elements, changes);
+    if (!after) continue;
+    let fits = true;
+    for (const reading of readings) {
+      const value = valueOf(after, reading.part, reading.quantity);
+      const measured = await api.evaluate(reading.value);
+      if (!value?.result) {
+        fits = Number(measured.value) === 0;
+      } else {
+        const ratio = await api.evaluate(`\\frac{\\left|${value.result}\\right|}{\\left|${reading.value}\\right|}`).catch(() => null);
+        fits = ratio !== null && Math.abs(Number(ratio.value) - 1) <= 0.01;
+        // Zero read, zero there.
+        if (ratio === null) fits = Number(measured.value) === 0 && Number(value.value) === 0;
+      }
+      if (!fits) break;
+    }
+    if (fits) return true;
+  }
+  return false;
 }
 
 /** A9: the equation typed, checked by the engine against the rules in the learner's marks. */

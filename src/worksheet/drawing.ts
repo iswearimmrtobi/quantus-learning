@@ -19,6 +19,8 @@ export interface Drawing {
   /** The points marked as junctions, drawing units, in the order marked. */
   junctions: Point[];
   loops: DrawnLoop[];
+  /** A17: the part or wire tapped as the faulty one. */
+  tapped?: string;
 }
 
 export interface Span {

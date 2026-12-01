@@ -187,7 +187,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
               onChange={(next) => !changes && setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
               incomplete={incomplete}
               values={changes !== null}
-              marked={changes?.map((c) => c.part)}
+              marked={changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
               aids={aids}
               language={language}
               onSolved={solved}

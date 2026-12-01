@@ -71,7 +71,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A16' | 'A22';
+export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A16' | 'A17' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -109,6 +109,13 @@ export type ValueCheck = (
   /** The value in the circuit after these changes (A22). */
   changes?: Change[];
 };
+
+/** A17: a quantity of a part as measured, LaTeX with its unit. */
+export interface Reading {
+  part: string;
+  quantity: Quantity;
+  value: string;
+}
 
 /** A1: one of the small schematics to choose from, put into the placeholder frame when chosen. */
 export interface ModelOption {
@@ -198,10 +205,16 @@ export type Check =
    * parallel, star–delta) until one resistance is left; every step must hold where it is taken.
    */
   | { type: 'reduce'; source: string }
+  /**
+   * A17: the faulty part, tapped on the figure. Right if a fault there (broken, bridged, or a source
+   * the wrong way round) makes the circuit give every reading; a reading of zero fits a part taken out.
+   * `part` is the one the task was made with, which the solution shows.
+   */
+  | { type: 'fault'; readings: Reading[]; part: string }
   | { type: 'equation'; rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
 
 /** The stations that are answered on the figure. */
-export const ON_FIGURE = ['arrows', 'junctions', 'loops'] as const;
+export const ON_FIGURE = ['arrows', 'junctions', 'loops', 'fault'] as const;
 export const onFigure = (check: Check): check is Extract<Check, { type: (typeof ON_FIGURE)[number] }> => (ON_FIGURE as readonly string[]).includes(check.type);
 
 /**
@@ -221,6 +234,8 @@ export type Verdict =
   /** A16: a step that does not hold (by its index), or steps that leave more than one resistance. */
   | { kind: 'step'; step: number; error: StepError }
   | { kind: 'notReduced' }
+  /** A17: no fault of the part tapped gives the readings. */
+  | { kind: 'notFault' }
   /** A9: one term with the wrong sign, one too many or one missing (LaTeX). */
   | { kind: 'term'; slip: 'sign' | 'extra' | 'missing'; term: string }
   /** A9: quantities the circuit does not have. */
