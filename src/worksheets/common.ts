@@ -1,5 +1,5 @@
 import type { Localized } from '../texts';
-import type { Station } from '../worksheet/model';
+import type { Named, Station } from '../worksheet/model';
 
 /** What the generated worksheets share: the line under the title, the figure's caption, A11. */
 
@@ -34,4 +34,28 @@ export const ownStation = (after: string[]): Station => ({
     { text: { en: "Ohm's law links the three at each resistor.", de: 'An jedem Widerstand verbindet das ohmsche Gesetz die drei.' }, card: 'ohm' },
   ],
   solution: { en: 'The value of the quantity you chose:', de: 'Der Wert der gewählten Größe:' },
+});
+
+/**
+ * A28 "What is asked?": the quantities the task asks for, a line each in the typed lines (from
+ * level 2); the names typed join the learner's names. `after`: the stations it waits for.
+ */
+export const askedStation = (quantities: Named[], after: string[] = []): Station => ({
+  id: 'asked',
+  kind: 'A28',
+  title: { en: 'What is asked?', de: 'Was ist gesucht?' },
+  question: {
+    en: 'Write down the quantities the task asks for, a line each, such as $I = ?$.',
+    de: 'Schreibe die Größen auf, nach denen die Aufgabe fragt, eine Zeile je Größe, etwa $I = ?$.',
+  },
+  check: { type: 'asked', quantities },
+  placeholder: 'I = ?',
+  after,
+  cards: ['quantities'],
+  hints: [
+    { text: { en: 'Read the tasks again: what are you to work out?', de: 'Lies die Teilaufgaben noch einmal: Was sollst du ausrechnen?' } },
+    { text: { en: '“Calculate the current” asks for $I$; “which power” for $P$.', de: '„Berechne den Strom“ fragt nach $I$, „welche Leistung“ nach $P$.' }, card: 'quantities' },
+    { text: { en: 'Take the symbol of each quantity, with the index the figure gives it.', de: 'Nimm das Formelzeichen jeder Größe, mit dem Index, den das Schaltbild ihr gibt.' } },
+  ],
+  solution: { en: 'The quantities asked:', de: 'Die gesuchten Größen:' },
 });
