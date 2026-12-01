@@ -232,13 +232,25 @@ body {
   border-top: 1px solid var(--learn-line);
   background: var(--learn-paper);
 }
-.learn-footer a {
+.learn-footer a,
+.learn-app .learn-footer .learn-link-button {
   color: var(--learn-blue);
   font-weight: 600;
   text-decoration: none;
 }
-.learn-footer a:hover {
+.learn-footer a:hover,
+.learn-app .learn-footer .learn-link-button:hover {
   text-decoration: underline;
+}
+/* "Privacy" opens a dialog, so it is a button, but it reads as the footer's links. */
+.learn-app .learn-footer .learn-link-button {
+  padding: 0;
+  min-height: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .learn-home {

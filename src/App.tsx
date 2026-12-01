@@ -9,6 +9,7 @@ import { sheetKey, useProgress } from './progress';
 import { familiesDone } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
+import { Privacy } from './Privacy';
 import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
@@ -48,6 +49,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [route, go, replace] = useRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const progress = useProgress();
   const from = route.kind === 'lesson' && route.id === PRACTICE_ID ? route.from?.join(',') : undefined;
   /** The "Gemischte Übung" from the families its link names. */
@@ -158,8 +160,13 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
           {t('footer.licenses')}
         </a>
+        {' · '}
+        <button className="learn-link-button" onClick={() => setPrivacyOpen(true)}>
+          {t('footer.privacy')}
+        </button>
       </footer>
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
+      {privacyOpen && <Privacy onClose={() => setPrivacyOpen(false)} />}
     </div>
   );
 }
