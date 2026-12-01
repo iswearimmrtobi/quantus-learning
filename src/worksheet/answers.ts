@@ -17,6 +17,8 @@ export function emptyAnswer(check: Check): Answer {
       return {};
     case 'choice':
       return [];
+    case 'reduce':
+      return { steps: [] };
     case 'signs':
       return {};
     case 'arrows':
@@ -46,6 +48,8 @@ export function ready(check: Check, answer: Answer): boolean {
       return check.quantities.every((q) => (answer as Record<string, string>)[q.id]);
     case 'signs':
       return Object.keys(answer as Record<string, string>).length > 0;
+    case 'reduce':
+      return (answer as { steps?: unknown[] }).steps !== undefined && ((answer as { steps: unknown[] }).steps.length > 0);
     case 'table':
       return tableKeys(check).every((key) => (answer as Record<string, string>)[key]?.trim());
     case 'balance':

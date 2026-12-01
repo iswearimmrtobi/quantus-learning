@@ -837,3 +837,24 @@ body {
     width: 5.5em;
   }
 }
+
+/* A16: the steps taken, the resistances left, the kinds of step. */
+.learn-reduce {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 100%;
+}
+.learn-reduce-steps {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.learn-reduce p {
+  margin: 0;
+}
+.learn-reduce-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

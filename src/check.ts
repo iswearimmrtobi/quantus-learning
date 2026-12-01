@@ -3,6 +3,7 @@ import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
 import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkItems, checkModel, tableKeys } from './worksheet/answers';
 import { equationRequest, equationVerdict } from './worksheet/equations';
+import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
 
@@ -56,11 +57,29 @@ export async function solveChanged(elements: EditorElement[], changes: Change[])
 export const valueOf = (solution: Kirchhoff | null, part: string, quantity: Quantity): CircuitValue | null =>
   solution?.elements.find((e) => e.id === part)?.[quantity] ?? null;
 
+/** The engine's reduction of the network the source `source` feeds: its resistance and merges. */
+export async function equivalentOf(elements: EditorElement[], source: string) {
+  const feed = elements.find((e) => e.id === source);
+  if (!feed) return null;
+  const request = toKirchhoffRequest(elements.filter((e) => e.id !== source));
+  const ends = toKirchhoffRequest([feed]).elements[0];
+  try {
+    const solved = await api.solveKirchhoff({ ...request, terminals: [ends.pa, ends.pb] });
+    return solved.equivalent ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** What `wanted` asks for, as the engine has it: a LaTeX result, and the number and unit if known. */
 export async function expectedOf(wanted: ValueCheck, context: Context): Promise<Pick<CircuitValue, 'result' | 'value' | 'unit'> | null> {
   if (wanted.expected !== undefined) {
     const value = await api.evaluate(wanted.expected);
     return { result: wanted.expected, value: value.value, unit: value.unit };
+  }
+  if (wanted.between !== undefined) {
+    const resistance = (await equivalentOf(context.elements, wanted.between))?.resistance;
+    return resistance?.result ? resistance : null;
   }
   const solution = wanted.changes ? await solveChanged(context.elements, wanted.changes) : context.solution;
   const value = valueOf(solution, wanted.part, wanted.quantity);
@@ -216,6 +235,11 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       return checkTable(wanted, answer as Record<string, string>, context);
     case 'balance':
       return checkBalance(answer as Record<string, string>, context);
+    case 'reduce': {
+      const { network, error } = replay(networkOf(context.elements, wanted.source), (answer as Reduction).steps);
+      if (error) return { kind: 'step', ...error };
+      return isReduced(network) ? { kind: 'right' } : { kind: 'notReduced' };
+    }
   }
 }
 
@@ -313,6 +337,8 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
       const head = wanted.quantities.map((q) => LETTER[q]).join(' & ');
       return `\\begin{array}{l${'r'.repeat(wanted.quantities.length)}} & ${head} \\\\ \\hline ${rows.join(' \\\\ ')} \\end{array}`;
     }
+    case 'reduce':
+      return (await equivalentOf(context.elements, wanted.source))?.latex ?? null;
     case 'balance': {
       const ways = await balancesOf(context);
       return ways ? `\\sum P_{\\mathrm{gen}} = ${rounded((await expectedOf({ expected: ways[0].generated }, context)), language)} = \\sum P_{\\mathrm{cons}}` : null;

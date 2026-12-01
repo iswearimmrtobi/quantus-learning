@@ -1,11 +1,13 @@
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { ruleOf, type Context } from './check';
 import type { Tool } from './useFigureMarks';
+import { ReduceInput } from './ReduceInput';
 import { Rich } from './Rich';
 import { PLACEHOLDER } from './worksheets/common';
 import { useLearnT, useLocalized } from './texts';
 import { Katex } from '@quantus/components/Katex';
 import { MathField } from '@quantus/components/MathField';
+import type { Reduction } from './worksheet/reduce';
 import type { Answer, Check, OwnAnswer, Quantity, Tendency, Verdict } from './worksheet/model';
 
 interface Props {
@@ -242,6 +244,8 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
         </span>
       );
     }
+    case 'reduce':
+      return <ReduceInput id={id} source={check.source} elements={context.elements} answer={answer as Reduction} onAnswer={onAnswer} disabled={disabled} />;
     case 'equation':
       return (
         <span className="learn-equation">

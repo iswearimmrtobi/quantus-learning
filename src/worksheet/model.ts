@@ -4,6 +4,7 @@ import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
+import type { Reduction, StepError } from './reduce';
 
 /**
  * A worksheet (design/layout.md): one task family's scenario on a circuit, its parts a), b), c)
@@ -70,7 +71,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A22';
+export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A16' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -91,7 +92,12 @@ export type Tendency = 'up' | 'down' | 'same';
  * A10, A14, A22: a value with its unit, checked against the engine's value of a part's quantity,
  * or against a fixed one (`expected`, LaTeX).
  */
-export type ValueCheck = ({ part: string; quantity: Quantity; expected?: never } | { expected: string; part?: never; quantity?: never }) & {
+export type ValueCheck = (
+  | { part: string; quantity: Quantity; expected?: never; between?: never }
+  | { expected: string; part?: never; quantity?: never; between?: never }
+  /** The resistance the rest of the circuit has between the terminals of the source `between`. */
+  | { between: string; part?: never; quantity?: never; expected?: never }
+) & {
   /** How far the answer may be off, relatively; 1 % by default. */
   tolerance?: number;
   /** An estimate: right within this factor either way (A14). */
@@ -187,6 +193,11 @@ export type Check =
    * charged may count either way: as a source giving negative power, or as taking power.
    */
   | { type: 'balance' }
+  /**
+   * A16: the resistor network seen from the source `source`, reduced step by step (series,
+   * parallel, star–delta) until one resistance is left; every step must hold where it is taken.
+   */
+  | { type: 'reduce'; source: string }
   | { type: 'equation'; rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
 
 /** The stations that are answered on the figure. */
@@ -207,6 +218,9 @@ export type Verdict =
   | { kind: 'some'; wrong: string[] }
   /** A12, A13: what each cell's check said, by its key. */
   | { kind: 'cells'; cells: Record<string, Verdict> }
+  /** A16: a step that does not hold (by its index), or steps that leave more than one resistance. */
+  | { kind: 'step'; step: number; error: StepError }
+  | { kind: 'notReduced' }
   /** A9: one term with the wrong sign, one too many or one missing (LaTeX). */
   | { kind: 'term'; slip: 'sign' | 'extra' | 'missing'; term: string }
   /** A9: quantities the circuit does not have. */
@@ -227,7 +241,7 @@ export interface OwnAnswer {
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
  * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing;
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction;
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {

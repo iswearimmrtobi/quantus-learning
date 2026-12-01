@@ -65,6 +65,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
         .join(' ');
     case 'term':
       return t(`check.term.${verdict.slip}`, { term: verdict.term });
+    case 'step':
+      return t(`reduce.${verdict.error}`);
     case 'symbols':
       return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
     case 'marks':
