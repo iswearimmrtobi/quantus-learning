@@ -6,8 +6,9 @@ import { AIDS_OFF, type Aids } from './settings';
  * lesson list for anything else. `seed` fixes the generated task, `given` the variant of what it
  * gives (drawn from the seed without it); `aids` (the aids that are on, by name,
  * comma-separated, or `none`) overrides the settings, so a link can fix them, e.g. for a test.
+ * `from` names the task families a "Gemischte Übung" draws from, comma-separated.
  */
-export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; aids?: Aids };
+export type Route = { kind: 'lessons' } | { kind: 'lesson'; id: string; seed?: string; given?: string; aids?: Aids; from?: string[] };
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -21,6 +22,8 @@ export function parseRoute(hash: string): Route {
   if (seed) route.seed = seed;
   const given = params.get('given');
   if (given) route.given = given;
+  const from = params.get('from');
+  if (from) route.from = from.split(',').filter(Boolean);
   const aids = params.get('aids');
   if (aids !== null) {
     const on = new Set(aids.split(','));
@@ -34,6 +37,7 @@ export function routeHash(route: Route): string {
   const params = new URLSearchParams();
   if (route.seed) params.set('seed', route.seed);
   if (route.given) params.set('given', route.given);
+  if (route.from?.length) params.set('from', route.from.join(','));
   if (route.aids) {
     const on = AID_NAMES.filter((name) => route.aids![name]);
     params.set('aids', on.length ? on.join(',') : 'none');

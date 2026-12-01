@@ -36,6 +36,8 @@
     "path.repeat": "Wiederholen",
     "path.repeat.note": "Beim letzten Mal {n} Stationen verpasst",
     "path.repeat.one": "Beim letzten Mal eine Station verpasst",
+    "practice": "Gemischte Übung",
+    "practice.note": "Einige Stationen aus einem Thema, das du schon kannst: {families}",
     "task": "Aufgabe",
     "device.notOffered": "Nur auf größerem Bildschirm.",
     "answer": "Deine Antwort",

@@ -5,7 +5,9 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed, Random } from './generate/random';
 import { LessonList } from './LessonList';
-import { sheetKey } from './progress';
+import { sheetKey, useProgress } from './progress';
+import { familiesDone } from './worksheet/families';
+import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
 import { useLearnSettings } from './settings';
@@ -44,13 +46,26 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [route, go, replace] = useRoute();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
+  const progress = useProgress();
+  const from = route.kind === 'lesson' && route.id === PRACTICE_ID ? route.from?.join(',') : undefined;
+  /** The "Gemischte Übung" from the families its link names. */
+  const practiced = useMemo(() => {
+    const families = from?.split(',') ?? [];
+    const lessons = WORKSHEETS.filter((w) => families.includes(w.family));
+    return lessons.length ? practice(lessons) : undefined;
+  }, [from]);
   // An unknown lesson shows the list, as any unknown route does.
-  const generator = route.kind === 'lesson' ? WORKSHEETS.find((w) => w.id === route.id) : undefined;
+  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : WORKSHEETS.find((w) => w.id === route.id);
   const seed = route.kind === 'lesson' ? route.seed : undefined;
-  // A lesson opened without a seed gets one, so its link gives the same task again.
+  // A lesson opened without a seed gets one, so its link gives the same task again; a practice
+  // without families draws from the ones done, or the first if none is.
   useEffect(() => {
-    if (generator && route.kind === 'lesson' && !route.seed) replace({ ...route, seed: newSeed() });
-  }, [generator, route, replace]);
+    if (route.kind !== 'lesson') return;
+    if (route.id === PRACTICE_ID && !route.from?.length) {
+      const done = [...familiesDone(progress, WORKSHEETS)];
+      replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [WORKSHEETS[0].family] });
+    } else if (generator && !route.seed) replace({ ...route, seed: newSeed() });
+  }, [generator, route, replace, progress]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
   const drawn = useMemo(() => {
@@ -79,7 +94,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.
-            key={`${worksheet.id}?${route.seed ?? ''}&${chosen ?? ''}`}
+            key={sheetKey(generator.id, seed!, chosen, route.from)}
             worksheet={worksheet}
             variants={generator.given}
             given={chosen}
@@ -88,7 +103,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             aids={aids}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
-            progressKey={sheetKey(generator.id, seed!, chosen)}
+            progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
             lesson={generator.id}
             seed={seed!}
           />

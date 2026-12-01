@@ -36,6 +36,8 @@
     "path.repeat": "Repeat",
     "path.repeat.note": "{n} stations missed last time",
     "path.repeat.one": "One station missed last time",
+    "practice": "Mixed practice",
+    "practice.note": "A few stations from a topic you have done: {families}",
     "task": "Task",
     "device.notOffered": "Only on a larger screen.",
     "answer": "Your answer",

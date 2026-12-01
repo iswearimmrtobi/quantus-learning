@@ -188,13 +188,15 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>
-            <ol type="a">
-              {worksheet.tasks.map((task, index) => (
-                <li key={index}>
-                  <Rich text={local(task)} />
-                </li>
-              ))}
-            </ol>
+            {worksheet.tasks.length > 0 && (
+              <ol type="a">
+                {worksheet.tasks.map((task, index) => (
+                  <li key={index}>
+                    <Rich text={local(task)} />
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
             <LearnCircuit

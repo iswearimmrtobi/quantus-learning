@@ -5,6 +5,7 @@ import { familiesDone, waitsFor } from './worksheet/families';
 import { learningPath, type Step } from './worksheet/path';
 import type { WorksheetGenerator } from './worksheet/model';
 import { WORKSHEETS } from './worksheets';
+import { PRACTICE_ID } from './worksheets/practice';
 
 /**
  * The task families, shown for the start page and any route that names none: the ones offered,
@@ -22,6 +23,18 @@ export function LessonList() {
       <h1>{t('lessons')}</h1>
       <p className="learn-muted">{t('lessons.intro')}</p>
       <Path steps={learningPath(progress, WORKSHEETS)} />
+      {done.size > 0 && (
+        <ul className="learn-practice">
+          <li>
+            <a href={routeHash({ kind: 'lesson', id: PRACTICE_ID, from: WORKSHEETS.filter((w) => done.has(w.family)).map((w) => w.family) })}>
+              <span className="learn-lesson-title">
+                {t('practice')}
+                <span className="learn-muted learn-builds-on">{t('practice.note', { families: [...done].join(', ') })}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      )}
       <LessonLinks lessons={offered} done={done} />
       {later.length > 0 && (
         <>

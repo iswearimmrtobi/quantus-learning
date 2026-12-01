@@ -28,6 +28,7 @@ describe('routes', () => {
       { kind: 'lesson', id: 'kirchhoff-rules', seed: '7', given: 'terminal' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: 'a b', aids: { ...AIDS_OFF, currentArrows: true, working: true } },
       { kind: 'lesson', id: 'kirchhoff-rules', aids: AIDS_OFF },
+      { kind: 'lesson', id: 'practice', seed: '7', from: ['B1', 'B4'] },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
     expect(routeHash(routes[4])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
