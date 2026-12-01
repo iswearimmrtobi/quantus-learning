@@ -62,7 +62,7 @@ parts are which real component.
   finish the task (B10, B6's loop, networks that need them), never on a sheet like B1; the level
   decides whether the editor or the learner draws them.
 
-- [ ] 14.1 Docs: design/exercise-types.md gets the levels (§ C Difficulty), A5 typed, A27 Draw the
+- [x] 14.1 Docs: design/exercise-types.md gets the levels (§ C Difficulty), A5 typed, A27 Draw the
       circuit from the text, A28 What is asked, and the rule for A2–A4
 - [ ] 14.2 Levels
   - [ ] `level` (1–4) and `custom` aids in `src/settings.ts`; `aidsOf`; saved aids migrate (all on

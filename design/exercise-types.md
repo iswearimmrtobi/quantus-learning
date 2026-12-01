@@ -24,7 +24,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A2 | **Draw arrows** | taps parts, wires or the gap between them to place current and voltage arrows; tap again flips, a third time removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
 | A3 | **Mark junctions** | taps the nodes that count as junctions (Knoten), names them | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
 | A4 | **Draw loops** | places a loop arrow inside each mesh and picks its turn | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
-| A5 | **Assign given values** | matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …) | the assignment | now |
+| A5 | **Assign given values** | level 1: matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …); from level 2 types the Gegeben lines themselves, `U_q = 10\,V` each in a math field | level 1: the assignment; typed: each line matched to a value of the text by the engine (any prefix), a name per quantity (warning for another index, error for a letter that does not fit the unit or a name twice) | now (`define_variable` in a scratch session) |
 | A6 | **Concept question** | answers a single- or multiple-choice question on why something holds | the options; each wrong option has its own explanation | now |
 | A7 | **Tendency (je – desto)** | says for each quantity whether it rises, falls or stays (↑ ↓ =) when something changes | per quantity; then the figure shows the change live | now (solve both circuits, compare) |
 | A8 | **Signs in an equation** | sets + or − for each term of a mesh or junction equation | against the learner's own arrows from A2 | core: equations in the learner's conventions |
@@ -61,6 +61,8 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A24 | **Read a datasheet** | takes values from a datasheet excerpt (battery, LED, resistor) | as A5 | none |
 | A25 | **Logic tasks** | fills a truth table, simplifies with a KV map, builds a gate circuit | the function | now (Quantus logic mode and editor) |
 | A26 | **Number systems** | converts bases, two's complement, IEEE 754 | value | now (Quantus Basis-N) |
+| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5 | core: comparing two circuits |
+| A28 | **What is asked** (Gesucht) | types the quantities asked as symbols (`I`, `I = ?`), one per line | each asked quantity there; missing is an error, extra or another index a warning | now |
 
 Every station shares: hints in three stages (thought prompt → hint → approach), each with a link to
 its info card; the solution after 3 hints or 3 wrong tries; a lock until the station it builds on
@@ -129,8 +131,24 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
   variants; values come from ranges, so no two tasks are the same.
 - **Seed in the URL**: the same link gives the same task (homework, a teacher's test).
 - **Mixing**: a "Gemischte Übung" draws stations from the families already done.
-- **Difficulty**: the aids in the settings (junctions, arrows, loops, working) and the number of
-  hints decide how much the learner does alone; the stations stay the same.
+- **Difficulty**: one setting, the level, decides how much the learner does alone; the stations
+  of a family stay the same, the level only adds or leaves out what is around them.
+
+  | Level | Aids drawn | Gegeben, Gesucht | Figure | Hints, locks |
+  |---|---|---|---|---|
+  | 1 Geführt | all | A5 chips, no Gesucht | given | yes |
+  | 2 Selbst rechnen | none | typed (A5 typed, A28) | given | yes |
+  | 3 Selbst zeichnen | none | typed | the learner draws, names and frames it first (A27) | yes |
+  | 4 Prüfung | none | typed | as 3 | no hints, no locks, no solution |
+
+  The aid toggles (junctions, arrows, loops, working) stay under "Anpassen" and override the
+  level's aids.
+- **Names**: each quantity has the names it may take, the figure's first (`U_q`, `U_0`). Another
+  index is a warning, not an error: the answer counts and the learner's name is used from then on,
+  in station texts, equations and the figure. The same holds for the parts named in A27.
+- **Arrows, junctions, loops** (A2, A3, A4) are asked only where Kirchhoff's rules are needed to
+  finish the task (B10, B6's loop, networks that need them), never on a sheet like B1; the level
+  decides whether the editor draws them or the learner does.
 
 ---
 
