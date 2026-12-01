@@ -147,6 +147,23 @@ body {
   gap: 8px;
   margin-top: 4px;
 }
+.learn-level {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+.learn-level > span {
+  display: grid;
+  gap: 2px;
+}
+.learn-custom {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.learn-custom summary {
+  cursor: pointer;
+}
 
 .learn-overlay {
   position: fixed;

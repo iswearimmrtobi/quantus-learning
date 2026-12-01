@@ -69,7 +69,7 @@ parts are which real component.
         → 1, all off → 2, else 2 with custom); tests
   - [x] `forLevel` in `src/worksheet/state.ts` replaces `withAids`: A2–A4 as today, A5 chips or
         typed, Gesucht and A27 only from the levels that have them; tests
-  - [ ] Settings panel: the levels with a line each, the toggles under "Anpassen"
+  - [x] Settings panel: the levels with a line each, the toggles under "Anpassen"
   - [ ] `level=` in routes and teacher links
   - [ ] Level 4: no hints, no locks, no solution offered
 - [ ] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
