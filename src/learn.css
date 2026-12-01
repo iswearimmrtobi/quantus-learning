@@ -181,6 +181,17 @@ body {
 .learn-dialog a {
   color: var(--learn-blue);
 }
+.learn-share fieldset {
+  margin: 14px 0;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-app .learn-share-link {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
+}
 .learn-dialog-actions {
   display: flex;
   justify-content: flex-end;

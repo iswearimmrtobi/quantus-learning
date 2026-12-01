@@ -274,7 +274,7 @@ Needs M5; grows with every family. Done when progress survives a reload and lead
       the ones it builds on are done
 - [x] 8.4 A learning path: what comes next, what to repeat; tasks missed come back later
 - [x] 8.5 "Gemischte Übung": stations drawn from the families done
-- [ ] 8.6 Teacher links: a URL that fixes lesson, seed and aids (e.g. all off for a test)
+- [x] 8.6 Teacher links: a URL that fixes lesson, seed and aids (e.g. all off for a test)
 
 ## M9 Working with the circuit
 

@@ -9,6 +9,8 @@ import { loadProgress, recordSheet, saveProgress } from './progress';
 import { LearnCircuit } from './LearnCircuit';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
+import type { Route } from './route';
+import { ShareLink } from './ShareLink';
 import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
@@ -33,6 +35,8 @@ interface Props {
   progressKey: string;
   lesson: string;
   seed: string;
+  /** The route that gives this task again, for the teacher's link. */
+  route: Extract<Route, { kind: 'lesson' }>;
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -42,7 +46,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson, seed }: Props) {
+export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson, seed, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const device = useDevice();
@@ -64,6 +68,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const [frame, setFrame] = useState<Frame | null>(null);
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
 
   const layout = useMemo(() => layOut(worksheet, device, aids), [worksheet, device, aids]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
@@ -179,6 +184,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
             {t('newTask')}
           </button>
           {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
+          <button onClick={() => setSharing(true)}>{t('share')}</button>
         </div>
       </header>
       <div className="learn-columns">
@@ -261,6 +267,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
           />
         </div>
       </div>
+      {sharing && <ShareLink route={route} aids={aids} onClose={() => setSharing(false)} />}
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );

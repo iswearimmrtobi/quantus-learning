@@ -46,6 +46,12 @@ export function routeHash(route: Route): string {
   return `#/lesson/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
 }
 
+/**
+ * A teacher's link: the page `base` with the task as `route` gives it (lesson, seed, the variant
+ * given, the families of a practice) and `aids` fixed, e.g. all off for a test.
+ */
+export const teacherLink = (base: string, route: Extract<Route, { kind: 'lesson' }>, aids: Aids) => `${base}${routeHash({ ...route, aids })}`;
+
 /** The current route, following back and forward; `go` adds a history entry, `replace` does not. */
 export function useRoute() {
   const [route, setRoute] = useState(() => parseRoute(location.hash));

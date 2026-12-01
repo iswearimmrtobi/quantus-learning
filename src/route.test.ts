@@ -1,7 +1,7 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it } from 'vitest';
-import { parseRoute, routeHash, useRoute, type Route } from './route';
+import { parseRoute, routeHash, teacherLink, useRoute, type Route } from './route';
 import { AIDS_OFF } from './settings';
 
 describe('routes', () => {
@@ -14,6 +14,12 @@ describe('routes', () => {
     });
     expect(parseRoute('#/lesson/kirchhoff-rules')).toEqual({ kind: 'lesson', id: 'kirchhoff-rules' });
     expect(parseRoute('#/lesson/x?aids=none')).toEqual({ kind: 'lesson', id: 'x', aids: AIDS_OFF });
+  });
+
+  it('makes a teacher\'s link that fixes lesson, seed, variant and aids', () => {
+    const link = teacherLink('https://learn.example/', { kind: 'lesson', id: 'series', seed: '7', given: 'current' }, AIDS_OFF);
+    expect(link).toBe('https://learn.example/#/lesson/series?seed=7&given=current&aids=none');
+    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', id: 'series', seed: '7', given: 'current', aids: AIDS_OFF });
   });
 
   it('shows the lesson list for anything else', () => {
