@@ -779,3 +779,23 @@ body {
 .learn-voltage-name {
   color: var(--learn-blue);
 }
+
+/* A9: the equation typed in MathLive, framed like the other inputs; the names it may use below. */
+.learn-equation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 18em;
+  min-width: 0;
+}
+.learn-equation .math-host {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  background: var(--learn-sheet);
+}
+.learn-equation .math-input {
+  font-size: 20px;
+  color: var(--learn-ink);
+}

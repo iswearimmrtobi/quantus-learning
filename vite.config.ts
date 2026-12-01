@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -19,12 +19,34 @@ const fontLicences = (): Plugin => ({
   },
 });
 
+/**
+ * MathLive (the equation input) fetches its fonts by URL from `fonts/` next to the page: served
+ * from its package in development, copied into the build.
+ */
+const mathliveFonts = (): Plugin => {
+  const dir = here('./node_modules/mathlive/fonts');
+  return {
+    name: 'mathlive-fonts',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const name = /\/fonts\/([\w.-]+\.woff2)$/.exec(request.url ?? '')?.[1];
+        if (!name || !readdirSync(dir).includes(name)) return next();
+        response.setHeader('Content-Type', 'font/woff2');
+        response.end(readFileSync(`${dir}/${name}`));
+      });
+    },
+    generateBundle() {
+      for (const name of readdirSync(dir)) this.emitFile({ type: 'asset', fileName: `fonts/${name}`, source: readFileSync(`${dir}/${name}`) });
+    },
+  };
+};
+
 // The Quantus frontend is used from the submodule as it is: its calls to Tauri go to the engine
 // compiled to WebAssembly instead (src/engine), and the desktop-only plugins are never called.
 export default defineConfig({
   // Served at the root of learn.tobifrosch.dev.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), fontLicences()],
+  plugins: [react(), fontLicences(), mathliveFonts()],
   define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion) },
   resolve: {
     alias: {

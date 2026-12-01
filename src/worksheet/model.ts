@@ -70,7 +70,7 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A10' | 'A11' | 'A14' | 'A22';
+export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A14' | 'A22';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -170,7 +170,14 @@ export type Check =
    * A8: the sign of each term of a rule in the learner's own arrows: the junction rule of the
    * `index`-th junction that is not left out, or the rule of the `index`-th loop.
    */
-  | { type: 'signs'; rule: 'junction' | 'loop'; index: number };
+  | { type: 'signs'; rule: 'junction' | 'loop'; index: number }
+  /**
+   * A9: an equation typed in. Right if it is one of the junction or loop rules in the learner's own
+   * arrows and loops (`rules`), or one of `expected` (LaTeX), whatever its order, sides, factor or
+   * the quantity it is solved for. `definitions` (symbol → expression) and `values` (symbol →
+   * number in SI units) let other forms count, as the engine's `check_equation` takes them.
+   */
+  | { type: 'equation'; rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
 
 /** The stations that are answered on the figure. */
 export const ON_FIGURE = ['arrows', 'junctions', 'loops'] as const;
@@ -188,6 +195,12 @@ export type Verdict =
   | { kind: 'unreadable'; reason: string }
   | { kind: 'explained'; why: Localized[]; missing: boolean }
   | { kind: 'some'; wrong: string[] }
+  /** A9: one term with the wrong sign, one too many or one missing (LaTeX). */
+  | { kind: 'term'; slip: 'sign' | 'extra' | 'missing'; term: string }
+  /** A9: quantities the circuit does not have. */
+  | { kind: 'symbols'; symbols: string[] }
+  /** A9: an expression typed, not an equation. */
+  | { kind: 'noEquation' }
   /** The marks drawn on the figure: what is wrong with them, and which marks are (by `markKey`). */
   | { kind: 'marks'; problems: Problem[]; wrong: string[] };
 

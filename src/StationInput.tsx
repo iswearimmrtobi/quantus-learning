@@ -4,6 +4,7 @@ import type { Tool } from './useFigureMarks';
 import { Rich } from './Rich';
 import { useLearnT, useLocalized } from './texts';
 import { Katex } from '@quantus/components/Katex';
+import { MathField } from '@quantus/components/MathField';
 import type { Answer, Check, OwnAnswer, Quantity, Tendency, Verdict } from './worksheet/model';
 
 interface Props {
@@ -20,6 +21,8 @@ interface Props {
   verdict: Verdict | null;
   /** For A2: which arrows a tap places, and whether a voltage arrow waits for its second point. */
   figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
+  /** Enter in a field that takes it itself (the equation's). */
+  onSubmit?(): void;
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
@@ -34,7 +37,7 @@ const TENDENCIES: { id: Tendency; sign: string }[] = [
  * model among small pictures, a symbol for each value given, options of a question, a tendency
  * for each quantity.
  */
-export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure, onSubmit }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   switch (check.type) {
@@ -177,6 +180,21 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     case 'junctions':
     case 'loops':
       return null;
+    case 'equation':
+      return (
+        <span className="learn-equation">
+          {disabled ? (
+            <Katex latex={(answer as string) || '\\ldots'} />
+          ) : (
+            <MathField value={answer as string} onChange={(latex) => onAnswer(latex)} onEnter={() => onSubmit?.()} placeholder={placeholder} autoFocus={false} />
+          )}
+          {check.rules?.length ? (
+            <small className="learn-muted">
+              <Rich text={t('equation.names')} />
+            </small>
+          ) : null}
+        </span>
+      );
     case 'signs': {
       const rule = ruleOf(check, context.solution?.learner);
       if (!rule) return <span className="learn-muted">{t('signs.waiting')}</span>;

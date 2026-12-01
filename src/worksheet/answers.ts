@@ -6,6 +6,7 @@ export function emptyAnswer(check: Check): Answer {
   switch (check.type) {
     case 'value':
     case 'model':
+    case 'equation':
       return '';
     case 'own':
       return { part: '', quantity: 'current', value: '' };
@@ -29,6 +30,7 @@ export function ready(check: Check, answer: Answer): boolean {
   switch (check.type) {
     case 'value':
     case 'model':
+    case 'equation':
       return typeof answer === 'string' && answer.trim() !== '';
     case 'own': {
       const own = answer as OwnAnswer;

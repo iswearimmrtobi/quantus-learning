@@ -51,6 +51,10 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
     }
     case 'some':
       return verdict.wrong.length === 1 ? t('check.someOne') : t('check.some', { n: String(verdict.wrong.length) });
+    case 'term':
+      return t(`check.term.${verdict.slip}`, { term: verdict.term });
+    case 'symbols':
+      return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
     case 'marks':
       return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:
@@ -143,6 +147,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           placeholder={station.placeholder}
           verdict={shown}
           figure={figure}
+          onSubmit={() => void submit()}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}

@@ -2,6 +2,7 @@ import { api, ApiError, type CircuitValue, type Kirchhoff, type LearnerResult } 
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
 import { checkAssign, checkChoice, checkItems, checkModel } from './worksheet/answers';
+import { equationRequest, equationVerdict } from './worksheet/equations';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
 
@@ -209,6 +210,20 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       const rule = ruleOf(wanted, await learnerOf(context));
       return rule ? checkSigns(rule.terms, answer as Record<string, string>) : { kind: 'waiting' };
     }
+    case 'equation':
+      return checkEquation(wanted, answer as string, context);
+  }
+}
+
+/** A9: the equation typed, checked by the engine against the rules in the learner's marks. */
+export async function checkEquation(wanted: Check & { type: 'equation' }, typed: string, context: Context): Promise<Verdict> {
+  const learner = wanted.rules?.length ? await learnerOf(context) : null;
+  const request = equationRequest(wanted, typed, learner, context.drawing, context.elements, context.solution);
+  if (!request) return { kind: 'waiting' };
+  try {
+    return equationVerdict(await api.checkEquation(request));
+  } catch (error) {
+    return { kind: 'unreadable', reason: error instanceof ApiError ? error.message : String(error) };
   }
 }
 
@@ -230,6 +245,11 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     }
     case 'signs':
       return ruleOf(wanted, await learnerOf(context))?.latex ?? null;
+    case 'equation': {
+      // The first equation that holds, in the learner's marks.
+      const learner = wanted.rules?.length ? await learnerOf(context) : null;
+      return equationRequest(wanted, '', learner, context.drawing, context.elements, context.solution)?.expected[0] ?? null;
+    }
     default:
       return null;
   }
