@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
+import { rightComponent } from '../worksheet/answers';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
 import { drawDevices, GIVEN, PARALLEL, SCENARIOS, SOURCE } from './parallel';
 
@@ -28,6 +29,17 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B5 given %s', (given) => {
       const { solution } = await drawnAndSolved(PARALLEL, seed, given);
       const i = await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
       expect(Math.abs(i - scenario.fuse) / scenario.fuse, seed).toBeGreaterThan(0.1);
+    }
+  });
+
+  it('asks for the smallest fuse at least the total current, as the engine has it', async () => {
+    for (const seed of SEEDS) {
+      const { worksheet, solution } = await drawnAndSolved(PARALLEL, seed, given);
+      const rating = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'rating')!;
+      if (rating.check.type !== 'component') throw new Error('No A21 station.');
+      const i = await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
+      expect(rating.check.min! / i, seed).toBeCloseTo(1, 9);
+      expect(rightComponent(rating.check)!.value, seed).toBeGreaterThanOrEqual(i);
     }
   });
 

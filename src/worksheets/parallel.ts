@@ -5,6 +5,7 @@ import type { Localized } from '../texts';
 import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, PARALLEL_CARD, POWER } from './cards';
 import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { BLADE_FUSES, BREAKERS, componentStation } from './components';
 import { writer } from './text';
 
 /**
@@ -321,6 +322,7 @@ export function makeParallel(random: Random, given: string): Worksheet {
           },
         ],
       },
+      { title: { en: 'c) Choosing the fuse', de: 'c) Die Sicherung wählen' }, stations: [fuseChoice(scenario, drawn, given)] },
     ],
     further: [
       {
@@ -404,6 +406,31 @@ export function makeParallel(random: Random, given: string): Worksheet {
     ],
     cards: [PARALLEL_CARD, POWER, OHM],
   };
+}
+
+/** A21: the smallest fuse that holds with every device on. */
+function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
+  const car = scenario.id === 'car';
+  const better = { en: 'It holds, but a smaller one does too, and protects the wiring better.', de: 'Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser.' };
+  return componentStation({
+    id: 'rating',
+    title: { en: 'Which fuse?', de: 'Welche Sicherung?' },
+    question: car
+      ? { en: 'The lights get a blade fuse of their own. Which is the smallest that holds with every light on?', de: 'Die Beleuchtung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Lampen brennen?' }
+      : { en: 'The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?', de: 'Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?' },
+    ratings: car ? BLADE_FUSES : BREAKERS,
+    need: drawn.i,
+    unit: 'A',
+    why: { low: { en: 'The devices together draw more: it would trip.', de: 'Die Geräte ziehen zusammen mehr: Sie würde auslösen.' }, high: better, best: better },
+    after: [given === 'total' ? 'unknown-current' : 'total-current'],
+    cards: ['parallel'],
+    hints: [
+      { text: { en: 'Which current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
+      { text: { en: 'The total current of all branches.', de: 'Der Gesamtstrom aller Zweige.' }, card: 'parallel' },
+      { text: { en: 'Take the smallest rating that is at least that current.', de: 'Nimm den kleinsten Nennstrom, der mindestens so groß ist.' } },
+    ],
+    solution: { en: 'The smallest rating of at least the total current $I = I_1 + I_2 + \dots$', de: 'Der kleinste Nennstrom von mindestens dem Gesamtstrom $I = I_1 + I_2 + \dots$' },
+  });
 }
 
 export const PARALLEL: WorksheetGenerator = {
