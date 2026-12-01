@@ -8,7 +8,7 @@ import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import type { Tool } from './useFigureMarks';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
-import { changesOf, emptyAnswer, ready } from './worksheet/answers';
+import { answerFor, changesOf, ready } from './worksheet/answers';
 import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 
@@ -114,7 +114,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
-  const [answer, setAnswer] = useState<Answer>(state.answer ?? (station ? emptyAnswer(station.check) : ''));
+  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);

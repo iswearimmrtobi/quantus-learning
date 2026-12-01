@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAssign, checkChoice, checkModel, chosenModels, emptyAnswer, ready } from './answers';
+import { answerFor, checkAssign, checkChoice, checkModel, chosenModels, emptyAnswer, ready } from './answers';
 import type { Check, ModelOption, Station, Worksheet } from './model';
 import { FRESH } from './state';
 
@@ -81,5 +81,15 @@ describe('concept question (A6)', () => {
   it('explains each wrong option chosen', () => {
     expect(checkChoice(options, ['a', 'b', 'c'])).toEqual({ kind: 'explained', why: [{ en: 'not c' }], missing: false });
     expect(checkChoice(options, ['c'])).toEqual({ kind: 'explained', why: [{ en: 'not c' }], missing: false });
+  });
+});
+
+describe('answerFor', () => {
+  it('keeps a saved answer of the kind the check takes, else starts empty', () => {
+    const typed = { type: 'given' as const, items: [] };
+    expect(answerFor(typed, ['U = 1V'])).toEqual(['U = 1V']);
+    expect(answerFor(typed, { 0: 'u' })).toEqual(['']);
+    expect(answerFor(typed, null)).toEqual(['']);
+    expect(answerFor({ type: 'assign', symbols: [], items: [] }, ['U = 1V'])).toEqual({});
   });
 });

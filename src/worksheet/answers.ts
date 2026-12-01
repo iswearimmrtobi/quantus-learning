@@ -49,6 +49,16 @@ export function emptyAnswer(check: Check): Answer {
   }
 }
 
+/**
+ * `saved` if it is an answer of the kind `check` takes, else the empty one: a station asked another
+ * way on another level (A5 chips, then typed lines) starts afresh.
+ */
+export function answerFor(check: Check, saved: Answer | null | undefined): Answer {
+  const empty = emptyAnswer(check);
+  if (saved === null || saved === undefined) return empty;
+  return typeof saved === typeof empty && Array.isArray(saved) === Array.isArray(empty) ? saved : empty;
+}
+
 /** Whether `answer` is complete enough to be checked. */
 export function ready(check: Check, answer: Answer): boolean {
   switch (check.type) {

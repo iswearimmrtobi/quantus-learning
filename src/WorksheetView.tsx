@@ -158,7 +158,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
 
   const stationCard = (slot: Slot) => (
     <StationCard
-      key={slot.id}
+      // A station asked another way on another level is a new card.
+      key={`${slot.id}:${slot.station?.check.type ?? ''}`}
       slot={slot}
       status={statusOf(slot, slots, states)}
       waitingFor={waitingFor(slot, slots, states)}
