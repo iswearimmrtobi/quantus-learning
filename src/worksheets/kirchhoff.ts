@@ -6,7 +6,7 @@ import type { Localized } from '../texts';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
-import { writer } from './text';
+import { capital, writer } from './text';
 
 /**
  * B10 Kirchhoff's rules: two sources with their internal resistances feed one load side by side,
@@ -23,6 +23,8 @@ interface Range {
 
 interface Source {
   name: Localized;
+  /** Its German article, and the pronoun for it: a battery is `die`, a solar panel `das`. */
+  neuter?: boolean;
   /** Source voltage, volts, in steps of `step`. */
   u: Range & { step: number };
   /** Internal resistance, ohms, E12. */
@@ -36,11 +38,15 @@ export interface Scenario {
   load: { name: Localized; r: Range };
 }
 
-const source = (en: string, de: string, u: [number, number, number], r: [number, number]): Source => ({
+const source = (en: string, de: string, u: [number, number, number], r: [number, number], neuter = false): Source => ({
   name: { en, de },
+  ...(neuter ? { neuter } : {}),
   u: { min: u[0], max: u[1], step: u[2] },
   r: { min: r[0], max: r[1] },
 });
+
+/** A source in German with its article, `die Batterie`, `das Solarmodul`. */
+const the = (s: Source) => `${s.neuter ? 'das' : 'die'} ${s.name.de}`;
 
 export const SCENARIOS: Scenario[] = [
   {
@@ -58,7 +64,7 @@ export const SCENARIOS: Scenario[] = [
       en: 'On an allotment a solar panel charges a battery while a water pump runs from both.',
       de: 'Im Schrebergarten lädt ein Solarmodul eine Batterie, während eine Wasserpumpe an beiden läuft.',
     },
-    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7]), source('battery', 'Batterie', [12.2, 12.8, 0.1], [0.1, 0.33])],
+    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7], true), source('battery', 'Batterie', [12.2, 12.8, 0.1], [0.1, 0.33])],
     load: { name: { en: 'pump', de: 'Pumpe' }, r: { min: 3.3, max: 8.2 } },
   },
   {
@@ -67,7 +73,7 @@ export const SCENARIOS: Scenario[] = [
       en: 'Two USB power supplies are joined to feed a long LED strip together.',
       de: 'Zwei USB-Netzteile werden zusammengeschaltet, um gemeinsam eine lange LED-Leiste zu versorgen.',
     },
-    sources: [source('power supply 1', 'Netzteil 1', [5.0, 5.2, 0.05], [0.15, 0.47]), source('power supply 2', 'Netzteil 2', [4.85, 5.05, 0.05], [0.22, 0.68])],
+    sources: [source('power supply 1', 'Netzteil 1', [5.0, 5.2, 0.05], [0.15, 0.47], true), source('power supply 2', 'Netzteil 2', [4.85, 5.05, 0.05], [0.22, 0.68], true)],
     load: { name: { en: 'LED strip', de: 'LED-Leiste' }, r: { min: 2.2, max: 4.7 } },
   },
   {
@@ -85,7 +91,7 @@ export const SCENARIOS: Scenario[] = [
       en: 'On a motorhome a solar panel on the roof charges the leisure battery while the fridge runs from both.',
       de: 'Auf einem Wohnmobil lädt ein Solarmodul auf dem Dach die Bordbatterie, während der Kühlschrank an beiden läuft.',
     },
-    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7]), source('leisure battery', 'Bordbatterie', [12.6, 12.8, 0.1], [0.01, 0.047])],
+    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7], true), source('leisure battery', 'Bordbatterie', [12.6, 12.8, 0.1], [0.01, 0.047])],
     load: { name: { en: 'fridge', de: 'Kühlschrank' }, r: { min: 2.7, max: 4.7 } },
   },
 ];
@@ -370,19 +376,21 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
   const terminal = given === 'terminal';
   const first = say(
     (v) => `The ${s1.name.en} has $U_{q1} = ${v.u1}$ and an internal resistance $R_1 = ${v.r1}$`,
-    (v) => `Die ${s1.name.de} hat $U_{q1} = ${v.u1}$ und einen Innenwiderstand $R_1 = ${v.r1}$`,
+    (v) => `${capital(the(s1))} hat $U_{q1} = ${v.u1}$ und einen Innenwiderstand $R_1 = ${v.r1}$`,
   );
   const second = terminal
     ? say(
         (v) => `, the ${s2.name.en} an internal resistance $R_2 = ${v.r2}$, the ${scenario.load.name.en} $R_3 = ${v.r3}$. A voltmeter across the ${scenario.load.name.en} shows $U_{\\mathrm{AB}} = ${v.u}$.`,
-        (v) => `, die ${s2.name.de} einen Innenwiderstand $R_2 = ${v.r2}$, der Verbraucher (${scenario.load.name.de}) $R_3 = ${v.r3}$. Ein Spannungsmesser am Verbraucher zeigt $U_{\\mathrm{AB}} = ${v.u}$.`,
+        (v) => `, ${the(s2)} einen Innenwiderstand $R_2 = ${v.r2}$, der Verbraucher (${scenario.load.name.de}) $R_3 = ${v.r3}$. Ein Spannungsmesser am Verbraucher zeigt $U_{\\mathrm{AB}} = ${v.u}$.`,
       )
     : say(
         (v) => `, the ${s2.name.en} $U_{q2} = ${v.u2}$ and $R_2 = ${v.r2}$; the ${scenario.load.name.en} is $R_3 = ${v.r3}$.`,
-        (v) => `, die ${s2.name.de} $U_{q2} = ${v.u2}$ und $R_2 = ${v.r2}$; der Verbraucher (${scenario.load.name.de}) ist $R_3 = ${v.r3}$.`,
+        (v) => `, ${the(s2)} $U_{q2} = ${v.u2}$ und $R_2 = ${v.r2}$; der Verbraucher (${scenario.load.name.de}) ist $R_3 = ${v.r3}$.`,
       );
   const text: Localized = { en: `${scenario.setting.en} ${first.en}${second.en}`, de: `${scenario.setting.de} ${first.de}${second.de}` };
   const delivers = drawn.i2 > 0;
+  // The second source in German, by its gender: `sie` for a battery, `es` for a power supply.
+  const it = s2.neuter ? { Sie: 'Es', sie: 'es', ihrem: 'seinem', ihren: 'seinen' } : { Sie: 'Sie', sie: 'sie', ihrem: 'ihrem', ihren: 'ihren' };
   // A5: the sources, their internal resistances and the load, the voltage measured; A28: what part c) asks.
   const value = (key: 'u1' | 'r1' | 'u2' | 'r2' | 'r3' | 'u') => say((v) => v[key], (v) => v[key]);
   const values: Given[] = [
@@ -411,7 +419,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-voltage',
           kind: 'A10',
           title: { en: 'Source voltage $U_{q2}$', de: 'Quellenspannung $U_{q2}$' },
-          question: { en: `Which source voltage does the ${s2.name.en} have?`, de: `Welche Quellenspannung hat die ${s2.name.de}?` },
+          question: { en: `Which source voltage does the ${s2.name.en} have?`, de: `Welche Quellenspannung hat ${the(s2)}?` },
           check: { type: 'value', part: 'V2', quantity: 'voltage' },
           placeholder: PLACEHOLDER.voltage,
           after: ['loop-signs'],
@@ -427,7 +435,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-current',
           kind: 'A10',
           title: { en: 'Current of the first source', de: 'Strom der ersten Quelle' },
-          question: { en: `Which current flows through the ${s1.name.en}?`, de: `Welcher Strom fließt durch die ${s1.name.de}?` },
+          question: { en: `Which current flows through the ${s1.name.en}?`, de: `Welcher Strom fließt durch ${the(s1)}?` },
           check: { type: 'value', part: 'R1', quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           after: ['loop-signs'],
@@ -469,7 +477,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-current',
           kind: 'A10',
           title: { en: 'Current of the second source', de: 'Strom der zweiten Quelle' },
-          question: { en: `Which current flows through the ${s2.name.en}?`, de: `Welcher Strom fließt durch die ${s2.name.de}?` },
+          question: { en: `Which current flows through the ${s2.name.en}?`, de: `Welcher Strom fließt durch ${the(s2)}?` },
           check: { type: 'value', part: 'R2', quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           after: ['load-current'],
@@ -515,22 +523,22 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       {
         id: 'charging',
         kind: 'A22',
-        title: { en: `Does the ${s2.name.en} deliver?`, de: `Liefert die ${s2.name.de}?` },
-        question: { en: `Does the ${s2.name.en} deliver current to the circuit, or is it being charged?`, de: `Gibt die ${s2.name.de} Strom an die Schaltung ab, oder wird sie geladen?` },
+        title: { en: `Does the ${s2.name.en} deliver?`, de: `Liefert ${the(s2)}?` },
+        question: { en: `Does the ${s2.name.en} deliver current to the circuit, or is it being charged?`, de: `Gibt ${the(s2)} Strom an die Schaltung ab, oder wird ${it.sie} geladen?` },
         check: {
           type: 'choice',
           options: [
             {
               id: 'delivers',
-              text: { en: 'It delivers: the current leaves it at its plus terminal.', de: 'Sie liefert: Der Strom verlässt sie an ihrem Pluspol.' },
+              text: { en: 'It delivers: the current leaves it at its plus terminal.', de: `${it.Sie} liefert: Der Strom verlässt ${it.sie} an ${it.ihrem} Pluspol.` },
               right: delivers,
-              ...(delivers ? {} : { why: plain((v) => `About $${v.i2}$ flow into its plus terminal: it is charged.`, (v) => `Etwa $${v.i2}$ fließen in ihren Pluspol hinein: Sie wird geladen.`) }),
+              ...(delivers ? {} : { why: plain((v) => `About $${v.i2}$ flow into its plus terminal: it is charged.`, (v) => `Etwa $${v.i2}$ fließen in ${it.ihren} Pluspol hinein: ${it.Sie} wird geladen.`) }),
             },
             {
               id: 'charged',
-              text: { en: 'It is charged: the current enters it at its plus terminal.', de: 'Sie wird geladen: Der Strom tritt an ihrem Pluspol ein.' },
+              text: { en: 'It is charged: the current enters it at its plus terminal.', de: `${it.Sie} wird geladen: Der Strom tritt an ${it.ihrem} Pluspol ein.` },
               right: !delivers,
-              ...(!delivers ? {} : { why: plain((v) => `About $${v.i2}$ leave its plus terminal: it delivers.`, (v) => `Etwa $${v.i2}$ verlassen ihren Pluspol: Sie liefert.`) }),
+              ...(!delivers ? {} : { why: plain((v) => `About $${v.i2}$ leave its plus terminal: it delivers.`, (v) => `Etwa $${v.i2}$ verlassen ${it.ihren} Pluspol: ${it.Sie} liefert.`) }),
             },
           ],
         },
@@ -542,8 +550,8 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           { text: { en: 'A source delivers when the current leaves it at the plus terminal.', de: 'Eine Quelle liefert, wenn der Strom sie am Pluspol verlässt.' } },
         ],
         solution: delivers
-          ? { en: 'The current leaves it at its plus terminal: it delivers.', de: 'Der Strom verlässt sie am Pluspol: Sie liefert.' }
-          : { en: 'The current enters it at its plus terminal: it is charged.', de: 'Der Strom tritt am Pluspol ein: Sie wird geladen.' },
+          ? { en: 'The current leaves it at its plus terminal: it delivers.', de: `Der Strom verlässt ${it.sie} am Pluspol: ${it.Sie} liefert.` }
+          : { en: 'The current enters it at its plus terminal: it is charged.', de: `Der Strom tritt am Pluspol ein: ${it.Sie} wird geladen.` },
       },
     ],
     cards: CARDS,
