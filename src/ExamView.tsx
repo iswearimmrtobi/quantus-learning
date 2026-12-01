@@ -18,6 +18,8 @@ interface Props {
   language: string;
   /** Draws a new exam. */
   onNew(): void;
+  /** Switches between practice (the learner's own level) and exam mode (level 4). */
+  onExamMode(exam: boolean): void;
   /** The route that gives this exam again, for the teacher's link. */
   route: Task;
 }
@@ -29,12 +31,14 @@ export const partKey = (examId: string, seed: string, letter: string) => sheetKe
  * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
  * paper, then a tab per part with its worksheet: its own figure and stations.
  */
-export function ExamView({ exam, examId, seed, view, language, onNew, route }: Props) {
+export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [tab, setTab] = useState(0);
   const [sharing, setSharing] = useState(false);
   const part = exam.parts[tab];
+  /** Exam mode is the exam level: no hints, no locks, no solution. */
+  const examMode = view.level === 4;
   const progress = useProgress();
   /** Where the learner is in each part, by index. */
   const states = exam.parts.map((p) => progress.sheets[partKey(examId, seed, p.letter)]?.states);
@@ -44,9 +48,17 @@ export function ExamView({ exam, examId, seed, view, language, onNew, route }: P
       <header className="learn-sheet-header">
         <div>
           <h1>{local(exam.title)}</h1>
-          <p className="learn-muted">{t('exam.intro')}</p>
+          <p className="learn-muted">{t('exam.intro')} {t(examMode ? 'exam.exam.note' : 'exam.practice.note')}</p>
         </div>
         <div className="learn-controls">
+          <div className="learn-segmented" role="group" aria-label={t('exam.mode')}>
+            <button aria-pressed={!examMode} onClick={() => onExamMode(false)}>
+              {t('exam.practice')}
+            </button>
+            <button aria-pressed={examMode} onClick={() => onExamMode(true)}>
+              {t('exam.exam')}
+            </button>
+          </div>
           <button className="learn-primary" onClick={onNew}>
             {t('newTask')}
           </button>

@@ -484,6 +484,25 @@ body {
   border-bottom-color: var(--learn-paper);
   font-weight: 600;
 }
+.learn-segmented {
+  display: inline-flex;
+}
+.learn-app .learn-segmented button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.learn-app .learn-segmented button:first-child {
+  border-radius: var(--learn-radius) 0 0 var(--learn-radius);
+  margin-left: 0;
+}
+.learn-app .learn-segmented button:last-child {
+  border-radius: 0 var(--learn-radius) var(--learn-radius) 0;
+}
+.learn-app .learn-segmented button[aria-pressed='true'] {
+  background: var(--learn-ink);
+  color: var(--learn-paper);
+  border-color: var(--learn-ink);
+}
 .learn-exam-points {
   margin-left: 8px;
   color: var(--learn-muted);
