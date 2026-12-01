@@ -39,6 +39,8 @@ interface Props {
   seed: string;
   /** The route that gives this task again, for the teacher's link. */
   route: Task;
+  /** As a part of an exam: its letter. The exam's page has the header and the Protokoll. */
+  inExam?: { letter: string };
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -48,7 +50,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -206,42 +208,50 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   );
 
   const sheet = (
-    <div className="learn-worksheet">
-      <header className="learn-sheet-header">
-        <div>
-          <h1>{local(worksheet.title)}</h1>
-          <p className="learn-muted">{local(worksheet.intro)}</p>
-        </div>
-        <div className="learn-controls">
-          <label className="learn-given">
-            {t('given')}
-            <select value={given ?? ''} onChange={(e) => onGiven(e.target.value || null)} disabled={variants.length < 2}>
-              <option value="">
-                {t('given.random')}
-                {variants.length > 1 && `: ${local(variants.find((v) => v.id === drawnGiven)?.label ?? { en: '' })}`}
-              </option>
-              {variants.map((variant) => (
-                <option key={variant.id} value={variant.id}>
-                  {local(variant.label)}
+    <div className={inExam ? 'learn-exam-part' : 'learn-worksheet'}>
+      {!inExam && (
+        <header className="learn-sheet-header">
+          <div>
+            <h1>{local(worksheet.title)}</h1>
+            <p className="learn-muted">{local(worksheet.intro)}</p>
+          </div>
+          <div className="learn-controls">
+            <label className="learn-given">
+              {t('given')}
+              <select value={given ?? ''} onChange={(e) => onGiven(e.target.value || null)} disabled={variants.length < 2}>
+                <option value="">
+                  {t('given.random')}
+                  {variants.length > 1 && `: ${local(variants.find((v) => v.id === drawnGiven)?.label ?? { en: '' })}`}
                 </option>
-              ))}
-            </select>
-          </label>
-          <button className="learn-primary" onClick={onNew}>
-            {t('newTask')}
-          </button>
-          {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
-          <button onClick={() => setSharing(true)}>{t('share')}</button>
-        </div>
-      </header>
+                {variants.map((variant) => (
+                  <option key={variant.id} value={variant.id}>
+                    {local(variant.label)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="learn-primary" onClick={onNew}>
+              {t('newTask')}
+            </button>
+            {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
+            <button onClick={() => setSharing(true)}>{t('share')}</button>
+          </div>
+        </header>
+      )}
       <div className="learn-columns">
         <div className="learn-left">
           <section className="learn-taskcard" aria-label={t('task')}>
-            <h2>{t('task')}</h2>
+            <h2>{inExam ? t('exam.part', { letter: inExam.letter }) : t('task')}</h2>
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>
-            {worksheet.tasks.length > 0 && (
+            {inExam ? (
+              worksheet.tasks.map((task, index) => (
+                <p key={index} className="learn-exam-task">
+                  <Rich text={local(task)} />
+                </p>
+              ))
+            ) : worksheet.tasks.length > 0 && (
               <ol type="a">
                 {worksheet.tasks.map((task, index) => (
                   <li key={index}>
@@ -300,25 +310,27 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               {layout.further.map(stationCard)}
             </section>
           )}
-          <ProtocolView
-            started={started}
-            onNew={onNew}
-            protocol={{
-              title: local(worksheet.title),
-              ...checks,
-              rows: slots.map((slot) => {
-                const state = states[slot.id] ?? FRESH;
-                return {
-                  number: slot.number,
-                  title: slot.station ? local(slot.station.title) : '',
-                  status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
-                  tries: state.tries,
-                  hints: state.hints,
-                  warnings: state.warnings ?? 0,
-                };
-              }),
-            }}
-          />
+          {!inExam && (
+            <ProtocolView
+              started={started}
+              onNew={onNew}
+              protocol={{
+                title: local(worksheet.title),
+                ...checks,
+                rows: slots.map((slot) => {
+                  const state = states[slot.id] ?? FRESH;
+                  return {
+                    number: slot.number,
+                    title: slot.station ? local(slot.station.title) : '',
+                    status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
+                    tries: state.tries,
+                    hints: state.hints,
+                    warnings: state.warnings ?? 0,
+                  };
+                }),
+              }}
+            />
+          )}
         </div>
       </div>
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}

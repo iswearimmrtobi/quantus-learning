@@ -143,11 +143,11 @@ and figure). The families take the exam's scenario and the values that run throu
 quantity carried from an earlier part instead of a value of the text. The exam page shows the
 story, a tab per part with the part's worksheet, and the exam's Protokoll with the points.
 
-- [ ] 10.1 Exam task model
+- [x] 10.1 Exam task model
   - [x] `Exam`, `ExamPart`, `Carry`, `ExamGenerator`; `examSheet(worksheet, keep)`: a family's
         worksheet with only the stations kept, the models that complete its figure, and no locks
         on stations left out; tests
-  - [ ] The exam page: the story, a tab per part with its worksheet, progress kept per part
+  - [x] The exam page: the story, a tab per part with its worksheet, progress kept per part
   - [x] `#/exam/<id>?seed=…` in routes and the teacher's link
 - [ ] 10.2 Carried results (Folgefehler)
   - [ ] `carriedChanges`: the learner's own wrong earlier answers, as changes to a later part's

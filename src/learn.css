@@ -447,6 +447,49 @@ body {
   margin: 8px 0 0;
   padding-left: 24px;
 }
+.learn-exam-task {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+/* An exam task: the story with its parts, the tabs, then the part shown as a worksheet. */
+.learn-exam-story {
+  background: var(--learn-sheet);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 20px max(4vw, 16px) 0;
+}
+.learn-exam-story p {
+  margin: 0;
+}
+.learn-exam-story ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+.learn-exam-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 18px max(4vw, 16px) 0;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-app .learn-exam-tabs button {
+  background: var(--learn-sheet);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: -1px;
+}
+.learn-app .learn-exam-tabs button[aria-selected='true'] {
+  background: var(--learn-paper);
+  border-bottom-color: var(--learn-paper);
+  font-weight: 600;
+}
+.learn-exam-points {
+  margin-left: 8px;
+  color: var(--learn-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
 .learn-part {
   font-size: 28px;
   margin: 30px 0 12px;

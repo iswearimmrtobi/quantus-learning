@@ -1,0 +1,91 @@
+import { useState } from 'react';
+import type { Exam } from './exam/model';
+import { sheetKey } from './progress';
+import { Rich } from './Rich';
+import type { Task } from './route';
+import { ShareLink } from './ShareLink';
+import { useLearnT, useLocalized } from './texts';
+import type { View } from './worksheet/state';
+import { WorksheetView } from './WorksheetView';
+
+interface Props {
+  exam: Exam;
+  /** The exam's id and the seed that drew it: each part's progress is kept under them. */
+  examId: string;
+  seed: string;
+  view: View;
+  language: string;
+  /** Draws a new exam. */
+  onNew(): void;
+  /** The route that gives this exam again, for the teacher's link. */
+  route: Task;
+}
+
+/** Where a part of an exam keeps its progress. */
+export const partKey = (examId: string, seed: string, letter: string) => sheetKey(`exam:${examId}`, seed, letter);
+
+/**
+ * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
+ * paper, then a tab per part with its worksheet: its own figure and stations.
+ */
+export function ExamView({ exam, examId, seed, view, language, onNew, route }: Props) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const [tab, setTab] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const part = exam.parts[tab];
+
+  return (
+    <div className="learn-worksheet learn-exam">
+      <header className="learn-sheet-header">
+        <div>
+          <h1>{local(exam.title)}</h1>
+          <p className="learn-muted">{t('exam.intro')}</p>
+        </div>
+        <div className="learn-controls">
+          <button className="learn-primary" onClick={onNew}>
+            {t('newTask')}
+          </button>
+          <button onClick={() => setSharing(true)}>{t('share')}</button>
+        </div>
+      </header>
+      <section className="learn-exam-story" aria-label={t('task')}>
+        <p>
+          <Rich text={local(exam.scenario)} />
+        </p>
+        <ol type="a">
+          {exam.parts.map((p) => (
+            <li key={p.letter}>
+              <Rich text={local(p.task)} />
+            </li>
+          ))}
+        </ol>
+      </section>
+      <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
+        {exam.parts.map((p, k) => (
+          <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
+            {t('exam.part', { letter: p.letter })}
+          </button>
+        ))}
+      </nav>
+      <WorksheetView
+        // Each part is a worksheet of its own, with its own progress.
+        key={part.letter}
+        worksheet={part.worksheet}
+        variants={[]}
+        given={null}
+        drawnGiven=""
+        onGiven={() => {}}
+        view={view}
+        language={language}
+        onNew={onNew}
+        progressKey={partKey(examId, seed, part.letter)}
+        lesson={`exam:${examId}`}
+        seed={seed}
+        route={route}
+        inExam={{ letter: part.letter }}
+      />
+      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+    </div>
+  );
+}

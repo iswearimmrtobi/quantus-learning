@@ -15,6 +15,8 @@ import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WORKSHEETS } from './worksheets';
 import { WorksheetView } from './WorksheetView';
+import { ExamView } from './ExamView';
+import { EXAMS } from './exams';
 
 export function App() {
   const [settings, setSettings] = useLearnSettings();
@@ -56,7 +58,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   }, [from]);
   // An unknown lesson shows the list, as any unknown route does.
   const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : WORKSHEETS.find((w) => w.id === route.id);
-  const seed = route.kind === 'lesson' ? route.seed : undefined;
+  const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
+  const seed = route.kind !== 'lessons' ? route.seed : undefined;
   // A lesson opened without a seed gets one, so its link gives the same task again; a practice
   // without families draws from the ones done, or the first if none is.
   useEffect(() => {
@@ -64,8 +67,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     if (route.id === PRACTICE_ID && !route.from?.length) {
       const done = [...familiesDone(progress, WORKSHEETS)];
       replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [WORKSHEETS[0].family] });
-    } else if (generator && !route.seed) replace({ ...route, seed: newSeed() });
-  }, [generator, route, replace, progress]);
+    } else if ((generator || examGenerator) && !route.seed) replace({ ...route, seed: newSeed() });
+  }, [generator, examGenerator, route, replace, progress]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
   const drawn = useMemo(() => {
@@ -75,8 +78,10 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     return { given, worksheet: generator.make(random, chosen ?? given) };
   }, [generator, seed, chosen]);
   const worksheet = drawn?.worksheet;
+  /** The exam drawn from the seed. */
+  const exam = useMemo(() => (examGenerator && seed ? examGenerator.make(new Random(seed)) : undefined), [examGenerator, seed]);
   // A link that fixes the level brings its aids, not the learner's own.
-  const fixed: { level?: Level; aids?: Aids } = route.kind === 'lesson' ? route : {};
+  const fixed: { level?: Level; aids?: Aids } = route.kind !== 'lessons' ? route : {};
   const level = fixed.level ?? settings.level;
   const aids = fixed.aids ?? (fixed.level ? levelAids(fixed.level) : aidsOf(settings));
   const view = useMemo(() => ({ level, aids }), [level, aids]);
@@ -93,7 +98,22 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
       </header>
       <main className="learn-main">
-        {!generator || route.kind !== 'lesson' ? (
+        {route.kind === 'exam' && examGenerator ? (
+          exam && ready ? (
+            <ExamView
+              key={`${examGenerator.id}|${seed}`}
+              exam={exam}
+              examId={examGenerator.id}
+              seed={seed!}
+              view={view}
+              language={settings.language}
+              onNew={() => go({ ...route, seed: newSeed() })}
+              route={{ ...route, seed: seed! }}
+            />
+          ) : (
+            <p className="learn-muted learn-loading">{t('loading')}</p>
+          )
+        ) : !generator || route.kind !== 'lesson' ? (
           <LessonList />
         ) : worksheet && ready ? (
           <WorksheetView
