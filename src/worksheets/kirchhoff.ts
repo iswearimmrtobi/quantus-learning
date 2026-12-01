@@ -4,7 +4,7 @@ import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM } from './cards';
+import { ARROWS_CARD, LOOP_CARD, OHM } from './cards';
 import { INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
 
@@ -521,17 +521,6 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
 /** The scenario's name as a frame's label: “Charged battery”. */
 const capitalized = (name: Localized): Localized => ({ en: name.en.charAt(0).toUpperCase() + name.en.slice(1), de: name.de.charAt(0).toUpperCase() + name.de.slice(1) });
 
-/** A source and two resistors in one loop, for the card on the loop rule. */
-const LOOP: EditorElement[] = [
-  { id: 'V1', kind: 'voltageSource', u: '12V', x: 100, y: 200, rotation: 0 },
-  { id: 'R1', kind: 'resistor', r: '100\\Omega', x: 100, y: 80, rotation: 0 },
-  { id: 'R2', kind: 'resistor', r: '200\\Omega', x: 220, y: 80, rotation: 0 },
-  { id: 'W1', kind: 'wire', x: 60, y: 80, x2: 60, y2: 200, rotation: 0 },
-  { id: 'W2', kind: 'wire', x: 140, y: 80, x2: 180, y2: 80, rotation: 0 },
-  { id: 'W3', kind: 'wire', x: 260, y: 80, x2: 260, y2: 200, rotation: 0 },
-  { id: 'W4', kind: 'wire', x: 140, y: 200, x2: 260, y2: 200, rotation: 0 },
-];
-
 /** A source feeding two resistors in parallel, for the card on the junction rule. */
 const JUNCTION: EditorElement[] = [
   { id: 'V1', kind: 'voltageSource', u: '12V', x: 100, y: 200, rotation: 0 },
@@ -562,41 +551,8 @@ export const CARDS: InfoCard[] = [
     formula: '\\sum I_\\text{in} = \\sum I_\\text{out}',
     figure: { elements: JUNCTION },
   },
-  {
-    id: 'loop',
-    title: { en: 'Loop rule', de: 'Maschenregel' },
-    body: [
-      {
-        en: 'Around every closed loop the voltages add up to zero. Going round in the loop’s direction, a voltage counts positive where its arrow points along, negative where it points against.',
-        de: 'In jeder geschlossenen Masche ist die Summe der Spannungen null. Beim Umlauf in Richtung der Masche zählt eine Spannung positiv, wenn ihr Pfeil mitläuft, negativ, wenn er entgegen zeigt.',
-      },
-      {
-        en: 'A circuit with $z$ branches and $k$ junctions needs $z - k + 1$ independent loops; the windows of the drawing are such loops.',
-        de: 'Eine Schaltung mit $z$ Zweigen und $k$ Knoten braucht $z - k + 1$ unabhängige Maschen; die Fenster der Zeichnung sind solche Maschen.',
-      },
-    ],
-    formula: '\\sum U = 0',
-    figure: { elements: LOOP },
-  },
-  {
-    id: 'arrows',
-    title: { en: 'Reference arrows', de: 'Zählpfeilsysteme' },
-    body: [
-      {
-        en: 'An arrow says in which direction a current or voltage is counted. It may point either way: if the real direction is the other one, the value comes out negative.',
-        de: 'Ein Pfeil sagt, in welche Richtung ein Strom oder eine Spannung gezählt wird. Er darf in jede Richtung zeigen: Ist die wirkliche Richtung die andere, kommt der Wert negativ heraus.',
-      },
-      {
-        en: 'Consumer system (Verbraucherzählpfeilsystem): at a consumer the voltage arrow points with the current arrow, at a source against it; then $P = U \\cdot I$ is positive for what a consumer takes. The generator system (Erzeugerzählpfeilsystem) turns it round.',
-        de: 'Verbraucherzählpfeilsystem: Am Verbraucher zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn; dann ist $P = U \\cdot I$ positiv für das, was ein Verbraucher aufnimmt. Das Erzeugerzählpfeilsystem kehrt es um.',
-      },
-      {
-        en: 'A source delivers power when the current leaves it at the plus terminal, and is charged when it enters there.',
-        de: 'Eine Quelle gibt Leistung ab, wenn der Strom sie am Pluspol verlässt, und wird geladen, wenn er dort eintritt.',
-      },
-    ],
-    formula: 'P = U \\cdot I',
-  },
+  LOOP_CARD,
+  ARROWS_CARD,
   OHM,
 ];
 

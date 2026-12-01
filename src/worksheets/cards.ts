@@ -1,4 +1,5 @@
 import { loop, parallel, part, series } from '../generate/circuit';
+import type { EditorElement } from '@quantus/circuit/model';
 import type { InfoCard } from '../worksheet/model';
 
 const resistorOf = (id: string, r: string) => part({ id, kind: 'resistor', r });
@@ -118,4 +119,54 @@ export const PARALLEL_CARD: InfoCard = {
   ],
   formula: 'U = U_1 = U_2 \\qquad I = I_1 + I_2 \\qquad \\frac{1}{R_{\\mathrm{ges}}} = \\frac{1}{R_1} + \\frac{1}{R_2}',
   figure: { elements: loop(SUPPLY, parallel([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
+};
+
+/** A source and two resistors in one loop, for the card on the loop rule. */
+const LOOP: EditorElement[] = [
+  { id: 'V1', kind: 'voltageSource', u: '12V', x: 100, y: 200, rotation: 0 },
+  { id: 'R1', kind: 'resistor', r: '100\\Omega', x: 100, y: 80, rotation: 0 },
+  { id: 'R2', kind: 'resistor', r: '200\\Omega', x: 220, y: 80, rotation: 0 },
+  { id: 'W1', kind: 'wire', x: 60, y: 80, x2: 60, y2: 200, rotation: 0 },
+  { id: 'W2', kind: 'wire', x: 140, y: 80, x2: 180, y2: 80, rotation: 0 },
+  { id: 'W3', kind: 'wire', x: 260, y: 80, x2: 260, y2: 200, rotation: 0 },
+  { id: 'W4', kind: 'wire', x: 140, y: 200, x2: 260, y2: 200, rotation: 0 },
+];
+
+/** Kirchhoff's loop rule. */
+export const LOOP_CARD: InfoCard = {
+  id: 'loop',
+  title: { en: 'Loop rule', de: 'Maschenregel' },
+  body: [
+    {
+      en: 'Around every closed loop the voltages add up to zero. Going round in the loop’s direction, a voltage counts positive where its arrow points along, negative where it points against.',
+      de: 'In jeder geschlossenen Masche ist die Summe der Spannungen null. Beim Umlauf in Richtung der Masche zählt eine Spannung positiv, wenn ihr Pfeil mitläuft, negativ, wenn er entgegen zeigt.',
+    },
+    {
+      en: 'A circuit with $z$ branches and $k$ junctions needs $z - k + 1$ independent loops; the windows of the drawing are such loops.',
+      de: 'Eine Schaltung mit $z$ Zweigen und $k$ Knoten braucht $z - k + 1$ unabhängige Maschen; die Fenster der Zeichnung sind solche Maschen.',
+    },
+  ],
+  formula: '\\sum U = 0',
+  figure: { elements: LOOP },
+};
+
+/** Reference arrows: the consumer and the generator system. */
+export const ARROWS_CARD: InfoCard = {
+  id: 'arrows',
+  title: { en: 'Reference arrows', de: 'Zählpfeilsysteme' },
+  body: [
+    {
+      en: 'An arrow says in which direction a current or voltage is counted. It may point either way: if the real direction is the other one, the value comes out negative.',
+      de: 'Ein Pfeil sagt, in welche Richtung ein Strom oder eine Spannung gezählt wird. Er darf in jede Richtung zeigen: Ist die wirkliche Richtung die andere, kommt der Wert negativ heraus.',
+    },
+    {
+      en: 'Consumer system (Verbraucherzählpfeilsystem): at a consumer the voltage arrow points with the current arrow, at a source against it; then $P = U \\cdot I$ is positive for what a consumer takes. The generator system (Erzeugerzählpfeilsystem) turns it round.',
+      de: 'Verbraucherzählpfeilsystem: Am Verbraucher zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn; dann ist $P = U \\cdot I$ positiv für das, was ein Verbraucher aufnimmt. Das Erzeugerzählpfeilsystem kehrt es um.',
+    },
+    {
+      en: 'A source delivers power when the current leaves it at the plus terminal, and is charged when it enters there.',
+      de: 'Eine Quelle gibt Leistung ab, wenn der Strom sie am Pluspol verlässt, und wird geladen, wenn er dort eintritt.',
+    },
+  ],
+  formula: 'P = U \\cdot I',
 };
