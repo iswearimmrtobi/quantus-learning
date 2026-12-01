@@ -1,4 +1,4 @@
-import type { Progress } from '../progress';
+import { lessonDone, type Progress } from '../progress';
 
 /**
  * The task families each family builds on (design/exercise-types.md § D). A family is offered,
@@ -33,9 +33,9 @@ export interface Lesson {
   family: string;
 }
 
-/** The families with a worksheet finished. */
+/** The families done: with a worksheet finished, or marked done by hand. */
 export function familiesDone(progress: Progress, lessons: Lesson[]): Set<string> {
-  return new Set(lessons.filter((lesson) => (progress.lessons[lesson.id]?.finished ?? 0) > 0).map((lesson) => lesson.family));
+  return new Set(lessons.filter((lesson) => lessonDone(progress.lessons[lesson.id])).map((lesson) => lesson.family));
 }
 
 /**

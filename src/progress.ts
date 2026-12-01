@@ -38,6 +38,8 @@ export interface LessonProgress {
   /** When the last one was finished, and the kinds of the stations missed on it. */
   last: number;
   missed: StationKind[];
+  /** Marked done (true) or not done (false) by hand, over what the worksheets say; a worksheet finished since clears it. */
+  marked?: boolean;
 }
 
 export interface Progress {
@@ -103,6 +105,15 @@ export function recordSheet(
   return { ...progress, sheets: newest({ ...progress.sheets, [key]: next }), lessons };
 }
 
+/** `progress` with the lesson `id` marked done or not done by hand. */
+export function markLesson(progress: Progress, id: string, done: boolean): Progress {
+  const lesson = progress.lessons[id] ?? { finished: 0, last: 0, missed: [] };
+  return { ...progress, lessons: { ...progress.lessons, [id]: { ...lesson, marked: done } } };
+}
+
+/** A lesson done: marked so by hand, else a worksheet of it finished. */
+export const lessonDone = (lesson: LessonProgress | undefined) => lesson?.marked ?? (lesson?.finished ?? 0) > 0;
+
 /** The worksheets kept: the newest `SHEETS_KEPT`. */
 const newest = (sheets: Record<string, SheetProgress>) =>
   Object.fromEntries(
@@ -127,8 +138,13 @@ export function importText(current: Progress, text: string): Progress | null {
   const lessons = { ...current.lessons };
   for (const [id, lesson] of Object.entries(imported.lessons)) {
     const own = lessons[id];
+    const marked = own?.marked ?? lesson.marked;
     lessons[id] = own
-      ? { finished: Math.max(own.finished, lesson.finished), ...(own.last >= lesson.last ? { last: own.last, missed: own.missed } : { last: lesson.last, missed: lesson.missed }) }
+      ? {
+          finished: Math.max(own.finished, lesson.finished),
+          ...(own.last >= lesson.last ? { last: own.last, missed: own.missed } : { last: lesson.last, missed: lesson.missed }),
+          ...(marked !== undefined ? { marked } : {}),
+        }
       : lesson;
   }
   return { version: PROGRESS_VERSION, sheets: newest(sheets), lessons };

@@ -3,7 +3,9 @@ import {
   EMPTY_PROGRESS,
   exportText,
   importText,
+  lessonDone,
   loadProgress,
+  markLesson,
   parseProgress,
   PROGRESS_VERSION,
   recordSheet,
@@ -42,6 +44,19 @@ describe('progress', () => {
     expect(progress.lessons.series.finished).toBe(1);
     progress = recordSheet(progress, 'other', sheet({ a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true, tries: 1 } }), shown, 7);
     expect(progress.lessons.series).toEqual({ finished: 2, last: 7, missed: [] });
+  });
+
+  it('marks a lesson done or not done by hand, until a worksheet of it is finished', () => {
+    let progress = markLesson(EMPTY_PROGRESS, 'series', true);
+    expect(lessonDone(progress.lessons.series)).toBe(true);
+    const states = { a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true } };
+    progress = recordSheet(progress, 'k', sheet(states), shown, 5);
+    progress = markLesson(progress, 'series', false);
+    expect(lessonDone(progress.lessons.series)).toBe(false);
+    expect(progress.lessons.series.finished).toBe(1);
+    progress = recordSheet(progress, 'other', sheet(states), shown, 6);
+    expect(lessonDone(progress.lessons.series)).toBe(true);
+    expect(progress.lessons.series.marked).toBeUndefined();
   });
 
   it('keeps the newest worksheets, and what the lessons count', () => {

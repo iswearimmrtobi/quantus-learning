@@ -1,4 +1,4 @@
-import { useProgress } from './progress';
+import { loadProgress, markLesson, saveProgress, useProgress } from './progress';
 import { routeHash } from './route';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
@@ -61,18 +61,36 @@ function LessonLinks({ lessons, done, waiting }: { lessons: WorksheetGenerator[]
   return (
     <ul>
       {lessons.map((lesson) => (
-        <li key={lesson.id}>
+        <li key={lesson.id} className="learn-lesson">
           <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
             <span className="learn-family">{lesson.family}</span>
             <span className="learn-lesson-title">
               {local(lesson.title)}
               {waiting && <span className="learn-muted learn-builds-on">{t('lessons.buildsOn', { families: waiting(lesson).join(', ') })}</span>}
             </span>
-            {done.has(lesson.family) && <span className="learn-done">{t('lessons.done')}</span>}
           </a>
+          <MarkDone lesson={lesson} done={done.has(lesson.family)} />
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Marks a lesson done or not done by hand: to skip what the learner knows, or to take it up again. */
+function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  return (
+    <button
+      type="button"
+      className={done ? 'learn-mark learn-done' : 'learn-mark'}
+      aria-pressed={done}
+      aria-label={t(done ? 'lessons.unmark' : 'lessons.mark', { title: local(lesson.title) })}
+      title={t(done ? 'lessons.unmark' : 'lessons.mark', { title: local(lesson.title) })}
+      onClick={() => saveProgress(markLesson(loadProgress(), lesson.id, !done))}
+    >
+      {done ? t('lessons.done') : t('lessons.notDone')}
+    </button>
   );
 }
 
