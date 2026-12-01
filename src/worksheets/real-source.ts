@@ -5,9 +5,9 @@ import { loop, part, series, turnedElements, type Circuit, type LaidFrame } from
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { GivenValue, InfoCard, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { ARROWS_CARD, LOOP_CARD, OHM } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { GivenValue, InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';
+import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
 
 /**
@@ -229,6 +229,7 @@ export const CARDS: InfoCard[] = [
   LOOP_CARD,
   ARROWS_CARD,
   OHM,
+  QUANTITIES,
 ];
 
 type Say = ReturnType<typeof writer<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>>;
@@ -506,6 +507,27 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
   ];
 }
 
+/** A28: what the task's calculation asks for, as the variant has it. */
+const ASKED: Record<string, Named[]> = {
+  source: [
+    { id: 'I', symbol: 'I', names: ['I'] },
+    { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}', names: ['U_{\\mathrm{Kl}}', 'U_K'] },
+    { id: 'PL', symbol: 'P_L', names: ['P_L', 'P_a'] },
+  ],
+  terminal: [
+    { id: 'Ri', symbol: 'R_i', names: ['R_i'] },
+    { id: 'RL', symbol: 'R_L', names: ['R_L', 'R_a'] },
+  ],
+  short: [
+    { id: 'Ri', symbol: 'R_i', names: ['R_i'] },
+    { id: 'I', symbol: 'I', names: ['I'] },
+    { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}', names: ['U_{\\mathrm{Kl}}', 'U_K'] },
+  ],
+};
+
+/** The calculations come after what is asked is named (A28, from level 2). */
+const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, after: [...(first.after ?? []), 'asked'] }, ...rest];
+
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
 function calculations(given: string, scenario: Scenario, say: Say): Station[] {
   const { en, de } = scenario.names;
@@ -629,7 +651,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
     {
       id: 'power-load',
       kind: 'A10',
-      title: { en: 'Power of the load', de: 'Leistung der Last' },
+      title: { en: 'Power of the load $\\sym{PL}$', de: 'Leistung der Last $\\sym{PL}$' },
       question: { en: `Which power does ${en.load} take?`, de: `Welche Leistung nimmt ${de.load} auf?` },
       check: { type: 'value', part: RL, quantity: 'power' },
       placeholder: PLACEHOLDER.power,
@@ -638,9 +660,9 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
       hints: [
         { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
         { text: { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' } },
-        { text: { en: '$P_L = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$P_L = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' } },
+        { text: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' } },
       ],
-      solution: { en: '$P_L = \\sym{Ukl} \\cdot \\sym{I}$', de: '$P_L = \\sym{Ukl} \\cdot \\sym{I}$' },
+      solution: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$' },
     },
   ];
 }
@@ -904,10 +926,12 @@ export function makeRealSource(random: Random, given: string): Worksheet {
             solution: { en: 'A source voltage $\\sym{Uq}$ with the inner resistance $\\sym{Ri}$ in series.', de: 'Eine Quellenspannung $\\sym{Uq}$ mit dem Innenwiderstand $\\sym{Ri}$ in Reihe.' },
           },
           whyDrop(random, scenario),
+          // Last in a), so the model stays station 2 as its caption says.
+          askedStation(ASKED[given] ?? ASKED.source, ['given']),
         ],
       },
       { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, stations: arrowsAndLoop(scenario) },
-      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...calculations(given, scenario, say), ownStation(['model'])] },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...afterAsked(calculations(given, scenario, say)), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,

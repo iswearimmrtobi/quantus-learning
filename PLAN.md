@@ -88,11 +88,11 @@ parts are which real component.
         took them, so the format stays); `\sym{key}` in station texts shows them
   - [x] Equations (A9) read the learner's names: they join the check's definitions
   - [x] B1 and B6 move to it
-- [ ] 14.5 A28 "Gesucht"
+- [x] 14.5 A28 "Gesucht"
   - [x] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or
         another index a warning; tests
   - [x] Input (the same lines); its names join the learner's names
-  - [ ] B1 and B6; the calculations of part a) come after it
+  - [x] B1 and B6; the calculations of part a) come after it
 - [ ] 14.6 (Q) Drawing checked by Quantus
   - [ ] `compare_circuits(reference, learner)`: wires to nodes, parts matched by kind and value;
         the mapping of the learner's parts, or the first difference (part missing, extra part,

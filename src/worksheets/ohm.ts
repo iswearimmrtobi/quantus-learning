@@ -4,7 +4,7 @@ import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts, 
 import type { Localized } from '../texts';
 import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
 
 /**
@@ -239,11 +239,23 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
   const time = scenario.time;
   return {
     parts: [
-      { title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' }, stations: [givenStation(given, say)] },
+      {
+        title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },
+        stations: [
+          givenStation(given, say),
+          askedStation(
+            [
+              ...asked.map((quantity) => ({ id: quantity[0], symbol: quantity[0].toUpperCase() })),
+              { id: 'w', symbol: 'W', names: ['W', 'E'] },
+            ],
+            ['given'],
+          ),
+        ],
+      },
       {
         title: { en: 'b) Calculation', de: 'b) Berechnung' },
         stations: [
-          calculation(asked[0], given, ['given'], scenario, say),
+          calculation(asked[0], given, ['given', 'asked'], scenario, say),
           calculation(asked[1], given, [asked[0]], scenario, say),
           {
             id: 'milliamperes',
@@ -276,11 +288,11 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             hints: [
               { text: { en: 'Energy is power times time.', de: 'Energie ist Leistung mal Zeit.' }, card: 'power' },
               { text: { en: 'Write the time in hours.', de: 'Schreibe die Zeit in Stunden.' }, card: 'units' },
-              { text: { en: '$W = \\sym{p} \\cdot t$; watts times hours give watt-hours.', de: '$W = \\sym{p} \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
+              { text: { en: '$\\sym{w} = \\sym{p} \\cdot t$; watts times hours give watt-hours.', de: '$\\sym{w} = \\sym{p} \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
             ],
             solution: say(
-              (v) => `$W = ${v.p} \\cdot ${time.hours}\\,\\mathrm{h}$`,
-              (v) => `$W = ${v.p} \\cdot ${String(time.hours).replace('.', '{,}')}\\,\\mathrm{h}$`,
+              (v) => `$\\sym{w} = ${v.p} \\cdot ${time.hours}\\,\\mathrm{h}$`,
+              (v) => `$\\sym{w} = ${v.p} \\cdot ${String(time.hours).replace('.', '{,}')}\\,\\mathrm{h}$`,
             ),
           },
           ownStation(['given']),
