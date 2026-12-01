@@ -78,7 +78,8 @@ export async function expectedOf(wanted: ValueCheck, context: Context): Promise<
     return { result: wanted.expected, value: value.value, unit: value.unit };
   }
   if (wanted.between !== undefined) {
-    const resistance = (await equivalentOf(context.elements, wanted.between))?.resistance;
+    const elements = wanted.changes ? changed(context.elements, wanted.changes) : context.elements;
+    const resistance = (await equivalentOf(elements, wanted.between))?.resistance;
     return resistance?.result ? resistance : null;
   }
   const solution = wanted.changes ? await solveChanged(context.elements, wanted.changes) : context.solution;

@@ -1,6 +1,7 @@
 import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
 import { KIRCHHOFF } from './kirchhoff';
+import { MIXED } from './mixed';
 import { OHM_LAW } from './ohm';
 import { PARALLEL } from './parallel';
 import { REAL_SOURCE } from './real-source';
@@ -15,6 +16,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   SERIES,
   PARALLEL,
   REAL_SOURCE,
+  MIXED,
   DIVIDER,
   KIRCHHOFF,
 ];
