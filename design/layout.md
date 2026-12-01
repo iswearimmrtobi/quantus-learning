@@ -48,6 +48,9 @@ quantus.tobifrosch.dev.
 Stacked: header, task card, figure (not sticky), stations. Stations that work on the figure get a
 "Zum Schaltbild" link that scrolls up to it. Info cards: the navigation becomes a row of buttons.
 
+On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
+the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
+
 ## Stations
 
 - Card with number and title, a badge on the right: *offen*, *gesperrt* (with the reason, e.g.
@@ -64,13 +67,60 @@ The Quantus circuit editor, in a worksheet mode:
 - No palette, no zoom toolbar, no status bar; fitted to its content, scaled with the column.
 - What the learner may do depends on the station: nothing, tap to place arrows/junctions/loops,
   or (in "Build the circuit") the full editor with its palette, then in a larger view.
-- **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B.
+- **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B;
+  see [Component frames](#component-frames).
 - **Placeholders**: a "?" frame where the learner's choice (station A1) will go.
 - Learner marks drawn in the worksheet colours; wrong ones red after a check.
 
 This needs from the Quantus editor (in the Quantus repo, `desktop/src/schematic`):
 a read-only/embedded mode (props to hide palette, toolbar and status bar), click handlers on parts,
 wires and faces, and frames as a drawing layer. The rest is overlay in this repo.
+
+## Component frames
+
+A dashed, rounded frame around the parts that together model one real thing, labelled with its
+name, as around "Batterie" and "Kühlschrank" in the example. It is what links the schematic to the
+scenario: the learner sees that U_q and R_i *are* the battery.
+
+```
+┌ ─ Batterie ─ ─ ─ ─ ─ ┐            ┌ ─ ─ ─ Kühlschrank ┐
+     R_i                 A ●──────────●
+│  ─[▭]─┐              │            │      ┌┴┐        │
+        ⊖ U_q                              │ │ R_L
+│  ─────┘              │            │      └┬┘        │
+                         B ●──────────●
+└ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┘            └ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+```
+
+- **What it holds**: a label, the parts inside (by id) and its terminals where wires leave it
+  (named A, B … or unnamed). The frame is drawn around its parts with a margin, so it follows when
+  they move; it does not take part in the calculation.
+- **Look**: muted ink, dash 6 5, stroke 1.3, corner radius 10 (as `.bx` in the example); the label
+  inside the top edge, left or right so it does not cover a wire; terminals as small filled dots
+  with their letter outside the frame.
+- **Typical frames**: battery or power supply (U_q + R_i), any load (R_L, or several parts of one
+  device), cable (two line resistances), real meter (ideal meter + R_i), real coil (L + R),
+  LED (drop + R), sensor (divider with NTC), and later a whole sub-circuit seen from A–B
+  (Thévenin, B12).
+- **Closed and open**: a frame can be shown closed, as a box with its label and terminals only
+  ("black box"), and opened to show the model inside. Station A1 opens it with the learner's
+  choice; the "?" placeholder is a closed frame with nothing inside yet. Thévenin (B12) closes a
+  sub-circuit and asks what replaces it.
+- **Quantities named by frames**: the voltage between a frame's terminals is the terminal voltage
+  (Klemmspannung) of that device, the current through a terminal is the device's current; the
+  task text and stations refer to "U an der Batterie" through the frame, not through part names.
+- **Tapping a frame** (on its label) explains the real device and links its info card; in A2 a
+  voltage arrow can be placed between a frame's terminals.
+- **Overlap**: frames may nest (a battery inside a "Wohnmobil" supply) but not cross; the generator
+  lays parts out so frames have room.
+- **Phone**: the frame scales with the figure; the label keeps a minimum size and shortens
+  ("Kühlschr.") rather than overlapping.
+
+Frames are part of the circuit as the Quantus editor stores it, not an overlay of this repo, so
+they move with the parts and show in Quantus too (exported pictures, the full editor in A15, where
+the learner can draw one around a selection). Needed in the Quantus repo: a `Frame` element in the
+schematic model (label, member ids, terminals, closed), drawn by `view.tsx` and `picture.tsx`, and
+"Rahmen um Auswahl" in the editor.
 
 ## Look
 

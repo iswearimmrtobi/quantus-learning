@@ -4,102 +4,234 @@ Where Quantus Learning goes. The worksheet "Reale Spannungsquelle" (example.html
 repo) shows the kind of exercise; this app goes beyond it: every circuit is a real Quantus circuit,
 every number and equation is checked by the Quantus engine, and tasks are generated, not written out.
 
-The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A26,
-task families B1–B22, the order of building); the page is [design/layout.md](design/layout.md).
+The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A28,
+task families B1–B22); the page is [design/layout.md](design/layout.md).
 
-Engine features (checking equations, learner-chosen loops, …) go into `quantus-core` in the Quantus
-repo first; this repo adds only UI and storage.
+Engine features (checking equations, learner-chosen loops, comparing circuits, …) go into
+`quantus-core` in the Quantus repo first; this repo adds only UI and storage.
 
-## 0. Skeleton
+**How to read it.** Only the work still open; finished milestones are in the git history (their
+commits start with the step number, e.g. "9.11 B22 …"). Milestones keep their numbers and are
+listed in the order they are built. Every step and substep is a checkbox; a substep is about one
+commit, a step is ticked when all its substeps are. **(Q)** marks work in the Quantus repo,
+followed by a submodule bump here.
 
-- [x] Repo, Quantus as submodule, GitHub Pages workflow
-- [x] `quantus-core` as WebAssembly behind the desktop's command names; Quantus's `api.ts`, circuit
-      editor, Kirchhoff overlay and working used unchanged
-- [x] Settings in local storage: language, theme, and the aids the editor draws (junctions, current
-      arrows, voltage arrows, loops, working)
-- [x] One lesson (Kirchhoff's rules) with value-and-unit tasks checked by the engine
-- [x] Start dialog on the first visit, again from "About": no guarantee of correctness, link to
-      Quantus on GitHub, made with the help of AI; shown again when `WELCOME_VERSION` is raised
-- [x] Footer "Powered by Quantus" with the submodule's version, linking quantus.tobifrosch.dev
+**Family checklist.** Every task family (B…) is done when these hold; they are written out under
+each family so each can be ticked on its own:
+scenarios (at least 4, with value ranges, en/de), "Gegeben" variants (2–3), the worksheet (parts,
+stations, hints, Weiterdenken), its info cards, the phone check (which stations are replaced or
+skipped), generator tests (a sample of seeds all solve, answers in range).
 
-## 1. Worksheets: stations, hints, feedback
+**Done so far.** M0 skeleton, M1 groundwork, M2 the embedded Quantus editor, M3 the worksheet frame,
+M4 the first station kinds, M5 generated tasks (B1, B4, B5, B6, B8), M6 the learner's arrows,
+junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and networks (A9, A12, A13,
+A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22).
 
-A lesson is a worksheet of stations, done in order; a station unlocks when the one before is solved.
+---
 
-- [ ] The worksheet layout of design/layout.md: header with "Gegeben", "Neue Aufgabe", "Infokarten";
-      task card and figure sticky on the left, stations on the right; Weiterdenken; Protokoll
-- [ ] Quantus editor: embedded mode without palette, toolbar and status bar; taps on parts, wires,
-      faces; labelled frames (in the Quantus repo)
+## M14 Difficulty levels: the learner reads, names and draws
 
-- [ ] Station kinds
-  - [ ] Choice with pictures: e.g. which model is a real source (ideal source + R in series, …);
-        options drawn by the Quantus editor (`picture.tsx`), not hand-made SVG
-  - [ ] Value with unit: one field, any prefix, decimal comma or point
-  - [ ] Equation: the learner types an equation (MathLive); Quantus checks it is equivalent to one
-        that holds under the learner's own arrows, not to one fixed form
-  - [ ] Signs: pick + or − per term of a given mesh/junction equation
-  - [ ] Matching: rows to values or quantities (Zuordnung)
-  - [ ] Table: fill in U, I, P per part
-- [ ] Feedback that names the mistake: missing unit, wrong quantity, right magnitude but wrong sign
-      (check your arrows), off by 1000 (prefix), rounded too coarsely, swapped quantities
-- [ ] Hints in three stages (thought prompt → hint → approach), each linking its info card;
-      the solution unlocks after 3 hints or 3 tries
-- [ ] "Think further" questions after a worksheet: what happens with twice the current, a cold
-      battery, a second load; answered by changing the circuit and watching Quantus recalculate
+Needs M6. Done when one setting runs from "I click through" to "I draw it myself": on the higher
+levels the learner takes the values from the text and writes them down, names what is asked, and
+draws, names and frames the circuit, and the worksheet goes on in the learner's own names and
+drawing.
 
-## 2. Drawing it yourself: the learner's arrows, junctions and loops
+Today A5 "What is given?" lists the values and asks for a symbol each, and the figure is always
+there: the learner never pulls the values out of the text, never draws a circuit, never says which
+parts are which real component.
 
-With an aid off, the learner draws it on the circuit and the app checks it.
+**The levels.** The aid toggles of today stay under "Anpassen" and override the aids of a level.
 
-- [ ] Arrows: tap a part, a wire or the area between two wires to place an arrow; tap again flips
-      it, a third time removes it. Current arrows copper, voltage arrows blue
-- [ ] Junctions: tap a node to mark it; missing or extra ones are pointed out
-- [ ] Loops: tap inside a mesh to place a loop arrow, tap again turns it round
-- [ ] Engine (quantus-core): `KirchhoffRequest` takes the learner's reference directions per part
-      (current and voltage) and loops (members and turn); the response gives the equations in those
-      conventions, says whether the loops are independent and enough, and which junction is redundant
-- [ ] Engine: checking a typed equation against the expected set (equivalent up to a factor,
-      a sign, and the dropped junction)
-- [ ] The overlay then draws the learner's marks with the Quantus look; a wrong one turns red
+| Level | Aids drawn | Gegeben, Gesucht | Figure | Hints, locks |
+|---|---|---|---|---|
+| 1 Geführt | all | A5 chips, no Gesucht | given | yes |
+| 2 Selbst rechnen | none | typed | given | yes |
+| 3 Selbst zeichnen | none | typed | the learner draws, names and frames it first | yes |
+| 4 Prüfung | none | typed | as 3 | no hints, no locks, no solution |
 
-## 3. Generated tasks
+**Rules.**
+- Typed lines are Quantus math fields (MathLive): `\frac`, `\sqrt`, indices format as they are
+  typed. A line `U_q = 10\,V` is split at `=`: the name is the app's to check, the value is read
+  by Quantus `evaluate` (value, unit, dimension). `define_variable` is not used: Quantus names
+  need an index, and `I`, `U`, `R` have none.
+- Names: each quantity has the names it may take, the figure's first (`U_q`, `U_0`). Another index
+  is a **warning**, not an error: the answer counts and the learner's name is used from then on, in
+  station texts, equations and the figure. A letter that does not fit the unit (`I = 10 V`) or a
+  name used twice is an error.
+- The same for parts the learner names on level 3: a name that does not fit its kind (a resistor
+  `U_x`) is a warning, one used twice an error.
+- Arrows, junctions and loops (A2, A3, A4) are asked only where Kirchhoff's rules are needed to
+  finish the task (B10, B6's loop, networks that need them), never on a sheet like B1; the level
+  decides whether the editor or the learner draws them.
 
-- [ ] Scenarios with value ranges (motorhome battery, tool battery, e-bike, 9 V block, …), as in the
-      example, plus circuits that vary: series, parallel, mixed networks of growing size
-- [ ] Task types per lesson ("given: open-circuit voltage, terminal voltage, current" …), random or chosen
-- [ ] Values that come out nicely (E-series resistors, round voltages), exact answers from Quantus
-- [ ] A seed in the URL: the same link gives the same task (homework, comparing answers)
+- [x] 14.1 Docs: design/exercise-types.md gets the levels (§ C Difficulty), A5 typed, A27 Draw the
+      circuit from the text, A28 What is asked, and the rule for A2–A4
+- [x] 14.2 Levels
+  - [x] `level` (1–4) and `custom` aids in `src/settings.ts`; `aidsOf`; saved aids migrate (all on
+        → 1, all off → 2, else 2 with custom); tests
+  - [x] `forLevel` in `src/worksheet/state.ts` replaces `withAids`: A2–A4 as today, A5 chips or
+        typed, Gesucht and A27 only from the levels that have them; tests
+  - [x] Settings panel: the levels with a line each, the toggles under "Anpassen"
+  - [x] `level=` in routes and teacher links
+  - [x] Level 4: no hints, no locks, no solution offered
+- [x] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
+      in the Protokoll
+- [x] 14.4 A5 typed "Gegeben"
+  - [x] ~~`define_variable` match arm~~: not needed, the lines are read with `evaluate` (see the rules)
+  - [x] Accepted names per quantity (`Named.names`)
+  - [x] The check: each line matched to a value of the text by the engine (10 000 mV counts as
+        10 V); errors: a value missing (how many, not which), a value not in the text or worked
+        out, letter and unit apart, a name twice, a line unreadable (marked); warning: another
+        index; tests per case
+  - [x] Input: math-field lines, Enter adds one, Backspace in an empty one removes it
+  - [x] The learner's names: kept with the sheet's progress (in the right verdict of the station that
+        took them, so the format stays); `\sym{key}` in station texts shows them
+  - [x] Equations (A9) read the learner's names: they join the check's definitions
+  - [x] B1 and B6 move to it
+- [x] 14.5 A28 "Gesucht"
+  - [x] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or
+        another index a warning; tests
+  - [x] Input (the same lines); its names join the learner's names
+  - [x] B1 and B6; the calculations of part a) come after it
+- [x] 14.6 (Q) Drawing checked by Quantus
+  - [x] `compare_circuits(reference, learner)`: wires to nodes, parts matched by kind and value;
+        the mapping of the learner's parts, or the first difference (part missing, extra part,
+        wrong connection, wrong value); tests
+  - [x] A part's name editable in the editor, kept unique (if it is not yet)
+  - [x] Submodule bump; match arm in `engine/src/lib.rs`, with a test
+- [x] 14.7 A27 Draw the circuit from the text (level 3 and 4)
+  - [x] Station first on the sheet; the figure hidden until it is solved
+  - [x] The editor empty, the family's palette, the scenario's real components as frame labels
+  - [x] Check: the circuit by 14.6, each frame with the right members and label; part names as in
+        the rules; tests
+  - [x] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
+        a test per check kind
+  - [x] The learner's drawing becomes the figure; their part names join the learner's names
+  - [x] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
+- [x] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
+      lines and a reshuffled, renamed copy of the circuit check as right
+  - [x] B2 Energy and cost
+  - [x] B3 Line resistance
+  - [x] B4 Series
+  - [x] B5 Parallel
+  - [x] B7 Mixed networks
+  - [x] B8 Divider
+  - [x] B10 Kirchhoff
+  - [x] B11 Bridge
+  - [x] B12 Equivalent source
+  - [x] B22 Fuses
+- [ ] 14.9 A27 with devices given by operating values (U and P, U and I, a meter): the learner
+      draws them without working out R first
+  - [x] Quantus: a resistor by its rating ($R = U_N^2/P_N$), in core and the editor's inspector
+  - [x] Quantus: `compare_circuits` takes open parts, drawn without a value or with the right one
+  - [x] Submodule bump
+  - [x] B2, B5, B22: a rating-plate device is a resistor by its rating; a measured one is open
+  - [x] A27 sends the open parts; a right drawing's open parts take the sheet's value in the figure;
+        generator tests draw them without a value
+  - [x] A27's hint names the rating plate
+  - [ ] Checked in the browser: B2 by rating plate and by current at level 3
+- [ ] 14.10 Checked in the browser on B1 and B6 at every level
 
-## 4. Knowledge
+## M10 Exam tasks
 
-- [ ] Info cards: real source, open circuit and short circuit, reference arrow systems, junction
-      rule, loop rule, power, units and prefixes; reachable from hints and a card index
-- [ ] Glossary in both languages, linked to the Quantus library search where it fits
+Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results
+(design/exercise-types.md § E).
 
-## 5. Curriculum
+**How it is built.** An exam is a scenario told once and parts a), b), c) …, each a family's
+worksheet made in that scenario (the family's own stations, a few kept by id, with its own circuit
+and figure). The families take the exam's scenario and the values that run through it, and a
+quantity carried from an earlier part instead of a value of the text. The exam page shows the
+story, a tab per part with the part's worksheet, and the exam's Protokoll with the points.
 
-- [ ] Basics: U, I, R, Ohm's law, power, units and prefixes
-- [ ] Series and parallel, equivalent resistance (Quantus's step-by-step reduction, star–delta)
-- [ ] Voltage and current divider, loaded divider, potentiometer
-- [ ] Real sources, open circuit, short circuit, matching (max. power)
-- [ ] Kirchhoff's rules, branch-current method, mesh and node analysis
-- [ ] Equivalent sources (Thévenin, Norton), superposition
-- [ ] Capacitor and coil, RC/RL charging (needs engine support for transients)
-- [ ] AC with complex numbers: impedance, phasors (Quantus's complex arithmetic)
-- [ ] Digital: gates, truth tables, KV maps, on the Quantus logic editor
+- [x] 10.1 Exam task model
+  - [x] `Exam`, `ExamPart`, `Carry`, `ExamGenerator`; `examSheet(worksheet, keep)`: a family's
+        worksheet with only the stations kept, the models that complete its figure, and no locks
+        on stations left out; tests
+  - [x] The exam page: the story, a tab per part with its worksheet, progress kept per part
+  - [x] `#/exam/<id>?seed=…` in routes and the teacher's link
+- [x] 10.2 Carried results (Folgefehler)
+  - [x] `carriedChanges`: the learner's own wrong earlier answers, as changes to a later part's
+        circuit; tests
+  - [x] The value check: wrong against the task, right against the circuit with the learner's
+        earlier results, is right and says so ("mit deinem Ergebnis aus a)"); tests
+  - [x] The exam page passes the carried changes, in the learner's part names once drawn; a
+        carried part is open in A27
+- [x] 10.3 Exam mode
+  - [x] Practice (the learner's level) or exam (level 4), chosen on the exam page and in the link
+  - [x] Points: 2 for a station right the first time, 1 when right later, a carried result
+        counts; per part in the tabs and in the exam's Protokoll (copied as text too); tests
+- [x] 10.4 Unlocked by the families the exam uses (§ D), or at once from a teacher link; exams
+      listed under the lessons; tests
+- [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10)
+  - [x] B6, B3, B5, B2, B10 take a scenario and values from outside (`…Sheet` beside `make…`)
+  - [x] Scenarios "Wohnmobil" where a family has none: B3 the cable to the fridge, B5 fridge,
+        lights and pump with the 15 A fuse, B2 the night on the battery (how long it lasts, its store in Wh: Quantus has no Ah),
+        B10 the solar panel charging while the fridge runs
+  - [x] B3 and B10 take the fridge and the battery's inner resistance carried from a)
+  - [x] The exam: a) the battery from two measurements, b) the drop on the 5 m cable, c) total
+        current and the fuse, d) the night on the battery, e) Kirchhoff with the solar panel;
+        generator tests (every part solves, given values in the text, carried results check)
+  - [ ] Checked in the browser, practice and exam mode
+- [ ] 10.6 Werkstatt (B6, B3, B8): the tool battery, the extension reel, the loaded divider of a sensor
+- [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
+- [ ] 10.8 Smart Home (after M11)
 
-## 6. Progress
+## M11 Digital
 
-- [ ] Progress per station and lesson in local storage; export and import as a file
-- [ ] A learning path: what comes next, what to repeat (tasks missed come back later)
-- [ ] Teacher links: a URL that fixes lesson, task seed and aids (e.g. all off for a test)
+Needs M3. Done when B19–B21 are worksheets on the Quantus logic editor and Basis-N.
 
-## 7. Look and reach
+- [ ] 11.1 A25 Logic tasks: truth table, KV map, gate circuit
+- [ ] 11.2 A26 Number systems: bases, two's complement, IEEE 754
+- [ ] 11.3 B21 Number systems
+  - [ ] Scenarios: sensor values in hex, two's complement temperature, float precision
+  - [ ] Worksheet, info cards, phone check, generator tests
+- [ ] 11.4 B19 Gates and truth tables
+  - [ ] Scenarios: alarm system, staircase light, majority vote
+  - [ ] Worksheet, info cards, phone check, generator tests
+- [ ] 11.5 B20 Simplifying
+  - [ ] Scenarios: seven-segment segment, vending machine
+  - [ ] Worksheet, info cards, phone check, generator tests
 
-- [ ] Own design, as in the example: paper and ink, copper currents, blue voltages, green/red
-      test lamps; light and dark; Quantus themes stay for the editor
-- [ ] Phone layout: task, circuit, stations stacked; the editor usable by touch
-- [ ] Texts in `locales/` files like Quantus, checked for completeness
-- [ ] Load the engine lazily and split the bundle; offline as a PWA
-- [ ] Tests: Vitest for the checks and generators, a browser test of a lesson in CI
-- [ ] Private repo: GitHub Pages needs a paid plan for private repos; otherwise make it public
+## M12 Beyond DC resistors
+
+One family at a time, the engine work in Quantus first. Each family then follows the family
+checklist, typed Gegeben and Gesucht and A27 included.
+
+- [ ] 12.1 Measuring
+  - [ ] (Q) Meter parts, ideal and with internal resistance
+  - [ ] A18 Place the meter
+  - [ ] B9 Measuring: shunt, series resistor, current- vs voltage-correct wiring
+- [ ] 12.2 Capacitor
+  - [ ] (Q) Capacitor part, charging and discharging
+  - [ ] A20 for transients
+  - [ ] B13 Capacitor: camera flash, stairwell light delay, buffer capacitor
+- [ ] 12.3 Coil
+  - [ ] (Q) Inductor, transients
+  - [ ] B14 Coil: relay coil, freewheeling diode
+- [ ] 12.4 AC
+  - [ ] (Q) AC circuit solver
+  - [ ] B15 AC basics: mains RMS and peak, phase angle, reactive power
+  - [ ] (Q) Frequency sweep
+  - [ ] B16 Filters and resonance (mostly A15: marked for larger screens)
+- [ ] 12.5 Diode and LED
+  - [ ] (Q) Diode model: fixed drop, then characteristic
+  - [ ] A24 Read a datasheet
+  - [ ] B17 Diode and LED: series resistor from the datasheet, rectifier, polarity protection
+- [ ] 12.6 Transistor
+  - [ ] (Q) Transistor model
+  - [ ] B18 Transistor as a switch
+
+## M13 Knowledge, look and reach
+
+Alongside the rest; finished last.
+
+- [ ] 13.1 Info cards: the card index complete, every card linked from somewhere
+- [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
+- [ ] 13.3 Phone
+  - [ ] The figure pinch-zoomed and panned
+  - [ ] Tapping stations checked on real phones
+  - [ ] Decide whether A15 and A27 are offered on tablets
+- [ ] 13.4 Load the engine lazily, split the bundle
+- [ ] 13.5 Offline as a PWA
+- [ ] 13.6 A browser test of one worksheet in CI
+- [ ] 13.7 Repo visibility: GitHub Pages needs a paid plan for private repos; otherwise stay public

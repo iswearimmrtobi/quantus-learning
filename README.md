@@ -1,31 +1,178 @@
+<div align="center">
+
+<img src="public/icon.svg" alt="Quantus Learning icon" width="128" height="128">
+
 # Quantus Learning
 
-Learning electronics in the browser, on the [Quantus](https://github.com/iswearimmrtobi/quantus)
-engine and its circuit editor. Hosted on GitHub Pages at <https://learn.tobifrosch.dev>; everything runs in the browser.
+### Electronics worksheets in the browser, checked by Quantus
 
-## How it is built
+*Draw the circuit, write the equations, give the result: every step is checked, none is guessed.*
 
-- `quantus/` is Quantus as a git submodule (branch `dev`), used as it is.
-- `engine/` wraps `quantus-core` for WebAssembly: `invoke(command, args)` takes the desktop app's
-  command names, so Quantus's own `desktop/src/api.ts` and the circuit editor run unchanged.
-- `src/engine/tauri-core.ts` stands in for `@tauri-apps/api/core` (Vite alias); the other Tauri
-  imports go to empty stand-ins. Quantus components are imported as `@quantus/…`.
-- `src/` is the learning app: lessons, tasks, settings. Settings live in local storage.
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Rust](https://img.shields.io/badge/Rust-WebAssembly-orange?logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-7-646cff?logo=vite&logoColor=white)
+[![Pages](https://github.com/iswearimmrtobi/quantus-learning/actions/workflows/pages.yml/badge.svg)](https://github.com/iswearimmrtobi/quantus-learning/actions/workflows/pages.yml)
 
-The settings decide what the editor draws by itself: junctions, current arrows, voltage arrows,
-loops, and the working. Whatever is off, the learner works out.
+**[Open Quantus Learning](https://learn.tobifrosch.dev)** •
+[Features](#-features) •
+[Building](#-building) •
+[License](#-license)
 
-## Commands
+</div>
+
+> [!WARNING]
+> **Beta.** Quantus Learning is not finished: topics, tasks and checks are still being added and
+> changed, and they can contain mistakes. It does not replace a teacher or a textbook; check
+> important results yourself. Progress kept in the browser may not carry over to later versions.
+
+---
+
+Quantus Learning is a set of electronics worksheets for DC circuits. Every time a topic is opened it
+draws a new task with its own values, and the learner works through it station by station: what is
+given and asked, the circuit, the equations, the result. The answers are checked by the
+[Quantus](https://github.com/iswearimmrtobi/quantus) engine, compiled to WebAssembly and running in
+the browser together with Quantus's own circuit editor: no server, no account, no cookies and no
+tracking.
+
+The site is in English and German, at **<https://learn.tobifrosch.dev>**.
+
+## ✨ Features
+
+### 📚 Topics
+
+| Topic | |
+|---|---|
+| **Ohm's law and power** | Voltage, current, resistance and power of one part |
+| **Energy and cost** | The kilowatt-hour and what electricity costs |
+| **Line resistance and voltage drop** | A cable's resistance from material, length and cross-section; the temperature coefficient |
+| **Series connection** | One current, the voltages add up |
+| **Parallel connection** | One voltage, the currents add up |
+| **Real voltage source** | Internal resistance, terminal voltage, short circuit and matching |
+| **Equivalent resistance** | Mixed networks merged step by step, star–delta included |
+| **Voltage and current divider** | Loaded and unloaded |
+| **Kirchhoff's laws** | Junction and loop rules for networks with several sources |
+| **Wheatstone bridge** | Balance and the bridge voltage |
+| **Equivalent source and superposition** | Thévenin and Norton, one source at a time |
+| **Fuses and protection** | Which breaker for which cable, overload and short circuit, the RCD |
+
+**Exam tasks** bring several topics together in a task from real life (a motorhome's electrics), in
+parts where later results build on earlier ones. A wrong result that is carried on correctly still
+counts.
+
+### 🎚️ Levels
+
+| Level | What the learner does |
+|---|---|
+| **1 Guided** | The editor draws arrows, junctions and loops; the learner picks what the text gives |
+| **2 Calculate yourself** | Writes down what is given and asked and draws the aids |
+| **3 Draw yourself** | On top of that draws the circuit from the text, names its parts and frames them |
+| **4 Exam** | As 3, with no hints, no locks and no solution |
+
+Which aids the editor draws (junctions, current and voltage arrows, loops, the working) can also be
+set one by one: whatever is off, the learner works out.
+
+### ✅ Checking
+
+- **Values** are compared by the engine, units included, with a diagnosis when they are wrong: the
+  unit is missing, it is another quantity, the sign or the prefix is off, it is rounded too coarsely,
+  or it is the value of another station
+- **Equations** are checked term by term: a term with the wrong sign, one too many, one missing
+- **Drawn circuits** are compared with the task by Quantus
+- **Tendencies and variations** ("what if the voltage falls?") are checked by solving the changed circuit
+
+### 🧭 Working through a sheet
+
+- Stations open one after the other; three tips, then the solution
+- Info cards with the theory, and "Think further" variations at the end
+- A record of the session: working time, tries, tips, warnings, and points in exams
+- **Links for teachers** that give everyone the same task, values and level, for homework or a test
+- Progress stays in the browser and can be saved to and loaded from a file
+
+## 🔨 Building
+
+**You need:**
+
+| | |
+|---|---|
+| 🦀 **Rust** | stable, with the `wasm32-unknown-unknown` target |
+| 🧩 **wasm-bindgen-cli** | 0.2.106, the version pinned in `engine/Cargo.toml` |
+| 🟢 **Node** | 22 |
 
 ```sh
-git submodule update --init
+git submodule update --init                                  # Quantus, in quantus/
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.106 --locked
 npm install
-npm run dev        # builds the engine, then the dev server
-npm run build      # the site in dist/
-npm run typecheck
+
+npm run dev          # builds the engine to WebAssembly, then starts the Vite dev server
+npm run build        # engine and site into dist/
+npm run typecheck    # needs the engine built (npm run engine)
+npm test             # Vitest; the tests call the engine
 cargo test --manifest-path engine/Cargo.toml
+npm run licenses     # THIRD-PARTY-LICENSES.md, after changing dependencies or the submodule
 ```
 
+> 💡 **Tip:** if `npm run engine` complains about the wasm-bindgen version, the CLI does not match
+> the pin in `engine/Cargo.toml`; install the version it names.
+
+<details>
+<summary><b>🧱 How it is built</b></summary>
+
+<br>
+
+Quantus's desktop frontend talks to its Rust engine through Tauri commands. Here the engine is
+compiled to WebAssembly instead, and `vite.config.ts` points `@tauri-apps/api/core` at
+`src/engine/tauri-core.ts`, which calls the WASM `invoke` with the same command names. So
+Quantus's circuit editor and components run unchanged.
+
+| Path | What it does |
+|---|---|
+| `quantus/` | Quantus as a git submodule (branch `dev`), used as it is |
+| `engine/` | Wraps `quantus-core` for WebAssembly: `invoke(command, args)` with the desktop app's command names |
+| `src/engine/` | The stand-ins for the Tauri imports |
+| `src/worksheet/` | The model of worksheets and stations; locks, hints, devices and the record |
+| `src/worksheets/` | One generator per topic, drawing scenario, values and circuit from the seed |
+| `src/generate/` | Seeded random numbers, E-series values, networks laid out on the grid |
+| `src/check.ts` | Checking every kind of station, with the diagnoses |
+| `src/exam/`, `src/exams/` | Exam tasks: parts, carried results, points |
+| `locales/` | The app's English and German texts |
+
+</details>
+
+<details>
+<summary><b>🌿 Branches and publishing</b></summary>
+
+<br>
+
+Work happens on `dev`, where nothing runs. A pull request from `dev` into `master` is built and
+tested (engine tests, typecheck, Vitest, build); merging it publishes the site on GitHub Pages.
+
 Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodule commit.
+
+</details>
+
+## 🗺️ Plans
+
+| | |
+|---|---|
+| [`PLAN.md`](PLAN.md) | The roadmap, as checklists |
+| [`design/exercise-types.md`](design/exercise-types.md) | The kinds of stations, the topics, exam tasks and levels |
+| [`design/layout.md`](design/layout.md) | The layout of a worksheet page |
+
+## 📜 License
+
+Quantus Learning is released under the [MIT license](LICENSE). The licenses of the crates and
+packages it bundles are in [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md), linked from the
+site's footer.
+
+Parts of the code, texts and tasks were written with the help of AI and then reviewed. If something
+looks wrong, it may be: please open an issue.
+
+<div align="center">
+
+---
+
+<sub>Made with 🔌 for people who want to see the working.</sub>
+
+</div>

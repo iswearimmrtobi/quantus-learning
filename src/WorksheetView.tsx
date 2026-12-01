@@ -1,0 +1,352 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Kirchhoff } from '@quantus/api';
+import type { EditorElement } from '@quantus/circuit/model';
+import type { Frame } from '@quantus/schematic/frames';
+import { changed, type Context } from './check';
+import type { Carried } from './exam/carried';
+import { stationPoints } from './exam/points';
+import { useDevice } from './device';
+import { InfoCards } from './InfoCards';
+import { loadProgress, recordSheet, saveProgress } from './progress';
+import { LearnCircuit } from './LearnCircuit';
+import { ProtocolView } from './ProtocolView';
+import { Rich } from './Rich';
+import type { Task } from './route';
+import { ShareLink } from './ShareLink';
+import { StationCard } from './StationCard';
+import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
+import { useFigureMarks } from './useFigureMarks';
+import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
+import { onFigure, type Variant, type Worksheet } from './worksheet/model';
+import { drawnFrames, DRAW_ID, filledDrawing, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
+import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
+import { rowStatus } from './worksheet/protocol';
+import { checked, current, FRESH, helpOffered, isDone, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
+
+interface Props {
+  worksheet: Worksheet;
+  /** The choices for "Gegeben", the one chosen (null: drawn at random), the one drawn, and the switch. */
+  variants: Variant[];
+  given: string | null;
+  drawnGiven: string;
+  onGiven(given: string | null): void;
+  /** The level and the aids the editor draws. */
+  view: View;
+  language: string;
+  /** Draws a new task: the same worksheet afresh. */
+  onNew(): void;
+  /** Where its progress is kept (`sheetKey`), the lesson it counts for, and the seed that drew it. */
+  progressKey: string;
+  lesson: string;
+  seed: string;
+  /** The route that gives this task again, for the teacher's link. */
+  route: Task;
+  /**
+   * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
+   * with. The exam's page has the header and the Protokoll.
+   */
+  inExam?: { letter: string; carried: Carried | null; points: boolean };
+}
+
+/** The figure's id, for the "Zum Schaltbild" links. */
+const FIGURE_ID = 'learn-figure';
+
+/**
+ * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
+ * while the stations on the right scroll; stacked on a narrow page.
+ */
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
+  const t = useLearnT();
+  const localized = useLocalized();
+  const device = useDevice();
+  const aids = view.aids;
+  /** As far as the learner got before, if this worksheet was worked on. */
+  const [saved] = useState(() => loadProgress().sheets[progressKey]);
+  const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? written.circuit);
+  const [solution, setSolution] = useState<Kirchhoff | null>(null);
+  /** The station whose change the figure shows, once it is done (A7), or whose slider moves it (A19). */
+  const [preview, setPreview] = useState<string | null>(null);
+  /** Where each slider stands (A19), by station. */
+  const [sliders, setSliders] = useState<Record<string, number>>({});
+  /** While the figure shows a change, its solution is not the task's. */
+  const previewing = useRef(false);
+  const solved = useCallback((next: Kirchhoff | null) => {
+    if (!previewing.current) setSolution(next);
+  }, []);
+  const [states, setStates] = useState<Record<string, StationState>>(saved?.states ?? {});
+  /** Every result checked, and how many were right, for the Protokoll. */
+  const [checks, setChecks] = useState(saved?.checks ?? { checked: 0, right: 0 });
+  const [started] = useState(() => saved?.started ?? Date.now());
+  const [frame, setFrame] = useState<Frame | null>(null);
+  /** The info card shown in the overlay, or null while it is closed. */
+  const [card, setCard] = useState<string | null>(null);
+  const [sharing, setSharing] = useState(false);
+
+  /** The circuit the learner drew (A27) and how their parts pair with the sheet's, once it is right. */
+  const drawState = states[DRAW_ID];
+  const drawnRight = drawState?.solved && drawState.verdict?.kind === 'right' ? { drawn: drawState.answer as DrawnCircuit, parts: drawState.verdict.parts ?? {}, points: drawState.verdict.points } : null;
+  /** The sheet in the learner's part names once they drew it. */
+  const worksheet = useMemo(() => (drawnRight ? renameParts(written, drawnRight.parts, drawnRight.points) : written), [written, drawnRight?.parts, drawnRight?.points]);
+  /** The frames of the figure: the learner's drawn ones, the right ones once the drawing's solution is seen, else the sheet's. */
+  const sheetFrames = useMemo(
+    () => (drawnRight ? drawnFrames(referenceFrames(written), drawnRight.drawn.frames) : drawState?.solutionShown ? referenceFrames(written) : written.frames),
+    [written, drawnRight?.drawn, drawState?.solutionShown],
+  );
+  const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
+  /** The quantities' names: the learner's where they gave one, else the figure's. */
+  const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
+  // The cards below get the names from the context; the sheet itself is outside it.
+  const local = (text: Localized) => withNames(localized(text), names);
+  // Only a name changed makes new aliases: the context stays while the learner works on.
+  const aliasKey = JSON.stringify(aliases(figureNames(worksheet), learnerNames(states)));
+  const nameAliases = useMemo(() => JSON.parse(aliasKey) as Record<string, string>, [aliasKey]);
+  const slots = useMemo(() => slotsOf(layout), [layout]);
+  /** From level 3 the figure shows once the learner has drawn the circuit (A27). */
+  const toDraw = slots.some((slot) => slot.id === DRAW_ID && slot.station) && !isDone(states[DRAW_ID]);
+  /** The models chosen in A1 stations, by the placeholder frame they fill. */
+  const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
+  /** The circuit as the figure shows it: with the models chosen in their frames. */
+  const shown = useMemo(() => [...elements, ...[...models.values()].flatMap((m) => m.elements)], [elements, models]);
+  const frames = useMemo(
+    () =>
+      sheetFrames.map((f) => {
+        const model = models.get(f.id);
+        const frame = { ...f, label: local(f.label) };
+        return model ? { ...frame, members: model.elements.map((e) => e.id), terminals: model.terminals ?? f.terminals, closed: false, box: undefined } : frame;
+      }),
+    [sheetFrames, local, models],
+  );
+  /** A placeholder still empty: the circuit cannot be solved yet. */
+  const incomplete = sheetFrames.some((f) => f.closed && !f.members.length && !models.has(f.id));
+
+  const update = (id: string, change: (state: StationState) => StationState) => {
+    setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
+    // The figure and its caption go back to the task and what the stations ask of it.
+    setFrame(null);
+    setPreview(null);
+  };
+  /** The change the figure shows, if it shows one. */
+  const changes = useMemo(() => {
+    const station = preview ? slots.find((slot) => slot.id === preview)?.station : null;
+    if (station?.slider) {
+      const { part, also = [], field, unit, start } = station.slider;
+      return [part, ...also].map((id) => ({ part: id, set: { [field]: `${sliders[station.id] ?? start}${unit}` } }));
+    }
+    return station ? changesOf(station.check) : null;
+  }, [preview, slots, sliders]);
+  previewing.current = changes !== null;
+  const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
+  const active = current(slots, states)?.station ?? undefined;
+  const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
+  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, initial: saved?.drawing });
+
+  // Kept once the learner has done something: a worksheet only opened is not progress.
+  const opened = useRef({ states, checks, own: marks.own });
+  useEffect(() => {
+    const first = opened.current;
+    if (states === first.states && checks === first.checks && marks.own === first.own) return;
+    const shownStations = slots.flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
+    const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started };
+    saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
+  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, progressKey]);
+  /** The earlier results carried, set on the learner's own parts once they drew the circuit. */
+  const carriedKey = JSON.stringify(inExam?.carried ? { ...inExam.carried, changes: inExam.carried.changes.map((c) => ({ ...c, part: drawnRight?.parts[c.part] ?? c.part })) } : null);
+  const carried = useMemo(() => JSON.parse(carriedKey) as Carried | null, [carriedKey]);
+  /** What values are checked against: the circuit, its solution, and every value asked for. */
+  const context = useMemo<Context>(
+    () => ({
+      elements: shown,
+      solution,
+      others: slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : [])),
+      drawing: marks.drawing,
+      aliases: nameAliases,
+      carried,
+    }),
+    [shown, solution, slots, marks.drawing, nameAliases, carried],
+  );
+  /** What the figure expects now: the station to work on says so, or the worksheet. */
+  const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
+
+  const stationCard = (slot: Slot) => (
+    <StationCard
+      // A station asked another way on another level is a new card.
+      key={`${slot.id}:${slot.station?.check.type ?? ''}`}
+      slot={slot}
+      status={statusOf(slot, slots, states)}
+      waitingFor={waitingFor(slot, slots, states)}
+      state={states[slot.id] ?? FRESH}
+      context={context}
+      onChecked={(answer, verdict) => {
+        update(slot.id, (state) => checked(state, answer, verdict));
+        // The circuit drawn right becomes the figure.
+        if (slot.id === DRAW_ID && verdict.kind === 'right' && slot.station?.check.type === 'draw')
+          setElements(filledDrawing((answer as DrawnCircuit).elements, slot.station.check, verdict.parts ?? {}));
+        if (slot.station && onFigure(slot.station.check)) marks.setWrong(new Set(verdict.kind === 'marks' ? verdict.wrong : []));
+        if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
+      }}
+      figureId={FIGURE_ID}
+      cards={worksheet.cards}
+      onOpenCard={setCard}
+      previewing={preview === slot.id}
+      onPreview={() => {
+        setPreview((open) => (open === slot.id ? null : slot.id));
+        setFrame(null);
+      }}
+      onHint={() => update(slot.id, (state) => ({ ...state, hints: Math.min(3, state.hints + 1) }))}
+      onShowSolution={() => {
+        update(slot.id, (state) => ({ ...state, solutionShown: true }));
+        if (slot.id === DRAW_ID) setElements(withRightModels(written));
+        if (slot.station) marks.showSolution(slot.station);
+      }}
+      language={language}
+      figure={slot.station === active && active?.check.type === 'arrows' ? { tool: marks.tool, onTool: marks.setTool, pending: marks.pending !== null } : undefined}
+      explore={
+        slot.station?.slider && {
+          value: sliders[slot.id] ?? slot.station.slider.start,
+          onValue: (value) => {
+            setSliders((all) => ({ ...all, [slot.id]: value }));
+            // The figure follows the slider.
+            setPreview(slot.id);
+            setFrame(null);
+          },
+        }
+      }
+      working={aids.working}
+      help={helpOffered(view)}
+      // In exam mode a station shows its points instead of its badge.
+      points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
+    />
+  );
+
+  const sheet = (
+    <div className={inExam ? 'learn-exam-part' : 'learn-worksheet'}>
+      {!inExam && (
+        <header className="learn-sheet-header">
+          <div>
+            <h1>{local(worksheet.title)}</h1>
+            <p className="learn-muted">{local(worksheet.intro)}</p>
+          </div>
+          <div className="learn-controls">
+            <label className="learn-given">
+              {t('given')}
+              <select value={given ?? ''} onChange={(e) => onGiven(e.target.value || null)} disabled={variants.length < 2}>
+                <option value="">
+                  {t('given.random')}
+                  {variants.length > 1 && `: ${local(variants.find((v) => v.id === drawnGiven)?.label ?? { en: '' })}`}
+                </option>
+                {variants.map((variant) => (
+                  <option key={variant.id} value={variant.id}>
+                    {local(variant.label)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button className="learn-primary" onClick={onNew}>
+              {t('newTask')}
+            </button>
+            {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
+            <button onClick={() => setSharing(true)}>{t('share')}</button>
+          </div>
+        </header>
+      )}
+      <div className="learn-columns">
+        <div className="learn-left">
+          <section className="learn-taskcard" aria-label={t('task')}>
+            <h2>{inExam ? t('exam.part', { letter: inExam.letter }) : t('task')}</h2>
+            <p>
+              <Rich text={local(worksheet.scenario)} />
+            </p>
+            {inExam ? (
+              worksheet.tasks.map((task, index) => (
+                <p key={index} className="learn-exam-task">
+                  <Rich text={local(task)} />
+                </p>
+              ))
+            ) : worksheet.tasks.length > 0 && (
+              <ol type="a">
+                {worksheet.tasks.map((task, index) => (
+                  <li key={index}>
+                    <Rich text={local(task)} />
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          <div className="learn-circuit" id={FIGURE_ID}>
+            {toDraw ? (
+              <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
+            ) : (
+            <LearnCircuit
+              elements={figure}
+              // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
+              // chosen, and a change shown is not the task's.
+              onChange={(next) => !changes && setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
+              incomplete={incomplete}
+              values={changes !== null}
+              marked={changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
+              aids={aids}
+              language={language}
+              onSolved={solved}
+              learner={changes ? undefined : marks.learner}
+              drawing={changes ? undefined : marks.drawn}
+              wrong={marks.wrong}
+              taps={changes ? undefined : marks.taps}
+              frames={frames}
+              onTapFrame={(tapped) => {
+                if (!changes && marks.tapFrame(tapped)) return;
+                setFrame(tapped);
+                const linked = worksheet.frameCards?.[tapped.id];
+                if (linked) setCard(linked);
+              }}
+              caption={
+                frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
+              }
+            />
+            )}
+          </div>
+        </div>
+        <div className="learn-stations">
+          {layout.parts.map((part, index) => part.slots.length > 0 && (
+            <section key={index}>
+              <h2 className="learn-part">
+                <Rich text={local(part.title)} />
+              </h2>
+              {part.slots.map(stationCard)}
+            </section>
+          ))}
+          {layout.further.length > 0 && (
+            <section>
+              <h2 className="learn-part">{t('further')}</h2>
+              <p className="learn-muted">{t('further.intro')}</p>
+              {layout.further.map(stationCard)}
+            </section>
+          )}
+          {!inExam && (
+            <ProtocolView
+              started={started}
+              onNew={onNew}
+              protocol={{
+                title: local(worksheet.title),
+                ...checks,
+                rows: slots.map((slot) => {
+                  const state = states[slot.id] ?? FRESH;
+                  return {
+                    number: slot.number,
+                    title: slot.station ? local(slot.station.title) : '',
+                    status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
+                    tries: state.tries,
+                    hints: state.hints,
+                    warnings: state.warnings ?? 0,
+                  };
+                }),
+              }}
+            />
+          )}
+        </div>
+      </div>
+      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+      {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
+    </div>
+  );
+  return <NamesContext.Provider value={names}>{sheet}</NamesContext.Provider>;
+}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!--
+    Quantus Learning: the Quantus icon (quantus/desktop/build/icon.svg), the Q as a quantity in
+    brackets, but the fraction line under it is a resistor on a wire, and the glyph is in the
+    app's blue instead of Quantus's violet.
+  -->
+  <defs>
+    <!-- userSpaceOnUse: the horizontal wires have a bounding box without height. -->
+    <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="104" y1="132" x2="408" y2="380">
+      <stop offset="0" stop-color="#4F7FE8"/>
+      <stop offset="1" stop-color="#8FD3FF"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="104" fill="#17161D"/>
+  <rect x="8" y="8" width="496" height="496" rx="96" fill="none" stroke="#2C3446" stroke-width="4"/>
+
+  <g stroke="url(#glyph)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Brackets -->
+    <path d="M150 132 L104 256 L150 380" stroke-width="20"/>
+    <path d="M362 132 L408 256 L362 380" stroke-width="20"/>
+    <!-- Q -->
+    <circle cx="256" cy="228" r="74" stroke-width="26"/>
+    <path d="M292 268 L330 318" stroke-width="26"/>
+    <!-- The fraction line as a resistor (IEC box) on a wire -->
+    <path d="M178 356 L222 356 M290 356 L334 356" stroke-width="16"/>
+    <rect x="222" y="338" width="68" height="36" rx="4" stroke-width="14"/>
+  </g>
+</svg>

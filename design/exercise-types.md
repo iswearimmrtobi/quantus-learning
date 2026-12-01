@@ -24,7 +24,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A2 | **Draw arrows** | taps parts, wires or the gap between them to place current and voltage arrows; tap again flips, a third time removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
 | A3 | **Mark junctions** | taps the nodes that count as junctions (Knoten), names them | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
 | A4 | **Draw loops** | places a loop arrow inside each mesh and picks its turn | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
-| A5 | **Assign given values** | matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …) | the assignment | now |
+| A5 | **Assign given values** | level 1: matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …); from level 2 types the Gegeben lines themselves, `U_q = 10\,V` each in a math field | level 1: the assignment; typed: each line matched to a value of the text by the engine (any prefix), a name per quantity (warning for another index, error for a letter that does not fit the unit or a name twice) | now (`define_variable` in a scratch session) |
 | A6 | **Concept question** | answers a single- or multiple-choice question on why something holds | the options; each wrong option has its own explanation | now |
 | A7 | **Tendency (je – desto)** | says for each quantity whether it rises, falls or stays (↑ ↓ =) when something changes | per quantity; then the figure shows the change live | now (solve both circuits, compare) |
 | A8 | **Signs in an equation** | sets + or − for each term of a mesh or junction equation | against the learner's own arrows from A2 | core: equations in the learner's conventions |
@@ -61,6 +61,8 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A24 | **Read a datasheet** | takes values from a datasheet excerpt (battery, LED, resistor) | as A5 | none |
 | A25 | **Logic tasks** | fills a truth table, simplifies with a KV map, builds a gate circuit | the function | now (Quantus logic mode and editor) |
 | A26 | **Number systems** | converts bases, two's complement, IEEE 754 | value | now (Quantus Basis-N) |
+| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5 | core: comparing two circuits |
+| A28 | **What is asked** (Gesucht) | types the quantities asked as symbols (`I`, `I = ?`), one per line | each asked quantity there; missing is an error, extra or another index a warning | now |
 
 Every station shares: hints in three stages (thought prompt → hint → approach), each with a link to
 its info card; the solution after 3 hints or 3 wrong tries; a lock until the station it builds on
@@ -129,8 +131,85 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
   variants; values come from ranges, so no two tasks are the same.
 - **Seed in the URL**: the same link gives the same task (homework, a teacher's test).
 - **Mixing**: a "Gemischte Übung" draws stations from the families already done.
-- **Difficulty**: the aids in the settings (junctions, arrows, loops, working) and the number of
-  hints decide how much the learner does alone; the stations stay the same.
+- **Difficulty**: one setting, the level, decides how much the learner does alone; the stations
+  of a family stay the same, the level only adds or leaves out what is around them.
+
+  | Level | Aids drawn | Gegeben, Gesucht | Figure | Hints, locks |
+  |---|---|---|---|---|
+  | 1 Geführt | all | A5 chips, no Gesucht | given | yes |
+  | 2 Selbst rechnen | none | typed (A5 typed, A28) | given | yes |
+  | 3 Selbst zeichnen | none | typed | the learner draws, names and frames it first (A27) | yes |
+  | 4 Prüfung | none | typed | as 3 | no hints, no locks, no solution |
+
+  The aid toggles (junctions, arrows, loops, working) stay under "Anpassen" and override the
+  level's aids.
+- **Names**: each quantity has the names it may take, the figure's first (`U_q`, `U_0`). Another
+  index is a warning, not an error: the answer counts and the learner's name is used from then on,
+  in station texts, equations and the figure. The same holds for the parts named in A27.
+- **Arrows, junctions, loops** (A2, A3, A4) are asked only where Kirchhoff's rules are needed to
+  finish the task (B10, B6's loop, networks that need them), never on a sheet like B1; the level
+  decides whether the editor draws them or the learner does.
+
+---
+
+## D. Building on each other
+
+Most families build on others; a family is offered (not forced) once the ones it builds on are done.
+
+```
+B1 Ohm/power ─┬─ B2 energy and cost
+              ├─ B3 line resistance
+              ├─ B4 series ──┬─ B8 divider ── B11 bridge
+              └─ B5 parallel ┴─ B7 mixed ─┬─ B10 Kirchhoff ── B12 equivalent source
+B4 + B5 ── B6 real sources ───────────────┘
+B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
+B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
+B5 ── B22 fuses and protection
+```
+
+Stations build on each other the same way inside a worksheet (A2 arrows before A8 signs before
+A9 equation), and the short drills of a family (one value, one loop) come before its long tasks.
+
+## E. Exam tasks (Prüfungsaufgaben)
+
+Exams ask longer tasks from real life that run through several families at once. An exam task is
+one scenario with parts a), b), c) …, each part a family's worksheet section, and later parts use
+the results of earlier ones.
+
+Example, **Wohnmobil**: a) model the battery from two measurements (B6); b) the voltage drop on the
+5 m cable to the fridge (B3); c) fridge, lights and pump in parallel: total current, does the 15 A
+fuse hold (B5, B22); d) how long the battery lasts overnight (B2); e) the solar panel charges while
+the fridge runs: currents with Kirchhoff (B10). Others: **Werkstatt** (tool battery, extension
+reel, loaded divider of a sensor), **Fahrrad** (dynamo, LED lights with series resistor, bridge
+for a speed sensor), **Smart Home** (gates for the alarm, number systems of the sensor values).
+
+- **Carried results (Folgefehler)**: a later part is checked against the learner's own earlier
+  result when that was wrong, as an examiner would; the feedback says so.
+- **Generated like the rest**: scenario, values and which parts appear are drawn per seed; the
+  parts are the families' own stations, nothing written twice.
+- **Exam mode**: aids off, no hints, no lock between parts, points per part instead of the
+  station badges; the Protokoll shows the points. Practice mode (hints, locks) stays the default.
+- **Unlocked** when the families it uses are done (section D), or at once from a teacher link.
+
+## F. Devices
+
+From desktop to phone. A station that needs more room or a finer pointer than the device has is
+**not offered** there; no cramped version.
+
+| Device | Detection | Not offered |
+|---|---|---|
+| Desktop, laptop | ≥ 900 px wide, fine pointer | – |
+| Tablet | ≥ 600 px, touch | A15 build the circuit (unless the editor proves usable by touch) |
+| Phone | < 600 px | A15 build the circuit; A20 sketching a graph (reading one stays); A16 on networks too large to tap reliably |
+
+- Tapping stations (A2, A3, A4, A17, A18) stay on the phone: the figure can be zoomed and panned,
+  touch targets ≥ 44 px, and the tapped part is highlighted before it counts.
+- A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
+  circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
+  line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:
+  the next station unlocks.
+- Families and exam tasks state which stations they lose on a phone; a family that is mostly
+  A15 (B16 filters) is listed but marked for larger screens.
 
 ## Order of building
 
@@ -141,3 +220,6 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 4. A15, A19, A20, A21; families B2, B3, B12.
 5. Digital: A25, A26; families B19–B21.
 6. Core work for B9, B13–B18 one family at a time.
+
+Device rules (F) hold from step 1; exam tasks (E) come after step 3, when B2, B3, B5, B6 and B10
+exist for the first one (Wohnmobil).

@@ -1,0 +1,294 @@
+import { Fragment, useEffect, useState } from 'react';
+import { Katex } from '@quantus/components/Katex';
+import { CircuitPicture } from '@quantus/circuit/picture';
+import { Graph } from './Graph';
+import { STATION_POINTS } from './exam/points';
+import { checkStation, solutionValue, type Context } from './check';
+import { CardLink } from './InfoCards';
+import { Rich } from './Rich';
+import { StationInput } from './StationInput';
+import type { Tool } from './useFigureMarks';
+import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
+import { answerFor, changesOf, ready } from './worksheet/answers';
+import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
+import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
+
+interface Props {
+  slot: Slot;
+  status: Status;
+  /** The numbers of the stations it waits for, while locked. */
+  waitingFor: number[];
+  state: StationState;
+  /** The circuit and its solution, which values are checked against. */
+  context: Context;
+  onChecked(answer: Answer, verdict: Verdict): void;
+  figureId: string;
+  cards: InfoCard[];
+  onOpenCard(id: string): void;
+  /** Opens the next hint. */
+  onHint(): void;
+  onShowSolution(): void;
+  /** Whether the figure shows this station's change, and the switch for it. */
+  previewing: boolean;
+  onPreview(): void;
+  language: string;
+  /** For a station on the figure: which arrows a tap places, and so on. */
+  figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
+  /** A19: where the slider stands, and the switch that moves it (and shows it in the figure). */
+  explore?: { value: number; onValue(value: number): void };
+  /** The values at the parts are shown (the settings' working). */
+  working: boolean;
+  /** Hints and the solution are offered: not on the exam level. */
+  help: boolean;
+  /** In an exam's exam mode: the points it earned, shown instead of the badge. */
+  points?: number;
+}
+
+const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
+
+/** A cell of A12 (`R1:voltage`) or A13 (`generated`) as LaTeX for the feedback. */
+function cellLabel(key: string): string {
+  if (key === 'generated' || key === 'consumed') return `$\\sum P_{\\mathrm{${key === 'generated' ? 'gen' : 'cons'}}}$`;
+  const [part, quantity] = key.split(':');
+  const letter = { current: 'I', voltage: 'U', power: 'P', resistance: 'R' }[quantity] ?? quantity;
+  return `$${letter}_{\\mathrm{${part}}}$`;
+}
+
+/** The feedback for a verdict; `$…$` in it is LaTeX. */
+export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<string, string>) => string, local: (text: Localized) => string): string {
+  switch (verdict.kind) {
+    case 'right':
+      return verdict.carried?.length ? t('check.carried', { parts: verdict.carried.map((letter) => `${letter})`).join(', ') }) : t('check.right');
+    case 'unreadable':
+      return t('check.unreadable', { reason: verdict.reason });
+    case 'swapped':
+      return t('check.swapped', { title: local(verdict.with) });
+    case 'unitAsked':
+      return t('check.unitAsked', { unit: verdict.unit });
+    case 'explained': {
+      const why = verdict.why.map(local);
+      if (verdict.missing) why.push(t('check.missing'));
+      return why.length ? why.join(' ') : t('check.notThis');
+    }
+    case 'some':
+      return verdict.wrong.length === 1 ? t('check.someOne') : t('check.some', { n: String(verdict.wrong.length) });
+    case 'cells':
+      return Object.entries(verdict.cells)
+        .map(([key, cell]) => `${cellLabel(key)}: ${feedback(cell, t, local)}`)
+        .join(' ');
+    case 'term':
+      return t(`check.term.${verdict.slip}`, { term: verdict.term });
+    case 'step':
+      return t(`reduce.${verdict.error}`);
+    case 'symbols':
+      return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
+    case 'build':
+      return t('build.unmet', { list: verdict.unmet.map(local).join(' ') });
+    case 'given':
+      return t('build.given', { part: verdict.part });
+    case 'unsolved':
+      return t('build.unsolved', { reason: verdict.reason });
+    case 'component':
+      return local(verdict.why);
+    case 'drawing': {
+      const problem = verdict.problem;
+      switch (problem.kind) {
+        case 'frameMissing':
+        case 'frameMembers':
+          return t(`draw.${problem.kind}`, { label: local(problem.label) });
+        case 'missing':
+          return t('draw.missing', { kind: t(`draw.kind.${problem.partKind}` as LearnKey) });
+        default:
+          return t(`draw.${problem.kind}`, { part: problem.part });
+      }
+    }
+    case 'lines':
+      return verdict.problems.map((p) => t(`lines.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
+    case 'marks':
+      return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
+    default:
+      return t(`check.${verdict.kind}`);
+  }
+}
+
+/**
+ * A station (design/layout.md § Stations): number, title and a badge; the question in muted
+ * text, the inputs, one feedback box.
+ */
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help, points }: Props) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const station = slot.station;
+  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.answer) : '');
+  const [shown, setShown] = useState<Verdict | null>(state.verdict);
+  /** The value the solution names, worked out once it is shown. */
+  const [value, setValue] = useState<string | null>(null);
+  useEffect(() => {
+    if (!state.solutionShown || !station) return;
+    let current = true;
+    void solutionValue(station.check, state.answer, context, language).then((found) => current && setValue(found));
+    return () => {
+      current = false;
+    };
+  }, [state.solutionShown, state.answer, station, context, language]);
+  const cardLink = (id: string) => {
+    const linked = cards.find((c) => c.id === id);
+    return linked && <CardLink key={id} card={linked} onOpen={onOpenCard} />;
+  };
+
+  if (!station)
+    return (
+      <section className="learn-station skipped">
+        <header>
+          <h3>{slot.number}</h3>
+          <span className="learn-badge">{t('device.notOffered')}</span>
+        </header>
+      </section>
+    );
+
+  const locked = status === 'locked';
+  // A quantity of one's own can be checked again and again.
+  const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
+  const submit = async () => {
+    // On the figure, the marks drawn are the answer.
+    const given = onFigure(station.check) && context.drawing ? context.drawing : answer;
+    if (!ready(station.check, given)) return;
+    const verdict = await checkStation(station.check, given, context);
+    setShown(verdict);
+    // Only a real check counts; "still being solved" is not a try.
+    if (verdict.kind !== 'waiting') onChecked(given, verdict);
+  };
+
+  return (
+    <section className={`learn-station ${status}`} aria-labelledby={`station-${slot.id}`}>
+      <header>
+        <h3 id={`station-${slot.id}`}>
+          {slot.number} · <Rich text={local(station.title)} />
+        </h3>
+        <span className="learn-badge">
+          {points !== undefined && status !== 'locked' ? t('points.short', { earned: String(points), max: String(STATION_POINTS) }) : t(`station.${status}`)}
+        </span>
+      </header>
+      <p className="learn-question">
+        <Rich text={local(station.question)} />
+        {station.cards?.map((id) => (
+          <Fragment key={id}> {cardLink(id)}</Fragment>
+        ))}
+      </p>
+      {station.check.type === 'value' && station.check.factor && <p className="learn-lock">{t('estimate', { factor: String(station.check.factor) })}</p>}
+      {!locked && station.slider && explore && (
+        <div className="learn-slider">
+          <label>
+            <Katex latex={`${station.slider.symbol} = ${(language === 'de' ? String(explore.value).replace('.', '{,}') : String(explore.value))}\\,\\mathrm{${station.slider.unit}}`} />
+            <input
+              type="range"
+              min={station.slider.min}
+              max={station.slider.max}
+              step={station.slider.step}
+              value={explore.value}
+              onChange={(e) => explore.onValue(Number(e.target.value))}
+            />
+          </label>
+          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
+            {t('toFigure')}
+          </a>
+        </div>
+      )}
+      {!locked && station.plot && <Graph plot={station.plot} label={local(station.title)} marker={station.slider ? explore?.value : undefined} />}
+      {locked && (
+        <p className="learn-lock">
+          {waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') })}
+        </p>
+      )}
+      <form
+        className="learn-row"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit();
+        }}
+      >
+        <StationInput
+          id={slot.id}
+          check={station.check}
+          answer={answer}
+          onAnswer={(next) => {
+            setAnswer(next);
+            setShown(null);
+          }}
+          disabled={locked || done}
+          context={context}
+          placeholder={station.placeholder}
+          verdict={shown}
+          figure={figure}
+          onSubmit={() => void submit()}
+          working={working}
+        />
+        <button type="submit" disabled={locked || done}>
+          {t('check')}
+        </button>
+        {station.onFigure && (
+          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
+            {t('toFigure')}
+          </a>
+        )}
+      </form>
+      {shown && (
+        <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
+          <Rich text={feedback(shown, t, local)} />
+        </p>
+      )}
+      {shown?.kind === 'right' && shown.warnings?.length ? (
+        <ul className="learn-feedback warning" role="status">
+          {shown.warnings.map((warning, k) => (
+            <li key={k}>
+              <Rich text={t(`warning.${warning.kind}`, { name: `$${warning.name}$`, usual: warning.kind === 'otherName' ? `$${warning.usual}$` : '' })} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {(status === 'solved' || status === 'shown') && changesOf(station.check) && (
+        <div className="learn-row">
+          <button type="button" aria-pressed={previewing} onClick={onPreview}>
+            {previewing ? t('preview.hide') : t('preview.show')}
+          </button>
+          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
+            {t('toFigure')}
+          </a>
+        </div>
+      )}
+      {!locked && help && (
+        <>
+          <div className="learn-row learn-help">
+            <button type="button" onClick={onHint} disabled={state.hints >= 3}>
+              {state.hints >= 3 ? t('hint.all') : t('hint.next', { n: String(state.hints + 1) })}
+            </button>
+            <button type="button" onClick={onShowSolution} disabled={!solutionOffered(state) || state.solutionShown}>
+              {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
+            </button>
+          </div>
+          {(state.hints > 0 || state.solutionShown) && (
+            <ul className="learn-hints">
+              {station.hints.slice(0, state.hints).map((hint, index) => (
+                <li key={index}>
+                  <b>{t(STAGES[index])}:</b> <Rich text={local(hint.text)} /> {hint.card && cardLink(hint.card)}
+                </li>
+              ))}
+              {state.solutionShown && (
+                <li>
+                  <b>{t('solution')}:</b> <Rich text={local(station.solution)} />
+                  {station.check.type === 'build' && <CircuitPicture className="learn-card-figure" elements={station.check.example} alt={local(station.title)} />}
+                  {value && (
+                    <>
+                      <br />
+                      {t('solution.value')} <Katex latex={value} />
+                    </>
+                  )}
+                </li>
+              )}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

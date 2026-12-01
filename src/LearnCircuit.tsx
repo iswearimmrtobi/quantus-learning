@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
-import { api, ApiError, type Kirchhoff } from '@quantus/api';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { api, ApiError, type Kirchhoff, type LearnerRequest } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
-import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type EditorKind, type Shown } from '@quantus/circuit/model';
+import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type Shown } from '@quantus/circuit/model';
 import { currentArrows, KirchhoffOverlay, overlayLabels, overlayReserved, voltageArrows, type Hover } from '@quantus/components/KirchhoffOverlay';
 import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
+import type { Frame } from '@quantus/schematic/frames';
+import type { Face } from '@quantus/schematic/taps';
+import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
 import type { Aids } from './settings';
+import type { Drawing } from './worksheet/drawing';
 import { useLearnT } from './texts';
 
-const PALETTE: EditorKind[] = ['voltageSource', 'currentSource', 'resistor', 'wire'];
+/** The figure is the Quantus editor without its own controls, fitted to the column, not editable. */
+const FIGURE = { palette: true, zoom: true, status: true, shown: true };
 
 interface Props {
   elements: EditorElement[];
@@ -16,25 +21,52 @@ interface Props {
   language: string;
   /** Every new solution, or null while there is none; the lesson checks answers against it. */
   onSolved(solution: Kirchhoff | null): void;
+  /** Frames around the parts that model one real thing. */
+  frames: Frame[];
+  /** A frame tapped on its label. */
+  onTapFrame(frame: Frame): void;
+  /** Says what the figure shows now, under it. */
+  caption?: ReactNode;
+  /** A placeholder frame is still empty: nothing to solve, and no failure to show. */
+  incomplete?: boolean;
+  /** The values at the parts are shown whatever the aids say, as for a change once worked out. */
+  values?: boolean;
+  /** Parts marked, such as the ones a change touched. */
+  marked?: string[];
+  /** The learner's conventions, sent with the circuit: the solution's `learner` writes the rules in them. */
+  learner?: LearnerRequest;
+  /** The learner's marks to draw, and those a check found wrong. */
+  drawing?: Drawing;
+  wrong?: ReadonlySet<string>;
+  /** Taps on the figure, while a station asks for marks on it. */
+  taps?: {
+    part?(element: EditorElement): void;
+    wire?(wire: EditorElement): void;
+    face?(face: Face): void;
+    node?(point: { x: number; y: number }): void;
+  };
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 /**
- * The Quantus circuit editor with the Kirchhoff working, like the desktop's Kirchhoff mode, but
- * only with the aids the settings leave on: junctions, current and voltage arrows, loops.
+ * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
+ * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover>(null);
   const [shown, setShown] = useState<Shown>({ ...SHOWN, voltage: false, current: false });
 
-  const request = useMemo(() => toKirchhoffRequest(elements), [elements]);
+  // Values shown at the parts are rounded to four digits, as a slider's make long decimals.
+  const request = useMemo(() => ({ ...toKirchhoffRequest(elements), learner, ...(values ? { precision: 4 } : {}) }), [elements, learner, values]);
 
   useEffect(() => {
     let current = true;
     const timer = window.setTimeout(() => {
-      if (request.elements.length === 0) {
+      if (request.elements.length === 0 || incomplete) {
         setSolution(null);
         setFailure(null);
         return;
@@ -48,7 +80,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
       current = false;
       window.clearTimeout(timer);
     };
-  }, [request, language]);
+  }, [request, language, incomplete]);
 
   useEffect(() => onSolved(solution), [solution, onSolved]);
 
@@ -64,19 +96,21 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
     const voltages = aids.voltageArrows ? voltageArrows(solution, elements) : [];
     // The overlay draws a loop for each of the solution's; without the aid it gets none.
     const drawn: Kirchhoff = aids.loops ? solution : { ...solution, loops: [] };
+    const own = drawing ? layMarks(drawing, elements, solution.learner, language) : null;
     return {
       drawn,
       junctions,
       arrows,
       voltages,
-      labels: overlayLabels(drawn, junctions, arrows),
-      reserved: overlayReserved(drawn, [...arrows, ...voltages]),
+      own,
+      labels: [...overlayLabels(drawn, junctions, arrows), ...(own ? marksLabels(own) : [])],
+      reserved: [...overlayReserved(drawn, [...arrows, ...voltages]), ...(own ? marksReserved(own) : [])],
     };
-  }, [solution, elements, aids]);
+  }, [solution, elements, aids, drawing, language]);
 
   const highlight = useMemo(
-    () => (hover?.kind === 'loop' && aids.loops ? solution?.loops[hover.index]?.members.map((m) => m.id) : undefined),
-    [hover, solution, aids.loops],
+    () => (hover?.kind === 'loop' && aids.loops ? solution?.loops[hover.index]?.members.map((m) => m.id) : marked),
+    [hover, solution, aids.loops, marked],
   );
 
   const flip = (lead: string) => onChange(elements.map((e) => (e.id === lead ? { ...e, reversed: !e.reversed } : e)));
@@ -85,21 +119,32 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
     <CircuitEditor
       elements={elements}
       onChange={onChange}
-      palette={PALETTE}
+      hide={FIGURE}
+      fitted
+      readOnly
+      frames={frames}
+      onTapFrame={onTapFrame}
       fields={IDEAL_FIELDS}
       // The values at the parts would give the answers away; they show with the working only.
-      results={aids.working ? solution?.elements : undefined}
+      results={aids.working || values ? solution?.elements : undefined}
+      onTapPart={taps?.part}
+      onTapWire={taps?.wire}
+      onTapFace={taps?.face}
+      onTapNode={taps?.node}
       overlay={
         marks && (
-          <KirchhoffOverlay
-            solution={marks.drawn}
-            junctions={marks.junctions}
-            arrows={marks.arrows}
-            voltages={marks.voltages}
-            hover={hover}
-            onHover={setHover}
-            onFlip={flip}
-          />
+          <>
+            <KirchhoffOverlay
+              solution={marks.drawn}
+              junctions={marks.junctions}
+              arrows={marks.arrows}
+              voltages={marks.voltages}
+              hover={hover}
+              onHover={setHover}
+              onFlip={flip}
+            />
+            {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} />}
+          </>
         )
       }
       labels={marks?.labels}
@@ -108,6 +153,8 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
       failure={failure ?? solution?.error}
       below={
         <section className="kirchhoff-working learn-working">
+          {caption && <p className="learn-caption">{caption}</p>}
+          {(failure ?? solution?.error) && <p className="learn-failure">{failure ?? solution?.error}</p>}
           {aids.working ? (
             <KirchhoffWorking solution={solution} failure={failure} empty={elements.length === 0} stepsHidden={false} hover={hover} onHover={setHover} />
           ) : (
@@ -115,7 +162,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved }: P
           )}
         </section>
       }
-      shown={shown}
+      shown={values ? { ...shown, voltage: true, current: true } : shown}
       onShownChange={setShown}
     />
   );

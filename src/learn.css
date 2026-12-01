@@ -1,9 +1,47 @@
-/* The learning app's own layout; colours and the editor's look come from the Quantus styles. */
+/*
+ * The learning app's own layout and look (design/layout.md § Look). The page has its own colours;
+ * the figure, the Quantus editor inside .learn-circuit, keeps the Quantus theme's.
+ */
+
+/*
+ * Light or dark with the theme setting: Quantus sets `color-scheme` from the theme it shows (the
+ * system's light or dark one for "Like the system"), and light-dark() follows. Until the engine
+ * has loaded the theme, the system decides, not Quantus's dark default.
+ */
+:root {
+  color-scheme: light dark;
+  --learn-paper: light-dark(#ffffff, #121417);
+  --learn-ink: light-dark(#15171a, #e9ebee);
+  --learn-muted: light-dark(#5b6168, #9ea5ad);
+  --learn-sheet: light-dark(#f2f3f5, #1c1f23);
+  --learn-line: light-dark(#d3d7db, #363b42);
+  /* Currents copper, voltages blue, as the arrows; green and red for right and wrong. */
+  --learn-copper: light-dark(#d4500f, #ff8a4c);
+  --learn-blue: light-dark(#1f5fd6, #7eaaff);
+  --learn-green: light-dark(#1d7f3b, #5ccb88);
+  --learn-red: light-dark(#c42b2b, #ff7b7b);
+  --learn-green-bg: light-dark(#e8f5ec, #15281c);
+  --learn-red-bg: light-dark(#fcecec, #301b1b);
+  --learn-amber: light-dark(#a86200, #f0b452);
+  --learn-amber-bg: light-dark(#fdf3e2, #2d2312);
+  --learn-radius: 8px;
+}
+
+/* The page scrolls as a whole (Quantus keeps its window fixed), so the figure can stay sticky. */
+html {
+  overflow: auto;
+}
+body {
+  overflow: visible;
+}
 
 .learn-app {
-  height: 100vh;
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  min-height: 100vh;
   display: grid;
-  grid-template-rows: 44px minmax(0, 1fr) auto;
+  grid-template-rows: 44px 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .learn-topbar {
@@ -11,25 +49,23 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--hairline);
-  background: var(--surface);
+  border-bottom: 1px solid var(--learn-line);
+  background: var(--learn-paper);
 }
 .learn-spacer {
   flex: 1;
 }
 
-.learn-app button,
-.learn-app select,
-.learn-app input:not([type='checkbox']) {
+.learn-app :where(button, select, input:not([type='checkbox'])):not(.learn-circuit *) {
   font: inherit;
-  color: var(--text);
-  background: var(--surface-raised);
-  border: 1px solid var(--hairline-strong);
-  border-radius: var(--radius);
+  color: var(--learn-ink);
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
   padding: 4px 10px;
 }
-.learn-app button:hover {
-  background: var(--surface-hover);
+.learn-app button:hover:not(.learn-circuit *) {
+  border-color: var(--learn-ink);
 }
 
 .learn-main {
@@ -37,87 +73,48 @@
   min-height: 0;
 }
 
-.learn-lesson {
-  height: 100%;
-  display: grid;
-  grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
-}
-
-.learn-text {
-  overflow: auto;
-  padding: 16px 20px 32px;
-  border-right: 1px solid var(--hairline);
-  line-height: 1.55;
-}
-.learn-text h1 {
-  font-size: 1.35rem;
-  margin: 0 0 12px;
-}
-
-.learn-task {
-  margin-top: 20px;
-  padding: 12px 14px;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-.learn-task h2 {
-  font-size: 0.95rem;
-  margin: 0;
-  color: var(--text-muted);
-}
-.learn-task form {
-  display: flex;
-  gap: 8px;
-}
-.learn-task input {
-  flex: 1;
-  min-width: 0;
-}
-
-.learn-verdict {
-  margin: 8px 0 0;
-}
-.learn-verdict.right {
-  color: var(--primary);
-}
-.learn-verdict.wrong,
-.learn-verdict.unit,
-.learn-verdict.unreadable {
-  color: var(--danger);
-}
-
 .learn-circuit {
   min-width: 0;
-  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
 }
-.learn-circuit .schematic-centre {
-  display: flex;
-  flex-direction: column;
+/* The figure is as high as the drawing at the column's width, but never taller than the window. */
+.learn-circuit .schematic-stage {
+  max-height: 70vh;
 }
 .learn-working {
-  max-height: 40%;
-  border-top: 1px solid var(--hairline);
+  border-top: 1px solid var(--learn-line);
+}
+.learn-caption {
+  margin: 8px 16px;
+  font-family: Barlow, system-ui, sans-serif;
+}
+.learn-failure {
+  color: var(--danger);
+  margin: 8px 16px;
 }
 
 .learn-muted {
-  color: var(--text-muted);
+  color: var(--learn-muted);
 }
 .learn-loading {
   padding: 24px;
 }
 
 .learn-settings {
-  position: absolute;
-  top: 0;
+  position: fixed;
+  top: 44px;
   right: 0;
   bottom: 0;
   width: 300px;
   overflow: auto;
   padding: 12px 16px;
-  background: var(--surface-raised);
-  border-left: 1px solid var(--hairline-strong);
-  box-shadow: 0 0 24px var(--overlay);
+  background: var(--learn-paper);
+  border-left: 1px solid var(--learn-line);
+  box-shadow: 0 0 24px color-mix(in srgb, #000 25%, transparent);
   z-index: 20;
   display: grid;
   align-content: start;
@@ -137,8 +134,8 @@
   gap: 4px;
 }
 .learn-settings fieldset {
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
   display: grid;
   gap: 6px;
 }
@@ -151,6 +148,23 @@
   display: flex;
   gap: 8px;
   margin-top: 4px;
+}
+.learn-level {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+.learn-level > span {
+  display: grid;
+  gap: 2px;
+}
+.learn-custom {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.learn-custom summary {
+  cursor: pointer;
 }
 
 .learn-overlay {
@@ -168,8 +182,8 @@
   margin: 6vh 0;
   padding: 22px 24px;
   border-radius: 12px;
-  background: var(--surface-raised);
-  border: 1px solid var(--hairline-strong);
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-line);
   line-height: 1.55;
 }
 .learn-dialog h2 {
@@ -184,7 +198,18 @@
   margin: 0;
 }
 .learn-dialog a {
-  color: var(--primary);
+  color: var(--learn-blue);
+}
+.learn-share fieldset {
+  margin: 14px 0;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-app .learn-share-link {
+  width: 100%;
+  box-sizing: border-box;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85rem;
 }
 .learn-dialog-actions {
   display: flex;
@@ -192,9 +217,9 @@
   margin-top: 20px;
 }
 .learn-app .learn-primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--background);
+  background: var(--learn-ink);
+  border-color: var(--learn-ink);
+  color: var(--learn-paper);
   font-weight: 600;
   min-height: 40px;
 }
@@ -202,16 +227,1024 @@
 .learn-footer {
   padding: 5px 16px;
   font-size: 0.8rem;
-  color: var(--text-muted);
+  color: var(--learn-muted);
   text-align: center;
-  border-top: 1px solid var(--hairline);
-  background: var(--surface);
+  border-top: 1px solid var(--learn-line);
+  background: var(--learn-paper);
 }
-.learn-footer a {
-  color: var(--primary);
+.learn-footer a,
+.learn-app .learn-footer .learn-link-button {
+  color: var(--learn-blue);
   font-weight: 600;
   text-decoration: none;
 }
-.learn-footer a:hover {
+.learn-footer a:hover,
+.learn-app .learn-footer .learn-link-button:hover {
   text-decoration: underline;
+}
+/* "Privacy" opens a dialog, so it is a button, but it reads as the footer's links. */
+.learn-app .learn-footer .learn-link-button {
+  padding: 0;
+  min-height: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.learn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: none;
+}
+.learn-logo {
+  flex: none;
+  display: block;
+}
+/* The app is not finished: said next to its name, at the top and in "About". */
+.learn-beta {
+  flex: none;
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--learn-amber);
+  border-radius: 999px;
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.learn-lessons {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+.learn-lessons h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+.learn-lessons ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.learn-lessons a {
+  display: flex;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-sheet);
+  color: inherit;
+  text-decoration: none;
+}
+/* A lesson: its link, and beside it the switch that marks it done by hand. */
+.learn-lessons .learn-lesson {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.learn-lessons .learn-lesson a {
+  flex: 1;
+}
+.learn-lessons .learn-mark {
+  flex: none;
+  width: 9em;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.learn-lessons .learn-mark.learn-done {
+  color: var(--learn-green);
+}
+.learn-lessons a:hover {
+  border-color: var(--learn-ink);
+}
+/* An exam not unlocked yet: like a link, but dashed and muted. */
+.learn-lessons .learn-locked {
+  display: flex;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 1px dashed var(--learn-line);
+  border-radius: var(--learn-radius);
+  color: var(--learn-muted);
+}
+.learn-lessons h2 {
+  margin: 24px 0 4px;
+  font-size: 1.15rem;
+}
+/* The learning path above the list: the step's kind over the lesson it leads to. */
+.learn-lessons .learn-path a {
+  flex-direction: column;
+  gap: 2px;
+}
+.learn-lessons .learn-path a.learn-path-main {
+  border-color: var(--learn-ink);
+}
+.learn-path-kind {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--learn-muted);
+}
+.learn-lesson-title {
+  flex: 1;
+}
+/* What a family waits for, on its own line under the title. */
+.learn-builds-on {
+  display: block;
+  font-size: 0.85rem;
+}
+.learn-done {
+  flex: none;
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: var(--learn-green);
+}
+/* The task family's code before its title, as the catalogue numbers it; a long title wraps beside it. */
+.learn-family {
+  flex: none;
+  min-width: 2.6em;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page's type, as in the example worksheet; the figure keeps the Quantus fonts. */
+.learn-app {
+  font-family: Barlow, system-ui, sans-serif;
+}
+.learn-app h1,
+.learn-app h2,
+.learn-app h3 {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  letter-spacing: -0.01em;
+}
+.learn-circuit,
+.learn-circuit :is(h1, h2, h3) {
+  font-family: var(--sans);
+  letter-spacing: normal;
+}
+
+/* The "Lektionen" menu in the top bar. */
+.learn-menu {
+  position: relative;
+}
+.learn-menu summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 10px;
+  border-radius: var(--learn-radius);
+}
+.learn-menu summary::after {
+  content: ' ▾';
+}
+.learn-menu[open] summary,
+.learn-menu summary:hover {
+  background: var(--learn-sheet);
+}
+.learn-menu ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  min-width: 240px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
+}
+.learn-menu a {
+  display: flex;
+  align-items: baseline;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.learn-menu a:hover,
+.learn-menu a[aria-current='page'] {
+  background: var(--learn-sheet);
+}
+
+/* The worksheet (design/layout.md): header, then task and figure left, stations right. */
+.learn-worksheet {
+  max-width: 1320px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+.learn-sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 20px max(4vw, 16px) 16px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-sheet-header h1 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 44px);
+  line-height: 1.1;
+}
+.learn-sheet-header p {
+  margin: 6px 0 0;
+  max-width: 62ch;
+}
+.learn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.learn-given {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+/* A variant's label can be long; the select stays within the page and cuts it off. */
+.learn-given select {
+  max-width: min(60vw, 26rem);
+  text-overflow: ellipsis;
+}
+.learn-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 28px;
+  padding: 24px max(4vw, 16px) 56px;
+}
+.learn-left {
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.learn-taskcard {
+  background: var(--learn-sheet);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.learn-taskcard h2 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+.learn-taskcard p {
+  margin: 0;
+}
+.learn-taskcard ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+.learn-exam-task {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+/* An exam task: the story with its parts, the tabs, then the part shown as a worksheet. */
+.learn-exam-story {
+  background: var(--learn-sheet);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin: 20px max(4vw, 16px) 0;
+}
+.learn-exam-story p {
+  margin: 0;
+}
+.learn-exam-story ol {
+  margin: 8px 0 0;
+  padding-left: 24px;
+}
+.learn-exam-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 18px max(4vw, 16px) 0;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-app .learn-exam-tabs button {
+  background: var(--learn-sheet);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  margin-bottom: -1px;
+}
+.learn-app .learn-exam-tabs button[aria-selected='true'] {
+  background: var(--learn-paper);
+  border-bottom-color: var(--learn-paper);
+  font-weight: 600;
+}
+.learn-segmented {
+  display: inline-flex;
+}
+.learn-app .learn-segmented button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.learn-app .learn-segmented button:first-child {
+  border-radius: var(--learn-radius) 0 0 var(--learn-radius);
+  margin-left: 0;
+}
+.learn-app .learn-segmented button:last-child {
+  border-radius: 0 var(--learn-radius) var(--learn-radius) 0;
+}
+.learn-app .learn-segmented button[aria-pressed='true'] {
+  background: var(--learn-ink);
+  color: var(--learn-paper);
+  border-color: var(--learn-ink);
+}
+.learn-exam-protocol {
+  max-width: 820px;
+  padding: 0 max(4vw, 16px) 56px;
+}
+.learn-exam-points {
+  margin-left: 8px;
+  color: var(--learn-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+.learn-part {
+  font-size: 28px;
+  margin: 30px 0 12px;
+}
+.learn-stations > section:first-child .learn-part {
+  margin-top: 0;
+}
+
+/* A station card. */
+.learn-station {
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.learn-station.solved {
+  border-color: var(--learn-green);
+}
+.learn-station header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.learn-station h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.learn-badge {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--learn-muted);
+}
+.learn-station.solved .learn-badge {
+  color: var(--learn-green);
+}
+.learn-question {
+  color: var(--learn-muted);
+  margin: 0;
+}
+.learn-lock {
+  color: var(--learn-muted);
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+.learn-station .learn-row {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+}
+.learn-station input {
+  width: 9em;
+}
+.learn-feedback {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 4px solid var(--learn-line);
+  background: var(--learn-sheet);
+}
+.learn-feedback.right {
+  border-color: var(--learn-green);
+  background: var(--learn-green-bg);
+}
+.learn-feedback.wrong {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-feedback.warning {
+  border-color: var(--learn-amber);
+  background: var(--learn-amber-bg);
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+/* Touch targets of at least 44 px (design/layout.md § Stations). */
+.learn-worksheet :where(button, select, input:not([type='checkbox'])):not(.learn-circuit *) {
+  min-height: 44px;
+}
+.learn-app button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.learn-link,
+.learn-to-figure {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--learn-blue);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
+}
+.learn-app .learn-link {
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--learn-blue);
+}
+.learn-to-figure {
+  display: none;
+}
+
+/* Narrow: stacked, the figure not sticky, stations link up to it. */
+@media (max-width: 900px) {
+  .learn-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn-left {
+    position: static;
+    max-height: none;
+  }
+  .learn-to-figure {
+    display: inline;
+  }
+}
+@media (max-width: 600px) {
+  .learn-part {
+    font-size: 24px;
+  }
+}
+
+/* The info cards: the list left, the card right; stacked on a phone. */
+.learn-cards {
+  max-width: 820px;
+  width: 100%;
+  margin: 3vh 0;
+  padding: 20px 22px;
+  border-radius: 14px;
+  background: var(--learn-paper);
+  border: 1px solid var(--learn-line);
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 22px;
+  line-height: 1.55;
+}
+.learn-cards header {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.learn-cards h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.learn-cards nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.learn-app .learn-cards nav button {
+  text-align: left;
+  border: 0;
+  background: none;
+  min-height: 40px;
+}
+.learn-app .learn-cards nav button[aria-current='true'] {
+  background: var(--learn-sheet);
+  font-weight: 700;
+}
+.learn-cards h3 {
+  margin: 0 0 10px;
+  font-size: 26px;
+}
+.learn-cards p {
+  margin: 0 0 8px;
+}
+.learn-formula {
+  font-size: 1.1rem;
+  background: var(--learn-sheet);
+  padding: 2px 12px;
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.learn-card-figure {
+  display: block;
+  max-width: 340px;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+@media (max-width: 600px) {
+  .learn-cards {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .learn-cards nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .learn-app .learn-cards nav button {
+    background: var(--learn-sheet);
+  }
+}
+
+/* Hints in three stages, then the solution. */
+.learn-hints {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-hints li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--learn-sheet);
+  margin-top: 8px;
+}
+.learn-hints b {
+  font-family: 'Barlow Semi Condensed', sans-serif;
+  font-size: 17px;
+}
+
+/* The Protokoll. */
+.learn-protocol table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+}
+.learn-protocol :is(th, td) {
+  padding: 7px 6px;
+  border-bottom: 1px solid var(--learn-line);
+  text-align: left;
+  vertical-align: top;
+}
+.learn-protocol th {
+  font-weight: 600;
+  color: var(--learn-muted);
+}
+.learn-protocol .learn-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.learn-scroll {
+  overflow-x: auto;
+}
+.learn-protocol .learn-row {
+  margin-top: 12px;
+}
+.learn-protocol-text {
+  white-space: pre-wrap;
+  background: var(--learn-sheet);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+@media (max-width: 600px) {
+  .learn-protocol table {
+    font-size: 13px;
+  }
+  .learn-protocol :is(th, td) {
+    padding: 6px 4px;
+  }
+}
+
+/*
+ * On a phone Quantus gives the editor a row for its palette above the drawing; the figure has no
+ * palette, so it is one row as high as the drawing.
+ */
+.learn-circuit .schematic-editor.without-palette {
+  grid-template-rows: auto;
+}
+
+/* On a phone the top bar keeps to the width of the screen. */
+@media (max-width: 600px) {
+  .learn-topbar {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .learn-home {
+    min-width: 0;
+  }
+  .learn-home span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learn-menu summary {
+    white-space: nowrap;
+  }
+}
+
+/* Options of a station: small pictures (A1) or answers (A6), chosen with a tap. */
+.learn-options {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.learn-options.pictures {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.learn-options label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.learn-options.pictures label {
+  flex-direction: column;
+  text-align: center;
+}
+.learn-options.pictures img {
+  max-width: 100%;
+  height: 64px;
+}
+.learn-options label.chosen,
+.learn-options label:has(input:focus-visible) {
+  border-color: var(--learn-blue);
+  box-shadow: 0 0 0 1px var(--learn-blue);
+}
+.learn-options label:has(input:disabled) {
+  cursor: default;
+}
+.learn-options.chips {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+}
+.learn-options.chips input,
+.learn-options.pictures input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A5: a row per value given, the symbols to assign it to beside it. */
+.learn-assign {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+.learn-assign li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-left: 3px solid transparent;
+}
+.learn-assign li.wrong {
+  border-left-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-options input[type='radio'],
+.learn-options input[type='checkbox'] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  flex: none;
+}
+.learn-options.chips label {
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */
+.learn-marks {
+  pointer-events: none;
+}
+.learn-current line {
+  stroke: var(--learn-copper);
+  stroke-width: 1.6;
+}
+.learn-current polygon {
+  fill: var(--learn-copper);
+}
+.learn-voltage line,
+.learn-voltage polyline {
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 1.4;
+}
+.learn-junction {
+  fill: var(--learn-ink);
+}
+.learn-current.wrong line,
+.learn-voltage.wrong line,
+.learn-voltage.wrong polyline,
+.learn-loop.wrong path {
+  stroke: var(--learn-red);
+}
+.learn-current.wrong polygon,
+.learn-loop.wrong polygon,
+.learn-loop.wrong .kirchhoff-loop-name,
+.learn-junction.wrong {
+  fill: var(--learn-red);
+}
+.learn-current-name {
+  color: var(--learn-copper);
+}
+.learn-voltage-name {
+  color: var(--learn-blue);
+}
+
+/* A9: the equation typed in MathLive, framed like the other inputs; the names it may use below. */
+.learn-equation {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 18em;
+  min-width: 0;
+}
+.learn-equation .math-host {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  background: var(--learn-sheet);
+}
+.learn-equation .math-input {
+  font-size: 20px;
+  color: var(--learn-ink);
+}
+
+/* A5 typed, A28: a math field per line. */
+.learn-lines {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 18em;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-lines .math-host {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+  background: var(--learn-sheet);
+}
+.learn-lines li.wrong .math-host {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-lines .math-input {
+  font-size: 20px;
+  color: var(--learn-ink);
+}
+
+/* A12: U, I, P per part; A13: the two sums of the power balance. */
+.learn-table {
+  border-collapse: collapse;
+  max-width: 100%;
+}
+.learn-table th,
+.learn-table td {
+  padding: 4px;
+  text-align: left;
+}
+.learn-table thead th {
+  font-weight: 500;
+  color: var(--learn-muted);
+  font-size: 14px;
+}
+.learn-station .learn-table input {
+  width: 7em;
+}
+.learn-table td.wrong input,
+.learn-balance .wrong input {
+  border-color: var(--learn-red);
+}
+.learn-balance {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.learn-balance label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 599px) {
+  .learn-station .learn-table input {
+    width: 5.5em;
+  }
+}
+
+/* A16: the steps taken, the resistances left, the kinds of step. */
+.learn-reduce {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 100%;
+}
+.learn-reduce-steps {
+  margin: 0;
+  padding-left: 1.4em;
+}
+.learn-reduce p {
+  margin: 0;
+}
+.learn-reduce-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* A19, A20: a graph sampled by the engine; the slider that moves the figure. */
+.learn-graph {
+  margin: 4px 0 8px;
+  width: 100%;
+  max-width: 460px;
+}
+.learn-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.learn-graph.small {
+  max-width: 200px;
+  margin: 0;
+}
+.learn-graph-y,
+.learn-graph-x {
+  font-size: 0.85rem;
+  color: var(--learn-muted);
+}
+.learn-graph-x {
+  text-align: right;
+}
+.learn-graph-grid {
+  stroke: var(--learn-line);
+  stroke-width: 0.6;
+}
+.learn-graph-axis {
+  stroke: var(--learn-muted);
+  stroke-width: 1;
+}
+.learn-graph-tick {
+  fill: var(--learn-muted);
+  font-size: 11px;
+  font-family: Barlow, system-ui, sans-serif;
+}
+.learn-graph-curve {
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 2;
+}
+.learn-graph-marker {
+  fill: var(--learn-copper);
+}
+.learn-graph-sketch {
+  fill: none;
+  stroke: var(--learn-copper);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.learn-graph-handle {
+  fill: var(--learn-paper);
+  stroke: var(--learn-copper);
+  stroke-width: 2.5;
+  cursor: ns-resize;
+}
+.learn-graph-handle:focus-visible {
+  outline: none;
+  stroke-width: 4;
+}
+.learn-graph-handle.wrong {
+  stroke: var(--learn-red);
+}
+.learn-slider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0;
+}
+.learn-slider label {
+  display: grid;
+  gap: 4px;
+  min-width: min(100%, 280px);
+}
+.learn-slider input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--learn-copper);
+}
+
+/* A23: the steps of a method, moved up and down. */
+.learn-order {
+  margin: 0;
+  padding-left: 1.6em;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+.learn-order li {
+  padding: 4px 8px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+}
+.learn-order li > span:first-child {
+  display: inline-block;
+  min-width: 0;
+  max-width: calc(100% - 110px);
+  vertical-align: middle;
+}
+.learn-order li.wrong {
+  border-color: var(--learn-red);
+}
+.learn-order-moves {
+  float: right;
+  display: inline-flex;
+  gap: 4px;
+}
+.learn-order-moves button {
+  min-width: 44px;
+  min-height: 36px;
+}
+
+/* A15: the full editor in a larger view. */
+.learn-dialog.learn-build {
+  max-width: none;
+  width: min(1280px, 96vw);
+  margin: 2vh 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.learn-build header {
+  justify-content: space-between;
+}
+.learn-build h2 {
+  margin: 0;
+}
+.learn-requirements {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.learn-build-editor {
+  height: 72vh;
+  min-height: 420px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+}
+.learn-build-editor > * {
+  flex: 1;
+  min-width: 0;
+}
+.learn-build-editor .schematic-stage {
+  max-height: none;
+}
+/* A circuit or a curve chosen in place of building or sketching it: larger pictures. */
+.learn-options.pictures.choices {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+}
+.learn-options.pictures.choices img {
+  height: 110px;
+  max-width: 100%;
+  object-fit: contain;
+}
+.learn-options.pictures.choices input[type='checkbox'] {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
 }

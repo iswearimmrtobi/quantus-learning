@@ -1,0 +1,193 @@
+import { useSyncExternalStore } from 'react';
+import type { EditorElement } from '@quantus/circuit/model';
+import type { Drawing } from './worksheet/drawing';
+import type { StationKind } from './worksheet/model';
+import { isDone, type StationState } from './worksheet/state';
+
+/** Raised when the stored format changes; progress of another version is not read. */
+export const PROGRESS_VERSION = 1;
+const KEY = 'quantus-learning.progress';
+/** The worksheets kept with their stations; the oldest go first. What a lesson counts stays. */
+export const SHEETS_KEPT = 40;
+
+/** A worksheet as far as the learner got: enough to take it up again after a reload. */
+export interface SheetProgress {
+  /** The lesson (worksheet generator) it was drawn from, and its task family. */
+  lesson: string;
+  family: string;
+  /** What draws it, as its link gives them. */
+  seed: string;
+  given: string | null;
+  states: Record<string, StationState>;
+  /** Results checked, and how many were right, for the Protokoll. */
+  checks: { checked: number; right: number };
+  /** The marks drawn on the figure, and the circuit as the learner changed it. */
+  drawing?: Drawing;
+  elements?: EditorElement[];
+  started: number;
+  updated: number;
+  /** The stations shown, and how many of them are done (solved or their solution seen). */
+  total: number;
+  done: number;
+}
+
+/** What a lesson counts over all its worksheets. */
+export interface LessonProgress {
+  /** Worksheets finished: every station shown done. */
+  finished: number;
+  /** When the last one was finished, and the kinds of the stations missed on it. */
+  last: number;
+  missed: StationKind[];
+  /** Marked done (true) or not done (false) by hand, over what the worksheets say; a worksheet finished since clears it. */
+  marked?: boolean;
+}
+
+export interface Progress {
+  version: typeof PROGRESS_VERSION;
+  /** By `sheetKey`. */
+  sheets: Record<string, SheetProgress>;
+  /** By lesson id. */
+  lessons: Record<string, LessonProgress>;
+}
+
+export const EMPTY_PROGRESS: Progress = { version: PROGRESS_VERSION, sheets: {}, lessons: {} };
+
+/** A worksheet's key: the lesson and what draws it, so the same link takes it up again. */
+export const sheetKey = (lesson: string, seed: string, given: string | null, from?: string[]) =>
+  [lesson, seed, given ?? '', ...(from?.length ? [from.join(',')] : [])].join('|');
+
+/** Missed: its solution seen before it was solved, or solved only after two wrong tries. */
+export const missed = (state: StationState) => (state.solutionShown && !state.solved) || state.tries >= 2;
+
+/** Progress as stored, or nothing if it is not of this version. */
+export function parseProgress(text: string | null): Progress | null {
+  if (!text) return null;
+  try {
+    const data = JSON.parse(text) as Partial<Progress>;
+    if (data?.version !== PROGRESS_VERSION || typeof data.sheets !== 'object' || typeof data.lessons !== 'object') return null;
+    return { version: PROGRESS_VERSION, sheets: data.sheets ?? {}, lessons: data.lessons ?? {} };
+  } catch {
+    return null;
+  }
+}
+
+/** The stations shown on a worksheet, with their kinds, as `recordSheet` counts them. */
+export interface Shown {
+  id: string;
+  kind: StationKind;
+}
+
+/**
+ * `progress` with the worksheet `key` as it is now. The first time every station shown is done,
+ * the lesson counts it finished, with the stations missed. Only the newest `SHEETS_KEPT`
+ * worksheets are kept.
+ */
+export function recordSheet(
+  progress: Progress,
+  key: string,
+  sheet: Omit<SheetProgress, 'updated' | 'total' | 'done'>,
+  shown: Shown[],
+  now: number,
+): Progress {
+  const before = progress.sheets[key];
+  const done = shown.filter((s) => isDone(sheet.states[s.id])).length;
+  const next: SheetProgress = { ...sheet, updated: now, total: shown.length, done };
+  const lessons = { ...progress.lessons };
+  const wasFinished = before && before.total > 0 && before.done >= before.total;
+  if (shown.length > 0 && done === shown.length && !wasFinished) {
+    const lesson = lessons[sheet.lesson];
+    lessons[sheet.lesson] = {
+      finished: (lesson?.finished ?? 0) + 1,
+      last: now,
+      missed: shown.filter((s) => missed(sheet.states[s.id])).map((s) => s.kind),
+    };
+  }
+  return { ...progress, sheets: newest({ ...progress.sheets, [key]: next }), lessons };
+}
+
+/** `progress` with the lesson `id` marked done or not done by hand. */
+export function markLesson(progress: Progress, id: string, done: boolean): Progress {
+  const lesson = progress.lessons[id] ?? { finished: 0, last: 0, missed: [] };
+  return { ...progress, lessons: { ...progress.lessons, [id]: { ...lesson, marked: done } } };
+}
+
+/** A lesson done: marked so by hand, else a worksheet of it finished. */
+export const lessonDone = (lesson: LessonProgress | undefined) => lesson?.marked ?? (lesson?.finished ?? 0) > 0;
+
+/** The worksheets kept: the newest `SHEETS_KEPT`. */
+const newest = (sheets: Record<string, SheetProgress>) =>
+  Object.fromEntries(
+    Object.entries(sheets)
+      .sort(([, a], [, b]) => b.updated - a.updated)
+      .slice(0, SHEETS_KEPT),
+  );
+
+/** The progress as a file's text, to keep it or take it to another browser. */
+export const exportText = (progress: Progress) => JSON.stringify({ app: 'quantus-learning', ...progress }, null, 1);
+
+/**
+ * `current` with the progress of a file added: of a worksheet in both, the one worked on last;
+ * of a lesson, the more worksheets finished and the stations missed on the last one. Null if the
+ * file holds no progress of this version.
+ */
+export function importText(current: Progress, text: string): Progress | null {
+  const imported = parseProgress(text);
+  if (!imported) return null;
+  const sheets = { ...current.sheets };
+  for (const [key, sheet] of Object.entries(imported.sheets)) if (!sheets[key] || sheets[key].updated < sheet.updated) sheets[key] = sheet;
+  const lessons = { ...current.lessons };
+  for (const [id, lesson] of Object.entries(imported.lessons)) {
+    const own = lessons[id];
+    const marked = own?.marked ?? lesson.marked;
+    lessons[id] = own
+      ? {
+          finished: Math.max(own.finished, lesson.finished),
+          ...(own.last >= lesson.last ? { last: own.last, missed: own.missed } : { last: lesson.last, missed: lesson.missed }),
+          ...(marked !== undefined ? { marked } : {}),
+        }
+      : lesson;
+  }
+  return { version: PROGRESS_VERSION, sheets: newest(sheets), lessons };
+}
+
+/** A finished worksheet: every station shown is done. */
+export const finished = (sheet: SheetProgress) => sheet.total > 0 && sheet.done >= sheet.total;
+
+// The store: one copy for the whole page, saved on every change.
+
+let stored: Progress | undefined;
+const listeners = new Set<() => void>();
+
+export function loadProgress(): Progress {
+  if (!stored) {
+    try {
+      stored = parseProgress(localStorage.getItem(KEY)) ?? EMPTY_PROGRESS;
+    } catch {
+      stored = EMPTY_PROGRESS;
+    }
+  }
+  return stored;
+}
+
+export function saveProgress(next: Progress) {
+  stored = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Full or blocked: the progress lasts until the page is closed.
+  }
+  listeners.forEach((listener) => listener());
+}
+
+/** Forgets the copy in memory, so the next load reads the storage again (for tests). */
+export function reloadProgress() {
+  stored = undefined;
+}
+
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** The progress, following every change. */
+export const useProgress = () => useSyncExternalStore(subscribe, loadProgress);

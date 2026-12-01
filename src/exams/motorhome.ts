@@ -1,0 +1,94 @@
+import type { Random } from '../generate/random';
+import { examPart, type ExamGenerator } from '../exam/model';
+import * as energy from '../worksheets/energy';
+import * as kirchhoff from '../worksheets/kirchhoff';
+import * as line from '../worksheets/line';
+import * as parallel from '../worksheets/parallel';
+import * as realSource from '../worksheets/real-source';
+
+/** A family's scenario by its id. */
+const scenario = <S extends { id: string }>(scenarios: S[], id: string): S => scenarios.find((s) => s.id === id)!;
+
+/**
+ * Wohnmobil (design/exercise-types.md § E): a) the leisure battery modelled from two measurements
+ * (B6); b) the cable to the fridge, with the fridge from a) (B3); c) every device on board: the
+ * total current and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel
+ * charging the battery while the fridge runs, battery and fridge from a) (B10).
+ */
+export const MOTORHOME: ExamGenerator = {
+  id: 'motorhome',
+  title: { en: 'Motorhome', de: 'Wohnmobil' },
+  families: ['B6', 'B3', 'B5', 'B2', 'B10'],
+  make(random: Random) {
+    // a) The battery: its open-circuit voltage, and the fridge's resistance and current, are what the rest goes on with.
+    const battery = scenario(realSource.SCENARIOS, 'motorhome');
+    const values = realSource.drawValues(random, battery, 'terminal');
+    const a = examPart(
+      'a',
+      {
+        en: 'Model the leisure battery from the two readings: its inner resistance, and the fridge’s resistance.',
+        de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Kühlschranks.',
+      },
+      realSource.realSourceSheet(random, 'terminal', battery, values),
+      ['given', 'asked', 'drop', 'inner', 'load-resistance'],
+    );
+
+    // b) The fridge from a) at the end of its cable, fed with the battery's open-circuit voltage.
+    const cable = scenario(line.SCENARIOS, 'motorhome');
+    const b = examPart(
+      'b',
+      {
+        en: 'The fridge hangs on a long cable. How much voltage does the cable take, and what is left for the fridge?',
+        de: 'Der Kühlschrank hängt an einem langen Kabel. Wie viel Spannung nimmt das Kabel, und was bleibt für den Kühlschrank?',
+      },
+      line.lineSheet(random, 'cable', cable, line.drawLine(random, cable, 'cable', { u: values.uq, r: values.rl }), 'a'),
+      ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],
+      [{ from: 0, station: 'load-resistance', element: line.LOAD, field: 'r' }],
+    );
+
+    // c) Every device on board, and the fuse.
+    const devices = scenario(parallel.SCENARIOS, 'motorhome');
+    const c = examPart(
+      'c',
+      { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: der Gesamtstrom, und hält die Sicherung?' },
+      parallel.parallelSheet(random, 'powers', devices, parallel.drawDevices(random, devices, 'powers')),
+      ['given', 'asked', 'branch-current', 'total-current', 'fuse'],
+    );
+
+    // d) The night on the battery.
+    const night = scenario(energy.SCENARIOS, 'motorhome');
+    const d = examPart(
+      'd',
+      { en: 'How long does the full battery last the night?', de: 'Wie lange reicht die volle Batterie über Nacht?' },
+      energy.energySheet('power', night, energy.drawEnergy(random, night, 'power')),
+      ['given', 'asked', 'current', 'energy', 'lasts'],
+    );
+
+    // e) The solar panel charges the battery from a) while the fridge from a) runs.
+    const solar = scenario(kirchhoff.SCENARIOS, 'motorhome');
+    const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: values.rl });
+    const e = examPart(
+      'e',
+      {
+        en: 'By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules.',
+        de: 'Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln.',
+      },
+      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, 'a'),
+      ['given', 'asked', 'load-current', 'source-current', 'charging'],
+      [
+        { from: 0, station: 'inner', element: 'R2', field: 'r' },
+        { from: 0, station: 'load-resistance', element: 'R3', field: 'r' },
+      ],
+    );
+
+    return {
+      id: 'motorhome',
+      title: { en: 'Motorhome', de: 'Wohnmobil' },
+      scenario: {
+        en: 'A family travels in a motorhome. While it stands, the leisure battery supplies everything on board; by day a solar panel on the roof charges it.',
+        de: 'Eine Familie ist mit dem Wohnmobil unterwegs. Solange es steht, versorgt die Bordbatterie alles an Bord; tagsüber lädt ein Solarmodul auf dem Dach sie nach.',
+      },
+      parts: [a, b, c, d, e],
+    };
+  },
+};
