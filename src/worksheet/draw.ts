@@ -54,7 +54,7 @@ export function drawStation(worksheet: Worksheet): Station {
       en: 'Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.',
       de: 'Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.',
     },
-    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette, points: pointsOf(worksheet) },
+    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette, points: pointsOf(worksheet), ...(worksheet.open?.length ? { open: worksheet.open } : {}) },
     devices: ['desktop'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
@@ -133,6 +133,23 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
     if (found) points[pointKey(p)] = { x: found.x * GRID, y: found.y * GRID };
   });
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs, points };
+}
+
+/** The fields that give a part its value. */
+const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
+
+/**
+ * The drawing, right, as the figure: an open part drawn without a value takes the sheet's, so the
+ * stations after it can be worked out. `parts` pairs the sheet's parts with the learner's.
+ */
+export function filledDrawing(drawn: EditorElement[], check: { circuit: EditorElement[]; open?: string[] }, parts: Record<string, string>): EditorElement[] {
+  const blank = (e: EditorElement) => VALUES.every((key) => !e[key]?.trim());
+  return drawn.map((element) => {
+    const theirs = check.open?.find((id) => parts[id] === element.id);
+    const reference = theirs && check.circuit.find((e) => e.id === theirs);
+    if (!reference || !blank(element)) return element;
+    return { ...element, ...Object.fromEntries(VALUES.flatMap((key) => (reference[key] ? [[key, reference[key]]] : []))) };
+  });
 }
 
 /** `station` with every part its check, slider and replacement refer to named by `to`. */

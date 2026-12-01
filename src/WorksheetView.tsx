@@ -16,7 +16,7 @@ import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
-import { drawnFrames, DRAW_ID, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
+import { drawnFrames, DRAW_ID, filledDrawing, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, helpOffered, isDone, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
@@ -168,7 +168,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
         // The circuit drawn right becomes the figure.
-        if (slot.id === DRAW_ID && verdict.kind === 'right') setElements((answer as DrawnCircuit).elements);
+        if (slot.id === DRAW_ID && verdict.kind === 'right' && slot.station?.check.type === 'draw')
+          setElements(filledDrawing((answer as DrawnCircuit).elements, slot.station.check, verdict.parts ?? {}));
         if (slot.station && onFigure(slot.station.check)) marks.setWrong(new Set(verdict.kind === 'marks' ? verdict.wrong : []));
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
       }}

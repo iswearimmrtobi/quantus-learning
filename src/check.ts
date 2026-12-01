@@ -203,7 +203,7 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
 export async function checkDrawing(wanted: Check & { type: 'draw' }, drawn: DrawnCircuit): Promise<Verdict> {
   try {
     const points = (wanted.points ?? []).map((p) => ({ x: p.x / GRID, y: p.y / GRID }));
-    const request = { reference: toKirchhoffRequest(wanted.circuit).elements, learner: toKirchhoffRequest(drawn.elements).elements, points };
+    const request = { reference: toKirchhoffRequest(wanted.circuit).elements, learner: toKirchhoffRequest(drawn.elements).elements, points, open: wanted.open ?? [] };
     return judgeDrawing(wanted, drawn, await invoke<Comparison>('compare_circuits', { request }));
   } catch (error) {
     return { kind: 'unreadable', reason: error instanceof ApiError ? error.message : ((error as { error?: string }).error ?? String(error)) };

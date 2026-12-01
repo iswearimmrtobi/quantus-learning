@@ -24,6 +24,11 @@ export interface Worksheet {
   scenario: Localized;
   tasks: Localized[];
   circuit: EditorElement[];
+  /**
+   * Parts whose value the text does not give (a device known by the voltage and current measured
+   * on it): A27 takes them drawn without a value, or with the right one.
+   */
+  open?: string[];
   /** Frames around the parts that model one real thing, their labels per language. */
   frames: WorksheetFrame[];
   /** The info card a frame's label opens, by frame id. */
@@ -296,7 +301,7 @@ export type Check =
    * A27: the circuit drawn in an empty editor with the parts of `palette`; right if Quantus finds it
    * is `circuit` and each of `frames` is drawn around the same parts, with its label.
    */
-  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[] }
+  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[]; open?: string[] }
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */

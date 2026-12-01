@@ -4,7 +4,7 @@ import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { Random } from '../generate/random';
 import { withRightModels } from '../worksheet/answers';
 import { checkDrawing, checkGiven, expectedOf } from '../check';
-import { renameParts, type DrawnCircuit } from '../worksheet/draw';
+import { filledDrawing, renameParts, type DrawnCircuit } from '../worksheet/draw';
 import { judgeAsked } from '../worksheet/lines';
 import { namesOf, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
 import { layOut, slotsOf, viewOf } from '../worksheet/state';
@@ -98,6 +98,14 @@ export async function expectLevelsRight(worksheet: Worksheet) {
         const was = await expectedOf(station.check, { elements: check.circuit, solution: null });
         const is = await expectedOf(after[k].check as ValueCheck, { elements: drawn.elements, solution: null });
         expect(is?.value, station.id).toBe(was?.value);
+      }
+      // A part the text gives no value for may be drawn without one; the figure then takes the sheet's.
+      if (check.open?.length) {
+        const blank = { ...drawn, elements: drawn.elements.map((e) => (check.open!.includes(e.id.slice(0, -1)) ? { ...e, r: undefined } : e)) };
+        const open = await checkDrawing(check, blank);
+        expect(open, JSON.stringify(open)).toMatchObject({ kind: 'right' });
+        if (open.kind !== 'right') continue;
+        expect(filledDrawing(blank.elements, check, open.parts!)).toEqual(drawn.elements);
       }
     }
   }
