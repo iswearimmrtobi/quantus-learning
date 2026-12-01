@@ -162,6 +162,12 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
       expect(text.en.trim(), JSON.stringify(text)).not.toBe('');
       expect(text.de?.trim(), JSON.stringify(text)).toBeTruthy();
     }
+    // LaTeX that kept its backslashes: no `cdot` for `\\cdot`, no form feed for `\\f`, `$` in pairs.
+    const prose = texts.flatMap((t) => [t.en, t.de ?? '']);
+    const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
+    for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
+    for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg)\b/);
+    for (const text of texts.flatMap((t) => [t.en, t.de ?? ''])) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
   });
 });
 

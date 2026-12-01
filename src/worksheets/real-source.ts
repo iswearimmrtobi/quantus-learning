@@ -185,11 +185,11 @@ export const CARDS: InfoCard[] = [
         de: 'Eine Batterie wird als ideale Quellenspannung $U_q$ mit einem Innenwiderstand $R_i$ in Reihe beschrieben. Ohne Last fließt kein Strom, und an den Klemmen liegt $U_q$ selbst.',
       },
       {
-        en: 'With a load the current $I$ also flows through $R_i$: the voltage $R_i \cdot I$ drops inside the battery and is missing at the terminals. The more current, the lower the terminal voltage $U_{\mathrm{Kl}}$.',
-        de: 'Mit Last fließt der Strom $I$ auch durch $R_i$: Die Spannung $R_i \cdot I$ fällt in der Batterie ab und fehlt an den Klemmen. Je mehr Strom, desto kleiner die Klemmenspannung $U_{\mathrm{Kl}}$.',
+        en: 'With a load the current $I$ also flows through $R_i$: the voltage $R_i \\cdot I$ drops inside the battery and is missing at the terminals. The more current, the lower the terminal voltage $U_{\\mathrm{Kl}}$.',
+        de: 'Mit Last fließt der Strom $I$ auch durch $R_i$: Die Spannung $R_i \\cdot I$ fällt in der Batterie ab und fehlt an den Klemmen. Je mehr Strom, desto kleiner die Klemmenspannung $U_{\\mathrm{Kl}}$.',
       },
     ],
-    formula: 'U_{\mathrm{Kl}} = U_q - R_i \cdot I \qquad I = \frac{U_q}{R_i + R_L}',
+    formula: 'U_{\\mathrm{Kl}} = U_q - R_i \\cdot I \\qquad I = \\frac{U_q}{R_i + R_L}',
     figure: { elements: EXAMPLE },
   },
   {
@@ -209,22 +209,22 @@ export const CARDS: InfoCard[] = [
         de: 'Zwei Messungen ergeben den Innenwiderstand: aus Leerlaufspannung und Kurzschlussstrom, oder aus der Spannung ohne und mit Last.',
       },
     ],
-    formula: 'I_k = \frac{U_q}{R_i} \qquad R_i = \frac{U_q}{I_k} = \frac{U_0 - U_{\mathrm{Kl}}}{I}',
+    formula: 'I_k = \\frac{U_q}{R_i} \\qquad R_i = \\frac{U_q}{I_k} = \\frac{U_0 - U_{\\mathrm{Kl}}}{I}',
   },
   {
     id: 'power',
     title: { en: 'Power and efficiency', de: 'Leistung und Wirkungsgrad' },
     body: [
       {
-        en: 'The battery converts $P_q = U_q \cdot I$; the load takes $P_L = U_{\mathrm{Kl}} \cdot I = R_L \cdot I^2$. The rest heats the battery. The efficiency is the share that reaches the load.',
-        de: 'Die Batterie setzt $P_q = U_q \cdot I$ um; die Last nimmt $P_L = U_{\mathrm{Kl}} \cdot I = R_L \cdot I^2$ auf. Der Rest erwärmt die Batterie. Der Wirkungsgrad ist der Anteil, der bei der Last ankommt.',
+        en: 'The battery converts $P_q = U_q \\cdot I$; the load takes $P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$. The rest heats the battery. The efficiency is the share that reaches the load.',
+        de: 'Die Batterie setzt $P_q = U_q \\cdot I$ um; die Last nimmt $P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$ auf. Der Rest erwärmt die Batterie. Der Wirkungsgrad ist der Anteil, der bei der Last ankommt.',
       },
       {
-        en: 'The load takes the most power when $R_L = R_i$ (load matching). Then only half the power reaches it: $\eta = 50\,\%$. Batteries are run far from that, with $R_L \gg R_i$.',
-        de: 'Die Last nimmt die größte Leistung auf, wenn $R_L = R_i$ (Leistungsanpassung). Dann kommt nur die Hälfte bei ihr an: $\eta = 50\,\%$. Batterien betreibt man weit davon entfernt, mit $R_L \gg R_i$.',
+        en: 'The load takes the most power when $R_L = R_i$ (load matching). Then only half the power reaches it: $\\eta = 50\\,\%$. Batteries are run far from that, with $R_L \\gg R_i$.',
+        de: 'Die Last nimmt die größte Leistung auf, wenn $R_L = R_i$ (Leistungsanpassung). Dann kommt nur die Hälfte bei ihr an: $\\eta = 50\\,\%$. Batterien betreibt man weit davon entfernt, mit $R_L \\gg R_i$.',
       },
     ],
-    formula: '\eta = \frac{P_L}{P_q} = \frac{U_{\mathrm{Kl}}}{U_q} = \frac{R_L}{R_i + R_L}',
+    formula: '\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}',
   },
   OHM,
 ];
@@ -825,8 +825,8 @@ export function makeRealSource(random: Random, given: string): Worksheet {
               },
               {
                 text: {
-                  en: 'A source voltage with a resistor in series: the resistor takes  \cdot I$, more the more current flows.',
-                  de: 'Eine Quellenspannung mit einem Widerstand in Reihe: Der Widerstand nimmt  \cdot I$, umso mehr, je mehr Strom fließt.',
+                  en: 'A source voltage with a resistor in series: the resistor takes $R_i \\cdot I$, more the more current flows.',
+                  de: 'Eine Quellenspannung mit einem Widerstand in Reihe: Der Widerstand nimmt $R_i \\cdot I$, umso mehr, je mehr Strom fließt.',
                 },
               },
             ],
