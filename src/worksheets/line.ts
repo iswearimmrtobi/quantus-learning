@@ -3,9 +3,9 @@ import { loop, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, SERIES_CARD } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { CROSS_SECTIONS, componentStation } from './components';
 import { exploreStation } from './building';
 import { capital, writer, type Language } from './text';
@@ -293,6 +293,26 @@ function modelStation(random: Random, d: Drawn): Station {
   };
 }
 
+/** A5: the supply and the load's rating, the cable's length (unless measured) and cross-section, a core as measured. */
+function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p', string>) => string, de: (v: Record<'u' | 'p', string>) => string) => Localized): Given[] {
+  const both = (text: (language: Language) => string): Localized => ({ en: text('en'), de: text('de') });
+  return [
+    { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
+    { id: 'P', symbol: 'P', names: ['P', 'P_N'], value: say((v) => v.p, (v) => v.p) },
+    ...(measured ? [] : [{ id: 'l', symbol: 'l', value: both((language) => `${num(d.length, language)}\\,\\mathrm{m}`) }]),
+    { id: 'A', symbol: 'A', names: ['A', 'q'], value: both((language) => `${num(d.area, language)}\\,\\mathrm{mm^2}`) },
+    ...(measured ? [{ id: 'Rc', symbol: 'R_{\\mathrm{Ltg}}', names: ['R_{\\mathrm{Ltg}}', 'R_{\\mathrm{Ader}}'], value: both((language) => `${num(d.core, language)}\\,\\Omega`) }] : []),
+  ];
+}
+
+/** A28: the current and the voltage at the load, with a core's resistance or the cable's length. */
+const askedOf = (measured: boolean): Named[] => [
+  ...(measured ? [] : [{ id: 'Rc', symbol: 'R_{\\mathrm{Ltg}}', names: ['R_{\\mathrm{Ltg}}', 'R_{\\mathrm{Ader}}'] }]),
+  { id: 'I', symbol: 'I' },
+  { id: 'UL', symbol: 'U_L' },
+  ...(measured ? [{ id: 'l', symbol: 'l' }] : []),
+];
+
 export function makeLine(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
   const d = drawLine(random, scenario, given);
@@ -397,7 +417,7 @@ export function makeLine(random: Random, given: string): Worksheet {
     frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [modelStation(random, d)] },
+      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
     ],
     further: [
@@ -440,7 +460,7 @@ export function makeLine(random: Random, given: string): Worksheet {
             solution: { en: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$', de: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$' },
           },
     ],
-    cards: [LINE_CARD, TEMPERATURE_CARD, SERIES_CARD, OHM],
+    cards: [LINE_CARD, TEMPERATURE_CARD, SERIES_CARD, OHM, QUANTITIES],
   };
 
   // A19 and A21, after the rest is drawn.

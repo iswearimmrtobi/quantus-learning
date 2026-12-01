@@ -111,7 +111,7 @@ parts are which real component.
 - [ ] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
       lines and a reshuffled, renamed copy of the circuit check as right
   - [x] B2 Energy and cost
-  - [ ] B3 Line resistance
+  - [x] B3 Line resistance
   - [ ] B4 Series
   - [ ] B5 Parallel
   - [ ] B7 Mixed networks
