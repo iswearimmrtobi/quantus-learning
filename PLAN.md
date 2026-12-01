@@ -256,13 +256,13 @@ Needs M6. Done when typed equations are checked and B7, B11 are worksheets.
   - [x] Info cards: equivalent resistance, star–delta
   - [x] Phone check (A16 only on networks small enough to tap)
   - [x] Generator tests
-- [ ] 7.9 B11 Wheatstone bridge
-  - [ ] Scenarios: strain gauge, temperature sensor, balancing a bridge, …
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A7, A10 (A19 after M9)
-  - [ ] Info cards: bridge
-  - [ ] Phone check
-  - [ ] Generator tests
+- [x] 7.9 B11 Wheatstone bridge
+  - [x] Scenarios: strain gauge, temperature sensor, balancing a bridge, …
+  - [x] Gegeben variants
+  - [x] Worksheet: A7, A10 (A19 after M9)
+  - [x] Info cards: bridge
+  - [x] Phone check
+  - [x] Generator tests
 
 ## M8 Progress
 

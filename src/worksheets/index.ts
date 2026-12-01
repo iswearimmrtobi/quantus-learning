@@ -6,6 +6,7 @@ import { OHM_LAW } from './ohm';
 import { PARALLEL } from './parallel';
 import { REAL_SOURCE } from './real-source';
 import { SERIES } from './series';
+import { WHEATSTONE } from './wheatstone';
 
 /**
  * Every worksheet, one per task family, in the order of the catalogue (design/exercise-types.md
@@ -19,4 +20,5 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   MIXED,
   DIVIDER,
   KIRCHHOFF,
+  WHEATSTONE,
 ];
