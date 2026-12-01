@@ -57,6 +57,8 @@ interface Options {
   solution: Kirchhoff | null;
   /** The circuit as the figure shows it. */
   elements: EditorElement[];
+  /** The learner's marks as saved, to take the worksheet up again. */
+  initial?: Drawing;
 }
 
 /**
@@ -64,8 +66,8 @@ interface Options {
  * rest: the drawing sent with the circuit as the learner's conventions, what the figure draws of
  * it, the taps that change it while a station asks for it, and the marks a check found wrong.
  */
-export function useFigureMarks({ worksheet, stations, active, aids, solution, elements }: Options) {
-  const [own, setOwn] = useState<Drawing>(() => startingDrawing(worksheet));
+export function useFigureMarks({ worksheet, stations, active, aids, solution, elements, initial }: Options) {
+  const [own, setOwn] = useState<Drawing>(() => initial ?? startingDrawing(worksheet));
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
   const [tool, setTool] = useState<Tool>('current');
   /** The first point of a voltage arrow between two points, while the second is awaited. */
@@ -174,5 +176,5 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     setWrong(new Set());
   };
 
-  return { drawing, drawn, learner, taps, tapFrame, wrong, setWrong, tool, setTool, pending, showSolution };
+  return { own, drawing, drawn, learner, taps, tapFrame, wrong, setWrong, tool, setTool, pending, showSolution };
 }

@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { changed, type Context } from './check';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
+import { loadProgress, recordSheet, saveProgress } from './progress';
 import { LearnCircuit } from './LearnCircuit';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
@@ -28,6 +29,9 @@ interface Props {
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
+  /** Where its progress is kept (`sheetKey`), and the lesson it counts for. */
+  progressKey: string;
+  lesson: string;
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -37,11 +41,13 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew }: Props) {
+export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const device = useDevice();
-  const [elements, setElements] = useState<EditorElement[]>(worksheet.circuit);
+  /** As far as the learner got before, if this worksheet was worked on. */
+  const [saved] = useState(() => loadProgress().sheets[progressKey]);
+  const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? worksheet.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   /** The station whose change the figure shows, once it is done (A7). */
   const [preview, setPreview] = useState<string | null>(null);
@@ -50,10 +56,10 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const solved = useCallback((next: Kirchhoff | null) => {
     if (!previewing.current) setSolution(next);
   }, []);
-  const [states, setStates] = useState<Record<string, StationState>>({});
+  const [states, setStates] = useState<Record<string, StationState>>(saved?.states ?? {});
   /** Every result checked, and how many were right, for the Protokoll. */
-  const [checks, setChecks] = useState({ checked: 0, right: 0 });
-  const [started] = useState(Date.now);
+  const [checks, setChecks] = useState(saved?.checks ?? { checked: 0, right: 0 });
+  const [started] = useState(() => saved?.started ?? Date.now());
   const [frame, setFrame] = useState<Frame | null>(null);
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
@@ -91,7 +97,17 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
   const active = current(slots, states)?.station ?? undefined;
   const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
-  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown });
+  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, initial: saved?.drawing });
+
+  // Kept once the learner has done something: a worksheet only opened is not progress.
+  const opened = useRef({ states, checks, own: marks.own });
+  useEffect(() => {
+    const first = opened.current;
+    if (states === first.states && checks === first.checks && marks.own === first.own) return;
+    const shownStations = slots.flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
+    const sheet = { lesson, family: worksheet.family, states, checks, drawing: marks.own, elements, started };
+    saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
+  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, started, progressKey]);
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({

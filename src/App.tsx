@@ -5,6 +5,7 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed, Random } from './generate/random';
 import { LessonList } from './LessonList';
+import { sheetKey } from './progress';
 import { routeHash, useRoute } from './route';
 import { SettingsPanel } from './SettingsPanel';
 import { useLearnSettings } from './settings';
@@ -87,6 +88,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             aids={aids}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
+            progressKey={sheetKey(generator.id, seed!, chosen)}
+            lesson={generator.id}
           />
         ) : (
           <p className="learn-muted learn-loading">{t('loading')}</p>

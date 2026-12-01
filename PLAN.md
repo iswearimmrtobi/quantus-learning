@@ -268,7 +268,7 @@ Needs M6. Done when typed equations are checked and B7, B11 are worksheets.
 
 Needs M5; grows with every family. Done when progress survives a reload and leads the learner on.
 
-- [ ] 8.1 Progress per station and worksheet in local storage, with a format version
+- [x] 8.1 Progress per station and worksheet in local storage, with a format version
 - [ ] 8.2 Export and import as a file
 - [ ] 8.3 The family dependencies (design/exercise-types.md § D) in code; a family is offered once
       the ones it builds on are done

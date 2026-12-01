@@ -1,0 +1,71 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  EMPTY_PROGRESS,
+  loadProgress,
+  parseProgress,
+  PROGRESS_VERSION,
+  recordSheet,
+  reloadProgress,
+  saveProgress,
+  sheetKey,
+  SHEETS_KEPT,
+  type Shown,
+} from './progress';
+import { FRESH } from './worksheet/state';
+
+const shown: Shown[] = [
+  { id: 'a', kind: 'A10' },
+  { id: 'b', kind: 'A6' },
+];
+const sheet = (states = {}) => ({ lesson: 'series', family: 'B4', states, checks: { checked: 0, right: 0 }, started: 0 });
+
+describe('progress', () => {
+  beforeEach(() => {
+    const items = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => items.set(k, v) });
+    reloadProgress();
+  });
+
+  it('counts the stations done', () => {
+    const progress = recordSheet(EMPTY_PROGRESS, 'k', sheet({ a: { ...FRESH, solved: true } }), shown, 5);
+    expect(progress.sheets.k).toMatchObject({ total: 2, done: 1, updated: 5 });
+    expect(progress.lessons).toEqual({});
+  });
+
+  it('counts a worksheet finished once, with the stations missed', () => {
+    const states = { a: { ...FRESH, solved: true }, b: { ...FRESH, solutionShown: true } };
+    let progress = recordSheet(EMPTY_PROGRESS, 'k', sheet(states), shown, 5);
+    expect(progress.lessons.series).toEqual({ finished: 1, last: 5, missed: ['A6'] });
+    progress = recordSheet(progress, 'k', sheet(states), shown, 6);
+    expect(progress.lessons.series.finished).toBe(1);
+    progress = recordSheet(progress, 'other', sheet({ a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true, tries: 1 } }), shown, 7);
+    expect(progress.lessons.series).toEqual({ finished: 2, last: 7, missed: [] });
+  });
+
+  it('keeps the newest worksheets, and what the lessons count', () => {
+    let progress = recordSheet(EMPTY_PROGRESS, 'first', sheet({ a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true } }), shown, 0);
+    for (let i = 1; i <= SHEETS_KEPT; i++) progress = recordSheet(progress, `k${i}`, sheet(), shown, i);
+    expect(Object.keys(progress.sheets)).toHaveLength(SHEETS_KEPT);
+    expect(progress.sheets.first).toBeUndefined();
+    expect(progress.lessons.series.finished).toBe(1);
+  });
+
+  it('survives a reload', () => {
+    const key = sheetKey('series', '42', null);
+    saveProgress(recordSheet(loadProgress(), key, sheet({ a: { ...FRESH, tries: 2 } }), shown, 1));
+    reloadProgress();
+    expect(loadProgress().sheets[key].states.a.tries).toBe(2);
+  });
+
+  it('reads only its own format version', () => {
+    expect(parseProgress(JSON.stringify({ ...EMPTY_PROGRESS, version: PROGRESS_VERSION + 1 }))).toBeNull();
+    expect(parseProgress('not json')).toBeNull();
+    expect(parseProgress(null)).toBeNull();
+    expect(parseProgress(JSON.stringify(EMPTY_PROGRESS))).toEqual(EMPTY_PROGRESS);
+  });
+
+  it('keys a worksheet by lesson, seed and what is given', () => {
+    expect(sheetKey('series', '42', null)).not.toBe(sheetKey('series', '42', 'current'));
+    expect(sheetKey('mixed', '42', null, ['B1', 'B4'])).toBe('mixed|42||B1,B4');
+  });
+});
