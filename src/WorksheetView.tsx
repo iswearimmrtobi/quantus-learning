@@ -11,14 +11,13 @@ import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
 import type { Route } from './route';
 import { ShareLink } from './ShareLink';
-import type { Aids } from './settings';
 import { StationCard } from './StationCard';
 import { useLearnT, useLocalized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
 import { rowStatus } from './worksheet/protocol';
-import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState } from './worksheet/state';
+import { checked, current, FRESH, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
@@ -27,7 +26,8 @@ interface Props {
   given: string | null;
   drawnGiven: string;
   onGiven(given: string | null): void;
-  aids: Aids;
+  /** The level and the aids the editor draws. */
+  view: View;
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
@@ -46,10 +46,11 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson, seed, route }: Props) {
+export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const device = useDevice();
+  const aids = view.aids;
   /** As far as the learner got before, if this worksheet was worked on. */
   const [saved] = useState(() => loadProgress().sheets[progressKey]);
   const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? worksheet.circuit);
@@ -72,7 +73,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
 
-  const layout = useMemo(() => layOut(worksheet, device, aids), [worksheet, device, aids]);
+  const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);

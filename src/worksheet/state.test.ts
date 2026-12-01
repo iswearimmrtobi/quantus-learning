@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from './model';
 import { AIDS_OFF, AIDS_ON } from '../settings';
-import { checked, current, FRESH, layOut, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
+import { checked, current, FRESH, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
 
 const station = (id: string, more: Partial<Station> = {}): Station => ({
   id,
@@ -39,12 +39,35 @@ describe('layOut', () => {
       station('loops', { kind: 'A4', check: { type: 'loops' } }),
       station('value'),
     ];
-    const ids = (aids: typeof AIDS_ON) => slotsOf(layOut(sheet(stations), 'desktop', aids)).map((slot) => [slot.id, slot.number]);
+    const ids = (aids: typeof AIDS_ON) => slotsOf(layOut(sheet(stations), 'desktop', { level: 2, aids })).map((slot) => [slot.id, slot.number]);
     expect(ids(AIDS_OFF)).toHaveLength(4);
     expect(ids(AIDS_ON)).toEqual([['value', 1]]);
-    const voltagesOnly = slotsOf(layOut(sheet(stations), 'desktop', { ...AIDS_OFF, currentArrows: true, loops: true }));
+    const voltagesOnly = slotsOf(layOut(sheet(stations), 'desktop', { level: 2, aids: { ...AIDS_OFF, currentArrows: true, loops: true } }));
     expect(voltagesOnly.map((slot) => slot.id)).toEqual(['arrows', 'junctions', 'value']);
     expect(voltagesOnly[0].station?.check).toMatchObject({ currents: false, voltages: true });
+  });
+
+  it('asks Gegeben as chips on level 1 and typed above, Gesucht from 2, the drawing from 3', () => {
+    const given = station('given', {
+      kind: 'A5',
+      check: {
+        type: 'assign',
+        symbols: [
+          { id: 'u', symbol: 'U', names: ['U_q', 'U_0'] },
+          { id: 'i', symbol: 'I' },
+        ],
+        items: [{ value: '12\\,\\mathrm{V}', answers: ['u'] }],
+      },
+    });
+    const asked = station('asked', { kind: 'A28', check: { type: 'asked', quantities: [{ id: 'i', symbol: 'I' }] } });
+    const draw = station('draw', { kind: 'A27' });
+    const at = (level: 1 | 2 | 3 | 4) => slotsOf(layOut(sheet([draw, given, asked]), 'desktop', viewOf(level)));
+    expect(at(1).map((slot) => slot.id)).toEqual(['given']);
+    expect(at(1)[0].station?.check.type).toBe('assign');
+    expect(at(2).map((slot) => slot.id)).toEqual(['given', 'asked']);
+    expect(at(2)[0].station?.check).toEqual({ type: 'given', items: [{ id: 'u', value: '12\\,\\mathrm{V}', names: ['U_q', 'U_0'] }] });
+    expect(at(3).map((slot) => slot.id)).toEqual(['draw', 'given', 'asked']);
+    expect(at(4)).toHaveLength(3);
   });
 
   it('numbers the stations through, Weiterdenken last', () => {

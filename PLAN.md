@@ -67,7 +67,7 @@ parts are which real component.
 - [ ] 14.2 Levels
   - [x] `level` (1–4) and `custom` aids in `src/settings.ts`; `aidsOf`; saved aids migrate (all on
         → 1, all off → 2, else 2 with custom); tests
-  - [ ] `forLevel` in `src/worksheet/state.ts` replaces `withAids`: A2–A4 as today, A5 chips or
+  - [x] `forLevel` in `src/worksheet/state.ts` replaces `withAids`: A2–A4 as today, A5 chips or
         typed, Gesucht and A27 only from the levels that have them; tests
   - [ ] Settings panel: the levels with a line each, the toggles under "Anpassen"
   - [ ] `level=` in routes and teacher links

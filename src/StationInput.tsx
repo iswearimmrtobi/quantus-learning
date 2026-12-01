@@ -336,6 +336,9 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
         </span>
       );
     }
+    case 'given':
+    case 'asked':
+      return null;
     case 'reduce':
       return <ReduceInput id={id} source={check.source} elements={context.elements} answer={answer as Reduction} onAnswer={onAnswer} disabled={disabled} />;
     case 'equation':

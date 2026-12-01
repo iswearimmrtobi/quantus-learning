@@ -1,6 +1,6 @@
 import { offeredOn, type Device } from '../device';
-import type { Aids } from '../settings';
-import type { Answer, Station, Verdict, Worksheet } from './model';
+import { levelAids, type Aids, type Level } from '../settings';
+import { namesOf, type Answer, type Station, type Verdict, type Worksheet } from './model';
 
 /** Where the learner is with a station. */
 export interface StationState {
@@ -36,14 +36,33 @@ export interface Layout {
 const shownOn = (station: Station, device: Device): Station | null =>
   offeredOn(station.devices, device) ? station : station.instead && offeredOn(station.instead.devices, device) ? station.instead : null;
 
+/** How the worksheet is set: the level, and the aids the editor draws (the level's unless set by hand). */
+export interface View {
+  level: Level;
+  aids: Aids;
+}
+
+/** The first level a station kind is asked on: Gesucht from 2, drawing the circuit from 3. */
+const FROM_LEVEL: Partial<Record<Station['kind'], Level>> = { A28: 2, A27: 3 };
+
+const TYPED_GIVEN = {
+  en: 'Write down what the text gives, a line each, such as $U = 12\\,\\mathrm{V}$.',
+  de: 'Schreibe auf, was der Text gibt, eine Zeile je Wert, etwa $U = 12\\,\\mathrm{V}$.',
+};
+
 /**
- * A station as the aids leave it: what the editor draws by itself is not asked for. Drawing arrows
- * (A2) asks only for the kind of arrow the editor does not draw; marking junctions (A3) and drawing
- * loops (A4) go when the editor draws them. Null when nothing is left to ask.
+ * A station as the level and the aids leave it, or null when nothing is left to ask. What the
+ * editor draws by itself is not asked for: drawing arrows (A2) asks only for the kind of arrow the
+ * editor does not draw; marking junctions (A3) and drawing loops (A4) go when the editor draws
+ * them. "What is given?" (A5) is chips on level 1 and typed above; "What is asked?" (A28) and
+ * drawing the circuit (A27) come only from the levels that have them.
  */
-export function withAids(station: Station, aids: Aids | undefined): Station | null {
+export function forLevel(station: Station, view: View | undefined): Station | null {
+  if (!view) return station;
+  const { level, aids } = view;
+  const from = FROM_LEVEL[station.kind];
+  if (from && level < from) return null;
   const check = station.check;
-  if (!aids) return station;
   switch (check.type) {
     case 'arrows': {
       const currents = check.currents && !aids.currentArrows;
@@ -54,20 +73,31 @@ export function withAids(station: Station, aids: Aids | undefined): Station | nu
       return aids.junctions ? null : station;
     case 'loops':
       return aids.loops ? null : station;
+    case 'assign': {
+      if (level < 2) return station;
+      const items = check.items.map((item) => {
+        const named = check.symbols.find((s) => s.id === item.answers[0])!;
+        return { id: named.id, value: item.value, names: namesOf(named) };
+      });
+      return { ...station, question: TYPED_GIVEN, check: { type: 'given', items } };
+    }
     default:
       return station;
   }
 }
 
+/** The view of a level with its own aids. */
+export const viewOf = (level: Level, custom?: Aids | null): View => ({ level, aids: custom ?? levelAids(level) });
+
 /**
- * The stations as they are shown on `device` with `aids`, numbered through from 1, Weiterdenken
- * last. A station the aids make needless is left out, not skipped.
+ * The stations as they are shown on `device` in `view`, numbered through from 1, Weiterdenken
+ * last. A station the level or the aids make needless is left out, not skipped.
  */
-export function layOut(worksheet: Worksheet, device: Device, aids?: Aids): Layout {
+export function layOut(worksheet: Worksheet, device: Device, view?: View): Layout {
   let number = 0;
   const slots = (stations: Station[]): Slot[] =>
     stations.flatMap((written) => {
-      const station = withAids(written, aids);
+      const station = forLevel(written, view);
       return station ? [{ id: station.id, number: ++number, station: shownOn(station, device) }] : [];
     });
   return {

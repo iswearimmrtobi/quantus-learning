@@ -94,7 +94,9 @@ export type StationKind =
   | 'A20'
   | 'A21'
   | 'A22'
-  | 'A23';
+  | 'A23'
+  | 'A27'
+  | 'A28';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -186,6 +188,19 @@ export interface ChoiceOption {
 export interface Named {
   id: string;
   symbol: string;
+  /** The names it may take when typed, the figure's first (`U_q`, `U_0`); `symbol` alone if not given. */
+  names?: string[];
+}
+
+/** The names a quantity may take, the figure's first. */
+export const namesOf = (named: Named) => named.names ?? [named.symbol];
+
+/** A5 typed: a value of the text (LaTeX, as in `GivenValue`) and the names its quantity may take. */
+export interface TypedValue {
+  /** The quantity's key: the learner's name for it is kept under it. */
+  id: string;
+  value: string | Localized;
+  names: string[];
 }
 
 /**
@@ -269,6 +284,10 @@ export type Check =
   | { type: 'model'; frame: string; options: ModelOption[] }
   /** A5: each value from the text goes to one of `symbols`. */
   | { type: 'assign'; symbols: Named[]; items: GivenValue[] }
+  /** A5 typed (level 2 on): a line `name = value` for each value of the text. */
+  | { type: 'given'; items: TypedValue[] }
+  /** A28: the quantities asked, a line with a name each. */
+  | { type: 'asked'; quantities: Named[] }
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */

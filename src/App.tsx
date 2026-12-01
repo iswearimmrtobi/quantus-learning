@@ -76,6 +76,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   }, [generator, seed, chosen]);
   const worksheet = drawn?.worksheet;
   const aids = (route.kind === 'lesson' && route.aids) || aidsOf(settings);
+  const view = useMemo(() => ({ level: settings.level, aids }), [settings.level, aids]);
 
   return (
     <div className="learn-app">
@@ -100,7 +101,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             given={chosen}
             drawnGiven={drawn!.given}
             onGiven={(given) => go({ ...route, given: given ?? undefined })}
-            aids={aids}
+            view={view}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}

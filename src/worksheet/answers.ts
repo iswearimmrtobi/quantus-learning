@@ -9,6 +9,10 @@ export function emptyAnswer(check: Check): Answer {
     case 'model':
     case 'equation':
       return '';
+    case 'given':
+    case 'asked':
+      // One empty line to start.
+      return [''];
     case 'own':
       return { part: '', quantity: 'current', value: '' };
     case 'assign':
@@ -55,6 +59,9 @@ export function ready(check: Check, answer: Answer): boolean {
     }
     case 'assign':
       return check.items.every((_, index) => (answer as Record<string, string>)[index]);
+    case 'given':
+    case 'asked':
+      return Array.isArray(answer) && answer.some((line) => typeof line === 'string' && line.trim() !== '');
     case 'choice':
       return (answer as string[]).length > 0;
     case 'tendency':
