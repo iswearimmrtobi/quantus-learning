@@ -213,6 +213,33 @@ describe('the stations that work with the circuit', () => {
   });
 });
 
+describe('carried results (Folgefehler)', () => {
+  // 12 V over the fridge RL = 2 Ω and a cable of 1 Ω: 4 A.
+  const circuit = loop(part({ id: 'V1', kind: 'voltageSource', u: '12V' }), series([part({ id: 'RL', kind: 'resistor', r: '2\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1\\Omega' })])).elements;
+  const current: ValueCheck = { part: 'R1', quantity: 'current' };
+  const solved = async (changes: Parameters<typeof solveChanged>[1]) => (await solveChanged(circuit, changes))!;
+
+  it('takes a result worked out from the learner’s own wrong earlier one, and says from which part', async () => {
+    const here: Context = { elements: circuit, solution: await solved([]), carried: { changes: [{ part: 'RL', set: { r: '3 Ohm' } }], from: ['a'] } };
+    expect(await check('4A', current, here)).toEqual({ kind: 'right' });
+    expect(await check('3A', current, here)).toEqual({ kind: 'right', carried: ['a'] });
+    expect(await check('5A', current, here)).toEqual({ kind: 'wrong' });
+  });
+
+  it('reads the earlier answer as the learner typed it', async () => {
+    for (const typed of ['3Ohm', '3\\,\\Omega', '3 Ω', '3000mOhm', '2{,}5 Ω']) {
+      const here: Context = { elements: circuit, solution: await solved([]), carried: { changes: [{ part: 'RL', set: { r: typed } }], from: ['a'] } };
+      const expected = typed.startsWith('2') ? '3.43A' : '3A';
+      expect(await check(expected, current, here), typed).toEqual({ kind: 'right', carried: ['a'] });
+    }
+  });
+
+  it('does not carry into a fixed value', async () => {
+    const here: Context = { elements: circuit, solution: await solved([]), carried: { changes: [{ part: 'RL', set: { r: '3Ohm' } }], from: ['a'] } };
+    expect(await check('3A', { expected: '4\\,\\mathrm{A}' }, here)).toEqual({ kind: 'wrong' });
+  });
+});
+
 describe('money', () => {
   const cost: ValueCheck = { expected: '\\frac{1234}{100}', currency: true };
   it('takes euros with or without their sign, and cents', async () => {

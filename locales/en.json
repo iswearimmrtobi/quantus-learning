@@ -57,6 +57,7 @@
     "answer": "Your answer",
     "check": "Check",
     "check.right": "Right!",
+    "check.carried": "Right – worked out with your own result from {parts} (a carried error). That one is not right yet, but you went on correctly from it.",
     "check.wrong": "Not yet. Check your equations and try again.",
     "check.noUnit": "The unit is missing: give the number with its unit.",
     "check.dimension": "That is another quantity: the unit does not fit what is asked for.",

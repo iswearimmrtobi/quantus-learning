@@ -152,7 +152,7 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
 - [ ] 10.2 Carried results (Folgefehler)
   - [x] `carriedChanges`: the learner's own wrong earlier answers, as changes to a later part's
         circuit; tests
-  - [ ] The value check: wrong against the task, right against the circuit with the learner's
+  - [x] The value check: wrong against the task, right against the circuit with the learner's
         earlier results, is right and says so ("mit deinem Ergebnis aus a)"); tests
   - [ ] The exam page passes the carried changes, in the learner's part names once drawn; a
         carried part is open in A27

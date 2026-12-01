@@ -54,6 +54,8 @@ function cellLabel(key: string): string {
 /** The feedback for a verdict; `$…$` in it is LaTeX. */
 export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<string, string>) => string, local: (text: Localized) => string): string {
   switch (verdict.kind) {
+    case 'right':
+      return verdict.carried?.length ? t('check.carried', { parts: verdict.carried.map((letter) => `${letter})`).join(', ') }) : t('check.right');
     case 'unreadable':
       return t('check.unreadable', { reason: verdict.reason });
     case 'swapped':

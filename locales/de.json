@@ -57,6 +57,7 @@
     "answer": "Deine Antwort",
     "check": "Prüfen",
     "check.right": "Richtig!",
+    "check.carried": "Richtig – gerechnet mit deinem eigenen Ergebnis aus {parts} (Folgefehler). Dort stimmt es noch nicht, hier hast du richtig weitergerechnet.",
     "check.wrong": "Noch nicht. Prüfe deine Gleichungen und versuche es noch einmal.",
     "check.noUnit": "Die Einheit fehlt: Gib die Zahl mit ihrer Einheit an.",
     "check.dimension": "Das ist eine andere Größe: Die Einheit passt nicht zum Gefragten.",

@@ -384,9 +384,10 @@ export type Verdict =
    * Right, perhaps with warnings: what counts but is not as the figure has it. `names`: the
    * learner's names for quantities (A5 typed, A28) and parts (A27), by the quantity's key or the
    * part's id; `parts` (A27): the learner's part for each part of the worksheet, by id; `points`
-   * (A27): where the points the checks name are in the drawing.
+   * (A27): where the points the checks name are in the drawing. `carried`: right with the
+   * learner's own wrong results of these earlier parts of an exam (by letter), not the task's.
    */
-  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string>; parts?: Record<string, string>; points?: Record<string, Point> }
+  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string>; parts?: Record<string, string>; points?: Record<string, Point>; carried?: string[] }
   /** A27: what keeps the drawing from being the circuit of the text. */
   | { kind: 'drawing'; problem: DrawProblem }
   /** Typed lines (A5 typed, A28): what is wrong with them, and which lines are (by index). */

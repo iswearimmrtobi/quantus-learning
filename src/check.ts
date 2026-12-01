@@ -10,6 +10,7 @@ import { judgeDrawing, type Comparison, type DrawnCircuit } from './worksheet/dr
 import { filled, judgeAsked, judgeGiven, letterOf, plainName, splitLine, type SplitLine } from './worksheet/lines';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
+import type { Carried } from './exam/carried';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
 export interface Context {
@@ -21,6 +22,11 @@ export interface Context {
   drawing?: Drawing;
   /** The learner's names for quantities, as the figure's (`U_0` → `U_q`), for equations. */
   aliases?: Record<string, string>;
+  /**
+   * In an exam: the circuit as the learner's own earlier results make it (Folgefehler), and the
+   * parts they come from. A value right there counts.
+   */
+  carried?: Carried | null;
 }
 
 /** The rules in the learner's marks, the circuit solved anew with them. */
@@ -180,10 +186,18 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
 
   const near = (r: number) => (wanted.factor ? r >= 1 / wanted.factor && r <= wanted.factor : Math.abs(r - 1) <= (wanted.tolerance ?? 0.01));
   const size = Math.abs(ratio);
+  const unitAsked = async () => !!wanted.unit && (await api.evaluate(`1\\,${normalized(wanted.unit)}`)).unit !== given.unit;
   if (near(size)) {
     if (wanted.signed && ratio < 0) return { kind: 'sign' };
-    if (wanted.unit && (await api.evaluate(`1\\,${normalized(wanted.unit)}`)).unit !== given.unit) return { kind: 'unitAsked', unit: wanted.unit };
+    if (await unitAsked()) return { kind: 'unitAsked', unit: wanted.unit! };
     return { kind: 'right' };
+  }
+  // Worked out right from the learner's own wrong result of an earlier part, it counts.
+  const carried = context.carried;
+  if (carried && wanted.expected === undefined) {
+    const own = await expectedOf(wanted, { ...context, elements: changed(context.elements, carried.changes), solution: await solveChanged(context.elements, carried.changes) });
+    const r = own?.result ? await ratioTo(own.result) : null;
+    if (r !== null && near(Math.abs(r)) && !(wanted.signed && r < 0) && !(await unitAsked())) return { kind: 'right', carried: carried.from };
   }
   for (const other of context.others ?? []) {
     // The same quantity asked again is no mix-up; the value before a change asked for is.
