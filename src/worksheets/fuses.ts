@@ -2,9 +2,9 @@ import { loop, parallel, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, PARALLEL_CARD, POWER } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from './components';
 import { writer } from './text';
 
@@ -152,6 +152,25 @@ const RCD_CARD: InfoCard = {
 };
 
 const both = (text: string): Localized => ({ en: text, de: text });
+
+/** A5: the mains voltage, each device's power or current measured, the loop resistance of a short circuit. */
+function givenOf(d: Drawn, given: string, short: boolean): Given[] {
+  return [
+    { id: 'U', symbol: 'U', value: '230\\,\\mathrm{V}' },
+    ...d.devices.map((x) => {
+      const say = writer({ p: watts(x.p), i: amperes(x.i) });
+      const k = x.symbol.slice(2);
+      return given === 'currents' ? { id: `I${k}`, symbol: `I_${k}`, value: say((v) => v.i, (v) => v.i) } : { id: `P${k}`, symbol: `P_${k}`, value: say((v) => v.p, (v) => v.p) };
+    }),
+    ...(short ? [{ id: 'RS', symbol: 'R_S', value: writer({ rs: ohms(d.rs) })((v) => v.rs, (v) => v.rs) }] : []),
+  ];
+}
+
+/** A28: the current through the breaker; with a short circuit also its current; through a body, the body current. */
+function askedOf(scenario: string): Named[] {
+  if (scenario === 'rcd') return [{ id: 'IK', symbol: 'I_K', names: ['I_K', 'I_{\\mathrm{K}}', 'I_F'] }];
+  return [{ id: 'I', symbol: 'I' }, ...(scenario === 'short' ? [{ id: 'Ik', symbol: 'I_k', names: ['I_k', 'I_{\\mathrm{KS}}'] }] : [])];
+}
 
 export function makeFuses(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
@@ -372,11 +391,11 @@ export function makeFuses(random: Random, given: string): Worksheet {
     frameCards: { source: 'fuse', loads: scenario.id === 'rcd' ? 'rcd' : 'parallel' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Protection', de: 'a) Schutz' }, stations },
+      { title: { en: 'a) Protection', de: 'a) Schutz' }, stations: [givenStation(givenOf(d, given, scenario.id === 'short')), askedStation(askedOf(scenario.id)), ...stations] },
       { title: { en: 'b) Your own way', de: 'b) Dein eigener Weg' }, stations: [ownStation([])] },
     ],
     further,
-    cards: [FUSE_CARD, RCD_CARD, PARALLEL_CARD, POWER, OHM],
+    cards: [FUSE_CARD, RCD_CARD, PARALLEL_CARD, POWER, OHM, QUANTITIES],
   };
 }
 

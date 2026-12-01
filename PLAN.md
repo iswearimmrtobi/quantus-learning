@@ -119,7 +119,7 @@ parts are which real component.
   - [x] B10 Kirchhoff
   - [x] B11 Bridge
   - [x] B12 Equivalent source
-  - [ ] B22 Fuses
+  - [x] B22 Fuses
 - [ ] 14.9 Checked in the browser on B1 and B6 at every level
 
 ## M10 Exam tasks
