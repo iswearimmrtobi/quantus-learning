@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { EMPTY_PROGRESS, type Progress } from '../progress';
+import { WORKSHEETS } from '../worksheets';
+import { BUILDS_ON, familiesDone, waitsFor } from './families';
+
+const lessons = WORKSHEETS.map(({ id, family }) => ({ id, family }));
+const finished = (...ids: string[]): Progress => ({
+  ...EMPTY_PROGRESS,
+  lessons: Object.fromEntries(ids.map((id) => [id, { finished: 1, last: 0, missed: [] }])),
+});
+
+describe('family dependencies', () => {
+  it('only name families of the catalogue, never one later than itself', () => {
+    const number = (family: string) => Number(family.slice(1));
+    for (const [family, before] of Object.entries(BUILDS_ON)) {
+      for (const b of before) expect(b).toMatch(/^B\d+$/);
+      // B19 builds on B21: numbers come before gates, though the catalogue lists them after.
+      if (family !== 'B19') for (const b of before) expect(number(b)).toBeLessThan(number(family));
+    }
+  });
+
+  it('offers a family once the ones it builds on are done', () => {
+    expect(waitsFor('B1', new Set(), lessons)).toEqual([]);
+    expect(waitsFor('B4', new Set(), lessons)).toEqual(['B1']);
+    expect(waitsFor('B7', new Set(['B1', 'B4']), lessons)).toEqual(['B5']);
+    expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons)).toEqual([]);
+  });
+
+  it('is not held up by a family that has no lesson yet', () => {
+    expect(waitsFor('B9', new Set(), [{ id: 'mixed', family: 'B7' }])).toEqual(['B7']);
+    expect(waitsFor('B9', new Set(), [])).toEqual([]);
+  });
+
+  it('counts a family done once a worksheet of it is finished', () => {
+    expect(familiesDone(EMPTY_PROGRESS, lessons)).toEqual(new Set());
+    const ohm = WORKSHEETS.find((w) => w.family === 'B1')!;
+    expect(familiesDone(finished(ohm.id), lessons)).toEqual(new Set(['B1']));
+  });
+
+  it('leads from every lesson back to a family that builds on none', () => {
+    for (const { family } of lessons) {
+      let open = [family];
+      for (let step = 0; step < 10 && open.length; step++) open = open.flatMap((f) => BUILDS_ON[f] ?? []);
+      expect(open).toEqual([]);
+    }
+  });
+});

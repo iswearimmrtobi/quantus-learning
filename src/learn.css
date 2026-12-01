@@ -245,6 +245,24 @@ body {
 .learn-lessons a:hover {
   border-color: var(--learn-ink);
 }
+.learn-lessons h2 {
+  margin: 24px 0 4px;
+  font-size: 1.15rem;
+}
+.learn-lesson-title {
+  flex: 1;
+}
+/* What a family waits for, on its own line under the title. */
+.learn-builds-on {
+  display: block;
+  font-size: 0.85rem;
+}
+.learn-done {
+  flex: none;
+  margin-left: 8px;
+  font-size: 0.85rem;
+  color: var(--learn-green);
+}
 /* The task family's code before its title, as the catalogue numbers it; a long title wraps beside it. */
 .learn-family {
   flex: none;

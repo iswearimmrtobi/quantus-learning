@@ -270,7 +270,7 @@ Needs M5; grows with every family. Done when progress survives a reload and lead
 
 - [x] 8.1 Progress per station and worksheet in local storage, with a format version
 - [x] 8.2 Export and import as a file
-- [ ] 8.3 The family dependencies (design/exercise-types.md § D) in code; a family is offered once
+- [x] 8.3 The family dependencies (design/exercise-types.md § D) in code; a family is offered once
       the ones it builds on are done
 - [ ] 8.4 A learning path: what comes next, what to repeat; tasks missed come back later
 - [ ] 8.5 "Gemischte Übung": stations drawn from the families done
