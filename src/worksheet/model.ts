@@ -366,7 +366,9 @@ export const onFigure = (check: Check): check is Extract<Check, { type: (typeof 
  * key) are wrong.
  */
 export type Verdict =
-  | { kind: 'right' | 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
+  /** Right, perhaps with warnings: what counts but is not as the figure has it. */
+  | { kind: 'right'; warnings?: Warning[] }
+  | { kind: 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
   | { kind: 'unitAsked'; unit: string }
   | { kind: 'swapped'; with: Localized }
   | { kind: 'unreadable'; reason: string }
@@ -394,6 +396,13 @@ export type Verdict =
   | { kind: 'component'; why: Localized }
   /** The marks drawn on the figure: what is wrong with them, and which marks are (by `markKey`). */
   | { kind: 'marks'; problems: Problem[]; wrong: string[] };
+
+/**
+ * What a right answer may carry: a name with another index than the figure's (`usual`), which is
+ * used from then on; a quantity named that is not asked; a part named with a letter unusual for
+ * its kind. Names are LaTeX.
+ */
+export type Warning = { kind: 'otherName'; name: string; usual: string } | { kind: 'extra'; name: string } | { kind: 'partName'; name: string };
 
 /** A11: the quantity chosen and the value found for it. */
 export interface OwnAnswer {

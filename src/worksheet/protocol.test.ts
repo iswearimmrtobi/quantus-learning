@@ -18,14 +18,14 @@ describe('protocol', () => {
   it('writes a line per station', () => {
     const t = (key: string, values: Record<string, string> = {}) => `${key}(${Object.values(values).join('|')})`;
     const text = protocolText(
-      { title: 'Sheet', seconds: 90, checked: 3, right: 1, rows: [{ number: 1, title: 'Current through $R_1$', status: 'solved', tries: 2, hints: 1 }] },
+      { title: 'Sheet', seconds: 90, checked: 3, right: 1, rows: [{ number: 1, title: 'Current through $R_1$', status: 'solved', tries: 2, hints: 1, warnings: 1 }] },
       t,
     );
     expect(text.split('\n')).toEqual([
       'Sheet',
       'protocol.time(1:30)',
       'protocol.checked(3|1)',
-      'protocol.row(1|Current through R_1|protocol.status.solved()|2|1)',
+      'protocol.row(1|Current through R_1|protocol.status.solved()|2|1|1)',
     ]);
   });
 });

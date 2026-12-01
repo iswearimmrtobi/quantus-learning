@@ -54,6 +54,7 @@ export function ProtocolView({ protocol, started, onNew }: Props) {
               <th>{t('protocol.status')}</th>
               <th className="learn-number">{t('protocol.tries')}</th>
               <th className="learn-number">{t('protocol.hints')}</th>
+              <th className="learn-number">{t('protocol.warnings')}</th>
             </tr>
           </thead>
           <tbody>
@@ -65,6 +66,7 @@ export function ProtocolView({ protocol, started, onNew }: Props) {
                 <td>{t(`protocol.status.${row.status}`)}</td>
                 <td className="learn-number">{row.tries}</td>
                 <td className="learn-number">{row.hints}</td>
+                <td className="learn-number">{row.warnings}</td>
               </tr>
             ))}
           </tbody>

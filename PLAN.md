@@ -72,7 +72,7 @@ parts are which real component.
   - [x] Settings panel: the levels with a line each, the toggles under "Anpassen"
   - [x] `level=` in routes and teacher links
   - [x] Level 4: no hints, no locks, no solution offered
-- [ ] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
+- [x] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
       in the Protokoll
 - [ ] 14.4 A5 typed "Gegeben"
   - [ ] `define_variable` match arm in `engine/src/lib.rs`, with a test

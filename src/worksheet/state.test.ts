@@ -131,6 +131,12 @@ describe('tries and hints', () => {
     expect(state).toMatchObject({ tries: 2, solved: true, answer: '2V' });
   });
 
+  it('keeps the warnings a right answer carried', () => {
+    const state = checked(FRESH, ['U_0 = 12V'], { kind: 'right', warnings: [{ kind: 'otherName', name: 'U_0', usual: 'U_q' }] });
+    expect(state).toMatchObject({ solved: true, warnings: 1 });
+    expect(checked(FRESH, '2V', { kind: 'right' }).warnings).toBeUndefined();
+  });
+
   it('offers the solution after three hints or three wrong tries', () => {
     expect(solutionOffered({ ...FRESH, hints: 2, tries: 2 })).toBe(false);
     expect(solutionOffered({ ...FRESH, hints: 3 })).toBe(true);

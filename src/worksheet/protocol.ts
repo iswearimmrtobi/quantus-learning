@@ -8,6 +8,8 @@ export interface ProtocolRow {
   status: Status | 'started';
   tries: number;
   hints: number;
+  /** Warnings on the right answer. */
+  warnings: number;
 }
 
 export interface Protocol {
@@ -42,6 +44,7 @@ export function protocolText(protocol: Protocol, t: Translate): string {
         status: t(`protocol.status.${row.status}`),
         tries: String(row.tries),
         hints: String(row.hints),
+        warnings: String(row.warnings),
       }),
     ),
   ].join('\n');

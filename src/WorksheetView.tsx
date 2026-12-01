@@ -283,6 +283,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
                   status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
                   tries: state.tries,
                   hints: state.hints,
+                  warnings: state.warnings ?? 0,
                 };
               }),
             }}

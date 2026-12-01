@@ -13,6 +13,8 @@ export interface StationState {
   verdict: Verdict | null;
   solved: boolean;
   solutionShown: boolean;
+  /** The warnings the right answer carried; none if not there (saved before warnings). */
+  warnings?: number;
 }
 
 export const FRESH: StationState = { tries: 0, hints: 0, answer: null, verdict: null, solved: false, solutionShown: false };
@@ -144,7 +146,15 @@ export const solutionOffered = (state: StationState) => state.hints >= 3 || stat
 export function checked(state: StationState, answer: Answer, verdict: Verdict): StationState {
   // What could not be read, or not yet be checked, is no try.
   const wrong = verdict.kind !== 'right' && verdict.kind !== 'unreadable' && verdict.kind !== 'waiting';
-  return { ...state, answer, verdict, tries: state.tries + (wrong ? 1 : 0), solved: state.solved || verdict.kind === 'right' };
+  const right = verdict.kind === 'right' && !state.solved;
+  return {
+    ...state,
+    answer,
+    verdict,
+    tries: state.tries + (wrong ? 1 : 0),
+    solved: state.solved || verdict.kind === 'right',
+    ...(right && verdict.warnings?.length ? { warnings: verdict.warnings.length } : {}),
+  };
 }
 
 /** The first station to work on: open and not done. */

@@ -216,6 +216,15 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           <Rich text={feedback(shown, t, local)} />
         </p>
       )}
+      {shown?.kind === 'right' && shown.warnings?.length ? (
+        <ul className="learn-feedback warning" role="status">
+          {shown.warnings.map((warning, k) => (
+            <li key={k}>
+              <Rich text={t(`warning.${warning.kind}`, { name: `$${warning.name}$`, usual: warning.kind === 'otherName' ? `$${warning.usual}$` : '' })} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {(status === 'solved' || status === 'shown') && changesOf(station.check) && (
         <div className="learn-row">
           <button type="button" aria-pressed={previewing} onClick={onPreview}>

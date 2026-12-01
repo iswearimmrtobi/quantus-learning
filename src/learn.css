@@ -22,6 +22,8 @@
   --learn-red: light-dark(#c42b2b, #ff7b7b);
   --learn-green-bg: light-dark(#e8f5ec, #15281c);
   --learn-red-bg: light-dark(#fcecec, #301b1b);
+  --learn-amber: light-dark(#a86200, #f0b452);
+  --learn-amber-bg: light-dark(#fdf3e2, #2d2312);
   --learn-radius: 8px;
 }
 
@@ -514,6 +516,13 @@ body {
 .learn-feedback.wrong {
   border-color: var(--learn-red);
   background: var(--learn-red-bg);
+}
+.learn-feedback.warning {
+  border-color: var(--learn-amber);
+  background: var(--learn-amber-bg);
+  list-style: none;
+  display: grid;
+  gap: 4px;
 }
 /* Touch targets of at least 44 px (design/layout.md § Stations). */
 .learn-worksheet :where(button, select, input:not([type='checkbox'])):not(.learn-circuit *) {
