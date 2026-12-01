@@ -1,3 +1,4 @@
+import type { EditorElement } from '@quantus/circuit/model';
 import type { Answer, Check, ChoiceOption, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
 
@@ -21,6 +22,17 @@ export function emptyAnswer(check: Check): Answer {
       return { steps: [] };
     case 'signs':
       return {};
+    case 'sketch': {
+      // Every point starts in the middle of the y-axis.
+      const middle = String(Number(((check.plot.y.min + check.plot.y.max) / 2).toPrecision(6)));
+      return Object.fromEntries(check.xs.map((_, k) => [k, middle]));
+    }
+    case 'component':
+      return '';
+    case 'order':
+      return check.start;
+    case 'build':
+      return check.start;
     case 'arrows':
     case 'junctions':
     case 'loops':
@@ -61,7 +73,71 @@ export function ready(check: Check, answer: Answer): boolean {
       return true;
     case 'fault':
       return !!(answer as { tapped?: string }).tapped;
+    case 'component':
+      return typeof answer === 'string' && answer !== '';
+    case 'sketch':
+      return check.xs.every((_, k) => (answer as Record<string, string>)[k] !== undefined);
+    case 'order':
+    case 'build':
+      return Array.isArray(answer) && answer.length > 0;
   }
+}
+
+/**
+ * A21: the component chosen meets the requirement, and with `best` is the best of those that do;
+ * else why not.
+ */
+export function checkComponent(check: Check & { type: 'component' }, chosen: string): Verdict {
+  const option = check.options.find((o) => o.id === chosen);
+  if (!option) return { kind: 'wrong' };
+  const fits = (value: number) => (check.min === undefined || value >= check.min) && (check.max === undefined || value <= check.max);
+  if (check.min !== undefined && option.value < check.min) return { kind: 'component', why: check.why.low };
+  if (check.max !== undefined && option.value > check.max) return { kind: 'component', why: check.why.high };
+  const values = check.options.map((o) => o.value).filter(fits);
+  const best = check.best === 'smallest' ? Math.min(...values) : check.best === 'largest' ? Math.max(...values) : option.value;
+  if (option.value !== best) return { kind: 'component', why: check.why.best ?? check.why.high };
+  return { kind: 'right' };
+}
+
+/** A21: the option the check wants: the best of those that meet the requirement, or the first that does. */
+export function rightComponent(check: Check & { type: 'component' }) {
+  return check.options.find((o) => checkComponent(check, o.id).kind === 'right') ?? null;
+}
+
+/**
+ * A23: the steps in order, where a pair in `free` may stand either way round: right, or the steps
+ * not in their place, by id. A step is out of place if one that belongs before it stands after it.
+ */
+export function checkOrder(check: Check & { type: 'order' }, answer: string[]): Verdict {
+  const free = (a: string, b: string) => (check.free ?? []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
+  const place = new Map(answer.map((id, k) => [id, k]));
+  const wrong = new Set<string>();
+  check.steps.forEach((first, i) =>
+    check.steps.slice(i + 1).forEach((later) => {
+      if (free(first.id, later.id)) return;
+      if ((place.get(first.id) ?? -1) > (place.get(later.id) ?? -1)) wrong.add(later.id).add(first.id);
+    }),
+  );
+  return wrong.size ? { kind: 'some', wrong: answer.filter((id) => wrong.has(id)) } : { kind: 'right' };
+}
+
+/**
+ * A15: the first part the task gave that the circuit built has lost or changed (in its values; it
+ * may be moved or turned), or null.
+ */
+export function givenChanged(start: EditorElement[], built: EditorElement[]): string | null {
+  const VALUES = ['kind', 'r', 'u', 'i', 'internalResistance', 'internalConductance', 'p', 'material', 'length', 'area', 'temp', 'rOverride'] as const;
+  for (const given of start) {
+    if (given.kind === 'wire') continue;
+    const now = built.find((e) => e.id === given.id);
+    if (!now || VALUES.some((key) => (now[key] ?? '') !== (given[key] ?? ''))) return given.id;
+  }
+  return null;
+}
+
+/** A20: which sketched points lie off the curve, by index, given the curve's values at the same x. */
+export function sketchWrong(ys: number[], curve: number[], tolerance: number, span: number): string[] {
+  return ys.flatMap((y, k) => (Number.isFinite(curve[k]) && Math.abs(y - curve[k]) <= tolerance * span ? [] : [String(k)]));
 }
 
 /** A12: the cells of a table, `part:quantity`, row by row. */

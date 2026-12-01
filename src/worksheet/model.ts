@@ -1,5 +1,6 @@
-import type { EditorElement } from '@quantus/circuit/model';
+import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
+import type { Point } from '@quantus/schematic/geometry';
 import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
@@ -71,7 +72,29 @@ export interface Part {
 }
 
 /** The station kinds built so far (design/exercise-types.md § A). */
-export type StationKind = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7' | 'A8' | 'A9' | 'A10' | 'A11' | 'A12' | 'A13' | 'A14' | 'A16' | 'A17' | 'A22';
+export type StationKind =
+  | 'A1'
+  | 'A2'
+  | 'A3'
+  | 'A4'
+  | 'A5'
+  | 'A6'
+  | 'A7'
+  | 'A8'
+  | 'A9'
+  | 'A10'
+  | 'A11'
+  | 'A12'
+  | 'A13'
+  | 'A14'
+  | 'A15'
+  | 'A16'
+  | 'A17'
+  | 'A19'
+  | 'A20'
+  | 'A21'
+  | 'A22'
+  | 'A23';
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -88,15 +111,23 @@ export interface Change {
 /** Whether a quantity rises, falls or stays (A7). */
 export type Tendency = 'up' | 'down' | 'same';
 
+/** What a circuit is between two of its points, seen as an equivalent source (Thévenin, Norton). */
+export type SourceQuantity = 'voltage' | 'resistance' | 'current';
+
 /**
  * A10, A14, A22: a value with its unit, checked against the engine's value of a part's quantity,
  * or against a fixed one (`expected`, LaTeX).
  */
 export type ValueCheck = (
-  | { part: string; quantity: Quantity; expected?: never; between?: never }
-  | { expected: string; part?: never; quantity?: never; between?: never }
+  | { part: string; quantity: Quantity; expected?: never; between?: never; source?: never }
+  | { expected: string; part?: never; quantity?: never; between?: never; source?: never }
   /** The resistance the rest of the circuit has between the terminals of the source `between`. */
-  | { between: string; part?: never; quantity?: never; expected?: never }
+  | { between: string; part?: never; quantity?: never; expected?: never; source?: never }
+  /**
+   * The equivalent source between the points `at` (A, then B; drawing units): its open-circuit
+   * voltage from A to B, its internal resistance, or its short-circuit current.
+   */
+  | { source: SourceQuantity; at: [Point, Point]; part?: never; quantity?: never; expected?: never; between?: never }
 ) & {
   /** How far the answer may be off, relatively; 1 % by default. */
   tolerance?: number;
@@ -136,6 +167,10 @@ export interface ModelOption {
 export interface ChoiceOption {
   id: string;
   text: Localized;
+  /** A small circuit shown with it, as when a circuit is chosen in place of building one (A15 → A1). */
+  picture?: EditorElement[];
+  /** A small graph shown with it, as when a curve is chosen in place of sketching one (A20 → A1). */
+  plot?: Plot;
   right?: boolean;
   /** Why it is wrong, shown when it is chosen. */
   why?: Localized;
@@ -155,6 +190,66 @@ export interface GivenValue {
   value: string | Localized;
   note?: Localized;
   answers: string[];
+}
+
+/** An axis of a graph: the quantity's symbol and unit (LaTeX), and the range shown. */
+export interface Axis {
+  symbol: string;
+  unit: string;
+  min: number;
+  max: number;
+}
+
+/**
+ * A graph of `y` over `x` (A19, A20), sampled by the engine as the analysis mode does: `latex` is
+ * a function of `x`, both as plain numbers in the units of the axes.
+ */
+export interface Plot {
+  latex: string;
+  x: Axis;
+  y: Axis;
+}
+
+/**
+ * A19: a slider that sets one parameter of a part, the figure solved anew as it moves; `unit` is
+ * the parameter's unit as Quantus reads it (`\Omega`, `V`, `°C`), `symbol` its name (LaTeX).
+ */
+export interface Slider {
+  part: string;
+  field: 'r' | 'u' | 'i' | 'temp' | 'length' | 'area' | 'internalResistance';
+  symbol: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  /** Where it stands at first: the part's value in the task. */
+  start: number;
+}
+
+/**
+ * A15: what the circuit built must do, on a part the task gives: its quantity between `min` and
+ * `max` (LaTeX with units, by magnitude), either may be left open.
+ */
+export interface Requirement {
+  part: string;
+  quantity: Quantity;
+  min?: string;
+  max?: string;
+  /** How the task says it. */
+  text: Localized;
+}
+
+/** A21: a component to choose, with its rating as a plain number in the unit the check compares in. */
+export interface ComponentOption {
+  id: string;
+  label: Localized;
+  value: number;
+}
+
+/** A23: a step of a method. */
+export interface MethodStep {
+  id: string;
+  text: Localized;
 }
 
 /** How a station is answered and checked; its kind names the station in the catalogue. */
@@ -211,6 +306,27 @@ export type Check =
    * `part` is the one the task was made with, which the solution shows.
    */
   | { type: 'fault'; readings: Reading[]; part: string }
+  /**
+   * A15: a circuit built in the full editor, from `start` (the parts the task gives, which must
+   * stay as they are) with the parts of `palette`; right if, solved by Quantus, it meets every
+   * requirement. `example` is a circuit that does, for the solution.
+   */
+  | { type: 'build'; start: EditorElement[]; palette: EditorKind[]; requirements: Requirement[]; example: EditorElement[] }
+  /**
+   * A20: a graph sketched by dragging a point at each of `xs` up or down; right if each lies
+   * within `tolerance` (a share of the y-axis's range) of the curve.
+   */
+  | { type: 'sketch'; plot: Plot; xs: number[]; tolerance: number }
+  /**
+   * A21: one of `options`, which must meet the requirement: its value at least `min` and at most
+   * `max`; with `best`, the smallest (or largest) of those that do.
+   */
+  | { type: 'component'; options: ComponentOption[]; min?: number; max?: number; best?: 'smallest' | 'largest'; why: { low: Localized; high: Localized; best?: Localized } }
+  /**
+   * A23: the steps of a method put in order, `steps` as they belong; the pairs in `free` may stand
+   * either way round. `start` is the order shown at first.
+   */
+  | { type: 'order'; steps: MethodStep[]; free?: [string, string][]; start: string[] }
   | { type: 'equation'; rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
 
 /** The stations that are answered on the figure. */
@@ -242,6 +358,13 @@ export type Verdict =
   | { kind: 'symbols'; symbols: string[] }
   /** A9: an expression typed, not an equation. */
   | { kind: 'noEquation' }
+  /** A15: the requirements not met, as the task says them, or a part the task gave taken away or changed. */
+  | { kind: 'build'; unmet: Localized[] }
+  | { kind: 'given'; part: string }
+  /** A15: the circuit built has no solution. */
+  | { kind: 'unsolved'; reason: string }
+  /** A21: the component chosen is too small, too large, or not the best of those that do. */
+  | { kind: 'component'; why: Localized }
   /** The marks drawn on the figure: what is wrong with them, and which marks are (by `markKey`). */
   | { kind: 'marks'; problems: Problem[]; wrong: string[] };
 
@@ -256,7 +379,7 @@ export interface OwnAnswer {
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
  * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction;
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[];
 
 /** One stage of help: a thought prompt, a hint, the approach. */
 export interface Hint {
@@ -291,6 +414,10 @@ export interface Station {
   onFigure?: boolean;
   /** An example answer for the empty input. */
   placeholder?: string;
+  /** A graph shown with the question (A19, A20). */
+  plot?: Plot;
+  /** A19: the slider the learner explores with; the figure follows it. */
+  slider?: Slider;
 }
 
 /** An info card: a short explanation with formulas and a small figure. */

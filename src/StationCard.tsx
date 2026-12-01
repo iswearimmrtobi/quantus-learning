@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
+import { CircuitPicture } from '@quantus/circuit/picture';
+import { Graph } from './Graph';
 import { checkStation, solutionValue, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
@@ -31,6 +33,10 @@ interface Props {
   language: string;
   /** For a station on the figure: which arrows a tap places, and so on. */
   figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
+  /** A19: where the slider stands, and the switch that moves it (and shows it in the figure). */
+  explore?: { value: number; onValue(value: number): void };
+  /** The values at the parts are shown (the settings' working). */
+  working: boolean;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -69,6 +75,14 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t(`reduce.${verdict.error}`);
     case 'symbols':
       return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
+    case 'build':
+      return t('build.unmet', { list: verdict.unmet.map(local).join(' ') });
+    case 'given':
+      return t('build.given', { part: verdict.part });
+    case 'unsolved':
+      return t('build.unsolved', { reason: verdict.reason });
+    case 'component':
+      return local(verdict.why);
     case 'marks':
       return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:
@@ -80,7 +94,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -136,6 +150,25 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         <Rich text={local(station.question)} /> {station.cards?.map(cardLink)}
       </p>
       {station.check.type === 'value' && station.check.factor && <p className="learn-lock">{t('estimate', { factor: String(station.check.factor) })}</p>}
+      {!locked && station.slider && explore && (
+        <div className="learn-slider">
+          <label>
+            <Katex latex={`${station.slider.symbol} = ${(language === 'de' ? String(explore.value).replace('.', '{,}') : String(explore.value))}\\,\\mathrm{${station.slider.unit}}`} />
+            <input
+              type="range"
+              min={station.slider.min}
+              max={station.slider.max}
+              step={station.slider.step}
+              value={explore.value}
+              onChange={(e) => explore.onValue(Number(e.target.value))}
+            />
+          </label>
+          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
+            {t('toFigure')}
+          </a>
+        </div>
+      )}
+      {!locked && station.plot && <Graph plot={station.plot} label={local(station.title)} marker={station.slider ? explore?.value : undefined} />}
       {locked && (
         <p className="learn-lock">
           {waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') })}
@@ -162,6 +195,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           verdict={shown}
           figure={figure}
           onSubmit={() => void submit()}
+          working={working}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}
@@ -207,6 +241,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               {state.solutionShown && (
                 <li>
                   <b>{t('solution')}:</b> <Rich text={local(station.solution)} />
+                  {station.check.type === 'build' && <CircuitPicture className="learn-card-figure" elements={station.check.example} alt={local(station.title)} />}
                   {value && (
                     <>
                       <br />

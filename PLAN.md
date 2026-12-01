@@ -280,12 +280,12 @@ Needs M5; grows with every family. Done when progress survives a reload and lead
 
 Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B12, B22 are worksheets.
 
-- [ ] 9.1 A15 Build the circuit: the full editor in a larger view, the spec checked by Quantus;
+- [x] 9.1 A15 Build the circuit: the full editor in a larger view, the spec checked by Quantus;
       replaced by A1 on a phone
-- [ ] 9.2 A19 Explore with a slider, with a plot from the Quantus analysis mode
-- [ ] 9.3 A20 Read a graph; sketch one (desktop and tablet only, replaced by A1 on a phone)
-- [ ] 9.4 A21 Choose a component: E-series, power ratings, fuses, cable cross-sections
-- [ ] 9.5 A23 Order the steps of a method
+- [x] 9.2 A19 Explore with a slider, with a plot from the Quantus analysis mode
+- [x] 9.3 A20 Read a graph; sketch one (desktop and tablet only, replaced by A1 on a phone)
+- [x] 9.4 A21 Choose a component: E-series, power ratings, fuses, cable cross-sections
+- [x] 9.5 A23 Order the steps of a method
 - [x] 9.6 (Q) Thévenin and Norton between two terminals
 - [ ] 9.7 The earlier families get their A15, A19, A21 stations (B4, B5, B8, B11)
 - [ ] 9.8 B2 Energy and cost

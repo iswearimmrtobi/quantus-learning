@@ -1,11 +1,12 @@
 import { api, ApiError, type CircuitValue, type Kirchhoff, type LearnerResult } from '@quantus/api';
-import { terminals, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
+import { GRID, terminals, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Localized } from './texts';
-import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkItems, checkModel, tableKeys } from './worksheet/answers';
+import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkComponent, checkItems, checkModel, checkOrder, givenChanged, rightComponent, sketchWrong, tableKeys } from './worksheet/answers';
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
-import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Tendency, ValueCheck, Verdict } from './worksheet/model';
+import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
+import type { Point } from '@quantus/schematic/geometry';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
 export interface Context {
@@ -71,11 +72,27 @@ export async function equivalentOf(elements: EditorElement[], source: string) {
   }
 }
 
+/** The equivalent source of `elements` between the points `at` (A, then B), as the engine has it. */
+export async function sourceOf(elements: EditorElement[], at: [Point, Point]) {
+  const grid = (p: Point) => ({ x: p.x / GRID, y: p.y / GRID });
+  try {
+    const solved = await api.solveKirchhoff({ ...toKirchhoffRequest(elements), terminals: [grid(at[0]), grid(at[1])] });
+    return solved.source ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /** What `wanted` asks for, as the engine has it: a LaTeX result, and the number and unit if known. */
 export async function expectedOf(wanted: ValueCheck, context: Context): Promise<Pick<CircuitValue, 'result' | 'value' | 'unit'> | null> {
   if (wanted.expected !== undefined) {
     const value = await api.evaluate(wanted.expected);
     return { result: wanted.expected, value: value.value, unit: value.unit };
+  }
+  if (wanted.source !== undefined) {
+    const elements = wanted.changes ? changed(context.elements, wanted.changes) : context.elements;
+    const value = (await sourceOf(elements, wanted.at))?.[wanted.source as SourceQuantity];
+    return value?.result ? value : null;
   }
   if (wanted.between !== undefined) {
     const elements = wanted.changes ? changed(context.elements, wanted.changes) : context.elements;
@@ -246,7 +263,70 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
       if (error) return { kind: 'step', ...error };
       return isReduced(network) ? { kind: 'right' } : { kind: 'notReduced' };
     }
+    case 'build':
+      return checkBuild(wanted, answer as EditorElement[]);
+    case 'sketch': {
+      const ys = wanted.xs.map((_, k) => Number((answer as Record<string, string>)[k]));
+      const curve = await curveAt(wanted.plot.latex, wanted.xs);
+      if (!curve) return { kind: 'waiting' };
+      const wrong = sketchWrong(ys, curve, wanted.tolerance, wanted.plot.y.max - wanted.plot.y.min);
+      return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
+    }
+    case 'component':
+      return checkComponent(wanted, answer as string);
+    case 'order':
+      return checkOrder(wanted, answer as string[]);
   }
+}
+
+/** The values of the function `latex` of `x` at each of `xs`, as the analysis mode's table has them. */
+export async function curveAt(latex: string, xs: number[]): Promise<number[] | null> {
+  try {
+    const values = [];
+    for (const x of xs) {
+      const table = await api.valueTable(latex, String(x), String(x), '1');
+      values.push(table.rows[0]?.yValue ?? NaN);
+    }
+    return values;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the magnitude of `value` lies between `min` and `max` (LaTeX with units), either open. */
+async function within(value: string, min: string | undefined, max: string | undefined): Promise<boolean> {
+  const ratio = async (bound: string) => {
+    const r = await api.evaluate(`\\frac{\\left|${value}\\right|}{${bound}}`);
+    return r.dimension === 'one' ? Number(r.value) : NaN;
+  };
+  if (min !== undefined && !(Number(await ratio(min)) >= 1 - 1e-9)) return false;
+  if (max !== undefined && !(Number(await ratio(max)) <= 1 + 1e-9)) return false;
+  return true;
+}
+
+/** A15: whether a requirement holds in a solved circuit. */
+export async function meets(requirement: Requirement, solution: Kirchhoff): Promise<boolean> {
+  const value = valueOf(solution, requirement.part, requirement.quantity);
+  return !!value?.result && (await within(value.result, requirement.min, requirement.max).catch(() => false));
+}
+
+/**
+ * A15: the circuit built, solved by Quantus: right if it keeps the parts the task gave and meets
+ * every requirement; else the part lost, why it has no solution, or the requirements not met.
+ */
+export async function checkBuild(wanted: Check & { type: 'build' }, built: EditorElement[]): Promise<Verdict> {
+  const lost = givenChanged(wanted.start, built);
+  if (lost) return { kind: 'given', part: lost };
+  let solution: Kirchhoff;
+  try {
+    solution = await api.solveKirchhoff(toKirchhoffRequest(built));
+  } catch (error) {
+    return { kind: 'unsolved', reason: error instanceof ApiError ? error.message : String(error) };
+  }
+  if (solution.error) return { kind: 'unsolved', reason: solution.error };
+  const unmet = [];
+  for (const requirement of wanted.requirements) if (!(await meets(requirement, solution))) unmet.push(requirement.text);
+  return unmet.length ? { kind: 'build', unmet } : { kind: 'right' };
 }
 
 /** The letter of a quantity. */
@@ -394,6 +474,10 @@ export async function solutionValue(wanted: Check, answer: Answer | null, contex
     case 'balance': {
       const ways = await balancesOf(context);
       return ways ? `\\sum P_{\\mathrm{gen}} = ${rounded((await expectedOf({ expected: ways[0].generated }, context)), language)} = \\sum P_{\\mathrm{cons}}` : null;
+    }
+    case 'component': {
+      const right = rightComponent(wanted);
+      return right ? right.label[language] ?? right.label.en : null;
     }
     case 'equation': {
       // The first equation that holds, in the learner's marks.

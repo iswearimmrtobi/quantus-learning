@@ -182,6 +182,18 @@
     "marks.notALoop": "A loop in red does not run round a closed path.",
     "marks.dependent": "A loop in red follows from the others: its rule says nothing new.",
     "marks.tooFew": "The circuit needs {n} independent loops.",
-    "marks.tooFew.one": "The circuit needs one loop."
+    "marks.tooFew.one": "The circuit needs one loop.",
+    "build.title": "Build the circuit",
+    "build.done": "Done",
+    "build.help": "Take parts from the palette on the left and wire them up. The parts the task gives must stay as they are; drag them where you like.",
+    "build.open": "Open the editor",
+    "build.count": "Parts added: {n}",
+    "build.unmet": "The circuit works, but not as asked: {list}",
+    "build.given": "{part} is given by the task: keep it in the circuit, with its values.",
+    "build.unsolved": "Quantus cannot solve this circuit: {reason}",
+    "sketch.label": "Your sketch: drag each point to where the curve goes",
+    "order.up": "Move up",
+    "order.down": "Move down",
+    "explore.caption": "The circuit with the slider’s value, and its values; the part it sets is marked."
   }
 }

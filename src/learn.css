@@ -902,3 +902,154 @@ body {
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* A19, A20: a graph sampled by the engine; the slider that moves the figure. */
+.learn-graph {
+  margin: 4px 0 8px;
+  width: 100%;
+  max-width: 460px;
+}
+.learn-graph svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.learn-graph.small {
+  max-width: 200px;
+  margin: 0;
+}
+.learn-graph-y,
+.learn-graph-x {
+  font-size: 0.85rem;
+  color: var(--learn-muted);
+}
+.learn-graph-x {
+  text-align: right;
+}
+.learn-graph-grid {
+  stroke: var(--learn-line);
+  stroke-width: 0.6;
+}
+.learn-graph-axis {
+  stroke: var(--learn-muted);
+  stroke-width: 1;
+}
+.learn-graph-tick {
+  fill: var(--learn-muted);
+  font-size: 11px;
+  font-family: Barlow, system-ui, sans-serif;
+}
+.learn-graph-curve {
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 2;
+}
+.learn-graph-marker {
+  fill: var(--learn-copper);
+}
+.learn-graph-sketch {
+  fill: none;
+  stroke: var(--learn-copper);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+.learn-graph-handle {
+  fill: var(--learn-paper);
+  stroke: var(--learn-copper);
+  stroke-width: 2.5;
+  cursor: ns-resize;
+}
+.learn-graph-handle:focus-visible {
+  outline: none;
+  stroke-width: 4;
+}
+.learn-graph-handle.wrong {
+  stroke: var(--learn-red);
+}
+.learn-slider {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 8px 0;
+}
+.learn-slider label {
+  display: grid;
+  gap: 4px;
+  min-width: min(100%, 280px);
+}
+.learn-slider input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--learn-copper);
+}
+
+/* A23: the steps of a method, moved up and down. */
+.learn-order {
+  margin: 0;
+  padding-left: 1.6em;
+  width: 100%;
+  display: grid;
+  gap: 6px;
+}
+.learn-order li {
+  padding: 4px 8px;
+  border: 1px solid var(--learn-line);
+  border-radius: 8px;
+}
+.learn-order li > span:first-child {
+  display: inline-block;
+  min-width: 0;
+  max-width: calc(100% - 110px);
+  vertical-align: middle;
+}
+.learn-order li.wrong {
+  border-color: var(--learn-red);
+}
+.learn-order-moves {
+  float: right;
+  display: inline-flex;
+  gap: 4px;
+}
+.learn-order-moves button {
+  min-width: 44px;
+  min-height: 36px;
+}
+
+/* A15: the full editor in a larger view. */
+.learn-dialog.learn-build {
+  max-width: none;
+  width: min(1280px, 96vw);
+  margin: 2vh 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.learn-build header {
+  justify-content: space-between;
+}
+.learn-build h2 {
+  margin: 0;
+}
+.learn-requirements {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.learn-build-editor {
+  height: 72vh;
+  min-height: 420px;
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--learn-line);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--text);
+}
+.learn-build-editor > * {
+  flex: 1;
+  min-width: 0;
+}
+.learn-build-editor .schematic-stage {
+  max-height: none;
+}

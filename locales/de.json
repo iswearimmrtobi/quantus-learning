@@ -182,6 +182,18 @@
     "marks.notALoop": "Eine rote Masche läuft nicht um einen geschlossenen Weg.",
     "marks.dependent": "Eine rote Masche folgt aus den anderen: ihre Regel sagt nichts Neues.",
     "marks.tooFew": "Die Schaltung braucht {n} unabhängige Maschen.",
-    "marks.tooFew.one": "Die Schaltung braucht eine Masche."
+    "marks.tooFew.one": "Die Schaltung braucht eine Masche.",
+    "build.title": "Schaltung bauen",
+    "build.done": "Fertig",
+    "build.help": "Nimm Bauteile aus der Palette links und verdrahte sie. Die Bauteile aus der Aufgabe bleiben, wie sie sind; verschieben darfst du sie.",
+    "build.open": "Editor öffnen",
+    "build.count": "Hinzugefügte Bauteile: {n}",
+    "build.unmet": "Die Schaltung funktioniert, aber nicht wie verlangt: {list}",
+    "build.given": "{part} gibt die Aufgabe vor: Lass es in der Schaltung, mit seinen Werten.",
+    "build.unsolved": "Quantus kann diese Schaltung nicht lösen: {reason}",
+    "sketch.label": "Deine Skizze: Ziehe jeden Punkt dahin, wo die Kurve verläuft",
+    "order.up": "Nach oben",
+    "order.down": "Nach unten",
+    "explore.caption": "Die Schaltung mit dem Wert des Schiebereglers und ihren Werten; das Bauteil, das er einstellt, ist markiert."
   }
 }

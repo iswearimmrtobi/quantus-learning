@@ -54,8 +54,10 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const [saved] = useState(() => loadProgress().sheets[progressKey]);
   const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? worksheet.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
-  /** The station whose change the figure shows, once it is done (A7). */
+  /** The station whose change the figure shows, once it is done (A7), or whose slider moves it (A19). */
   const [preview, setPreview] = useState<string | null>(null);
+  /** Where each slider stands (A19), by station. */
+  const [sliders, setSliders] = useState<Record<string, number>>({});
   /** While the figure shows a change, its solution is not the task's. */
   const previewing = useRef(false);
   const solved = useCallback((next: Kirchhoff | null) => {
@@ -97,8 +99,12 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   /** The change the figure shows, if it shows one. */
   const changes = useMemo(() => {
     const station = preview ? slots.find((slot) => slot.id === preview)?.station : null;
+    if (station?.slider) {
+      const { part, field, unit, start } = station.slider;
+      return [{ part, set: { [field]: `${sliders[station.id] ?? start}${unit}` } }];
+    }
     return station ? changesOf(station.check) : null;
-  }, [preview, slots]);
+  }, [preview, slots, sliders]);
   previewing.current = changes !== null;
   const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
   const active = current(slots, states)?.station ?? undefined;
@@ -155,6 +161,18 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       }}
       language={language}
       figure={slot.station === active && active?.check.type === 'arrows' ? { tool: marks.tool, onTool: marks.setTool, pending: marks.pending !== null } : undefined}
+      explore={
+        slot.station?.slider && {
+          value: sliders[slot.id] ?? slot.station.slider.start,
+          onValue: (value) => {
+            setSliders((all) => ({ ...all, [slot.id]: value }));
+            // The figure follows the slider.
+            setPreview(slot.id);
+            setFrame(null);
+          },
+        }
+      }
+      working={aids.working}
     />
   );
 
@@ -227,7 +245,9 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
               }}
-              caption={frame ? t('frame.tapped', { label: frame.label }) : changes ? t('preview.caption') : <Rich text={local(caption)} />}
+              caption={
+                frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
+              }
             />
           </div>
         </div>

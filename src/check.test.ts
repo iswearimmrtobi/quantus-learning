@@ -1,8 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
-import { fromFile } from '@quantus/circuit/model';
+import { fromFile, terminals, type EditorElement } from '@quantus/circuit/model';
+import type { Point } from '@quantus/schematic/geometry';
+import { loop, part, series } from './generate/circuit';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
-import { check, checkStation, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
+import { check, checkBuild, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
 import type { Check, ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -174,5 +176,38 @@ describe('variation (A22)', () => {
     expect(await check('50mA', without, context)).toEqual({ kind: 'right' });
     expect(await check('66.7mA', without, context)).toEqual({ kind: 'swapped', with: { en: 'I1' } });
     expect(await solutionValue({ type: 'value', ...without }, null, context, 'en')).toBe('50\\,\\mathrm{mA}');
+  });
+});
+
+describe('the stations that work with the circuit', () => {
+  const twelve = part({ id: 'V1', kind: 'voltageSource', u: '12V' });
+  const requirement = { part: 'RL', quantity: 'voltage' as const, min: '4.9\\,\\mathrm{V}', max: '5.1\\,\\mathrm{V}', text: { en: '5 V at RL' } };
+  const build = (elements: EditorElement[]): Check & { type: 'build' } => ({ type: 'build', start: elements.filter((e) => e.id === 'V1' || e.id === 'RL'), palette: ['resistor', 'wire'], requirements: [requirement], example: [] });
+
+  it('A15: takes any circuit that meets the requirements', async () => {
+    const divider = loop(twelve, series([part({ id: 'RL', kind: 'resistor', r: '5\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '7\\Omega' })])).elements;
+    expect(await checkBuild(build(divider), divider)).toEqual({ kind: 'right' });
+    const off = loop(twelve, series([part({ id: 'RL', kind: 'resistor', r: '5\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '5\\Omega' })])).elements;
+    expect(await checkBuild(build(divider), off)).toEqual({ kind: 'build', unmet: [{ en: '5 V at RL' }] });
+    expect(await checkBuild(build(divider), off.filter((e) => e.id !== 'RL'))).toEqual({ kind: 'given', part: 'RL' });
+    expect((await checkBuild(build(divider), divider.filter((e) => e.kind !== 'wire'))).kind).toBe('unsolved');
+  });
+
+  it('A20: checks a sketch against the curve the engine works out', async () => {
+    expect(await curveAt('\\frac{12}{x}', [2, 4])).toEqual([6, 3]);
+    const sketch: Check = { type: 'sketch', plot: { latex: '\\frac{12}{x}', x: { symbol: 'R', unit: '\\Omega', min: 1, max: 6 }, y: { symbol: 'I', unit: 'A', min: 0, max: 12 } }, xs: [2, 4], tolerance: 0.05 };
+    expect(await checkStation(sketch, { 0: '6.2', 1: '3' }, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(sketch, { 0: '6.2', 1: '5' }, context)).toEqual({ kind: 'some', wrong: ['1'] });
+  });
+
+  it('checks a value of the equivalent source between two points', async () => {
+    // 12 V over 2 Ω and 2 Ω: U_0 = 6 V across the lower one, R_i = 1 Ω.
+    const circuit = loop(twelve, series([part({ id: 'R2', kind: 'resistor', r: '2\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '2\\Omega' })])).elements;
+    const { a, b } = terminals(circuit.find((e) => e.id === 'R2')!);
+    const at: [Point, Point] = [b!, a!];
+    const here: Context = { elements: circuit, solution: null };
+    expect(await check('6V', { source: 'voltage', at }, here)).toEqual({ kind: 'right' });
+    expect(await check('1Ohm', { source: 'resistance', at }, here)).toEqual({ kind: 'right' });
+    expect(await check('6A', { source: 'current', at }, here)).toEqual({ kind: 'right' });
   });
 });

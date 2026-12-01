@@ -1,4 +1,8 @@
+import { useState } from 'react';
 import { CircuitPicture } from '@quantus/circuit/picture';
+import type { EditorElement } from '@quantus/circuit/model';
+import { BuildEditor } from './BuildEditor';
+import { Graph } from './Graph';
 import { ruleOf, type Context } from './check';
 import type { Tool } from './useFigureMarks';
 import { ReduceInput } from './ReduceInput';
@@ -26,6 +30,8 @@ interface Props {
   figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
   /** Enter in a field that takes it itself (the equation's). */
   onSubmit?(): void;
+  /** The values at the parts are shown, as the settings' working: in the editor of A15 too. */
+  working?: boolean;
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
@@ -40,9 +46,11 @@ const TENDENCIES: { id: Tendency; sign: string }[] = [
  * model among small pictures, a symbol for each value given, options of a question, a tendency
  * for each quantity.
  */
-export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure, onSubmit }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure, onSubmit, working = false }: Props) {
   const t = useLearnT();
   const local = useLocalized();
+  /** A15: the editor's larger view is open. */
+  const [building, setBuilding] = useState(false);
   switch (check.type) {
     case 'value':
       return <input aria-label={t('answer')} placeholder={placeholder} value={answer as string} disabled={disabled} onChange={(e) => onAnswer(e.target.value)} />;
@@ -133,12 +141,88 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
                 disabled={disabled}
                 onChange={(e) => onAnswer(!check.multiple ? [option.id] : e.target.checked ? [...chosen, option.id] : chosen.filter((c) => c !== option.id))}
               />
+              {option.picture && <CircuitPicture elements={option.picture} alt={local(option.text)} />}
+              {option.plot && <Graph plot={option.plot} label={local(option.text)} small />}
               <span>
                 <Rich text={local(option.text)} />
               </span>
             </label>
           ))}
         </div>
+      );
+    }
+    case 'build': {
+      const built = answer as EditorElement[];
+      const added = built.filter((e) => !check.start.some((s) => s.id === e.id) && e.kind !== 'wire').length;
+      return (
+        <>
+          <button type="button" onClick={() => setBuilding(true)} disabled={disabled}>
+            {t('build.open')}
+          </button>
+          <span className="learn-muted">{t('build.count', { n: String(added) })}</span>
+          {building && (
+            <BuildEditor elements={built} onChange={onAnswer} palette={check.palette} requirements={check.requirements} values={working} onClose={() => setBuilding(false)} />
+          )}
+        </>
+      );
+    }
+    case 'sketch': {
+      const ys = answer as Record<string, string>;
+      return (
+        <Graph
+          plot={check.plot}
+          label={t('sketch.label')}
+          hidden
+          points={{
+            xs: check.xs,
+            ys: check.xs.map((_, k) => Number(ys[k])),
+            onChange: (k, y) => onAnswer({ ...ys, [k]: String(y) }),
+            wrong: verdict?.kind === 'some' ? verdict.wrong : [],
+            disabled,
+          }}
+        />
+      );
+    }
+    case 'component':
+      return (
+        <div className="learn-options chips" role="radiogroup" aria-label={t('answer')}>
+          {check.options.map((option) => (
+            <label key={option.id} className={answer === option.id ? 'chosen' : undefined}>
+              <input type="radio" name={id} checked={answer === option.id} disabled={disabled} onChange={() => onAnswer(option.id)} />
+              <Katex latex={local(option.label)} />
+            </label>
+          ))}
+        </div>
+      );
+    case 'order': {
+      const order = answer as string[];
+      const wrong = verdict?.kind === 'some' ? verdict.wrong : [];
+      const move = (k: number, by: number) => {
+        const next = [...order];
+        [next[k], next[k + by]] = [next[k + by], next[k]];
+        onAnswer(next);
+      };
+      return (
+        <ol className="learn-order">
+          {order.map((stepId, k) => {
+            const step = check.steps.find((s) => s.id === stepId)!;
+            return (
+              <li key={stepId} className={wrong.includes(stepId) ? 'wrong' : undefined}>
+                <span>
+                  <Rich text={local(step.text)} />
+                </span>
+                <span className="learn-order-moves">
+                  <button type="button" aria-label={t('order.up')} disabled={disabled || k === 0} onClick={() => move(k, -1)}>
+                    ↑
+                  </button>
+                  <button type="button" aria-label={t('order.down')} disabled={disabled || k === order.length - 1} onClick={() => move(k, 1)}>
+                    ↓
+                  </button>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       );
     }
     case 'tendency': {
