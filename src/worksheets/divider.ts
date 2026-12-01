@@ -520,7 +520,8 @@ function dividerCircuit(d: Divider, r2: string, swap = false) {
  */
 function buildDivider(random: Random, d: Divider & { exact: { r2: string } }): Station {
   const example = dividerCircuit(d, d.exact.r2);
-  const output = outputOf(d);
+  // The output asked to three digits, which the task's divider meets well within the 2 %.
+  const output = significant(outputOf(d), 3);
   const current = significant(d.u / (d.r1 + lower(d)), 12);
   const say = writer({ u2: volts(output), i: amperes(significant(2 * current, 2)), rl: ohms(d.rl ?? INPUT) });
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) });

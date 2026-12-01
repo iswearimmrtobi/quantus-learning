@@ -60,7 +60,8 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
   const [hover, setHover] = useState<Hover>(null);
   const [shown, setShown] = useState<Shown>({ ...SHOWN, voltage: false, current: false });
 
-  const request = useMemo(() => ({ ...toKirchhoffRequest(elements), learner }), [elements, learner]);
+  // Values shown at the parts are rounded to four digits, as a slider's make long decimals.
+  const request = useMemo(() => ({ ...toKirchhoffRequest(elements), learner, ...(values ? { precision: 4 } : {}) }), [elements, learner, values]);
 
   useEffect(() => {
     let current = true;
