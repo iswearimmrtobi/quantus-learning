@@ -135,6 +135,7 @@
     "working.hidden": "Der Rechenweg ist ausgeblendet. Schalte ihn in den Einstellungen ein, um deine Gleichungen zu vergleichen.",
     "frame.tapped": "Der Rahmen „{label}“ umfasst die Bauteile, die zusammen dieses Gerät modellieren.",
     "loading": "Die Quantus-Engine wird geladen…",
+    "beta": "Beta",
     "about": "Über",
     "footer.powered": "Powered by",
     "welcome.title": "Willkommen bei Quantus Learning",

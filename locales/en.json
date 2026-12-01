@@ -135,6 +135,7 @@
     "working.hidden": "The working is hidden. Turn it on in the settings to compare your equations.",
     "frame.tapped": "The frame “{label}” holds the parts that together model this device.",
     "loading": "Loading the Quantus engine…",
+    "beta": "Beta",
     "about": "About",
     "footer.powered": "Powered by",
     "welcome.title": "Welcome to Quantus Learning",

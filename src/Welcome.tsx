@@ -23,7 +23,9 @@ export function Welcome({ onClose }: { onClose(): void }) {
   return (
     <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
       <div className="learn-dialog">
-        <h2 id="welcome-title">{t('welcome.title')}</h2>
+        <h2 id="welcome-title">
+          {t('welcome.title')} <span className="learn-beta">{t('beta')}</span>
+        </h2>
         <p>{t('welcome.intro')}</p>
         <section>
           <h3>{t('welcome.correctness.title')}</h3>

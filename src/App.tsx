@@ -92,6 +92,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <a className="learn-home" href="#/">
           {t('title')}
         </a>
+        <span className="learn-beta">{t('beta')}</span>
         <LessonMenu current={generator?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setWelcomeOpen(true)}>{t('about')}</button>

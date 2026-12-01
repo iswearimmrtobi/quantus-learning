@@ -246,6 +246,21 @@ body {
   color: inherit;
   text-decoration: none;
 }
+/* The app is not finished: said next to its name, at the top and in "About". */
+.learn-beta {
+  flex: none;
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--learn-amber);
+  border-radius: 999px;
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
 
 .learn-lessons {
   max-width: 640px;
