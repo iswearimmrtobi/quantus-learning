@@ -280,7 +280,13 @@ export function makeEnergy(random: Random, given: string): Worksheet {
   const { en, de } = scenario.names;
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }),
-    part({ id: DEVICE, kind: 'resistor', r: `\\frac{(${engine(volts(d.u))})^2}{${d.exactP}}` }, { id: 'device' }),
+    // By its rating plate; measured or metered, its resistance is open: the text does not give it.
+    part(
+      given === 'power'
+        ? { id: DEVICE, kind: 'resistor', ratedU: engine(volts(d.u)), ratedP: d.exactP }
+        : { id: DEVICE, kind: 'resistor', r: `\\frac{(${engine(volts(d.u))})^2}{${d.exactP}}` },
+      { id: 'device' },
+    ),
   );
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
   const period = d.use.period;
@@ -396,6 +402,7 @@ export function makeEnergy(random: Random, given: string): Worksheet {
           },
     ],
     circuit: circuit.elements,
+    ...(given === 'power' ? {} : { open: [DEVICE] }),
     frames: [
       { ...source, label: scenario.source },
       { ...device, label: scenario.device },

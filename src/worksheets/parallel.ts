@@ -290,8 +290,15 @@ export function makeParallel(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
   const drawn = drawDevices(random, scenario, given);
   const u = scenario.u;
-  // A device of power P at U is a resistance U²/P, written exactly.
-  const branches = drawn.devices.map((d) => part({ id: d.id, kind: 'resistor', r: `\\frac{${significant(u * u, 12)}}{${d.p}}\\Omega` }));
+  // A device by its rating; the unknown one is a resistance U²/P, written exactly, that the text does not give.
+  const unknown = given === 'total' ? drawn.devices[drawn.devices.length - 1].id : undefined;
+  const branches = drawn.devices.map((d) =>
+    part(
+      d.id === unknown
+        ? { id: d.id, kind: 'resistor', r: `\\frac{${significant(u * u, 12)}}{${d.p}}\\Omega` }
+        : { id: d.id, kind: 'resistor', ratedU: engine(volts(u)), ratedP: engine(watts(d.p)) },
+    ),
+  );
   const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(u)) }, { id: 'source' }), parallel(branches, { id: 'loads' }));
   const [off, other] = [drawn.devices[drawn.devices.length - 1], drawn.devices[0]];
   const holds = drawn.i < scenario.fuse;
@@ -310,6 +317,7 @@ export function makeParallel(random: Random, given: string): Worksheet {
         : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },
     ],
     circuit: circuit.elements,
+    ...(unknown ? { open: [unknown] } : {}),
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
       { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },

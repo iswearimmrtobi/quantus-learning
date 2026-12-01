@@ -176,7 +176,10 @@ export function makeFuses(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
   const d = drawDevices(random, scenario, given);
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(MAINS)) }, { id: 'source' });
-  const branches = d.devices.map((x) => part({ id: x.id, kind: 'resistor', r: resistanceOf(x.p) }));
+  // A device by its rating; measured by a clamp meter, its resistance is open: the text does not give it.
+  const branches = d.devices.map((x) =>
+    part(given === 'currents' ? { id: x.id, kind: 'resistor', r: resistanceOf(x.p) } : { id: x.id, kind: 'resistor', ratedU: engine(volts(MAINS)), ratedP: engine(watts(x.p)) }),
+  );
   const load =
     scenario.id === 'short'
       ? // The frame holds the lamp alone, at the top where its label is clear: the loop resistance is the wiring's.
@@ -384,6 +387,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
           : { en: 'Calculate the current through the breaker, and say what the breaker protects.', de: 'Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt.' },
     ],
     circuit: circuit.elements,
+    ...(given === 'currents' ? { open: d.devices.map((x) => x.id) } : {}),
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
       { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
