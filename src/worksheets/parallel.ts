@@ -429,7 +429,7 @@ function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
       { text: { en: 'The total current of all branches.', de: 'Der Gesamtstrom aller Zweige.' }, card: 'parallel' },
       { text: { en: 'Take the smallest rating that is at least that current.', de: 'Nimm den kleinsten Nennstrom, der mindestens so groß ist.' } },
     ],
-    solution: { en: 'The smallest rating of at least the total current $I = I_1 + I_2 + \dots$', de: 'Der kleinste Nennstrom von mindestens dem Gesamtstrom $I = I_1 + I_2 + \dots$' },
+    solution: { en: 'The smallest rating of at least the total current $I = I_1 + I_2 + \\dots$', de: 'Der kleinste Nennstrom von mindestens dem Gesamtstrom $I = I_1 + I_2 + \\dots$' },
   });
 }
 

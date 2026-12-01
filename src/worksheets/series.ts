@@ -630,7 +630,7 @@ function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof dr
     hints: [
       { text: { en: 'Which voltage is left for the missing part?', de: 'Welche Spannung bleibt für das fehlende Bauteil?' } },
       { text: { en: 'In series all parts carry the same current; the voltages add up to $U$.', de: 'In Reihe führen alle Bauteile denselben Strom; die Spannungen ergeben zusammen $U$.' }, card: 'series' },
-      { text: { en: `$${link.symbol} = \frac{U_{${link.symbol.slice(2)}}}{I}$, then draw it in line with the others.`, de: `$${link.symbol} = \frac{U_{${link.symbol.slice(2)}}}{I}$, dann in eine Reihe mit den anderen zeichnen.` } },
+      { text: { en: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, then draw it in line with the others.`, de: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, dann in eine Reihe mit den anderen zeichnen.` } },
     ],
     solution: { en: `$${link.symbol}$ in series with the rest, with the value the task gives or works out.`, de: `$${link.symbol}$ in Reihe mit dem Rest, mit dem Wert, den die Aufgabe nennt oder ergibt.` },
     choose: {
@@ -661,10 +661,10 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         cards: ['power'],
         hints: [
           { text: { en: 'Which power does $R_v$ take?', de: 'Welche Leistung nimmt $R_v$ auf?' } },
-          { text: { en: '$P_v = U_v \cdot I$, with $U_v = U - U_F$.', de: '$P_v = U_v \cdot I$, mit $U_v = U - U_F$.' }, card: 'power' },
+          { text: { en: '$P_v = U_v \\cdot I$, with $U_v = U - U_F$.', de: '$P_v = U_v \\cdot I$, mit $U_v = U - U_F$.' }, card: 'power' },
           { text: { en: 'Double it, and take the next rating up.', de: 'Verdopple sie, und nimm die nächstgrößere Belastbarkeit.' } },
         ],
-        solution: { en: 'The smallest rating of at least $2 \cdot (U - U_F) \cdot I$.', de: 'Die kleinste Belastbarkeit von mindestens $2 \cdot (U - U_F) \cdot I$.' },
+        solution: { en: 'The smallest rating of at least $2 \\cdot (U - U_F) \\cdot I$.', de: 'Die kleinste Belastbarkeit von mindestens $2 \\cdot (U - U_F) \\cdot I$.' },
       });
     }
     case 'heater':
@@ -685,7 +685,7 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
           { text: { en: 'The chain’s current: the same in every part.', de: 'Der Strom der Reihe: in jedem Bauteil derselbe.' }, card: 'series' },
           { text: { en: 'Take the smallest fuse that is at least that current.', de: 'Nimm die kleinste Sicherung, die mindestens diesen Strom hat.' } },
         ],
-        solution: { en: 'The smallest blade fuse of at least $I = \frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung von mindestens $I = \frac{U}{R_1 + R_2}$.' },
+        solution: { en: 'The smallest blade fuse of at least $I = \\frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung von mindestens $I = \\frac{U}{R_1 + R_2}$.' },
       });
     case 'cable':
       return componentStation({
@@ -703,9 +703,9 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         hints: [
           { text: { en: 'Which power does the supply give?', de: 'Welche Leistung gibt das Netzteil ab?' } },
           { text: { en: 'Its voltage times the current it drives.', de: 'Seine Spannung mal den Strom, den es treibt.' }, card: 'power' },
-          { text: { en: '$P = U \cdot I$; take the smallest supply of at least that.', de: '$P = U \cdot I$; nimm das kleinste Netzteil mit mindestens so viel.' } },
+          { text: { en: '$P = U \\cdot I$; take the smallest supply of at least that.', de: '$P = U \\cdot I$; nimm das kleinste Netzteil mit mindestens so viel.' } },
         ],
-        solution: { en: 'The smallest supply of at least $P = U \cdot I$.', de: 'Das kleinste Netzteil mit mindestens $P = U \cdot I$.' },
+        solution: { en: 'The smallest supply of at least $P = U \\cdot I$.', de: 'Das kleinste Netzteil mit mindestens $P = U \\cdot I$.' },
       });
     default:
       return componentStation({
@@ -725,7 +725,7 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
           { text: { en: 'The supply voltage over the total resistance.', de: 'Die Versorgungsspannung durch den Gesamtwiderstand.' }, card: 'series' },
           { text: { en: 'Take the smallest supply of at least that current.', de: 'Nimm das kleinste Netzteil mit mindestens diesem Strom.' } },
         ],
-        solution: { en: 'The smallest supply of at least $I = \frac{U}{R_{\mathrm{ges}}}$.', de: 'Das kleinste Netzteil mit mindestens $I = \frac{U}{R_{\mathrm{ges}}}$.' },
+        solution: { en: 'The smallest supply of at least $I = \\frac{U}{R_{\\mathrm{ges}}}$.', de: 'Das kleinste Netzteil mit mindestens $I = \\frac{U}{R_{\\mathrm{ges}}}$.' },
       });
   }
 }
