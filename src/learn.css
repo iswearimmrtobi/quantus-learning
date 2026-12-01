@@ -249,6 +249,21 @@ body {
   margin: 24px 0 4px;
   font-size: 1.15rem;
 }
+/* The learning path above the list: the step's kind over the lesson it leads to. */
+.learn-lessons .learn-path a {
+  flex-direction: column;
+  gap: 2px;
+}
+.learn-lessons .learn-path a.learn-path-main {
+  border-color: var(--learn-ink);
+}
+.learn-path-kind {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--learn-muted);
+}
 .learn-lesson-title {
   flex: 1;
 }

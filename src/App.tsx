@@ -90,6 +90,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             onNew={() => go({ ...route, seed: newSeed() })}
             progressKey={sheetKey(generator.id, seed!, chosen)}
             lesson={generator.id}
+            seed={seed!}
           />
         ) : (
           <p className="learn-muted learn-loading">{t('loading')}</p>

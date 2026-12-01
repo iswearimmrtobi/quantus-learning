@@ -15,6 +15,9 @@ export interface SheetProgress {
   /** The lesson (worksheet generator) it was drawn from, and its task family. */
   lesson: string;
   family: string;
+  /** What draws it, as its link gives them. */
+  seed: string;
+  given: string | null;
   states: Record<string, StationState>;
   /** Results checked, and how many were right, for the Protokoll. */
   checks: { checked: number; right: number };

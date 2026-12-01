@@ -29,9 +29,10 @@ interface Props {
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
-  /** Where its progress is kept (`sheetKey`), and the lesson it counts for. */
+  /** Where its progress is kept (`sheetKey`), the lesson it counts for, and the seed that drew it. */
   progressKey: string;
   lesson: string;
+  seed: string;
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -41,7 +42,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson }: Props) {
+export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, aids, language, onNew, progressKey, lesson, seed }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const device = useDevice();
@@ -105,9 +106,9 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
     const first = opened.current;
     if (states === first.states && checks === first.checks && marks.own === first.own) return;
     const shownStations = slots.flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
-    const sheet = { lesson, family: worksheet.family, states, checks, drawing: marks.own, elements, started };
+    const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
-  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, started, progressKey]);
+  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, progressKey]);
   /** What values are checked against: the circuit, its solution, and every value asked for. */
   const context = useMemo<Context>(
     () => ({

@@ -2,6 +2,7 @@ import { useProgress } from './progress';
 import { routeHash } from './route';
 import { useLearnT, useLocalized } from './texts';
 import { familiesDone, waitsFor } from './worksheet/families';
+import { learningPath, type Step } from './worksheet/path';
 import type { WorksheetGenerator } from './worksheet/model';
 import { WORKSHEETS } from './worksheets';
 
@@ -20,6 +21,7 @@ export function LessonList() {
     <nav className="learn-lessons" aria-label={t('lessons')}>
       <h1>{t('lessons')}</h1>
       <p className="learn-muted">{t('lessons.intro')}</p>
+      <Path steps={learningPath(progress, WORKSHEETS)} />
       <LessonLinks lessons={offered} done={done} />
       {later.length > 0 && (
         <>
@@ -50,5 +52,40 @@ function LessonLinks({ lessons, done, waiting }: { lessons: WorksheetGenerator[]
         </li>
       ))}
     </ul>
+  );
+}
+
+/** The learning path: where to go on, what comes next, what to repeat. */
+function Path({ steps }: { steps: Step[] }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  if (!steps.length) return null;
+  const lesson = (id: string) => WORKSHEETS.find((w) => w.id === id)!;
+  const link = (step: Step) =>
+    routeHash(step.kind === 'continue' ? { kind: 'lesson', id: step.lesson, seed: step.seed, given: step.given ?? undefined } : { kind: 'lesson', id: step.lesson });
+  const note = (step: Step) =>
+    step.kind === 'continue'
+      ? t('path.continue.note', { done: String(step.done), total: String(step.total) })
+      : step.kind === 'repeat'
+        ? step.missed.length === 1
+          ? t('path.repeat.one')
+          : t('path.repeat.note', { n: String(step.missed.length) })
+        : t('path.next.note');
+  return (
+    <section className="learn-path" aria-label={t('path')}>
+      <ul>
+        {steps.map((step) => (
+          <li key={`${step.kind}:${step.lesson}`}>
+            <a href={link(step)} className={step.kind === 'repeat' ? undefined : 'learn-path-main'}>
+              <span className="learn-path-kind">{t(`path.${step.kind}`)}</span>
+              <span className="learn-lesson-title">
+                <span className="learn-family">{lesson(step.lesson).family}</span> {local(lesson(step.lesson).title)}
+                <span className="learn-muted learn-builds-on">{note(step)}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

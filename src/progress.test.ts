@@ -19,7 +19,7 @@ const shown: Shown[] = [
   { id: 'a', kind: 'A10' },
   { id: 'b', kind: 'A6' },
 ];
-const sheet = (states = {}) => ({ lesson: 'series', family: 'B4', states, checks: { checked: 0, right: 0 }, started: 0 });
+const sheet = (states = {}) => ({ lesson: 'series', family: 'B4', seed: '1', given: null, states, checks: { checked: 0, right: 0 }, started: 0 });
 
 describe('progress', () => {
   beforeEach(() => {
