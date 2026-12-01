@@ -4,7 +4,7 @@ import { checkDrawing } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { REAL_SOURCE } from '../worksheets/real-source';
-import { drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
+import { drawnFrames, drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
 import type { Check, Station } from './model';
 
 beforeAll(loadEngineForTests);
@@ -111,5 +111,15 @@ describe('renameParts', () => {
     const all = [...sheet.parts.flatMap((p) => p.stations), ...sheet.further];
     expect(JSON.stringify(all.map((s) => s.check))).not.toMatch(/"part":"RL"/);
     expect(JSON.stringify(all.map((s) => s.check))).toMatch(/"part":"Rlast"/);
+  });
+});
+
+describe('drawnFrames', () => {
+  it('puts the learner\'s frames in place of the sheet\'s, by their label', () => {
+    const drawn = copied({ Ri: 'Rinnen' });
+    const frames = drawnFrames(wanted.frames, drawn.frames);
+    expect(frames.map((f) => f.id)).toEqual(wanted.frames.map((f) => f.id));
+    expect(frames.flatMap((f) => f.members)).toContain('Rinnen');
+    expect(frames[0].label).toEqual(wanted.frames[0].label);
   });
 });

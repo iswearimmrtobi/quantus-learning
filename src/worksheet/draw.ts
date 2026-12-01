@@ -167,3 +167,15 @@ export function renameParts(worksheet: Worksheet, parts: Record<string, string>)
     further: worksheet.further.map((s) => renamedStation(s, to)),
   };
 }
+
+/**
+ * The sheet's frames as the learner drew them: each frame drawn under a label of the sheet's frame
+ * (in any language) takes its place, with the learner's members and terminals.
+ */
+export function drawnFrames(frames: WorksheetFrame[], drawn: Frame[]): WorksheetFrame[] {
+  return frames.map((frame) => {
+    const names = Object.values(frame.label).map(label);
+    const mine = drawn.find((f) => names.includes(label(f.label)));
+    return mine ? { ...frame, members: mine.members, terminals: mine.terminals, closed: false, box: undefined } : frame;
+  });
+}

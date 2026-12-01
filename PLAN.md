@@ -106,7 +106,7 @@ parts are which real component.
         the rules; tests
   - [x] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
         a test per check kind
-  - [ ] The learner's drawing becomes the figure; their part names join the learner's names
+  - [x] The learner's drawing becomes the figure; their part names join the learner's names
   - [ ] Phone and tablet: replaced by today's figure with A1 where the editor is not offered
 - [ ] 14.8 Every family gets typed Gegeben, Gesucht and A27, with generator tests that the expected
       lines and a reshuffled, renamed copy of the circuit check as right

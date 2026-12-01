@@ -14,9 +14,9 @@ import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
-import { changesOf, chosenModels } from './worksheet/answers';
+import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
-import { DRAW_ID } from './worksheet/draw';
+import { drawnFrames, DRAW_ID, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, helpOffered, isDone, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
@@ -48,14 +48,14 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
   const aids = view.aids;
   /** As far as the learner got before, if this worksheet was worked on. */
   const [saved] = useState(() => loadProgress().sheets[progressKey]);
-  const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? worksheet.circuit);
+  const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? written.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   /** The station whose change the figure shows, once it is done (A7), or whose slider moves it (A19). */
   const [preview, setPreview] = useState<string | null>(null);
@@ -75,6 +75,16 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
 
+  /** The circuit the learner drew (A27) and how their parts pair with the sheet's, once it is right. */
+  const drawState = states[DRAW_ID];
+  const drawnRight = drawState?.solved && drawState.verdict?.kind === 'right' ? { drawn: drawState.answer as DrawnCircuit, parts: drawState.verdict.parts ?? {} } : null;
+  /** The sheet in the learner's part names once they drew it. */
+  const worksheet = useMemo(() => (drawnRight ? renameParts(written, drawnRight.parts) : written), [written, drawnRight?.parts]);
+  /** The frames of the figure: the learner's drawn ones, the right ones once the drawing's solution is seen, else the sheet's. */
+  const sheetFrames = useMemo(
+    () => (drawnRight ? drawnFrames(referenceFrames(written), drawnRight.drawn.frames) : drawState?.solutionShown ? referenceFrames(written) : written.frames),
+    [written, drawnRight?.drawn, drawState?.solutionShown],
+  );
   const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
@@ -92,15 +102,15 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const shown = useMemo(() => [...elements, ...[...models.values()].flatMap((m) => m.elements)], [elements, models]);
   const frames = useMemo(
     () =>
-      worksheet.frames.map((f) => {
+      sheetFrames.map((f) => {
         const model = models.get(f.id);
         const frame = { ...f, label: local(f.label) };
         return model ? { ...frame, members: model.elements.map((e) => e.id), terminals: model.terminals ?? f.terminals, closed: false, box: undefined } : frame;
       }),
-    [worksheet, local, models],
+    [sheetFrames, local, models],
   );
   /** A placeholder still empty: the circuit cannot be solved yet. */
-  const incomplete = worksheet.frames.some((f) => f.closed && !f.members.length && !models.has(f.id));
+  const incomplete = sheetFrames.some((f) => f.closed && !f.members.length && !models.has(f.id));
 
   const update = (id: string, change: (state: StationState) => StationState) => {
     setStates((all) => ({ ...all, [id]: change(all[id] ?? FRESH) }));
@@ -156,6 +166,8 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       context={context}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
+        // The circuit drawn right becomes the figure.
+        if (slot.id === DRAW_ID && verdict.kind === 'right') setElements((answer as DrawnCircuit).elements);
         if (slot.station && onFigure(slot.station.check)) marks.setWrong(new Set(verdict.kind === 'marks' ? verdict.wrong : []));
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
       }}
@@ -170,6 +182,7 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
       onHint={() => update(slot.id, (state) => ({ ...state, hints: Math.min(3, state.hints + 1) }))}
       onShowSolution={() => {
         update(slot.id, (state) => ({ ...state, solutionShown: true }));
+        if (slot.id === DRAW_ID) setElements(withRightModels(written));
         if (slot.station) marks.showSolution(slot.station);
       }}
       language={language}
