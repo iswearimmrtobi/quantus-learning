@@ -144,7 +144,7 @@ quantity carried from an earlier part instead of a value of the text. The exam p
 story, a tab per part with the part's worksheet, and the exam's Protokoll with the points.
 
 - [ ] 10.1 Exam task model
-  - [ ] `Exam`, `ExamPart`, `Carry`, `ExamGenerator`; `examSheet(worksheet, keep)`: a family's
+  - [x] `Exam`, `ExamPart`, `Carry`, `ExamGenerator`; `examSheet(worksheet, keep)`: a family's
         worksheet with only the stations kept, the models that complete its figure, and no locks
         on stations left out; tests
   - [ ] The exam page: the story, a tab per part with its worksheet, progress kept per part
