@@ -1,10 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
-import { solveChanged, valueOf } from '../check';
+import { checkStation, ruleOf, solveChanged, valueOf, type Context } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
+import { frameSpan } from '../useFigureMarks';
 import { withRightModels } from '../worksheet/answers';
+import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '../worksheet/drawing';
 import { expectAllOnPhone } from './family-tests';
 import { GIVEN, REAL_SOURCE } from './real-source';
 
@@ -51,6 +53,31 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
       expect(Number(share), seed).toBeGreaterThan(0.6);
       expect(Number(share), seed).toBeLessThan(1);
       expect(number('Uq', 'voltage')).toBeGreaterThan(0);
+    }
+  });
+
+  it('takes the engine’s arrows as the learner’s (A2), and their loop rule through the battery and the load (A8)', async () => {
+    for (const seed of SEEDS.slice(0, 6)) {
+      const worksheet = REAL_SOURCE.make(new Random(seed), given);
+      const elements = withRightModels(worksheet);
+      const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
+      const model = worksheet.parts[0].stations.find((s) => s.id === 'model')!;
+      if (model.check.type !== 'model') throw new Error('A1 expected');
+      const battery = { ...worksheet.frames[0], label: 'battery', terminals: model.check.options.find((o) => o.right)!.terminals! };
+      const drawing = { ...EMPTY_DRAWING, ...engineDrawing(solution, elements), spans: [frameSpan(battery, elements)!] };
+      const withLearner = await api.solveKirchhoff({ ...toKirchhoffRequest(elements), learner: toLearnerRequest(drawing, elements) });
+      const context: Context = { elements, solution: withLearner, drawing };
+      const station = (id: string) => worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === id)!;
+      expect(drawing.spans[0].name).toBe('U_{\\mathrm{AB}}');
+      expect(await checkStation(station('arrows').check, drawing, context), seed).toEqual({ kind: 'right' });
+      const signs = station('loop-signs').check;
+      if (signs.type !== 'signs') throw new Error('A8 expected');
+      const rule = ruleOf(signs, withLearner.learner)!;
+      expect(rule.terms.length, `${seed} ${rule.latex}`).toBe(3);
+      const answer = Object.fromEntries(rule.terms.map((t, k) => [k, t.minus ? '-' : '+']));
+      expect(await checkStation(signs, answer, context), seed).toEqual({ kind: 'right' });
+      // One sign turned round is wrong.
+      expect((await checkStation(signs, { ...answer, 0: rule.terms[0].minus ? '+' : '-' }, context)).kind, seed).not.toBe('right');
     }
   });
 

@@ -24,23 +24,10 @@ skipped), generator tests (a sample of seeds all solve, answers in range).
 
 **Done so far.** M0 skeleton, M1 groundwork, M2 the embedded Quantus editor, M3 the worksheet frame,
 M4 the first station kinds, M5 generated tasks (B1, B4, B5, B6, B8), M6 the learner's arrows,
-junctions and loops (A2, A3, A4, A8), M7 equations and networks (A9, A12, A13, A16, A17; B7, B11),
-M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22). Left of M6: the
-generated Kirchhoff family and B6's arrows.
+junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and networks (A9, A12, A13,
+A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22).
 
 ---
-
-## M6 Drawing it yourself: what is left
-
-- [x] 6.8 B10 Kirchhoff's rules, generated (replaces the written-out `kirchhoff.ts`)
-  - [x] Scenarios: jump-starting a car, solar panel charging a battery with a load, two chargers
-        in parallel, …
-  - [x] Gegeben variants
-  - [x] Worksheet: A3, A4, A2, A8, A9, A10, A12, A13
-  - [x] Info cards: junction rule, loop rule, reference arrow systems
-  - [x] Phone check
-  - [x] Generator tests
-- [ ] 6.9 B6 gets A2 and A8 (its loop rule gives the terminal voltage, so the arrows belong to it)
 
 ## M14 Difficulty levels: the learner reads, names and draws
 

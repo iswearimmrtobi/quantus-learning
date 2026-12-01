@@ -6,7 +6,7 @@ import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { GivenValue, InfoCard, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM } from './cards';
+import { ARROWS_CARD, LOOP_CARD, OHM } from './cards';
 import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
 
@@ -226,6 +226,8 @@ export const CARDS: InfoCard[] = [
     ],
     formula: '\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}',
   },
+  LOOP_CARD,
+  ARROWS_CARD,
   OHM,
 ];
 
@@ -436,6 +438,74 @@ function givenStation(given: string, say: Say): Station {
   };
 }
 
+/**
+ * b) The reference arrows on the battery and the load, and the loop rule they give: the terminal
+ * voltage is what the loop leaves of $U_q$ behind $R_i$.
+ */
+function arrowsAndLoop(scenario: Scenario): Station[] {
+  return [
+    {
+      id: 'arrows',
+      kind: 'A2',
+      title: { en: 'Reference arrows', de: 'Zählpfeile' },
+      question: {
+        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame “${scenario.source.en}” for the terminal voltage $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.`,
+        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens „${scenario.source.de}“ an für die Klemmenspannung $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.`,
+      },
+      check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'] },
+      cards: ['arrows'],
+      onFigure: true,
+      after: ['model'],
+      caption: { en: 'Tap the parts to place arrows.', de: 'Tippe auf die Bauteile, um Pfeile zu setzen.' },
+      hints: [
+        { text: { en: 'How many currents does a circuit without junctions have?', de: 'Wie viele Ströme hat ein Stromkreis ohne Knoten?' } },
+        {
+          text: {
+            en: 'One: it flows through $U_q$, $R_i$ and the load alike, so one current arrow is enough. Its direction may be either; the sign of the result tells.',
+            de: 'Einen: Er fließt durch $U_q$, $R_i$ und die Last gleichermaßen, also genügt ein Strompfeil. Seine Richtung ist frei; das Vorzeichen des Ergebnisses sagt es.',
+          },
+          card: 'arrows',
+        },
+        {
+          text: {
+            en: 'Consumer system: at a resistor the voltage arrow points with the current arrow, at the source against it.',
+            de: 'Verbraucherzählpfeilsystem: Am Widerstand zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn.',
+          },
+          card: 'arrows',
+        },
+      ],
+      solution: {
+        en: 'At $R_i$ and the load the voltage arrow points with the current arrow, at $U_q$ against it.',
+        de: 'An $R_i$ und an der Last zeigt der Spannungspfeil mit dem Strompfeil, an $U_q$ gegen ihn.',
+      },
+    },
+    {
+      id: 'loop-signs',
+      kind: 'A8',
+      title: { en: 'Signs in the loop rule', de: 'Vorzeichen in der Maschenregel' },
+      question: {
+        en: 'The loop rule of the circuit, in your voltage arrows: a voltage whose arrow points along the loop counts $+$, one against it $-$. Set the signs.',
+        de: 'Die Maschenregel des Stromkreises, in deinen Spannungspfeilen: eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, eine dagegen $-$. Setze die Vorzeichen.',
+      },
+      check: { type: 'signs', rule: 'loop', index: 0 },
+      cards: ['loop'],
+      after: ['arrows'],
+      hints: [
+        { text: { en: 'Go round the loop in the direction of its arrow. Which voltage arrows do you meet head on?', de: 'Geh in Richtung des Umlaufpfeils um die Masche. Welchen Spannungspfeilen kommst du entgegen?' } },
+        { text: { en: 'Along the loop: $+$; against it: $-$.', de: 'Mit dem Umlauf: $+$; gegen ihn: $-$.' }, card: 'loop' },
+        {
+          text: {
+            en: 'Solved for the terminal voltage it reads $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: what $R_i$ takes is missing at the terminals.',
+            de: 'Nach der Klemmenspannung aufgelöst heißt sie $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: Was $R_i$ nimmt, fehlt an den Klemmen.',
+          },
+          card: 'real-source',
+        },
+      ],
+      solution: { en: 'In your arrows the rule reads:', de: 'In deinen Pfeilen lautet die Regel:' },
+    },
+  ];
+}
+
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
 function calculations(given: string, scenario: Scenario, say: Say): Station[] {
   const { en, de } = scenario.names;
@@ -519,7 +589,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
         question: { en: 'How much voltage drops inside the battery, across $R_i$?', de: 'Wie viel Spannung fällt in der Batterie ab, an $R_i$?' },
         check: { type: 'value', part: RI, quantity: 'voltage' },
         placeholder: PLACEHOLDER.voltage,
-        after: ['model'],
+        after: ['loop-signs'],
         cards: ['real-source'],
         hints: [
           { text: { en: 'Compare the two readings of the voltmeter.', de: 'Vergleiche die beiden Anzeigen des Voltmeters.' } },
@@ -539,7 +609,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
         question: { en: `Which resistance does ${en.load} have?`, de: `Welchen Widerstand hat ${de.load}?` },
         check: { type: 'value', part: RL, quantity: 'resistance' },
         placeholder: PLACEHOLDER.resistance,
-        after: ['model'],
+        after: ['loop-signs'],
         cards: ['ohm'],
         hints: [
           { text: { en: 'Which voltage lies across the load?', de: 'Welche Spannung liegt an der Last?' } },
@@ -552,9 +622,9 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
         ),
       },
     ];
-  if (given === 'short') return [inner('model', true), current('inner'), terminal];
+  if (given === 'short') return [inner('loop-signs', true), current('inner'), terminal];
   return [
-    current('model'),
+    current('loop-signs'),
     terminal,
     {
       id: 'power-load',
@@ -778,6 +848,7 @@ export function makeRealSource(random: Random, given: string): Worksheet {
     scenario: scenarioText(scenario, given, say),
     tasks: [
       { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
+      { en: 'Draw the reference arrows and set up the loop rule.', de: 'Zeichnen Sie die Zählpfeile ein, und stellen Sie die Maschenregel auf.' },
       given === 'source'
         ? {
             en: `Calculate the current, the terminal voltage and the power that ${en.load} takes.`,
@@ -835,7 +906,8 @@ export function makeRealSource(random: Random, given: string): Worksheet {
           whyDrop(random, scenario),
         ],
       },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...calculations(given, scenario, say), ownStation(['model'])] },
+      { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, stations: arrowsAndLoop(scenario) },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...calculations(given, scenario, say), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,
