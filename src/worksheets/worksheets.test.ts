@@ -6,7 +6,7 @@ import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
-import type { Station } from '../worksheet/model';
+import { namesOf, type Station } from '../worksheet/model';
 import { WORKSHEETS } from '.';
 
 beforeAll(loadEngineForTests);
@@ -51,6 +51,15 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     for (const station of stations) expect(ids, station.id).toContain(station.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const station of stations) for (const id of station.after ?? []) expect(ids, station.id).toContain(id);
+  });
+
+  it('names each quantity of Gegeben first as the figure does, no name twice', () => {
+    for (const { check } of stations) {
+      if (check.type !== 'assign') continue;
+      for (const named of check.symbols) expect(namesOf(named)[0]).toBe(named.symbol);
+      const all = check.symbols.flatMap(namesOf);
+      expect(new Set(all).size, all.join(' ')).toBe(all.length);
+    }
   });
 
   it('links only info cards it has', () => {

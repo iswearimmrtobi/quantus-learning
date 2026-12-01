@@ -407,12 +407,12 @@ function givenStation(given: string, say: Say): Station {
     check: {
       type: 'assign',
       symbols: [
-        { id: 'Uq', symbol: 'U_q' },
-        { id: 'Ri', symbol: 'R_i' },
-        { id: 'RL', symbol: 'R_L' },
-        { id: 'I', symbol: 'I' },
-        { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}' },
-        { id: 'Ik', symbol: 'I_k' },
+        { id: 'Uq', symbol: 'U_q', names: ['U_q', 'U_0'] },
+        { id: 'Ri', symbol: 'R_i', names: ['R_i'] },
+        { id: 'RL', symbol: 'R_L', names: ['R_L', 'R_a'] },
+        { id: 'I', symbol: 'I', names: ['I'] },
+        { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}', names: ['U_{\\mathrm{Kl}}', 'U_K'] },
+        { id: 'Ik', symbol: 'I_k', names: ['I_k'] },
       ],
       items,
     },

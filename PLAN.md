@@ -78,7 +78,7 @@ parts are which real component.
       in the Protokoll
 - [ ] 14.4 A5 typed "Gegeben"
   - [x] ~~`define_variable` match arm~~: not needed, the lines are read with `evaluate` (see the rules)
-  - [ ] Accepted names per quantity (`Named.names`)
+  - [x] Accepted names per quantity (`Named.names`)
   - [ ] The check: each line matched to a value of the text by the engine (10 000 mV counts as
         10 V); errors: a value missing (how many, not which), a value not in the text or worked
         out, letter and unit apart, a name twice, a line unreadable (marked); warning: another
