@@ -2,9 +2,9 @@ import { loop, parallel, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
-import { OHM, PARALLEL_CARD, POWER } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { BLADE_FUSES, BREAKERS, componentStation } from './components';
 import { writer } from './text';
 
@@ -163,6 +163,36 @@ function scenarioText(scenario: Scenario, drawn: Drawn, given: string): Localize
   );
 }
 
+/** The index of a device: `1` of `R_1`. */
+const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
+
+/** A5: the supply, each known device's power, and the total current where a clamp meter shows it. */
+function givenOf(scenario: Scenario, drawn: Drawn, given: string): Given[] {
+  const both = (f: (language: 'en' | 'de') => string): Localized => ({ en: f('en'), de: f('de') });
+  const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
+  return [
+    { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.u), language)) },
+    ...known.map((d) => ({ id: `P${index(d)}`, symbol: `P_${index(d)}`, value: both((language) => tex(watts(d.p), language)) })),
+    ...(given === 'total' ? [{ id: 'I', symbol: 'I', names: ['I', 'I_{\\mathrm{ges}}'], value: both((language) => tex(amperes(drawn.i), language)) }] : []),
+  ];
+}
+
+/** A28: the unknown device's current and power; or each device's current, the total current and resistance. */
+function askedOf(drawn: Drawn, given: string): Named[] {
+  if (given === 'total') {
+    const last = drawn.devices[drawn.devices.length - 1];
+    return [
+      { id: `I${index(last)}`, symbol: `I_${index(last)}` },
+      { id: `P${index(last)}`, symbol: `P_${index(last)}` },
+    ];
+  }
+  return [
+    ...drawn.devices.map((d) => ({ id: `I${index(d)}`, symbol: `I_${index(d)}` })),
+    { id: 'I', symbol: 'I', names: ['I', 'I_{\\mathrm{ges}}'] },
+    { id: 'Rges', symbol: 'R_{\\mathrm{ges}}', names: ['R_{\\mathrm{ges}}', 'R_g'] },
+  ];
+}
+
 /** The value stations as the variant asks. */
 function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[] {
   const both = (text: string): Localized => ({ en: text, de: text });
@@ -287,7 +317,10 @@ export function makeParallel(random: Random, given: string): Worksheet {
     frameCards: { source: 'parallel', loads: 'parallel' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Calculation', de: 'a) Berechnung' }, stations: [...calculations(scenario, drawn, given), ownStation([])] },
+      {
+        title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        stations: [givenStation(givenOf(scenario, drawn, given)), askedStation(askedOf(drawn, given)), ...calculations(scenario, drawn, given), ownStation([])],
+      },
       {
         title: { en: 'b) Switched off', de: 'b) Ausgeschaltet' },
         stations: [
@@ -404,7 +437,7 @@ export function makeParallel(random: Random, given: string): Worksheet {
         solution: { en: 'The others carry on unchanged; only the total current falls.', de: 'Die anderen laufen unverändert weiter; nur der Gesamtstrom sinkt.' },
       },
     ],
-    cards: [PARALLEL_CARD, POWER, OHM],
+    cards: [PARALLEL_CARD, POWER, OHM, QUANTITIES],
   };
 }
 

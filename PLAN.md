@@ -113,7 +113,7 @@ parts are which real component.
   - [x] B2 Energy and cost
   - [x] B3 Line resistance
   - [x] B4 Series
-  - [ ] B5 Parallel
+  - [x] B5 Parallel
   - [ ] B7 Mixed networks
   - [ ] B8 Divider
   - [ ] B10 Kirchhoff
