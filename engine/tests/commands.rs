@@ -73,3 +73,17 @@ fn checks_a_typed_equation_and_names_the_term_that_is_off() {
     let sign = call("check_equation", json!({ "request": { "equation": "U_{V1} + U_{R1} = U_{R2}", "expected": expected } })).unwrap();
     assert_eq!((sign["verdict"].as_str(), sign["term"].as_str()), (Some("sign"), Some("U_{R1}")));
 }
+
+#[test]
+fn gives_the_equivalent_source_between_two_terminals() {
+    // 10 V with 2 Ω above and 2 Ω below A: U_0 = 5 V, R_i = 1 Ω.
+    let request = json!({ "request": { "elements": [
+        { "id": "V1", "kind": "voltageSource", "u": "10V", "pa": { "x": 0, "y": 0 }, "pb": { "x": 0, "y": 4 } },
+        { "id": "R1", "kind": "resistor", "r": "2\\Omega", "pa": { "x": 0, "y": 0 }, "pb": { "x": 4, "y": 0 } },
+        { "id": "R2", "kind": "resistor", "r": "2\\Omega", "pa": { "x": 4, "y": 0 }, "pb": { "x": 4, "y": 4 } },
+        { "id": "W1", "kind": "wire", "pa": { "x": 4, "y": 4 }, "pb": { "x": 0, "y": 4 } }
+    ], "terminals": [{ "x": 4, "y": 0 }, { "x": 4, "y": 4 }] } });
+    let answer = call("solve_kirchhoff", request).unwrap();
+    assert_eq!(answer["source"]["voltage"]["value"], "5", "{answer}");
+    assert_eq!(answer["source"]["resistance"]["value"], "1");
+}

@@ -286,7 +286,7 @@ Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B
 - [ ] 9.3 A20 Read a graph; sketch one (desktop and tablet only, replaced by A1 on a phone)
 - [ ] 9.4 A21 Choose a component: E-series, power ratings, fuses, cable cross-sections
 - [ ] 9.5 A23 Order the steps of a method
-- [ ] 9.6 (Q) Thévenin and Norton between two terminals
+- [x] 9.6 (Q) Thévenin and Norton between two terminals
 - [ ] 9.7 The earlier families get their A15, A19, A21 stations (B4, B5, B8, B11)
 - [ ] 9.8 B2 Energy and cost
   - [ ] Scenarios: kettle, standby over a year, e-car charge, solar panel yield
