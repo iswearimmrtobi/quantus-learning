@@ -140,13 +140,22 @@ function exactU2(u1: number, r1: number, r2: number, r3: number, u: number): str
   return denominator === 1n ? `${numerator}V` : `\\frac{${numerator}}{${denominator}}V`;
 }
 
-export function drawValues(random: Random, scenario: Scenario, given: string): Drawn {
+/** Values an exam gives the task: the second source's voltage and internal resistance, and the load, from earlier parts. */
+export interface KirchhoffPins {
+  u2?: number;
+  r2?: number;
+  r3?: number;
+}
+
+export function drawValues(random: Random, scenario: Scenario, given: string, pins: KirchhoffPins = {}): Drawn {
   const [s1, s2] = scenario.sources;
   return drawUntil(
     () => {
       const u1 = stepped(random, s1.u.min, s1.u.max, s1.u.step);
-      let u2Value = stepped(random, s2.u.min, s2.u.max, s2.u.step);
-      const [r1, r2, r3] = [resistor(random, s1.r.min, s1.r.max), resistor(random, s2.r.min, s2.r.max), resistor(random, scenario.load.r.min, scenario.load.r.max)];
+      const drawnU2 = stepped(random, s2.u.min, s2.u.max, s2.u.step);
+      let u2Value = pins.u2 ?? drawnU2;
+      const drawnR = [resistor(random, s1.r.min, s1.r.max), resistor(random, s2.r.min, s2.r.max), resistor(random, scenario.load.r.min, scenario.load.r.max)];
+      const [r1, r2, r3] = [drawnR[0], pins.r2 ?? drawnR[1], pins.r3 ?? drawnR[2]];
       let u = (u1 / r1 + u2Value / r2) / (1 / r1 + 1 / r2 + 1 / r3);
       let u2 = engine(volts(u2Value));
       if (given === 'terminal') {
@@ -368,8 +377,12 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
   return kirchhoffSheet(random, given, scenario, drawValues(random, scenario, given));
 }
 
-/** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
-export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Worksheet {
+/**
+ * The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too.
+ * `from`: the letter of the exam's part the second source's internal resistance $R_2$ and the load
+ * $R_3$ were worked out in; the text then names them, not their values.
+ */
+export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: string): Worksheet {
   const circuit = circuitOf(drawn);
   const [s1, s2] = scenario.sources;
   const say = writer({ u1: volts(drawn.u1), r1: ohms(drawn.r1), u2: volts(drawn.u2Value), r2: ohms(drawn.r2), r3: ohms(drawn.r3), u: volts(drawn.u) });
@@ -378,7 +391,12 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
     (v) => `The ${s1.name.en} has $U_{q1} = ${v.u1}$ and an internal resistance $R_1 = ${v.r1}$`,
     (v) => `${capital(the(s1))} hat $U_{q1} = ${v.u1}$ und einen Innenwiderstand $R_1 = ${v.r1}$`,
   );
-  const second = terminal
+  const second = from
+    ? say(
+        (v) => `, the ${s2.name.en} $U_{q2} = ${v.u2}$ with its internal resistance $R_2$ from ${from}); the ${scenario.load.name.en} is $R_3$ from ${from}).`,
+        (v) => `, ${the(s2)} $U_{q2} = ${v.u2}$ mit ${s2.neuter ? 'seinem' : 'ihrem'} Innenwiderstand $R_2$ aus ${from}); der Verbraucher (${scenario.load.name.de}) ist $R_3$ aus ${from}).`,
+      )
+    : terminal
     ? say(
         (v) => `, the ${s2.name.en} an internal resistance $R_2 = ${v.r2}$, the ${scenario.load.name.en} $R_3 = ${v.r3}$. A voltmeter across the ${scenario.load.name.en} shows $U_{\\mathrm{AB}} = ${v.u}$.`,
         (v) => `, ${the(s2)} einen Innenwiderstand $R_2 = ${v.r2}$, der Verbraucher (${scenario.load.name.de}) $R_3 = ${v.r3}$. Ein Spannungsmesser am Verbraucher zeigt $U_{\\mathrm{AB}} = ${v.u}$.`,
@@ -397,8 +415,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
     { id: 'Uq1', symbol: 'U_{q1}', value: value('u1') },
     { id: 'R1', symbol: 'R_1', value: value('r1') },
     ...(terminal ? [] : [{ id: 'Uq2', symbol: 'U_{q2}', value: value('u2') }]),
-    { id: 'R2', symbol: 'R_2', value: value('r2') },
-    { id: 'R3', symbol: 'R_3', value: value('r3') },
+    ...(from ? [] : [{ id: 'R2', symbol: 'R_2', value: value('r2') }, { id: 'R3', symbol: 'R_3', value: value('r3') }]),
     ...(terminal ? [{ id: 'UAB', symbol: 'U_{\\mathrm{AB}}', names: ['U_{\\mathrm{AB}}', 'U_3'], value: value('u') }] : []),
   ];
   const asked: Named[] = terminal

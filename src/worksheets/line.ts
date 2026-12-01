@@ -150,17 +150,26 @@ export interface Drawn {
   rho: number;
   /** One core's resistance, ohms: as worked out, or as measured (three digits). */
   core: number;
+  /** The load's resistance as Quantus reads it, where it is a result of an earlier part, not a rating. */
+  exactR?: string;
+}
+
+/** Values an exam gives the cable's task: the supply's voltage, and the load's resistance carried from an earlier part. */
+export interface LinePins {
+  u?: number;
+  r?: number;
 }
 
 /** The specific resistance of `metal` at `temp` °C, Ω·mm²/m. */
 export const rhoAt = (metal: Metal, temp: number) => significant(METALS[metal].rho * (1 + METALS[metal].alpha * (temp - 20)), 12);
 
-/** Draws a cable that takes a noticeable share of the supply, 1 % to 15 %. */
-export function drawLine(random: Random, scenario: Scenario, given: string): Drawn {
+/** Draws a cable that takes a noticeable share of the supply, 1 % to 15 %; `pins` fix values an exam gives. */
+export function drawLine(random: Random, scenario: Scenario, given: string, pins: LinePins = {}): Drawn {
   return drawUntil(
     () => {
-      const u = random.pick(scenario.u);
-      const p = stepped(random, ...scenario.power);
+      const u = pins.u ?? random.pick(scenario.u);
+      const drawnP = stepped(random, ...scenario.power);
+      const p = pins.r ? significant((u * u) / pins.r, 12) : drawnP;
       const length = stepped(random, ...scenario.length);
       const area = random.pick(scenario.areas);
       // An ohmmeter measures a cable lying in the cool shed: at 20 °C.
@@ -168,7 +177,8 @@ export function drawLine(random: Random, scenario: Scenario, given: string): Dra
       const rho = rhoAt(scenario.metal, temp);
       const exact = (rho * length) / area;
       const core = given === 'measured' ? significant(exact, 3) : significant(exact, 12);
-      return { u, p, r: significant((u * u) / p, 12), length, area, temp, metal: scenario.metal, rho, core };
+      const r = pins.r ?? significant((u * u) / p, 12);
+      return { u, p, r, length, area, temp, metal: scenario.metal, rho, core, ...(pins.r ? { exactR: engine(ohms(pins.r)) } : {}) };
     },
     (d) => {
       const drop = (2 * d.core) / (2 * d.core + d.r);
@@ -180,7 +190,7 @@ export function drawLine(random: Random, scenario: Scenario, given: string): Dra
 }
 
 /** The load's resistance as Quantus reads it. */
-const loadOf = (d: Drawn) => `\\frac{(${engine(volts(d.u))})^2}{${engine(watts(d.p))}}`;
+const loadOf = (d: Drawn) => d.exactR ?? `\\frac{(${engine(volts(d.u))})^2}{${engine(watts(d.p))}}`;
 
 /** A core as the circuit has it: of its material, length, cross-section and temperature, or measured. */
 function core(id: string, from: { x: number; y: number }, to: { x: number; y: number }, d: Drawn, given: string): EditorElement {
@@ -331,14 +341,22 @@ export function makeLine(random: Random, given: string): Worksheet {
   return lineSheet(random, given, scenario, drawLine(random, scenario, given));
 }
 
-/** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
-export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn): Worksheet {
+/**
+ * The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too.
+ * `from`: the letter of the exam's part the load's resistance $R_L$ was worked out in.
+ */
+export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn, from?: string): Worksheet {
   const circuit = lineCircuit(d, given);
   const say = writer({ u: volts(d.u), p: watts(d.p) });
-  const rated = say(
-    (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.u}$; the supply gives $U = ${v.u}$.`,
-    (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
-  );
+  const rated = from
+    ? say(
+        (v) => `${capital(scenario.loadName.en)} is the load $R_L$ from ${from}); the supply gives $U = ${v.u}$.`,
+        (v) => `${capital(scenario.loadName.de)} ist der Lastwiderstand $R_L$ aus ${from}); die Versorgung liefert $U = ${v.u}$.`,
+      )
+    : say(
+        (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.u}$; the supply gives $U = ${v.u}$.`,
+        (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
+      );
   const measured = given === 'measured';
   const rhoText = (language: Language) => `${num(d.rho, language)}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}`;
 
@@ -371,7 +389,9 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     cards: ['series', 'ohm'],
     hints: [
       { text: { en: 'What does the current pass on its way?', de: 'Was durchfließt der Strom auf seinem Weg?' } },
-      { text: { en: 'Both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U^2}{P}$.', de: 'Beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U^2}{P}$.' }, card: 'series' },
+      from
+        ? { text: { en: `Both cores and the load, in series; the load’s resistance $R_L$ is your result from ${from}).`, de: `Beide Adern und die Last, in Reihe; der Widerstand der Last $R_L$ ist dein Ergebnis aus ${from}).` }, card: 'series' }
+        : { text: { en: 'Both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U^2}{P}$.', de: 'Beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U^2}{P}$.' }, card: 'series' },
       { text: { en: '$I = \\frac{U}{2R + R_L}$', de: '$I = \\frac{U}{2R + R_L}$' }, card: 'ohm' },
     ],
     solution: { en: '$I = \\frac{U}{2R + R_L}$', de: '$I = \\frac{U}{2R + R_L}$' },
@@ -434,7 +454,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
+      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say).filter((g) => !from || g.id !== 'P')), askedStation(askedOf(measured)), modelStation(random, d)] },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
     ],
     further: [
