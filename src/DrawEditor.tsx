@@ -34,7 +34,7 @@ export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props)
         <p className="learn-muted">{t('draw.help')}</p>
         {frames.length > 0 && (
           <p>
-            {t('draw.frames')} {frames.map((f) => `„${local(f.label)}“`).join(', ')}
+            {t('draw.frames', { list: frames.map((f) => t('draw.quoted', { label: local(f.label) })).join(', ') })}
           </p>
         )}
         <div className="learn-circuit learn-build-editor">
