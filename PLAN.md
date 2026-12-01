@@ -79,7 +79,7 @@ parts are which real component.
 - [ ] 14.4 A5 typed "Gegeben"
   - [x] ~~`define_variable` match arm~~: not needed, the lines are read with `evaluate` (see the rules)
   - [x] Accepted names per quantity (`Named.names`)
-  - [ ] The check: each line matched to a value of the text by the engine (10 000 mV counts as
+  - [x] The check: each line matched to a value of the text by the engine (10 000 mV counts as
         10 V); errors: a value missing (how many, not which), a value not in the text or worked
         out, letter and unit apart, a name twice, a line unreadable (marked); warning: another
         index; tests per case

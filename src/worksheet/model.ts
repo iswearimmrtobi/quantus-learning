@@ -5,6 +5,7 @@ import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
+import type { LineProblem } from './lines';
 import type { Reduction, StepError } from './reduce';
 
 /**
@@ -366,8 +367,13 @@ export const onFigure = (check: Check): check is Extract<Check, { type: (typeof 
  * key) are wrong.
  */
 export type Verdict =
-  /** Right, perhaps with warnings: what counts but is not as the figure has it. */
-  | { kind: 'right'; warnings?: Warning[] }
+  /**
+   * Right, perhaps with warnings: what counts but is not as the figure has it. `names`: the
+   * learner's names for quantities (A5 typed, A28), by the quantity's key.
+   */
+  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string> }
+  /** Typed lines (A5 typed, A28): what is wrong with them, and which lines are (by index). */
+  | { kind: 'lines'; problems: LineProblem[]; wrong: string[] }
   | { kind: 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }
   | { kind: 'unitAsked'; unit: string }
   | { kind: 'swapped'; with: Localized }

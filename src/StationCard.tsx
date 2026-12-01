@@ -85,6 +85,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t('build.unsolved', { reason: verdict.reason });
     case 'component':
       return local(verdict.why);
+    case 'lines':
+      return verdict.problems.map((p) => t(`lines.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     case 'marks':
       return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:

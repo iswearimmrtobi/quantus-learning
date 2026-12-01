@@ -4,7 +4,7 @@ import { fromFile, terminals, type EditorElement } from '@quantus/circuit/model'
 import type { Point } from '@quantus/schematic/geometry';
 import { loop, part, series } from './generate/circuit';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
-import { check, checkBuild, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
+import { check, checkBuild, checkGiven, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
 import type { Check, ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -221,5 +221,48 @@ describe('money', () => {
   });
   it('names the amount with the euro sign', async () => {
     expect(await solutionValue({ type: 'value', ...cost }, null, context, 'de')).toBe('12{,}34\\,€');
+  });
+});
+
+describe('checkGiven', () => {
+  const items = [
+    { id: 'Uq', value: '12\\,\\mathrm{V}', names: ['U_q', 'U_0'] },
+    { id: 'I', value: { en: '2.5\\,\\mathrm{A}', de: '2{,}5\\,\\mathrm{A}' }, names: ['I'] },
+  ];
+
+  it('takes every value under a name it may take, in any prefix', async () => {
+    expect(await checkGiven(items, ['U_q = 12\\,\\mathrm{V}', 'I = 2500\\,\\mathrm{mA}'])).toEqual({ kind: 'right', names: { Uq: 'U_q', I: 'I' } });
+    expect(await checkGiven(items, ['I=2,5A', '', 'U_0 = 12000mV'])).toEqual({ kind: 'right', names: { Uq: 'U_0', I: 'I' } });
+  });
+
+  it('warns about another index, and keeps the name', async () => {
+    expect(await checkGiven(items, ['U_B = 12V', 'I = 2.5A'])).toEqual({
+      kind: 'right',
+      warnings: [{ kind: 'otherName', name: 'U_B', usual: 'U_q' }],
+      names: { Uq: 'U_B', I: 'I' },
+    });
+  });
+
+  it('says how many values are missing, not which', async () => {
+    expect(await checkGiven(items, ['I = 2.5A'])).toEqual({ kind: 'lines', problems: [{ key: 'missing', n: 1 }], wrong: [] });
+  });
+
+  it('marks a value not in the text', async () => {
+    expect(await checkGiven(items, ['U_q = 12V', 'I = 2.5A', 'R = 4.8\\Omega'])).toEqual({ kind: 'lines', problems: [{ key: 'notGiven' }], wrong: ['2'] });
+  });
+
+  it('marks a letter that does not fit the unit', async () => {
+    expect(await checkGiven(items, ['U_q = 12V', 'U = 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'letter' }], wrong: ['1'] });
+  });
+
+  it('marks a name used twice, and a value given twice', async () => {
+    expect(await checkGiven(items, ['U = 12V', 'U = 2.5A'])).toMatchObject({ kind: 'lines', wrong: ['1', '0'] });
+    expect(((await checkGiven(items, ['U = 12V', 'U = 2.5A'])) as { problems: unknown[] }).problems).toContainEqual({ key: 'twice' });
+    expect(await checkGiven(items, ['U_q = 12V', 'U_0 = 12V', 'I = 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'again' }], wrong: ['0', '1'] });
+  });
+
+  it('marks a line it cannot read', async () => {
+    expect(await checkGiven(items, ['U_q = 12V', 'I 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }], wrong: ['1'] });
+    expect(await checkGiven(items, ['U_q = 12V', 'I = 2.5)'])).toMatchObject({ problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }] });
   });
 });

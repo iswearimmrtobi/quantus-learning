@@ -5,7 +5,8 @@ import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkComponent, checkI
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
-import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, ValueCheck, Verdict } from './worksheet/model';
+import { filled, judgeGiven, splitLine } from './worksheet/lines';
+import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
 
 /** What a value is checked against: the circuit as the figure shows it, and its solution. */
@@ -193,6 +194,35 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
   return { kind: 'wrong' };
 }
 
+/** A value of the text as the engine reads it: the English form, with a decimal point. */
+const plainValue = (value: string | Localized) => (typeof value === 'string' ? value : value.en);
+
+/**
+ * A5 typed: each line's value (right of `=`) matched to a value of the text by the engine, in any
+ * prefix (`10000\,\mathrm{mV}` is `10\,\mathrm{V}`); then the names judged (`judgeGiven`).
+ */
+export async function checkGiven(items: TypedValue[], typed: string[]): Promise<Verdict> {
+  const lines = [];
+  for (const { line, k } of filled(typed)) {
+    let split = splitLine(line);
+    let item: number | null = null;
+    if (split) {
+      const value = normalized(split.value);
+      try {
+        await api.evaluate(value);
+        for (let i = 0; i < items.length && item === null; i++) {
+          const ratio = await api.evaluate(`\\frac{${value}}{${plainValue(items[i].value)}}`);
+          if (ratio.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= 1e-6) item = i;
+        }
+      } catch {
+        split = null;
+      }
+    }
+    lines.push({ k, split, item });
+  }
+  return judgeGiven(items, lines);
+}
+
 /**
  * A7: how each quantity asked for changes, by its id: both circuits solved and compared by
  * magnitude. A part taken out carries nothing. Null while either has no solution.
@@ -241,6 +271,7 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
     case 'choice':
       return checkChoice(wanted.options, answer as string[]);
     case 'given':
+      return checkGiven(wanted.items, answer as string[]);
     case 'asked':
       return { kind: 'waiting' };
     case 'tendency': {
