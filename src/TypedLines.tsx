@@ -24,7 +24,8 @@ export function TypedLines({ lines, onLines, disabled, wrong, placeholder }: Pro
   const [focus, setFocus] = useState<number | null>(null);
   useEffect(() => {
     if (focus === null) return;
-    fields.current[focus]?.focus();
+    // A new field sets itself up in its own effects: it takes the focus a frame later.
+    requestAnimationFrame(() => fields.current[focus]?.focus());
     setFocus(null);
   }, [focus, lines.length]);
 
