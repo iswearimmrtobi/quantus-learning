@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useState } from 'react';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { IDEAL_FIELDS, SHOWN, type EditorKind, type Shown } from '@quantus/circuit/model';
@@ -22,12 +23,13 @@ export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props)
   const t = useLearnT();
   const local = useLocalized();
   const [shown, setShown] = useState<Shown>(SHOWN);
-  return (
+  // In a portal: inside the station's form, Enter in any of the editor's fields would check the station.
+  return createPortal(
     <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="draw-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="learn-dialog learn-build">
         <header className="learn-row">
           <h2 id="draw-title">{t('draw.title')}</h2>
-          <button className="learn-primary" onClick={onClose}>
+          <button type="button" className="learn-primary" onClick={onClose}>
             {t('build.done')}
           </button>
         </header>
@@ -51,6 +53,7 @@ export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props)
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
