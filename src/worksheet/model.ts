@@ -221,6 +221,8 @@ export interface Plot {
  */
 export interface Slider {
   part: string;
+  /** More parts set to the same value, such as both cores of a cable. */
+  also?: string[];
   field: 'r' | 'u' | 'i' | 'temp' | 'length' | 'area' | 'internalResistance';
   symbol: string;
   unit: string;

@@ -295,13 +295,13 @@ Needs M7. Done when the learner builds, varies and reads circuits, and B2, B3, B
   - [x] Info cards: energy, kWh and cost
   - [x] Phone check
   - [x] Generator tests
-- [ ] 9.9 B3 Line resistance and voltage drop
-  - [ ] Scenarios: extension reel, garden pump at 50 m, car cable, copper vs aluminium, warm vs cold
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A1, A10, A19, A21 (Quantus materials, temperature coefficient)
-  - [ ] Info cards: specific resistance, temperature coefficient
-  - [ ] Phone check
-  - [ ] Generator tests
+- [x] 9.9 B3 Line resistance and voltage drop
+  - [x] Scenarios: extension reel, garden pump at 50 m, car cable, copper vs aluminium, warm vs cold
+  - [x] Gegeben variants
+  - [x] Worksheet: A1, A10, A19, A21 (Quantus materials, temperature coefficient)
+  - [x] Info cards: specific resistance, temperature coefficient
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 9.10 B12 Equivalent source and superposition
   - [ ] Scenarios: Thévenin/Norton of a sensor circuit, superposition with two sources, …
   - [ ] Gegeben variants

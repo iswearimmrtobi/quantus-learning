@@ -100,8 +100,8 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const changes = useMemo(() => {
     const station = preview ? slots.find((slot) => slot.id === preview)?.station : null;
     if (station?.slider) {
-      const { part, field, unit, start } = station.slider;
-      return [{ part, set: { [field]: `${sliders[station.id] ?? start}${unit}` } }];
+      const { part, also = [], field, unit, start } = station.slider;
+      return [part, ...also].map((id) => ({ part: id, set: { [field]: `${sliders[station.id] ?? start}${unit}` } }));
     }
     return station ? changesOf(station.check) : null;
   }, [preview, slots, sliders]);
