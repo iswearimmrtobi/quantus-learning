@@ -452,6 +452,9 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { id: 'back', label: { en: 'Core back', de: 'Rückleiter' }, members: [CORES[1]], terminals: [], closed: false },
     ],
     frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
+    // A27: the text gives a core's material, length and cross-section, not its resistance: the learner
+    // draws each core as a resistor, with the value they work out or none.
+    ...(measured ? {} : { open: [...CORES] }),
     caption: CAPTION,
     parts: [
       { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say).filter((g) => !from || g.id !== 'P')), askedStation(askedOf(measured)), modelStation(random, d)] },

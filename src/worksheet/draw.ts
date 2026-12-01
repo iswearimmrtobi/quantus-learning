@@ -1,4 +1,4 @@
-import { GRID, type EditorElement, type EditorKind } from '@quantus/circuit/model';
+import { GRID, isIdealWire, terminals, type EditorElement, type EditorKind } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
@@ -65,7 +65,14 @@ export function drawStation(worksheet: Worksheet): Station {
               de: 'Welche Bauteile bilden jedes davon nach? Ein Gerät, das man von seinem Typenschild kennt, ist ein Widerstand mit Nennspannung und Nennleistung.',
             },
           }
-        : { text: { en: 'Which parts model each of them: a source, a resistor, both?', de: 'Welche Bauteile bilden jedes davon nach: eine Quelle, ein Widerstand, beides?' } },
+        : circuit.some((e) => e.kind === 'wire' && isPart(e))
+          ? {
+              text: {
+                en: 'Which parts model each of them? Each core of a cable is a resistor of its own: draw it as one.',
+                de: 'Welche Bauteile bilden jedes davon nach? Jede Ader eines Kabels ist ein Widerstand für sich: Zeichne sie als einen.',
+              },
+            }
+          : { text: { en: 'Which parts model each of them: a source, a resistor, both?', de: 'Welche Bauteile bilden jedes davon nach: eine Quelle, ein Widerstand, beides?' } },
       { text: { en: 'Join them with wires as the text says: one after the other is in series, side by side in parallel.', de: 'Verbinde sie mit Leitungen, wie der Text es sagt: nacheinander ist in Reihe, nebeneinander parallel.' } },
     ],
     solution: { en: 'The circuit as the figure shows it.', de: 'Die Schaltung, wie das Schaltbild sie zeigt.' },
@@ -85,6 +92,12 @@ export type DrawProblem =
   | { kind: 'missing'; part: string; partKind: string }
   | { kind: 'extra' | 'value' | 'connection'; part: string }
   | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] };
+
+/** A part of the circuit, not a connection: anything but an ideal wire (a cable's core is one). */
+export const isPart = (e: EditorElement) => !isIdealWire(e);
+
+/** A part's kind as the learner draws it: a cable's core as a resistor. */
+const kindOf = (e: EditorElement | undefined) => (!e ? '' : e.kind === 'wire' ? 'resistor' : e.kind);
 
 /** The letters a part's name may start with, by its kind. */
 const LETTERS: Partial<Record<EditorKind, string[]>> = { resistor: ['R'], voltageSource: ['U', 'V', 'E'], currentSource: ['I'] };
@@ -106,7 +119,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   if (difference || !mapping) {
     const found = difference ?? { kind: 'connection' as const, part: '' };
     const problem: DrawProblem =
-      found.kind === 'missing' ? { kind: 'missing', part: found.part, partKind: check.circuit.find((e) => e.id === found.part)?.kind ?? '' } : { kind: found.kind, part: found.part };
+      found.kind === 'missing' ? { kind: 'missing', part: found.part, partKind: kindOf(check.circuit.find((e) => e.id === found.part)) } : { kind: found.kind, part: found.part };
     return { kind: 'drawing', problem };
   }
   const parts = (members: string[], map: (id: string) => string | undefined) =>
@@ -115,7 +128,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
       return mapped ? [mapped] : [];
     }));
   for (const frame of check.frames) {
-    const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && e.kind !== 'wire') ? id : undefined));
+    const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && isPart(e)) ? id : undefined));
     if (!wanted.size) continue;
     const names = Object.values(frame.label).map(label);
     const drawnFrame = drawn.frames.find((f) => names.includes(label(f.label)));
@@ -129,7 +142,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   for (const [mine, theirs] of Object.entries(mapping)) {
     pairs[theirs] = mine;
     if (mine !== theirs) names[theirs] = partSymbol(mine);
-    const kind = check.circuit.find((e) => e.id === theirs)?.kind;
+    const kind = kindOf(check.circuit.find((e) => e.id === theirs)) as EditorKind;
     const letters = kind && LETTERS[kind];
     if (letters && !letters.includes(mine[0])) warnings.push({ kind: 'partName', name: partSymbol(mine) });
   }
@@ -142,9 +155,14 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs, points };
 }
 
-/** The fields of a resistor or source that `framedCircuits` replaces by a tag. */
-const TAGGED = ['r', 'ratedU', 'ratedP', 'u', 'i', 'internalResistance', 'internalConductance'] as const;
-const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> = { resistor: ['r', '\\Omega'], voltageSource: ['u', 'V'], currentSource: ['i', 'A'] };
+/** The fields of a resistor, source or core that `framedCircuits` replaces by a tag. */
+const TAGGED = ['r', 'ratedU', 'ratedP', 'u', 'i', 'internalResistance', 'internalConductance', 'rOverride', 'material', 'length', 'area', 'temp'] as const;
+const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i' | 'rOverride', unit: string]>> = {
+  resistor: ['r', '\\Omega'],
+  voltageSource: ['u', 'V'],
+  currentSource: ['i', 'A'],
+  wire: ['rOverride', '\\Omega'],
+};
 
 /**
  * Parts alike may pair either way: two resistors without a value in one loop. For a pairing that
@@ -157,12 +175,14 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
   const classOf = (id: string) => {
     const e = check.circuit.find((x) => x.id === id);
     if (!e) return '';
-    return `${e.kind}|${check.open?.includes(id) ? 'open' : JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+    // A core is a resistor of the circuit, drawn as one.
+    const kind = e.kind === 'wire' ? 'resistor' : e.kind;
+    return `${kind}|${check.open?.includes(id) ? 'open' : JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
   };
   const tags = new Map<string, number>();
   const tagged = (e: EditorElement, key: string): EditorElement => {
     const unit = UNIT[e.kind];
-    if (!unit) return e;
+    if (!unit || !isPart(e)) return e;
     if (!tags.has(key)) tags.set(key, tags.size + 1);
     return { ...e, ...Object.fromEntries(TAGGED.map((field) => [field, undefined])), [unit[0]]: `${tags.get(key)}${unit[1]}` };
   };
@@ -181,17 +201,35 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
 
 /** The fields that give a part its value. */
 const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
+/** The fields that give a core its resistance. */
+const CORE = ['material', 'length', 'area', 'temp', 'rOverride'] as const;
 
 /**
  * The drawing, right, as the figure: an open part drawn without a value takes the sheet's, so the
- * stations after it can be worked out. `parts` pairs the sheet's parts with the learner's.
+ * stations after it can be worked out; a cable's core drawn as a resistor becomes the sheet's core
+ * between its pins, so that its material, length and temperature can change. `parts` pairs the
+ * sheet's parts with the learner's.
  */
 export function filledDrawing(drawn: EditorElement[], check: { circuit: EditorElement[]; open?: string[] }, parts: Record<string, string>): EditorElement[] {
   const blank = (e: EditorElement) => VALUES.every((key) => !e[key]?.trim());
+  const theirs = new Map(Object.entries(parts).map(([reference, learner]) => [learner, reference]));
   return drawn.map((element) => {
-    const theirs = check.open?.find((id) => parts[id] === element.id);
-    const reference = theirs && check.circuit.find((e) => e.id === theirs);
-    if (!reference || !blank(element)) return element;
+    const reference = check.circuit.find((e) => e.id === theirs.get(element.id));
+    if (!reference) return element;
+    if (reference.kind === 'wire' && element.kind !== 'wire') {
+      const { a, b } = terminals(element);
+      return {
+        id: element.id,
+        kind: 'wire',
+        x: a!.x,
+        y: a!.y,
+        x2: b!.x,
+        y2: b!.y,
+        rotation: 0,
+        ...Object.fromEntries(CORE.flatMap((key) => (reference[key] ? [[key, reference[key]]] : []))),
+      };
+    }
+    if (!check.open?.includes(reference.id) || !blank(element)) return element;
     return { ...element, ...Object.fromEntries(VALUES.flatMap((key) => (reference[key] ? [[key, reference[key]]] : []))) };
   });
 }
