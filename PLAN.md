@@ -115,7 +115,7 @@ parts are which real component.
   - [x] B4 Series
   - [x] B5 Parallel
   - [x] B7 Mixed networks
-  - [ ] B8 Divider
+  - [x] B8 Divider
   - [ ] B10 Kirchhoff
   - [ ] B11 Bridge
   - [ ] B12 Equivalent source

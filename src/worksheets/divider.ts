@@ -7,8 +7,8 @@ import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, steppe
 import type { Localized } from '../texts';
 import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from './building';
-import { OHM, SERIES_CARD } from './cards';
-import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
+import { OHM, QUANTITIES, SERIES_CARD } from './cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
 
 /**
@@ -399,6 +399,22 @@ export function makeDivider(random: Random, given: string): Worksheet {
             ],
             solution: { en: '$R_1$ and $R_2$ in series; the output is the voltage across $R_2$.', de: '$R_1$ und $R_2$ in Reihe; der Ausgang ist die Spannung an $R_2$.' },
           },
+          // After the model, so it stays station 1 as its caption says.
+          givenStation([
+            { id: 'U', symbol: 'U', value: supply },
+            { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
+            given === 'output' ? { id: 'U2', symbol: 'U_2', names: ['U_2', 'U_a'], value: say((v) => v.u2, (v) => v.u2) } : { id: 'R2', symbol: 'R_2', value: say((v) => v.r2, (v) => v.r2) },
+            ...(d.rl ? [{ id: 'RL', symbol: 'R_L', value: say((v) => v.rl, (v) => v.rl) }] : []),
+          ]),
+          askedStation(
+            given === 'output'
+              ? [
+                  { id: 'I1', symbol: 'I_1' },
+                  { id: 'R2', symbol: 'R_2' },
+                ]
+              : [{ id: 'U2', symbol: 'U_2', names: ['U_2', 'U_a'] }, { id: 'I1', symbol: 'I_1' }, ...(d.rl ? [{ id: 'IL', symbol: 'I_L' }] : [])],
+            ['given'],
+          ),
         ],
       },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...stations, ownStation(['model'])] },
@@ -453,6 +469,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
       },
     ],
     cards: [
+      QUANTITIES,
       {
         id: 'divider',
         title: { en: 'Voltage divider', de: 'Spannungsteiler' },
