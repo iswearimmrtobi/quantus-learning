@@ -120,7 +120,17 @@ parts are which real component.
   - [x] B11 Bridge
   - [x] B12 Equivalent source
   - [x] B22 Fuses
-- [ ] 14.9 Checked in the browser on B1 and B6 at every level
+- [ ] 14.9 A27 with devices given by operating values (U and P, U and I, a meter): the learner
+      draws them without working out R first
+  - [x] Quantus: a resistor by its rating ($R = U_N^2/P_N$), in core and the editor's inspector
+  - [x] Quantus: `compare_circuits` takes open parts, drawn without a value or with the right one
+  - [x] Submodule bump
+  - [x] B2, B5, B22: a rating-plate device is a resistor by its rating; a measured one is open
+  - [x] A27 sends the open parts; a right drawing's open parts take the sheet's value in the figure;
+        generator tests draw them without a value
+  - [x] A27's hint names the rating plate
+  - [ ] Checked in the browser: B2 by rating plate and by current at level 3
+- [ ] 14.10 Checked in the browser on B1 and B6 at every level
 
 ## M10 Exam tasks
 
