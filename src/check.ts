@@ -7,7 +7,7 @@ import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
 import { invoke } from '@tauri-apps/api/core';
 import { judgeDrawing, type Comparison, type DrawnCircuit } from './worksheet/draw';
-import { filled, judgeAsked, judgeGiven, splitLine } from './worksheet/lines';
+import { filled, judgeAsked, judgeGiven, letterOf, plainName, splitLine, type SplitLine } from './worksheet/lines';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
 
@@ -218,25 +218,38 @@ const plainValue = (value: string | Localized) => (typeof value === 'string' ? v
  * prefix (`10000\,\mathrm{mV}` is `10\,\mathrm{V}`); then the names judged (`judgeGiven`).
  */
 export async function checkGiven(items: TypedValue[], typed: string[]): Promise<Verdict> {
-  const lines = [];
+  const lines: { k: number; split: SplitLine | null; values: number[] }[] = [];
   for (const { line, k } of filled(typed)) {
     let split = splitLine(line);
-    let item: number | null = null;
+    const values: number[] = [];
     if (split) {
       const value = normalized(split.value);
       try {
         await api.evaluate(value);
-        for (let i = 0; i < items.length && item === null; i++) {
+        for (let i = 0; i < items.length; i++) {
           const ratio = await api.evaluate(`\\frac{${value}}{${plainValue(items[i].value)}}`);
-          if (ratio.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= 1e-6) item = i;
+          if (ratio.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= 1e-6) values.push(i);
         }
       } catch {
         split = null;
       }
     }
-    lines.push({ k, split, item });
+    lines.push({ k, split, values });
   }
-  return judgeGiven(items, lines);
+  // Values the text gives twice (R_1 = R_2 = 47 Ω) go by name: the one the line names, else one
+  // of the same letter no line names, else the first.
+  const named = (i: number, name: string) => items[i].names.some((n) => plainName(n) === plainName(name));
+  const taken = new Set(lines.flatMap(({ split, values }) => values.filter((i) => split && named(i, split.name))));
+  const chosen = lines.map(({ k, split, values }) => {
+    if (!split || !values.length) return { k, split, item: null };
+    const item =
+      values.find((i) => named(i, split.name)) ??
+      values.find((i) => !taken.has(i) && items[i].names.some((n) => letterOf(n) === letterOf(split.name))) ??
+      values[0];
+    taken.add(item);
+    return { k, split, item };
+  });
+  return judgeGiven(items, chosen);
 }
 
 /**

@@ -261,6 +261,15 @@ describe('checkGiven', () => {
     expect(await checkGiven(items, ['U_q = 12V', 'U_0 = 12V', 'I = 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'again' }], wrong: ['0', '1'] });
   });
 
+  it('takes a value the text gives twice under each name', async () => {
+    const twice = [
+      { id: 'R1', value: '47\\,\\Omega', names: ['R_1'] },
+      { id: 'R2', value: '47\\,\\Omega', names: ['R_2'] },
+    ];
+    expect(await checkGiven(twice, ['R_2 = 47\\Omega', 'R_1 = 47\\Omega'])).toEqual({ kind: 'right', names: { R1: 'R_1', R2: 'R_2' } });
+    expect(await checkGiven(twice, ['R_a = 47\\Omega', 'R_b = 47\\Omega'])).toMatchObject({ kind: 'right', names: { R1: 'R_a', R2: 'R_b' } });
+  });
+
   it('marks a line it cannot read', async () => {
     expect(await checkGiven(items, ['U_q = 12V', 'I 2.5A'])).toMatchObject({ kind: 'lines', problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }], wrong: ['1'] });
     expect(await checkGiven(items, ['U_q = 12V', 'I = 2.5)'])).toMatchObject({ problems: [{ key: 'unreadable' }, { key: 'missing', n: 1 }] });
