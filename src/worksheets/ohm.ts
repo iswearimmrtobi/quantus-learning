@@ -183,9 +183,9 @@ function givenStation(given: string, say: Say): Station {
 function calculation(asked: Asked, given: string, after: string[], scenario: Scenario, say: Say): Station {
   const { en, de } = scenario.names;
   const titles: Record<Asked, Localized> = {
-    current: { en: 'Current $I$', de: 'Strom $I$' },
-    resistance: { en: 'Resistance $R$', de: 'Widerstand $R$' },
-    power: { en: 'Power $P$', de: 'Leistung $P$' },
+    current: { en: 'Current $\\sym{i}$', de: 'Strom $\\sym{i}$' },
+    resistance: { en: 'Resistance $\\sym{r}$', de: 'Widerstand $\\sym{r}$' },
+    power: { en: 'Power $\\sym{p}$', de: 'Leistung $\\sym{p}$' },
   };
   const questions: Record<Asked, Localized> = {
     current: { en: `Which current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
@@ -204,17 +204,17 @@ function calculation(asked: Asked, given: string, after: string[], scenario: Sce
   ];
   // The way from the two given to what is asked.
   const ways: Record<string, { hints: Station['hints']; solution: Localized }> = {
-    'ui-resistance': { hints: ohm('R = \\frac{U}{I}'), solution: say((v) => `$R = \\frac{${v.u}}{${v.i}}$`, (v) => `$R = \\frac{${v.u}}{${v.i}}$`) },
-    'ui-power': { hints: power('P = U \\cdot I'), solution: say((v) => `$P = ${v.u} \\cdot ${v.i}$`, (v) => `$P = ${v.u} \\cdot ${v.i}$`) },
-    'ur-current': { hints: ohm('I = \\frac{U}{R}'), solution: say((v) => `$I = \\frac{${v.u}}{${v.r}}$`, (v) => `$I = \\frac{${v.u}}{${v.r}}$`) },
+    'ui-resistance': { hints: ohm('\\sym{r} = \\frac{\\sym{u}}{\\sym{i}}'), solution: say((v) => `$\\sym{r} = \\frac{${v.u}}{${v.i}}$`, (v) => `$\\sym{r} = \\frac{${v.u}}{${v.i}}$`) },
+    'ui-power': { hints: power('\\sym{p} = \\sym{u} \\cdot \\sym{i}'), solution: say((v) => `$\\sym{p} = ${v.u} \\cdot ${v.i}$`, (v) => `$\\sym{p} = ${v.u} \\cdot ${v.i}$`) },
+    'ur-current': { hints: ohm('\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}'), solution: say((v) => `$\\sym{i} = \\frac{${v.u}}{${v.r}}$`, (v) => `$\\sym{i} = \\frac{${v.u}}{${v.r}}$`) },
     'ur-power': {
-      hints: power('P = U \\cdot I = \\frac{U^2}{R}'),
-      solution: say((v) => `$P = \\frac{(${v.u})^2}{${v.r}}$`, (v) => `$P = \\frac{(${v.u})^2}{${v.r}}$`),
+      hints: power('\\sym{p} = \\sym{u} \\cdot \\sym{i} = \\frac{\\sym{u}^2}{\\sym{r}}'),
+      solution: say((v) => `$\\sym{p} = \\frac{(${v.u})^2}{${v.r}}$`, (v) => `$\\sym{p} = \\frac{(${v.u})^2}{${v.r}}$`),
     },
-    'up-current': { hints: power('I = \\frac{P}{U}'), solution: say((v) => `$I = \\frac{${v.p}}{${v.u}}$`, (v) => `$I = \\frac{${v.p}}{${v.u}}$`) },
+    'up-current': { hints: power('\\sym{i} = \\frac{\\sym{p}}{\\sym{u}}'), solution: say((v) => `$\\sym{i} = \\frac{${v.p}}{${v.u}}$`, (v) => `$\\sym{i} = \\frac{${v.p}}{${v.u}}$`) },
     'up-resistance': {
-      hints: ohm('R = \\frac{U}{I} = \\frac{U^2}{P}'),
-      solution: say((v) => `$R = \\frac{(${v.u})^2}{${v.p}}$`, (v) => `$R = \\frac{(${v.u})^2}{${v.p}}$`),
+      hints: ohm('\\sym{r} = \\frac{\\sym{u}}{\\sym{i}} = \\frac{\\sym{u}^2}{\\sym{p}}'),
+      solution: say((v) => `$\\sym{r} = \\frac{(${v.u})^2}{${v.p}}$`, (v) => `$\\sym{r} = \\frac{(${v.u})^2}{${v.p}}$`),
     },
   };
   const way = ways[`${given}-${asked}`];
@@ -276,7 +276,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             hints: [
               { text: { en: 'Energy is power times time.', de: 'Energie ist Leistung mal Zeit.' }, card: 'power' },
               { text: { en: 'Write the time in hours.', de: 'Schreibe die Zeit in Stunden.' }, card: 'units' },
-              { text: { en: '$W = P \\cdot t$; watts times hours give watt-hours.', de: '$W = P \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
+              { text: { en: '$W = \\sym{p} \\cdot t$; watts times hours give watt-hours.', de: '$W = \\sym{p} \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
             ],
             solution: say(
               (v) => `$W = ${v.p} \\cdot ${time.hours}\\,\\mathrm{h}$`,
@@ -312,11 +312,11 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             hints: [
               { text: { en: 'Which of the three belongs to the device itself?', de: 'Welche der drei Größen gehört zum Gerät selbst?' }, card: 'quantities' },
               { text: { en: 'The resistance stays; with less voltage, less current flows.', de: 'Der Widerstand bleibt; mit weniger Spannung fließt weniger Strom.' }, card: 'ohm' },
-              { text: { en: '$P = U \\cdot I$: both factors are smaller.', de: '$P = U \\cdot I$: Beide Faktoren werden kleiner.' } },
+              { text: { en: '$\\sym{p} = \\sym{u} \\cdot \\sym{i}$: both factors are smaller.', de: '$\\sym{p} = \\sym{u} \\cdot \\sym{i}$: Beide Faktoren werden kleiner.' } },
             ],
             solution: {
-              en: '$R$ stays, $I = \\frac{U}{R}$ falls, and $P = U \\cdot I$ falls even more.',
-              de: '$R$ bleibt, $I = \\frac{U}{R}$ sinkt, und $P = U \\cdot I$ sinkt noch stärker.',
+              en: '$\\sym{r}$ stays, $\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$ falls, and $\\sym{p} = \\sym{u} \\cdot \\sym{i}$ falls even more.',
+              de: '$\\sym{r}$ bleibt, $\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$ sinkt, und $\\sym{p} = \\sym{u} \\cdot \\sym{i}$ sinkt noch stärker.',
             },
           },
         ],
@@ -338,9 +338,9 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
         hints: [
           { text: { en: 'At the same voltage, what does twice the resistance do to the current?', de: 'Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?' } },
           { text: { en: 'Half the current flows, at the same voltage.', de: 'Es fließt der halbe Strom, bei gleicher Spannung.' }, card: 'ohm' },
-          { text: { en: '$P = \\frac{U^2}{R}$: twice $R$ gives half the power.', de: '$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung.' }, card: 'power' },
+          { text: { en: '$\\sym{p} = \\frac{\\sym{u}^2}{\\sym{r}}$: twice $\\sym{r}$ gives half the power.', de: '$\\sym{p} = \\frac{\\sym{u}^2}{\\sym{r}}$: doppeltes $\\sym{r}$ ergibt die halbe Leistung.' }, card: 'power' },
         ],
-        solution: { en: 'Half the power: $P = \\frac{U^2}{2R}$.', de: 'Die halbe Leistung: $P = \\frac{U^2}{2R}$.' },
+        solution: { en: 'Half the power: $\\sym{p} = \\frac{\\sym{u}^2}{2\\sym{r}}$.', de: 'Die halbe Leistung: $\\sym{p} = \\frac{\\sym{u}^2}{2\\sym{r}}$.' },
       },
     ],
   };

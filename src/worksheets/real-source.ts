@@ -280,13 +280,13 @@ function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Va
   const options: ModelOption[] = [
     {
       id: 'real',
-      label: { en: 'Source voltage $U_q$ with the inner resistance $R_i$ in series', de: 'Quellenspannung $U_q$ mit dem Innenwiderstand $R_i$ in Reihe' },
+      label: { en: 'Source voltage $\\sym{Uq}$ with the inner resistance $\\sym{Ri}$ in series', de: 'Quellenspannung $\\sym{Uq}$ mit dem Innenwiderstand $\\sym{Ri}$ in Reihe' },
       ...swapped([]),
       right: true,
     },
     {
       id: 'ideal',
-      label: { en: 'Ideal voltage source $U_q$', de: 'Ideale Spannungsquelle $U_q$' },
+      label: { en: 'Ideal voltage source $\\sym{Uq}$', de: 'Ideale Spannungsquelle $\\sym{Uq}$' },
       ...swapped([[ri, wireFor(ri, 'Wi')]]),
       why: {
         en: 'An ideal source would keep its voltage whatever the current. A real battery’s terminal voltage falls when current flows.',
@@ -307,7 +307,7 @@ function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Va
     },
     {
       id: 'resistor',
-      label: { en: 'The inner resistance $R_i$ alone', de: 'Der Innenwiderstand $R_i$ allein' },
+      label: { en: 'The inner resistance $\\sym{Ri}$ alone', de: 'Der Innenwiderstand $\\sym{Ri}$ allein' },
       ...swapped([[uq, wireFor(uq, 'Wq')]]),
       why: {
         en: 'A resistor alone drives no current; the battery needs a source voltage.',
@@ -340,10 +340,10 @@ function whyDrop(random: Random, scenario: Scenario): Station {
         },
         {
           id: 'source-falls',
-          text: { en: 'The source voltage $U_q$ falls as soon as current flows.', de: 'Die Quellenspannung $U_q$ sinkt, sobald Strom fließt.' },
+          text: { en: 'The source voltage $\\sym{Uq}$ falls as soon as current flows.', de: 'Die Quellenspannung $\\sym{Uq}$ sinkt, sobald Strom fließt.' },
           why: {
-            en: 'In the model $U_q$ stays the same; only the drop across $R_i$ grows with the current.',
-            de: 'Im Modell bleibt $U_q$ gleich; nur der Spannungsfall an $R_i$ wächst mit dem Strom.',
+            en: 'In the model $\\sym{Uq}$ stays the same; only the drop across $\\sym{Ri}$ grows with the current.',
+            de: 'Im Modell bleibt $\\sym{Uq}$ gleich; nur der Spannungsfall an $\\sym{Ri}$ wächst mit dem Strom.',
           },
         },
         {
@@ -358,8 +358,8 @@ function whyDrop(random: Random, scenario: Scenario): Station {
           id: 'empty',
           text: { en: 'The battery is nearly empty.', de: 'Die Batterie ist fast leer.' },
           why: {
-            en: 'A full battery also shows less under load: it is the drop across $R_i$, and it is back when the load is off.',
-            de: 'Auch eine volle Batterie zeigt unter Last weniger: Es ist der Spannungsfall an $R_i$, und er verschwindet, wenn die Last aus ist.',
+            en: 'A full battery also shows less under load: it is the drop across $\\sym{Ri}$, and it is back when the load is off.',
+            de: 'Auch eine volle Batterie zeigt unter Last weniger: Es ist der Spannungsfall an $\\sym{Ri}$, und er verschwindet, wenn die Last aus ist.',
           },
         },
       ]),
@@ -368,12 +368,12 @@ function whyDrop(random: Random, scenario: Scenario): Station {
     cards: ['real-source'],
     hints: [
       { text: { en: 'Through which parts does the current flow on its way round?', de: 'Durch welche Bauteile fließt der Strom auf seinem Weg?' } },
-      { text: { en: 'Also through $R_i$, inside the battery.', de: 'Auch durch $R_i$, in der Batterie.' }, card: 'real-source' },
-      { text: { en: '$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I$: the more current, the larger the drop.', de: '$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I$: Je mehr Strom, desto größer der Spannungsfall.' } },
+      { text: { en: 'Also through $\\sym{Ri}$, inside the battery.', de: 'Auch durch $\\sym{Ri}$, in der Batterie.' }, card: 'real-source' },
+      { text: { en: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I}$: the more current, the larger the drop.', de: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I}$: Je mehr Strom, desto größer der Spannungsfall.' } },
     ],
     solution: {
-      en: 'The current also flows through $R_i$; the voltage $R_i \\cdot I$ drops inside the battery and is missing at the terminals.',
-      de: 'Der Strom fließt auch durch $R_i$; die Spannung $R_i \\cdot I$ fällt in der Batterie ab und fehlt an den Klemmen.',
+      en: 'The current also flows through $\\sym{Ri}$; the voltage $\\sym{Ri} \\cdot \\sym{I}$ drops inside the battery and is missing at the terminals.',
+      de: 'Der Strom fließt auch durch $\\sym{Ri}$; die Spannung $\\sym{Ri} \\cdot \\sym{I}$ fällt in der Batterie ab und fehlt an den Klemmen.',
     },
   };
 }
@@ -421,15 +421,15 @@ function givenStation(given: string, say: Say): Station {
       { text: { en: 'Look at the unit of each value, and at the words around it in the text.', de: 'Sieh dir die Einheit jedes Werts an, und die Worte um ihn herum im Text.' } },
       {
         text: {
-          en: 'Without a load no current flows through $R_i$: a voltmeter then shows $U_q$ itself. With the load it shows the terminal voltage $U_{\\mathrm{Kl}}$.',
-          de: 'Ohne Last fließt kein Strom durch $R_i$: Ein Voltmeter zeigt dann $U_q$ selbst. Mit Last zeigt es die Klemmenspannung $U_{\\mathrm{Kl}}$.',
+          en: 'Without a load no current flows through $\\sym{Ri}$: a voltmeter then shows $\\sym{Uq}$ itself. With the load it shows the terminal voltage $\\sym{Ukl}$.',
+          de: 'Ohne Last fließt kein Strom durch $\\sym{Ri}$: Ein Voltmeter zeigt dann $\\sym{Uq}$ selbst. Mit Last zeigt es die Klemmenspannung $\\sym{Ukl}$.',
         },
         card: 'real-source',
       },
       {
         text: {
-          en: 'The short-circuit current $I_k$ flows only when the terminals are joined; with the load the current $I$ flows.',
-          de: 'Der Kurzschlussstrom $I_k$ fließt nur, wenn die Klemmen verbunden sind; mit Last fließt der Strom $I$.',
+          en: 'The short-circuit current $\\sym{Ik}$ flows only when the terminals are joined; with the load the current $\\sym{I}$ flows.',
+          de: 'Der Kurzschlussstrom $\\sym{Ik}$ fließt nur, wenn die Klemmen verbunden sind; mit Last fließt der Strom $\\sym{I}$.',
         },
         card: 'open-short',
       },
@@ -449,8 +449,8 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
       kind: 'A2',
       title: { en: 'Reference arrows', de: 'Zählpfeile' },
       question: {
-        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame “${scenario.source.en}” for the terminal voltage $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.`,
-        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens „${scenario.source.de}“ an für die Klemmenspannung $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.`,
+        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame “${scenario.source.en}” for the terminal voltage $\\sym{Ukl} = U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.`,
+        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens „${scenario.source.de}“ an für die Klemmenspannung $\\sym{Ukl} = U_{\\mathrm{AB}}$. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.`,
       },
       check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'] },
       cards: ['arrows'],
@@ -461,8 +461,8 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
         { text: { en: 'How many currents does a circuit without junctions have?', de: 'Wie viele Ströme hat ein Stromkreis ohne Knoten?' } },
         {
           text: {
-            en: 'One: it flows through $U_q$, $R_i$ and the load alike, so one current arrow is enough. Its direction may be either; the sign of the result tells.',
-            de: 'Einen: Er fließt durch $U_q$, $R_i$ und die Last gleichermaßen, also genügt ein Strompfeil. Seine Richtung ist frei; das Vorzeichen des Ergebnisses sagt es.',
+            en: 'One: it flows through $\\sym{Uq}$, $\\sym{Ri}$ and the load alike, so one current arrow is enough. Its direction may be either; the sign of the result tells.',
+            de: 'Einen: Er fließt durch $\\sym{Uq}$, $\\sym{Ri}$ und die Last gleichermaßen, also genügt ein Strompfeil. Seine Richtung ist frei; das Vorzeichen des Ergebnisses sagt es.',
           },
           card: 'arrows',
         },
@@ -475,8 +475,8 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
         },
       ],
       solution: {
-        en: 'At $R_i$ and the load the voltage arrow points with the current arrow, at $U_q$ against it.',
-        de: 'An $R_i$ und an der Last zeigt der Spannungspfeil mit dem Strompfeil, an $U_q$ gegen ihn.',
+        en: 'At $\\sym{Ri}$ and the load the voltage arrow points with the current arrow, at $\\sym{Uq}$ against it.',
+        de: 'An $\\sym{Ri}$ und an der Last zeigt der Spannungspfeil mit dem Strompfeil, an $\\sym{Uq}$ gegen ihn.',
       },
     },
     {
@@ -495,8 +495,8 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
         { text: { en: 'Along the loop: $+$; against it: $-$.', de: 'Mit dem Umlauf: $+$; gegen ihn: $-$.' }, card: 'loop' },
         {
           text: {
-            en: 'Solved for the terminal voltage it reads $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: what $R_i$ takes is missing at the terminals.',
-            de: 'Nach der Klemmenspannung aufgelöst heißt sie $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: Was $R_i$ nimmt, fehlt an den Klemmen.',
+            en: 'Solved for the terminal voltage it reads $\\sym{Ukl} = \\sym{Uq} - U_{Ri}$: what $\\sym{Ri}$ takes is missing at the terminals.',
+            de: 'Nach der Klemmenspannung aufgelöst heißt sie $\\sym{Ukl} = \\sym{Uq} - U_{Ri}$: Was $\\sym{Ri}$ nimmt, fehlt an den Klemmen.',
           },
           card: 'real-source',
         },
@@ -512,7 +512,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
   const current = (after: string): Station => ({
     id: 'current',
     kind: 'A10',
-    title: { en: 'Current $I$', de: 'Strom $I$' },
+    title: { en: 'Current $\\sym{I}$', de: 'Strom $\\sym{I}$' },
     question: { en: `Which current flows through ${en.loadObject}?`, de: `Welcher Strom fließt durch ${de.loadObject}?` },
     check: { type: 'value', part: RL, quantity: 'current' },
     placeholder: PLACEHOLDER.current,
@@ -522,37 +522,37 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
     caption: { en: 'Follow the current from the battery through the load and back.', de: 'Folge dem Strom von der Batterie durch die Last und zurück.' },
     hints: [
       { text: { en: 'Which resistances does the current pass on its way round?', de: 'Durch welche Widerstände muss der Strom auf seinem Weg?' } },
-      { text: { en: '$R_i$ and $R_L$ lie in series: their resistances add up.', de: '$R_i$ und $R_L$ liegen in Reihe: Ihre Widerstände addieren sich.' }, card: 'real-source' },
-      { text: { en: '$I = \\frac{U_q}{R_i + R_L}$', de: '$I = \\frac{U_q}{R_i + R_L}$' } },
+      { text: { en: '$\\sym{Ri}$ and $\\sym{RL}$ lie in series: their resistances add up.', de: '$\\sym{Ri}$ und $\\sym{RL}$ liegen in Reihe: Ihre Widerstände addieren sich.' }, card: 'real-source' },
+      { text: { en: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$' } },
     ],
     solution: say(
-      (v) => `$I = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
-      (v) => `$I = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
+      (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
+      (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
     ),
   });
   const terminal: Station = {
     id: 'terminal-voltage',
     kind: 'A10',
-    title: { en: 'Terminal voltage $U_{\\mathrm{Kl}}$', de: 'Klemmenspannung $U_{\\mathrm{Kl}}$' },
+    title: { en: 'Terminal voltage $\\sym{Ukl}$', de: 'Klemmenspannung $\\sym{Ukl}$' },
     question: { en: 'Which voltage lies between the terminals A and B?', de: 'Welche Spannung liegt zwischen den Klemmen A und B?' },
     check: { type: 'value', part: RL, quantity: 'voltage' },
     placeholder: PLACEHOLDER.voltage,
     after: ['current'],
     cards: ['real-source'],
     hints: [
-      { text: { en: 'The terminal voltage is what is left of $U_q$ behind $R_i$.', de: 'Die Klemmenspannung ist, was von $U_q$ hinter $R_i$ übrig bleibt.' } },
+      { text: { en: 'The terminal voltage is what is left of $\\sym{Uq}$ behind $\\sym{Ri}$.', de: 'Die Klemmenspannung ist, was von $\\sym{Uq}$ hinter $\\sym{Ri}$ übrig bleibt.' } },
       { text: { en: 'It lies across the load as well.', de: 'Sie liegt auch an der Last.' }, card: 'real-source' },
-      { text: { en: '$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I = R_L \\cdot I$', de: '$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I = R_L \\cdot I$' } },
+      { text: { en: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$', de: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$' } },
     ],
     solution: say(
-      (v) => `$U_{\\mathrm{Kl}} = ${v.uq} - ${v.ri} \\cdot I$, or $R_L \\cdot I$.`,
-      (v) => `$U_{\\mathrm{Kl}} = ${v.uq} - ${v.ri} \\cdot I$, oder $R_L \\cdot I$.`,
+      (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, or $\\sym{RL} \\cdot \\sym{I}$.`,
+      (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, oder $\\sym{RL} \\cdot \\sym{I}$.`,
     ),
   };
   const inner = (after: string, fromShort: boolean): Station => ({
     id: 'inner',
     kind: 'A10',
-    title: { en: 'Inner resistance $R_i$', de: 'Innenwiderstand $R_i$' },
+    title: { en: 'Inner resistance $\\sym{Ri}$', de: 'Innenwiderstand $\\sym{Ri}$' },
     question: { en: `Which inner resistance does ${en.object} have?`, de: 'Welchen Innenwiderstand hat die Quelle?' },
     check: { type: 'value', part: RI, quantity: 'resistance' },
     placeholder: PLACEHOLDER.resistance,
@@ -561,22 +561,22 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
     hints: fromShort
       ? [
           { text: { en: 'What limits the current when the terminals are joined?', de: 'Was begrenzt den Strom, wenn die Klemmen verbunden sind?' } },
-          { text: { en: 'Only $R_i$; all of $U_q$ lies across it.', de: 'Nur $R_i$; die ganze $U_q$ liegt an ihm.' }, card: 'open-short' },
-          { text: { en: '$R_i = \\frac{U_q}{I_k}$', de: '$R_i = \\frac{U_q}{I_k}$' } },
+          { text: { en: 'Only $\\sym{Ri}$; all of $\\sym{Uq}$ lies across it.', de: 'Nur $\\sym{Ri}$; die ganze $\\sym{Uq}$ liegt an ihm.' }, card: 'open-short' },
+          { text: { en: '$\\sym{Ri} = \\frac{\\sym{Uq}}{\\sym{Ik}}$', de: '$\\sym{Ri} = \\frac{\\sym{Uq}}{\\sym{Ik}}$' } },
         ]
       : [
-          { text: { en: 'You know the voltage across $R_i$ and the current through it.', de: 'Du kennst die Spannung an $R_i$ und den Strom durch ihn.' } },
-          { text: { en: "Ohm's law at $R_i$.", de: 'Das ohmsche Gesetz an $R_i$.' }, card: 'ohm' },
-          { text: { en: '$R_i = \\frac{U_q - U_{\\mathrm{Kl}}}{I}$', de: '$R_i = \\frac{U_q - U_{\\mathrm{Kl}}}{I}$' }, card: 'open-short' },
+          { text: { en: 'You know the voltage across $\\sym{Ri}$ and the current through it.', de: 'Du kennst die Spannung an $\\sym{Ri}$ und den Strom durch ihn.' } },
+          { text: { en: "Ohm's law at $\\sym{Ri}$.", de: 'Das ohmsche Gesetz an $\\sym{Ri}$.' }, card: 'ohm' },
+          { text: { en: '$\\sym{Ri} = \\frac{\\sym{Uq} - \\sym{Ukl}}{\\sym{I}}$', de: '$\\sym{Ri} = \\frac{\\sym{Uq} - \\sym{Ukl}}{\\sym{I}}$' }, card: 'open-short' },
         ],
     solution: fromShort
       ? say(
-          (v) => `$R_i = \\frac{${v.uq}}{${v.ik}}$`,
-          (v) => `$R_i = \\frac{${v.uq}}{${v.ik}}$`,
+          (v) => `$\\sym{Ri} = \\frac{${v.uq}}{${v.ik}}$`,
+          (v) => `$\\sym{Ri} = \\frac{${v.uq}}{${v.ik}}$`,
         )
       : say(
-          (v) => `$R_i = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
-          (v) => `$R_i = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
+          (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
+          (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
         ),
   });
 
@@ -585,16 +585,16 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
       {
         id: 'drop',
         kind: 'A10',
-        title: { en: 'Voltage across $R_i$', de: 'Spannung an $R_i$' },
-        question: { en: 'How much voltage drops inside the battery, across $R_i$?', de: 'Wie viel Spannung fällt in der Batterie ab, an $R_i$?' },
+        title: { en: 'Voltage across $\\sym{Ri}$', de: 'Spannung an $\\sym{Ri}$' },
+        question: { en: 'How much voltage drops inside the battery, across $\\sym{Ri}$?', de: 'Wie viel Spannung fällt in der Batterie ab, an $\\sym{Ri}$?' },
         check: { type: 'value', part: RI, quantity: 'voltage' },
         placeholder: PLACEHOLDER.voltage,
         after: ['loop-signs'],
         cards: ['real-source'],
         hints: [
           { text: { en: 'Compare the two readings of the voltmeter.', de: 'Vergleiche die beiden Anzeigen des Voltmeters.' } },
-          { text: { en: 'What the terminals lose under load drops across $R_i$.', de: 'Was die Klemmen unter Last verlieren, fällt an $R_i$ ab.' }, card: 'real-source' },
-          { text: { en: '$U_i = U_q - U_{\\mathrm{Kl}}$', de: '$U_i = U_q - U_{\\mathrm{Kl}}$' } },
+          { text: { en: 'What the terminals lose under load drops across $\\sym{Ri}$.', de: 'Was die Klemmen unter Last verlieren, fällt an $\\sym{Ri}$ ab.' }, card: 'real-source' },
+          { text: { en: '$U_i = \\sym{Uq} - \\sym{Ukl}$', de: '$U_i = \\sym{Uq} - \\sym{Ukl}$' } },
         ],
         solution: say(
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
@@ -605,7 +605,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
       {
         id: 'load-resistance',
         kind: 'A10',
-        title: { en: 'Load resistance $R_L$', de: 'Lastwiderstand $R_L$' },
+        title: { en: 'Load resistance $\\sym{RL}$', de: 'Lastwiderstand $\\sym{RL}$' },
         question: { en: `Which resistance does ${en.load} have?`, de: `Welchen Widerstand hat ${de.load}?` },
         check: { type: 'value', part: RL, quantity: 'resistance' },
         placeholder: PLACEHOLDER.resistance,
@@ -613,12 +613,12 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
         cards: ['ohm'],
         hints: [
           { text: { en: 'Which voltage lies across the load?', de: 'Welche Spannung liegt an der Last?' } },
-          { text: { en: 'The terminal voltage, with the current $I$ through it.', de: 'Die Klemmenspannung, und durch sie fließt der Strom $I$.' }, card: 'ohm' },
-          { text: { en: '$R_L = \\frac{U_{\\mathrm{Kl}}}{I}$', de: '$R_L = \\frac{U_{\\mathrm{Kl}}}{I}$' } },
+          { text: { en: 'The terminal voltage, with the current $\\sym{I}$ through it.', de: 'Die Klemmenspannung, und durch sie fließt der Strom $\\sym{I}$.' }, card: 'ohm' },
+          { text: { en: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$', de: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$' } },
         ],
         solution: say(
-          (v) => `$R_L = \\frac{${v.ukl}}{${v.i}}$`,
-          (v) => `$R_L = \\frac{${v.ukl}}{${v.i}}$`,
+          (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
+          (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
         ),
       },
     ];
@@ -637,10 +637,10 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
       cards: ['power'],
       hints: [
         { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
-        { text: { en: 'Take the voltage across the load, not $U_q$.', de: 'Nimm die Spannung an der Last, nicht $U_q$.' } },
-        { text: { en: '$P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$', de: '$P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$' } },
+        { text: { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' } },
+        { text: { en: '$P_L = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$P_L = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' } },
       ],
-      solution: { en: '$P_L = U_{\\mathrm{Kl}} \\cdot I$', de: '$P_L = U_{\\mathrm{Kl}} \\cdot I$' },
+      solution: { en: '$P_L = \\sym{Ukl} \\cdot \\sym{I}$', de: '$P_L = \\sym{Ukl} \\cdot \\sym{I}$' },
     },
   ];
 }
@@ -665,12 +665,12 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
       cards: ['open-short'],
       hints: [
         { text: { en: 'What is left of the circuit when A and B are joined?', de: 'Was bleibt von der Schaltung, wenn A und B verbunden sind?' } },
-        { text: { en: 'Only $R_i$ limits the current.', de: 'Nur $R_i$ begrenzt den Strom.' }, card: 'open-short' },
-        { text: { en: '$I_k = \\frac{U_q}{R_i}$', de: '$I_k = \\frac{U_q}{R_i}$' } },
+        { text: { en: 'Only $\\sym{Ri}$ limits the current.', de: 'Nur $\\sym{Ri}$ begrenzt den Strom.' }, card: 'open-short' },
+        { text: { en: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$', de: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$' } },
       ],
       solution: {
-        en: 'Only $R_i$ limits it: $I_k = \\frac{U_q}{R_i}$, many times the current with the load.',
-        de: 'Nur $R_i$ begrenzt ihn: $I_k = \\frac{U_q}{R_i}$, ein Vielfaches des Stroms mit Last.',
+        en: 'Only $\\sym{Ri}$ limits it: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, many times the current with the load.',
+        de: 'Nur $\\sym{Ri}$ begrenzt ihn: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, ein Vielfaches des Stroms mit Last.',
       },
     });
   stations.push({
@@ -693,13 +693,13 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     after: ['model'],
     cards: ['real-source'],
     hints: [
-      { text: { en: 'What does a larger $R_i$ do to the current?', de: 'Was macht ein größeres $R_i$ mit dem Strom?' } },
+      { text: { en: 'What does a larger $\\sym{Ri}$ do to the current?', de: 'Was macht ein größeres $\\sym{Ri}$ mit dem Strom?' } },
       { text: { en: 'The resistances in series grow: less current flows.', de: 'Die Widerstände in Reihe wachsen: Es fließt weniger Strom.' }, card: 'real-source' },
-      { text: { en: '$U_{\\mathrm{Kl}} = R_L \\cdot I$ and $P_L = R_L \\cdot I^2$ follow the current.', de: '$U_{\\mathrm{Kl}} = R_L \\cdot I$ und $P_L = R_L \\cdot I^2$ folgen dem Strom.' } },
+      { text: { en: '$\\sym{Ukl} = \\sym{RL} \\cdot \\sym{I}$ and $P_L = \\sym{RL} \\cdot \\sym{I}^2$ follow the current.', de: '$\\sym{Ukl} = \\sym{RL} \\cdot \\sym{I}$ und $P_L = \\sym{RL} \\cdot \\sym{I}^2$ folgen dem Strom.' } },
     ],
     solution: {
-      en: 'Less current flows, so $U_{\\mathrm{Kl}} = R_L \\cdot I$ and $P_L = R_L \\cdot I^2$ fall with it.',
-      de: 'Es fließt weniger Strom, also sinken $U_{\\mathrm{Kl}} = R_L \\cdot I$ und $P_L = R_L \\cdot I^2$ mit ihm.',
+      en: 'Less current flows, so $\\sym{Ukl} = \\sym{RL} \\cdot \\sym{I}$ and $P_L = \\sym{RL} \\cdot \\sym{I}^2$ fall with it.',
+      de: 'Es fließt weniger Strom, also sinken $\\sym{Ukl} = \\sym{RL} \\cdot \\sym{I}$ und $P_L = \\sym{RL} \\cdot \\sym{I}^2$ mit ihm.',
     },
   });
   const inSeries = scenario.pair === 'series';
@@ -735,24 +735,24 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
       ? [
           { text: { en: 'What adds up when two sources are in series?', de: 'Was addiert sich, wenn zwei Quellen in Reihe liegen?' } },
           { text: { en: 'Their source voltages add up, and so do their inner resistances.', de: 'Ihre Quellenspannungen addieren sich, und ihre Innenwiderstände auch.' }, card: 'real-source' },
-          { text: { en: '$I = \\frac{2 U_q}{2 R_i + R_L}$', de: '$I = \\frac{2 U_q}{2 R_i + R_L}$' } },
+          { text: { en: '$\\sym{I} = \\frac{2 \\sym{Uq}}{2 \\sym{Ri} + \\sym{RL}}$', de: '$\\sym{I} = \\frac{2 \\sym{Uq}}{2 \\sym{Ri} + \\sym{RL}}$' } },
         ]
       : [
           { text: { en: 'Two equal sources in parallel: what stays, what changes?', de: 'Zwei gleiche Quellen parallel: Was bleibt, was ändert sich?' } },
           {
-            text: { en: 'The voltage stays $U_q$; the inner resistances lie in parallel, together $\\frac{R_i}{2}$.', de: 'Die Spannung bleibt $U_q$; die Innenwiderstände liegen parallel, zusammen $\\frac{R_i}{2}$.' },
+            text: { en: 'The voltage stays $\\sym{Uq}$; the inner resistances lie in parallel, together $\\frac{\\sym{Ri}}{2}$.', de: 'Die Spannung bleibt $\\sym{Uq}$; die Innenwiderstände liegen parallel, zusammen $\\frac{\\sym{Ri}}{2}$.' },
             card: 'real-source',
           },
-          { text: { en: '$I = \\frac{U_q}{R_i / 2 + R_L}$', de: '$I = \\frac{U_q}{R_i / 2 + R_L}$' } },
+          { text: { en: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} / 2 + \\sym{RL}}$', de: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} / 2 + \\sym{RL}}$' } },
         ],
     solution: inSeries
       ? say(
-          (v) => `Twice the voltage behind twice the inner resistance: $I = \\frac{2 \\cdot ${v.uq}}{2 \\cdot ${v.ri} + ${v.rl}}$.`,
-          (v) => `Doppelte Spannung hinter doppeltem Innenwiderstand: $I = \\frac{2 \\cdot ${v.uq}}{2 \\cdot ${v.ri} + ${v.rl}}$.`,
+          (v) => `Twice the voltage behind twice the inner resistance: $\\sym{I} = \\frac{2 \\cdot ${v.uq}}{2 \\cdot ${v.ri} + ${v.rl}}$.`,
+          (v) => `Doppelte Spannung hinter doppeltem Innenwiderstand: $\\sym{I} = \\frac{2 \\cdot ${v.uq}}{2 \\cdot ${v.ri} + ${v.rl}}$.`,
         )
       : say(
-          (v) => `The same voltage behind half the inner resistance: $I = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; a little more than before.`,
-          (v) => `Dieselbe Spannung hinter halbem Innenwiderstand: $I = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; etwas mehr als vorher.`,
+          (v) => `The same voltage behind half the inner resistance: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; a little more than before.`,
+          (v) => `Dieselbe Spannung hinter halbem Innenwiderstand: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; etwas mehr als vorher.`,
         ),
   });
   stations.push({
@@ -760,48 +760,48 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     kind: 'A6',
     title: { en: 'The most power', de: 'Die größte Leistung' },
     question: {
-      en: 'With which load resistance $R_L$ would the battery give the most power to its load?',
-      de: 'Bei welchem Lastwiderstand $R_L$ gibt die Batterie die größte Leistung an die Last ab?',
+      en: 'With which load resistance $\\sym{RL}$ would the battery give the most power to its load?',
+      de: 'Bei welchem Lastwiderstand $\\sym{RL}$ gibt die Batterie die größte Leistung an die Last ab?',
     },
     check: {
       type: 'choice',
       options: random.shuffle([
-        { id: 'matched', text: { en: '$R_L = R_i$', de: '$R_L = R_i$' }, right: true },
+        { id: 'matched', text: { en: '$\\sym{RL} = \\sym{Ri}$', de: '$\\sym{RL} = \\sym{Ri}$' }, right: true },
         {
           id: 'small',
-          text: { en: '$R_L$ as small as possible', de: '$R_L$ so klein wie möglich' },
+          text: { en: '$\\sym{RL}$ as small as possible', de: '$\\sym{RL}$ so klein wie möglich' },
           why: {
-            en: 'At $R_L = 0$ the most current flows, but no voltage is left across the load: $P_L = 0$.',
-            de: 'Bei $R_L = 0$ fließt der größte Strom, aber an der Last liegt keine Spannung mehr: $P_L = 0$.',
+            en: 'At $\\sym{RL} = 0$ the most current flows, but no voltage is left across the load: $P_L = 0$.',
+            de: 'Bei $\\sym{RL} = 0$ fließt der größte Strom, aber an der Last liegt keine Spannung mehr: $P_L = 0$.',
           },
         },
         {
           id: 'large',
-          text: { en: '$R_L$ as large as possible', de: '$R_L$ so groß wie möglich' },
+          text: { en: '$\\sym{RL}$ as large as possible', de: '$\\sym{RL}$ so groß wie möglich' },
           why: {
-            en: 'A very large $R_L$ gets almost all of $U_q$, but hardly any current: $P_L$ goes to zero.',
-            de: 'Ein sehr großes $R_L$ bekommt fast die ganze $U_q$, aber kaum Strom: $P_L$ geht gegen null.',
+            en: 'A very large $\\sym{RL}$ gets almost all of $\\sym{Uq}$, but hardly any current: $P_L$ goes to zero.',
+            de: 'Ein sehr großes $\\sym{RL}$ bekommt fast die ganze $\\sym{Uq}$, aber kaum Strom: $P_L$ geht gegen null.',
           },
         },
         {
           id: 'same',
           text: { en: 'It makes no difference.', de: 'Das ist egal.' },
           why: {
-            en: '$P_L = R_L \\cdot I^2$ depends on $R_L$ both itself and through the current.',
-            de: '$P_L = R_L \\cdot I^2$ hängt von $R_L$ ab, direkt und über den Strom.',
+            en: '$P_L = \\sym{RL} \\cdot \\sym{I}^2$ depends on $\\sym{RL}$ both itself and through the current.',
+            de: '$P_L = \\sym{RL} \\cdot \\sym{I}^2$ hängt von $\\sym{RL}$ ab, direkt und über den Strom.',
           },
         },
       ]),
     },
     cards: ['power'],
     hints: [
-      { text: { en: 'What is $P_L$ at the two extremes, $R_L = 0$ and $R_L$ very large?', de: 'Wie groß ist $P_L$ an den beiden Enden, $R_L = 0$ und $R_L$ sehr groß?' } },
+      { text: { en: 'What is $P_L$ at the two extremes, $\\sym{RL} = 0$ and $\\sym{RL}$ very large?', de: 'Wie groß ist $P_L$ an den beiden Enden, $\\sym{RL} = 0$ und $\\sym{RL}$ sehr groß?' } },
       { text: { en: 'Both give zero; the most lies in between.', de: 'Beide ergeben null; das Größte liegt dazwischen.' }, card: 'power' },
-      { text: { en: 'The maximum lies where $R_L$ equals the inner resistance: load matching.', de: 'Das Maximum liegt dort, wo $R_L$ gleich dem Innenwiderstand ist: Leistungsanpassung.' } },
+      { text: { en: 'The maximum lies where $\\sym{RL}$ equals the inner resistance: load matching.', de: 'Das Maximum liegt dort, wo $\\sym{RL}$ gleich dem Innenwiderstand ist: Leistungsanpassung.' } },
     ],
     solution: {
-      en: 'At $R_L = R_i$ (load matching); then half of the power stays in the battery as heat.',
-      de: 'Bei $R_L = R_i$ (Leistungsanpassung); dann bleibt die Hälfte der Leistung als Wärme in der Batterie.',
+      en: 'At $\\sym{RL} = \\sym{Ri}$ (load matching); then half of the power stays in the battery as heat.',
+      de: 'Bei $\\sym{RL} = \\sym{Ri}$ (Leistungsanpassung); dann bleibt die Hälfte der Leistung als Wärme in der Batterie.',
     },
   });
   const plain = (x: number) => String(significant(x, 10));
@@ -819,12 +819,12 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     cards: ['power'],
     hints: [
       { text: { en: 'Which power does the battery convert, which does the load take?', de: 'Welche Leistung setzt die Batterie um, welche nimmt die Last auf?' } },
-      { text: { en: '$P_q = U_q \\cdot I$ and $P_L = U_{\\mathrm{Kl}} \\cdot I$.', de: '$P_q = U_q \\cdot I$ und $P_L = U_{\\mathrm{Kl}} \\cdot I$.' }, card: 'power' },
-      { text: { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}$' } },
+      { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'power' },
+      { text: { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$' } },
     ],
     solution: say(
-      (v) => `$\\eta = \\frac{R_L}{R_i + R_L} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
-      (v) => `$\\eta = \\frac{R_L}{R_i + R_L} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
+      (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
+      (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
     ),
   });
   return stations;
@@ -896,8 +896,8 @@ export function makeRealSource(random: Random, given: string): Worksheet {
               },
               {
                 text: {
-                  en: 'A source voltage with a resistor in series: the resistor takes $R_i \\cdot I$, more the more current flows.',
-                  de: 'Eine Quellenspannung mit einem Widerstand in Reihe: Der Widerstand nimmt $R_i \\cdot I$, umso mehr, je mehr Strom fließt.',
+                  en: 'A source voltage with a resistor in series: the resistor takes $\\sym{Ri} \\cdot \\sym{I}$, more the more current flows.',
+                  de: 'Eine Quellenspannung mit einem Widerstand in Reihe: Der Widerstand nimmt $\\sym{Ri} \\cdot \\sym{I}$, umso mehr, je mehr Strom fließt.',
                 },
               },
             ],

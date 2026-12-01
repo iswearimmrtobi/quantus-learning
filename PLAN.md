@@ -76,7 +76,7 @@ parts are which real component.
   - [x] Level 4: no hints, no locks, no solution offered
 - [x] 14.3 Warnings: a right answer may carry warnings; an amber note in the station card; counted
       in the Protokoll
-- [ ] 14.4 A5 typed "Gegeben"
+- [x] 14.4 A5 typed "Gegeben"
   - [x] ~~`define_variable` match arm~~: not needed, the lines are read with `evaluate` (see the rules)
   - [x] Accepted names per quantity (`Named.names`)
   - [x] The check: each line matched to a value of the text by the engine (10 000 mV counts as
@@ -87,7 +87,7 @@ parts are which real component.
   - [x] The learner's names: kept with the sheet's progress (in the right verdict of the station that
         took them, so the format stays); `\sym{key}` in station texts shows them
   - [x] Equations (A9) read the learner's names: they join the check's definitions
-  - [ ] B1 and B6 move to it
+  - [x] B1 and B6 move to it
 - [ ] 14.5 A28 "Gesucht"
   - [ ] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or
         another index a warning; tests

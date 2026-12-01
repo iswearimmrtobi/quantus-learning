@@ -12,11 +12,11 @@ import { Rich } from './Rich';
 import type { Route } from './route';
 import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
-import { NamesContext, useLearnT, useLocalized } from './texts';
+import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
-import { aliases, figureNames, learnerNames } from './worksheet/names';
+import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, current, FRESH, helpOffered, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
@@ -49,7 +49,7 @@ const FIGURE_ID = 'learn-figure';
  */
 export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route }: Props) {
   const t = useLearnT();
-  const local = useLocalized();
+  const localized = useLocalized();
   const device = useDevice();
   const aids = view.aids;
   /** As far as the learner got before, if this worksheet was worked on. */
@@ -77,6 +77,8 @@ export function WorksheetView({ worksheet, variants, given, drawnGiven, onGiven,
   const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
+  // The cards below get the names from the context; the sheet itself is outside it.
+  const local = (text: Localized) => withNames(localized(text), names);
   // Only a name changed makes new aliases: the context stays while the learner works on.
   const aliasKey = JSON.stringify(aliases(figureNames(worksheet), learnerNames(states)));
   const nameAliases = useMemo(() => JSON.parse(aliasKey) as Record<string, string>, [aliasKey]);

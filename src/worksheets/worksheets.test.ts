@@ -7,6 +7,7 @@ import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
 import { namesOf, type Station } from '../worksheet/model';
+import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
 
 beforeAll(loadEngineForTests);
@@ -60,6 +61,12 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
       const all = check.symbols.flatMap(namesOf);
       expect(new Set(all).size, all.join(' ')).toBe(all.length);
     }
+  });
+
+  it('writes \\sym{key} only for quantities the sheet names', () => {
+    const names = figureNames(worksheet);
+    const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
+    for (const text of texts) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
   });
 
   it('links only info cards it has', () => {
@@ -175,7 +182,7 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     const prose = texts.flatMap((t) => [t.en, t.de ?? '']);
     const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
     for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
-    for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg)\b/);
+    for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg|sym)\b/);
     for (const text of texts.flatMap((t) => [t.en, t.de ?? ''])) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
   });
 });
