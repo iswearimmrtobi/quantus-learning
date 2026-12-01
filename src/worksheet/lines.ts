@@ -1,4 +1,4 @@
-import type { TypedValue, Verdict, Warning } from './model';
+import { namesOf, type Named, type TypedValue, type Verdict, type Warning } from './model';
 
 /**
  * Typed lines (A5 typed, A28): one math field per line, `U_q = 10\,\mathrm{V}` or `I = ?`. The name
@@ -8,7 +8,7 @@ import type { TypedValue, Verdict, Warning } from './model';
 
 /** What is wrong with the lines; `n` counts, for "2 values are missing". */
 export interface LineProblem {
-  key: 'unreadable' | 'notGiven' | 'letter' | 'twice' | 'again' | 'missing';
+  key: 'unreadable' | 'notGiven' | 'letter' | 'twice' | 'again' | 'missing' | 'missingAsked';
   n?: number;
 }
 
@@ -88,4 +88,48 @@ export function judgeGiven(items: TypedValue[], lines: { k: number; split: Split
     if (!accepted.some((name) => plainName(name) === plainName(split!.name))) warnings.push({ kind: 'otherName', name: split!.name, usual: accepted[0] });
   }
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names };
+}
+
+/** A28: a line naming what is asked, `I` or `I = ?`; its name, or null if it is not one. */
+export function askedName(latex: string): string | null {
+  const name = latex.replace(/=\s*(\\[,;: ]\s*)*\?\s*$/, '').trim();
+  return isName(name) ? name : null;
+}
+
+/**
+ * A28: the quantities asked, a line each. Right if every one is there; under another index it is
+ * a warning, as is a quantity named that is not asked. A name twice or a line that names nothing
+ * is an error.
+ */
+export function judgeAsked(quantities: Named[], typed: string[]): Verdict {
+  const problems: LineProblem[] = [];
+  const wrong = new Set<string>();
+  const add = (key: LineProblem['key'], k?: number, n?: number) => {
+    if (!problems.some((p) => p.key === key)) problems.push(n === undefined ? { key } : { key, n });
+    if (k !== undefined) wrong.add(String(k));
+  };
+  const lines = filled(typed).map(({ line, k }) => ({ k, name: askedName(line) }));
+  for (const { k, name } of lines) if (!name) add('unreadable', k);
+  const named = lines.filter((l): l is { k: number; name: string } => l.name !== null);
+  named.forEach((a, i) => named.slice(i + 1).forEach((b) => plainName(a.name) === plainName(b.name) && (add('twice', a.k), add('twice', b.k))));
+  // Each line to a quantity: by one of its names, else by its letter.
+  const taken = new Map<string, string>();
+  const warnings: Warning[] = [];
+  const free = (q: Named) => !taken.has(q.id);
+  for (const { name } of named) {
+    const exact = quantities.find((q) => free(q) && namesOf(q).some((n) => plainName(n) === plainName(name)));
+    if (exact) taken.set(exact.id, name);
+  }
+  for (const { name } of named) {
+    if ([...taken.values()].some((n) => plainName(n) === plainName(name))) continue;
+    const same = quantities.find((q) => free(q) && namesOf(q).some((n) => letterOf(n) === letterOf(name)));
+    if (same) {
+      taken.set(same.id, name);
+      warnings.push({ kind: 'otherName', name, usual: namesOf(same)[0] });
+    } else warnings.push({ kind: 'extra', name });
+  }
+  const missing = quantities.filter(free).length;
+  if (missing) add('missingAsked', undefined, missing);
+  if (problems.length) return { kind: 'lines', problems, wrong: [...wrong] };
+  return { kind: 'right', ...(warnings.length ? { warnings } : {}), names: Object.fromEntries(taken) };
 }

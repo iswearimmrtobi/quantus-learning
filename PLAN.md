@@ -89,7 +89,7 @@ parts are which real component.
   - [x] Equations (A9) read the learner's names: they join the check's definitions
   - [x] B1 and B6 move to it
 - [ ] 14.5 A28 "Gesucht"
-  - [ ] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or
+  - [x] Check: the quantities asked, as symbols (`I`, `I = ?`); missing is an error, extra or
         another index a warning; tests
   - [ ] Input (the same lines); its names join the learner's names
   - [ ] B1 and B6; the calculations of part a) come after it

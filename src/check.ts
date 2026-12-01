@@ -5,7 +5,7 @@ import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkComponent, checkI
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
-import { filled, judgeGiven, splitLine } from './worksheet/lines';
+import { filled, judgeAsked, judgeGiven, splitLine } from './worksheet/lines';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
 
@@ -275,7 +275,7 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
     case 'given':
       return checkGiven(wanted.items, answer as string[]);
     case 'asked':
-      return { kind: 'waiting' };
+      return judgeAsked(wanted.quantities, answer as string[]);
     case 'tendency': {
       const right = await tendencies(wanted, context);
       return right ? checkItems(right, answer as Record<string, string>) : { kind: 'waiting' };

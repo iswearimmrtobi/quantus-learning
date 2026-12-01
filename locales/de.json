@@ -169,6 +169,8 @@
     "lines.again": "Zwei rote Zeilen geben denselben Wert: Der Text gibt ihn einmal.",
     "lines.missing": "Es fehlen noch {n} Werte aus dem Text.",
     "lines.missing.one": "Es fehlt noch ein Wert aus dem Text.",
+    "lines.missingAsked": "Es fehlen noch {n} gesuchte Größen.",
+    "lines.missingAsked.one": "Es fehlt noch eine gesuchte Größe.",
     "lines.add": "+ Zeile (Enter)",
     "protocol.copy": "Protokoll kopieren",
     "protocol.copied": "Kopiert",
