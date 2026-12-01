@@ -97,12 +97,38 @@ export function recordSheet(
       missed: shown.filter((s) => missed(sheet.states[s.id])).map((s) => s.kind),
     };
   }
-  const sheets = Object.fromEntries(
-    Object.entries({ ...progress.sheets, [key]: next })
+  return { ...progress, sheets: newest({ ...progress.sheets, [key]: next }), lessons };
+}
+
+/** The worksheets kept: the newest `SHEETS_KEPT`. */
+const newest = (sheets: Record<string, SheetProgress>) =>
+  Object.fromEntries(
+    Object.entries(sheets)
       .sort(([, a], [, b]) => b.updated - a.updated)
       .slice(0, SHEETS_KEPT),
   );
-  return { ...progress, sheets, lessons };
+
+/** The progress as a file's text, to keep it or take it to another browser. */
+export const exportText = (progress: Progress) => JSON.stringify({ app: 'quantus-learning', ...progress }, null, 1);
+
+/**
+ * `current` with the progress of a file added: of a worksheet in both, the one worked on last;
+ * of a lesson, the more worksheets finished and the stations missed on the last one. Null if the
+ * file holds no progress of this version.
+ */
+export function importText(current: Progress, text: string): Progress | null {
+  const imported = parseProgress(text);
+  if (!imported) return null;
+  const sheets = { ...current.sheets };
+  for (const [key, sheet] of Object.entries(imported.sheets)) if (!sheets[key] || sheets[key].updated < sheet.updated) sheets[key] = sheet;
+  const lessons = { ...current.lessons };
+  for (const [id, lesson] of Object.entries(imported.lessons)) {
+    const own = lessons[id];
+    lessons[id] = own
+      ? { finished: Math.max(own.finished, lesson.finished), ...(own.last >= lesson.last ? { last: own.last, missed: own.missed } : { last: lesson.last, missed: lesson.missed }) }
+      : lesson;
+  }
+  return { version: PROGRESS_VERSION, sheets: newest(sheets), lessons };
 }
 
 /** A finished worksheet: every station shown is done. */

@@ -1,5 +1,7 @@
 import { LANGUAGE_NAMES, LANGUAGES } from '@quantus/i18n';
 import { SYSTEM_THEME } from '@quantus/theme';
+import { useRef, useState } from 'react';
+import { exportText, importText, loadProgress, saveProgress } from './progress';
 import { AIDS_OFF, AIDS_ON, type Aids, type LearnSettings } from './settings';
 import { useLearnT } from './texts';
 
@@ -59,6 +61,44 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
           <button onClick={() => set({ aids: AIDS_OFF })}>{t('aids.none')}</button>
         </div>
       </fieldset>
+      <ProgressFile />
     </aside>
+  );
+}
+
+/** The progress saved as a file, and loaded from one: added to what this browser has. */
+function ProgressFile() {
+  const t = useLearnT();
+  const [message, setMessage] = useState<string | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([exportText(loadProgress())], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `quantus-learning-${new Date().toISOString().slice(0, 10)}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  const load = async (file: File | undefined) => {
+    if (!file) return;
+    const merged = importText(loadProgress(), await file.text());
+    if (merged) saveProgress(merged);
+    setMessage(merged ? t('progress.imported') : t('progress.unreadable'));
+  };
+  return (
+    <fieldset>
+      <legend>{t('progress')}</legend>
+      <p className="learn-muted">{t('progress.hint')}</p>
+      <div className="learn-row">
+        <button onClick={save}>{t('progress.export')}</button>
+        <button onClick={() => input.current?.click()}>{t('progress.import')}</button>
+        <input ref={input} type="file" accept="application/json,.json" hidden onChange={(e) => void load(e.target.files?.[0]).then(() => (e.target.value = ''))} />
+      </div>
+      {message && (
+        <p className="learn-muted" role="status">
+          {message}
+        </p>
+      )}
+    </fieldset>
   );
 }

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   EMPTY_PROGRESS,
+  exportText,
+  importText,
   loadProgress,
   parseProgress,
   PROGRESS_VERSION,
@@ -67,5 +69,17 @@ describe('progress', () => {
   it('keys a worksheet by lesson, seed and what is given', () => {
     expect(sheetKey('series', '42', null)).not.toBe(sheetKey('series', '42', 'current'));
     expect(sheetKey('mixed', '42', null, ['B1', 'B4'])).toBe('mixed|42||B1,B4');
+  });
+
+  it('goes out as a file and comes back, merged with what is there', () => {
+    const done = { a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true } };
+    const here = recordSheet(recordSheet(EMPTY_PROGRESS, 'both', sheet(), shown, 10), 'here', sheet(done), shown, 11);
+    const there = recordSheet(recordSheet(EMPTY_PROGRESS, 'both', sheet({ a: { ...FRESH, tries: 1 } }), shown, 20), 'there', sheet(), shown, 21);
+    const merged = importText(here, exportText(there))!;
+    expect(Object.keys(merged.sheets).sort()).toEqual(['both', 'here', 'there']);
+    expect(merged.sheets.both.updated).toBe(20);
+    expect(merged.lessons.series.finished).toBe(1);
+    expect(importText(here, exportText(EMPTY_PROGRESS))).toEqual(here);
+    expect(importText(here, '{"version": 99}')).toBeNull();
   });
 });
