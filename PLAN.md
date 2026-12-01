@@ -32,14 +32,14 @@ generated Kirchhoff family and B6's arrows.
 
 ## M6 Drawing it yourself: what is left
 
-- [ ] 6.8 B10 Kirchhoff's rules, generated (replaces the written-out `kirchhoff.ts`)
-  - [ ] Scenarios: jump-starting a car, solar panel charging a battery with a load, two chargers
+- [x] 6.8 B10 Kirchhoff's rules, generated (replaces the written-out `kirchhoff.ts`)
+  - [x] Scenarios: jump-starting a car, solar panel charging a battery with a load, two chargers
         in parallel, …
-  - [ ] Gegeben variants
-  - [ ] Worksheet: A3, A4, A2, A8, A9, A10, A12, A13
-  - [ ] Info cards: junction rule, loop rule, reference arrow systems
-  - [ ] Phone check
-  - [ ] Generator tests
+  - [x] Gegeben variants
+  - [x] Worksheet: A3, A4, A2, A8, A9, A10, A12, A13
+  - [x] Info cards: junction rule, loop rule, reference arrow systems
+  - [x] Phone check
+  - [x] Generator tests
 - [ ] 6.9 B6 gets A2 and A8 (its loop rule gives the terminal voltage, so the arrows belong to it)
 
 ## M14 Difficulty levels: the learner reads, names and draws

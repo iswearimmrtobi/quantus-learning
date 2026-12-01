@@ -44,7 +44,7 @@ and `vite build`.
   stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: one
   `WorksheetGenerator` per task family, `make(random, given)` drawing scenario, values and circuit
   from the URL's seed and the "Gegeben" variant, with its `*.test.ts` checking a sample of seeds
-  against the engine; `kirchhoff.ts` is still written out), the generator core (`src/generate/`:
+  against the engine), the generator core (`src/generate/`:
   seeded `Random`, E-series and battery values written exactly for Quantus, series/parallel
   networks laid out as a framed loop on the grid), answer checking
   (`src/check.ts`: every station kind; a value by the engine's `answer / expected`, a dimensionless
