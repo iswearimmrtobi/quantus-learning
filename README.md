@@ -21,6 +21,11 @@
 
 </div>
 
+> [!WARNING]
+> **Beta.** Quantus Learning is not finished: topics, tasks and checks are still being added and
+> changed, and they can contain mistakes. It does not replace a teacher or a textbook; check
+> important results yourself. Progress kept in the browser may not carry over to later versions.
+
 ---
 
 Quantus Learning is a set of electronics worksheets for DC circuits. Every time a topic is opened it
