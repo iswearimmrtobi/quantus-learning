@@ -5,7 +5,7 @@ import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
-import type { DrawnCircuit } from './draw';
+import type { DrawnCircuit, DrawProblem } from './draw';
 import type { LineProblem } from './lines';
 import type { Reduction, StepError } from './reduce';
 
@@ -375,9 +375,12 @@ export const onFigure = (check: Check): check is Extract<Check, { type: (typeof 
 export type Verdict =
   /**
    * Right, perhaps with warnings: what counts but is not as the figure has it. `names`: the
-   * learner's names for quantities (A5 typed, A28), by the quantity's key.
+   * learner's names for quantities (A5 typed, A28) and parts (A27), by the quantity's key or the
+   * part's id; `parts` (A27): the learner's part for each part of the worksheet, by id.
    */
-  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string> }
+  | { kind: 'right'; warnings?: Warning[]; names?: Record<string, string>; parts?: Record<string, string> }
+  /** A27: what keeps the drawing from being the circuit of the text. */
+  | { kind: 'drawing'; problem: DrawProblem }
   /** Typed lines (A5 typed, A28): what is wrong with them, and which lines are (by index). */
   | { kind: 'lines'; problems: LineProblem[]; wrong: string[] }
   | { kind: 'wrong' | 'waiting' | 'noUnit' | 'dimension' | 'sign' | 'prefix' | 'rounded' }

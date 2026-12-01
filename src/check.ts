@@ -5,6 +5,8 @@ import { BALANCE, cellsVerdict, checkAssign, checkChoice, checkComponent, checkI
 import { equationRequest, equationVerdict } from './worksheet/equations';
 import { isReduced, networkOf, replay, type Reduction } from './worksheet/reduce';
 import { checkArrows, checkJunctions, checkLoops, checkSigns, toLearnerRequest, type Drawing } from './worksheet/drawing';
+import { invoke } from '@tauri-apps/api/core';
+import { judgeDrawing, type Comparison, type DrawnCircuit } from './worksheet/draw';
 import { filled, judgeAsked, judgeGiven, splitLine } from './worksheet/lines';
 import type { Answer, Change, Check, OwnAnswer, Quantity, Reading, Requirement, SourceQuantity, Tendency, TypedValue, ValueCheck, Verdict } from './worksheet/model';
 import type { Point } from '@quantus/schematic/geometry';
@@ -196,6 +198,16 @@ export async function check(answer: string, wanted: ValueCheck, context: Context
   return { kind: 'wrong' };
 }
 
+/** A27: the circuit drawn compared with the worksheet's by Quantus, then its frames and names judged. */
+export async function checkDrawing(wanted: Check & { type: 'draw' }, drawn: DrawnCircuit): Promise<Verdict> {
+  try {
+    const request = { reference: toKirchhoffRequest(wanted.circuit).elements, learner: toKirchhoffRequest(drawn.elements).elements };
+    return judgeDrawing(wanted, drawn, await invoke<Comparison>('compare_circuits', { request }));
+  } catch (error) {
+    return { kind: 'unreadable', reason: error instanceof ApiError ? error.message : ((error as { error?: string }).error ?? String(error)) };
+  }
+}
+
 /** A value of the text as the engine reads it: the English form, with a decimal point. */
 const plainValue = (value: string | Localized) => (typeof value === 'string' ? value : value.en);
 
@@ -277,7 +289,7 @@ export async function checkStation(wanted: Check, answer: Answer, context: Conte
     case 'asked':
       return judgeAsked(wanted.quantities, answer as string[]);
     case 'draw':
-      return { kind: 'waiting' };
+      return checkDrawing(wanted, answer as DrawnCircuit);
     case 'tendency': {
       const right = await tendencies(wanted, context);
       return right ? checkItems(right, answer as Record<string, string>) : { kind: 'waiting' };

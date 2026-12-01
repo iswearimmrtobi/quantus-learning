@@ -1,7 +1,7 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
-import type { Station, Worksheet, WorksheetFrame } from './model';
+import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
  * A27 "Draw the circuit from the text" (levels 3 and 4): the learner draws the worksheet's circuit
@@ -52,4 +52,66 @@ export function drawStation(worksheet: Worksheet): Station {
     ],
     solution: { en: 'The circuit as the figure shows it.', de: 'Die Schaltung, wie das Schaltbild sie zeigt.' },
   };
+}
+
+/** What Quantus's `compare_circuits` answers. */
+export interface Comparison {
+  mapping: Record<string, string> | null;
+  difference: { kind: 'missing' | 'extra' | 'connection'; part: string } | { kind: 'value'; part: string; reference: string } | null;
+}
+
+/** What is wrong with a drawing: the circuit (with the part, the reference's for one missing) or a frame. */
+export type DrawProblem =
+  | { kind: 'missing'; part: string; partKind: string }
+  | { kind: 'extra' | 'value' | 'connection'; part: string }
+  | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] };
+
+/** The letters a part's name may start with, by its kind. */
+const LETTERS: Partial<Record<EditorKind, string[]>> = { resistor: ['R'], voltageSource: ['U', 'V', 'E'], currentSource: ['I'] };
+
+/** A part's name as a symbol: `Ri` as `R_{i}`, `R1` as `R_{1}`, `R` as it is. */
+export const partSymbol = (id: string) => (id.length > 1 ? `${id[0]}_{${id.slice(1)}}` : id);
+
+const label = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+
+/**
+ * A27: the drawing judged, once Quantus has compared its circuit with the reference. Then each
+ * frame of the reference must be drawn around the same parts (wires aside), its label one of the
+ * frame's labels in any language. A part's name with a letter unusual for its kind is a warning.
+ * Right, the verdict carries the pairing (`parts`, reference part → learner's) and the learner's
+ * names for the parts they renamed.
+ */
+export function judgeDrawing(check: { circuit: EditorElement[]; frames: WorksheetFrame[] }, drawn: DrawnCircuit, comparison: Comparison): Verdict {
+  const { mapping, difference } = comparison;
+  if (difference || !mapping) {
+    const found = difference ?? { kind: 'connection' as const, part: '' };
+    const problem: DrawProblem =
+      found.kind === 'missing' ? { kind: 'missing', part: found.part, partKind: check.circuit.find((e) => e.id === found.part)?.kind ?? '' } : { kind: found.kind, part: found.part };
+    return { kind: 'drawing', problem };
+  }
+  const parts = (members: string[], map: (id: string) => string | undefined) =>
+    new Set(members.flatMap((id) => {
+      const mapped = map(id);
+      return mapped ? [mapped] : [];
+    }));
+  for (const frame of check.frames) {
+    const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && e.kind !== 'wire') ? id : undefined));
+    if (!wanted.size) continue;
+    const names = Object.values(frame.label).map(label);
+    const drawnFrame = drawn.frames.find((f) => names.includes(label(f.label)));
+    if (!drawnFrame) return { kind: 'drawing', problem: { kind: 'frameMissing', label: frame.label } };
+    const got = parts(drawnFrame.members, (id) => mapping[id]);
+    if (got.size !== wanted.size || [...wanted].some((id) => !got.has(id))) return { kind: 'drawing', problem: { kind: 'frameMembers', label: frame.label } };
+  }
+  const warnings: Warning[] = [];
+  const names: Record<string, string> = {};
+  const pairs: Record<string, string> = {};
+  for (const [mine, theirs] of Object.entries(mapping)) {
+    pairs[theirs] = mine;
+    if (mine !== theirs) names[theirs] = partSymbol(mine);
+    const kind = check.circuit.find((e) => e.id === theirs)?.kind;
+    const letters = kind && LETTERS[kind];
+    if (letters && !letters.includes(mine[0])) warnings.push({ kind: 'partName', name: partSymbol(mine) });
+  }
+  return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs };
 }

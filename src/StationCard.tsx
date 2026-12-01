@@ -85,6 +85,18 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t('build.unsolved', { reason: verdict.reason });
     case 'component':
       return local(verdict.why);
+    case 'drawing': {
+      const problem = verdict.problem;
+      switch (problem.kind) {
+        case 'frameMissing':
+        case 'frameMembers':
+          return t(`draw.${problem.kind}`, { label: local(problem.label) });
+        case 'missing':
+          return t('draw.missing', { kind: t(`draw.kind.${problem.partKind}` as LearnKey) });
+        default:
+          return t(`draw.${problem.kind}`, { part: problem.part });
+      }
+    }
     case 'lines':
       return verdict.problems.map((p) => t(`lines.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     case 'marks':

@@ -102,7 +102,7 @@ parts are which real component.
 - [ ] 14.7 A27 Draw the circuit from the text (level 3 and 4)
   - [x] Station first on the sheet; the figure hidden until it is solved
   - [x] The editor empty, the family's palette, the scenario's real components as frame labels
-  - [ ] Check: the circuit by 14.6, each frame with the right members and label; part names as in
+  - [x] Check: the circuit by 14.6, each frame with the right members and label; part names as in
         the rules; tests
   - [ ] `renameParts(worksheet, mapping)`: every part a check refers to, renamed to the learner's;
         a test per check kind
