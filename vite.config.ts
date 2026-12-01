@@ -22,6 +22,27 @@ const fontLicences = (): Plugin => ({
 });
 
 /**
+ * THIRD-PARTY-LICENSES.md (`npm run licenses`) goes with the site, as text a browser shows, and
+ * the footer links it.
+ */
+const thirdPartyLicenses = (): Plugin => {
+  const file = here('./THIRD-PARTY-LICENSES.md');
+  return {
+    name: 'third-party-licenses',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        if (!request.url?.endsWith('/licenses/THIRD-PARTY-LICENSES.txt')) return next();
+        response.setHeader('Content-Type', 'text/plain; charset=utf-8');
+        response.end(readFileSync(file));
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'licenses/THIRD-PARTY-LICENSES.txt', source: readFileSync(file) });
+    },
+  };
+};
+
+/**
  * MathLive (the equation input) fetches its fonts by URL from `fonts/` next to the page: served
  * from its package in development, copied into the build.
  */
@@ -48,7 +69,7 @@ const mathliveFonts = (): Plugin => {
 export default defineConfig({
   // Served at the root of learn.tobifrosch.dev.
   base: process.env.BASE_PATH ?? '/',
-  plugins: [react(), fontLicences(), mathliveFonts()],
+  plugins: [react(), fontLicences(), thirdPartyLicenses(), mathliveFonts()],
   define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion) },
   resolve: {
     alias: {

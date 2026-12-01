@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "engine": "node scripts/build-engine.mjs",
+    "licenses": "node scripts/third-party-licenses.mjs",
     "dev": "npm run engine && vite",
     "build": "npm run engine && vite build",
     "preview": "vite preview",

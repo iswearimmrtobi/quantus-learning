@@ -154,6 +154,10 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           Quantus
         </a>
         {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
+        {' · '}
+        <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
+          {t('footer.licenses')}
+        </a>
       </footer>
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
     </div>
