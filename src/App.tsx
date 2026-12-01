@@ -60,11 +60,11 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : WORKSHEETS.find((w) => w.id === route.id);
   const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
   const seed = route.kind !== 'lessons' ? route.seed : undefined;
-  // A lesson opened without a seed gets one, so its link gives the same task again; a practice
+  // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
   // without families draws from the ones done, or the first if none is.
   useEffect(() => {
-    if (route.kind !== 'lesson') return;
-    if (route.id === PRACTICE_ID && !route.from?.length) {
+    if (route.kind === 'lessons') return;
+    if (route.kind === 'lesson' && route.id === PRACTICE_ID && !route.from?.length) {
       const done = [...familiesDone(progress, WORKSHEETS)];
       replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [WORKSHEETS[0].family] });
     } else if ((generator || examGenerator) && !route.seed) replace({ ...route, seed: newSeed() });
