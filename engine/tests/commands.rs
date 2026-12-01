@@ -54,6 +54,21 @@ fn writes_the_loop_rule_in_the_learners_arrows() {
 }
 
 #[test]
+fn compares_a_drawing_with_the_circuit_it_should_be() {
+    let loop_of = |source: &str, resistor: &str, x: i64| {
+        json!([
+            { "id": source, "kind": "voltageSource", "u": "10V", "pa": { "x": x, "y": 0 }, "pb": { "x": x, "y": 4 } },
+            { "id": resistor, "kind": "resistor", "r": "5\\Omega", "pa": { "x": x + 4, "y": 0 }, "pb": { "x": x + 4, "y": 4 } },
+            { "id": "W1", "kind": "wire", "pa": { "x": x, "y": 0 }, "pb": { "x": x + 4, "y": 0 } },
+            { "id": "W2", "kind": "wire", "pa": { "x": x, "y": 4 }, "pb": { "x": x + 4, "y": 4 } }
+        ])
+    };
+    let answer = call("compare_circuits", json!({ "request": { "reference": loop_of("V1", "R1", 0), "learner": loop_of("Uq", "RL", 8) } })).unwrap();
+    assert_eq!(answer["mapping"]["RL"], "R1", "{answer}");
+    assert!(answer["difference"].is_null());
+}
+
+#[test]
 fn has_the_built_in_themes() {
     let theme = call("theme", json!({ "id": "dark" })).unwrap();
     assert_eq!(theme["dark"], true);
