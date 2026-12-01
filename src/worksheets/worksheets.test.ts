@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
-import { expectedOf, tendencies, type Context } from '../check';
+import { checkBuild, curveAt, expectedOf, tendencies, type Context } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
-import { withRightModels } from '../worksheet/answers';
+import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
 import type { Station } from '../worksheet/model';
 import { WORKSHEETS } from '.';
 
@@ -21,6 +21,12 @@ const checkTexts = ({ check }: Station): Localized[] => {
       return check.items.flatMap((i) => (i.note ? [i.note] : []));
     case 'choice':
       return check.options.flatMap((o) => [o.text, ...(o.why ? [o.why] : [])]);
+    case 'component':
+      return [...check.options.map((o) => o.label), check.why.low, check.why.high, ...(check.why.best ? [check.why.best] : [])];
+    case 'order':
+      return check.steps.map((s) => s.text);
+    case 'build':
+      return check.requirements.map((r) => r.text);
     default:
       return [];
   }
@@ -40,7 +46,9 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
   const cards = new Set(worksheet.cards.map((c) => c.id));
 
   it('gives stations unique ids and builds only on stations that exist', () => {
-    const ids = stations.map((s) => s.id);
+    // A station offered instead takes the place, and the id, of the one it replaces.
+    const ids = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].map((s) => s.id);
+    for (const station of stations) expect(ids, station.id).toContain(station.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const station of stations) for (const id of station.after ?? []) expect(ids, station.id).toContain(id);
   });
@@ -107,6 +115,34 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
         expect(Number.isFinite(Number(value!.value)), station.id).toBe(true);
       }
       if (check.type === 'tendency') expect(await tendencies(check, context), station.id).not.toBeNull();
+    }
+  });
+
+  it('works with the circuit as it asks: a circuit to build has one that does, offered instead off a desktop', async () => {
+    for (const station of stations) {
+      const { check } = station;
+      if (check.type === 'build') {
+        expect(await checkBuild(check, check.example), station.id).toEqual({ kind: 'right' });
+        expect(station.devices, station.id).toEqual(['desktop']);
+        expect(station.instead, station.id).toBeTruthy();
+      }
+      if (check.type === 'component') expect(rightComponent(check), station.id).not.toBeNull();
+      if (check.type === 'order') {
+        expect([...check.start].sort(), station.id).toEqual(check.steps.map((s) => s.id).sort());
+        expect(checkOrder(check, check.start).kind, station.id).not.toBe('right');
+      }
+      if (check.type === 'sketch') {
+        const ys = await curveAt(check.plot.latex, check.xs);
+        for (const y of ys ?? [NaN]) expect(y >= check.plot.y.min && y <= check.plot.y.max, `${station.id} ${y}`).toBe(true);
+      }
+      if (station.slider) {
+        const { min, max, start } = station.slider;
+        expect(start >= min && start <= max, station.id).toBe(true);
+      }
+      if (station.plot) {
+        const [y] = (await curveAt(station.plot.latex, [(station.plot.x.min + station.plot.x.max) / 2])) ?? [NaN];
+        expect(Number.isFinite(y), station.id).toBe(true);
+      }
     }
   });
 

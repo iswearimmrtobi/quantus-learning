@@ -1,8 +1,11 @@
-import { loop, part, series, type Net } from '../generate/circuit';
+import type { EditorElement } from '@quantus/circuit/model';
+import { loop, parallel, part, series, type Net } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Change, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
+import type { Change, ChoiceOption, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
+import { buildStation, withoutWires } from './building';
+import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from './components';
 import { OHM, POWER, SERIES_CARD } from './cards';
 import { CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { writer } from './text';
@@ -537,7 +540,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
             de: `Berechnen Sie den Gesamtwiderstand, den Strom und die Spannung an $${measured.symbol}$.`,
           };
 
-  return {
+  const sheet: Worksheet = {
     id: 'series',
     family: 'B4',
     title: { en: 'Series connection', de: 'Reihenschaltung' },
@@ -570,6 +573,161 @@ export function makeSeries(random: Random, given: string): Worksheet {
     further: [breakStation(random, scenario)],
     cards: [SERIES_CARD, OHM, POWER],
   };
+  // Drawn after the rest, so that a seed gives the stations above as it did before these came.
+  const building = buildingFor(random, scenario, c, links, circuit.elements, say);
+  sheet.parts.push({
+    title: { en: 'c) Working with the circuit', de: 'c) Mit der Schaltung arbeiten' },
+    stations: [...(building ? [building] : []), componentFor(scenario, c)],
+  });
+  return sheet;
+}
+
+/**
+ * A15: the chain built again with its missing part, so that the current is right; where the task
+ * leaves one part open. Not for the fairy lights, whose lamps are all alike.
+ */
+function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof drawChain>, links: Net[], elements: EditorElement[], say: Say): Station | null {
+  if (scenario.id === 'lights') return null;
+  const missing = scenario.unknown[0];
+  const link = c.links.find((l) => l.id === missing)!;
+  const index = c.links.indexOf(link);
+  const supply = part({ id: SOURCE, kind: 'voltageSource', u: c.exactU });
+  const others = links.filter((_, k) => k !== index).reverse();
+  const options: ChoiceOption[] = [
+    { id: 'series', text: { en: `$${link.symbol}$ in series with the rest`, de: `$${link.symbol}$ in Reihe mit dem Rest` }, picture: elements, right: true },
+    {
+      id: 'parallel',
+      text: { en: `$${link.symbol}$ in parallel with the rest`, de: `$${link.symbol}$ parallel zum Rest` },
+      picture: loop(supply, parallel([series(others), links[index]])).elements,
+      why: {
+        en: `In parallel, $${link.symbol}$ does not hold back the current through the rest: each branch takes the full supply voltage.`,
+        de: `Parallel hemmt $${link.symbol}$ den Strom durch den Rest nicht: Jeder Zweig bekommt die volle Versorgungsspannung.`,
+      },
+    },
+    {
+      id: 'without',
+      text: { en: `Without $${link.symbol}$`, de: `Ohne $${link.symbol}$` },
+      picture: loop(supply, others.length > 1 ? series(others) : others[0]).elements,
+      why: { en: `Without $${link.symbol}$ the current is larger than asked.`, de: `Ohne $${link.symbol}$ ist der Strom größer als verlangt.` },
+    },
+  ];
+  const current = say(
+    (v) => `The current is $I = ${v.i}$, to within 2 %.`,
+    (v) => `Es fließen $I = ${v.i}$, auf 2 % genau.`,
+  );
+  return buildStation({
+    id: 'build',
+    title: { en: `Build it with $${link.symbol}$`, de: `Mit $${link.symbol}$ aufbauen` },
+    question: {
+      en: `The supply and the other parts are there. Add $${link.symbol}$ with the value it needs, and wire the chain up.`,
+      de: `Die Versorgung und die anderen Bauteile sind da. Ergänze $${link.symbol}$ mit dem nötigen Wert, und verdrahte die Reihe.`,
+    },
+    start: withoutWires(elements).filter((e) => e.id !== missing),
+    palette: ['resistor', 'wire'],
+    requirements: [{ part: SOURCE, quantity: 'current', min: engine(amperes(significant(c.i * 0.98, 12))), max: engine(amperes(significant(c.i * 1.02, 12))), text: current }],
+    example: elements,
+    cards: ['series'],
+    hints: [
+      { text: { en: 'Which voltage is left for the missing part?', de: 'Welche Spannung bleibt für das fehlende Bauteil?' } },
+      { text: { en: 'In series all parts carry the same current; the voltages add up to $U$.', de: 'In Reihe führen alle Bauteile denselben Strom; die Spannungen ergeben zusammen $U$.' }, card: 'series' },
+      { text: { en: `$${link.symbol} = \frac{U_{${link.symbol.slice(2)}}}{I}$, then draw it in line with the others.`, de: `$${link.symbol} = \frac{U_{${link.symbol.slice(2)}}}{I}$, dann in eine Reihe mit den anderen zeichnen.` } },
+    ],
+    solution: { en: `$${link.symbol}$ in series with the rest, with the value the task gives or works out.`, de: `$${link.symbol}$ in Reihe mit dem Rest, mit dem Wert, den die Aufgabe nennt oder ergibt.` },
+    choose: {
+      question: { en: `Which circuit gives the current $I$ with $${link.symbol}$?`, de: `Welche Schaltung ergibt mit $${link.symbol}$ den Strom $I$?` },
+      options: random.shuffle(options),
+    },
+  });
+}
+
+/** A21: what the chain needs bought: a supply, a fuse or a resistor's power rating. */
+function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Station {
+  const better = { en: 'That one would do, but a smaller one does too.', de: 'Der ginge, aber ein kleinerer reicht auch.' };
+  switch (scenario.id) {
+    case 'led': {
+      const led = c.links.find((l) => l.drop)!;
+      const power = significant((c.u - led.value) * c.i, 12);
+      return componentStation({
+        id: 'rating',
+        title: { en: 'Power rating of $R_v$', de: 'Belastbarkeit von $R_v$' },
+        question: {
+          en: 'A resistor is sold by the power it may take. Which rating is the smallest that is at least twice what $R_v$ takes, so it stays cool?',
+          de: 'Einen Widerstand kauft man nach der Leistung, die er verträgt. Welche Belastbarkeit ist die kleinste, die mindestens doppelt so groß ist wie die Leistung an $R_v$, damit er kühl bleibt?',
+        },
+        ratings: RESISTOR_WATTS,
+        need: 2 * power,
+        unit: 'W',
+        why: { low: { en: 'Less than twice the power $R_v$ takes: it would get too hot.', de: 'Weniger als das Doppelte der Leistung an $R_v$: Er würde zu heiß.' }, high: better, best: better },
+        cards: ['power'],
+        hints: [
+          { text: { en: 'Which power does $R_v$ take?', de: 'Welche Leistung nimmt $R_v$ auf?' } },
+          { text: { en: '$P_v = U_v \cdot I$, with $U_v = U - U_F$.', de: '$P_v = U_v \cdot I$, mit $U_v = U - U_F$.' }, card: 'power' },
+          { text: { en: 'Double it, and take the next rating up.', de: 'Verdopple sie, und nimm die nächstgrößere Belastbarkeit.' } },
+        ],
+        solution: { en: 'The smallest rating of at least $2 \cdot (U - U_F) \cdot I$.', de: 'Die kleinste Belastbarkeit von mindestens $2 \cdot (U - U_F) \cdot I$.' },
+      });
+    }
+    case 'heater':
+      return componentStation({
+        id: 'rating',
+        title: { en: 'The fuse of the seat heater', de: 'Die Sicherung der Sitzheizung' },
+        question: {
+          en: 'The heater gets its own blade fuse. Which is the smallest that carries its current on the low stage?',
+          de: 'Die Heizung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die ihren Strom auf der kleinen Stufe trägt?',
+        },
+        ratings: BLADE_FUSES,
+        need: c.i,
+        unit: 'A',
+        why: { low: { en: 'The heater draws more: this fuse would blow.', de: 'Die Heizung zieht mehr: Diese Sicherung brennt durch.' }, high: better, best: better },
+        cards: ['series'],
+        hints: [
+          { text: { en: 'Which current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
+          { text: { en: 'The chain’s current: the same in every part.', de: 'Der Strom der Reihe: in jedem Bauteil derselbe.' }, card: 'series' },
+          { text: { en: 'Take the smallest fuse that is at least that current.', de: 'Nimm die kleinste Sicherung, die mindestens diesen Strom hat.' } },
+        ],
+        solution: { en: 'The smallest blade fuse of at least $I = \frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung von mindestens $I = \frac{U}{R_1 + R_2}$.' },
+      });
+    case 'cable':
+      return componentStation({
+        id: 'rating',
+        title: { en: 'The power supply', de: 'Das Netzteil' },
+        question: {
+          en: 'The supply is sold by the power it can give. Which is the smallest that feeds the lamp and the cable?',
+          de: 'Ein Netzteil kauft man nach der Leistung, die es abgeben kann. Welches ist das kleinste, das Lampe und Kabel versorgt?',
+        },
+        ratings: SUPPLY_WATTS,
+        need: significant(c.u * c.i, 12),
+        unit: 'W',
+        why: { low: { en: 'Lamp and cable take more power than it gives.', de: 'Lampe und Kabel nehmen mehr Leistung auf, als es abgibt.' }, high: better, best: better },
+        cards: ['power'],
+        hints: [
+          { text: { en: 'Which power does the supply give?', de: 'Welche Leistung gibt das Netzteil ab?' } },
+          { text: { en: 'Its voltage times the current it drives.', de: 'Seine Spannung mal den Strom, den es treibt.' }, card: 'power' },
+          { text: { en: '$P = U \cdot I$; take the smallest supply of at least that.', de: '$P = U \cdot I$; nimm das kleinste Netzteil mit mindestens so viel.' } },
+        ],
+        solution: { en: 'The smallest supply of at least $P = U \cdot I$.', de: 'Das kleinste Netzteil mit mindestens $P = U \cdot I$.' },
+      });
+    default:
+      return componentStation({
+        id: 'rating',
+        title: { en: 'The power supply', de: 'Das Netzteil' },
+        question: {
+          en: 'A plug-in supply is sold by the current it can give. Which is the smallest that feeds the chain?',
+          de: 'Ein Steckernetzteil kauft man nach dem Strom, den es liefern kann. Welches ist das kleinste, das die Kette versorgt?',
+        },
+        ratings: SUPPLY_AMPS,
+        need: c.i,
+        unit: 'A',
+        why: { low: { en: 'The chain draws more current than it gives.', de: 'Die Kette zieht mehr Strom, als es liefert.' }, high: better, best: better },
+        cards: ['series'],
+        hints: [
+          { text: { en: 'Which current does the chain draw?', de: 'Welchen Strom zieht die Kette?' } },
+          { text: { en: 'The supply voltage over the total resistance.', de: 'Die Versorgungsspannung durch den Gesamtwiderstand.' }, card: 'series' },
+          { text: { en: 'Take the smallest supply of at least that current.', de: 'Nimm das kleinste Netzteil mit mindestens diesem Strom.' } },
+        ],
+        solution: { en: 'The smallest supply of at least $I = \frac{U}{R_{\mathrm{ges}}}$.', de: 'Das kleinste Netzteil mit mindestens $I = \frac{U}{R_{\mathrm{ges}}}$.' },
+      });
+  }
 }
 
 export const SERIES: WorksheetGenerator = {

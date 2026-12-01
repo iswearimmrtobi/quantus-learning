@@ -4,6 +4,7 @@ import { valueOf } from '../check';
 import { Random } from '../generate/random';
 import { amperes, engine, ohms, volts } from '../generate/values';
 import { loadEngineForTests } from '../test/engine';
+import { layOut, slotsOf } from '../worksheet/state';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
 import { drawChain, GIVEN, SCENARIOS, SERIES, SOURCE } from './series';
 
@@ -42,6 +43,33 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
       const i = await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
       expect(i, seed).toBeGreaterThanOrEqual(scenario.current[0] * 0.999);
       expect(i, seed).toBeLessThanOrEqual(scenario.current[1] * 1.001);
+    }
+  });
+
+  it('asks for the component the chain needs, as the engine works it out', async () => {
+    for (const seed of SEEDS) {
+      const { worksheet, solution } = await drawnAndSolved(SERIES, seed, given);
+      const rating = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'rating')!;
+      if (rating.check.type !== 'component') throw new Error('No A21 station.');
+      const scenario = new Random(seed).pick(SCENARIOS).id;
+      const need =
+        scenario === 'led'
+          ? 2 * (await magnitude(valueOf(solution, 'Rv', 'power'), 'W'))
+          : scenario === 'cable'
+            ? await magnitude(valueOf(solution, SOURCE, 'power'), 'W')
+            : await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
+      expect(rating.check.min! / need, seed).toBeCloseTo(1, 6);
+    }
+  });
+
+  it('builds the chain again where one part is open, on a desktop; chooses it elsewhere', () => {
+    const sheets = SEEDS.map((seed) => SERIES.make(new Random(seed), given));
+    const built = sheets.filter((w) => w.parts.some((p) => p.stations.some((s) => s.id === 'build')));
+    expect(built.length).toBeGreaterThan(0);
+    for (const worksheet of built) {
+      expect(slotsOf(layOut(worksheet, 'phone')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A1');
+      expect(slotsOf(layOut(worksheet, 'tablet')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A1');
+      expect(slotsOf(layOut(worksheet, 'desktop')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A15');
     }
   });
 

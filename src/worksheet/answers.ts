@@ -90,9 +90,12 @@ export function ready(check: Check, answer: Answer): boolean {
 export function checkComponent(check: Check & { type: 'component' }, chosen: string): Verdict {
   const option = check.options.find((o) => o.id === chosen);
   if (!option) return { kind: 'wrong' };
-  const fits = (value: number) => (check.min === undefined || value >= check.min) && (check.max === undefined || value <= check.max);
-  if (check.min !== undefined && option.value < check.min) return { kind: 'component', why: check.why.low };
-  if (check.max !== undefined && option.value > check.max) return { kind: 'component', why: check.why.high };
+  // A rating that meets the need to the last digit meets it.
+  const low = (value: number) => check.min !== undefined && value < check.min * (1 - 1e-9);
+  const high = (value: number) => check.max !== undefined && value > check.max * (1 + 1e-9);
+  const fits = (value: number) => !low(value) && !high(value);
+  if (low(option.value)) return { kind: 'component', why: check.why.low };
+  if (high(option.value)) return { kind: 'component', why: check.why.high };
   const values = check.options.map((o) => o.value).filter(fits);
   const best = check.best === 'smallest' ? Math.min(...values) : check.best === 'largest' ? Math.max(...values) : option.value;
   if (option.value !== best) return { kind: 'component', why: check.why.best ?? check.why.high };
