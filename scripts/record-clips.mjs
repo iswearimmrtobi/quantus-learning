@@ -19,17 +19,23 @@ import { createServer } from 'vite';
 const OUT = 'public/clips';
 const SEED = 'clip';
 const VIEWPORT = { width: 1280, height: 800 };
+/** The drawing clips' screen: as tall as a laptop's, so the editor in the figure has room. */
+const DRAWING = { width: 1280, height: 1000 };
 const LANGUAGES = ['en', 'de'];
 const THEMES = ['light', 'dark'];
+/** Between two keys typed, ms: slow enough to follow each one. */
+const TYPING = 240;
+/** How much slower than the other gestures an arrow is drawn, to follow its stroke. */
+const ARROWS = 2;
 
 const WORDS = {
-  en: { check: 'Check', current: 'Current I', voltage: 'Voltage U', junction: 'Junction', loop: 'Loop', parallel: 'In parallel' },
-  de: { check: 'Prüfen', current: 'Strom I', voltage: 'Spannung U', junction: 'Knoten', loop: 'Masche', parallel: 'Parallel' },
+  en: { check: 'Check', current: 'Current I', voltage: 'Voltage U', junction: 'Junction', loop: 'Loop', erase: 'Erase', parallel: 'In parallel', battery: 'Battery', lamp: 'Lamp', reset: 'Reset', fit: 'Fit', close: 'Close' },
+  de: { check: 'Prüfen', current: 'Strom I', voltage: 'Spannung U', junction: 'Knoten', loop: 'Masche', erase: 'Radieren', parallel: 'Parallel', battery: 'Batterie', lamp: 'Lampe', reset: 'Zurücksetzen', fit: 'Alles', close: 'Schließen' },
 };
 
 /**
  * A clip: the lesson and station it is recorded on (the station's place on the sheet, from 0),
- * what of the page it shows, and the gesture. The values are the ones the lessons draw from the
+ * what of the page it shows (`REGIONS`), on what screen (`viewport`), what it starts from (`setup`, not recorded), and the gesture. The values are the ones the lessons draw from the
  * seed `clip`.
  */
 const CLIPS = [
@@ -52,10 +58,10 @@ const CLIPS = [
       await focusField(page);
       for (const [k, line] of ['U=24V', 'R_1', '=100Ohm', 'R_2', '=150Ohm'].entries()) {
         // An index is left with the arrow key; a line ends with Enter.
-        await page.keyboard.type(line, { delay: 110 });
+        await page.keyboard.type(line, { delay: TYPING });
         if (line.startsWith('R_')) await page.keyboard.press('ArrowRight');
         else if (k < 4) await page.keyboard.press('Enter');
-        await page.waitForTimeout(250);
+        await page.waitForTimeout(500);
       }
       await check(page, w);
     },
@@ -68,9 +74,9 @@ const CLIPS = [
     run: async (page, w) => {
       await focusField(page);
       for (const keys of ['I=U/', 'R_1', null, '+R_2']) {
-        if (keys) await page.keyboard.type(keys, { delay: 120 });
+        if (keys) await page.keyboard.type(keys, { delay: TYPING });
         else await page.keyboard.press('ArrowRight');
-        await page.waitForTimeout(200);
+        await page.waitForTimeout(400);
       }
       await check(page, w);
     },
@@ -83,7 +89,7 @@ const CLIPS = [
     run: async (page, w) => {
       await tool(page, w.current);
       // A stroke counts for what it starts on: start in the part's body, away from the wires.
-      for (const x of [0, 200, 400]) await drag(page, [x, 22], [x, 76]);
+      for (const x of [0, 200, 400]) await drag(page, [x, 22], [x, 76], ARROWS);
       await check(page, w);
     },
   },
@@ -94,9 +100,9 @@ const CLIPS = [
     region: 'figure',
     run: async (page, w) => {
       await tool(page, w.voltage);
-      // The source against its current arrow, the resistors with theirs (all drawn downwards).
-      await drag(page, [0, 68], [0, 12]);
-      for (const [x, y] of [[0, 180], [200, 40], [400, 40]]) await drag(page, [x, y - 28], [x, y + 28]);
+      // The source against its current arrow, the resistors with theirs: R1 upwards, R2 and R3 downwards.
+      await drag(page, [0, 68], [0, 12], ARROWS);
+      for (const [x, y, up] of [[0, 180, true], [200, 40, false], [400, 40, false]]) await drag(page, [x, up ? y + 28 : y - 28], [x, up ? y - 28 : y + 28], ARROWS);
       await check(page, w);
     },
   },
@@ -159,8 +165,10 @@ const CLIPS = [
       const shown = (await page.locator('.learn-station.expanded').innerText()).replace(/\s+/g, '');
       const target = Number(shown.match(/=(\d+)Ω/)?.[1]);
       if (!target) throw new Error('No value of R3 in the question.');
-      await slideTo(page, slider, target);
-      await page.waitForTimeout(1200);
+      // Up and down the whole range first, so the figure and the plot are seen following it.
+      const [min, max] = [Number(await slider.getAttribute('min')), Number(await slider.getAttribute('max'))];
+      await slideTo(page, slider, [max, min, min + 0.7 * (max - min), min + 0.3 * (max - min), target]);
+      await page.waitForTimeout(1500);
       // The clip shows the slider and its plot; the answer below is checked unrecorded.
       await cut();
       // Twelve volts on 15 Ω and 20 Ω, and on the new R3.
@@ -169,7 +177,274 @@ const CLIPS = [
       await check(page, w);
     },
   },
+  {
+    id: 'draw-place',
+    lesson: 'intro-drawing',
+    station: 0,
+    region: 'editor',
+    viewport: DRAWING,
+    run: async (page) => {
+      await placeParts(page);
+      await countParts(page, 3);
+    },
+  },
+  {
+    id: 'draw-wire',
+    lesson: 'intro-drawing',
+    station: 0,
+    region: 'editor',
+    viewport: DRAWING,
+    setup: (page) => placeParts(page),
+    run: async (page) => {
+      await drawWires(page);
+      await countParts(page, 6);
+    },
+  },
+  {
+    id: 'draw-inspect',
+    lesson: 'intro-drawing',
+    station: 0,
+    region: 'editor',
+    viewport: DRAWING,
+    setup: async (page) => {
+      await placeParts(page);
+      await drawWires(page);
+    },
+    run: (page) => giveValues(page),
+  },
+  {
+    id: 'draw-frame',
+    lesson: 'intro-drawing',
+    station: 0,
+    region: 'editor',
+    viewport: DRAWING,
+    setup: async (page) => {
+      await placeParts(page);
+      await drawWires(page);
+      await giveValues(page);
+    },
+    run: async (page, w, cut) => {
+      await frame(page, [[85, 95], [155, 145]], w.battery);
+      await frame(page, [[410, 95], [470, 145]], w.lamp);
+      await page.waitForTimeout(1500);
+      // Right, the drawing takes the figure's place: the clip ends before, the check is unrecorded.
+      await cut();
+      await check(page, w);
+    },
+  },
+  {
+    id: 'asked',
+    lesson: 'intro-typing',
+    station: 1,
+    region: 'station',
+    run: async (page, w) => {
+      await focusField(page);
+      await page.keyboard.type('I', { delay: TYPING });
+      await page.waitForTimeout(500);
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      await page.keyboard.type('U_1', { delay: TYPING });
+      await page.keyboard.press('ArrowRight');
+      await page.waitForTimeout(500);
+      await check(page, w);
+    },
+  },
+  {
+    id: 'own',
+    lesson: 'intro-typing',
+    station: 5,
+    region: 'station',
+    run: async (page, w) => {
+      const station = page.locator('.learn-station.expanded');
+      await choose(page, station.locator('select').nth(0), 'R2');
+      await choose(page, station.locator('select').nth(1), 'voltage');
+      // 24 V on 100 Ω and 150 Ω in series: 14.4 V across R2.
+      await typeInto(page, station.locator('input').first(), '14.4 V');
+      await check(page, w);
+    },
+  },
+  {
+    id: 'tendency',
+    lesson: 'intro-working',
+    station: 3,
+    region: 'station',
+    run: async (page, w) => {
+      // R1 out: less current from the supply, R2 as before. The chips: rises, falls, stays.
+      const answers = { I: 1, U_2: 2, I_2: 2 };
+      const groups = page.locator('.learn-station.expanded [role=radiogroup]');
+      for (let k = 0; k < (await groups.count()); k++) {
+        const group = groups.nth(k);
+        await pointAndClick(page, group.locator('label').nth(answers[await group.getAttribute('aria-label')]));
+        await page.waitForTimeout(300);
+      }
+      await check(page, w);
+    },
+  },
+  {
+    id: 'try',
+    lesson: 'intro-working',
+    station: 4,
+    region: 'figure',
+    run: async (page, w, cut) => {
+      await pointAndClick(page, page.locator('.learn-circuit button.learn-try'));
+      await page.waitForTimeout(800);
+      // R2, the middle lamp, double-clicked: its inspector, and twice its resistance.
+      const shown = (await page.locator('.learn-station.expanded .learn-question').innerText()).replace(/\s+/g, '');
+      const doubled = shown.match(/(\d+)Ω/)?.[1];
+      if (!doubled) throw new Error('No value for R2 in the question.');
+      const at = await screen(page, [300, 100]);
+      await moveTo(page, at.x, at.y);
+      await page.mouse.dblclick(at.x, at.y);
+      await page.waitForTimeout(600);
+      const field = page.locator('.inspector-popover input[type=text]').nth(1);
+      await pointAndClick(page, field);
+      await field.selectText();
+      await page.keyboard.type(`${doubled} Ω`, { delay: TYPING });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(500);
+      await pointAndClick(page, page.locator('.inspector-popover .inspector-close'));
+      await page.waitForTimeout(1800);
+      await pointAndClick(page, page.locator('.learn-figure-bar').getByRole('button', { name: w.reset, exact: true }));
+      await page.waitForTimeout(1200);
+      await cut();
+      // 12 V on 15 Ω, twice 20 Ω and 12 Ω.
+      await typeInto(page, page.locator('.learn-station.expanded input').first(), `${Number((12 / 15 + 12 / (2 * 20) + 12 / 12).toPrecision(4))} A`);
+      await check(page, w);
+    },
+  },
+  {
+    id: 'erase-zoom',
+    lesson: 'intro-marking',
+    station: 0,
+    region: 'figure',
+    setup: async (page, w) => {
+      await tool(page, w.current);
+      for (const x of [0, 200, 400]) await drag(page, [x, 22], [x, 76]);
+    },
+    run: async (page, w) => {
+      const marks = page.locator('.learn-circuit .learn-marks > *');
+      const before = await marks.count();
+      // A click on a mark takes it away.
+      await pointAndClick(page, marks.first());
+      await page.waitForTimeout(600);
+      if ((await marks.count()) >= before) throw new Error('The click took no mark away.');
+      // "Erase" takes away what it is dragged across: the other two, along the top.
+      await tool(page, w.erase);
+      await drag(page, [130, 50], [470, 50], ARROWS);
+      await page.waitForTimeout(500);
+      if (await marks.count()) throw new Error('Erase left marks.');
+      // The mouse wheel zooms, "Fit" shows it all again.
+      const middle = await screen(page, [200, 110]);
+      await moveTo(page, middle.x, middle.y);
+      for (let k = 0; k < 3; k++) {
+        await page.mouse.wheel(0, -40);
+        await page.waitForTimeout(400);
+      }
+      await page.waitForTimeout(900);
+      await pointAndClick(page, page.locator('.learn-circuit .zoom-controls').getByRole('button', { name: w.fit, exact: true }));
+      await page.waitForTimeout(1200);
+    },
+  },
+  {
+    id: 'signs',
+    lesson: 'intro-marking',
+    station: 4,
+    region: ['figure', 'station'],
+    run: async (page, w) => {
+      // Into the top junction I1 (drawn upwards), out of it I2 and I3.
+      const selects = page.locator('.learn-station.expanded select');
+      for (const [k, sign] of ['+', '−', '−'].entries()) await choose(page, selects.nth(k), { label: sign });
+      await check(page, w);
+    },
+  },
+  {
+    id: 'frame-card',
+    lesson: 'intro-first-steps',
+    station: 0,
+    region: 'page',
+    run: async (page, w) => {
+      await page.waitForTimeout(600);
+      await pointAndClick(page, page.locator('.learn-circuit .frame-label').first());
+      // The card read a while, then closed again.
+      await page.waitForTimeout(3500);
+      await pointAndClick(page, page.locator('[role=dialog]').getByRole('button', { name: w.close, exact: true }));
+      await page.waitForTimeout(800);
+    },
+  },
 ];
+
+// ---- The drawing of "Eine Schaltung zeichnen", in drawing units: the battery upright on the
+// left, R1 along the top, the lamp R2 upright on the right; their pins on the grid of 40.
+
+const PARTS = [
+  { item: 0, at: [120, 120], upright: true },
+  { item: 1, at: [280, 80] },
+  { item: 1, at: [440, 120], upright: true },
+];
+const WIRES = [
+  [[120, 80], [240, 80]],
+  [[320, 80], [440, 80]],
+  [[440, 160], [120, 160]],
+];
+/** The palette's "Frame around selection", after the voltage source, the resistor and the wire. */
+const FRAME_ITEM = 3;
+
+/** Each part dragged from the palette, turned upright with R where it stands so. */
+async function placeParts(page) {
+  for (const part of PARTS) {
+    const box = await page.locator('.learn-circuit .palette-item').nth(part.item).boundingBox();
+    const to = await screen(page, part.at);
+    await moveTo(page, box.x + 24, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(150);
+    await moveTo(page, to.x, to.y, 30);
+    await page.mouse.up();
+    await page.waitForTimeout(600);
+    if (part.upright) {
+      await page.keyboard.press('r');
+      await page.waitForTimeout(600);
+    }
+    await closeInspector(page);
+  }
+}
+
+async function drawWires(page) {
+  for (const [from, to] of WIRES) await drag(page, from, to, 1.5);
+}
+
+/** The battery's voltage and R1's resistance in their inspectors; the lamp's left empty. */
+async function giveValues(page) {
+  for (const [at, value] of [[[120, 120], '12 V'], [[280, 80], '120 Ω'], [[440, 120], null]]) {
+    await click(page, at);
+    await page.waitForTimeout(600);
+    const field = page.locator('.inspector-popover input[type=text]').nth(1);
+    if (value) await typeInto(page, field, value);
+    else await moveTo(page, ...(await centre(field)));
+    await page.waitForTimeout(1000);
+    await closeInspector(page);
+  }
+}
+
+/** The parts within the rectangle selected, framed, and the frame labelled. */
+async function frame(page, [from, to], label) {
+  await drag(page, from, to);
+  await pointAndClick(page, page.locator('.learn-circuit .palette-item').nth(FRAME_ITEM));
+  await page.waitForTimeout(500);
+  await choose(page, page.locator('.inspector-popover select'), { label });
+  await closeInspector(page);
+}
+
+async function closeInspector(page) {
+  const close = page.locator('.inspector-popover .inspector-close');
+  if (await close.count()) await pointAndClick(page, close.first());
+}
+
+/** The parts and wires drawn must be `n`. */
+async function countParts(page, n) {
+  const count = await page.locator('.learn-circuit svg.schematic-canvas g.part').count();
+  if (count !== n) throw new Error(`${count} parts and wires drawn, not ${n}.`);
+  await page.waitForTimeout(1200);
+}
 
 // ---- The pointer, drawn into the page so it shows in the video.
 
@@ -187,6 +462,9 @@ const POINTER = () => {
     dot.style.top = `${e.clientY}px`;
   };
   addEventListener('mousemove', show, true);
+  // A part dragged from the palette is a native drag: no mouse moves then, only drag events.
+  addEventListener('dragover', show, true);
+  addEventListener('drop', () => (dot.style.transform = 'scale(1)'), true);
   addEventListener('mousedown', () => (dot.style.transform = 'scale(0.7)'), true);
   addEventListener('mouseup', () => (dot.style.transform = 'scale(1)'), true);
   addEventListener('DOMContentLoaded', () => document.body.append(dot));
@@ -212,14 +490,16 @@ async function screen(page, [x, y]) {
   );
 }
 
-async function drag(page, from, to) {
+/** A drag from one point of the drawing to another; `slow` times as long as usual. */
+async function drag(page, from, to, slow = 1) {
   const a = await screen(page, from);
   const b = await screen(page, to);
-  await moveTo(page, a.x, a.y);
+  await moveTo(page, a.x, a.y, 18 * slow);
   await page.mouse.down();
-  await moveTo(page, b.x, b.y, 14);
+  await page.waitForTimeout(120 * slow);
+  await moveTo(page, b.x, b.y, 14 * slow);
   await page.mouse.up();
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(350 * slow);
 }
 
 async function click(page, at) {
@@ -242,6 +522,20 @@ async function circle(page, centre, radius) {
   await page.waitForTimeout(350);
 }
 
+async function centre(locator) {
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+}
+
+/** A choice in a select: pointed at, then chosen (its list is drawn outside the page). */
+async function choose(page, select, value) {
+  await moveTo(page, ...(await centre(select)));
+  await page.waitForTimeout(400);
+  await select.selectOption(value);
+  await page.waitForTimeout(700);
+}
+
 async function pointAndClick(page, locator) {
   await locator.scrollIntoViewIfNeeded();
   const box = await locator.boundingBox();
@@ -260,20 +554,24 @@ async function focusField(page) {
 
 async function typeInto(page, locator, text) {
   await pointAndClick(page, locator);
-  await page.keyboard.type(text, { delay: 120 });
-  await page.waitForTimeout(250);
+  await page.keyboard.type(text, { delay: TYPING });
+  await page.waitForTimeout(500);
 }
 
-async function slideTo(page, slider, value) {
+/** The slider dragged to each of `values` in turn, with a pause at each. */
+async function slideTo(page, slider, values) {
   const [box, min, max] = [await slider.boundingBox(), Number(await slider.getAttribute('min')), Number(await slider.getAttribute('max'))];
   const x = (v) => box.x + 8 + ((box.width - 16) * (v - min)) / (max - min);
   const start = Number(await slider.inputValue());
   await moveTo(page, x(start), box.y + box.height / 2);
   await page.mouse.down();
-  await moveTo(page, x(value), box.y + box.height / 2, 30);
+  for (const value of values) {
+    await moveTo(page, x(value), box.y + box.height / 2, 60);
+    await page.waitForTimeout(900);
+  }
   await page.mouse.up();
   // Exactly there, as a learner would nudge it with the arrow keys.
-  await slider.fill(String(value));
+  await slider.fill(String(values.at(-1)));
   await page.waitForTimeout(500);
 }
 
@@ -294,12 +592,29 @@ async function check(page, w) {
 
 // ---- Recording.
 
+/** What of the page each region of a clip is. */
+const REGIONS = { figure: '.learn-circuit', station: '.learn-station.expanded', editor: '.learn-build-editor' };
+
+/** The box a clip shows: a region, the box around several, or the whole `page`. */
+async function regionOf(page, region, viewport) {
+  if (region === 'page') return { x: 0, y: 0, width: viewport.width, height: viewport.height };
+  const parts = [region].flat().map((r) => page.locator(REGIONS[r]).first());
+  // In sight first, so a click in it does not scroll it away from where the clip is cut.
+  for (const part of parts) await part.evaluate((e) => e.scrollIntoView({ block: 'nearest' }));
+  await page.waitForTimeout(300);
+  const boxes = await Promise.all(parts.map((part) => part.boundingBox()));
+  const [left, top] = [Math.min(...boxes.map((b) => b.x)), Math.min(...boxes.map((b) => b.y))];
+  const [right, bottom] = [Math.max(...boxes.map((b) => b.x + b.width)), Math.max(...boxes.map((b) => b.y + b.height))];
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
 /**
  * Records `clip`: the frames Chrome paints while the gesture runs (a screencast, a frame on each
  * change), each with its time, so the video keeps the pace of the gesture.
  */
 async function record(browser, base, clip, language, theme, dir) {
-  const context = await browser.newContext({ viewport: VIEWPORT, colorScheme: theme });
+  const viewport = clip.viewport ?? VIEWPORT;
+  const context = await browser.newContext({ viewport, colorScheme: theme });
   await context.addInitScript(
     ([settings]) => {
       localStorage.setItem('quantus-learning.welcome', '1');
@@ -313,6 +628,12 @@ async function record(browser, base, clip, language, theme, dir) {
     await page.goto(`${base}#/lesson/${clip.lesson}?seed=${SEED}&given=any`);
     await page.locator('.learn-circuit svg.schematic-canvas').waitFor();
     await page.waitForTimeout(1500);
+    // A lesson that opens with a word of welcome: read, and closed.
+    const welcome = page.locator('.learn-overlay[role=dialog]');
+    if (await welcome.count()) {
+      await welcome.getByRole('button').last().click();
+      await page.waitForTimeout(500);
+    }
     // The stations before it solved, with the test buttons, which then go out of sight, as do the
     // spotlights: the clip shows the gesture alone.
     for (let k = 0; k < clip.station; k++) {
@@ -321,7 +642,12 @@ async function record(browser, base, clip, language, theme, dir) {
     }
     await page.addStyleTag({ content: '.learn-test, .learn-spotlights { display: none !important; }' });
     await page.waitForTimeout(600);
-    const region = await page.locator(clip.region === 'figure' ? '.learn-circuit' : '.learn-station.expanded').first().boundingBox();
+    // What the clip starts from, done unrecorded.
+    if (clip.setup) {
+      await clip.setup(page, WORDS[language]);
+      await page.waitForTimeout(800);
+    }
+    const region = await regionOf(page, clip.region, viewport);
 
     const frames = [];
     const cdp = await context.newCDPSession(page);
@@ -331,7 +657,7 @@ async function record(browser, base, clip, language, theme, dir) {
       frames.push({ file, time: metadata.timestamp });
       cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
     });
-    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: VIEWPORT.width, maxHeight: VIEWPORT.height });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: viewport.width, maxHeight: viewport.height });
     let recording = true;
     const cut = async () => {
       if (recording) await cdp.send('Page.stopScreencast');
@@ -342,7 +668,7 @@ async function record(browser, base, clip, language, theme, dir) {
     await page.waitForTimeout(400);
     await clip.run(page, WORDS[language], cut);
     await cut();
-    return { frames, region };
+    return { frames, region, viewport };
   } catch (error) {
     // What the page showed when it failed, to see why.
     const shot = join(tmpdir(), `clip-failed-${clip.id}.${language}.${theme}.png`);
@@ -355,13 +681,13 @@ async function record(browser, base, clip, language, theme, dir) {
 }
 
 /** The frames as a video at their own pace, cut to the region, scaled down, as VP9. */
-function encode({ frames, region }, dir, out) {
+function encode({ frames, region, viewport }, dir, out) {
   if (frames.length < 2) throw new Error('No frames recorded.');
   const list = frames.map((f, k) => `file '${f.file}'\nduration ${((frames[k + 1]?.time ?? f.time + 1) - f.time).toFixed(3)}`);
   // The concat demuxer takes the last file's duration only if it is named once more.
   writeFileSync(join(dir, 'frames.txt'), `${list.join('\n')}\nfile '${frames.at(-1).file}'\n`);
   const even = (n) => 2 * Math.floor(n / 2);
-  const crop = [even(region.width), even(Math.min(region.height, VIEWPORT.height - region.y)), even(region.x), even(region.y)].join(':');
+  const crop = [even(region.width), even(Math.min(region.height, viewport.height - region.y)), even(region.x), even(region.y)].join(':');
   execFileSync('ffmpeg', [
     '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(dir, 'frames.txt'),
     '-vf', `crop=${crop},scale='min(720,iw)':-2,fps=20,format=yuv420p`,
