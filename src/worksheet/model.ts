@@ -48,6 +48,8 @@ export interface Worksheet {
   level?: Level;
   /** The Einführung: the parts of the page each station is about, by station id, shown while it is open. */
   spotlights?: Record<string, Spotlight[]>;
+  /** The Einführung: a word before the sheet, in a dialog when it opens (paragraphs split by blank lines). */
+  welcome?: Localized;
 }
 
 /**

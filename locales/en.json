@@ -214,6 +214,8 @@
     "clip.show": "Show me how",
     "clip.hide": "Hide the clip",
     "spot.hide": "Click to hide",
+    "welcome.sample": "A hint about the framed part",
+    "welcome.start": "Let’s go",
     "solution.value": "Result:",
     "further": "Think further",
     "further.intro": "Variations on the task: what changes, and why?",
