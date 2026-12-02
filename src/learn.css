@@ -732,6 +732,17 @@ body {
 .learn-station.expanded.solved {
   border-color: var(--learn-green);
 }
+/* The station to work on next, while the one just checked stays open. */
+.learn-station.next {
+  border-color: var(--learn-copper);
+}
+.learn-station.next .learn-station-number {
+  background: var(--learn-copper);
+  color: var(--learn-paper);
+}
+.learn-station.next .learn-badge {
+  color: var(--learn-copper);
+}
 .learn-station-head {
   margin: 0;
   font-size: 17px;

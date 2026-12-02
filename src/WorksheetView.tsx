@@ -261,12 +261,13 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       state={states[slot.id] ?? FRESH}
       context={context}
       open={openId === slot.id}
+      next={openId !== slot.id && current(slots, states)?.id === slot.id}
       onToggle={() => setUnfolded(openId === slot.id ? null : slot.id)}
       editor={slot.id === DRAW_ID ? { open: drawOpen && toDraw, onOpen: setDrawOpen } : undefined}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
-        // Right, the station closes to its line and the next one opens; one with a warning stays open to show it.
-        if (verdict.kind === 'right') setUnfolded(verdict.warnings?.length ? slot.id : undefined);
+        // Right, the station stays open to show its feedback; the next one is marked until the learner opens it.
+        if (verdict.kind === 'right') setUnfolded(slot.id);
         // The circuit drawn right becomes the figure.
         if (slot.id === DRAW_ID && verdict.kind === 'right' && slot.station?.check.type === 'draw')
           setElements(filledDrawing((answer as DrawnCircuit).elements, slot.station.check, verdict.parts ?? {}));

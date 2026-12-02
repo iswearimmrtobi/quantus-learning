@@ -194,6 +194,7 @@
     "share.link": "Link",
     "share.copy": "Copy the link",
     "station.open": "open",
+    "station.next": "(next station)",
     "station.locked": "locked",
     "station.solved": "solved ✓",
     "station.shown": "solution seen",

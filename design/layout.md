@@ -64,7 +64,8 @@ the device are replaced or skipped as in [exercise-types.md § F](exercise-types
 ## Stations
 
 An accordion: one station is open at a time, the current one (the first not solved) by itself;
-a tap on another's heading opens it.
+a tap on another's heading opens it. A station checked right stays open; the next one is marked
+in orange, *(nächste Station)*, until the learner opens it.
 
 - **Closed**: one line, number, title and status: solved shows its result and ✓ (green number,
   green border), locked shows the reason ("Erst Station 2 lösen."), else *offen*.

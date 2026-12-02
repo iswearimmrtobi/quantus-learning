@@ -23,6 +23,8 @@ interface Props {
   /** The circuit and its solution, which values are checked against. */
   context: Context;
   onChecked(answer: Answer, verdict: Verdict): void;
+  /** The station to work on next while another one is open: drawn in orange until opened. */
+  next?: boolean;
   cards: InfoCard[];
   onOpenCard(id: string): void;
   /** Opens the next hint. */
@@ -129,7 +131,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
  * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, next, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -178,7 +180,9 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
       ? t('points.short', { earned: String(points), max: String(STATION_POINTS) })
       : status === 'solved' && station.check.type === 'value' && typeof state.answer === 'string' && state.answer.trim()
         ? `${state.answer.trim()}  ✓`
-        : locked && !open
+        : next
+          ? t('station.next')
+          : locked && !open
           ? lockReason
           : status === 'open' && open
             ? ''
@@ -196,7 +200,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   );
   if (!open)
     return (
-      <section ref={card} className={`learn-station closed ${status}`} aria-labelledby={`station-${slot.id}`}>
+      <section ref={card} className={`learn-station closed ${status}${next ? ' next' : ''}`} aria-labelledby={`station-${slot.id}`}>
         {head}
       </section>
     );
