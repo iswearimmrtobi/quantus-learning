@@ -45,6 +45,8 @@ export const MOTORHOME: ExamGenerator = {
       line.lineSheet(random, 'cable', cable, fridge, 'a'),
       ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],
       [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
+      // The drawing goes on from a): the battery stays, the roof fan goes, the cable and the fridge come.
+      0,
     );
 
     // c) Every device on board, and the fuse.
@@ -80,6 +82,8 @@ export const MOTORHOME: ExamGenerator = {
         { from: 0, station: 'inner', element: 'R2', field: 'r' },
         ...line.CORES.map((element) => ({ from: 1, station: 'core', element, field: 'r' as const })),
       ],
+      // The drawing goes on from b): the battery and the fridge on its cable stay, the solar panel comes.
+      1,
     );
 
     return {

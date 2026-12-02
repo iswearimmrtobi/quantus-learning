@@ -31,6 +31,8 @@ export interface Worksheet {
   open?: string[];
   /** A27: what the drawing asks beyond the usual, said in the question and the editor (a cable's cores). */
   drawNote?: Localized;
+  /** A27: what the drawing starts with instead of an empty editor (an exam's earlier part). */
+  drawStart?: DrawnCircuit;
   /** Frames around the parts that model one real thing, their labels per language. */
   frames: WorksheetFrame[];
   /** The info card a frame's label opens, by frame id. */
@@ -305,7 +307,7 @@ export type Check =
    * A27: the circuit drawn in an empty editor with the parts of `palette`; right if Quantus finds it
    * is `circuit` and each of `frames` is drawn around the same parts, with its label.
    */
-  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[]; open?: string[]; note?: Localized }
+  | { type: 'draw'; circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[]; open?: string[]; note?: Localized; start?: DrawnCircuit }
   /** A6: one option is right, or with `multiple` several. */
   | { type: 'choice'; multiple?: boolean; options: ChoiceOption[] }
   /** A7: whether each quantity rises, falls or stays when the circuit changes so. */

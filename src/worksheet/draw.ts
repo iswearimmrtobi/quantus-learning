@@ -62,6 +62,7 @@ export function drawStation(worksheet: Worksheet): Station {
       points: pointsOf(worksheet),
       ...(worksheet.open?.length ? { open: worksheet.open } : {}),
       ...(worksheet.drawNote ? { note: worksheet.drawNote } : {}),
+      ...(worksheet.drawStart ? { start: worksheet.drawStart } : {}),
     },
     devices: ['desktop'],
     hints: [

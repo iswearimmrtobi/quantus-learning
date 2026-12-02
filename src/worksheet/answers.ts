@@ -15,7 +15,7 @@ export function emptyAnswer(check: Check): Answer {
       // One empty line to start.
       return [''];
     case 'draw':
-      return { elements: [], frames: [] };
+      return check.start ?? { elements: [], frames: [] };
     case 'own':
       return { part: '', quantity: 'current', value: '' };
     case 'assign':

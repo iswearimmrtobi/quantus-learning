@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { carriedChanges } from './exam/carried';
+import { startDrawing } from './exam/start';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from './exam/model';
@@ -50,6 +51,9 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
   const device = useDevice();
   /** Each part's stations as shown here. */
   const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);
+  /** The drawing this part starts with, kept the same object while it stays the same. */
+  const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
+  const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
 
   return (
@@ -114,7 +118,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}
-        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode }}
+        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode, start }}
       />
       <ExamProtocol title={local(exam.title)} parts={points} />
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}

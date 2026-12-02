@@ -46,7 +46,8 @@ interface Props {
    * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
    * with. The exam's page has the header and the Protokoll.
    */
-  inExam?: { letter: string; carried: Carried | null; points: boolean };
+  /** In an exam: the part's letter, the results carried, points instead of badges, and the drawing it starts with. */
+  inExam?: { letter: string; carried: Carried | null; points: boolean; start?: DrawnCircuit | null };
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -96,7 +97,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     () => (drawnRight ? drawnFrames(referenceFrames(written), drawnRight.drawn.frames) : drawState?.solutionShown ? referenceFrames(written) : written.frames),
     [written, drawnRight?.drawn, drawState?.solutionShown],
   );
-  const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
+  const start = inExam?.start;
+  const layout = useMemo(() => layOut(start ? { ...worksheet, drawStart: start } : worksheet, device, view), [worksheet, device, view, start]);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
   // The cards below get the names from the context; the sheet itself is outside it.
