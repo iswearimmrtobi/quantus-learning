@@ -439,8 +439,6 @@ body {
 
 /* The worksheet (design/layout.md): header, then task and figure left, stations right. */
 .learn-worksheet {
-  max-width: 1320px;
-  margin: 0 auto;
   line-height: 1.55;
 }
 .learn-sheet-header {
@@ -449,7 +447,7 @@ body {
   gap: 12px 24px;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 20px max(4vw, 16px) 16px;
+  padding: 20px 20px 16px;
   border-bottom: 1px solid var(--learn-line);
 }
 .learn-sheet-header h1 {
@@ -480,9 +478,10 @@ body {
 }
 .learn-columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  /* The stations keep a readable width, the figure takes the rest of the window. */
+  grid-template-columns: minmax(0, 1fr) clamp(380px, 40vw, 510px);
   gap: 28px;
-  padding: 24px max(4vw, 16px) 56px;
+  padding: 24px 20px 56px;
 }
 .learn-left {
   position: sticky;
@@ -518,7 +517,7 @@ body {
   background: var(--learn-sheet);
   border-radius: 12px;
   padding: 16px 18px;
-  margin: 20px max(4vw, 16px) 0;
+  margin: 20px 20px 0;
 }
 .learn-exam-story p {
   margin: 0;
@@ -531,7 +530,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 18px max(4vw, 16px) 0;
+  padding: 18px 20px 0;
   border-bottom: 1px solid var(--learn-line);
 }
 .learn-app .learn-exam-tabs button {
@@ -566,7 +565,7 @@ body {
 }
 .learn-exam-protocol {
   max-width: 820px;
-  padding: 0 max(4vw, 16px) 56px;
+  padding: 0 20px 56px;
 }
 .learn-exam-points {
   margin-left: 8px;

@@ -29,8 +29,9 @@ The Quantus circuit editor is the figure.
 - **Full width**: no max width, 20 px at the sides. Under the bar one header row for the
   worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten". The lesson list is a
   menu in the bar ("Lektionen").
-- **Columns** `minmax(0, 1fr) 510px`: the stations keep a readable width, the figure takes the
-  rest. Both fill the window under the header; the page itself does not scroll.
+- **Columns** `minmax(0, 1fr) clamp(380px, 40vw, 510px)`: the stations keep a readable width
+  (510 px from a 1280 px window, narrower below), the figure takes the rest. Both fill the window
+  under the header; the page itself does not scroll.
 - **Left, always in view**: the task card (the scenario only; the sub-tasks are the parts' text),
   the figure filling the rest of the height, and under it a caption that says what the figure
   expects now ("Tippe auf ein Bauteil …", "Wähle oben einen Pfeil …").

@@ -157,7 +157,8 @@ Done when the figure is always in view at any window size, the page uses the who
 stations take little room until they are worked on, and drawing happens in the figure, not in a
 dialog ([design/layout.md](design/layout.md)).
 
-- [ ] 15.1 Full width: no max width, 20 px at the sides; columns `minmax(0, 1fr) 510px`
+- [x] 15.1 Full width: no max width, 20 px at the sides; the stations column 510 px, narrower below
+      a 1280 px window
 - [ ] 15.2 The figure always in view: under the header the two columns fill the window, the left
       one holds the task card, the figure filling the rest and the caption; only the stations scroll
 - [ ] 15.3 The parts carry their sub-task text; the task card holds the scenario only
