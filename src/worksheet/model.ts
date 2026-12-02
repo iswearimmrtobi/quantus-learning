@@ -251,6 +251,8 @@ export interface Slider {
   /** More parts set to the same value, such as both cores of a cable. */
   also?: string[];
   field: 'r' | 'u' | 'i' | 'temp' | 'length' | 'area' | 'internalResistance';
+  /** The field's value as Quantus reads it, `{x}` standing for the slider's number (a core's ρ·l/A); else the number with `unit`. */
+  template?: string;
   symbol: string;
   unit: string;
   min: number;

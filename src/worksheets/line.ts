@@ -1,4 +1,4 @@
-import type { EditorElement } from '@quantus/circuit/model';
+import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '../generate/values';
@@ -134,8 +134,8 @@ export const GIVEN: Variant[] = [
 
 export const SOURCE = 'U';
 export const LOAD = 'RL';
-/** The cores out and back: the wires at the top and the bottom of the loop. */
-export const CORES = ['L1', 'L2'] as const;
+/** The cores out and back: resistors in the wires at the top and the bottom of the loop. */
+export const CORES = ['RLtg1', 'RLtg2'] as const;
 
 export interface Drawn {
   u: number;
@@ -192,11 +192,25 @@ export function drawLine(random: Random, scenario: Scenario, given: string, pins
 /** The load's resistance as Quantus reads it. */
 const loadOf = (d: Drawn) => d.exactR ?? `\\frac{(${engine(volts(d.u))})^2}{${engine(watts(d.p))}}`;
 
-/** A core as the circuit has it: of its material, length, cross-section and temperature, or measured. */
-function core(id: string, from: { x: number; y: number }, to: { x: number; y: number }, d: Drawn, given: string): EditorElement {
-  const ends = { x: from.x, y: from.y, x2: to.x, y2: to.y, rotation: 0 };
-  if (given === 'measured') return { id, kind: 'wire', ...ends, rOverride: engine(ohms(d.core)) };
-  return { id, kind: 'wire', ...ends, material: d.metal, length: `${d.length}m`, area: `${d.area}mm^2`, temp: `${d.temp}°C` };
+/** A core's resistance as Quantus reads it, ρ·l/A: of `rho` in Ω·mm²/m, `length` in m and `area` in mm². */
+export const coreOhms = (rho: number, length: number | string, area: number) =>
+  `\\frac{${rho}\\,\\Omega\\cdot\\mathrm{mm^2}/\\mathrm{m}\\cdot ${length}\\,\\mathrm{m}}{${area}\\,\\mathrm{mm^2}}`;
+
+/** A core's resistance in the circuit: of its metal at its temperature, its length and cross-section, or as measured. */
+const coreValue = (d: Drawn, given: string) => (given === 'measured' ? engine(ohms(d.core)) : coreOhms(d.rho, d.length, d.area));
+
+/**
+ * A core as the circuit has it, from `from` to `to`: a resistor in the middle, as the learner draws
+ * it, with ideal leads to its ends.
+ */
+function core(id: string, from: { x: number; y: number }, to: { x: number; y: number }, d: Drawn, given: string): EditorElement[] {
+  const mid = (from.x + to.x) / 2;
+  const toward = Math.sign(to.x - from.x);
+  return [
+    { id: `${id}a`, kind: 'wire', x: from.x, y: from.y, x2: mid - toward * HALF, y2: from.y, rotation: 0 },
+    { id, kind: 'resistor', x: mid, y: from.y, rotation: toward < 0 ? 180 : 0, r: coreValue(d, given) },
+    { id: `${id}b`, kind: 'wire', x: mid + toward * HALF, y: from.y, x2: to.x, y2: to.y, rotation: 0 },
+  ];
 }
 
 /** How far a core starts from the supply's and the load's terminals, drawing units. */
@@ -217,8 +231,8 @@ export function lineCircuit(d: Drawn, given: string) {
     const [from, to] = [{ x: e.x + toward, y: e.y }, { x: e.x2! - toward, y: e.y }];
     return [
       { ...e, x2: from.x, y2: from.y },
-      core(e.y === top ? CORES[0] : CORES[1], from, to, d, given),
-      { ...e, id: `${e.id}b`, x: to.x, y: to.y },
+      ...core(e.y === top ? CORES[0] : CORES[1], from, to, d, given),
+      { ...e, id: `${e.id}c`, x: to.x, y: to.y },
     ];
   });
   return { elements, frames: circuit.frames };
@@ -476,7 +490,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
             kind: 'A22',
             title: { en: 'A cold night', de: 'Eine kalte Nacht' },
             question: { en: 'At night the cable cools to −10 °C. Which resistance does one core have now?', de: 'Nachts kühlt das Kabel auf −10 °C ab. Welchen Widerstand hat eine Ader jetzt?' },
-            check: { type: 'value', part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { temp: '-10°C' } })) },
+            check: { type: 'value', part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { r: coreOhms(rhoAt(d.metal, -10), d.length, d.area) } })) },
             placeholder: '0.5Ohm',
             after: ['core'],
             cards: ['temperature'],
@@ -496,7 +510,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
               type: 'value',
               part: LOAD,
               quantity: 'voltage',
-              changes: CORES.map((id) => ({ part: id, set: measured ? { rOverride: `2\\cdot ${engine(ohms(d.core))}` } : { length: `${2 * d.length}m` } })),
+              changes: CORES.map((id) => ({ part: id, set: { r: measured ? `2\\cdot ${engine(ohms(d.core))}` : coreOhms(d.rho, 2 * d.length, d.area) } })),
             },
             placeholder: PLACEHOLDER.voltage,
             after: ['load-voltage'],
@@ -533,7 +547,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
           en: 'Change the cable’s length with the slider: the figure and the plot of the load’s voltage follow. Up to which length does the load get at least 97 % of the supply?',
           de: 'Ändere die Kabellänge mit dem Schieberegler: Schaltbild und Diagramm der Spannung an der Last folgen. Bis zu welcher Länge bekommt die Last mindestens 97 % der Versorgung?',
         },
-        slider: { part: CORES[0], also: [CORES[1]], field: 'length', symbol: 'l', unit: 'm', min: step, max, step, start: d.length },
+        slider: { part: CORES[0], also: [CORES[1]], field: 'r', template: coreOhms(d.rho, '{x}', d.area), symbol: 'l', unit: 'm', min: step, max, step, start: d.length },
         plot: {
           latex: `\\frac{${d.u}\\cdot ${r}}{${r} + \\frac{2\\cdot ${coreRho}\\cdot x}{${d.area}}}`,
           x: { symbol: 'l', unit: 'm', min: 0, max },

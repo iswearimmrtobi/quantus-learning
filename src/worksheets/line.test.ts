@@ -7,9 +7,9 @@ import { rightComponent } from '../worksheet/answers';
 import type { Station } from '../worksheet/model';
 import { checkDrawing } from '../check';
 import { drawStation, filledDrawing } from '../worksheet/draw';
-import { HALF, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
+import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { drawnAndSolved, drawnCopy, expectAllOnPhone, magnitude } from './family-tests';
-import { CORES, drawLine, GIVEN, LINE, LOAD, SCENARIOS, SOURCE } from './line';
+import { CORES, coreOhms, drawLine, GIVEN, LINE, LOAD, SCENARIOS, SOURCE } from './line';
 
 beforeAll(loadEngineForTests);
 
@@ -42,7 +42,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B3 given %s', (given) => {
       const smaller = rating.check.options.filter((o) => o.value < right.value).at(-1);
       // The cores of another cross-section: a measured resistance scaled to it.
       const dropWith = async (area: number) => {
-        const set = given === 'measured' ? { rOverride: `${d.core}\\cdot\\frac{${d.area}}{${area}}\\,\\Omega` } : { area: `${area}mm^2` };
+        const set = { r: given === 'measured' ? `${d.core}\\cdot\\frac{${d.area}}{${area}}\\,\\Omega` : coreOhms(d.rho, d.length, area) };
         const after = await solveChanged(elements, CORES.map((id) => ({ part: id, set })));
         return 1 - (await magnitude(valueOf(after, LOAD, 'voltage'), 'V')) / d.u;
       };
@@ -68,24 +68,13 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B3 given %s', (given) => {
       if (explore.check.type !== 'value' || !explore.check.expected || !explore.slider) throw new Error('No A19 station.');
       const metres = Number((await api.evaluate(`\\frac{${explore.check.expected}}{1\\,\\mathrm{m}}`)).value);
       expect(metres, seed).toBeLessThan(explore.slider.max);
-      const after = await solveChanged(elements, CORES.map((id) => ({ part: id, set: { length: `${metres}m` } })));
+      const after = await solveChanged(elements, CORES.map((id) => ({ part: id, set: { r: explore.slider!.template!.replaceAll('{x}', String(metres)) } })));
       expect((await magnitude(valueOf(after, LOAD, 'voltage'), 'V')) / d.u, seed).toBeCloseTo(0.97, 6);
     }
   });
 
   it('loses no station on a phone', () => expectAllOnPhone(LINE.make(new Random('phone'), given)));
 });
-
-/** A core drawn as a resistor in its middle, with leads to where it began and ended; its value as given. */
-function asResistor(core: EditorElement, id: string, r: string | undefined): EditorElement[] {
-  const [x0, x1] = [Math.min(core.x, core.x2!), Math.max(core.x, core.x2!)];
-  const mid = (x0 + x1) / 2;
-  return [
-    { id: `${id}a`, kind: 'wire', x: x0, y: core.y, x2: mid - HALF, y2: core.y, rotation: 0 },
-    { id, kind: 'resistor', x: mid, y: core.y, rotation: 0, ...(r ? { r } : {}) },
-    { id: `${id}b`, kind: 'wire', x: mid + HALF, y: core.y, x2: x1, y2: core.y, rotation: 0 },
-  ];
-}
 
 it('A27: a core of material, length and cross-section is drawn as a resistor, with a rounded value or none, and framed', async () => {
   for (const seed of SEEDS.slice(0, 6)) {
@@ -94,22 +83,19 @@ it('A27: a core of material, length and cross-section is drawn as a resistor, wi
     const { worksheet } = await drawnAndSolved(LINE, seed, 'cable');
     const { check } = drawStation(worksheet);
     if (check.type !== 'draw') throw new Error('No A27 check.');
-    const copy = drawnCopy(check.circuit, check.frames, (id) => `${id}x`);
+    const names = { [CORES[0]]: 'R1', [CORES[1]]: 'R2' } as Record<string, string>;
+    const copy = drawnCopy(check.circuit, check.frames, (id) => names[id] ?? `${id}x`);
     for (const value of [undefined, `${d.core.toPrecision(2)}\\Omega`]) {
-      const names = { [CORES[0]]: 'R1', [CORES[1]]: 'R2' } as Record<string, string>;
-      const elements = copy.elements.flatMap((e) => (names[e.id] ? asResistor(e, names[e.id], value) : [e]));
-      const frames = copy.frames.map((f) => ({ ...f, members: f.members.map((id) => names[id] ?? id) }));
-      const verdict = await checkDrawing(check, { elements, frames });
+      const elements = copy.elements.map((e) => (e.id === 'R1' || e.id === 'R2' ? { ...e, r: value } : e));
+      const verdict = await checkDrawing(check, { elements, frames: copy.frames });
       expect(verdict, `${seed} ${value} ${JSON.stringify(verdict)}`).toMatchObject({ kind: 'right' });
       if (verdict.kind !== 'right') continue;
       expect(verdict.parts![CORES[0]]).toBe('R1');
-      // The figure has the sheet's cores between the resistors' pins: their resistance is the core's.
+      // Drawn without a value, a core takes the sheet's in the figure.
+      if (value) continue;
       const figure = filledDrawing(elements, check, verdict.parts!);
       const solution = await api.solveKirchhoff(toKirchhoffRequest(figure));
-      for (const id of ['R1', 'R2']) {
-        expect(figure.find((e) => e.id === id)?.kind).toBe('wire');
-        expect((await magnitude(valueOf(solution, id, 'resistance'), 'Ω')) / d.core, `${seed} ${id}`).toBeCloseTo(1, 6);
-      }
+      for (const id of ['R1', 'R2']) expect((await magnitude(valueOf(solution, id, 'resistance'), 'Ω')) / d.core, `${seed} ${id}`).toBeCloseTo(1, 6);
     }
   }
 });
