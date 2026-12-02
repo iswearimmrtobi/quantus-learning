@@ -350,7 +350,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
           en: `${capital(en.device)} is swapped for one with twice the resistance, at the same voltage. Which power does it take?`,
           de: `${capital(de.device)} wird gegen ein Gerät mit doppeltem Widerstand getauscht, an derselben Spannung. Welche Leistung nimmt es auf?`,
         },
-        check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}` } }] },
+        check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}`, ratedU: undefined, ratedP: undefined } }] },
         placeholder: PLACEHOLDER.power,
         after: [asked.includes('power') ? 'power' : asked[1]],
         cards: ['power'],
@@ -372,7 +372,8 @@ export function makeOhm(random: Random, given: string): Worksheet {
   const { en, de } = scenario.names;
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(values.u)) }, { id: 'source' }),
-    part({ id: DEVICE, kind: 'resistor', r: values.exactR }, { id: 'device' }),
+    // As the text gives it: a rating plate, a resistance, or (known by U and I) no value: open.
+    part({ id: DEVICE, kind: 'resistor', ...(given === 'up' ? { ratedU: engine(volts(values.u)), ratedP: engine(watts(values.p)) } : { r: values.exactR }) }, { id: 'device' }),
   );
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
   const asked: Asked[] = given === 'ui' ? ['resistance', 'power'] : given === 'ur' ? ['current', 'power'] : ['current', 'resistance'];
@@ -400,6 +401,7 @@ export function makeOhm(random: Random, given: string): Worksheet {
       },
     ],
     circuit: circuit.elements,
+    ...(given === 'ui' ? { open: [DEVICE] } : {}),
     frames: [
       { ...source, label: scenario.source },
       { ...device, label: scenario.device },
