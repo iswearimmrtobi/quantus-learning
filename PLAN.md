@@ -177,6 +177,16 @@ dialog ([design/layout.md](design/layout.md)).
 - [x] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide (1440, 1024 × 700) and
       phone-sized (390); the header in one row, the figure at least 200 px high, the column scrolling
       on a very short window
+- [ ] 15.8 One editor on the left, its mode following the station: view (read-only, zoom and pan),
+      marks (the tools), build and draw (A15, A27 in its place, 15.5), and trying things out
+  - [ ] View: the figure with its zoom controls (−, %, +, Fit, full screen) and wheel zoom; fitted
+        again when its frame changes size or the drawing changes
+  - [ ] Checked: marks drawn while zoomed land where they are drawn
+  - [ ] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure
+- [ ] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
+  - [ ] Values and parts changed, parts taken out, the values at the parts shown; the task untouched
+  - [ ] "Zurücksetzen" and leaving it bring the task's circuit back; checks are always against it
+  - [ ] Not on the exam level, where it would give the answers away
 
 ## M10 Exam tasks
 

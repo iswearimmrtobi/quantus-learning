@@ -77,7 +77,11 @@ a tap on another's heading opens it.
 
 The Quantus circuit editor, in a worksheet mode:
 
-- No palette, no zoom toolbar, no status bar; fitted to its content, scaled with the column.
+- One editor whose mode follows the station: **view** (read-only, no palette or status bar, its
+  zoom controls and wheel zoom, fitted again when its frame or the drawing changes), **marks**
+  (the tools above it), **build and draw** (A15, A27: the palette, in the figure's place) and
+  **Ausprobieren** (editable on a copy of the circuit, "Zurücksetzen" brings the task back; the
+  checks are always against the task's circuit; not on the exam level).
 - What the learner may do depends on the station: nothing, tap to place arrows/junctions/loops,
   or (in "Build the circuit") the full editor with its palette, in place in the figure.
 - **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B;
