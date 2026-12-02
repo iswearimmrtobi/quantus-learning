@@ -81,6 +81,15 @@ body {
   background: var(--background);
   color: var(--text);
 }
+/* A27 still to draw: where the figure will be, the way to the editor. */
+.learn-figure-hidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
 .learn-working {
   border-top: 1px solid var(--learn-line);
 }

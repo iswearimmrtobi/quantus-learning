@@ -136,6 +136,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const slots = useMemo(() => slotsOf(layout), [layout]);
   /** From level 3 the figure shows once the learner has drawn the circuit (A27). */
   const toDraw = slots.some((slot) => slot.id === DRAW_ID && slot.station) && !isDone(states[DRAW_ID]);
+  /** A27's editor: open from the start while the circuit is still to draw, closed by "Done", opened again from either side. */
+  const [drawOpen, setDrawOpen] = useState(true);
   /** The models chosen in A1 stations, by the placeholder frame they fill. */
   const models = useMemo(() => chosenModels(worksheet, states), [worksheet, states]);
   /** The circuit as the figure shows it: with the models chosen in their frames. */
@@ -256,6 +258,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       context={context}
       open={openId === slot.id}
       onToggle={() => setUnfolded(openId === slot.id ? null : slot.id)}
+      editor={slot.id === DRAW_ID ? { open: drawOpen && toDraw, onOpen: setDrawOpen } : undefined}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
         // Right, the station closes to its line and the next one opens; one with a warning stays open to show it.
@@ -355,7 +358,12 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           </section>
           <div className={trying ? 'learn-circuit trying' : 'learn-circuit'} ref={setFigureBox}>
             {toDraw ? (
-              <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
+              <div className="learn-figure-hidden">
+                <p className="learn-muted">{t('draw.first')}</p>
+                <button type="button" className="learn-primary" onClick={() => (setUnfolded(DRAW_ID), setDrawOpen(true))}>
+                  {t('draw.open')}
+                </button>
+              </div>
             ) : (
             <>
             <div className="learn-figure-bar">

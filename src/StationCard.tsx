@@ -43,6 +43,8 @@ interface Props {
   /** Open with its question and inputs, or closed to its heading line; the switch for it. */
   open: boolean;
   onToggle(): void;
+  /** A27: its editor open or closed, kept by the sheet. */
+  editor?: { open: boolean; onOpen(open: boolean): void };
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -125,7 +127,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
  * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -257,6 +259,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           verdict={shown}
           onSubmit={() => void submit()}
           working={working}
+          editor={editor}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}

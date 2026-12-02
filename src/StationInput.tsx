@@ -32,6 +32,8 @@ interface Props {
   onSubmit?(): void;
   /** The values at the parts are shown, as the settings' working: in the editor of A15 too. */
   working?: boolean;
+  /** A27: whether its editor is open and the switch for it, kept by the sheet so the figure can open it too. */
+  editor?: { open: boolean; onOpen(open: boolean): void };
 }
 
 const QUANTITIES: Quantity[] = ['current', 'voltage', 'power', 'resistance'];
@@ -46,7 +48,7 @@ const TENDENCIES: { id: Tendency; sign: string }[] = [
  * model among small pictures, a symbol for each value given, options of a question, a tendency
  * for each quantity.
  */
-export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, onSubmit, working = false }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, onSubmit, working = false, editor }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   /** A15: the editor's larger view is open. */
@@ -173,13 +175,15 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
     case 'draw': {
       const drawn = answer as DrawnCircuit;
       const parts = drawn.elements.filter((e) => e.kind !== 'wire').length;
+      const open = editor ? editor.open : building;
+      const setOpen = editor ? editor.onOpen : setBuilding;
       return (
         <>
-          <button type="button" onClick={() => setBuilding(true)} disabled={disabled}>
+          <button type="button" onClick={() => setOpen(true)} disabled={disabled}>
             {t('draw.open')}
           </button>
           <span className="learn-muted">{t('draw.count', { parts: String(parts), frames: String(drawn.frames.length) })}</span>
-          {building && <DrawEditor drawn={drawn} onChange={onAnswer} palette={check.palette} frames={check.frames} note={check.note} onClose={() => setBuilding(false)} />}
+          {open && !disabled && <DrawEditor drawn={drawn} onChange={onAnswer} palette={check.palette} frames={check.frames} note={check.note} onClose={() => setOpen(false)} />}
         </>
       );
     }
