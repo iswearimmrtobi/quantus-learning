@@ -1,63 +1,70 @@
 # Layout
 
-The worksheet layout of example.html, with the Quantus circuit editor as the figure.
-Replaces the current full-screen editor with a text column.
+The worksheet layout: the circuit is the workspace, always in view, with the stations beside it.
+The Quantus circuit editor is the figure.
 
 ## Wide (laptop, ≥ 900 px)
 
 ```
-┌───────────────────────────────────────────────────────────────────────────────┐
-│ Quantus Learning   Lektionen ▾                              Einstellungen  ◐ │  thin bar
-├───────────────────────────────────────────────────────────────────────────────┤
-│ Reale Spannungsquelle                      Gegeben: [Zufällig      ▾]        │
-│ Löse die Aufgabe selbst und prüfe jeden    [Neue Aufgabe]  [Infokarten]     │
-│ Schritt hier. Hilfe gibt es in Stufen …                                      │
-├───────────────────────────────────┬───────────────────────────────────────────┤
-│ ┌ Aufgabe ──────────────────────┐ │ a) Ersatzschaltbild                       │
-│ │ In einem Wohnmobil wird …     │ │ ┌ 1 · Wie sieht die Quelle innen aus? ✓ ┐ │
-│ │ a. Skizzieren Sie …           │ │ │ … four small schematics …             │ │
-│ │ b. Berechnen Sie …            │ │ └───────────────────────────────────────┘ │
-│ │ c. Berechnen Sie …            │ │ ┌ 2 · Pfeile einzeichnen      offen ────┐ │
-│ └───────────────────────────────┘ │ │ Tippe auf ein Bauteil … Infokarte     │ │
-│ ┌ figure: Quantus editor ───────┐ │ │ [Pfeile prüfen]                       │ │
-│ │  ┌ Batterie ┐ A ┌ Kühlschrank┐│ │ └───────────────────────────────────────┘ │
-│ │  │   ?      │   │     R_L    ││ │ …                                         │
-│ │  └──────────┘ B └────────────┘│ │ b) Berechnung am Verbraucher              │
-│ └───────────────────────────────┘ │ ┌ Widerstand des Verbrauchers R_L ──────┐ │
-│ Tippe auf ein Bauteil …  (caption)│ │ R_L = [Zahl] [Einheit ▾] [Prüfen]     │ │
-│        sticky while scrolling     │ │ [Tipp 1 von 3] [Lösung …]             │ │
-│                                   │ └───────────────────────────────────────┘ │
-│                                   │ Weiterdenken …                            │
-│                                   │ Protokoll  (table, copy, new task)        │
-└───────────────────────────────────┴───────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Quantus Learning   Lektionen ▾                                 Einstellungen  ◐ │  thin bar
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ Reale Spannungsquelle  Löse jeden Schritt …   Gegeben [Zufällig ▾] [Neue Aufgabe] … │
+├────────────────────────────────────────────────────────┬─────────────────────────┤
+│ ┌ Aufgabe ───────────────────────────────────────────┐ │ a) Ersatzschaltbild     │
+│ │ In einem Wohnmobil wird … (the scenario only)      │ │ Skizzieren Sie …        │
+│ └────────────────────────────────────────────────────┘ │ ① Modell   Uq + Ri  ✓   │
+│ ┌ figure: Quantus editor ────────────────────────────┐ │ b) Zählpfeile …         │
+│ │                                                    │ │ ┌ ② Zählpfeile ───────┐ │
+│ │   ┌ Bordbatterie ┐ A ─────── ┌ Dachlüfter ┐        │ │ │ question, inputs,   │ │
+│ │   │    Uq  Ri    │           │     RL     │        │ │ │ feedback, tips      │ │
+│ │   └──────────────┘ B ─────── └────────────┘        │ │ └─────────────────────┘ │
+│ │            grows with the window                   │ │ ③ Maschenregel  gesperrt│
+│ └────────────────────────────────────────────────────┘ │ c) Berechnung …         │
+│ Tippe auf ein Bauteil …  (caption)                     │ Weiterdenken, Protokoll │
+│                 always in view                         │   scrolls on its own    │
+└────────────────────────────────────────────────────────┴─────────────────────────┘
 ```
 
-- Max width 1320 px, centred; columns about 1 : 1.05, gap 28 px.
-- **Left, sticky**: the task card (scenario text and the sub-tasks a, b, c), the figure, and a
-  caption that says what the figure expects now ("Tippe auf ein Bauteil …", "Wähle in Station 1 …").
-- **Right**: the parts a), b), c) as headings, their stations as cards, then Weiterdenken, then
-  the Protokoll.
-- The lesson list moves out of the header into a menu ("Lektionen"); the page header belongs to
-  the worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten".
+- **Full width**: no max width, 20 px at the sides. Under the bar one header row for the
+  worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten". The lesson list is a
+  menu in the bar ("Lektionen").
+- **Columns** `minmax(0, 1fr) 510px`: the stations keep a readable width, the figure takes the
+  rest. Both fill the window under the header; the page itself does not scroll.
+- **Left, always in view**: the task card (the scenario only; the sub-tasks are the parts' text),
+  the figure filling the rest of the height, and under it a caption that says what the figure
+  expects now ("Tippe auf ein Bauteil …", "Wähle oben einen Pfeil …").
+- **Right, scrolling on its own**: the parts a), b), c), each a heading with its sub-task text,
+  their stations, then Weiterdenken, then the Protokoll.
+- **Editing in place**: a station that works on the figure (arrows, junctions, loops, building or
+  drawing the circuit) turns the figure into the editor: a toolbar above it (the tools, "Fertig"),
+  the figure tinted and framed in copper. The task and the station's question stay in view; there
+  is no dialog.
 
 Under everything a thin footer: "Powered by Quantus" and the Quantus version, linking
 quantus.tobifrosch.dev.
 
 ## Narrow (phone, < 900 px)
 
-Stacked: header, task card, figure (not sticky), stations. Stations that work on the figure get a
-"Zum Schaltbild" link that scrolls up to it. Info cards: the navigation becomes a row of buttons.
+The figure pinned at the top (about 40 % of the height), the stations scrolling under it:
+
+- Above the figure the task card folded to one line ("Aufgabe: Wohnmobil …  ▾"), opened by a tap.
+- While a station edits the figure its tools sit in a row under it, with "Fertig".
+- Info cards: the navigation becomes a row of buttons.
 
 On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
 the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
 ## Stations
 
-- Card with number and title, a badge on the right: *offen*, *gesperrt* (with the reason, e.g.
-  "Erst Station 1 lösen."), *gelöst ✓* (green border).
-- The question in muted text, then the inputs, then one feedback box: green when right, red with
-  the diagnosis when not; empty boxes are hidden.
-- Below: "Tipp 1 von 3" (each tip opens the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
+An accordion: one station is open at a time, the current one (the first not solved) by itself;
+a tap on another's heading opens it.
+
+- **Closed**: one line, number, title and status: solved shows its result and ✓ (green number,
+  green border), locked shows the reason ("Erst Station 2 lösen."), else *offen*.
+- **Open**: the question in muted text, then the inputs, then one feedback box: green when right,
+  red with the diagnosis when not; empty boxes are hidden. Below: "Tipp 1 von 3" (each tip opens
+  the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
 - Value inputs: number field, unit select (or typed unit), "Prüfen"; 44 px touch targets.
 
 ## The figure
@@ -66,7 +73,7 @@ The Quantus circuit editor, in a worksheet mode:
 
 - No palette, no zoom toolbar, no status bar; fitted to its content, scaled with the column.
 - What the learner may do depends on the station: nothing, tap to place arrows/junctions/loops,
-  or (in "Build the circuit") the full editor with its palette, then in a larger view.
+  or (in "Build the circuit") the full editor with its palette, in place in the figure.
 - **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B;
   see [Component frames](#component-frames).
 - **Placeholders**: a "?" frame where the learner's choice (station A1) will go.

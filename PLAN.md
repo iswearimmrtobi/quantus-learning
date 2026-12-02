@@ -151,6 +151,29 @@ parts are which real component.
   - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
   - [ ] Checked by touch on a real phone
 
+## M15 Worksheet layout: the circuit as the workspace
+
+Done when the figure is always in view at any window size, the page uses the whole width, the
+stations take little room until they are worked on, and drawing happens in the figure, not in a
+dialog ([design/layout.md](design/layout.md)).
+
+- [ ] 15.1 Full width: no max width, 20 px at the sides; columns `minmax(0, 1fr) 510px`
+- [ ] 15.2 The figure always in view: under the header the two columns fill the window, the left
+      one holds the task card, the figure filling the rest and the caption; only the stations scroll
+- [ ] 15.3 The parts carry their sub-task text; the task card holds the scenario only
+  - [ ] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over
+  - [ ] Shown under each part's heading
+- [ ] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
+      line with number, title and status (the result and ✓ when solved, the reason when locked)
+- [ ] 15.5 Editing in place: the arrows, the A15 build editor and the A27 draw editor in the figure,
+      with a toolbar above it and "Fertig", instead of dialogs
+  - [ ] The figure pane as the editor, tinted, with the toolbar; the marks tools moved there
+  - [ ] A15 in place
+  - [ ] A27 in place
+- [ ] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in a row
+      under the figure, the stations scrolling below; the "Zum Schaltbild" links go
+- [ ] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide and on a phone
+
 ## M10 Exam tasks
 
 Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results
