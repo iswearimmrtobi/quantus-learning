@@ -330,7 +330,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               incomplete={incomplete}
               values={changes !== null}
               marked={changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
-              aids={aids}
+              aids={changes ? aids : marks.aids}
               language={language}
               onSolved={solved}
               learner={changes ? undefined : marks.learner}

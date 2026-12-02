@@ -946,6 +946,7 @@ body {
   flex-wrap: wrap;
   gap: 6px 12px;
   align-items: center;
+  padding: 8px 10px 0;
   margin-bottom: 6px;
 }
 .learn-figure-tools button {

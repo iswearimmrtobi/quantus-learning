@@ -93,7 +93,18 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   const drawing = useStable(effectiveDrawing(own, asked, engine));
   const learner: LearnerRequest = useStable(toLearnerRequest(drawing, elements));
   /** What the learner's overlay draws. */
-  const drawn = useStable<Drawing>(shownMarks(drawing, own, asked, aids));
+  /**
+   * The aids the figure draws: a kind's aid gives way once the learner has drawn a mark of that
+   * kind, so the learner's own marks take the place of the editor's.
+   */
+  const figureAids: Aids = useStable({
+    ...aids,
+    currentArrows: aids.currentArrows && !own.currents.length,
+    voltageArrows: aids.voltageArrows && !own.voltages.length && !own.spans.length,
+    junctions: aids.junctions && !own.junctions.length,
+    loops: aids.loops && !own.loops.length,
+  });
+  const drawn = useStable<Drawing>(shownMarks(drawing, own, asked, figureAids));
 
   const edit = useCallback((key: string, change: (d: Drawing) => Drawing) => {
     setOwn(change);
@@ -109,17 +120,9 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   // A station that asks for marks takes up its tool; the learner may choose another.
   useEffect(() => setTool(toolFor(check)), [check]);
 
-  /**
-   * The tools offered: those of the marks the editor does not draw itself as an aid, and of those
-   * a station asks for. Current arrows the sheet gives are not the learner's to change.
-   */
+  /** The tools offered: all of them, but current arrows the sheet gives are not the learner's to change. */
   const givenCurrents = checks.some((c) => c.type === 'arrows' && !!c.given?.length);
-  const tools: Tool[] = [
-    ...(!givenCurrents && (!aids.currentArrows || asked.currents) ? (['current'] as const) : []),
-    ...(!aids.voltageArrows || asked.voltages ? (['voltage'] as const) : []),
-    ...(!aids.junctions || checks.some((c) => c.type === 'junctions') ? (['junction'] as const) : []),
-    ...(!aids.loops || asked.loops ? (['loop'] as const) : []),
-  ];
+  const tools: Tool[] = givenCurrents ? ['voltage', 'junction', 'loop'] : ['current', 'voltage', 'junction', 'loop'];
   const chosen = tool && tools.includes(tool) ? tool : null;
 
   /** A stroke drawn with the chosen tool. */
@@ -165,5 +168,5 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     setWrong(new Set());
   };
 
-  return { own, drawing, drawn, learner, taps, wrong, setWrong, tools, tool: chosen, setTool, onStroke, showSolution };
+  return { own, drawing, drawn, aids: figureAids, learner, taps, wrong, setWrong, tools, tool: chosen, setTool, onStroke, showSolution };
 }
