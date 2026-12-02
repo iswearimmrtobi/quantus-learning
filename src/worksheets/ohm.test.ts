@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../check';
 import { Random } from '../generate/random';
+import { judgeAsked } from '../worksheet/lines';
 import { loadEngineForTests } from '../test/engine';
 import { drawnAndSolved, expectAllOnPhone, expectGivenValuesOfCircuit, magnitude } from './family-tests';
 import { DEVICE, GIVEN, OHM_LAW, SOURCE } from './ohm';
@@ -25,6 +26,19 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
       expect(await magnitude(valueOf(solution, DEVICE, 'current'), 'A'), seed).toBeLessThanOrEqual(6);
       expect(await magnitude(valueOf(solution, DEVICE, 'power'), 'W'), seed).toBeLessThanOrEqual(1500);
     }
+  });
+
+  it('asks on Gesucht for the quantities it calculates, under their keys and letters', () => {
+    const worksheet = OHM_LAW.make(new Random('asked'), given);
+    const stations = worksheet.parts.flatMap((p) => p.stations);
+    const asked = stations.find((s) => s.id === 'asked')!.check;
+    if (asked.type !== 'asked') throw new Error('No A28 station "asked".');
+    const keys = { current: 'i', resistance: 'r', power: 'p' } as Record<string, string>;
+    const calculated = stations.filter((s) => s.kind === 'A10').map((s) => keys[s.id]);
+    expect(asked.quantities.map((q) => q.id)).toEqual([...calculated, 'w']);
+    const verdict = judgeAsked(asked.quantities, [...calculated.map((k) => k.toUpperCase()), 'W']);
+    expect(verdict).toMatchObject({ kind: 'right' });
+    expect(verdict).not.toHaveProperty('warnings');
   });
 
   it('loses no station on a phone', () => expectAllOnPhone(OHM_LAW.make(new Random('phone'), given)));

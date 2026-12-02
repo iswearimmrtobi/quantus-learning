@@ -2,7 +2,7 @@ import { loop, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
@@ -147,6 +147,13 @@ export const DEVICE = 'R';
 
 type Asked = 'current' | 'resistance' | 'power';
 
+/** What is asked as Gesucht names it: under the keys the texts write (`\sym{i}`), not the word's letter. */
+const ASKED_NAMES: Record<Asked, Named> = {
+  current: { id: 'i', symbol: 'I' },
+  resistance: { id: 'r', symbol: 'R' },
+  power: { id: 'p', symbol: 'P' },
+};
+
 /** A5: the two values the text gives, each to its symbol. */
 function givenStation(given: string, say: Say): Station {
   const value = (key: 'u' | 'i' | 'r' | 'p') => say((v) => v[key], (v) => v[key]);
@@ -245,7 +252,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
           givenStation(given, say),
           askedStation(
             [
-              ...asked.map((quantity) => ({ id: quantity[0], symbol: quantity[0].toUpperCase() })),
+              ...asked.map((quantity) => ASKED_NAMES[quantity]),
               { id: 'w', symbol: 'W', names: ['W', 'E'] },
             ],
             ['given'],
