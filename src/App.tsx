@@ -114,6 +114,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               onNew={() => go({ ...route, seed: newSeed() })}
               // Practice is the learner's own level; exam mode the exam level with its aids.
               onExamMode={(exam) => go({ ...route, level: exam ? 4 : undefined, aids: undefined })}
+              onPart={(letter) => replace({ ...route, part: letter })}
               route={{ ...route, seed: seed! }}
             />
           ) : (

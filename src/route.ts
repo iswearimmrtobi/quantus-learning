@@ -7,12 +7,13 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * it gives (drawn from the seed without it); `level` (1–4) and `aids` (the aids that are on, by
  * name, comma-separated, or `none`) override the settings, so a link can fix them, e.g. for a test.
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
- * `#/exam/<id>?seed=…&level=…`, the same but for the variant and the families.
+ * `#/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
+ * letter of the part's tab it opens on.
  */
 export type Route = { kind: 'lessons' } | Task;
 
 /** A worksheet or an exam, as its link gives it. */
-export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[] };
+export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -28,6 +29,8 @@ export function parseRoute(hash: string): Route {
   if (given) route.given = given;
   const from = params.get('from');
   if (from) route.from = from.split(',').filter(Boolean);
+  const part = params.get('part');
+  if (part) route.part = part;
   const level = Number(params.get('level')) as Level;
   if (LEVELS.includes(level)) route.level = level;
   const aids = params.get('aids');
@@ -45,6 +48,7 @@ export function routeHash(route: Route): string {
   if (route.given) params.set('given', route.given);
   if (route.from?.length) params.set('from', route.from.join(','));
   if (route.level) params.set('level', String(route.level));
+  if (route.part) params.set('part', route.part);
   if (route.aids) {
     const on = AID_NAMES.filter((name) => route.aids![name]);
     params.set('aids', on.length ? on.join(',') : 'none');
@@ -59,7 +63,7 @@ export function routeHash(route: Route): string {
  * own aids.
  */
 export const teacherLink = (base: string, route: Task, level: Level) =>
-  `${base}${routeHash({ ...route, level, aids: undefined })}`;
+  `${base}${routeHash({ ...route, level, aids: undefined, part: undefined })}`;
 
 /** The current route, following back and forward; `go` adds a history entry, `replace` does not. */
 export function useRoute() {

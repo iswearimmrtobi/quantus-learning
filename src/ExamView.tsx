@@ -22,6 +22,8 @@ interface Props {
   onNew(): void;
   /** Switches between practice (the learner's own level) and exam mode (level 4). */
   onExamMode(exam: boolean): void;
+  /** The tab opened, by the part's letter, kept in the link. */
+  onPart(letter: string): void;
   /** The route that gives this exam again, for the teacher's link. */
   route: Task;
 }
@@ -33,10 +35,10 @@ export const partKey = (examId: string, seed: string, letter: string) => sheetKe
  * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
  * paper, then a tab per part with its worksheet: its own figure and stations.
  */
-export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode, route }: Props) {
+export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() => Math.max(0, exam.parts.findIndex((p) => p.letter === route.part)));
   const [sharing, setSharing] = useState(false);
   const part = exam.parts[tab];
   /** Exam mode is the exam level: no hints, no locks, no solution. */
@@ -85,7 +87,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
       </section>
       <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
         {exam.parts.map((p, k) => (
-          <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
+          <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => (setTab(k), onPart(p.letter))}>
             {t('exam.part', { letter: p.letter })}
             {examMode && <span className="learn-exam-points">{t('points.short', { earned: String(points[k].earned), max: String(points[k].max) })}</span>}
           </button>

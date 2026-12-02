@@ -32,6 +32,12 @@ describe('routes', () => {
     expect(teacherLink('https://learn.example/', { kind: 'exam', id: 'motorhome', seed: '5' }, 4)).toBe('https://learn.example/#/exam/motorhome?seed=5&level=4');
   });
 
+  it('keeps the part of an exam a link opens on, but not in a teacher\'s link', () => {
+    expect(parseRoute('#/exam/motorhome?seed=5&part=b')).toEqual({ kind: 'exam', id: 'motorhome', seed: '5', part: 'b' });
+    expect(routeHash({ kind: 'exam', id: 'motorhome', seed: '5', part: 'b' })).toBe('#/exam/motorhome?seed=5&part=b');
+    expect(teacherLink('https://learn.example/', { kind: 'exam', id: 'motorhome', seed: '5', part: 'b' }, 4)).toBe('https://learn.example/#/exam/motorhome?seed=5&level=4');
+  });
+
   it('shows the lesson list for anything else', () => {
     for (const hash of ['', '#', '#/', '#/nothing', '#/lesson/', '#/lesson/a/b', '#/exam/', '#/exams/a']) expect(parseRoute(hash)).toEqual({ kind: 'lessons' });
   });
