@@ -212,7 +212,10 @@ From desktop to phone. A station that needs more room or a finer pointer than th
   it counts.
 - The figure's tools (Current I, Voltage U, Junction, Loop) can be used at any time, on every
   level; once the learner draws a mark of a kind, it replaces the editor's aid marks of that kind.
-  A mark drawn before its station is kept and checked there.
+  A click on a mark takes it away with any tool, and the eraser takes away what it is dragged
+  across. On level 3 and 4 the tools are in the A27 editor too: the figure takes over the drawn
+  circuit's parts, so marks drawn while building it carry over. A mark drawn before its station is
+  kept and checked there.
 - A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
   circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
   line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:

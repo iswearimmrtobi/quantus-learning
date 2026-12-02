@@ -139,6 +139,8 @@ parts are which real component.
   - [x] The toolbar; a station's tool chosen when it comes up; texts of A2, A3, A4 say how to draw
   - [x] Checked in the browser on B10: every tool draws, a click removes, no errors
   - [x] Offered on level 1 too: the learner's marks of a kind replace the editor's
+  - [x] A click on a mark takes it away with any tool; an eraser takes away what it passes over
+  - [x] The tools in the A27 editor too, while the circuit is drawn; its marks carry to the figure
   - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
   - [ ] Checked by touch on a real phone
 
