@@ -60,8 +60,8 @@ export function makeWorking(random: Random): Worksheet {
             kind: 'A16',
             title: { en: 'Reduce step by step', de: 'Schrittweise zusammenfassen' },
             question: {
-              en: 'Select two resistors that are in parallel and merge them; the result takes their place. Go on until one resistance is left. A wrong step is shown and can be undone.',
-              de: 'Wähle zwei Widerstände, die parallel liegen, und fasse sie zusammen; das Ergebnis tritt an ihre Stelle. Mach weiter, bis ein Widerstand übrig ist. Ein falscher Schritt wird angezeigt und lässt sich zurücknehmen.',
+              en: 'Choose two resistances below that are in parallel, then “In parallel”: the result takes their place. Go on until one is left, then “Check”. A step that does not hold is shown; “Undo” takes the last one back.',
+              de: 'Wähle unten zwei Widerstände, die parallel liegen, dann „Parallel“: Das Ergebnis tritt an ihre Stelle. Mach weiter, bis einer übrig ist, dann „Prüfen“. Ein Schritt, der nicht stimmt, wird angezeigt; „Zurück“ nimmt den letzten zurück.',
             },
             check: { type: 'reduce', source: SOURCE },
             cards: ['equivalent'],

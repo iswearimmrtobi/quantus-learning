@@ -44,8 +44,8 @@ export function makeDrawing(random: Random): Worksheet {
     circuit: circuit.elements,
     open: [LAMP],
     drawNote: {
-      en: 'How: drag a part from the palette onto the grid. Drag from a terminal to another to draw a wire. Double-click a part to give it its value and name. Drag across free space to select parts, then “Frame around selection” and choose its label. The lamp is a resistor without a value: the text gives none.',
-      de: 'So geht’s: Zieh ein Bauteil aus der Palette auf die Fläche. Zieh von einer Klemme zur anderen, um eine Leitung zu zeichnen. Doppelklick auf ein Bauteil gibt ihm Wert und Namen. Zieh über freie Fläche, um Bauteile zu wählen, dann „Rahmen um Auswahl“ und wähle seine Beschriftung. Die Lampe ist ein Widerstand ohne Wert: Der Text nennt keinen.',
+      en: 'A wire: drag from one terminal to another. The lamp is a resistor without a value: the text gives none.',
+      de: 'Eine Leitung: Zieh von einer Klemme zur anderen. Die Lampe ist ein Widerstand ohne Wert: Der Text nennt keinen.',
     },
     frames: [
       { ...battery, label: { en: 'Battery', de: 'Batterie' } },

@@ -18,8 +18,8 @@ export const R2 = 'R2';
 
 /** How to type in a math field, said where the first lines are asked. */
 const TYPING = {
-  en: 'Each value on a line of its own: type $U = 12\\,\\mathrm{V}$, Enter starts the next line, Backspace in an empty line takes it away. An index comes after _: R_1 gives $R_1$; the arrow key → leaves it.',
-  de: 'Jeder Wert auf einer eigenen Zeile: Tippe $U = 12\\,\\mathrm{V}$, Enter beginnt die nächste Zeile, Rücktaste in einer leeren Zeile nimmt sie weg. Ein Index kommt nach _: R_1 ergibt $R_1$; die Pfeiltaste → verlässt ihn.',
+  en: 'Each value on a line of its own: type $U = 12\\,\\mathrm{V}$, Enter starts the next line, Backspace in an empty line takes it away. An index comes after _: R_1 gives $R_1$; the arrow key → leaves it. For Ω type Ohm.',
+  de: 'Jeder Wert auf einer eigenen Zeile: Tippe $U = 12\\,\\mathrm{V}$, Enter beginnt die nächste Zeile, Rücktaste in einer leeren Zeile nimmt sie weg. Ein Index kommt nach _: R_1 ergibt $R_1$; die Pfeiltaste → verlässt ihn. Für Ω tippst du Ohm.',
 };
 
 export function makeTyping(random: Random): Worksheet {
@@ -50,7 +50,7 @@ export function makeTyping(random: Random): Worksheet {
     circuit: circuit.elements,
     frames: [{ ...supply, label: { en: 'Power supply', de: 'Netzteil' } }],
     frameCards: { supply: 'quantities' },
-    caption: { en: 'The names in the figure are the ones to type: $U$, $R_1$, $R_2$.', de: 'Die Namen im Schaltbild sind die, die du tippst: $U$, $R_1$, $R_2$.' },
+    caption: { en: 'Type the names as the task writes them: $U$, $R_1$, $R_2$.', de: 'Tippe die Namen so, wie die Aufgabe sie schreibt: $U$, $R_1$, $R_2$.' },
     parts: [
       {
         title: { en: 'a) Given and asked, typed', de: 'a) Gegeben und gesucht, getippt' },
