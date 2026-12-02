@@ -32,7 +32,7 @@ The Quantus circuit editor is the figure.
 - **Columns** `minmax(0, 1fr) clamp(380px, 40vw, 510px)`: the stations keep a readable width
   (510 px from a 1280 px window, narrower below), the figure takes the rest. Both fill the window
   under the header; the page itself does not scroll.
-- **Left, always in view**: the task card (the scenario only; the sub-tasks are the parts' text),
+- **Left, always in view**: the task card (the scenario, then every part's sub-task a), b), c) as on paper),
   the figure filling the rest of the height, and under it a caption that says what the figure
   expects now ("Tippe auf ein Bauteil …", "Wähle oben einen Pfeil …").
 - **Right, scrolling on its own**: the parts a), b), c), each a heading with its sub-task text,

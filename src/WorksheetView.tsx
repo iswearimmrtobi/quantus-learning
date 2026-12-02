@@ -127,6 +127,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   );
   const start = inExam?.start;
   const layout = useMemo(() => layOut(start ? { ...worksheet, drawStart: start } : worksheet, device, view), [worksheet, device, view, start]);
+  // The task card lists every part's sub-task, a), b), c), under the scenario, as on paper.
+  const subtasks = layout.parts.filter((part) => part.slots.length > 0 && part.task);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
   // The cards below get the names from the context; the sheet itself is outside it.
@@ -359,6 +361,20 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>
+            {subtasks.length > 0 && (
+              <ol className="learn-subtasks">
+                {subtasks.map((part, index) => {
+                  const title = local(part.title);
+                  const letter = /^\s*([a-z]\))\s/.exec(title)?.[1];
+                  return (
+                    <li key={index}>
+                      <span className="learn-subtask-label">{letter ?? <Rich text={`${title}:`} />}</span>{' '}
+                      <Rich text={local(part.task!)} />
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
             {story}
           </section>
           <div className={trying ? 'learn-circuit trying' : 'learn-circuit'} ref={setFigureBox}>

@@ -634,6 +634,23 @@ body {
 .learn-taskcard p {
   margin: 0;
 }
+/* The sub-tasks a), b), c) under the scenario, the letter hanging in the margin. */
+.learn-subtasks {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.learn-subtasks li {
+  padding-left: 1.6em;
+  text-indent: -1.6em;
+  margin-top: 2px;
+}
+.learn-subtask-label {
+  display: inline-block;
+  min-width: 1.6em;
+  text-indent: 0;
+  font-weight: 600;
+}
 
 /* An exam task: the tabs, then the part shown as a worksheet, the whole story folded in its task card. */
 .learn-exam-story {
@@ -918,6 +935,7 @@ body {
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .learn-taskcard:not(.unfolded) .learn-subtasks,
   .learn-taskcard:not(.unfolded) .learn-exam-story {
     display: none;
   }
