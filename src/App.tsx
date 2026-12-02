@@ -113,6 +113,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               examId={examGenerator.id}
               seed={seed!}
               view={view}
+              debug={settings.debug}
               language={settings.language}
               onNew={() => go({ ...route, seed: newSeed() })}
               // Practice is the learner's own level; exam mode the exam level with its aids.
@@ -135,6 +136,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             drawnGiven={drawn!.given}
             onGiven={(given) => go({ ...route, given: given ?? undefined })}
             view={view}
+            debug={settings.debug}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}

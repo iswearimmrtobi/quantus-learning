@@ -19,6 +19,8 @@ interface Props {
   examId: string;
   seed: string;
   view: View;
+  /** The test tools shown: solve, reset. */
+  debug: boolean;
   language: string;
   /** Draws a new exam. */
   onNew(): void;
@@ -37,7 +39,7 @@ export const partKey = (examId: string, seed: string, letter: string) => sheetKe
  * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
  * paper, then a tab per part with its worksheet: its own figure and stations.
  */
-export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode, onPart, route }: Props) {
+export function ExamView({ exam, examId, seed, view, debug, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [tab, setTab] = useState(() => Math.max(0, exam.parts.findIndex((p) => p.letter === route.part)));
@@ -76,7 +78,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
             {t('newTask')}
           </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
-          {import.meta.env.DEV && (
+          {debug && (
             <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(examId, seed, p.letter)))}>
               Test: reset exam
             </button>
@@ -112,6 +114,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
         drawnGiven=""
         onGiven={() => {}}
         view={view}
+        debug={debug}
         language={language}
         onNew={onNew}
         progressKey={partKey(examId, seed, part.letter)}

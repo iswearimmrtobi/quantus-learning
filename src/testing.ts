@@ -7,10 +7,9 @@ import { FRESH, type StationState } from './worksheet/state';
 import type { Localized } from './texts';
 
 /**
- * Tools for trying the app out while it is built, only in the dev server (`npm run dev`): solve a
- * station or a whole part at once, enter a wrong value for a later exam part to carry, start a
- * worksheet or an exam afresh with the same values. The pages offer them under `import.meta.env.DEV`
- * (written out there, so that the published build drops them).
+ * Tools for trying the app out while it is built: solve a station or a whole part at once, enter a
+ * wrong value for a later exam part to carry, start a worksheet or an exam afresh with the same
+ * values. The pages offer them in debug mode (a setting, on by default in the dev server).
  */
 
 let revision = 0;

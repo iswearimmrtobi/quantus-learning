@@ -35,6 +35,8 @@ interface Props {
   onGiven(given: string | null): void;
   /** The level and the aids the editor draws. */
   view: View;
+  /** The test tools shown: solve, solve up to here, reset. */
+  debug: boolean;
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
@@ -59,7 +61,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -252,7 +254,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       // In exam mode a station shows its points instead of its badge.
       points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
       test={
-        import.meta.env.DEV && slot.station
+        debug && slot.station
           ? {
               onSolve: () => setSolving([slot.id]),
               onSolveUpTo: () => solveUpTo(slot.id),
@@ -354,7 +356,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           </div>
         </div>
         <div className="learn-stations">
-          {import.meta.env.DEV && (
+          {debug && (
             <div className="learn-row learn-test">
               <span>Test</span>
               <button type="button" onClick={() => setSolving(slots.map((slot) => slot.id))} disabled={solving.length > 0}>

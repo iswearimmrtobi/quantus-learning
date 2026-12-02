@@ -295,7 +295,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           )}
         </>
       )}
-      {import.meta.env.DEV && test && (
+      {test && (
         <div className="learn-row learn-test">
           <span>Test</span>
           <button type="button" onClick={test.onSolve}>Solve</button>

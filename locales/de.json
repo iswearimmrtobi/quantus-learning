@@ -27,6 +27,8 @@
     "aids.all": "Alle an",
     "aids.none": "Alle aus",
     "aids.fixed": "Der Link, dem du gefolgt bist, legt die Stufe für diese Lektion fest.",
+    "debug": "Debug-Modus",
+    "debug.hint": "Knöpfe auf jedem Blatt, die Stationen lösen und neu beginnen, zum Ausprobieren.",
     "progress": "Dein Fortschritt",
     "progress.hint": "Nur in diesem Browser gespeichert. Sichere ihn als Datei, um ihn aufzuheben oder auf ein anderes Gerät mitzunehmen.",
     "progress.export": "Als Datei sichern",
