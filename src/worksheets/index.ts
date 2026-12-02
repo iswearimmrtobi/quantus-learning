@@ -3,6 +3,7 @@ import { DIVIDER } from './divider';
 import { ENERGY } from './energy';
 import { FUSES } from './fuses';
 import { FIRST_STEPS } from './intro/first-steps';
+import { MARKING } from './intro/marking';
 import { TYPING_LESSON } from './intro/typing';
 import { KIRCHHOFF } from './kirchhoff';
 import { LINE } from './line';
@@ -37,7 +38,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
  * The Einführung (design/exercise-types.md § G): how to work here, one lesson per kind of
  * interaction. Listed above the families; never a prerequisite, never in the Gemischte Übung.
  */
-export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON];
+export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON, MARKING];
 
 /** Every lesson a link can open: the Einführung and the families. */
 export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];
