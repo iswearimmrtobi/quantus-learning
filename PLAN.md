@@ -172,6 +172,17 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
         current and the fuse, d) the night on the battery, e) Kirchhoff with the solar panel;
         generator tests (every part solves, given values in the text, carried results check)
   - [ ] Checked in the browser, practice and exam mode
+- [x] 10.8 One continuous circuit (after a first run through the Wohnmobil)
+  - [x] A cable's cores are resistors of ρ·l/A everywhere: figure, solution and drawing alike;
+        the slider sets them by a template
+  - [x] The figure shows only the marks the learner drew or the sheet gives, never the engine's
+        for what no station asks
+  - [x] a) measures the battery with the roof fan, so the fridge is only the one of b)
+  - [x] b) the fridge from its rating on its cable, fed by the real battery of a) (Rᵢ carried)
+  - [x] e) the fridge of b) on its cable and the battery of a); the learner marks junctions,
+        loops and arrows first
+  - [x] A part's drawing starts from the earlier part's it goes on from (b from a, e from b);
+        tests
 - [ ] 10.6 Werkstatt (B6, B3, B8): the tool battery, the extension reel, the loaded divider of a sensor
 - [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
 - [ ] 10.8 Smart Home (after M11)

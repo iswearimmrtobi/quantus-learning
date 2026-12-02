@@ -176,13 +176,18 @@ Exams ask longer tasks from real life that run through several families at once.
 one scenario with parts a), b), c) …, each part a family's worksheet section, and later parts use
 the results of earlier ones.
 
-Example, **Wohnmobil**: a) model the battery from two measurements (B6); b) the voltage drop on the
-5 m cable to the fridge (B3); c) fridge, lights and pump in parallel: total current, does the 15 A
-fuse hold (B5, B22); d) how long the battery lasts overnight (B2); e) the solar panel charges while
-the fridge runs: currents with Kirchhoff (B10). Others: **Werkstatt** (tool battery, extension
+Example, **Wohnmobil**: a) model the battery from two measurements with the roof fan on (B6);
+b) the fan off, the fridge on its 5 m cable from that real battery: the voltage drop (B3); c)
+fridge, lights and pump in parallel: total current, does the 15 A fuse hold (B5, B22); d) how long
+the battery lasts overnight (B2); e) the solar panel charges the battery while the fridge runs on
+its cable: currents with Kirchhoff (B10). a), b) and e) are one circuit that grows. Others: **Werkstatt** (tool battery, extension
 reel, loaded divider of a sensor), **Fahrrad** (dynamo, LED lights with series resistor, bridge
 for a speed sensor), **Smart Home** (gates for the alarm, number systems of the sensor values).
 
+- **One circuit that grows**: a part that goes on with an earlier part's circuit starts its
+  drawing (A27) from that part's drawing as the learner left it (or its right circuit, once its
+  solution was seen); the learner changes what the new part changes. Its marks (arrows, junctions,
+  loops) are the learner's to draw, as on paper: the figure never shows marks nobody drew.
 - **Carried results (Folgefehler)**: a later part is checked against the learner's own earlier
   result when that was wrong, as an examiner would; the feedback says so.
 - **Generated like the rest**: scenario, values and which parts appear are drawn per seed; the
