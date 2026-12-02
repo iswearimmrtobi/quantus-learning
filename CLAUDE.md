@@ -18,6 +18,7 @@ npm run build        # engine + site into dist/
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
 npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dependencies or the submodule
+npm run clips        # re-records public/clips/ from the Einführung (Playwright Chromium, ffmpeg with VP9)
 npm test             # Vitest (jsdom); needs the engine built, the tests call it
 cargo test --manifest-path engine/Cargo.toml
 cargo test --manifest-path engine/Cargo.toml solves_a_one_loop_network   # a single test
