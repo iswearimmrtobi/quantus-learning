@@ -470,10 +470,18 @@ body {
   font-size: clamp(24px, 2.4vw, 30px);
   line-height: 1.1;
 }
+/* Title and intro give way to the controls: the intro keeps to one line. */
+.learn-sheet-header > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
 .learn-sheet-header p {
   margin: 2px 0 0;
   max-width: 62ch;
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .learn-controls {
   display: flex;
@@ -489,7 +497,7 @@ body {
 }
 /* A variant's label can be long; the select stays within the page and cuts it off. */
 .learn-given select {
-  max-width: min(60vw, 26rem);
+  max-width: clamp(10rem, 22vw, 26rem);
   text-overflow: ellipsis;
 }
 .learn-columns {
@@ -502,6 +510,7 @@ body {
 }
 .learn-left {
   min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -515,7 +524,7 @@ body {
 }
 .learn-taskcard {
   flex: none;
-  max-height: 40%;
+  max-height: 30%;
   overflow: auto;
   background: var(--learn-sheet);
   border-radius: 12px;
@@ -523,7 +532,7 @@ body {
 }
 /* The figure takes the rest of the column; the drawing is fitted into it, the working scrolls. */
 .learn-left > .learn-circuit {
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -532,13 +541,18 @@ body {
   flex: 1;
   min-height: 0;
 }
+/* Never smaller than this: on a very short window the column scrolls instead. */
 .learn-left > .learn-circuit .schematic-stage {
   flex: 1 1 0;
-  min-height: 120px;
+  min-height: 200px;
   aspect-ratio: auto !important;
 }
 .learn-left > .learn-circuit .learn-working {
   max-height: 40%;
+}
+.learn-left > .learn-circuit .learn-working > .learn-muted {
+  margin: 0;
+  font-size: 14px;
 }
 /*
  * Editing in place: a station's editor (A15, A27) takes the figure's place, framed in copper and
@@ -1175,7 +1189,7 @@ body {
 /* The tools above the figure that draw the marks, and what the chosen one does. */
 .learn-figure-tools {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px 12px;
   align-items: center;
   padding: 8px 10px 0;
@@ -1192,6 +1206,14 @@ body {
 .learn-figure-tools .learn-tool-current.chosen {
   border-color: var(--learn-copper);
   box-shadow: 0 0 0 1px var(--learn-copper);
+}
+
+.learn-figure-tools > .learn-muted {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */

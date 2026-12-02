@@ -174,7 +174,9 @@ dialog ([design/layout.md](design/layout.md)).
   - [x] A27 in place
 - [x] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in one row
       above the figure, the stations scrolling below; the "Zum Schaltbild" links go
-- [ ] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide and on a phone
+- [x] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide (1440, 1024 × 700) and
+      phone-sized (390); the header in one row, the figure at least 200 px high, the column scrolling
+      on a very short window
 
 ## M10 Exam tasks
 
