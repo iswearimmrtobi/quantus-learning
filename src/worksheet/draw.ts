@@ -46,13 +46,15 @@ export const pointKey = (p: Point) => `${p.x},${p.y}`;
 export function drawStation(worksheet: Worksheet): Station {
   const circuit = withRightModels(worksheet);
   const palette: EditorKind[] = [...new Set<EditorKind>([...circuit.map((e) => e.kind).filter((k) => k !== 'ground'), 'wire'])];
+  // Values the learner would have to work out first are left out of the drawing.
+  const open = Boolean(worksheet.open?.length);
   return {
     id: DRAW_ID,
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
-      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
     },
     check: {
       type: 'draw',
