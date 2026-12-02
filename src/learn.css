@@ -930,7 +930,8 @@ body {
     padding: 0 12px 12px;
   }
   /* An editor in the figure's place takes most of the height. */
-  .learn-columns:has(.learn-left.editing) {
+  .learn-columns:has(.learn-left.editing),
+  .learn-columns:has(.learn-circuit.trying) {
     grid-template-rows: minmax(0, 72fr) minmax(0, 28fr);
   }
   .learn-stations {
@@ -1184,6 +1185,46 @@ body {
 .learn-options.chips label {
   min-width: 44px;
   justify-content: center;
+}
+
+/* Above the figure: the tools and "Ausprobieren", or while trying out, what it does and the way back. */
+.learn-figure-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+  min-height: 46px;
+}
+.learn-figure-bar > .learn-figure-tools {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.learn-figure-bar > button {
+  flex: none;
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.learn-figure-bar > button.learn-try {
+  margin-left: auto;
+}
+.learn-try-hint {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Tried out, the figure is a copy the learner changes: framed in copper and tinted, as an editor in its place. */
+.learn-circuit.trying {
+  border: 2px solid var(--learn-copper);
+}
+.learn-circuit.trying .learn-figure-bar {
+  background: var(--learn-amber-bg);
 }
 
 /* The tools above the figure that draw the marks, and what the chosen one does. */

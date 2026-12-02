@@ -80,8 +80,10 @@ The Quantus circuit editor, in a worksheet mode:
 - One editor whose mode follows the station: **view** (read-only, no palette or status bar, its
   zoom controls and wheel zoom, fitted again when its frame or the drawing changes), **marks**
   (the tools above it), **build and draw** (A15, A27: the palette, in the figure's place) and
-  **Ausprobieren** (editable on a copy of the circuit, "Zurücksetzen" brings the task back; the
-  checks are always against the task's circuit; not on the exam level).
+  **Ausprobieren** (editable on a copy of the circuit, with the values at its parts;
+  "Zurücksetzen" brings the copy back to the task's circuit, "Zurück zur Aufgabe" leaves; the
+  checks are always against the task's circuit). As the values give the answers away, it is
+  offered once the parts are solved or with the working on, never on the exam level.
 - What the learner may do depends on the station: nothing, tap to place arrows/junctions/loops,
   or (in "Build the circuit") the full editor with its palette, in place in the figure.
 - **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B;

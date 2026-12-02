@@ -168,8 +168,23 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     }
     return station ? changesOf(station.check) : null;
   }, [preview, slots, sliders]);
-  previewing.current = changes !== null;
-  const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
+  /**
+   * Ausprobieren: a copy of the circuit the learner changes freely, or null. The task, its
+   * solution and every check stay with the worksheet's own circuit.
+   */
+  const [trying, setTrying] = useState<EditorElement[] | null>(null);
+  /** The figure shows something else than the task: a change worked out, or a copy tried out. */
+  const apart = changes !== null || trying !== null;
+  previewing.current = apart;
+  const figure = useMemo(() => trying ?? (changes ? changed(shown, changes) : shown), [trying, changes, shown]);
+  /**
+   * Trying out shows the values at the parts, so it would give the answers away: it is offered
+   * once the parts are worked through, or with the working on, never on the exam level; and it
+   * needs a whole circuit.
+   */
+  const partsDone = layout.parts.every((part) => part.slots.every((slot) => !slot.station || isDone(states[slot.id])));
+  const offerTry = view.level !== 4 && !incomplete && !changes;
+  const canTry = offerTry && (partsDone || aids.working);
   const active = current(slots, states)?.station ?? undefined;
   const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
   const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, frames, initial: saved?.drawing });
@@ -338,37 +353,73 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             </p>
             {story}
           </section>
-          <div className="learn-circuit" ref={setFigureBox}>
+          <div className={trying ? 'learn-circuit trying' : 'learn-circuit'} ref={setFigureBox}>
             {toDraw ? (
               <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
             ) : (
             <>
-            {!changes && <FigureTools tools={marks.tools} tool={marks.tool} onTool={marks.setTool} />}
+            <div className="learn-figure-bar">
+              {trying ? (
+                <>
+                  <span className="learn-muted learn-try-hint" title={t('try.hint')}>
+                    {t('try.hint')}
+                  </span>
+                  <button type="button" onClick={() => setTrying(shown)}>
+                    {t('try.reset')}
+                  </button>
+                  <button type="button" className="learn-primary" onClick={() => setTrying(null)}>
+                    {t('try.done')}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {!changes && <FigureTools tools={marks.tools} tool={marks.tool} onTool={marks.setTool} />}
+                  {offerTry && (
+                    <button
+                      type="button"
+                      className="learn-try"
+                      disabled={!canTry}
+                      title={canTry ? undefined : t('try.later')}
+                      onClick={() => (setTrying(shown), marks.setTool(null), setPreview(null))}
+                    >
+                      {t('try.start')}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
             <LearnCircuit
               elements={figure}
               // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
-              // chosen, and a change shown is not the task's.
-              onChange={(next) => !changes && setElements((own) => next.filter((e) => own.some((o) => o.id === e.id)))}
+              // chosen, and a change shown is not the task's. Tried out, the copy changes.
+              onChange={(next) => (trying ? setTrying(next) : !changes && setElements((own) => next.filter((e) => own.some((o) => o.id === e.id))))}
+              editable={trying !== null}
               incomplete={incomplete}
-              values={changes !== null}
-              marked={changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
-              aids={changes ? aids : marks.aids}
+              values={apart}
+              marked={trying ? undefined : changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
+              aids={apart ? aids : marks.aids}
               language={language}
               onSolved={solved}
               frameSize={figureSize}
-              learner={changes ? undefined : marks.learner}
-              drawing={changes ? undefined : marks.drawn}
+              learner={apart ? undefined : marks.learner}
+              drawing={apart ? undefined : marks.drawn}
               wrong={marks.wrong}
-              taps={changes ? undefined : marks.taps}
-              draw={!changes && marks.tool ? { tool: marks.tool, onStroke: marks.onStroke } : undefined}
-              frames={frames}
+              taps={apart ? undefined : marks.taps}
+              draw={!apart && marks.tool ? { tool: marks.tool, onStroke: marks.onStroke } : undefined}
+              frames={trying ? frames.map((f) => ({ ...f, members: f.members.filter((id) => trying.some((e) => e.id === id)) })) : frames}
               onTapFrame={(tapped) => {
                 setFrame(tapped);
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
               }}
               caption={
-                frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
+                trying
+                  ? t('try.caption')
+                  : frame
+                    ? t('frame.tapped', { label: frame.label })
+                    : changes
+                      ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption')
+                      : <Rich text={local(caption)} />
               }
             />
             </>

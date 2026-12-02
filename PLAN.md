@@ -183,10 +183,13 @@ dialog ([design/layout.md](design/layout.md)).
         again when its frame changes size or the drawing changes
   - [x] Checked: marks drawn while zoomed land where they are drawn
   - [ ] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure
-- [ ] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
-  - [ ] Values and parts changed, parts taken out, the values at the parts shown; the task untouched
-  - [ ] "Zurücksetzen" and leaving it bring the task's circuit back; checks are always against it
-  - [ ] Not on the exam level, where it would give the answers away
+  - [ ] **(Q)** "Fitted until zoomed": fitted again whenever the drawing or its labels move, until
+        the learner zooms; replaces the fit asked again after 300 ms in `LearnCircuit`
+- [x] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
+  - [x] Values and parts changed, parts taken out, the values at the parts shown; the task untouched
+  - [x] "Zurücksetzen" and leaving it bring the task's circuit back; checks are always against it
+  - [x] Not on the exam level, where it would give the answers away; elsewhere once the parts are
+        solved or with the working on
 
 ## M10 Exam tasks
 

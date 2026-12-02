@@ -54,6 +54,8 @@ interface Props {
   draw?: { tool: Tool; onStroke(stroke: { x: number; y: number }[], radius: number): void };
   /** The size of the figure's frame: when it changes, the drawing is fitted to it again. */
   frameSize?: string;
+  /** Parts may be moved, changed in their inspector and taken out (Ausprobieren, on a copy). */
+  editable?: boolean;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -62,7 +64,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize, editable = false }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -93,14 +95,19 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
 
   useEffect(() => onSolved(solution), [solution, onSolved]);
 
-  // Shown whole again when the frame changes size or the drawing changes (a model fills a frame,
-  // a change is shown); a zoom of the learner's holds until then.
+  // Shown whole again when the frame changes size, the drawing changes (a model fills a frame, a
+  // change is shown) or the values at the parts come or go; a zoom of the learner's holds until then.
   const layout = useMemo(
     () => JSON.stringify([elements.map((e) => [e.id, e.x, e.y, e.x2, e.y2, e.rotation]), frames.map((f) => [f.id, f.members, f.closed])]),
     [elements, frames],
   );
   const [fitKey, setFitKey] = useState(0);
-  useEffect(() => setFitKey((k) => k + 1), [layout, frameSize]);
+  useEffect(() => {
+    setFitKey((k) => k + 1);
+    // Once more when the labels have found their places: values shown at the parts move them.
+    const again = window.setTimeout(() => setFitKey((k) => k + 1), 300);
+    return () => window.clearTimeout(again);
+  }, [layout, frameSize, values, editable]);
 
   const marks = useMemo(() => {
     if (!solution) return null;
@@ -139,7 +146,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       onChange={onChange}
       hide={FIGURE}
       fitKey={fitKey}
-      readOnly
+      readOnly={!editable}
       frames={frames}
       onTapFrame={onTapFrame}
       fields={IDEAL_FIELDS}
