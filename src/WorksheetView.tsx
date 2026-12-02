@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import { changed, type Context } from './check';
+import { changed, expectedOf, type Context } from './check';
 import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
 import { useDevice } from './device';
@@ -14,6 +14,7 @@ import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
+import { resetSheets, solvedState, wrongState } from './testing';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
@@ -81,6 +82,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  /** Test tools (dev server only): the stations still to solve, one after the other, and a count that renews the cards. */
+  const [solving, setSolving] = useState<string[]>([]);
+  const [revision, setRevision] = useState(0);
 
   /** The circuit the learner drew (A27) and how their parts pair with the sheet's, once it is right. */
   const drawState = states[DRAW_ID];
@@ -164,13 +168,41 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     }),
     [shown, solution, slots, marks.drawing, nameAliases, carried],
   );
+  // Test tools: solve the stations queued, one a render; a station on the figure waits for the
+  // figure's solution, which a drawing or model solved before it brings.
+  useEffect(() => {
+    if (!solving.length) return;
+    const [id, ...rest] = solving;
+    const station = slots.find((slot) => slot.id === id)?.station;
+    if (station && onFigure(station.check) && !solution) return;
+    if (station && !isDone(states[id])) {
+      update(id, (state) => solvedState(station, written, state, localized));
+      if (id === DRAW_ID) setElements(withRightModels(written));
+      if (onFigure(station.check)) marks.showSolution(station);
+    }
+    setSolving(rest);
+    setRevision((r) => r + 1);
+  }, [solving, solution, slots, states]); // eslint-disable-line react-hooks/exhaustive-deps
+  const solveUpTo = (id: string) => {
+    const k = slots.findIndex((slot) => slot.id === id);
+    setSolving(slots.slice(0, k + 1).map((slot) => slot.id));
+  };
+  const enterWrong = async (slot: Slot) => {
+    const check = slot.station?.check;
+    if (check?.type !== 'value') return;
+    const right = await expectedOf(check, context);
+    if (!right) return;
+    update(slot.id, (state) => wrongState(state, `1.2\\cdot ${right.result}`));
+    setRevision((r) => r + 1);
+  };
+
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
 
   const stationCard = (slot: Slot) => (
     <StationCard
       // A station asked another way on another level is a new card.
-      key={`${slot.id}:${slot.station?.check.type ?? ''}`}
+      key={`${slot.id}:${slot.station?.check.type ?? ''}:${revision}`}
       slot={slot}
       status={statusOf(slot, slots, states)}
       waitingFor={waitingFor(slot, slots, states)}
@@ -215,6 +247,15 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       help={helpOffered(view)}
       // In exam mode a station shows its points instead of its badge.
       points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
+      test={
+        import.meta.env.DEV && slot.station
+          ? {
+              onSolve: () => setSolving([slot.id]),
+              onSolveUpTo: () => solveUpTo(slot.id),
+              onWrong: slot.station.check.type === 'value' ? () => void enterWrong(slot) : undefined,
+            }
+          : undefined
+      }
     />
   );
 
@@ -306,6 +347,17 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           </div>
         </div>
         <div className="learn-stations">
+          {import.meta.env.DEV && (
+            <div className="learn-row learn-test">
+              <span>Test</span>
+              <button type="button" onClick={() => setSolving(slots.map((slot) => slot.id))} disabled={solving.length > 0}>
+                {solving.length ? `Solving… (${solving.length})` : inExam ? 'Solve part' : 'Solve sheet'}
+              </button>
+              <button type="button" onClick={() => resetSheets([progressKey])}>
+                {inExam ? 'Reset part' : 'Reset sheet'}
+              </button>
+            </div>
+          )}
           {layout.parts.map((part, index) => part.slots.length > 0 && (
             <section key={index}>
               <h2 className="learn-part">

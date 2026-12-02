@@ -42,6 +42,8 @@ interface Props {
   help: boolean;
   /** In an exam's exam mode: the points it earned, shown instead of the badge. */
   points?: number;
+  /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
+  test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -115,7 +117,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help, points }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help, points, test }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -288,6 +290,18 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
             </ul>
           )}
         </>
+      )}
+      {import.meta.env.DEV && test && (
+        <div className="learn-row learn-test">
+          <span>Test</span>
+          <button type="button" onClick={test.onSolve}>Solve</button>
+          <button type="button" onClick={test.onSolveUpTo}>Solve up to here</button>
+          {test.onWrong && (
+            <button type="button" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
+              Wrong value
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

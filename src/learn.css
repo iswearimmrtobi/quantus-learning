@@ -1248,3 +1248,15 @@ body {
   opacity: 1;
   pointer-events: auto;
 }
+
+/* Test tools, only in the dev server (src/testing.ts). */
+.learn-test {
+  border: 1px dashed var(--learn-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  color: var(--learn-muted);
+}
+.learn-row.learn-test {
+  margin-top: 8px;
+}

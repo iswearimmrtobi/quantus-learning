@@ -7,6 +7,7 @@ import { sheetKey, useProgress } from './progress';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
+import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
 import { WorksheetView } from './WorksheetView';
@@ -71,6 +72,11 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
             {t('newTask')}
           </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
+          {import.meta.env.DEV && (
+            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(examId, seed, p.letter)))}>
+              Test: reset exam
+            </button>
+          )}
         </div>
       </header>
       <section className="learn-exam-story" aria-label={t('task')}>
