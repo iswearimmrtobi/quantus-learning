@@ -21,9 +21,9 @@ what `quantus-core` (in the Quantus repo) still needs.
 | # | Station | The learner … | Checked by | Engine |
 |---|---|---|---|---|
 | A1 | **Choose the model** | picks one of 2–4 small schematics (ideal/real source, which equivalent circuit, which wiring); the choice then appears in the main figure | the option's id | now (pictures drawn by the Quantus editor) |
-| A2 | **Draw arrows** | taps parts, wires or the gap between them to place current and voltage arrows; tap again flips, a third time removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
-| A3 | **Mark junctions** | taps the nodes that count as junctions (Knoten), names them | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
-| A4 | **Draw loops** | places a loop arrow inside each mesh and picks its turn | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
+| A2 | **Draw arrows** | with the tool Current I or Voltage U above the figure, drags along a part or wire the way the arrow points, or from one point to another for a voltage between them; drawn the other way it turns, a click removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
+| A3 | **Mark junctions** | with the tool Junction, clicks the nodes that count as junctions (Knoten); a second click removes | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
+| A4 | **Draw loops** | with the tool Loop, draws a circle in each mesh the way the loop turns; a click in the mesh removes | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
 | A5 | **Assign given values** | level 1: matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …); from level 2 types the Gegeben lines themselves, `U_q = 10\,V` each in a math field | level 1: the assignment; typed: each line matched to a value of the text by the engine (any prefix), a name per quantity (warning for another index, error for a letter that does not fit the unit or a name twice) | now (`define_variable` in a scratch session) |
 | A6 | **Concept question** | answers a single- or multiple-choice question on why something holds | the options; each wrong option has its own explanation | now |
 | A7 | **Tendency (je – desto)** | says for each quantity whether it rises, falls or stays (↑ ↓ =) when something changes | per quantity; then the figure shows the change live | now (solve both circuits, compare) |
@@ -207,8 +207,11 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 | Tablet | ≥ 600 px, touch | A15 build the circuit (unless the editor proves usable by touch) |
 | Phone | < 600 px | A15 build the circuit; A20 sketching a graph (reading one stays); A16 on networks too large to tap reliably |
 
-- Tapping stations (A2, A3, A4, A17, A18) stay on the phone: the figure can be zoomed and panned,
-  touch targets ≥ 44 px, and the tapped part is highlighted before it counts.
+- Stations on the figure (A2, A3, A4 drawn with its tools; A17, A18 tapped) stay on the phone: the
+  figure can be zoomed and panned, touch targets ≥ 44 px, and the tapped part is highlighted before
+  it counts.
+- The figure's tools (Current I, Voltage U, Junction, Loop) can be used at any time, for each mark
+  the editor does not draw as an aid; a mark drawn before its station is kept and checked there.
 - A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
   circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
   line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:
