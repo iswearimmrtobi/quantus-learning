@@ -5,7 +5,7 @@ import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { EXAMS } from './exams';
 import { learningPath, type Step } from './worksheet/path';
 import type { WorksheetGenerator } from './worksheet/model';
-import { WORKSHEETS } from './worksheets';
+import { INTRODUCTION, LESSONS, WORKSHEETS } from './worksheets';
 import { PRACTICE_ID } from './worksheets/practice';
 
 /**
@@ -23,7 +23,12 @@ export function LessonList() {
     <nav className="learn-lessons" aria-label={t('lessons')}>
       <h1>{t('lessons')}</h1>
       <p className="learn-muted">{t('lessons.intro')}</p>
-      <Path steps={learningPath(progress, WORKSHEETS)} />
+      {/* While no family is done, the path goes through the Einführung first. */}
+      <Path steps={learningPath(progress, done.size ? WORKSHEETS : LESSONS)} />
+      <h2>{t('introduction')}</h2>
+      <p className="learn-muted">{t('introduction.intro')}</p>
+      <LessonLinks lessons={INTRODUCTION} done={familiesDone(progress, INTRODUCTION)} />
+      <h2>{t('lessons.topics')}</h2>
       {done.size > 0 && (
         <ul className="learn-practice">
           <li>
@@ -135,7 +140,7 @@ function Path({ steps }: { steps: Step[] }) {
   const t = useLearnT();
   const local = useLocalized();
   if (!steps.length) return null;
-  const lesson = (id: string) => WORKSHEETS.find((w) => w.id === id)!;
+  const lesson = (id: string) => LESSONS.find((w) => w.id === id)!;
   const link = (step: Step) =>
     routeHash(step.kind === 'continue' ? { kind: 'lesson', id: step.lesson, seed: step.seed, given: step.given ?? undefined } : { kind: 'lesson', id: step.lesson });
   const note = (step: Step) =>
