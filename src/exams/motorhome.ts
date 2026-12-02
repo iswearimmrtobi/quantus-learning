@@ -13,7 +13,7 @@ const scenario = <S extends { id: string }>(scenarios: S[], id: string): S => sc
  * Wohnmobil (design/exercise-types.md § E): a) the leisure battery modelled from two measurements
  * with the roof fan (B6); b) the fridge on its cable, fed by the battery of a) (B3); c) every device on board: the
  * total current and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel
- * charging the battery while the fridge runs, battery and fridge from a) (B10).
+ * charging the battery of a) while the fridge of b) runs on its cable (B10).
  */
 export const MOTORHOME: ExamGenerator = {
   id: 'motorhome',
@@ -65,20 +65,20 @@ export const MOTORHOME: ExamGenerator = {
       ['given', 'asked', 'current', 'energy', 'lasts'],
     );
 
-    // e) The solar panel charges the battery from a) while the fridge from a) runs.
+    // e) The solar panel charges the battery of a) while the fridge of b) runs on its cable.
     const solar = scenario(kirchhoff.SCENARIOS, 'motorhome');
-    const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: values.rl });
+    const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: fridge.r, r3Exact: line.loadOf(fridge), cable: line.coreOf(fridge) });
     const e = examPart(
       'e',
       {
         en: 'By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules.',
         de: 'Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln.',
       },
-      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, 'a'),
-      ['given', 'asked', 'load-current', 'source-current', 'charging'],
+      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, { source: 'a', load: 'b' }),
+      ['given', 'asked', 'junctions', 'loops', 'arrows', 'load-current', 'source-current', 'charging'],
       [
         { from: 0, station: 'inner', element: 'R2', field: 'r' },
-        { from: 0, station: 'load-resistance', element: 'R3', field: 'r' },
+        ...line.CORES.map((element) => ({ from: 1, station: 'core', element, field: 'r' as const })),
       ],
     );
 

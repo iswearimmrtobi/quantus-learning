@@ -137,6 +137,15 @@ export const LOAD = 'RL';
 /** The cores out and back: resistors in the wires at the top and the bottom of the loop. */
 export const CORES = ['RLtg1', 'RLtg2'] as const;
 
+/** The labels of the cores' frames, out and back, by frame id. */
+export const CORE_LABELS = {
+  out: { en: 'Core out', de: 'Hinleiter' },
+  back: { en: 'Core back', de: 'Rückleiter' },
+} as const;
+
+/** A core's resistance as the exam carries it on: ohms, and as Quantus reads it. */
+export const coreOf = (d: Drawn) => ({ r: d.core, exact: coreValue(d, 'cable') });
+
 export interface Drawn {
   /** The supply's voltage; the load's rated voltage, where it is not the supply's. */
   u: number;
@@ -197,7 +206,7 @@ export function drawLine(random: Random, scenario: Scenario, given: string, pins
 }
 
 /** The load's resistance as Quantus reads it, from its rating. */
-const loadOf = (d: Drawn) => `\\frac{(${engine(volts(d.rated ?? d.u))})^2}{${engine(watts(d.p))}}`;
+export const loadOf = (d: Drawn) => `\\frac{(${engine(volts(d.rated ?? d.u))})^2}{${engine(watts(d.p))}}`;
 
 /** The battery's inner resistance, in series with its source voltage where it is a real one. */
 export const INNER = 'Ri';
@@ -492,8 +501,8 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
       { ...circuit.frames.find((f) => f.id === 'load')!, label: scenario.load },
-      { id: 'out', label: { en: 'Core out', de: 'Hinleiter' }, members: [CORES[0]], terminals: [], closed: false },
-      { id: 'back', label: { en: 'Core back', de: 'Rückleiter' }, members: [CORES[1]], terminals: [], closed: false },
+      { id: 'out', label: CORE_LABELS.out, members: [CORES[0]], terminals: [], closed: false },
+      { id: 'back', label: CORE_LABELS.back, members: [CORES[1]], terminals: [], closed: false },
     ],
     frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
     // A27: the text gives a core's material, length and cross-section, not its resistance: the learner

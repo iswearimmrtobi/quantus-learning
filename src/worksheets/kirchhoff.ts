@@ -7,6 +7,7 @@ import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator }
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { capital, writer } from './text';
+import { CORE_LABELS, CORES } from './line';
 
 /**
  * B10 Kirchhoff's rules: two sources with their internal resistances feed one load side by side,
@@ -117,7 +118,11 @@ export interface Drawn {
   u2Value: number;
   r2: number;
   r3: number;
-  /** Across the load, volts. */
+  /** The load's resistance as Quantus reads it (from a rating), where it is not `r3` written out. */
+  r3Exact?: string;
+  /** The cable the load hangs on: each core's resistance, ohms, and as Quantus reads it. */
+  cable?: Cable;
+  /** Across the load's branch, volts. */
   u: number;
   /** Out of each source's plus terminal, and through the load, amperes. */
   i1: number;
@@ -140,11 +145,22 @@ function exactU2(u1: number, r1: number, r2: number, r3: number, u: number): str
   return denominator === 1n ? `${numerator}V` : `\\frac{${numerator}}{${denominator}}V`;
 }
 
-/** Values an exam gives the task: the second source's voltage and internal resistance, and the load, from earlier parts. */
+/** A cable's core: its resistance, ohms, and as Quantus reads it. */
+export interface Cable {
+  r: number;
+  exact: string;
+}
+
+/**
+ * Values an exam gives the task from earlier parts: the second source's voltage and internal
+ * resistance, the load (as Quantus reads it too), and the cable it hangs on.
+ */
 export interface KirchhoffPins {
   u2?: number;
   r2?: number;
   r3?: number;
+  r3Exact?: string;
+  cable?: Cable;
 }
 
 export function drawValues(random: Random, scenario: Scenario, given: string, pins: KirchhoffPins = {}): Drawn {
@@ -156,25 +172,33 @@ export function drawValues(random: Random, scenario: Scenario, given: string, pi
       let u2Value = pins.u2 ?? drawnU2;
       const drawnR = [resistor(random, s1.r.min, s1.r.max), resistor(random, s2.r.min, s2.r.max), resistor(random, scenario.load.r.min, scenario.load.r.max)];
       const [r1, r2, r3] = [drawnR[0], pins.r2 ?? drawnR[1], pins.r3 ?? drawnR[2]];
-      let u = (u1 / r1 + u2Value / r2) / (1 / r1 + 1 / r2 + 1 / r3);
+      // The load's branch: the load, and the cable's two cores where it hangs on one.
+      const branch = r3 + 2 * (pins.cable?.r ?? 0);
+      let u = (u1 / r1 + u2Value / r2) / (1 / r1 + 1 / r2 + 1 / branch);
       let u2 = engine(volts(u2Value));
       if (given === 'terminal') {
         u = significant(u, 3);
-        u2 = exactU2(u1, r1, r2, r3, u);
-        u2Value = u + r2 * (u / r3 - (u1 - u) / r1);
+        u2 = exactU2(u1, r1, r2, branch, u);
+        u2Value = u + r2 * (u / branch - (u1 - u) / r1);
       }
-      return { u1, r1, u2, u2Value, r2, r3, u, i1: (u1 - u) / r1, i2: (u2Value - u) / r2, i3: u / r3 };
+      const exact = { ...(pins.r3Exact ? { r3Exact: pins.r3Exact } : {}), ...(pins.cable ? { cable: pins.cable } : {}) };
+      return { u1, r1, u2, u2Value, r2, r3, ...exact, u, i1: (u1 - u) / r1, i2: (u2Value - u) / r2, i3: u / branch };
     },
     // Both sources clearly deliver or clearly take current, and the second stays near its range.
     (d) => d.i3 > 0 && Math.abs(d.i1) > 0.05 * d.i3 && Math.abs(d.i2) > 0.05 * d.i3 && d.u2Value > s2.u.min - 0.5 && d.u2Value < s2.u.max + 0.5,
   );
 }
 
-/** A source and the load joined by both rails: sources on the left and right, plus at the top, the load between. */
+/**
+ * A source and the load joined by both rails: sources on the left and right, plus at the top, the
+ * load between, on its cable's two cores where it hangs on one.
+ */
 function circuitOf(drawn: Drawn) {
+  const load = part({ id: 'R3', kind: 'resistor', r: drawn.r3Exact ?? engine(ohms(drawn.r3)) }, { id: 'load', terminals: ['A', 'B'] });
+  const core = (id: string, frame: string) => part({ id, kind: 'resistor', r: drawn.cable!.exact }, { id: frame });
   return ladder([
     series([part({ id: 'V1', kind: 'voltageSource', u: engine(volts(drawn.u1)) }), part({ id: 'R1', kind: 'resistor', r: engine(ohms(drawn.r1)) })], { id: 'source1' }),
-    part({ id: 'R3', kind: 'resistor', r: engine(ohms(drawn.r3)) }, { id: 'load', terminals: ['A', 'B'] }),
+    drawn.cable ? series([core(CORES[0], 'out'), load, core(CORES[1], 'back')]) : load,
     series([part({ id: 'V2', kind: 'voltageSource', u: drawn.u2 }), part({ id: 'R2', kind: 'resistor', r: engine(ohms(drawn.r2)) })], { id: 'source2' }),
   ]);
 }
@@ -379,10 +403,11 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
 
 /**
  * The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too.
- * `from`: the letter of the exam's part the second source's internal resistance $R_2$ and the load
- * $R_3$ were worked out in; the text then names them, not their values.
+ * `from`: the letters of the exam's parts the second source's internal resistance $R_2$ was worked
+ * out in, and the load $R_3$ (with its cable, where it hangs on one) comes from; the text then names
+ * them, not their values.
  */
-export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: string): Worksheet {
+export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: { source: string; load: string }): Worksheet {
   const circuit = circuitOf(drawn);
   const [s1, s2] = scenario.sources;
   const say = writer({ u1: volts(drawn.u1), r1: ohms(drawn.r1), u2: volts(drawn.u2Value), r2: ohms(drawn.r2), r3: ohms(drawn.r3), u: volts(drawn.u) });
@@ -393,8 +418,10 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
   );
   const second = from
     ? say(
-        (v) => `, the ${s2.name.en} $U_{q2} = ${v.u2}$ with its internal resistance $R_2$ from ${from}); the ${scenario.load.name.en} is $R_3$ from ${from}).`,
-        (v) => `, ${the(s2)} $U_{q2} = ${v.u2}$ mit ${s2.neuter ? 'seinem' : 'ihrem'} Innenwiderstand $R_2$ aus ${from}); der Verbraucher (${scenario.load.name.de}) ist $R_3$ aus ${from}).`,
+        (v) =>
+          `, the ${s2.name.en} $U_{q2} = ${v.u2}$ with its internal resistance $R_2$ from ${from.source}); the ${scenario.load.name.en} is $R_3$ from ${from.load})${drawn.cable ? ', on its cable from there' : ''}.`,
+        (v) =>
+          `, ${the(s2)} $U_{q2} = ${v.u2}$ mit ${s2.neuter ? 'seinem' : 'ihrem'} Innenwiderstand $R_2$ aus ${from.source}); der Verbraucher (${scenario.load.name.de}) ist $R_3$ aus ${from.load})${drawn.cable ? ', an seinem Kabel von dort' : ''}.`,
       )
     : terminal
     ? say(
@@ -527,6 +554,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       { ...circuit.frames.find((f) => f.id === 'source1')!, label: capitalized(s1.name) },
       { ...circuit.frames.find((f) => f.id === 'load')!, label: capitalized(scenario.load.name) },
       { ...circuit.frames.find((f) => f.id === 'source2')!, label: capitalized(s2.name) },
+      ...(drawn.cable ? (['out', 'back'] as const).map((id) => ({ ...circuit.frames.find((f) => f.id === id)!, label: CORE_LABELS[id] })) : []),
     ],
     frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
     caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },
