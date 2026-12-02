@@ -96,6 +96,15 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** On a phone: the task card shown whole, not folded to its first line. */
   const [taskUnfolded, setTaskUnfolded] = useState(false);
   const figureSlot = useMemo(() => ({ host: editorHost, onOpen: setEditing }), [editorHost]);
+  /** The figure's frame and its size, which the drawing is fitted to. */
+  const [figureBox, setFigureBox] = useState<HTMLDivElement | null>(null);
+  const [figureSize, setFigureSize] = useState('');
+  useEffect(() => {
+    if (!figureBox || typeof ResizeObserver !== 'function') return;
+    const observer = new ResizeObserver(([entry]) => setFigureSize(`${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`));
+    observer.observe(figureBox);
+    return () => observer.disconnect();
+  }, [figureBox]);
   /**
    * The station the learner opened, or null when they closed it; undefined follows the work: the
    * station to work on now is open.
@@ -329,7 +338,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             </p>
             {story}
           </section>
-          <div className="learn-circuit">
+          <div className="learn-circuit" ref={setFigureBox}>
             {toDraw ? (
               <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
             ) : (
@@ -346,6 +355,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               aids={changes ? aids : marks.aids}
               language={language}
               onSolved={solved}
+              frameSize={figureSize}
               learner={changes ? undefined : marks.learner}
               drawing={changes ? undefined : marks.drawn}
               wrong={marks.wrong}

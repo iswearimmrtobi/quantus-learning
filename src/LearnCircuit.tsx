@@ -13,8 +13,11 @@ import type { Drawing } from './worksheet/drawing';
 import type { Tool } from './worksheet/gestures';
 import { useLearnT } from './texts';
 
-/** The figure is the Quantus editor without its own controls, fitted to the column, not editable. */
-const FIGURE = { palette: true, zoom: true, status: true, shown: true };
+/**
+ * The figure is the Quantus editor without its palette and status bar, not editable: its zoom
+ * controls and the wheel zoom it, a right drag moves it, "Fit" shows it whole again.
+ */
+const FIGURE = { palette: true, zoom: false, status: true, shown: true };
 
 interface Props {
   elements: EditorElement[];
@@ -49,6 +52,8 @@ interface Props {
   };
   /** A tool chosen: strokes on the figure draw with it, and taps are not taken. */
   draw?: { tool: Tool; onStroke(stroke: { x: number; y: number }[], radius: number): void };
+  /** The size of the figure's frame: when it changes, the drawing is fitted to it again. */
+  frameSize?: string;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -57,7 +62,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -87,6 +92,15 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
   }, [request, language, incomplete]);
 
   useEffect(() => onSolved(solution), [solution, onSolved]);
+
+  // Shown whole again when the frame changes size or the drawing changes (a model fills a frame,
+  // a change is shown); a zoom of the learner's holds until then.
+  const layout = useMemo(
+    () => JSON.stringify([elements.map((e) => [e.id, e.x, e.y, e.x2, e.y2, e.rotation]), frames.map((f) => [f.id, f.members, f.closed])]),
+    [elements, frames],
+  );
+  const [fitKey, setFitKey] = useState(0);
+  useEffect(() => setFitKey((k) => k + 1), [layout, frameSize]);
 
   const marks = useMemo(() => {
     if (!solution) return null;
@@ -124,7 +138,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       elements={elements}
       onChange={onChange}
       hide={FIGURE}
-      fitted
+      fitKey={fitKey}
       readOnly
       frames={frames}
       onTapFrame={onTapFrame}

@@ -179,9 +179,9 @@ dialog ([design/layout.md](design/layout.md)).
       on a very short window
 - [ ] 15.8 One editor on the left, its mode following the station: view (read-only, zoom and pan),
       marks (the tools), build and draw (A15, A27 in its place, 15.5), and trying things out
-  - [ ] View: the figure with its zoom controls (−, %, +, Fit, full screen) and wheel zoom; fitted
+  - [x] View: the figure with its zoom controls (−, %, +, Fit, full screen) and wheel zoom; fitted
         again when its frame changes size or the drawing changes
-  - [ ] Checked: marks drawn while zoomed land where they are drawn
+  - [x] Checked: marks drawn while zoomed land where they are drawn
   - [ ] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure
 - [ ] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
   - [ ] Values and parts changed, parts taken out, the values at the parts shown; the task untouched
