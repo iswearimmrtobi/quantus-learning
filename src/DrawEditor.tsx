@@ -1,7 +1,11 @@
 import { createPortal } from 'react-dom';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { IDEAL_FIELDS, SHOWN, type EditorKind, type Shown } from '@quantus/circuit/model';
+import { DrawLayer } from './DrawLayer';
+import { useFigureMarksContext } from './FigureMarksContext';
+import { FigureTools } from './FigureTools';
+import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
 import { useLearnT, useLocalized } from './texts';
 import type { DrawnCircuit } from './worksheet/draw';
 import type { Localized } from './texts';
@@ -27,6 +31,9 @@ export function DrawEditor({ drawn, onChange, palette, frames, note, onClose }: 
   const t = useLearnT();
   const local = useLocalized();
   const [shown, setShown] = useState<Shown>(SHOWN);
+  // The figure's tools: the marks drawn here are on the parts the figure takes over once it is right.
+  const marks = useFigureMarksContext();
+  const laid = useMemo(() => (marks ? layMarks(marks.own, drawn.elements, null, marks.language) : null), [marks?.own, drawn.elements, marks?.language]);
   // In a portal: inside the station's form, Enter in any of the editor's fields would check the station.
   return createPortal(
     <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="draw-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
@@ -44,6 +51,7 @@ export function DrawEditor({ drawn, onChange, palette, frames, note, onClose }: 
           </p>
         )}
         {note && <p>{local(note)}</p>}
+        {marks && <FigureTools tools={marks.tools} tool={marks.tool} onTool={marks.setTool} />}
         <div className="learn-circuit learn-build-editor">
           <CircuitEditor
             elements={drawn.elements}
@@ -56,6 +64,16 @@ export function DrawEditor({ drawn, onChange, palette, frames, note, onClose }: 
             shown={shown}
             onShownChange={setShown}
             hide={{ shown: true }}
+            overlay={
+              marks && laid && (
+                <>
+                  <LearnerMarks laid={laid} wrong={marks.wrong} />
+                  {marks.tool && <DrawLayer tool={marks.tool} onStroke={marks.strokeOn(drawn.elements, drawn.frames)} />}
+                </>
+              )
+            }
+            labels={laid ? marksLabels(laid) : undefined}
+            reserved={laid ? marksReserved(laid) : undefined}
           />
         </div>
       </div>

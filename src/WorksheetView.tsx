@@ -16,6 +16,7 @@ import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
 import { resetSheets, solvedState, wrongState } from './testing';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
+import { FigureMarksContext } from './FigureMarksContext';
 import { FigureTools } from './FigureTools';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
@@ -406,5 +407,10 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );
-  return <NamesContext.Provider value={names}>{sheet}</NamesContext.Provider>;
+  const figureMarks = { tools: marks.tools, tool: marks.tool, setTool: marks.setTool, own: marks.own, wrong: marks.wrong, strokeOn: marks.strokeOn, language };
+  return (
+    <NamesContext.Provider value={names}>
+      <FigureMarksContext.Provider value={figureMarks}>{sheet}</FigureMarksContext.Provider>
+    </NamesContext.Provider>
+  );
 }
