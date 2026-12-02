@@ -41,6 +41,9 @@ The Quantus circuit editor is the figure.
   drawing the circuit) turns the figure into the editor: a toolbar above it (the tools, "Fertig"),
   the figure tinted and framed in copper. The task and the station's question stay in view; there
   is no dialog.
+- **In an exam** the part tabs sit under the header; the task card holds the part's text with the
+  whole story folded at its foot ("Die ganze Aufgabe, alle Teile"), and the exam's Protokoll follows
+  the stations.
 
 Under everything a thin footer: "Powered by Quantus" and the Quantus version, linking
 quantus.tobifrosch.dev.

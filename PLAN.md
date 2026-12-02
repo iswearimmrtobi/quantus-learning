@@ -159,7 +159,7 @@ dialog ([design/layout.md](design/layout.md)).
 
 - [x] 15.1 Full width: no max width, 20 px at the sides; the stations column 510 px, narrower below
       a 1280 px window
-- [ ] 15.2 The figure always in view: under the header the two columns fill the window, the left
+- [x] 15.2 The figure always in view: under the header the two columns fill the window, the left
       one holds the task card, the figure filling the rest and the caption; only the stations scroll
 - [ ] 15.3 The parts carry their sub-task text; the task card holds the scenario only
   - [ ] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over

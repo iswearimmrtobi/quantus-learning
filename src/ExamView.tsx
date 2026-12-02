@@ -36,8 +36,9 @@ interface Props {
 export const partKey = (examId: string, seed: string, letter: string) => sheetKey(`exam:${examId}`, seed, letter);
 
 /**
- * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
- * paper, then a tab per part with its worksheet: its own figure and stations.
+ * An exam task (design/exercise-types.md § E): the header, a tab per part, then the part's
+ * worksheet: its own figure and stations, the story with every part's task as on paper folded in
+ * its task card, the exam's Protokoll after its stations.
  */
 export function ExamView({ exam, examId, seed, view, debug, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
@@ -85,18 +86,6 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           )}
         </div>
       </header>
-      <section className="learn-exam-story" aria-label={t('task')}>
-        <p>
-          <Rich text={local(exam.scenario)} />
-        </p>
-        <ol type="a">
-          {exam.parts.map((p) => (
-            <li key={p.letter}>
-              <Rich text={local(p.task)} />
-            </li>
-          ))}
-        </ol>
-      </section>
       <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
         {exam.parts.map((p, k) => (
           <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => (setTab(k), onPart(p.letter))}>
@@ -122,8 +111,23 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         seed={seed}
         route={route}
         inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode, start }}
+        story={
+          <details className="learn-exam-story">
+            <summary>{t('exam.story')}</summary>
+            <p>
+              <Rich text={local(exam.scenario)} />
+            </p>
+            <ol type="a">
+              {exam.parts.map((p) => (
+                <li key={p.letter} className={p.letter === part.letter ? 'current' : undefined}>
+                  <Rich text={local(p.task)} />
+                </li>
+              ))}
+            </ol>
+          </details>
+        }
+        after={<ExamProtocol title={local(exam.title)} parts={points} />}
       />
-      <ExamProtocol title={local(exam.title)} parts={points} />
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
     </div>
   );

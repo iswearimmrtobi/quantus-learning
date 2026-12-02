@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
@@ -52,16 +52,21 @@ interface Props {
    */
   /** In an exam: the part's letter, the results carried, points instead of badges, and the drawing it starts with. */
   inExam?: { letter: string; carried: Carried | null; points: boolean; start?: DrawnCircuit | null };
+  /** In an exam: the whole story with every part's task, folded at the foot of the task card. */
+  story?: ReactNode;
+  /** In an exam: what follows the stations, its Protokoll. */
+  after?: ReactNode;
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
 const FIGURE_ID = 'learn-figure';
 
 /**
- * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
- * while the stations on the right scroll; stacked on a narrow page.
+ * A worksheet (design/layout.md): it fills the window under the bar, the header on top, the task
+ * card and the figure on the left always in view, the stations on the right scrolling on their own;
+ * on a narrow page the figure on top and the stations under it.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, progressKey, lesson, seed, route, inExam, story, after }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -318,6 +323,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 ))}
               </ol>
             )}
+            {story}
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
             {toDraw ? (
@@ -403,6 +409,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               }}
             />
           )}
+          {after}
         </div>
       </div>
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}

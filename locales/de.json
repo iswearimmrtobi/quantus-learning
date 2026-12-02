@@ -63,6 +63,7 @@
     "exam.intro": "Eine Aufgabe aus dem Alltag in mehreren Teilen; spätere Teile rechnen mit früheren Ergebnissen weiter.",
     "exam.part": "Teil {letter})",
     "exam.parts": "Teile der Aufgabe",
+    "exam.story": "Die ganze Aufgabe, alle Teile",
     "exam.mode": "Modus",
     "exam.practice": "Übung",
     "exam.exam": "Prüfung",

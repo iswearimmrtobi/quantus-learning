@@ -63,6 +63,7 @@
     "exam.intro": "A task from real life in several parts; later parts go on with earlier results.",
     "exam.part": "Part {letter})",
     "exam.parts": "Parts of the task",
+    "exam.story": "The whole task, every part",
     "exam.mode": "Mode",
     "exam.practice": "Practice",
     "exam.exam": "Exam",
