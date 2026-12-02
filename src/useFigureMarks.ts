@@ -13,7 +13,9 @@ import {
   type Asked,
   type Drawing,
 } from './worksheet/drawing';
-import { applyStroke, type Tool } from './worksheet/gestures';
+import { LOOP_R } from '@quantus/components/KirchhoffOverlay';
+import { layMarks } from './LearnerMarks';
+import { applyStroke, marksAlong, markAt, withoutMarks, type Tool } from './worksheet/gestures';
 import type { Check, Station, Worksheet } from './worksheet/model';
 
 export type { Tool } from './worksheet/gestures';
@@ -106,12 +108,14 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   });
   const drawn = useStable<Drawing>(shownMarks(drawing, own, asked, figureAids));
 
-  const edit = useCallback((key: string, change: (d: Drawing) => Drawing) => {
+  /** A change to the learner's marks; the marks it touches (`keys`) are no longer shown wrong. */
+  const edit = useCallback((keys: string | string[], change: (d: Drawing) => Drawing) => {
+    const touched = typeof keys === 'string' ? [keys] : keys;
     setOwn(change);
     setWrong((all) => {
-      if (!all.has(key)) return all;
+      if (!touched.some((key) => all.has(key))) return all;
       const next = new Set(all);
-      next.delete(key);
+      for (const key of touched) next.delete(key);
       return next;
     });
   }, []);
@@ -122,15 +126,29 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
 
   /** The tools offered: all of them, but current arrows the sheet gives are not the learner's to change. */
   const givenCurrents = checks.some((c) => c.type === 'arrows' && !!c.given?.length);
-  const tools: Tool[] = givenCurrents ? ['voltage', 'junction', 'loop'] : ['current', 'voltage', 'junction', 'loop'];
+  const tools: Tool[] = givenCurrents ? ['voltage', 'junction', 'loop', 'erase'] : ['current', 'voltage', 'junction', 'loop', 'erase'];
   const chosen = tool && tools.includes(tool) ? tool : null;
 
-  /** A stroke drawn with the chosen tool. */
-  const onStroke = (stroke: Point[], radius: number) => {
-    if (!chosen) return;
-    const done = applyStroke(chosen, stroke, radius, elements, frames, own, (frame) => frameSpan(frame, elements));
+  /**
+   * What a stroke with the chosen tool does on a circuit (the figure's, or the one the learner
+   * builds in A27, whose parts the figure takes over): a click on a mark takes it away with any
+   * tool, the eraser takes away all it passes over, else the tool draws.
+   */
+  const strokeOn = (on: EditorElement[], onFrames: Frame[]) => (stroke: Point[], radius: number) => {
+    if (!chosen || !stroke.length) return;
+    const laid = layMarks(own, on, null, 'en');
+    const places = givenCurrents ? { ...laid, currents: [] } : laid;
+    const click = stroke.every((p) => Math.hypot(p.x - stroke[0].x, p.y - stroke[0].y) <= radius);
+    if (click || chosen === 'erase') {
+      const hit = click ? markAt(places, stroke[0], radius, LOOP_R) : null;
+      const keys = click ? (hit ? [hit] : []) : marksAlong(places, stroke, radius, LOOP_R);
+      if (keys.length) return edit(keys, (d) => withoutMarks(d, keys));
+      if (chosen === 'erase') return;
+    }
+    const done = applyStroke(chosen, stroke, radius, on, onFrames, own, (frame) => frameSpan(frame, on));
     if (done) edit(done.key, () => done.drawing);
   };
+  const onStroke = strokeOn(elements, frames);
 
   /** Taps remain for A17 only: the part tapped as the faulty one, or let go by a tap again. */
   const taps = useMemo(() => {
@@ -168,5 +186,5 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     setWrong(new Set());
   };
 
-  return { own, drawing, drawn, aids: figureAids, learner, taps, wrong, setWrong, tools, tool: chosen, setTool, onStroke, showSolution };
+  return { own, drawing, drawn, aids: figureAids, learner, taps, tools, strokeOn, wrong, setWrong, tool: chosen, setTool, onStroke, showSolution };
 }
