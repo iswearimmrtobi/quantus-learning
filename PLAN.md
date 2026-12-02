@@ -228,6 +228,12 @@ families, suggested first to a learner with no progress, and never a prerequisit
   - [x] Value with unit, Gegeben lines, equation, current and voltage arrows, junctions, loops,
         reduce, fault, slider (1.1 MB)
   - [ ] Eraser, Ausprobieren, zoom, and drawing a circuit in the A27 editor
+- [ ] 16.10 Spotlights: while a station of the Einführung is open, a rectangle around the parts of
+      the page it is about, and an arrow from a short text to each; they follow the page and let
+      clicks through, and can be put away
+  - [ ] The overlay, from places named by key (`check`, `tips`, `tool-current`, `zoom`, …) mapped
+        to the page in one file, so the Quantus editor stays as it is
+  - [ ] T1–T5 point at what each station is about
 - [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
 
 ## M10 Exam tasks
