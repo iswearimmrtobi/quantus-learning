@@ -26,8 +26,8 @@ export const MOTORHOME: ExamGenerator = {
     const a = examPart(
       'a',
       {
-        en: 'Model the leisure battery from the two readings: its inner resistance, and the fridge’s resistance.',
-        de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Kühlschranks.',
+        en: 'Model the leisure battery from the two readings: its inner resistance, and the roof fan’s resistance.',
+        de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Dachlüfters.',
       },
       realSource.realSourceSheet(random, 'terminal', battery, values),
       ['given', 'asked', 'drop', 'inner', 'load-resistance'],

@@ -42,15 +42,15 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'motorhome',
     source: { en: 'Leisure battery', de: 'Bordbatterie' },
-    load: { en: 'Fridge', de: 'Kühlschrank' },
+    load: { en: 'Roof fan', de: 'Dachlüfter' },
     names: {
-      en: { source: 'the leisure battery', object: 'the leisure battery', at: 'at the leisure battery', load: 'the fridge', loadObject: 'the fridge', toLoad: 'the fridge' },
-      de: { source: 'die Bordbatterie', object: 'die Bordbatterie', at: 'an der Bordbatterie', load: 'der Kühlschrank', loadObject: 'den Kühlschrank', toLoad: 'beim Kühlschrank' },
+      en: { source: 'the leisure battery', object: 'the leisure battery', at: 'at the leisure battery', load: 'the roof fan', loadObject: 'the roof fan', toLoad: 'the roof fan' },
+      de: { source: 'die Bordbatterie', object: 'die Bordbatterie', at: 'an der Bordbatterie', load: 'der Dachlüfter', loadObject: 'den Dachlüfter', toLoad: 'beim Dachlüfter' },
     },
-    setting: { en: 'In a motorhome the fridge runs off the leisure battery.', de: 'In einem Wohnmobil läuft der Kühlschrank an der Bordbatterie.' },
+    setting: { en: 'In a motorhome the roof fan runs off the leisure battery.', de: 'In einem Wohnmobil läuft der Dachlüfter an der Bordbatterie.' },
     uq: [12.6, 12.7, 12.8],
     ri: [0.01, 0.05, 0.005],
-    current: [3, 8, 0.5],
+    current: [2, 5, 0.5],
     pair: 'parallel',
   },
   {
