@@ -38,7 +38,7 @@ export function makeWorking(random: Random): Worksheet {
     title: { en: 'Working with the circuit', de: 'Mit der Schaltung arbeiten' },
     intro: {
       en: 'Merge parts, tap a part, move a slider, try a change.',
-      de: 'Bauteile zusammenfassen, eines antippen, einen Regler bewegen, etwas ausprobieren.',
+      de: 'Hier fasst du Bauteile zusammen, tippst eines an, bewegst einen Regler und probierst etwas aus.',
     },
     scenario: say(
       (v) => `Three lamps hang in parallel on a supply of $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
@@ -61,7 +61,7 @@ export function makeWorking(random: Random): Worksheet {
             title: { en: 'Reduce step by step', de: 'Schrittweise zusammenfassen' },
             question: {
               en: 'Choose two resistances below that are in parallel, then “In parallel”: the result takes their place. Go on until one is left, then “Check”. A step that does not hold is shown; “Undo” takes the last one back.',
-              de: 'Wähle unten zwei Widerstände, die parallel liegen, dann „Parallel“: Das Ergebnis tritt an ihre Stelle. Mach weiter, bis einer übrig ist, dann „Prüfen“. Ein Schritt, der nicht stimmt, wird angezeigt; „Zurück“ nimmt den letzten zurück.',
+              de: 'Wähle unten zwei Widerstände, die parallel liegen, dann klicke „Parallel“: Das Ergebnis tritt an ihre Stelle. Mach weiter, bis einer übrig ist, dann klicke „Prüfen“. Ein Schritt, der nicht stimmt, wird angezeigt; „Zurück“ nimmt den letzten zurück.',
             },
             check: { type: 'reduce', source: SOURCE },
             cards: ['equivalent'],
@@ -181,7 +181,7 @@ export function makeWorking(random: Random): Worksheet {
     level: 2,
     spotlights: {
       reduce: [
-        { place: 'chips', text: { en: 'Choose two that are in parallel, then “In parallel”.', de: 'Wähle zwei, die parallel liegen, dann „Parallel“.' } },
+        { place: 'chips', text: { en: 'Choose two that are in parallel, then “In parallel”.', de: 'Wähle zwei, die parallel liegen, dann klicke „Parallel“.' } },
       ],
       fault: [
         { place: 'figure', text: { en: 'Tap the lamp you think is broken.', de: 'Tippe die Lampe an, die du für kaputt hältst.' } },
@@ -191,7 +191,7 @@ export function makeWorking(random: Random): Worksheet {
         { place: 'figure', text: { en: 'The values at the parts follow it.', de: 'Die Werte an den Bauteilen folgen ihm.' } },
       ],
       tendency: [
-        { place: 'input', text: { en: '↑, ↓ or = for each quantity.', de: '↑, ↓ oder = für jede Größe.' } },
+        { place: 'input', text: { en: '↑, ↓ or = for each quantity.', de: 'Wähle ↑, ↓ oder = für jede Größe.' } },
       ],
       try: [
         { place: 'try', text: { en: 'Switch it on, then double-click R2 to change it.', de: 'Schalte es ein, dann Doppelklick auf R2, um ihn zu ändern.' } },

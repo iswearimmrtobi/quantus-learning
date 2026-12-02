@@ -467,7 +467,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
         hints: [
           { text: { en: 'Does the ratio of the divider change?', de: 'Ändert sich das Verhältnis des Teilers?' } },
           { text: { en: 'No: the resistors stay, so the output keeps its share of the supply.', de: 'Nein: Die Widerstände bleiben, also behält der Ausgang seinen Anteil an der Versorgung.' }, card: 'divider' },
-          { text: { en: 'One and a half times the supply, one and a half times the output.', de: 'Anderthalbfache Versorgung, anderthalbfacher Ausgang.' } },
+          { text: { en: 'One and a half times the supply, one and a half times the output.', de: 'Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.' } },
         ],
         solution: { en: 'The output grows in proportion: $1.5 \\cdot U_2$.', de: 'Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$.' },
       },

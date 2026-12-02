@@ -80,8 +80,8 @@ export function makeFirstSteps(random: Random): Worksheet {
             cards: ['quantities'],
             hints: [
               { text: { en: 'This is a thought prompt, the first of three tips. What would the torch do without its battery?', de: 'Das ist ein Denkanstoß, der erste von drei Tipps. Was täte die Taschenlampe ohne Batterie?' } },
-              { text: { en: 'The second tip, a hint. It often links an info card, like this one.', de: 'Der zweite Tipp, ein Hinweis. Oft verweist er auf eine Infokarte, wie dieser.' }, card: 'quantities' },
-              { text: { en: 'The third tip, the approach: the source is the part with $U$ in the figure, the battery.', de: 'Der dritte Tipp, der Ansatz: Die Quelle ist das Bauteil mit $U$ im Schaltbild, die Batterie.' } },
+              { text: { en: 'The second tip, a hint. It often links an info card, like this one.', de: 'Das ist der zweite Tipp, ein Hinweis. Oft verweist er auf eine Infokarte, wie dieser.' }, card: 'quantities' },
+              { text: { en: 'The third tip, the approach: the source is the part with $U$ in the figure, the battery.', de: 'Das ist der dritte Tipp, der Ansatz: Die Quelle ist das Bauteil mit $U$ im Schaltbild, die Batterie.' } },
             ],
             solution: { en: 'The battery is the source; the bulb takes the energy.', de: 'Die Batterie ist die Quelle; die Glühlampe nimmt die Energie auf.' },
           },
@@ -158,7 +158,7 @@ export function makeFirstSteps(random: Random): Worksheet {
             hints: [
               { text: { en: 'This is tip 1, the thought prompt: something to think about first.', de: 'Das ist Tipp 1, der Denkanstoß: etwas, worüber du zuerst nachdenkst.' } },
               { text: { en: 'This is tip 2, the hint: it points the way.', de: 'Das ist Tipp 2, der Hinweis: Er zeigt die Richtung.' } },
-              { text: { en: 'This is tip 3, the approach, and the last one: three tips.', de: 'Das ist Tipp 3, der Ansatz, und der letzte: drei Tipps.' } },
+              { text: { en: 'This is tip 3, the approach, and the last one: three tips.', de: 'Das ist Tipp 3, der Ansatz, und der letzte: Es sind drei Tipps.' } },
             ],
             solution: { en: 'Three: a thought prompt, a hint, the approach.', de: 'Drei: ein Denkanstoß, ein Hinweis, der Ansatz.' },
           },
@@ -197,23 +197,23 @@ export function makeFirstSteps(random: Random): Worksheet {
     },
     spotlights: {
       source: [
-        { place: 'task', text: { en: 'The task: what happens, with its values.', de: 'Die Aufgabe: was passiert, mit ihren Werten.' } },
-        { place: 'figure', text: { en: 'Its circuit. A frame’s label says what it stands for.', de: 'Ihre Schaltung. Die Beschriftung eines Rahmens sagt, wofür er steht.' } },
+        { place: 'task', text: { en: 'The task: what happens, with its values.', de: 'Hier steht die Aufgabe: was passiert, und mit welchen Werten.' } },
+        { place: 'figure', text: { en: 'Its circuit. A frame’s label says what it stands for.', de: 'Hier ist ihre Schaltung. Die Beschriftung eines Rahmens sagt, wofür er steht.' } },
         { place: 'check', text: { en: 'Choose an answer, then check it here.', de: 'Wähle eine Antwort, dann prüfe sie hier.' } },
       ],
       current: [
-        { place: 'input', text: { en: 'The number and its unit: 0.25 A or 250 mA.', de: 'Die Zahl mit Einheit: 0,25 A oder 250 mA.' } },
+        { place: 'input', text: { en: 'The number and its unit: 0.25 A or 250 mA.', de: 'Tippe hier die Zahl mit ihrer Einheit ein: 0,25 A oder 250 mA.' } },
         { place: 'tips', text: { en: 'Stuck? Help, one stage at a time.', de: 'Kommst du nicht weiter? Hier gibt es Hilfe, Stufe für Stufe.' } },
       ],
       milliamperes: [
-        { place: 'input', text: { en: 'The same current, here in mA.', de: 'Derselbe Strom, hier in mA.' } },
+        { place: 'input', text: { en: 'The same current, here in mA.', de: 'Hier ist derselbe Strom in mA gefragt.' } },
       ],
       help: [
         { place: 'tips', text: { en: 'Open the tips here and count them.', de: 'Öffne hier die Tipps und zähle sie.' } },
-        { place: 'solution', text: { en: 'After three tips or three tries: the solution.', de: 'Nach drei Tipps oder drei Versuchen: die Lösung.' } },
+        { place: 'solution', text: { en: 'After three tips or three tries: the solution.', de: 'Nach drei Tipps oder drei Versuchen kannst du hier die Lösung ansehen.' } },
       ],
       power: [
-        { place: 'newTask', text: { en: 'Done? The same task with other values.', de: 'Fertig? Dieselbe Aufgabe mit anderen Werten.' } },
+        { place: 'newTask', text: { en: 'Done? The same task with other values.', de: 'Fertig? Hier gibt es dieselbe Aufgabe mit anderen Werten.' } },
       ],
     },
   };

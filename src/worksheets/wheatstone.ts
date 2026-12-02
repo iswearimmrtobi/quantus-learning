@@ -354,7 +354,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
         cards: ['bridge'],
         hints: [
           { text: { en: 'Write the bridge voltage as a formula. Where does $U$ appear?', de: 'Schreibe die Brückenspannung als Formel. Wo kommt $U$ vor?' } },
-          { text: { en: 'As a factor in front of everything.', de: 'Als Faktor vor allem.' }, card: 'bridge' },
+          { text: { en: 'As a factor in front of everything.', de: 'Als Faktor vor dem ganzen Ausdruck.' }, card: 'bridge' },
           { text: both('$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$') },
         ],
         solution: sags

@@ -150,10 +150,10 @@ export function makeTyping(random: Random): Worksheet {
     spotlights: {
       given: [
         { place: 'task', text: { en: 'The values are in the task.', de: 'Die Werte stehen in der Aufgabe.' } },
-        { place: 'input', text: { en: 'A line per value, such as U = 24 V; Enter for the next.', de: 'Eine Zeile je Wert, etwa U = 24 V; Enter für die nächste.' } },
+        { place: 'input', text: { en: 'A line per value, such as U = 24 V; Enter for the next.', de: 'Schreibe eine Zeile je Wert, etwa U = 24 V; Enter beginnt die nächste.' } },
       ],
       asked: [
-        { place: 'input', text: { en: 'Only the names, a line each: I, then U_1.', de: 'Nur die Namen, je eine Zeile: I, dann U_1.' } },
+        { place: 'input', text: { en: 'Only the names, a line each: I, then U_1.', de: 'Hier nur die Namen, einen je Zeile: I, dann U_1.' } },
       ],
       equation: [
         { place: 'input', text: { en: 'Type / for a fraction; the arrow key → leaves it.', de: 'Tippe / für einen Bruch; die Pfeiltaste → verlässt ihn.' } },

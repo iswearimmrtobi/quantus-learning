@@ -243,7 +243,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
         cards: ['power'],
         hints: [
           { text: { en: 'What voltage is across the unknown device?', de: 'Welche Spannung liegt am unbekannten Gerät?' } },
-          { text: { en: 'In parallel, the full supply voltage.', de: 'Parallel die volle Versorgungsspannung.' }, card: 'parallel' },
+          { text: { en: 'In parallel, the full supply voltage.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung.' }, card: 'parallel' },
           { text: both(`$P_{${k}} = U \\cdot I_{${k}}$`), card: 'power' },
         ],
         solution: both(`$P_{${k}} = U \\cdot I_{${k}}$`),
@@ -262,7 +262,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
       cards: ['parallel'],
       hints: [
         { text: { en: 'What voltage is across it?', de: 'Welche Spannung liegt an ihm?' } },
-        { text: { en: 'In parallel, the full supply voltage; its power is on the rating plate.', de: 'Parallel die volle Versorgungsspannung; seine Leistung steht auf dem Typenschild.' }, card: 'parallel' },
+        { text: { en: 'In parallel, the full supply voltage; its power is on the rating plate.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung; seine Leistung steht auf dem Typenschild.' }, card: 'parallel' },
         { text: both(`$I_1 = \\frac{P_1}{U}$`), card: 'power' },
       ],
       solution: both(`$I_1 = \\frac{P_1}{U}$`),

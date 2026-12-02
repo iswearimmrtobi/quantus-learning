@@ -13,12 +13,12 @@ export interface Clip {
 }
 
 export const CLIPS: Record<string, Clip> = {
-  value: { id: 'value', caption: { en: 'Type the number and its unit, then “Check”.', de: 'Tippe die Zahl mit ihrer Einheit, dann „Prüfen“.' } },
+  value: { id: 'value', caption: { en: 'Type the number and its unit, then “Check”.', de: 'Die Zahl mit ihrer Einheit tippen, dann auf „Prüfen“ klicken.' } },
   given: {
     id: 'given',
-    caption: { en: 'A line each: name = value; Enter for the next line, _ for an index, → out of it.', de: 'Eine Zeile je Wert: Name = Wert; Enter für die nächste Zeile, _ für einen Index, → heraus.' },
+    caption: { en: 'A line each: name = value; Enter for the next line, _ for an index, → out of it.', de: 'Eine Zeile je Wert schreiben: Name = Wert. Enter beginnt die nächste Zeile, _ einen Index, und → führt wieder heraus.' },
   },
-  equation: { id: 'equation', caption: { en: 'A fraction: type /, then what goes below the line; → leaves it.', de: 'Ein Bruch: Tippe /, dann was unter den Strich kommt; → verlässt ihn.' } },
+  equation: { id: 'equation', caption: { en: 'A fraction: type /, then what goes below the line; → leaves it.', de: 'Für einen Bruch / tippen, dann, was unter den Strich kommt; → verlässt ihn.' } },
   'current-arrows': {
     id: 'current-arrows',
     caption: { en: 'With “Current I”, drag along a part, starting on it, the way the current flows.', de: 'Mit „Strom I“ entlang eines Bauteils ziehen, auf ihm beginnend, in Stromrichtung.' },
@@ -29,8 +29,8 @@ export const CLIPS: Record<string, Clip> = {
   },
   junctions: { id: 'junctions', caption: { en: 'With “Junction”, click each point where three or more wires meet.', de: 'Mit „Knoten“ jeden Punkt anklicken, an dem drei oder mehr Leitungen zusammenkommen.' } },
   loops: { id: 'loops', caption: { en: 'With “Loop”, draw a circle in each mesh, the way the loop turns.', de: 'Mit „Masche“ einen Kreis in jede Masche zeichnen, in ihrem Umlaufsinn.' } },
-  reduce: { id: 'reduce', caption: { en: 'Choose two resistances, then “In series” or “In parallel”; until one is left.', de: 'Zwei Widerstände wählen, dann „In Reihe“ oder „Parallel“; bis einer übrig ist.' } },
-  fault: { id: 'fault', caption: { en: 'Tap the part in the figure, then “Check”.', de: 'Das Bauteil im Schaltbild antippen, dann „Prüfen“.' } },
+  reduce: { id: 'reduce', caption: { en: 'Choose two resistances, then “In series” or “In parallel”; until one is left.', de: 'Zwei Widerstände wählen, dann „In Reihe“ oder „Parallel“ klicken, bis einer übrig ist.' } },
+  fault: { id: 'fault', caption: { en: 'Tap the part in the figure, then “Check”.', de: 'Das Bauteil im Schaltbild antippen, dann auf „Prüfen“ klicken.' } },
   slider: { id: 'slider', caption: { en: 'Drag the slider: the figure and the plot follow it.', de: 'Den Regler ziehen: Schaltbild und Diagramm folgen ihm.' } },
 };
 

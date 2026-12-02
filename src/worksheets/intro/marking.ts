@@ -35,7 +35,7 @@ export function makeMarking(random: Random): Worksheet {
     title: { en: 'Marking the figure', de: 'Im Schaltbild zeichnen' },
     intro: {
       en: 'Arrows, junctions and loops: drawn with the tools above the figure.',
-      de: 'Pfeile, Knoten und Maschen: gezeichnet mit den Werkzeugen über dem Bild.',
+      de: 'Pfeile, Knoten und Maschen zeichnest du mit den Werkzeugen über dem Bild.',
     },
     scenario: say(
       (v) => `A source of $${v.u}$ with $R_1 = ${v.r1}$ feeds two resistors in parallel, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
@@ -56,7 +56,7 @@ export function makeMarking(random: Random): Worksheet {
             title: { en: 'Current arrows', de: 'Strompfeile' },
             question: {
               en: 'Choose “Current I” and drag along a part the way the current flows: an arrow appears. Give each of the three branches one. Dragged again the other way, an arrow turns round.',
-              de: 'Wähle „Strom I“ und zieh entlang eines Bauteils in Stromrichtung: Ein Pfeil erscheint. Gib jedem der drei Zweige einen. Andersherum noch einmal gezogen, dreht sich ein Pfeil um.',
+              de: 'Wähle „Strom I“ und zieh entlang eines Bauteils in Stromrichtung: Ein Pfeil erscheint. Gib jedem der drei Zweige einen. Ziehst du andersherum noch einmal, dreht sich der Pfeil um.',
             },
             check: { type: 'arrows', currents: true, voltages: false, system: 'consumer' },
             cards: ['arrows'],
@@ -65,7 +65,7 @@ export function makeMarking(random: Random): Worksheet {
             hints: [
               { text: { en: 'Which way does the current leave the source?', de: 'In welche Richtung verlässt der Strom die Quelle?' } },
               { text: { en: 'Any direction counts, as long as one branch has one current: the sign of the result tells the real one.', de: 'Jede Richtung zählt, solange ein Zweig einen Strom hat: Das Vorzeichen des Ergebnisses zeigt die wirkliche.' }, card: 'arrows' },
-              { text: { en: 'Three branches: the source with $R_1$, then $R_2$, then $R_3$. One arrow on a part of each.', de: 'Drei Zweige: die Quelle mit $R_1$, dann $R_2$, dann $R_3$. Ein Pfeil an einem Bauteil von jedem.' } },
+              { text: { en: 'Three branches: the source with $R_1$, then $R_2$, then $R_3$. One arrow on a part of each.', de: 'Drei Zweige: die Quelle mit $R_1$, dann $R_2$, dann $R_3$. Gib jedem einen Pfeil, an einem seiner Bauteile.' } },
             ],
             solution: { en: 'One current arrow in each branch, in any direction.', de: 'Ein Strompfeil in jedem Zweig, in beliebiger Richtung.' },
           },
@@ -191,22 +191,22 @@ export function makeMarking(random: Random): Worksheet {
         { place: 'figure', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
       ],
       voltages: [
-        { place: 'tool-voltage', text: { en: 'Now this tool.', de: 'Jetzt dieses Werkzeug.' } },
+        { place: 'tool-voltage', text: { en: 'Now this tool.', de: 'Nimm jetzt dieses Werkzeug.' } },
         { place: 'figure', text: { en: 'Drag along each part, the way its voltage arrow points.', de: 'Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils.' } },
       ],
       junctions: [
-        { place: 'tool-junction', text: { en: 'The tool for junctions.', de: 'Das Werkzeug für Knoten.' } },
+        { place: 'tool-junction', text: { en: 'The tool for junctions.', de: 'Das ist das Werkzeug für Knoten.' } },
         { place: 'figure', text: { en: 'Click where three or more wires meet.', de: 'Klick dort, wo drei oder mehr Leitungen zusammenkommen.' } },
       ],
       loops: [
-        { place: 'tool-loop', text: { en: 'The tool for loops.', de: 'Das Werkzeug für Maschen.' } },
+        { place: 'tool-loop', text: { en: 'The tool for loops.', de: 'Das ist das Werkzeug für Maschen.' } },
         { place: 'zoom', text: { en: 'Zoom here; “Fit” shows the whole drawing.', de: 'Hier zoomen; „Alles“ zeigt die ganze Zeichnung.' } },
       ],
       'junction-signs': [
-        { place: 'input', text: { en: '+ or − for each current.', de: '+ oder − für jeden Strom.' } },
+        { place: 'input', text: { en: '+ or − for each current.', de: 'Wähle + oder − für jeden Strom.' } },
       ],
       'loop-signs': [
-        { place: 'input', text: { en: '+ or − for each voltage.', de: '+ oder − für jede Spannung.' } },
+        { place: 'input', text: { en: '+ or − for each voltage.', de: 'Wähle + oder − für jede Spannung.' } },
       ],
     },
   };

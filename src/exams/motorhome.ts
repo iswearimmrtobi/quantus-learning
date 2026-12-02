@@ -53,7 +53,7 @@ export const MOTORHOME: ExamGenerator = {
     const devices = scenario(parallel.SCENARIOS, 'motorhome');
     const c = examPart(
       'c',
-      { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: der Gesamtstrom, und hält die Sicherung?' },
+      { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?' },
       parallel.parallelSheet(random, 'powers', devices, parallel.drawDevices(random, devices, 'powers')),
       ['given', 'asked', 'branch-current', 'total-current', 'fuse'],
     );
