@@ -583,6 +583,15 @@ body {
   height: auto;
   min-height: 0;
 }
+.learn-taskcard-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.learn-task-fold {
+  display: none;
+}
 .learn-taskcard h2 {
   margin: 0 0 4px;
   font-size: 15px;
@@ -803,8 +812,7 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.learn-link,
-.learn-to-figure {
+.learn-link {
   background: none;
   border: 0;
   padding: 0;
@@ -820,19 +828,89 @@ body {
   background: none;
   color: var(--learn-blue);
 }
-.learn-to-figure {
-  display: none;
-}
 
 /* Narrow: the figure on top, the stations scrolling under it. */
 @media (max-width: 900px) {
   .learn-columns {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 48fr) minmax(0, 52fr);
+    grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
   }
   .learn-left {
     padding: 8px 12px;
     gap: 8px;
+  }
+  /* The header in two short rows: the title, then the controls in one row that scrolls. */
+  .learn-sheet-header {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .learn-sheet-header h1 {
+    font-size: 22px;
+  }
+  .learn-sheet-header p {
+    display: none;
+  }
+  .learn-sheet-header .learn-controls {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+  .learn-sheet-header .learn-controls > * {
+    flex: none;
+  }
+  .learn-given select {
+    max-width: 44vw;
+  }
+  /* The task folded to its first line above the figure, unfolded with a tap. */
+  .learn-taskcard {
+    padding: 6px 12px;
+    max-height: 60%;
+  }
+  .learn-app .learn-task-fold {
+    display: inline;
+    min-height: 32px;
+  }
+  .learn-taskcard:not(.unfolded) > p {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learn-taskcard:not(.unfolded) .learn-exam-story {
+    display: none;
+  }
+  /* The tools in one row that scrolls; what a tool does is said in the station. */
+  .learn-figure-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 6px 8px 0;
+  }
+  .learn-figure-tools .learn-options.chips {
+    flex-wrap: nowrap;
+  }
+  .learn-figure-tools button {
+    white-space: nowrap;
+  }
+  .learn-left > .learn-circuit .learn-caption {
+    margin: 6px 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learn-left > .learn-circuit .learn-working {
+    padding: 0;
+  }
+  /* The worksheet takes the whole screen; the footer is on the lesson list. */
+  .learn-app:has(.learn-worksheet) .learn-footer {
+    display: none;
+  }
+  .learn-figure-tools > .learn-muted,
+  .learn-left > .learn-circuit .learn-working > .learn-muted {
+    display: none;
+  }
+  .learn-exam-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 12px 0;
   }
   .learn-station-body {
     padding: 0 12px 12px;
@@ -845,9 +923,6 @@ body {
     border-left: none;
     border-top: 1px solid var(--learn-line);
     padding: 12px 12px 32px;
-  }
-  .learn-to-figure {
-    display: inline;
   }
 }
 @media (max-width: 600px) {

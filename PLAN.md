@@ -172,8 +172,8 @@ dialog ([design/layout.md](design/layout.md)).
         tinted; a dialog where there is no figure
   - [x] A15 in place
   - [x] A27 in place
-- [ ] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in a row
-      under the figure, the stations scrolling below; the "Zum Schaltbild" links go
+- [x] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in one row
+      above the figure, the stations scrolling below; the "Zum Schaltbild" links go
 - [ ] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide and on a phone
 
 ## M10 Exam tasks

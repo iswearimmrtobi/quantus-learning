@@ -59,9 +59,6 @@ interface Props {
   after?: ReactNode;
 }
 
-/** The figure's id, for the "Zum Schaltbild" links. */
-const FIGURE_ID = 'learn-figure';
-
 /**
  * A worksheet (design/layout.md): it fills the window under the bar, the header on top, the task
  * card and the figure on the left always in view, the stations on the right scrolling on their own;
@@ -96,6 +93,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** Where a station's editor takes the figure's place, and whether one is open there. */
   const [editorHost, setEditorHost] = useState<HTMLElement | null>(null);
   const [editing, setEditing] = useState(false);
+  /** On a phone: the task card shown whole, not folded to its first line. */
+  const [taskUnfolded, setTaskUnfolded] = useState(false);
   const figureSlot = useMemo(() => ({ host: editorHost, onOpen: setEditing }), [editorHost]);
   /**
    * The station the learner opened, or null when they closed it; undefined follows the work: the
@@ -243,7 +242,6 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         if (slot.station && onFigure(slot.station.check)) marks.setWrong(new Set(verdict.kind === 'marks' ? verdict.wrong : []));
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
       }}
-      figureId={FIGURE_ID}
       cards={worksheet.cards}
       onOpenCard={setCard}
       previewing={preview === slot.id}
@@ -318,14 +316,20 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       )}
       <div className="learn-columns">
         <div className={editing ? 'learn-left editing' : 'learn-left'}>
-          <section className="learn-taskcard" aria-label={t('task')}>
-            <h2>{inExam ? t('exam.part', { letter: inExam.letter }) : t('task')}</h2>
+          <section className={taskUnfolded ? 'learn-taskcard unfolded' : 'learn-taskcard'} aria-label={t('task')}>
+            <div className="learn-taskcard-head">
+              <h2>{inExam ? t('exam.part', { letter: inExam.letter }) : t('task')}</h2>
+              {/* On a phone the task is folded to a line above the figure. */}
+              <button type="button" className="learn-link learn-task-fold" aria-expanded={taskUnfolded} onClick={() => setTaskUnfolded((open) => !open)}>
+                {taskUnfolded ? t('task.fold') : t('task.unfold')}
+              </button>
+            </div>
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>
             {story}
           </section>
-          <div className="learn-circuit" id={FIGURE_ID}>
+          <div className="learn-circuit">
             {toDraw ? (
               <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
             ) : (

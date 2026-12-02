@@ -21,7 +21,6 @@ interface Props {
   /** The circuit and its solution, which values are checked against. */
   context: Context;
   onChecked(answer: Answer, verdict: Verdict): void;
-  figureId: string;
   cards: InfoCard[];
   onOpenCard(id: string): void;
   /** Opens the next hint. */
@@ -126,7 +125,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
  * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -233,9 +232,6 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               onChange={(e) => explore.onValue(Number(e.target.value))}
             />
           </label>
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
         </div>
       )}
       {!locked && station.plot && <Graph plot={station.plot} label={local(station.title)} marker={station.slider ? explore?.value : undefined} />}
@@ -265,11 +261,6 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         <button type="submit" disabled={locked || done}>
           {t('check')}
         </button>
-        {station.onFigure && (
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
-        )}
       </form>
       {shown && (
         <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
@@ -290,9 +281,6 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           <button type="button" aria-pressed={previewing} onClick={onPreview}>
             {previewing ? t('preview.hide') : t('preview.show')}
           </button>
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
         </div>
       )}
       {!locked && help && (

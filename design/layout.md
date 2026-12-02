@@ -50,10 +50,12 @@ quantus.tobifrosch.dev.
 
 ## Narrow (phone, < 900 px)
 
-The figure pinned at the top (about 40 % of the height), the stations scrolling under it:
+The figure pinned at the top (about half the height), the stations scrolling under it:
 
-- Above the figure the task card folded to one line ("Aufgabe: Wohnmobil …  ▾"), opened by a tap.
-- While a station edits the figure its tools sit in a row under it, with "Fertig".
+- The header in two short rows: the title, then the controls in one row that scrolls sideways.
+- Above the figure the task card folded to its first line, "Ganz zeigen" unfolds it.
+- The figure's tools in one row above it; an editor in the figure's place takes most of the height.
+- No footer on a worksheet: the screen is the worksheet's (the footer is on the lesson list).
 - Info cards: the navigation becomes a row of buttons.
 
 On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
