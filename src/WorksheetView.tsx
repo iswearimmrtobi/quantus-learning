@@ -16,6 +16,7 @@ import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
 import { resetSheets, solvedState, wrongState } from './testing';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
+import { FigureTools } from './FigureTools';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
@@ -145,7 +146,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
   const active = current(slots, states)?.station ?? undefined;
   const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
-  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, initial: saved?.drawing });
+  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, frames, initial: saved?.drawing });
 
   // Kept once the learner has done something: a worksheet only opened is not progress.
   const opened = useRef({ states, checks, own: marks.own });
@@ -234,7 +235,6 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         if (slot.station) marks.showSolution(slot.station);
       }}
       language={language}
-      figure={slot.station === active && active?.check.type === 'arrows' ? { tool: marks.tool, onTool: marks.setTool, pending: marks.pending !== null } : undefined}
       explore={
         slot.station?.slider && {
           value: sliders[slot.id] ?? slot.station.slider.start,
@@ -320,6 +320,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             {toDraw ? (
               <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
             ) : (
+            <>
+            {!changes && <FigureTools tools={marks.tools} tool={marks.tool} onTool={marks.setTool} />}
             <LearnCircuit
               elements={figure}
               // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
@@ -335,9 +337,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               drawing={changes ? undefined : marks.drawn}
               wrong={marks.wrong}
               taps={changes ? undefined : marks.taps}
+              draw={!changes && marks.tool ? { tool: marks.tool, onStroke: marks.onStroke } : undefined}
               frames={frames}
               onTapFrame={(tapped) => {
-                if (!changes && marks.tapFrame(tapped)) return;
                 setFrame(tapped);
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
@@ -346,6 +348,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
               }
             />
+            </>
             )}
           </div>
         </div>

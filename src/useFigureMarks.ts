@@ -1,28 +1,36 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Kirchhoff, LearnerRequest } from '@quantus/api';
 import { GRID, junctionPoint, terminals, type EditorElement, type Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Face } from '@quantus/schematic/taps';
 import type { Aids } from './settings';
 import {
-  cycleArrow,
-  cycleLoop,
-  cycleSpan,
   EMPTY_DRAWING,
   effectiveDrawing,
   engineDrawing,
-  markKey,
   shownMarks,
-  toggleJunction,
   toLearnerRequest,
   fittingVoltages,
   type Asked,
   type Drawing,
 } from './worksheet/drawing';
+import { applyStroke, type Tool } from './worksheet/gestures';
 import type { Check, Station, Worksheet } from './worksheet/model';
 
-/** Which arrows a tap on a part places in A2. */
-export type Tool = 'current' | 'voltage';
+export type { Tool } from './worksheet/gestures';
+
+/** The tool a station that asks for marks on the figure starts with; none for the others. */
+function toolFor(check: Check | undefined): Tool | null {
+  switch (check?.type) {
+    case 'arrows':
+      return check.currents && !check.given?.length ? 'current' : 'voltage';
+    case 'junctions':
+      return 'junction';
+    case 'loops':
+      return 'loop';
+    default:
+      return null;
+  }
+}
 
 /** The same value while its JSON stays the same, so that effects and memos do not run again. */
 function useStable<T>(value: T): T {
@@ -58,6 +66,8 @@ interface Options {
   solution: Kirchhoff | null;
   /** The circuit as the figure shows it. */
   elements: EditorElement[];
+  /** The frames of the figure: a voltage drawn between a frame's terminals is named by them. */
+  frames: Frame[];
   /** The learner's marks as saved, to take the worksheet up again. */
   initial?: Drawing;
 }
@@ -65,14 +75,12 @@ interface Options {
 /**
  * The marks the learner draws on the figure (A2, A3, A4) and what the engine fills in for the
  * rest: the drawing sent with the circuit as the learner's conventions, what the figure draws of
- * it, the taps that change it while a station asks for it, and the marks a check found wrong.
+ * it, the tools that draw it at any time, and the marks a check found wrong.
  */
-export function useFigureMarks({ worksheet, stations, active, aids, solution, elements, initial }: Options) {
+export function useFigureMarks({ worksheet, stations, active, aids, solution, elements, frames, initial }: Options) {
   const [own, setOwn] = useState<Drawing>(() => initial ?? startingDrawing(worksheet));
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
-  const [tool, setTool] = useState<Tool>('current');
-  /** The first point of a voltage arrow between two points, while the second is awaited. */
-  const [pending, setPending] = useState<Point | null>(null);
+  const [tool, setTool] = useState<Tool | null>(() => toolFor(active?.check));
 
   const checks = stations.map((s) => s.check);
   const asked: Asked = useStable({
@@ -98,50 +106,35 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   }, []);
 
   const check: Check | undefined = active?.check;
-  const spanName = (count: number) => `U_{${String.fromCharCode(97 + count)}}`;
-  const taps = useMemo(() => {
-    if (!check) return undefined;
-    switch (check.type) {
-      case 'arrows': {
-        const currents = check.currents && !check.given?.length && tool === 'current';
-        const voltages = check.voltages && (tool === 'voltage' || !check.currents || !!check.given?.length);
-        return {
-          part: (element: EditorElement) => {
-            if (currents) edit(markKey.current(element.id), (d) => ({ ...d, currents: cycleArrow(d.currents, element.id) }));
-            else if (voltages) edit(markKey.voltage(element.id), (d) => ({ ...d, voltages: cycleArrow(d.voltages, element.id) }));
-          },
-          wire: (wire: EditorElement) => currents && edit(markKey.current(wire.id), (d) => ({ ...d, currents: cycleArrow(d.currents, wire.id) })),
-          node: (point: Point) => {
-            if (!voltages) return;
-            if (!pending) return setPending(point);
-            setPending(null);
-            if (pending.x === point.x && pending.y === point.y) return;
-            setOwn((d) => ({ ...d, spans: cycleSpan(d.spans, pending, point, spanName(d.spans.length)) }));
-          },
-        };
-      }
-      case 'junctions':
-        return { node: (point: Point) => edit(markKey.junction(point), (d) => ({ ...d, junctions: toggleJunction(d.junctions, point) })) };
-      case 'loops':
-        return { face: (face: Face) => setOwn((d) => ({ ...d, loops: cycleLoop(d.loops, face) })) };
-      case 'fault': {
-        // A tap picks a part or wire; a tap on it again lets it go.
-        const pick = (element: EditorElement) => setOwn((d) => ({ ...d, tapped: d.tapped === element.id ? undefined : element.id }));
-        return { part: pick, wire: pick };
-      }
-      default:
-        return undefined;
-    }
-  }, [check, tool, pending, edit]);
+  // A station that asks for marks takes up its tool; the learner may choose another.
+  useEffect(() => setTool(toolFor(check)), [check]);
 
-  /** A frame's label tapped while voltage arrows are drawn: the arrow between its terminals. */
-  const tapFrame = (frame: Frame): boolean => {
-    if (check?.type !== 'arrows' || !check.voltages || (check.currents && !check.given?.length && tool === 'current')) return false;
-    const span = frameSpan(frame, elements);
-    if (!span) return false;
-    edit(`span:${span.name}`, (d) => ({ ...d, spans: cycleSpan(d.spans, span.from, span.to, span.name) }));
-    return true;
+  /**
+   * The tools offered: those of the marks the editor does not draw itself as an aid, and of those
+   * a station asks for. Current arrows the sheet gives are not the learner's to change.
+   */
+  const givenCurrents = checks.some((c) => c.type === 'arrows' && !!c.given?.length);
+  const tools: Tool[] = [
+    ...(!givenCurrents && (!aids.currentArrows || asked.currents) ? (['current'] as const) : []),
+    ...(!aids.voltageArrows || asked.voltages ? (['voltage'] as const) : []),
+    ...(!aids.junctions || checks.some((c) => c.type === 'junctions') ? (['junction'] as const) : []),
+    ...(!aids.loops || asked.loops ? (['loop'] as const) : []),
+  ];
+  const chosen = tool && tools.includes(tool) ? tool : null;
+
+  /** A stroke drawn with the chosen tool. */
+  const onStroke = (stroke: Point[], radius: number) => {
+    if (!chosen) return;
+    const done = applyStroke(chosen, stroke, radius, elements, frames, own, (frame) => frameSpan(frame, elements));
+    if (done) edit(done.key, () => done.drawing);
   };
+
+  /** Taps remain for A17 only: the part tapped as the faulty one, or let go by a tap again. */
+  const taps = useMemo(() => {
+    if (check?.type !== 'fault') return undefined;
+    const pick = (element: EditorElement) => setOwn((d) => ({ ...d, tapped: d.tapped === element.id ? undefined : element.id }));
+    return { part: pick, wire: pick };
+  }, [check]);
 
   /** The solution of a figure station shown: its marks as the engine has them. */
   const showSolution = (station: Station) => {
@@ -172,5 +165,5 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     setWrong(new Set());
   };
 
-  return { own, drawing, drawn, learner, taps, tapFrame, wrong, setWrong, tool, setTool, pending, showSolution };
+  return { own, drawing, drawn, learner, taps, wrong, setWrong, tools, tool: chosen, setTool, onStroke, showSolution };
 }

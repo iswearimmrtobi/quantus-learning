@@ -220,11 +220,11 @@ function marking(random: Random): Station[] {
       id: 'junctions',
       kind: 'A3',
       title: { en: 'Mark the junctions', de: 'Knoten markieren' },
-      question: { en: 'Tap every junction of the circuit (Knoten); a second tap takes the mark away.', de: 'Tippe auf jeden Knoten der Schaltung; ein zweiter Tipp nimmt die Markierung weg.' },
+      question: { en: 'Mark every junction of the circuit (Knoten) with the tool “Junction” above the figure: click it; a second click takes the mark away.', de: 'Markiere jeden Knoten der Schaltung mit dem Werkzeug „Knoten“ über dem Bild: klick ihn an; ein zweiter Klick nimmt die Markierung weg.' },
       check: { type: 'junctions' },
       cards: ['junction'],
       onFigure: true,
-      caption: { en: 'Tap the points where three or more lines meet.', de: 'Tippe auf die Punkte, an denen drei oder mehr Leitungen zusammenkommen.' },
+      caption: { en: 'Click the points where three or more lines meet.', de: 'Klick die Punkte an, an denen drei oder mehr Leitungen zusammenkommen.' },
       hints: [
         { text: { en: 'Where does a current split up, or come together?', de: 'Wo teilt sich ein Strom auf, oder wo fließt er zusammen?' } },
         { text: { en: 'A junction joins at least three branches. A bend in a wire is none.', de: 'Ein Knoten verbindet mindestens drei Zweige. Ein Knick in einer Leitung ist keiner.' }, card: 'junction' },
@@ -237,14 +237,14 @@ function marking(random: Random): Station[] {
       kind: 'A4',
       title: { en: 'Draw the loops', de: 'Maschen einzeichnen' },
       question: {
-        en: 'Tap inside a mesh to draw a loop; tap again to turn it round, a third time to take it away. Draw as many independent loops as the circuit needs.',
-        de: 'Tippe in eine Masche, um einen Umlauf einzuzeichnen; noch einmal dreht ihn um, ein drittes Mal nimmt ihn weg. Zeichne so viele unabhängige Maschen, wie die Schaltung braucht.',
+        en: 'With the tool “Loop” above the figure, draw a circle in a mesh the way the loop turns; a click in the mesh takes it away. Draw as many independent loops as the circuit needs.',
+        de: 'Zeichne mit dem Werkzeug „Masche“ über dem Bild einen Kreis in eine Masche, in ihrem Umlaufsinn; ein Klick in die Masche nimmt ihn weg. Zeichne so viele unabhängige Maschen, wie die Schaltung braucht.',
       },
       check: { type: 'loops' },
       cards: ['loop'],
       onFigure: true,
       after: ['junctions'],
-      caption: { en: 'Tap inside a mesh to draw its loop.', de: 'Tippe in eine Masche, um ihren Umlauf zu zeichnen.' },
+      caption: { en: 'Draw a circle in a mesh for its loop.', de: 'Zeichne einen Kreis in eine Masche für ihren Umlauf.' },
       hints: [
         { text: { en: 'How many loop rules do you need besides the junction rules?', de: 'Wie viele Maschenregeln brauchst du neben den Knotenregeln?' } },
         { text: { en: 'Branches − junctions + 1: here three branches and two junctions.', de: 'Zweige − Knoten + 1: hier drei Zweige und zwei Knoten.' }, card: 'loop' },
@@ -258,18 +258,18 @@ function marking(random: Random): Station[] {
       title: { en: 'Reference arrows', de: 'Zählpfeile' },
       question: given
         ? {
-            en: 'The current arrows are drawn in directions chosen at random. Tap each part to give it a voltage arrow in the consumer system (Verbraucherzählpfeilsystem), and the label of the frame around the load for $U_{\\mathrm{AB}}$. A tap again turns an arrow, a third takes it away.',
-            de: 'Die Strompfeile sind in zufälligen Richtungen eingezeichnet. Tippe jedes Bauteil an, um ihm einen Spannungspfeil im Verbraucherzählpfeilsystem zu geben, und die Beschriftung des Rahmens um den Verbraucher für $U_{\\mathrm{AB}}$. Ein weiterer Tipp dreht einen Pfeil um, ein dritter nimmt ihn weg.',
+            en: 'The current arrows are drawn in directions chosen at random. With the tool “Voltage U”, drag along each part to give it a voltage arrow in the consumer system (Verbraucherzählpfeilsystem), and from one terminal of the frame around the load to the other for $U_{\\mathrm{AB}}$. Drawn again the other way, an arrow turns; a click takes it away.',
+            de: 'Die Strompfeile sind in zufälligen Richtungen eingezeichnet. Zieh mit dem Werkzeug „Spannung U“ entlang jedes Bauteils, um ihm einen Spannungspfeil im Verbraucherzählpfeilsystem zu geben, und von einer Klemme des Rahmens um den Verbraucher zur anderen für $U_{\\mathrm{AB}}$. Andersherum gezogen dreht sich ein Pfeil um; ein Klick nimmt ihn weg.',
           }
         : {
-            en: 'Give every branch a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame around the load for $U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.',
-            de: 'Gib jedem Zweig einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens um den Verbraucher für $U_{\\mathrm{AB}}$ an. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.',
+            en: 'Give every branch a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem), and draw $U_{\\mathrm{AB}}$ from one terminal of the frame around the load to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away.',
+            de: 'Gib jedem Zweig einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem, und zeichne $U_{\\mathrm{AB}}$ von einer Klemme des Rahmens um den Verbraucher zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg.',
           },
       check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'], given },
       cards: ['arrows'],
       onFigure: true,
       after: ['loops'],
-      caption: { en: 'Tap the parts to place arrows.', de: 'Tippe auf die Bauteile, um Pfeile zu setzen.' },
+      caption: { en: 'Drag along the parts to draw arrows.', de: 'Zieh entlang der Bauteile, um Pfeile zu zeichnen.' },
       hints: [
         { text: { en: 'Does the direction of a current arrow have to be the real one?', de: 'Muss die Richtung eines Strompfeils die wirkliche sein?' } },
         {

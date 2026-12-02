@@ -940,6 +940,27 @@ body {
   justify-content: center;
 }
 
+/* The tools above the figure that draw the marks, and what the chosen one does. */
+.learn-figure-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.learn-figure-tools button {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.learn-figure-tools button.chosen {
+  border-color: var(--learn-blue);
+  box-shadow: 0 0 0 1px var(--learn-blue);
+}
+.learn-figure-tools .learn-tool-current.chosen {
+  border-color: var(--learn-copper);
+  box-shadow: 0 0 0 1px var(--learn-copper);
+}
+
 /* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */
 .learn-marks {
   pointer-events: none;

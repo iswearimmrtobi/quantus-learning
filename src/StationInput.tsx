@@ -6,7 +6,6 @@ import { DrawEditor } from './DrawEditor';
 import type { DrawnCircuit } from './worksheet/draw';
 import { Graph } from './Graph';
 import { ruleOf, type Context } from './check';
-import type { Tool } from './useFigureMarks';
 import { ReduceInput } from './ReduceInput';
 import { TypedLines } from './TypedLines';
 import { Rich } from './Rich';
@@ -29,8 +28,6 @@ interface Props {
   placeholder?: string;
   /** What the last check said, to mark the items it found wrong. */
   verdict: Verdict | null;
-  /** For A2: which arrows a tap places, and whether a voltage arrow waits for its second point. */
-  figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
   /** Enter in a field that takes it itself (the equation's). */
   onSubmit?(): void;
   /** The values at the parts are shown, as the settings' working: in the editor of A15 too. */
@@ -49,7 +46,7 @@ const TENDENCIES: { id: Tendency; sign: string }[] = [
  * model among small pictures, a symbol for each value given, options of a question, a tendency
  * for each quantity.
  */
-export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, figure, onSubmit, working = false }: Props) {
+export function StationInput({ id, check, answer, onAnswer, disabled, context, placeholder, verdict, onSubmit, working = false }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   /** A15: the editor's larger view is open. */
@@ -266,24 +263,7 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
         </ul>
       );
     }
-    case 'arrows': {
-      const both = check.currents && check.voltages && !check.given?.length;
-      return (
-        <>
-          {both && figure && (
-            <span className="learn-options chips" role="radiogroup" aria-label={t('tool')}>
-              {(['current', 'voltage'] as const).map((tool) => (
-                <label key={tool} className={`${figure.tool === tool ? 'chosen' : ''} learn-tool-${tool}`}>
-                  <input type="radio" name={`${id}-tool`} checked={figure.tool === tool} disabled={disabled} onChange={() => figure.onTool(tool)} />
-                  <span>{t(`tool.${tool}`)}</span>
-                </label>
-              ))}
-            </span>
-          )}
-          {figure?.pending && <span className="learn-muted">{t('tool.second')}</span>}
-        </>
-      );
-    }
+    case 'arrows':
     case 'junctions':
     case 'loops':
       return null;

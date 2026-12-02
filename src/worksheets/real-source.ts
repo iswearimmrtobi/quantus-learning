@@ -450,14 +450,14 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
       kind: 'A2',
       title: { en: 'Reference arrows', de: 'Zählpfeile' },
       question: {
-        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame “${scenario.source.en}” for the terminal voltage $\\sym{Ukl} = U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.`,
-        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens „${scenario.source.de}“ an für die Klemmenspannung $\\sym{Ukl} = U_{\\mathrm{AB}}$. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.`,
+        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); draw the terminal voltage $\\sym{Ukl} = U_{\\mathrm{AB}}$ from one terminal of the frame “${scenario.source.en}” to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away.`,
+        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; zeichne die Klemmenspannung $\\sym{Ukl} = U_{\\mathrm{AB}}$ von einer Klemme des Rahmens „${scenario.source.de}“ zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg.`,
       },
       check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'] },
       cards: ['arrows'],
       onFigure: true,
       after: ['model'],
-      caption: { en: 'Tap the parts to place arrows.', de: 'Tippe auf die Bauteile, um Pfeile zu setzen.' },
+      caption: { en: 'Drag along the parts to draw arrows.', de: 'Zieh entlang der Bauteile, um Pfeile zu zeichnen.' },
       hints: [
         { text: { en: 'How many currents does a circuit without junctions have?', de: 'Wie viele Ströme hat ein Stromkreis ohne Knoten?' } },
         {
