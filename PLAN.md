@@ -220,12 +220,14 @@ families, suggested first to a learner with no progress, and never a prerequisit
 - [x] 16.7 "Hilfe" in the header: the Einführung, the levels and Anpassen, links with a seed,
       exam mode and Folgefehler, where progress is kept
 - [ ] 16.8 Clips "Zeig mir, wie"
-  - [ ] The player: a muted looping video per station kind, by theme and language, a line of
-        text beside it, played on click under reduced motion; in the tutorial and the first hint
-  - [ ] `npm run clips`: a Playwright script records each gesture on a tutorial at a fixed seed
-        to `public/clips/` (WebM), failing when a gesture no longer solves its station
-  - [ ] The clips: value with unit, Gegeben line, equation, current and voltage arrow, junction,
-        loop, eraser, reduce, fault, slider, Ausprobieren, drawing a circuit, zoom
+  - [x] The player: a station's clips beside its tips, muted loops by language and theme, a
+        line of text beside each, still under reduced motion; every family, not on the exam level
+  - [x] `npm run clips`: a Playwright script records each gesture on a tutorial at a fixed seed
+        to `public/clips/` (VP9 from Chrome's screencast), failing when it no longer solves its
+        station
+  - [x] Value with unit, Gegeben lines, equation, current and voltage arrows, junctions, loops,
+        reduce, fault, slider (1.1 MB)
+  - [ ] Eraser, Ausprobieren, zoom, and drawing a circuit in the A27 editor
 - [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
 
 ## M10 Exam tasks
