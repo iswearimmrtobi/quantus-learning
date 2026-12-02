@@ -12,6 +12,7 @@ import {
   effectiveDrawing,
   engineDrawing,
   markKey,
+  shownMarks,
   toggleJunction,
   toLearnerRequest,
   fittingVoltages,
@@ -83,13 +84,8 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   const engine = useStable(solution ? engineDrawing(solution, elements) : null);
   const drawing = useStable(effectiveDrawing(own, asked, engine));
   const learner: LearnerRequest = useStable(toLearnerRequest(drawing, elements));
-  /** What the learner's overlay draws: not what the editor draws as an aid already. */
-  const drawn = useStable<Drawing>({
-    ...drawing,
-    currents: aids.currentArrows && !asked.currents ? [] : drawing.currents,
-    voltages: aids.voltageArrows && !asked.voltages ? [] : drawing.voltages,
-    loops: aids.loops && !asked.loops ? [] : drawing.loops,
-  });
+  /** What the learner's overlay draws. */
+  const drawn = useStable<Drawing>(shownMarks(drawing, own, asked, aids));
 
   const edit = useCallback((key: string, change: (d: Drawing) => Drawing) => {
     setOwn(change);
