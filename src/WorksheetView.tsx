@@ -247,9 +247,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
   const openId = unfolded === undefined ? current(slots, states)?.id : unfolded;
-  /** The stations whose spotlights the learner put away. */
-  const [unlit, setUnlit] = useState<string[]>([]);
-  const spotlights = openId && !unlit.includes(openId) ? worksheet.spotlights?.[openId] : undefined;
+  /** The spotlights the learner put away, by station: their indices. */
+  const [unlit, setUnlit] = useState<Record<string, number[]>>({});
+  const spotlights = openId ? worksheet.spotlights?.[openId] : undefined;
 
   const stationCard = (slot: Slot) => (
     <StationCard
@@ -506,7 +506,14 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       <FigureMarksContext.Provider value={figureMarks}>
         <FigureSlotContext.Provider value={figureSlot}>
           {sheet}
-          {spotlights && <SpotlightOverlay key={openId} spotlights={spotlights} onHide={() => setUnlit((ids) => [...ids, openId!])} />}
+          {spotlights && (
+            <SpotlightOverlay
+              key={openId}
+              spotlights={spotlights}
+              hidden={unlit[openId!] ?? []}
+              onHide={(k) => setUnlit((all) => ({ ...all, [openId!]: [...(all[openId!] ?? []), k] }))}
+            />
+          )}
         </FigureSlotContext.Provider>
       </FigureMarksContext.Provider>
     </NamesContext.Provider>

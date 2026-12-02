@@ -230,7 +230,7 @@ families, suggested first to a learner with no progress, and never a prerequisit
   - [ ] Eraser, Ausprobieren, zoom, and drawing a circuit in the A27 editor
 - [x] 16.10 Spotlights: while a station of the Einführung is open, a rectangle around the parts of
       the page it is about, and an arrow from a short text to each; they follow the page and let
-      clicks through, and can be put away
+      clicks through, and each is put away by clicking its text, frame or arrow
   - [x] The overlay, from places named by key (`check`, `tips`, `tool-current`, `zoom`, …) mapped
         to the page in one file, so the Quantus editor stays as it is
   - [x] T1–T5 point at what each station is about

@@ -1658,7 +1658,8 @@ body {
   margin-top: 4px;
 }
 
-/* Spotlights of the Einführung: frames and arrows over the page, clicks going through. */
+/* Spotlights of the Einführung: frames and arrows over the page, clicks going through but on a
+   text, frame line or arrow, which puts that one away. */
 .learn-spotlights {
   position: fixed;
   inset: 0;
@@ -1670,12 +1671,17 @@ body {
   inset: 0;
   overflow: visible;
 }
+.learn-spotlights g {
+  cursor: pointer;
+}
 .learn-spotlights rect {
   fill: none;
+  pointer-events: stroke;
   stroke: var(--learn-copper);
   stroke-width: 2.5;
 }
 .learn-spotlights line {
+  pointer-events: stroke;
   stroke: var(--learn-copper);
   stroke-width: 2.5;
 }
@@ -1686,7 +1692,7 @@ body {
   position: absolute;
   max-width: 220px;
   box-sizing: border-box;
-  padding: 7px 26px 7px 10px;
+  padding: 7px 10px;
   border: 2px solid var(--learn-copper);
   border-radius: var(--learn-radius);
   background: var(--learn-paper);
@@ -1694,16 +1700,6 @@ body {
   font-size: 0.85rem;
   line-height: 1.35;
   box-shadow: 0 2px 10px color-mix(in srgb, #000 18%, transparent);
-}
-.learn-app .learn-spot-hide {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  min-height: 0;
-  padding: 0 6px;
-  border: none;
-  background: none;
-  color: var(--learn-muted);
-  font-size: 1rem;
   pointer-events: auto;
+  cursor: pointer;
 }

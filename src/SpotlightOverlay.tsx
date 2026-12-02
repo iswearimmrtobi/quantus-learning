@@ -14,9 +14,10 @@ const boxOf = (element: Element | null): Box | null => {
 /**
  * Rectangles around parts of the page and arrows to them from short texts, drawn over everything
  * while a station of the Einführung is open. It follows the page as it scrolls, resizes and
- * changes (measured each frame), lets every click through but its own "hide" button.
+ * changes (measured each frame) and lets clicks through, but on a text, frame or arrow: that puts
+ * the one spotlight away (`hidden` holds the ones put away, by index).
  */
-export function SpotlightOverlay({ spotlights, onHide }: { spotlights: Spotlight[]; onHide(): void }) {
+export function SpotlightOverlay({ spotlights, hidden, onHide }: { spotlights: Spotlight[]; hidden: number[]; onHide(k: number): void }) {
   const t = useLearnT();
   const local = useLocalized();
   const [places, setPlaces] = useState<(Box | null)[]>([]);
@@ -42,9 +43,12 @@ export function SpotlightOverlay({ spotlights, onHide }: { spotlights: Spotlight
     setSizes((prev) => (prev.length === next.length && prev.every((s, k) => s.width === next[k].width && s.height === next[k].height) ? prev : next));
   }, [spotlights, places, local]);
 
-  const laid = layOutSpotlights(places, sizes, window_);
+  const laid = layOutSpotlights(
+    places.map((p, k) => (hidden.includes(k) ? null : p)),
+    sizes,
+    window_,
+  );
   if (!laid.some(Boolean)) return null;
-  const first = laid.findIndex(Boolean);
   return (
     <div className="learn-spotlights" aria-live="polite">
       <svg width={window_.width} height={window_.height} aria-hidden="true">
@@ -56,7 +60,8 @@ export function SpotlightOverlay({ spotlights, onHide }: { spotlights: Spotlight
         {laid.map(
           (l, k) =>
             l && (
-              <g key={k}>
+              <g key={k} onClick={() => onHide(k)}>
+                <title>{t('spot.hide')}</title>
                 <rect x={l.frame.x} y={l.frame.y} width={l.frame.width} height={l.frame.height} rx="8" />
                 <line x1={l.from.x} y1={l.from.y} x2={l.to.x} y2={l.to.y} markerEnd="url(#learn-spot-head)" />
               </g>
@@ -71,13 +76,18 @@ export function SpotlightOverlay({ spotlights, onHide }: { spotlights: Spotlight
           }}
           className="learn-spot-text"
           style={laid[k] ? { left: laid[k]!.bubble.x, top: laid[k]!.bubble.y } : { visibility: 'hidden', left: 0, top: 0 }}
+          role="button"
+          tabIndex={laid[k] ? 0 : -1}
+          title={t('spot.hide')}
+          onClick={() => onHide(k)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onHide(k);
+            }
+          }}
         >
           {local(spotlight.text)}
-          {k === first && (
-            <button type="button" className="learn-spot-hide" onClick={onHide} aria-label={t('spot.hide')} title={t('spot.hide')}>
-              ×
-            </button>
-          )}
         </div>
       ))}
     </div>
