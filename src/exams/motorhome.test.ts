@@ -43,7 +43,7 @@ describe('Wohnmobil', () => {
       const [a, b, , , e] = MOTORHOME.make(new Random(seed)).parts.map((p) => p.worksheet);
       const [sa, sb, se] = [await solve(a), await solve(b), await solve(e)];
       const resistance = async (s: typeof sa, part: string) => (await api.evaluate(valueOf(s.solution, part, 'resistance')!.result!)).value;
-      expect(await resistance(sb, 'RL'), seed).toBe(await resistance(sa, 'RL'));
+      expect(await resistance(sb, 'Ri'), seed).toBe(await resistance(sa, 'Ri'));
       expect(await resistance(se, 'R3'), seed).toBe(await resistance(sa, 'RL'));
       expect(await resistance(se, 'R2'), seed).toBe(await resistance(sa, 'Ri'));
     }
@@ -82,7 +82,7 @@ describe('Wohnmobil', () => {
   it('names in b) and e) the part the carried values come from, and gives no value for them', () => {
     for (const seed of SEEDS) {
       const [, b, , , e] = MOTORHOME.make(new Random(seed)).parts;
-      expect(b.worksheet.scenario.de, seed).toContain('$R_L$ aus a)');
+      expect(b.worksheet.scenario.de, seed).toContain('$R_i$ aus a)');
       expect(e.worksheet.scenario.de, seed).toContain('$R_3$ aus a)');
       for (const part of [b, e]) {
         const given = station(part.worksheet, 'given').check;

@@ -11,7 +11,7 @@ const scenario = <S extends { id: string }>(scenarios: S[], id: string): S => sc
 
 /**
  * Wohnmobil (design/exercise-types.md § E): a) the leisure battery modelled from two measurements
- * (B6); b) the cable to the fridge, with the fridge from a) (B3); c) every device on board: the
+ * with the roof fan (B6); b) the fridge on its cable, fed by the battery of a) (B3); c) every device on board: the
  * total current and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel
  * charging the battery while the fridge runs, battery and fridge from a) (B10).
  */
@@ -20,7 +20,7 @@ export const MOTORHOME: ExamGenerator = {
   title: { en: 'Motorhome', de: 'Wohnmobil' },
   families: ['B6', 'B3', 'B5', 'B2', 'B10'],
   make(random: Random) {
-    // a) The battery: its open-circuit voltage, and the fridge's resistance and current, are what the rest goes on with.
+    // a) The battery: its open-circuit voltage and inner resistance are what the rest goes on with.
     const battery = scenario(realSource.SCENARIOS, 'motorhome');
     const values = realSource.drawValues(random, battery, 'terminal');
     const a = examPart(
@@ -33,17 +33,18 @@ export const MOTORHOME: ExamGenerator = {
       ['given', 'asked', 'drop', 'inner', 'load-resistance'],
     );
 
-    // b) The fridge from a) at the end of its cable, fed with the battery's open-circuit voltage.
+    // b) The roof fan is off; the fridge at the back runs on a long cable from the battery of a).
     const cable = scenario(line.SCENARIOS, 'motorhome');
+    const fridge = line.drawLine(random, cable, 'cable', { u: values.uq, ri: values.ri });
     const b = examPart(
       'b',
       {
-        en: 'The fridge hangs on a long cable. How much voltage does the cable take, and what is left for the fridge?',
-        de: 'Der Kühlschrank hängt an einem langen Kabel. Wie viel Spannung nimmt das Kabel, und was bleibt für den Kühlschrank?',
+        en: 'The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage does the cable take, and what is left for the fridge?',
+        de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie viel Spannung nimmt das Kabel, und was bleibt für den Kühlschrank?',
       },
-      line.lineSheet(random, 'cable', cable, line.drawLine(random, cable, 'cable', { u: values.uq, r: values.rl }), 'a'),
+      line.lineSheet(random, 'cable', cable, fridge, 'a'),
       ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],
-      [{ from: 0, station: 'load-resistance', element: line.LOAD, field: 'r' }],
+      [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
     );
 
     // c) Every device on board, and the fuse.
