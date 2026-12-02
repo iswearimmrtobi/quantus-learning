@@ -4,7 +4,7 @@ import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { Random } from '../generate/random';
 import { withRightModels } from '../worksheet/answers';
 import { checkDrawing, checkGiven, expectedOf } from '../check';
-import { filledDrawing, renameParts, type DrawnCircuit } from '../worksheet/draw';
+import { filledDrawing, renameParts, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { judgeAsked } from '../worksheet/lines';
 import { namesOf, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
 import { layOut, slotsOf, viewOf } from '../worksheet/state';
@@ -101,7 +101,7 @@ export async function expectLevelsRight(worksheet: Worksheet) {
       }
       // A part the text gives no value for may be drawn without one; the figure then takes the sheet's.
       if (check.open?.length) {
-        const blank = { ...drawn, elements: drawn.elements.map((e) => (check.open!.includes(e.id.slice(0, -1)) ? { ...e, r: undefined } : e)) };
+        const blank = { ...drawn, elements: drawn.elements.map((e) => (check.open!.includes(e.id.slice(0, -1)) ? { ...e, ...Object.fromEntries(VALUES.map((key) => [key, undefined])) } : e)) };
         const open = await checkDrawing(check, blank);
         expect(open, JSON.stringify(open)).toMatchObject({ kind: 'right' });
         if (open.kind !== 'right') continue;

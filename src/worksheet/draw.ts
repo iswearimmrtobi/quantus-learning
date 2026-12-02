@@ -199,7 +199,7 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
 }
 
 /** The fields that give a part its value. */
-const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
+export const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
 
 /**
  * The drawing, right, as the figure: an open part drawn without a value takes the sheet's, so the
