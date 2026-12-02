@@ -97,6 +97,14 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
           return t(`draw.${problem.kind}`, { label: local(problem.label) });
         case 'missing':
           return t('draw.missing', { kind: t(`draw.kind.${problem.partKind}` as LearnKey) });
+        case 'field': {
+          const name = (field: string) => t(`draw.fieldName.${field}` as LearnKey);
+          return problem.into
+            ? t('draw.field.into', { part: problem.part, value: problem.value, field: name(problem.field), into: name(problem.into) })
+            : t('draw.field', { part: problem.part, value: problem.value, field: name(problem.field) });
+        }
+        case 'rating':
+          return t('draw.rating', { part: problem.part, missing: t(`draw.fieldName.${problem.missing}`) });
         default:
           return t(`draw.${problem.kind}`, { part: problem.part });
       }

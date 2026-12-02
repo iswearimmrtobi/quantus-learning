@@ -95,7 +95,14 @@ export interface Comparison {
 export type DrawProblem =
   | { kind: 'missing'; part: string; partKind: string }
   | { kind: 'extra' | 'value' | 'connection'; part: string }
-  | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] };
+  | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] }
+  /** A value in a field of another unit, with the field it fits (a power as a resistance → rated power). */
+  | { kind: 'field'; part: string; value: string; field: ValueField; into?: ValueField }
+  /** A rating with one of its two values: the one missing. */
+  | { kind: 'rating'; part: string; missing: 'ratedU' | 'ratedP' };
+
+/** A field of the A27 editor that gives a part its value. */
+export type ValueField = 'r' | 'ratedU' | 'ratedP' | 'u' | 'i';
 
 /** A part of the circuit, not a connection: anything but an ideal wire. */
 export const isPart = (e: EditorElement) => !isIdealWire(e);
