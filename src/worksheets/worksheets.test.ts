@@ -9,7 +9,7 @@ import { checkOrder, rightComponent, withRightModels } from '../worksheet/answer
 import { namesOf, type Station } from '../worksheet/model';
 import { plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
-import { WORKSHEETS } from '.';
+import { INTRODUCTION, LESSONS, WORKSHEETS } from '.';
 import { EXAMS } from '../exams';
 import { expectDrawnValuesStated, expectLevelsRight } from './family-tests';
 
@@ -44,7 +44,7 @@ const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 
 /** Every worksheet drawn from the seeds, in every variant of what is given, and every part of every exam. */
 const DRAWN = [
-  ...WORKSHEETS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const))),
+  ...LESSONS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const))),
   ...EXAMS.flatMap((e) => SEEDS.flatMap((seed) => e.make(new Random(seed)).parts.map((p) => [`exam ${e.id} ?seed=${seed} ${p.letter})`, p.worksheet] as const))),
 ];
 
@@ -69,7 +69,8 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     }
   });
 
-  it('asks what is given and what is asked', () => {
+  // The Einführung teaches one thing at a time: Gegeben and Gesucht only where they are its topic.
+  it.skipIf(worksheet.family.startsWith('T'))('asks what is given and what is asked', () => {
     expect(stations.some((s) => s.check.type === 'assign')).toBe(true);
     expect(stations.some((s) => s.check.type === 'asked')).toBe(true);
   });
@@ -231,7 +232,12 @@ it('lists one worksheet per family, in the order of the catalogue', () => {
   expect(new Set(numbers).size).toBe(numbers.length);
 });
 
-describe.each(WORKSHEETS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
+it('lists the Einführung in its order, T1 first, with ids of its own', () => {
+  expect(INTRODUCTION.map((w) => w.family)).toEqual(INTRODUCTION.map((_, k) => `T${k + 1}`));
+  expect(new Set(LESSONS.map((w) => w.id)).size).toBe(LESSONS.length);
+});
+
+describe.each(LESSONS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
   it('draws the same task from the same seed', () => {
     for (const { id } of generator.given)
       for (const seed of SEEDS) expect(JSON.stringify(generator.make(new Random(seed), id)), seed).toBe(JSON.stringify(generator.make(new Random(seed), id)));

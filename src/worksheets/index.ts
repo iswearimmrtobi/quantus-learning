@@ -2,6 +2,7 @@ import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
 import { ENERGY } from './energy';
 import { FUSES } from './fuses';
+import { FIRST_STEPS } from './intro/first-steps';
 import { KIRCHHOFF } from './kirchhoff';
 import { LINE } from './line';
 import { MIXED } from './mixed';
@@ -30,3 +31,12 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   THEVENIN,
   FUSES,
 ];
+
+/**
+ * The Einführung (design/exercise-types.md § G): how to work here, one lesson per kind of
+ * interaction. Listed above the families; never a prerequisite, never in the Gemischte Übung.
+ */
+export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS];
+
+/** Every lesson a link can open: the Einführung and the families. */
+export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];

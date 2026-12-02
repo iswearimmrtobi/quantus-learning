@@ -14,7 +14,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
-import { WORKSHEETS } from './worksheets';
+import { LESSONS, WORKSHEETS } from './worksheets';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
 import { useTestRevision } from './testing';
@@ -62,7 +62,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     return lessons.length ? practice(lessons) : undefined;
   }, [from]);
   // An unknown lesson shows the list, as any unknown route does.
-  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : WORKSHEETS.find((w) => w.id === route.id);
+  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : LESSONS.find((w) => w.id === route.id);
   const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
   const seed = route.kind !== 'lessons' ? route.seed : undefined;
   // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
@@ -87,8 +87,10 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const exam = useMemo(() => (examGenerator && seed ? examGenerator.make(new Random(seed)) : undefined), [examGenerator, seed]);
   // A link that fixes the level brings its aids, not the learner's own.
   const fixed: { level?: Level; aids?: Aids } = route.kind !== 'lessons' ? route : {};
-  const level = fixed.level ?? settings.level;
-  const aids = fixed.aids ?? (fixed.level ? levelAids(fixed.level) : aidsOf(settings));
+  // A lesson of the Einführung has its own level; a link that fixes one still wins.
+  const own = fixed.level ?? worksheet?.level;
+  const level = own ?? settings.level;
+  const aids = fixed.aids ?? (own ? levelAids(own) : aidsOf(settings));
   const view = useMemo(() => ({ level, aids }), [level, aids]);
 
   return (
@@ -192,7 +194,7 @@ function LessonMenu({ current }: { current?: string }) {
     <details className="learn-menu" ref={menu}>
       <summary>{t('lessons')}</summary>
       <ul>
-        {WORKSHEETS.map((w) => (
+        {LESSONS.map((w) => (
           <li key={w.id}>
             <a href={routeHash({ kind: 'lesson', id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
               <span className="learn-family">{w.family}</span> {local(w.title)}

@@ -3,6 +3,7 @@ import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Device } from '../device';
 import type { Random } from '../generate/random';
+import type { Level } from '../settings';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
 import type { DrawnCircuit, DrawProblem } from './draw';
@@ -42,6 +43,8 @@ export interface Worksheet {
   /** Weiterdenken: variations after the parts. */
   further: Station[];
   cards: InfoCard[];
+  /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
+  level?: Level;
 }
 
 /**
