@@ -374,6 +374,8 @@ export function makeDivider(random: Random, given: string): Worksheet {
           },
     ],
     circuit: circuit.elements.filter((e) => !members.includes(e.id)),
+    // The output voltage the text gives leaves R2 to work out.
+    ...(given === 'output' ? { open: ['R2'] } : {}),
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: { en: 'Supply', de: 'Versorgung' } },
       { id: 'divider', label: scenario.label, members: [], terminals: [], closed: true, box: laid.rect },
