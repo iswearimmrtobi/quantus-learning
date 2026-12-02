@@ -2,6 +2,7 @@ import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
 import { ENERGY } from './energy';
 import { FUSES } from './fuses';
+import { DRAWING } from './intro/drawing';
 import { FIRST_STEPS } from './intro/first-steps';
 import { MARKING } from './intro/marking';
 import { TYPING_LESSON } from './intro/typing';
@@ -39,7 +40,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
  * The Einführung (design/exercise-types.md § G): how to work here, one lesson per kind of
  * interaction. Listed above the families; never a prerequisite, never in the Gemischte Übung.
  */
-export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON, MARKING, WORKING];
+export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON, MARKING, WORKING, DRAWING];
 
 /** Every lesson a link can open: the Einführung and the families. */
 export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];
