@@ -99,7 +99,7 @@ export const SCENARIOS: Scenario[] = [
       hints: [
         { text: { en: 'What happens to the total resistance?', de: 'Was passiert mit dem Gesamtwiderstand?' } },
         { text: { en: 'One lamp less resists: the total falls, and more current flows.', de: 'Ein Lämpchen weniger hemmt: Der Gesamtwiderstand sinkt, und mehr Strom fließt.' }, card: 'series' },
-        { text: { en: 'The other lamps share the whole voltage: each gets more, $U_1 = R_1 \\cdot I$.', de: 'Die übrigen Lämpchen teilen sich die ganze Spannung: Jedes bekommt mehr, $U_1 = R_1 \\cdot I$.' } },
+        { text: { en: 'The other lamps share the whole voltage: each has more across it, $U_1 = R_1 \\cdot I$.', de: 'Die übrigen Lämpchen teilen sich die ganze Spannung: An jedem liegt mehr, $U_1 = R_1 \\cdot I$.' } },
       ],
       solution: {
         en: 'All rise: less total resistance, more current, so more voltage and power at each remaining lamp.',
@@ -111,8 +111,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'led',
     setting: {
-      en: 'An LED on a supply needs a series resistor $R_v$; the LED itself takes a fixed voltage $U_F$.',
-      de: 'Eine LED an einem Netzteil braucht einen Vorwiderstand $R_v$; die LED selbst nimmt eine feste Spannung $U_F$.',
+      en: 'An LED on a supply needs a series resistor $R_v$; a fixed voltage $U_F$ drops across the LED itself.',
+      de: 'Eine LED an einem Netzteil braucht einen Vorwiderstand $R_v$; an der LED selbst fällt eine feste Spannung $U_F$ ab.',
     },
     source: { en: 'Power supply', de: 'Netzteil' },
     frames: [{ id: 'led', label: { en: 'LED', de: 'LED' }, members: ['LED'] }],
@@ -140,7 +140,7 @@ export const SCENARIOS: Scenario[] = [
       ],
       hints: [
         { text: { en: 'Which voltage stays fixed whatever the current?', de: 'Welche Spannung bleibt bei jedem Strom gleich?' } },
-        { text: { en: 'The LED takes $U_F$; so $R_v$ always gets $U - U_F$.', de: 'Die LED nimmt $U_F$; also bekommt $R_v$ immer $U - U_F$.' }, card: 'series' },
+        { text: { en: '$U_F$ drops across the LED; so $R_v$ always has $U - U_F$ across it.', de: 'An der LED fällt $U_F$ ab; also liegt an $R_v$ immer $U - U_F$.' }, card: 'series' },
         { text: { en: '$I = \\frac{U - U_F}{R_v}$: twice $R_v$, half the current.', de: '$I = \\frac{U - U_F}{R_v}$: doppeltes $R_v$, halber Strom.' } },
       ],
       solution: {
@@ -179,16 +179,16 @@ export const SCENARIOS: Scenario[] = [
         { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
       ],
       hints: [
-        { text: { en: 'What is left for the current to pass?', de: 'Was bleibt dem Strom noch zu durchfließen?' } },
+        { text: { en: 'What is left for the current to pass through?', de: 'Was muss der Strom jetzt noch durchfließen?' } },
         { text: { en: 'Only $R_1$: less resistance, more current.', de: 'Nur $R_1$: weniger Widerstand, mehr Strom.' }, card: 'series' },
-        { text: { en: '$R_1$ now gets the whole voltage: $P_1 = \\frac{U^2}{R_1}$.', de: '$R_1$ bekommt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$.' }, card: 'power' },
+        { text: { en: '$R_1$ now has the whole voltage across it: $P_1 = \\frac{U^2}{R_1}$.', de: 'An $R_1$ liegt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$.' }, card: 'power' },
       ],
       solution: {
         en: 'All rise: only $R_1$ is left, with the whole voltage across it; the seat gets warmer.',
         de: 'Alle steigen: Nur $R_1$ bleibt, mit der ganzen Spannung; der Sitz wird wärmer.',
       },
     }),
-    breaks: { en: 'The heating element $R_1$ breaks', de: 'Das Heizelement $R_1$ reißt' },
+    breaks: { en: 'The heating element $R_1$ breaks', de: 'Das Heizelement $R_1$ brennt durch' },
   },
   {
     id: 'cable',
@@ -224,14 +224,14 @@ export const SCENARIOS: Scenario[] = [
         { text: { en: 'The total falls a little: a little more current flows.', de: 'Der Gesamtwiderstand sinkt etwas: Es fließt etwas mehr Strom.' }, card: 'series' },
         {
           text: {
-            en: 'The cable takes $U_K = R_K \\cdot I$: half the resistance at barely more current. The lamp gets the rest.',
-            de: 'Das Kabel nimmt $U_K = R_K \\cdot I$: halber Widerstand bei kaum mehr Strom. Die Lampe bekommt den Rest.',
+            en: '$U_K = R_K \\cdot I$ drops across the cable: half the resistance at barely more current. The rest is across the lamp.',
+            de: 'Über dem Kabel fällt $U_K = R_K \\cdot I$ ab: halber Widerstand bei kaum mehr Strom. An der Lampe liegt der Rest.',
           },
         },
       ],
       solution: {
-        en: 'The current and the lamp’s voltage rise; the drop on the cable falls.',
-        de: 'Der Strom und die Spannung an der Lampe steigen; der Spannungsfall am Kabel sinkt.',
+        en: 'The current and the lamp’s voltage rise; the voltage drop across the cable falls.',
+        de: 'Der Strom und die Spannung an der Lampe steigen; der Spannungsabfall über dem Kabel sinkt.',
       },
     }),
     breaks: { en: 'One wire of the cable breaks', de: 'Eine Ader des Kabels bricht' },
@@ -387,7 +387,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
     value(
       'current',
       { en: 'Current $I$', de: 'Strom $I$' },
-      { en: 'Which current flows through the chain?', de: 'Welcher Strom fließt durch die Reihe?' },
+      { en: 'What current flows through the series circuit?', de: 'Welcher Strom fließt durch die Reihenschaltung?' },
       measured.id,
       'current',
       after,
@@ -400,7 +400,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
         : [
             { text: { en: 'One current flows through every part. What drives it, and what holds it back?', de: 'Ein Strom fließt durch jedes Bauteil. Was treibt ihn, was hemmt ihn?' } },
             drops.length
-              ? { text: { en: 'The LED takes $U_F$ of the supply; $R_v$ gets the rest.', de: 'Die LED nimmt $U_F$ von der Versorgung; $R_v$ bekommt den Rest.' }, card: 'series' }
+              ? { text: { en: '$U_F$ of the supply drops across the LED; the rest is across $R_v$.', de: 'An der LED fällt $U_F$ der Versorgung ab; an $R_v$ liegt der Rest.' }, card: 'series' }
               : { text: { en: 'The total resistance stands against the supply voltage.', de: 'Der Gesamtwiderstand steht der Versorgungsspannung gegenüber.' }, card: 'series' },
             { text: both(drops.length ? `$I = \\frac{U - U_F}{${sum}}$` : `$I = \\frac{U}{${sum}}$`), card: 'ohm' },
           ],
@@ -416,12 +416,12 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
       value(
         'voltage',
         { en: `Voltage across $${unknown.symbol}$`, de: `Spannung an $${unknown.symbol}$` },
-        { en: `Which voltage lies across $${unknown.symbol}$?`, de: `Welche Spannung liegt an $${unknown.symbol}$?` },
+        { en: `What voltage is across $${unknown.symbol}$?`, de: `Welche Spannung liegt an $${unknown.symbol}$?` },
         unknown.id,
         'voltage',
         [],
         [
-          { text: { en: 'What do the other parts take of the supply voltage?', de: 'Was nehmen die anderen Bauteile von der Versorgungsspannung?' } },
+          { text: { en: 'How much of the supply voltage drops across the other parts?', de: 'Wie viel der Versorgungsspannung fällt an den anderen Bauteilen ab?' } },
           { text: { en: 'In series the voltages add up to $U$.', de: 'In Reihe ergeben die Spannungen zusammen $U$.' }, card: 'series' },
           { text: both(others.length ? `$${voltage} = U - ${rest}$` : `$${voltage} = \\frac{U}{${count}}$`) },
         ],
@@ -430,7 +430,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
       value(
         'resistance',
         { en: `Resistance $${unknown.symbol}$`, de: `Widerstand $${unknown.symbol}$` },
-        { en: `Which resistance does $${unknown.symbol}$ have?`, de: `Welchen Widerstand hat $${unknown.symbol}$?` },
+        { en: `What resistance does $${unknown.symbol}$ have?`, de: `Welchen Widerstand hat $${unknown.symbol}$?` },
         unknown.id,
         'resistance',
         ['voltage'],
@@ -449,12 +449,12 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
       value(
         'supply',
         { en: 'Supply voltage $U$', de: 'Versorgungsspannung $U$' },
-        { en: 'Which voltage does the supply give?', de: 'Welche Spannung liefert die Versorgung?' },
+        { en: 'What voltage does the supply deliver?', de: 'Welche Spannung liefert die Versorgung?' },
         SOURCE,
         'voltage',
         ['current'],
         [
-          { text: { en: 'What do all the parts take together?', de: 'Was nehmen alle Bauteile zusammen?' } },
+          { text: { en: 'How much voltage drops across all the parts together?', de: 'Wie viel Spannung fällt an allen Bauteilen zusammen ab?' } },
           { text: { en: 'In series the voltages add up to the supply voltage.', de: 'In Reihe ergeben die Spannungen zusammen die Versorgungsspannung.' }, card: 'series' },
           { text: both(`$U = I \\cdot (${sum})${drops.length ? ' + U_F' : ''}$`) },
         ],
@@ -468,7 +468,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
           id: 'total',
           kind: 'A10',
           title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
-          question: { en: 'Which resistance does the supply see?', de: 'Welchen Widerstand sieht die Versorgung?' },
+          question: { en: 'What resistance does the supply see?', de: 'Welchen Widerstand sieht die Versorgung?' },
           check: { type: 'value', expected: resistors.map((l) => `(${c.exact[l.id]})`).join(' + ') },
           placeholder: PLACEHOLDER.resistance,
           cards: ['series'],
@@ -486,7 +486,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
     value(
       'voltage',
       { en: `Voltage across $${measured.symbol}$`, de: `Spannung an $${measured.symbol}$` },
-      { en: `Which voltage lies across $${measured.symbol}$?`, de: `Welche Spannung liegt an $${measured.symbol}$?` },
+      { en: `What voltage is across $${measured.symbol}$?`, de: `Welche Spannung liegt an $${measured.symbol}$?` },
       measured.id,
       'voltage',
       ['current'],
@@ -598,7 +598,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
             question: tendency.question,
             check: { type: 'tendency', changes: tendency.changes, quantities: random.shuffle(tendency.quantities) },
             cards: ['series'],
-            caption: { en: 'Think through what the change does to the chain, from the supply on.', de: 'Überlege, was die Änderung mit der Reihe macht, von der Versorgung aus.' },
+            caption: { en: 'Think through what the change does to the series circuit, starting from the supply.', de: 'Überlege, was die Änderung mit der Reihenschaltung macht, von der Versorgung aus.' },
             hints: tendency.hints,
             solution: tendency.solution,
           },
@@ -635,8 +635,8 @@ function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof dr
       text: { en: `$${link.symbol}$ in parallel with the rest`, de: `$${link.symbol}$ parallel zum Rest` },
       picture: loop(supply, parallel([series(others), links[index]])).elements,
       why: {
-        en: `In parallel, $${link.symbol}$ does not hold back the current through the rest: each branch takes the full supply voltage.`,
-        de: `Parallel hemmt $${link.symbol}$ den Strom durch den Rest nicht: Jeder Zweig bekommt die volle Versorgungsspannung.`,
+        en: `In parallel, $${link.symbol}$ does not hold back the current through the rest: each branch has the full supply voltage across it.`,
+        de: `Parallel hemmt $${link.symbol}$ den Strom durch den Rest nicht: An jedem Zweig liegt die volle Versorgungsspannung.`,
       },
     },
     {
@@ -654,8 +654,8 @@ function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof dr
     id: 'build',
     title: { en: `Build it with $${link.symbol}$`, de: `Mit $${link.symbol}$ aufbauen` },
     question: {
-      en: `The supply and the other parts are there. Add $${link.symbol}$ with the value it needs, and wire the chain up.`,
-      de: `Die Versorgung und die anderen Bauteile sind da. Ergänze $${link.symbol}$ mit dem nötigen Wert, und verdrahte die Reihe.`,
+      en: `The supply and the other parts are there. Add $${link.symbol}$ with the value it needs, and wire up the series circuit.`,
+      de: `Die Versorgung und die anderen Bauteile sind da. Ergänze $${link.symbol}$ mit dem nötigen Wert, und verdrahte die Reihenschaltung.`,
     },
     start: withoutWires(elements).filter((e) => e.id !== missing),
     palette: ['resistor', 'wire'],
@@ -663,9 +663,9 @@ function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof dr
     example: elements,
     cards: ['series'],
     hints: [
-      { text: { en: 'Which voltage is left for the missing part?', de: 'Welche Spannung bleibt für das fehlende Bauteil?' } },
+      { text: { en: 'What voltage is left for the missing part?', de: 'Welche Spannung bleibt für das fehlende Bauteil?' } },
       { text: { en: 'In series all parts carry the same current; the voltages add up to $U$.', de: 'In Reihe führen alle Bauteile denselben Strom; die Spannungen ergeben zusammen $U$.' }, card: 'series' },
-      { text: { en: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, then draw it in line with the others.`, de: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, dann in eine Reihe mit den anderen zeichnen.` } },
+      { text: { en: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, then draw it in series with the others.`, de: `$${link.symbol} = \\frac{U_{${link.symbol.slice(2)}}}{I}$, dann in Reihe mit den anderen zeichnen.` } },
     ],
     solution: { en: `$${link.symbol}$ in series with the rest, with the value the task gives or works out.`, de: `$${link.symbol}$ in Reihe mit dem Rest, mit dem Wert, den die Aufgabe nennt oder ergibt.` },
     choose: {
@@ -686,16 +686,16 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         id: 'rating',
         title: { en: 'Power rating of $R_v$', de: 'Belastbarkeit von $R_v$' },
         question: {
-          en: 'A resistor is sold by the power it may take. Which rating is the smallest that is at least twice what $R_v$ takes, so it stays cool?',
+          en: 'A resistor is sold by the power it can dissipate. Which rating is the smallest that is at least twice what $R_v$ dissipates, so it stays cool?',
           de: 'Einen Widerstand kauft man nach der Leistung, die er verträgt. Welche Belastbarkeit ist die kleinste, die mindestens doppelt so groß ist wie die Leistung an $R_v$, damit er kühl bleibt?',
         },
         ratings: RESISTOR_WATTS,
         need: 2 * power,
         unit: 'W',
-        why: { low: { en: 'Less than twice the power $R_v$ takes: it would get too hot.', de: 'Weniger als das Doppelte der Leistung an $R_v$: Er würde zu heiß.' }, high: better, best: better },
+        why: { low: { en: 'Less than twice the power $R_v$ dissipates: it would get too hot.', de: 'Weniger als das Doppelte der Leistung an $R_v$: Er würde zu heiß.' }, high: better, best: better },
         cards: ['power'],
         hints: [
-          { text: { en: 'Which power does $R_v$ take?', de: 'Welche Leistung nimmt $R_v$ auf?' } },
+          { text: { en: 'What power does $R_v$ dissipate?', de: 'Welche Leistung wird in $R_v$ umgesetzt?' } },
           { text: { en: '$P_v = U_v \\cdot I$, with $U_v = U - U_F$.', de: '$P_v = U_v \\cdot I$, mit $U_v = U - U_F$.' }, card: 'power' },
           { text: { en: 'Double it, and take the next rating up.', de: 'Verdopple sie, und nimm die nächstgrößere Belastbarkeit.' } },
         ],
@@ -713,14 +713,14 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         ratings: BLADE_FUSES,
         need: c.i,
         unit: 'A',
-        why: { low: { en: 'The heater draws more: this fuse would blow.', de: 'Die Heizung zieht mehr: Diese Sicherung brennt durch.' }, high: better, best: better },
+        why: { low: { en: 'The heater draws more: this fuse would blow.', de: 'Die Heizung zieht mehr: Diese Sicherung würde durchbrennen.' }, high: better, best: better },
         cards: ['series'],
         hints: [
-          { text: { en: 'Which current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
-          { text: { en: 'The chain’s current: the same in every part.', de: 'Der Strom der Reihe: in jedem Bauteil derselbe.' }, card: 'series' },
-          { text: { en: 'Take the smallest fuse that is at least that current.', de: 'Nimm die kleinste Sicherung, die mindestens diesen Strom hat.' } },
+          { text: { en: 'What current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
+          { text: { en: 'The current of the series circuit: the same in every part.', de: 'Der Strom der Reihenschaltung: in jedem Bauteil derselbe.' }, card: 'series' },
+          { text: { en: 'Take the smallest fuse rated for at least that current.', de: 'Nimm die kleinste Sicherung, deren Nennstrom mindestens so groß ist.' } },
         ],
-        solution: { en: 'The smallest blade fuse of at least $I = \\frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung von mindestens $I = \\frac{U}{R_1 + R_2}$.' },
+        solution: { en: 'The smallest blade fuse rated for at least $I = \\frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung mit einem Nennstrom von mindestens $I = \\frac{U}{R_1 + R_2}$.' },
       });
     case 'cable':
       return componentStation({
@@ -733,10 +733,10 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         ratings: SUPPLY_WATTS,
         need: significant(c.u * c.i, 12),
         unit: 'W',
-        why: { low: { en: 'Lamp and cable take more power than it gives.', de: 'Lampe und Kabel nehmen mehr Leistung auf, als es abgibt.' }, high: better, best: better },
+        why: { low: { en: 'Lamp and cable draw more power than it delivers.', de: 'Lampe und Kabel nehmen mehr Leistung auf, als es abgibt.' }, high: better, best: better },
         cards: ['power'],
         hints: [
-          { text: { en: 'Which power does the supply give?', de: 'Welche Leistung gibt das Netzteil ab?' } },
+          { text: { en: 'What power does the supply deliver?', de: 'Welche Leistung gibt das Netzteil ab?' } },
           { text: { en: 'Its voltage times the current it drives.', de: 'Seine Spannung mal den Strom, den es treibt.' }, card: 'power' },
           { text: { en: '$P = U \\cdot I$; take the smallest supply of at least that.', de: '$P = U \\cdot I$; nimm das kleinste Netzteil mit mindestens so viel.' } },
         ],
@@ -756,7 +756,7 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         why: { low: { en: 'The chain draws more current than it gives.', de: 'Die Kette zieht mehr Strom, als es liefert.' }, high: better, best: better },
         cards: ['series'],
         hints: [
-          { text: { en: 'Which current does the chain draw?', de: 'Welchen Strom zieht die Kette?' } },
+          { text: { en: 'What current does the chain draw?', de: 'Welchen Strom zieht die Kette?' } },
           { text: { en: 'The supply voltage over the total resistance.', de: 'Die Versorgungsspannung durch den Gesamtwiderstand.' }, card: 'series' },
           { text: { en: 'Take the smallest supply of at least that current.', de: 'Nimm das kleinste Netzteil mit mindestens diesem Strom.' } },
         ],

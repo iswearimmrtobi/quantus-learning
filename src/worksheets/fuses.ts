@@ -121,7 +121,7 @@ const FUSE_CARD: InfoCard = {
   body: [
     {
       en: 'A breaker sits where the circuit leaves the distribution board and watches the current through it, the sum of every device’s. It protects the cable: a cable carrying more than it is made for heats up, its insulation can melt and start a fire.',
-      de: 'Ein Leitungsschutzschalter sitzt dort, wo der Stromkreis den Verteiler verlässt, und überwacht den Strom hindurch, die Summe der Ströme aller Geräte. Er schützt die Leitung: Eine Leitung, die mehr trägt, als sie verträgt, wird heiß, ihre Isolierung kann schmelzen und einen Brand auslösen.',
+      de: 'Ein Leitungsschutzschalter sitzt dort, wo der Stromkreis den Verteiler verlässt, und überwacht den Strom hindurch, die Summe der Ströme aller Geräte. Er schützt die Leitung: Eine Leitung, die mehr Strom führt, als sie verträgt, wird heiß, ihre Isolierung kann schmelzen und einen Brand auslösen.',
     },
     {
       en: 'So the breaker must hold the current of the devices, and trip before the cable is overloaded: $I_B \\le I_n \\le I_Z$. A slight overload trips it after a while; a short circuit, many times its rating, at once.',
@@ -129,7 +129,7 @@ const FUSE_CARD: InfoCard = {
     },
     {
       en: 'What a copper cable in a wall may carry, simplified: $1.5\\,\\mathrm{mm^2}$ 16 A, $2.5\\,\\mathrm{mm^2}$ 20 A, $4\\,\\mathrm{mm^2}$ 25 A. Electrical installations are work for a qualified electrician.',
-      de: 'Was eine Kupferleitung in der Wand tragen darf, vereinfacht: $1{,}5\\,\\mathrm{mm^2}$ 16 A, $2{,}5\\,\\mathrm{mm^2}$ 20 A, $4\\,\\mathrm{mm^2}$ 25 A. Elektroinstallationen sind Arbeit für eine Elektrofachkraft.',
+      de: 'Welchen Strom eine Kupferleitung in der Wand führen darf, vereinfacht: $1{,}5\\,\\mathrm{mm^2}$ 16 A, $2{,}5\\,\\mathrm{mm^2}$ 20 A, $4\\,\\mathrm{mm^2}$ 25 A. Elektroinstallationen sind Arbeit für eine Elektrofachkraft.',
     },
   ],
   formula: 'I_B \\le I_n \\le I_Z \\qquad I_k = \\frac{U}{R_S}',
@@ -211,7 +211,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
     id: 'total',
     kind: 'A10',
     title: { en: 'Current through the breaker', de: 'Strom durch den Schalter' },
-    question: { en: 'Which current flows through the breaker with every device on?', de: 'Welcher Strom fließt durch den Leitungsschutzschalter, wenn alle Geräte laufen?' },
+    question: { en: 'What current flows through the breaker with every device on?', de: 'Welcher Strom fließt durch den Leitungsschutzschalter, wenn alle Geräte laufen?' },
     check: { type: 'value', part: SOURCE, quantity: 'current' },
     placeholder: PLACEHOLDER.current,
     cards: ['parallel', 'fuse'],
@@ -245,7 +245,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
         after: ['total'],
         cards: ['fuse'],
         hints: [
-          { text: { en: 'Which current does the kettle draw?', de: 'Welchen Strom zieht der Wasserkocher?' } },
+          { text: { en: 'What current does the kettle draw?', de: 'Welchen Strom zieht der Wasserkocher?' } },
           { text: both('$I = \\frac{2000\\,\\mathrm{W}}{230\\,\\mathrm{V}} \\approx 8{,}7\\,\\mathrm{A}$') },
           { text: { en: 'Add it to the total and compare with 16 A.', de: 'Addiere ihn zur Summe und vergleiche mit 16 A.' }, card: 'fuse' },
         ],
@@ -260,21 +260,21 @@ export function makeFuses(random: Random, given: string): Worksheet {
         componentStation({
           id: 'rating',
           title: { en: 'Which breaker?', de: 'Welcher Schalter?' },
-          question: { en: 'Which breaker holds the tools’ current and still protects the $2.5\\,\\mathrm{mm^2}$ cable (it carries 20 A)?', de: 'Welcher Schalter hält den Strom der Werkzeuge und schützt doch die Leitung mit $2{,}5\\,\\mathrm{mm^2}$ (sie trägt 20 A)?' },
+          question: { en: 'Which breaker holds the tools’ current and still protects the $2.5\\,\\mathrm{mm^2}$ cable (rated for 20 A)?', de: 'Welcher Schalter hält den Strom der Werkzeuge und schützt doch die Leitung mit $2{,}5\\,\\mathrm{mm^2}$ (belastbar mit 20 A)?' },
           ratings: BREAKERS,
           need: d.i,
           most: cable,
           unit: 'A',
           why: {
-            low: { en: 'The tools draw more: it would trip in normal work.', de: 'Die Werkzeuge ziehen mehr: Er löste bei normaler Arbeit aus.' },
-            high: { en: 'Larger than the cable carries: the cable could overheat before it trips.', de: 'Größer, als die Leitung trägt: Die Leitung könnte überhitzen, bevor er auslöst.' },
+            low: { en: 'The tools draw more: it would trip in normal work.', de: 'Die Werkzeuge ziehen mehr: Er würde schon bei normaler Arbeit auslösen.' },
+            high: { en: 'Above the cable’s rating: the cable could overheat before it trips.', de: 'Größer als die Belastbarkeit der Leitung: Die Leitung könnte überhitzen, bevor er auslöst.' },
             best: { en: 'That one protects too, but a smaller one holds as well and trips sooner on an overload.', de: 'Der schützt auch, aber ein kleinerer hält ebenso und löst bei Überlast früher aus.' },
           },
           after: ['total'],
           cards: ['fuse'],
           hints: [
             { text: { en: 'Which two currents must the breaker lie between?', de: 'Zwischen welchen zwei Strömen muss der Schalter liegen?' }, card: 'fuse' },
-            { text: { en: 'At least the tools’ current, at most what the cable carries.', de: 'Mindestens der Strom der Werkzeuge, höchstens was die Leitung trägt.' } },
+            { text: { en: 'At least the tools’ current, at most what the cable is rated for.', de: 'Mindestens der Strom der Werkzeuge, höchstens die Belastbarkeit der Leitung.' } },
             { text: both('$I_B \\le I_n \\le I_Z = 20\\,\\mathrm{A}$') },
           ],
           solution: { en: 'The smallest rating between the tools’ current and 20 A.', de: 'Der kleinste Nennstrom zwischen dem Strom der Werkzeuge und 20 A.' },
@@ -286,12 +286,12 @@ export function makeFuses(random: Random, given: string): Worksheet {
     case 'short': {
       const lamp = d.devices[0];
       stations.push(
-        { ...total, title: { en: 'The lamp’s current', de: 'Der Strom der Lampe' }, question: { en: 'Which current flows while the lamp is on and the cord is whole?', de: 'Welcher Strom fließt, solange die Lampe brennt und die Leitung heil ist?' } },
+        { ...total, title: { en: 'The lamp’s current', de: 'Der Strom der Lampe' }, question: { en: 'What current flows while the lamp is on and the cord is whole?', de: 'Welcher Strom fließt, solange die Lampe brennt und die Leitung heil ist?' } },
         {
           id: 'short',
           kind: 'A10',
           title: { en: 'Short-circuit current', de: 'Kurzschlussstrom' },
-          question: { en: 'The cores touch: the lamp is bridged. Which current flows now, until the breaker trips?', de: 'Die Adern berühren sich: Die Lampe ist überbrückt. Welcher Strom fließt jetzt, bis der Schalter auslöst?' },
+          question: { en: 'The cores touch: the lamp is bridged. What current flows now, until the breaker trips?', de: 'Die Adern berühren sich: Die Lampe ist überbrückt. Welcher Strom fließt jetzt, bis der Schalter auslöst?' },
           check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: lamp.id, bridge: true }] },
           placeholder: '300A',
           after: ['total'],
@@ -339,7 +339,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
           placeholder: '200mA',
           cards: ['rcd', 'ohm'],
           hints: [
-            { text: { en: 'Which voltage lies across the body’s path?', de: 'Welche Spannung liegt am Weg durch den Körper?' } },
+            { text: { en: 'What voltage is across the body’s path?', de: 'Welche Spannung liegt am Weg durch den Körper?' } },
             { text: { en: 'The full mains voltage, from the housing to earth.', de: 'Die volle Netzspannung, vom Gehäuse zur Erde.' }, card: 'rcd' },
             { text: both('$I_K \\approx \\frac{230\\,\\mathrm{V}}{1\\,\\mathrm{k\\Omega}}$') },
           ],
@@ -406,7 +406,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
 /** A6: what a breaker protects. */
 function whyBreaker(random: Random): Station {
   const options: ChoiceOption[] = [
-    { id: 'cable', text: { en: 'The cable: it must not carry more than it is made for, or it overheats.', de: 'Die Leitung: Sie darf nicht mehr tragen, als sie verträgt, sonst überhitzt sie.' }, right: true },
+    { id: 'cable', text: { en: 'The cable: it must not carry more than it is made for, or it overheats.', de: 'Die Leitung: Sie darf nicht mehr Strom führen, als sie verträgt, sonst überhitzt sie.' }, right: true },
     { id: 'devices', text: { en: 'The devices: each would break with too much current.', de: 'Die Geräte: Jedes ginge bei zu viel Strom kaputt.' }, why: { en: 'Each device draws its own current, whatever the others do; the breaker watches their sum in the cable.', de: 'Jedes Gerät zieht seinen eigenen Strom, egal was die anderen tun; der Schalter überwacht ihre Summe in der Leitung.' } },
     { id: 'people', text: { en: 'People: it trips when someone touches a live part.', de: 'Menschen: Er löst aus, wenn jemand ein spannungsführendes Teil berührt.' }, why: { en: 'A current through a body is far too small for a breaker to notice; that is what an RCD is for.', de: 'Ein Strom durch einen Körper ist viel zu klein, als dass ein Leitungsschutzschalter ihn bemerkte; dafür gibt es den FI-Schalter.' } },
   ];
@@ -418,7 +418,7 @@ function whyBreaker(random: Random): Station {
     check: { type: 'choice', options: random.shuffle(options) },
     cards: ['fuse'],
     hints: [
-      { text: { en: 'Which current does it watch?', de: 'Welchen Strom überwacht er?' }, card: 'fuse' },
+      { text: { en: 'What current does it watch?', de: 'Welchen Strom überwacht er?' }, card: 'fuse' },
       { text: { en: 'The sum of all devices, in the one cable they share.', de: 'Die Summe aller Geräte, in der einen Leitung, die sie teilen.' } },
       { text: { en: 'What heats up when that sum is too large?', de: 'Was wird heiß, wenn diese Summe zu groß ist?' } },
     ],
@@ -441,7 +441,7 @@ function rcdChoice(): Station {
       best: 'largest',
       why: {
         low: { en: 'Smaller than any RCD that is sold.', de: 'Kleiner als jeder FI-Schalter, den es gibt.' },
-        high: { en: 'That trips only at currents that can already be life-threatening: it protects against fire, not people.', de: 'Der löst erst bei Strömen aus, die schon lebensgefährlich sein können: Er schützt vor Brand, nicht Menschen.' },
+        high: { en: 'That trips only at currents that can already be life-threatening: it protects against fire, not people.', de: 'Der löst erst bei Strömen aus, die schon lebensgefährlich sein können: Er schützt vor Brand, nicht aber Menschen.' },
         best: { en: 'That protects too, but trips at the slightest leakage of healthy devices: the standard for sockets is the next one up.', de: 'Der schützt auch, löst aber schon beim kleinsten Ableitstrom gesunder Geräte aus: Für Steckdosen gilt der nächstgrößere.' },
       },
     },
@@ -450,7 +450,7 @@ function rcdChoice(): Station {
     hints: [
       { text: { en: 'From which current on does a current through the body become dangerous?', de: 'Ab welchem Strom wird ein Strom durch den Körper gefährlich?' } },
       { text: { en: 'From a few tens of milliamperes.', de: 'Ab einigen zehn Milliampere.' }, card: 'rcd' },
-      { text: { en: 'Sockets get the one of 30 mA.', de: 'Steckdosen bekommen den mit 30 mA.' } },
+      { text: { en: 'Sockets get the one of 30 mA.', de: 'Für Steckdosen nimmt man den mit 30 mA.' } },
     ],
     solution: { en: '$I_{\\Delta n} = 30\\,\\mathrm{mA}$', de: '$I_{\\Delta n} = 30\\,\\mathrm{mA}$' },
   };

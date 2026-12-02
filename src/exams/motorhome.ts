@@ -39,8 +39,8 @@ export const MOTORHOME: ExamGenerator = {
     const b = examPart(
       'b',
       {
-        en: 'The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage does the cable take, and what is left for the fridge?',
-        de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie viel Spannung nimmt das Kabel, und was bleibt für den Kühlschrank?',
+        en: 'The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage drops across the cable, and how much is left for the fridge?',
+        de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?',
       },
       line.lineSheet(random, 'cable', cable, fridge, 'a'),
       ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],

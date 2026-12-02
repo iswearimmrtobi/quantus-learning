@@ -54,7 +54,7 @@ export const askedStation = (quantities: Named[], after: string[] = []): Station
   cards: ['quantities'],
   hints: [
     { text: { en: 'Read the tasks again: what are you to work out?', de: 'Lies die Teilaufgaben noch einmal: Was sollst du ausrechnen?' } },
-    { text: { en: '“Calculate the current” asks for $I$; “which power” for $P$.', de: '„Berechne den Strom“ fragt nach $I$, „welche Leistung“ nach $P$.' }, card: 'quantities' },
+    { text: { en: '“Calculate the current” asks for $I$; “which power” for $P$.', de: '„Berechnen Sie den Strom“ fragt nach $I$, „welche Leistung“ nach $P$.' }, card: 'quantities' },
     { text: { en: 'Take the symbol of each quantity, with the index the figure gives it.', de: 'Nimm das Formelzeichen jeder Größe, mit dem Index, den das Schaltbild ihr gibt.' } },
   ],
   solution: { en: 'The quantities asked:', de: 'Die gesuchten Größen:' },
