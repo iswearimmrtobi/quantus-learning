@@ -11,6 +11,8 @@ import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts'
 import { answerFor, changesOf, ready } from './worksheet/answers';
 import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
 import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
+import { clipsOf } from './clips';
+import { ClipPlayer } from './ClipPlayer';
 
 interface Props {
   slot: Slot;
@@ -295,6 +297,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
             <button type="button" onClick={onShowSolution} disabled={!solutionOffered(state) || state.solutionShown}>
               {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
             </button>
+            <ClipPlayer clips={clipsOf(station)} language={language} />
           </div>
           {(state.hints > 0 || state.solutionShown) && (
             <ul className="learn-hints">

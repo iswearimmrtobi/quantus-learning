@@ -1,0 +1,24 @@
+import { existsSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { CLIPS, clipsOf, clipUrl } from './clips';
+import { Random } from './generate/random';
+import { LESSONS } from './worksheets';
+
+describe('the clips "Zeig mir, wie"', () => {
+  it('are recorded for every language and theme', () => {
+    for (const clip of Object.values(CLIPS))
+      for (const language of ['en', 'de'])
+        for (const theme of ['light', 'dark'] as const) {
+          const file = `public/${clipUrl(clip, language, theme, '')}`;
+          expect(existsSync(file), file).toBe(true);
+        }
+  });
+
+  it('show something for every station the Einführung asks, but plain choices (A6, A7, A8) and conversions (A14)', () => {
+    for (const lesson of LESSONS.filter((l) => l.family.startsWith('T'))) {
+      const worksheet = lesson.make(new Random('clips'), lesson.given[0].id);
+      for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further])
+        if (!['A6', 'A7', 'A8', 'A14'].includes(station.kind) && station.check.type !== 'assign') expect(clipsOf(station).length, `${lesson.id} ${station.id}`).toBeGreaterThan(0);
+    }
+  });
+});

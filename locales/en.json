@@ -210,6 +210,8 @@
     "solution.show": "Show the solution",
     "solution.shown": "Solution shown",
     "solution.later": "Solution (after 3 tips or 3 tries)",
+    "clip.show": "Show me how",
+    "clip.hide": "Hide the clip",
     "solution.value": "Result:",
     "further": "Think further",
     "further.intro": "Variations on the task: what changes, and why?",

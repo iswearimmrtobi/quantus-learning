@@ -1625,3 +1625,24 @@ body {
 .learn-row.learn-test {
   margin-top: 8px;
 }
+
+/* "Show me how": the clips of a station, under its help buttons. */
+.learn-clips {
+  flex-basis: 100%;
+  display: grid;
+  gap: 10px;
+}
+.learn-clip {
+  margin: 0;
+}
+.learn-clip video {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-clip figcaption {
+  font-size: 0.85rem;
+  color: var(--learn-muted);
+  margin-top: 4px;
+}
