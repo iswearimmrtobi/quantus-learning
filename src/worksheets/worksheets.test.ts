@@ -7,6 +7,7 @@ import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
 import { namesOf, type Station } from '../worksheet/model';
+import { plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
 import { EXAMS } from '../exams';
@@ -82,6 +83,15 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
         expect(worksheet.scenario.de, value.de).toContain(value.de ?? value.en);
       }
     }
+  });
+
+  it('names a quantity on Gegeben and Gesucht under one key: one name, one key', () => {
+    const named = stations.flatMap(({ check }) => (check.type === 'assign' ? check.symbols : check.type === 'asked' ? check.quantities : check.type === 'given' ? check.items.map((i) => ({ id: i.id, symbol: i.names[0] })) : []));
+    for (const a of named)
+      for (const b of named) {
+        if (a.id === b.id) expect(plainName(b.symbol), a.id).toBe(plainName(a.symbol));
+        else expect(plainName(b.symbol), `${a.id} and ${b.id}`).not.toBe(plainName(a.symbol));
+      }
   });
 
   it('writes \\sym{key} only for quantities the sheet names', () => {
