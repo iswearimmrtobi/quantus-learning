@@ -34,8 +34,8 @@ export function makeDrawing(random: Random): Worksheet {
     family: 'T5',
     title: { en: 'Drawing a circuit', de: 'Eine Schaltung zeichnen' },
     intro: {
-      en: 'From level 3 you draw the circuit from the text first, then the worksheet goes on in your drawing. Here is how the editor works.',
-      de: 'Ab Stufe 3 zeichnest du die Schaltung zuerst selbst aus dem Text, dann geht das Arbeitsblatt in deiner Zeichnung weiter. Hier lernst du den Editor kennen.',
+      en: 'From level 3 you draw the circuit first: how the editor works.',
+      de: 'Ab Stufe 3 zeichnest du die Schaltung zuerst selbst: So geht der Editor.',
     },
     scenario: say(
       (v) => `A battery of $${v.u}$ lights a small lamp through a series resistor of $${v.r1}$. A current of $${v.i}$ flows.`,

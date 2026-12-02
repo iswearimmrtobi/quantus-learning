@@ -15,7 +15,7 @@ export const SOURCE = 'V';
 
 /** How to take a mark away and to zoom, said once where the first marks are drawn. */
 const REMOVING = {
-  en: 'A click on a mark takes it away, with any tool; “Erase” takes away all it is dragged across. + and − above the figure, or the mouse wheel, zoom; “All” shows the whole drawing again.',
+  en: 'A click on a mark takes it away, with any tool; “Erase” takes away all it is dragged across. + and − above the figure, or the mouse wheel, zoom; “Fit” shows the whole drawing again.',
   de: 'Ein Klick auf eine Markierung nimmt sie weg, mit jedem Werkzeug; „Radieren“ nimmt alles weg, worüber du ziehst. + und − über dem Bild, oder das Mausrad, zoomen; „Alles“ zeigt wieder die ganze Zeichnung.',
 };
 
@@ -34,8 +34,8 @@ export function makeMarking(random: Random): Worksheet {
     family: 'T3',
     title: { en: 'Marking the figure', de: 'Im Schaltbild zeichnen' },
     intro: {
-      en: 'Arrows, junctions and loops are drawn into the figure, as on paper: with the tools in the bar above it.',
-      de: 'Pfeile, Knoten und Maschen zeichnest du ins Schaltbild, wie auf Papier: mit den Werkzeugen in der Leiste darüber.',
+      en: 'Arrows, junctions and loops: drawn with the tools above the figure.',
+      de: 'Pfeile, Knoten und Maschen: gezeichnet mit den Werkzeugen über dem Bild.',
     },
     scenario: say(
       (v) => `A source of $${v.u}$ with $R_1 = ${v.r1}$ feeds two resistors in parallel, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,

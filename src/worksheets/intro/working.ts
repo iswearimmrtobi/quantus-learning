@@ -37,8 +37,8 @@ export function makeWorking(random: Random): Worksheet {
     family: 'T4',
     title: { en: 'Working with the circuit', de: 'Mit der Schaltung arbeiten' },
     intro: {
-      en: 'Here you work on the circuit itself: merge parts, tap a part, move a slider, try a change.',
-      de: 'Hier arbeitest du an der Schaltung selbst: Bauteile zusammenfassen, ein Bauteil antippen, einen Regler bewegen, eine Änderung ausprobieren.',
+      en: 'Merge parts, tap a part, move a slider, try a change.',
+      de: 'Bauteile zusammenfassen, eines antippen, einen Regler bewegen, etwas ausprobieren.',
     },
     scenario: say(
       (v) => `Three lamps hang in parallel on a supply of $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,

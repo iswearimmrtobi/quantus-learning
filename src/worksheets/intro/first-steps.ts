@@ -31,8 +31,8 @@ export function makeFirstSteps(random: Random): Worksheet {
     family: 'T1',
     title: { en: 'First steps', de: 'Erste Schritte' },
     intro: {
-      en: 'How a worksheet works: on the left the task and its circuit, on the right the stations, one after another.',
-      de: 'So funktioniert ein Arbeitsblatt: links die Aufgabe und ihre Schaltung, rechts die Stationen, eine nach der anderen.',
+      en: 'Left the task and its circuit, right the stations, one after another.',
+      de: 'Links die Aufgabe und ihre Schaltung, rechts die Stationen, eine nach der anderen.',
     },
     scenario: say(
       (v) => `A torch runs off a battery of $${v.u}$. Its bulb has a resistance of $${v.r}$.`,

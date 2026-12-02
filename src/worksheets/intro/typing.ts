@@ -40,8 +40,8 @@ export function makeTyping(random: Random): Worksheet {
     family: 'T2',
     title: { en: 'Typing lines and formulas', de: 'Formeln eintippen' },
     intro: {
-      en: 'From level 2 you write down what is given and asked, and formulas, as on paper. Here is how typing works.',
-      de: 'Ab Stufe 2 schreibst du Gegebenes, Gesuchtes und Formeln selbst auf, wie auf Papier. Hier lernst du, wie das Tippen geht.',
+      en: 'From level 2 you type what is given and asked, and formulas.',
+      de: 'Ab Stufe 2 tippst du Gegebenes, Gesuchtes und Formeln selbst.',
     },
     scenario: say(
       (v) => `A power supply of $${v.u}$ feeds two resistors in series, $R_1 = ${v.r1}$ and $R_2 = ${v.r2}$.`,
