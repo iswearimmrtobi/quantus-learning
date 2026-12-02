@@ -20,7 +20,7 @@ interface Use {
   hours: number;
   /** How the text says it runs. */
   text: Localized;
-  /** The period, as "in …" ends a question: a year, one charge. */
+  /** The period: in English as "in …" ends a question (a year, one charge), in German the whole phrase (in einem Jahr, im Winter). */
   period: Localized;
 }
 
@@ -63,7 +63,7 @@ export const SCENARIOS: Scenario[] = [
       return {
         hours: significant((times * minutes * 365) / 60, 12),
         text: { en: `It runs ${times} times a day for ${minutes} minutes, all year.`, de: `Er läuft ${times}-mal am Tag ${minutes} Minuten lang, das ganze Jahr.` },
-        period: { en: 'a year', de: 'einem Jahr' },
+        period: { en: 'a year', de: 'in einem Jahr' },
       };
     },
     price: [0.28, 0.4, 0.01],
@@ -83,7 +83,7 @@ export const SCENARIOS: Scenario[] = [
       return {
         hours: hours * days,
         text: { en: `It runs ${hours} hours a day on ${days} days of winter.`, de: `Er läuft ${hours} Stunden am Tag an ${days} Wintertagen.` },
-        period: { en: 'the winter', de: 'dem Winter' },
+        period: { en: 'the winter', de: 'im Winter' },
       };
     },
     price: [0.28, 0.4, 0.01],
@@ -103,7 +103,7 @@ export const SCENARIOS: Scenario[] = [
       return {
         hours,
         text: { en: `One charge takes ${hours} hours.`, de: `Eine Ladung dauert ${hours} Stunden.` },
-        period: { en: 'one charge', de: 'einer Ladung' },
+        period: { en: 'one charge', de: 'für eine Ladung' },
       };
     },
     price: [0.28, 0.4, 0.01],
@@ -126,7 +126,7 @@ export const SCENARIOS: Scenario[] = [
       return {
         hours: hours * 365,
         text: { en: `They are in standby ${hours} hours a day, all year.`, de: `Sie sind ${hours} Stunden am Tag im Standby, das ganze Jahr.` },
-        period: { en: 'a year', de: 'einem Jahr' },
+        period: { en: 'a year', de: 'in einem Jahr' },
       };
     },
     price: [0.28, 0.4, 0.01],
@@ -151,7 +151,7 @@ export const SCENARIOS: Scenario[] = [
           en: `In summer it gives as much as ${sun} hours of full sun a day, for a month of 30 days.`,
           de: `Im Sommer bringt es so viel wie ${sun} Stunden volle Sonne am Tag, einen Monat von 30 Tagen lang.`,
         },
-        period: { en: 'the month', de: 'dem Monat' },
+        period: { en: 'the month', de: 'im Monat' },
       };
     },
     price: [0.06, 0.09, 0.005],
@@ -175,7 +175,7 @@ export const SCENARIOS: Scenario[] = [
       return {
         hours,
         text: { en: `The night lasts ${hours} hours.`, de: `Die Nacht dauert ${hours} Stunden.` },
-        period: { en: 'one night', de: 'einer Nacht' },
+        period: { en: 'one night', de: 'in einer Nacht' },
       };
     },
     price: [0.5, 0.8, 0.05],
@@ -300,7 +300,7 @@ function scenarioText(scenario: Scenario, d: Drawn, given: string): Localized {
       : given === 'meter'
         ? say(
             (v) => `${capital(en.subject)} runs at $${v.u}$. An energy meter counts $${num(d.kwh, 'en')}\\,\\mathrm{kWh}$ in ${d.use.period.en}.`,
-            (v) => `${capital(de.subject)} liegt an $${v.u}$. Ein Energiezähler zählt in ${d.use.period.de} $${num(d.kwh, 'de')}\\,\\mathrm{kWh}$.`,
+            (v) => `${capital(de.subject)} liegt an $${v.u}$. Ein Energiezähler zählt ${d.use.period.de} $${num(d.kwh, 'de')}\\,\\mathrm{kWh}$.`,
           )
         : say((v) => `${capital(en.subject)} takes $${v.p}$ at $${v.u}$.`, (v) => `${capital(de.subject)} nimmt bei $${v.u}$ eine Leistung von $${v.p}$ auf.`);
   const price = scenario.sells
@@ -366,7 +366,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
             given === 'meter'
               ? [
                   { text: { en: 'The meter counts energy: power over a time.', de: 'Der Zähler zählt Energie: Leistung über eine Zeit.' }, card: 'energy' },
-                  { text: { en: `Over ${period.en} it runs $${hours.en}$.`, de: `In ${period.de} läuft das Gerät $${hours.de}$.` } },
+                  { text: { en: `Over ${period.en} it runs $${hours.en}$.`, de: `${capital(period.de)} läuft das Gerät $${hours.de}$.` } },
                   { text: { en: '$P = \\frac{W}{t}$; kWh over hours give kW.', de: '$P = \\frac{W}{t}$; kWh durch Stunden ergibt kW.' } },
                 ]
               : [
@@ -381,7 +381,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     id: 'energy',
     kind: 'A10',
     title: { en: 'Energy $W$', de: 'Energie $W$' },
-    question: { en: `How much energy is converted in ${period.en}? Give it in kilowatt-hours.`, de: `Wie viel Energie wird in ${period.de} umgesetzt? Gib sie in Kilowattstunden an.` },
+    question: { en: `How much energy is converted in ${period.en}? Give it in kilowatt-hours.`, de: `Wie viel Energie wird ${period.de} umgesetzt? Gib sie in Kilowattstunden an.` },
     check: { type: 'value', expected: energyOf(d), unit: 'kWh' },
     placeholder: '12kWh',
     after: [first.id],
@@ -415,7 +415,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     title: sells ? { en: 'What it earns', de: 'Was es bringt' } : { en: 'What it costs', de: 'Was es kostet' },
     question: {
       en: `How much does the energy of ${period.en} ${moneyWord.en}, in euros?`,
-      de: `Wie viel ${sells ? 'bringt' : 'kostet'} die Energie aus ${period.de}, in Euro?`,
+      de: `Wie viel ${sells ? 'bringt' : 'kostet'} die Energie ${period.de}, in Euro?`,
     },
     check: { type: 'value', expected: costOf(d), currency: true },
     placeholder: '12.50 €',
@@ -453,7 +453,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
       ? { en: `Write the energy in megajoules, and work out what it ${sells ? 'earns' : 'costs'}.`, de: `Geben Sie die Energie in Megajoule an, und berechnen Sie, was sie ${sells ? 'einbringt' : 'kostet'}.` }
       : {
           en: `Calculate the energy in ${period.en} and what it ${sells ? 'earns' : 'costs'}.`,
-          de: `Berechnen Sie die Energie in ${period.de} und was sie ${sells ? 'einbringt' : 'kostet'}.`,
+          de: `Berechnen Sie die Energie ${period.de} und was sie ${sells ? 'einbringt' : 'kostet'}.`,
         },
     ...(d.wh ? [{ en: 'Calculate how long the full battery lasts.', de: 'Berechnen Sie, wie lange die volle Batterie reicht.' }] : []),
   ];
@@ -481,8 +481,8 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
         kind: 'A22',
         title: { en: 'Another price', de: 'Ein anderer Preis' },
         question: sells
-          ? { en: `The tariff rises by 2 ct per kWh. How much more does ${period.en} earn, in euros?`, de: `Die Vergütung steigt um 2 ct je kWh. Wie viel mehr bringt ${period.de}, in Euro?` }
-          : { en: `The price rises by 5 ct per kWh. How much more does ${period.en} cost, in euros?`, de: `Der Preis steigt um 5 ct je kWh. Wie viel mehr kostet ${period.de}, in Euro?` },
+          ? { en: `The tariff rises by 2 ct per kWh. How much more does ${period.en} earn, in euros?`, de: `Die Vergütung steigt um 2 ct je kWh. Wie viel mehr bringt die Energie ${period.de}, in Euro?` }
+          : { en: `The price rises by 5 ct per kWh. How much more does ${period.en} cost, in euros?`, de: `Der Preis steigt um 5 ct je kWh. Wie viel mehr kostet die Energie ${period.de}, in Euro?` },
         check: { type: 'value', expected: `${energyOf(d)}\\cdot\\frac{${sells ? 0.02 : 0.05}}{1\\,\\mathrm{kWh}}`, currency: true },
         placeholder: '1.20 €',
         after: ['cost'],
