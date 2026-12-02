@@ -191,6 +191,43 @@ dialog ([design/layout.md](design/layout.md)).
   - [x] Not on the exam level, where it would give the answers away; elsewhere once the parts are
         solved or with the working on
 
+## M16 Einführung: how to work with Quantus Learning
+
+Done when a newcomer learns every interaction by doing it once, on short worksheets with trivial
+physics (design/exercise-types.md § G), and a short clip shows each gesture that text explains
+badly, in the tutorial and in the first hint of the same station kind everywhere.
+
+The lessons are real worksheets (family T): their stations, checks, hints and progress are the
+ones every family uses, so they stay right as the page changes. They are listed above the
+families, suggested first to a learner with no progress, and never a prerequisite.
+
+- [ ] 16.1 The Einführung
+  - [ ] `INTRO` lessons beside `WORKSHEETS`, never in the dependencies or the Gemischte Übung;
+        the generic worksheet tests run on them too
+  - [ ] A section "Einführung" above the path in the lesson list and the menu; the path
+        suggests T1 while nothing is done
+  - [ ] The Welcome dialog: "Mit der Einführung beginnen"
+- [ ] 16.2 T1 Erste Schritte: task card, figure, stations and locks, a choice, a value with unit
+      and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben (A6, A10, A14)
+- [ ] 16.3 T2 Formeln eintippen: Gegeben and Gesucht lines, indices, `\frac`, an equation, an own
+      intermediate result (A5 typed, A28, A9, A11)
+- [ ] 16.4 T3 Im Schaltbild zeichnen: arrows, a voltage between two points, junctions, loops,
+      removing and the eraser, zoom and fit (A2, A3, A4, A8)
+- [ ] 16.5 T4 Mit der Schaltung arbeiten: reduce, find the fault, a slider, je–desto,
+      Ausprobieren (A16, A17, A19, A7)
+- [ ] 16.6 T5 Eine Schaltung zeichnen: palette, wires, values, an open part, names, a frame with
+      its label (A27); on larger screens only
+- [ ] 16.7 "Wie funktioniert das?": the levels and Anpassen, links with a seed, exam mode and
+      Folgefehler, where progress is kept
+- [ ] 16.8 Clips "Zeig mir, wie"
+  - [ ] The player: a muted looping video per station kind, by theme and language, a line of
+        text beside it, played on click under reduced motion; in the tutorial and the first hint
+  - [ ] `npm run clips`: a Playwright script records each gesture on a tutorial at a fixed seed
+        to `public/clips/` (WebM), failing when a gesture no longer solves its station
+  - [ ] The clips: value with unit, Gegeben line, equation, current and voltage arrow, junction,
+        loop, eraser, reduce, fault, slider, Ausprobieren, drawing a circuit, zoom
+- [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
+
 ## M10 Exam tasks
 
 Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results

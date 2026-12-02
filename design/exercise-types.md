@@ -223,6 +223,24 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 - Families and exam tasks state which stations they lose on a phone; a family that is mostly
   A15 (B16 filters) is listed but marked for larger screens.
 
+## G. Einführung (family T)
+
+Short worksheets that teach how to work here, not electronics: the physics is trivial (a battery
+and a lamp, two resistors) so the attention goes to the interaction. Each station's text says
+exactly what to do, and a short clip shows the gesture where words are not enough. They are real
+worksheets, listed above the families, suggested first while nothing is done, never required.
+
+| # | Lesson | Teaches | Stations |
+|---|---|---|---|
+| T1 | Erste Schritte | the page, stations and locks, a choice, a value with unit and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben | A6, A10, A14 |
+| T2 | Formeln eintippen | Gegeben and Gesucht lines, indices, fractions, an equation, an own intermediate result | A5 typed, A28, A9, A11 |
+| T3 | Im Schaltbild zeichnen | the figure's tools: arrows, voltages, junctions, loops, removing, the eraser, zoom | A2, A3, A4, A8 |
+| T4 | Mit der Schaltung arbeiten | reduce step by step, find the fault, a slider, je–desto, Ausprobieren | A16, A17, A19, A7 |
+| T5 | Eine Schaltung zeichnen | the editor: palette, wires, values, an open part, names, frames (larger screens only) | A27 |
+
+The levels, links with a seed, exam mode and where progress is kept are explained in a help
+section, not a worksheet.
+
 ## Order of building
 
 1. The worksheet frame (layout, stations, hints, Protokoll) with A1, A5, A6, A7, A10, A11, A22;
