@@ -78,13 +78,14 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
           </div>
         </details>
       </fieldset>
-      <label className="learn-level">
-        <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
-        <span>
-          {t('debug')}
-          <small className="learn-muted">{t('debug.hint')}</small>
-        </span>
-      </label>
+      <fieldset>
+        <legend>{t('debug')}</legend>
+        <p className="learn-muted">{t('debug.hint')}</p>
+        <label className="learn-check">
+          <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
+          {t('debug.show')}
+        </label>
+      </fieldset>
       <ProgressFile />
     </aside>
   );
