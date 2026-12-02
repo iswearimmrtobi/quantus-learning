@@ -4,6 +4,7 @@ import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { IDEAL_FIELDS, SHOWN, type EditorKind, type Shown } from '@quantus/circuit/model';
 import { useLearnT, useLocalized } from './texts';
 import type { DrawnCircuit } from './worksheet/draw';
+import type { Localized } from './texts';
 import type { WorksheetFrame } from './worksheet/model';
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   palette: EditorKind[];
   /** The frames to draw, for their labels. */
   frames: WorksheetFrame[];
+  /** What the drawing asks beyond the usual (a cable's cores). */
+  note?: Localized;
   onClose(): void;
 }
 
@@ -20,7 +23,7 @@ interface Props {
  * the circuit, names its parts in their inspectors, and frames each real component, its label
  * chosen from the sheet's devices.
  */
-export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props) {
+export function DrawEditor({ drawn, onChange, palette, frames, note, onClose }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [shown, setShown] = useState<Shown>(SHOWN);
@@ -40,6 +43,7 @@ export function DrawEditor({ drawn, onChange, palette, frames, onClose }: Props)
             {t('draw.frames', { list: frames.map((f) => t('draw.quoted', { label: local(f.label) })).join(', ') })}
           </p>
         )}
+        {note && <p>{local(note)}</p>}
         <div className="learn-circuit learn-build-editor">
           <CircuitEditor
             elements={drawn.elements}

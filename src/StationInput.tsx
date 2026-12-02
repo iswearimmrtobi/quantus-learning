@@ -182,7 +182,7 @@ export function StationInput({ id, check, answer, onAnswer, disabled, context, p
             {t('draw.open')}
           </button>
           <span className="learn-muted">{t('draw.count', { parts: String(parts), frames: String(drawn.frames.length) })}</span>
-          {building && <DrawEditor drawn={drawn} onChange={onAnswer} palette={check.palette} frames={check.frames} onClose={() => setBuilding(false)} />}
+          {building && <DrawEditor drawn={drawn} onChange={onAnswer} palette={check.palette} frames={check.frames} note={check.note} onClose={() => setBuilding(false)} />}
         </>
       );
     }

@@ -455,6 +455,15 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     // A27: the text gives a core's material, length and cross-section, not its resistance: the learner
     // draws each core as a resistor, with the value they work out or none.
     ...(measured ? {} : { open: [...CORES] }),
+    drawNote: measured
+      ? {
+          en: 'Each core of the cable is a resistor of its own, with the value the ohmmeter shows: draw it as one, and frame it alone, “Core out” from the plus of the source to the load, “Core back” the other.',
+          de: 'Jede Ader des Kabels ist ein Widerstand für sich, mit dem Wert, den das Ohmmeter zeigt: Zeichne sie als einen, und rahme sie allein ein, „Hinleiter“ vom Plus der Quelle zur Last, „Rückleiter“ die andere.',
+        }
+      : {
+          en: 'Each core of the cable is a resistor of its own: draw it as one, without a value (or with the one you work out), and frame it alone, “Core out” from the plus of the source to the load, “Core back” the other.',
+          de: 'Jede Ader des Kabels ist ein Widerstand für sich: Zeichne sie als einen, ohne Wert (oder mit dem, den du ausrechnest), und rahme sie allein ein, „Hinleiter“ vom Plus der Quelle zur Last, „Rückleiter“ die andere.',
+        },
     caption: CAPTION,
     parts: [
       { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say).filter((g) => !from || g.id !== 'P')), askedStation(askedOf(measured)), modelStation(random, d)] },

@@ -51,10 +51,18 @@ export function drawStation(worksheet: Worksheet): Station {
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: 'Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.',
-      de: 'Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.',
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
     },
-    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette, points: pointsOf(worksheet), ...(worksheet.open?.length ? { open: worksheet.open } : {}) },
+    check: {
+      type: 'draw',
+      circuit,
+      frames: referenceFrames(worksheet),
+      palette,
+      points: pointsOf(worksheet),
+      ...(worksheet.open?.length ? { open: worksheet.open } : {}),
+      ...(worksheet.drawNote ? { note: worksheet.drawNote } : {}),
+    },
     devices: ['desktop'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
