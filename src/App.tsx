@@ -9,6 +9,7 @@ import { sheetKey, useProgress } from './progress';
 import { familiesDone } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
+import { Help } from './Help';
 import { Privacy } from './Privacy';
 import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
@@ -53,6 +54,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const progress = useProgress();
   const from = route.kind === 'lesson' && route.id === PRACTICE_ID ? route.from?.join(',') : undefined;
   /** The "Gemischte Übung" from the families its link names. */
@@ -103,7 +105,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         <span className="learn-beta">{t('beta')}</span>
         <LessonMenu current={generator?.id} />
         <span className="learn-spacer" />
-        <button onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
+        <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
+        <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
         <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
       </header>
       <main className="learn-main">
@@ -176,6 +179,15 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
       </footer>
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
       {privacyOpen && <Privacy onClose={() => setPrivacyOpen(false)} />}
+      {helpOpen && (
+        <Help
+          onClose={() => setHelpOpen(false)}
+          onAbout={() => {
+            setHelpOpen(false);
+            setWelcomeOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }

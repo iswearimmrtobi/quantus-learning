@@ -1122,6 +1122,10 @@ body {
   .learn-menu summary {
     white-space: nowrap;
   }
+  /* "About" is reached from the help dialog, so the logo keeps its room. */
+  .learn-topbar .learn-about {
+    display: none;
+  }
 }
 
 /* Options of a station: small pictures (A1) or answers (A6), chosen with a tap. */
