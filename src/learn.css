@@ -828,6 +828,7 @@ body {
 .learn-question {
   color: var(--learn-muted);
   margin: 0;
+  white-space: pre-line;
 }
 .learn-lock {
   color: var(--learn-muted);

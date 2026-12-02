@@ -58,8 +58,8 @@ export function makeFirstSteps(random: Random): Worksheet {
             kind: 'A6',
             title: { en: 'Where the voltage comes from', de: 'Woher die Spannung kommt' },
             question: {
-              en: 'Which part gives the voltage in this circuit? Choose an answer and press “Check”. A wrong one is fine: the page says why it is wrong, and you try again.',
-              de: 'Welches Bauteil liefert in dieser Schaltung die Spannung? Wähle eine Antwort und drücke „Prüfen“. Eine falsche ist kein Problem: Die Seite sagt, warum sie nicht stimmt, und du versuchst es noch einmal.',
+              en: 'Which part gives the voltage in this circuit?\nChoose an answer and press “Check”. A wrong one is fine: the page says why it is wrong, and you try again.',
+              de: 'Welches Bauteil liefert in dieser Schaltung die Spannung?\nWähle eine Antwort und drücke „Prüfen“. Eine falsche ist kein Problem: Die Seite sagt, warum sie nicht stimmt, und du versuchst es noch einmal.',
             },
             check: {
               type: 'choice',
@@ -96,8 +96,8 @@ export function makeFirstSteps(random: Random): Worksheet {
             kind: 'A10',
             title: { en: 'Current $I$', de: 'Strom $I$' },
             question: {
-              en: 'What current flows through the bulb? Type the number and its unit, such as 0.25 A. Stuck? “Tip 1 of 3” opens the help one stage at a time.',
-              de: 'Welcher Strom fließt durch die Glühlampe? Tippe die Zahl mit ihrer Einheit, etwa 0,25 A. Komma oder Punkt, beides geht. Nicht weiter? „Tipp 1 von 3“ öffnet die Hilfe Stufe für Stufe.',
+              en: 'What current flows through the bulb? Type the number and its unit, such as 0.25 A.\nStuck? “Tip 1 of 3” opens the help one stage at a time.',
+              de: 'Welcher Strom fließt durch die Glühlampe? Tippe die Zahl mit ihrer Einheit, etwa 0,25 A. Komma oder Punkt, beides geht.\nNicht weiter? „Tipp 1 von 3“ öffnet die Hilfe Stufe für Stufe.',
             },
             check: { type: 'value', part: LAMP, quantity: 'current' },
             placeholder: '0.25A',
@@ -118,8 +118,8 @@ export function makeFirstSteps(random: Random): Worksheet {
             kind: 'A14',
             title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
             question: {
-              en: 'Give the same current in milliamperes. Prefixes such as m and k work everywhere: 0.25 A and 250 mA are the same answer. Here mA is asked for.',
-              de: 'Gib denselben Strom in Milliampere an. Vorsätze wie m und k gehen überall: 0,25 A und 250 mA sind dieselbe Antwort. Hier ist mA gefragt.',
+              en: 'Give the same current in milliamperes.\nPrefixes such as m and k work everywhere: 0.25 A and 250 mA are the same answer. Here mA is asked for.',
+              de: 'Gib denselben Strom in Milliampere an.\nVorsätze wie m und k gehen überall: 0,25 A und 250 mA sind dieselbe Antwort. Hier ist mA gefragt.',
             },
             check: { type: 'value', part: LAMP, quantity: 'current', unit: 'mA' },
             placeholder: '250mA',
@@ -143,8 +143,8 @@ export function makeFirstSteps(random: Random): Worksheet {
             kind: 'A6',
             title: { en: 'The stages of help', de: 'Die Stufen der Hilfe' },
             question: {
-              en: 'How many tips does a station have? Open them with “Tip 1 of 3” and count. After all tips, or three wrong tries, “Show the solution” appears; the record notes it.',
-              de: 'Wie viele Tipps hat eine Station? Öffne sie mit „Tipp 1 von 3“ und zähle. Nach allen Tipps oder drei falschen Versuchen erscheint „Lösung zeigen“; das Protokoll hält es fest.',
+              en: 'How many tips does a station have? Open them with “Tip 1 of 3” and count.\nAfter all tips, or three wrong tries, “Show the solution” appears; the record notes it.',
+              de: 'Wie viele Tipps hat eine Station? Öffne sie mit „Tipp 1 von 3“ und zähle.\nNach allen Tipps oder drei falschen Versuchen erscheint „Lösung zeigen“; das Protokoll hält es fest.',
             },
             check: {
               type: 'choice',
@@ -171,8 +171,8 @@ export function makeFirstSteps(random: Random): Worksheet {
         kind: 'A22',
         title: { en: 'The power of the bulb', de: 'Die Leistung der Glühlampe' },
         question: {
-          en: 'Weiterdenken comes last: a question that goes one step further. What power does the bulb take? Done? “New task” gives the same task with new values.',
-          de: 'Weiterdenken kommt zum Schluss: eine Frage, die einen Schritt weiter geht. Welche Leistung nimmt die Glühlampe auf? Fertig? „Neue Aufgabe“ gibt dieselbe Aufgabe mit neuen Werten.',
+          en: 'Weiterdenken comes last: a question that goes one step further. What power does the bulb take?\nDone? “New task” gives the same task with other values.',
+          de: 'Weiterdenken kommt zum Schluss: eine Frage, die einen Schritt weiter geht. Welche Leistung nimmt die Glühlampe auf?\nFertig? „Neue Aufgabe“ gibt dieselbe Aufgabe mit anderen Werten.',
         },
         check: { type: 'value', part: LAMP, quantity: 'power' },
         placeholder: '1W',
@@ -209,7 +209,7 @@ export function makeFirstSteps(random: Random): Worksheet {
         { place: 'solution', text: { en: 'After three tips or three tries: the solution.', de: 'Nach drei Tipps oder drei Versuchen: die Lösung.' } },
       ],
       power: [
-        { place: 'newTask', text: { en: 'Done? The same task with new values.', de: 'Fertig? Dieselbe Aufgabe mit neuen Werten.' } },
+        { place: 'newTask', text: { en: 'Done? The same task with other values.', de: 'Fertig? Dieselbe Aufgabe mit anderen Werten.' } },
       ],
     },
   };
