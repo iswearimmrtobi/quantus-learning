@@ -97,7 +97,7 @@ export function makeFirstSteps(random: Random): Worksheet {
             title: { en: 'Current $I$', de: 'Strom $I$' },
             question: {
               en: 'What current flows through the bulb? Type the number and its unit, such as 0.25 A.\nStuck? “Tip 1 of 3” opens the help one stage at a time.',
-              de: 'Welcher Strom fließt durch die Glühlampe? Tippe die Zahl mit ihrer Einheit, etwa 0,25 A. Komma oder Punkt, beides geht.\nNicht weiter? „Tipp 1 von 3“ öffnet die Hilfe Stufe für Stufe.',
+              de: 'Welcher Strom fließt durch die Glühlampe? Tippe die Zahl mit ihrer Einheit, etwa 0,25 A. Komma oder Punkt, beides geht.\nKommst du nicht weiter? „Tipp 1 von 3“ öffnet die Hilfe Stufe für Stufe.',
             },
             check: { type: 'value', part: LAMP, quantity: 'current' },
             placeholder: '0.25A',
@@ -203,7 +203,7 @@ export function makeFirstSteps(random: Random): Worksheet {
       ],
       current: [
         { place: 'input', text: { en: 'The number and its unit: 0.25 A or 250 mA.', de: 'Die Zahl mit Einheit: 0,25 A oder 250 mA.' } },
-        { place: 'tips', text: { en: 'Stuck? Help, one stage at a time.', de: 'Nicht weiter? Hilfe, Stufe für Stufe.' } },
+        { place: 'tips', text: { en: 'Stuck? Help, one stage at a time.', de: 'Kommst du nicht weiter? Hier gibt es Hilfe, Stufe für Stufe.' } },
       ],
       milliamperes: [
         { place: 'input', text: { en: 'The same current, here in mA.', de: 'Derselbe Strom, hier in mA.' } },
