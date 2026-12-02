@@ -616,38 +616,93 @@ body {
   font-size: 14px;
 }
 .learn-part {
-  font-size: 28px;
-  margin: 30px 0 12px;
+  font-size: 22px;
+  margin: 22px 0 8px;
 }
 .learn-stations > section:first-child .learn-part {
   margin-top: 0;
 }
 /* A part's sub-task, as on paper, between its heading and its stations. */
 .learn-part-task {
-  margin: -6px 0 12px;
+  margin: -4px 0 10px;
   color: var(--learn-muted);
+  font-size: 15px;
 }
 
-/* A station card. */
+/*
+ * A station, one of an accordion: closed it is its heading line, number, title and status; open
+ * the question and the inputs follow.
+ */
 .learn-station {
   border: 1px solid var(--learn-line);
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 14px;
-}
-.learn-station.solved {
-  border-color: var(--learn-green);
-}
-.learn-station header {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: baseline;
+  border-radius: 10px;
   margin-bottom: 6px;
 }
-.learn-station h3 {
+.learn-station.expanded {
+  border-color: var(--learn-ink);
+  margin: 10px 0 12px;
+}
+.learn-station.solved {
+  border-color: color-mix(in srgb, var(--learn-green) 45%, var(--learn-line));
+}
+.learn-station.expanded.solved {
+  border-color: var(--learn-green);
+}
+.learn-station-head {
   margin: 0;
-  font-size: 20px;
+  font-size: 17px;
+}
+.learn-app .learn-station-head button,
+.learn-station-head > span {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+  text-align: left;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  cursor: pointer;
+}
+.learn-station.locked .learn-station-head,
+.learn-station.skipped .learn-station-head {
+  color: var(--learn-muted);
+}
+.learn-station-number {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  background: var(--learn-sheet);
+  color: var(--learn-muted);
+}
+.learn-station.expanded:not(.locked) .learn-station-number {
+  background: var(--learn-ink);
+  color: var(--learn-paper);
+}
+.learn-station.solved .learn-station-number {
+  background: var(--learn-green);
+  color: var(--learn-paper);
+}
+.learn-station-title {
+  flex: 1;
+  min-width: 0;
+}
+.learn-station-head .learn-badge {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.learn-station-body {
+  padding: 0 14px 14px 46px;
 }
 .learn-badge {
   font-size: 14px;
@@ -735,6 +790,9 @@ body {
   .learn-left {
     padding: 8px 12px;
     gap: 8px;
+  }
+  .learn-station-body {
+    padding: 0 12px 12px;
   }
   .learn-stations {
     border-left: none;

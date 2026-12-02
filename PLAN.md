@@ -164,7 +164,7 @@ dialog ([design/layout.md](design/layout.md)).
 - [x] 15.3 The parts carry their sub-task text; the task card holds the scenario only
   - [x] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over
   - [x] Shown under each part's heading
-- [ ] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
+- [x] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
       line with number, title and status (the result and ✓ when solved, the reason when locked)
 - [ ] 15.5 Editing in place: the arrows, the A15 build editor and the A27 draw editor in the figure,
       with a toolbar above it and "Fertig", instead of dialogs

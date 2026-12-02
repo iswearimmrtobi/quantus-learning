@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from './Graph';
@@ -41,6 +41,9 @@ interface Props {
   points?: number;
   /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
   test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
+  /** Open with its question and inputs, or closed to its heading line; the switch for it. */
+  open: boolean;
+  onToggle(): void;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -119,13 +122,21 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
 }
 
 /**
- * A station (design/layout.md § Stations): number, title and a badge; the question in muted
- * text, the inputs, one feedback box.
+ * A station (design/layout.md § Stations), one of an accordion: a heading line with its number,
+ * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
+ * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
+  const card = useRef<HTMLElement>(null);
+  // Opened by the worksheet as the learner goes on, it comes into view in the stations' column.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) card.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    wasOpen.current = open;
+  }, [open]);
   const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   /** The value the solution names, worked out once it is shown. */
@@ -145,15 +156,47 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
 
   if (!station)
     return (
-      <section className="learn-station skipped">
-        <header>
-          <h3>{slot.number}</h3>
-          <span className="learn-badge">{t('device.notOffered')}</span>
-        </header>
+      <section className="learn-station closed skipped">
+        <h3 className="learn-station-head">
+          <span>
+            <span className="learn-station-number">{slot.number}</span>
+            <span className="learn-station-title" />
+            <span className="learn-badge">{t('device.notOffered')}</span>
+          </span>
+        </h3>
       </section>
     );
 
   const locked = status === 'locked';
+  const lockReason = waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') });
+  /** What the heading line says: the points in an exam, the value given once solved, why it is locked. */
+  const statusText =
+    points !== undefined && !locked
+      ? t('points.short', { earned: String(points), max: String(STATION_POINTS) })
+      : status === 'solved' && station.check.type === 'value' && typeof state.answer === 'string' && state.answer.trim()
+        ? `${state.answer.trim()}  ✓`
+        : locked && !open
+          ? lockReason
+          : status === 'open' && open
+            ? ''
+            : t(`station.${status}`);
+  const head = (
+    <h3 className="learn-station-head" id={`station-${slot.id}`}>
+      <button type="button" aria-expanded={open} onClick={onToggle}>
+        <span className="learn-station-number">{slot.number}</span>
+        <span className="learn-station-title">
+          <Rich text={local(station.title)} />
+        </span>
+        <span className="learn-badge">{statusText}</span>
+      </button>
+    </h3>
+  );
+  if (!open)
+    return (
+      <section ref={card} className={`learn-station closed ${status}`} aria-labelledby={`station-${slot.id}`}>
+        {head}
+      </section>
+    );
   // A quantity of one's own can be checked again and again.
   const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
   const submit = async () => {
@@ -167,15 +210,9 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   };
 
   return (
-    <section className={`learn-station ${status}`} aria-labelledby={`station-${slot.id}`}>
-      <header>
-        <h3 id={`station-${slot.id}`}>
-          {slot.number} · <Rich text={local(station.title)} />
-        </h3>
-        <span className="learn-badge">
-          {points !== undefined && status !== 'locked' ? t('points.short', { earned: String(points), max: String(STATION_POINTS) }) : t(`station.${status}`)}
-        </span>
-      </header>
+    <section ref={card} className={`learn-station expanded ${status}`} aria-labelledby={`station-${slot.id}`}>
+      {head}
+      <div className="learn-station-body">
       <p className="learn-question">
         <Rich text={local(station.question)} />
         {station.cards?.map((id) => (
@@ -202,11 +239,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         </div>
       )}
       {!locked && station.plot && <Graph plot={station.plot} label={local(station.title)} marker={station.slider ? explore?.value : undefined} />}
-      {locked && (
-        <p className="learn-lock">
-          {waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') })}
-        </p>
-      )}
+      {locked && <p className="learn-lock">{lockReason}</p>}
       <form
         className="learn-row"
         onSubmit={(event) => {
@@ -307,6 +340,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }

@@ -92,6 +92,11 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  /**
+   * The station the learner opened, or null when they closed it; undefined follows the work: the
+   * station to work on now is open.
+   */
+  const [unfolded, setUnfolded] = useState<string | null | undefined>(undefined);
   /** Test tools (dev server only): the stations still to solve, one after the other, and a count that renews the cards. */
   const [solving, setSolving] = useState<string[]>([]);
   const [revision, setRevision] = useState(0);
@@ -210,6 +215,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
 
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
+  const openId = unfolded === undefined ? current(slots, states)?.id : unfolded;
 
   const stationCard = (slot: Slot) => (
     <StationCard
@@ -220,8 +226,12 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       waitingFor={waitingFor(slot, slots, states)}
       state={states[slot.id] ?? FRESH}
       context={context}
+      open={openId === slot.id}
+      onToggle={() => setUnfolded(openId === slot.id ? null : slot.id)}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
+        // Right, the station closes to its line and the next one opens; one with a warning stays open to show it.
+        if (verdict.kind === 'right') setUnfolded(verdict.warnings?.length ? slot.id : undefined);
         // The circuit drawn right becomes the figure.
         if (slot.id === DRAW_ID && verdict.kind === 'right' && slot.station?.check.type === 'draw')
           setElements(filledDrawing((answer as DrawnCircuit).elements, slot.station.check, verdict.parts ?? {}));
