@@ -185,6 +185,30 @@ export function makeMarking(random: Random): Worksheet {
     further: [],
     cards: CARDS,
     level: 2,
+    spotlights: {
+      currents: [
+        { place: 'tool-current', text: { en: 'This tool is chosen for you.', de: 'Dieses Werkzeug ist schon gewählt.' } },
+        { place: 'figure', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
+      ],
+      voltages: [
+        { place: 'tool-voltage', text: { en: 'Now this tool.', de: 'Jetzt dieses Werkzeug.' } },
+        { place: 'figure', text: { en: 'Drag along each part, the way its voltage arrow points.', de: 'Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils.' } },
+      ],
+      junctions: [
+        { place: 'tool-junction', text: { en: 'The tool for junctions.', de: 'Das Werkzeug für Knoten.' } },
+        { place: 'figure', text: { en: 'Click where three or more wires meet.', de: 'Klick dort, wo drei oder mehr Leitungen zusammenkommen.' } },
+      ],
+      loops: [
+        { place: 'tool-loop', text: { en: 'The tool for loops.', de: 'Das Werkzeug für Maschen.' } },
+        { place: 'zoom', text: { en: 'Zoom here; “Fit” shows the whole drawing.', de: 'Hier zoomen; „Alles“ zeigt die ganze Zeichnung.' } },
+      ],
+      'junction-signs': [
+        { place: 'input', text: { en: '+ or − for each current.', de: '+ oder − für jeden Strom.' } },
+      ],
+      'loop-signs': [
+        { place: 'input', text: { en: '+ or − for each voltage.', de: '+ oder − für jede Spannung.' } },
+      ],
+    },
   };
 }
 

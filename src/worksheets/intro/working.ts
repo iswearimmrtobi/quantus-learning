@@ -179,6 +179,24 @@ export function makeWorking(random: Random): Worksheet {
     ],
     cards: [QUANTITIES, OHM, PARALLEL_CARD, EQUIVALENT],
     level: 2,
+    spotlights: {
+      reduce: [
+        { place: 'chips', text: { en: 'Choose two that are in parallel, then “In parallel”.', de: 'Wähle zwei, die parallel liegen, dann „Parallel“.' } },
+      ],
+      fault: [
+        { place: 'figure', text: { en: 'Tap the lamp you think is broken.', de: 'Tippe die Lampe an, die du für kaputt hältst.' } },
+      ],
+      slider: [
+        { place: 'slider', text: { en: 'Drag the slider.', de: 'Zieh den Regler.' } },
+        { place: 'figure', text: { en: 'The values at the parts follow it.', de: 'Die Werte an den Bauteilen folgen ihm.' } },
+      ],
+      tendency: [
+        { place: 'input', text: { en: '↑, ↓ or = for each quantity.', de: '↑, ↓ oder = für jede Größe.' } },
+      ],
+      try: [
+        { place: 'try', text: { en: 'Switch it on, then double-click R2 to change it.', de: 'Schalte es ein, dann Doppelklick auf R2, um ihn zu ändern.' } },
+      ],
+    },
   };
 }
 

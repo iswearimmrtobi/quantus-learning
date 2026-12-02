@@ -147,6 +147,21 @@ export function makeTyping(random: Random): Worksheet {
     further: [],
     cards: [QUANTITIES, OHM, SERIES_CARD, UNITS],
     level: 2,
+    spotlights: {
+      given: [
+        { place: 'task', text: { en: 'The values are in the task.', de: 'Die Werte stehen in der Aufgabe.' } },
+        { place: 'input', text: { en: 'A line per value, such as U = 24 V; Enter for the next.', de: 'Eine Zeile je Wert, etwa U = 24 V; Enter für die nächste.' } },
+      ],
+      asked: [
+        { place: 'input', text: { en: 'Only the names, a line each: I, then U_1.', de: 'Nur die Namen, je eine Zeile: I, dann U_1.' } },
+      ],
+      equation: [
+        { place: 'input', text: { en: 'Type / for a fraction; the arrow key → leaves it.', de: 'Tippe / für einen Bruch; die Pfeiltaste → verlässt ihn.' } },
+      ],
+      own: [
+        { place: 'input', text: { en: 'Choose a part and a quantity, then type your value.', de: 'Wähle ein Bauteil und eine Größe, dann tippe deinen Wert.' } },
+      ],
+    },
   };
 }
 

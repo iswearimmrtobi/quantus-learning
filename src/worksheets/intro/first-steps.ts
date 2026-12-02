@@ -191,6 +191,27 @@ export function makeFirstSteps(random: Random): Worksheet {
     ],
     cards: [QUANTITIES, OHM, POWER, UNITS],
     level: 1,
+    spotlights: {
+      source: [
+        { place: 'task', text: { en: 'The task: what happens, with its values.', de: 'Die Aufgabe: was passiert, mit ihren Werten.' } },
+        { place: 'figure', text: { en: 'Its circuit. A frame’s label says what it stands for.', de: 'Ihre Schaltung. Die Beschriftung eines Rahmens sagt, wofür er steht.' } },
+        { place: 'check', text: { en: 'Choose an answer, then check it here.', de: 'Wähle eine Antwort, dann prüfe sie hier.' } },
+      ],
+      current: [
+        { place: 'input', text: { en: 'The number and its unit: 0.25 A or 250 mA.', de: 'Die Zahl mit Einheit: 0,25 A oder 250 mA.' } },
+        { place: 'tips', text: { en: 'Stuck? Help, one stage at a time.', de: 'Nicht weiter? Hilfe, Stufe für Stufe.' } },
+      ],
+      milliamperes: [
+        { place: 'input', text: { en: 'The same current, here in mA.', de: 'Derselbe Strom, hier in mA.' } },
+      ],
+      help: [
+        { place: 'tips', text: { en: 'Open the tips here and count them.', de: 'Öffne hier die Tipps und zähle sie.' } },
+        { place: 'solution', text: { en: 'After three tips or three tries: the solution.', de: 'Nach drei Tipps oder drei Versuchen: die Lösung.' } },
+      ],
+      power: [
+        { place: 'newTask', text: { en: 'Done? The same task with new values.', de: 'Fertig? Dieselbe Aufgabe mit neuen Werten.' } },
+      ],
+    },
   };
 }
 
