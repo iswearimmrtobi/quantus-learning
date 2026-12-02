@@ -17,6 +17,7 @@ import { Welcome, welcomeSeen } from './Welcome';
 import { WORKSHEETS } from './worksheets';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
+import { useTestRevision } from './testing';
 import { EXAMS } from './exams';
 
 export function App() {
@@ -47,6 +48,8 @@ export function App() {
 function Shell({ ready, settings, onSettings }: { ready: boolean; settings: ReturnType<typeof useLearnSettings>[0]; onSettings(next: typeof settings): void }) {
   const t = useLearnT();
   const [route, go, replace] = useRoute();
+  /** Test tools (dev server only): a reset starts the page afresh. */
+  const testRevision = useTestRevision();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -105,15 +108,17 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         {route.kind === 'exam' && examGenerator ? (
           exam && ready ? (
             <ExamView
-              key={`${examGenerator.id}|${seed}`}
+              key={`${examGenerator.id}|${seed}|${testRevision}`}
               exam={exam}
               examId={examGenerator.id}
               seed={seed!}
               view={view}
+              debug={settings.debug}
               language={settings.language}
               onNew={() => go({ ...route, seed: newSeed() })}
               // Practice is the learner's own level; exam mode the exam level with its aids.
               onExamMode={(exam) => go({ ...route, level: exam ? 4 : undefined, aids: undefined })}
+              onPart={(letter) => replace({ ...route, part: letter })}
               route={{ ...route, seed: seed! }}
             />
           ) : (
@@ -124,13 +129,14 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
         ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.
-            key={sheetKey(generator.id, seed!, chosen, route.from)}
+            key={`${sheetKey(generator.id, seed!, chosen, route.from)}|${testRevision}`}
             worksheet={worksheet}
             variants={generator.given}
             given={chosen}
             drawnGiven={drawn!.given}
             onGiven={(given) => go({ ...route, given: given ?? undefined })}
             view={view}
+            debug={settings.debug}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}

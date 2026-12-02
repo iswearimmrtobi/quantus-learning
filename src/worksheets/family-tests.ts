@@ -4,7 +4,7 @@ import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { Random } from '../generate/random';
 import { withRightModels } from '../worksheet/answers';
 import { checkDrawing, checkGiven, expectedOf } from '../check';
-import { filledDrawing, renameParts, type DrawnCircuit } from '../worksheet/draw';
+import { filledDrawing, renameParts, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { judgeAsked } from '../worksheet/lines';
 import { namesOf, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
 import { layOut, slotsOf, viewOf } from '../worksheet/state';
@@ -38,6 +38,44 @@ export async function expectGivenValuesOfCircuit(
     expect(value?.result, `${text} as ${item.answers[0]}`).toBeTruthy();
     const ratio = await api.evaluate(`\\frac{${text}}{${value!.result}}`);
     expect(Number(ratio.value), `${text} as ${item.answers[0]}`).toBeCloseTo(1, 9);
+  }
+}
+
+/** The fields that give a part a value to draw, as the A27 editor offers them. */
+const DRAWN_FIELDS = ['r', 'u', 'i', 'internalResistance', 'internalConductance', 'ratedU', 'ratedP'] as const;
+
+/** The values the text writes: each side of every `$…$` that evaluates to a number with a unit. */
+async function statedValues(text: string): Promise<string[]> {
+  const sides = [...text.matchAll(/\$([^$]+)\$/g)].flatMap((m) => m[1].split(/=|\\approx/)).map((s) => s.trim());
+  const values: string[] = [];
+  for (const side of new Set(sides)) {
+    const result = await api.evaluate(side).catch(() => null);
+    if (result && Number.isFinite(Number(result.value))) values.push(side);
+  }
+  return values;
+}
+
+/**
+ * A27 draws only what the text gives: every value of a part that is not open is one the scenario
+ * or a task states (a rating plate as both of its values). Any other part is open, drawn blank.
+ */
+export async function expectDrawnValuesStated(worksheet: Worksheet) {
+  const stated = await statedValues([worksheet.scenario.en, ...worksheet.tasks.map((t) => t.en)].join(' '));
+  for (const part of withRightModels(worksheet)) {
+    if (worksheet.open?.includes(part.id)) continue;
+    for (const field of DRAWN_FIELDS) {
+      const value = part[field]?.trim();
+      if (!value) continue;
+      let found = false;
+      for (const side of stated) {
+        const ratio = await api.evaluate(`\\frac{${side}}{${value}}`).catch(() => null);
+        if (ratio && Math.abs(Number(ratio.value) - 1) < 1e-9) {
+          found = true;
+          break;
+        }
+      }
+      expect(found, `${part.id}.${field} = ${value} is not in the text: draw it open`).toBe(true);
+    }
   }
 }
 
@@ -101,7 +139,7 @@ export async function expectLevelsRight(worksheet: Worksheet) {
       }
       // A part the text gives no value for may be drawn without one; the figure then takes the sheet's.
       if (check.open?.length) {
-        const blank = { ...drawn, elements: drawn.elements.map((e) => (check.open!.includes(e.id.slice(0, -1)) ? { ...e, r: undefined } : e)) };
+        const blank = { ...drawn, elements: drawn.elements.map((e) => (check.open!.includes(e.id.slice(0, -1)) ? { ...e, ...Object.fromEntries(VALUES.map((key) => [key, undefined])) } : e)) };
         const open = await checkDrawing(check, blank);
         expect(open, JSON.stringify(open)).toMatchObject({ kind: 'right' });
         if (open.kind !== 'right') continue;

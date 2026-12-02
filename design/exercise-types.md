@@ -21,9 +21,9 @@ what `quantus-core` (in the Quantus repo) still needs.
 | # | Station | The learner … | Checked by | Engine |
 |---|---|---|---|---|
 | A1 | **Choose the model** | picks one of 2–4 small schematics (ideal/real source, which equivalent circuit, which wiring); the choice then appears in the main figure | the option's id | now (pictures drawn by the Quantus editor) |
-| A2 | **Draw arrows** | taps parts, wires or the gap between them to place current and voltage arrows; tap again flips, a third time removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
-| A3 | **Mark junctions** | taps the nodes that count as junctions (Knoten), names them | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
-| A4 | **Draw loops** | places a loop arrow inside each mesh and picks its turn | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
+| A2 | **Draw arrows** | with the tool Current I or Voltage U above the figure, drags along a part or wire the way the arrow points, or from one point to another for a voltage between them; drawn the other way it turns, a click removes | every arrow present; directions consistent with one reference system (Verbraucher-/Erzeugerzählpfeilsystem); with "random direction" the learner has to check each one | core: reference directions per part and per terminal pair |
+| A3 | **Mark junctions** | with the tool Junction, clicks the nodes that count as junctions (Knoten); a second click removes | set of nodes; redundant ones accepted | now (Kirchhoff junctions) |
+| A4 | **Draw loops** | with the tool Loop, draws a circle in each mesh the way the loop turns; a click in the mesh removes | loops independent and enough (branches − nodes + 1) | core: learner loops in `KirchhoffRequest` |
 | A5 | **Assign given values** | level 1: matches each value from the text ("11 A with the fridge on") to a quantity of the figure (I, U, U_q …); from level 2 types the Gegeben lines themselves, `U_q = 10\,V` each in a math field | level 1: the assignment; typed: each line matched to a value of the text by the engine (any prefix), a name per quantity (warning for another index, error for a letter that does not fit the unit or a name twice) | now (`define_variable` in a scratch session) |
 | A6 | **Concept question** | answers a single- or multiple-choice question on why something holds | the options; each wrong option has its own explanation | now |
 | A7 | **Tendency (je – desto)** | says for each quantity whether it rises, falls or stays (↑ ↓ =) when something changes | per quantity; then the figure shows the change live | now (solve both circuits, compare) |
@@ -61,7 +61,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A24 | **Read a datasheet** | takes values from a datasheet excerpt (battery, LED, resistor) | as A5 | none |
 | A25 | **Logic tasks** | fills a truth table, simplifies with a KV map, builds a gate circuit | the function | now (Quantus logic mode and editor) |
 | A26 | **Number systems** | converts bases, two's complement, IEEE 754 | value | now (Quantus Basis-N) |
-| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5 | core: comparing two circuits |
+| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5. A part carries only a value the text gives (a rating plate as its U_N and P_N); any other part is open, drawn without a value or with the right one, and a test holds every family to it | core: comparing two circuits |
 | A28 | **What is asked** (Gesucht) | types the quantities asked as symbols (`I`, `I = ?`), one per line | each asked quantity there; missing is an error, extra or another index a warning | now |
 
 Every station shares: hints in three stages (thought prompt → hint → approach), each with a link to
@@ -176,13 +176,18 @@ Exams ask longer tasks from real life that run through several families at once.
 one scenario with parts a), b), c) …, each part a family's worksheet section, and later parts use
 the results of earlier ones.
 
-Example, **Wohnmobil**: a) model the battery from two measurements (B6); b) the voltage drop on the
-5 m cable to the fridge (B3); c) fridge, lights and pump in parallel: total current, does the 15 A
-fuse hold (B5, B22); d) how long the battery lasts overnight (B2); e) the solar panel charges while
-the fridge runs: currents with Kirchhoff (B10). Others: **Werkstatt** (tool battery, extension
+Example, **Wohnmobil**: a) model the battery from two measurements with the roof fan on (B6);
+b) the fan off, the fridge on its 5 m cable from that real battery: the voltage drop (B3); c)
+fridge, lights and pump in parallel: total current, does the 15 A fuse hold (B5, B22); d) how long
+the battery lasts overnight (B2); e) the solar panel charges the battery while the fridge runs on
+its cable: currents with Kirchhoff (B10). a), b) and e) are one circuit that grows. Others: **Werkstatt** (tool battery, extension
 reel, loaded divider of a sensor), **Fahrrad** (dynamo, LED lights with series resistor, bridge
 for a speed sensor), **Smart Home** (gates for the alarm, number systems of the sensor values).
 
+- **One circuit that grows**: a part that goes on with an earlier part's circuit starts its
+  drawing (A27) from that part's drawing as the learner left it (or its right circuit, once its
+  solution was seen); the learner changes what the new part changes. Its marks (arrows, junctions,
+  loops) are the learner's to draw, as on paper: the figure never shows marks nobody drew.
 - **Carried results (Folgefehler)**: a later part is checked against the learner's own earlier
   result when that was wrong, as an examiner would; the feedback says so.
 - **Generated like the rest**: scenario, values and which parts appear are drawn per seed; the
@@ -202,8 +207,15 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 | Tablet | ≥ 600 px, touch | A15 build the circuit (unless the editor proves usable by touch) |
 | Phone | < 600 px | A15 build the circuit; A20 sketching a graph (reading one stays); A16 on networks too large to tap reliably |
 
-- Tapping stations (A2, A3, A4, A17, A18) stay on the phone: the figure can be zoomed and panned,
-  touch targets ≥ 44 px, and the tapped part is highlighted before it counts.
+- Stations on the figure (A2, A3, A4 drawn with its tools; A17, A18 tapped) stay on the phone: the
+  figure can be zoomed and panned, touch targets ≥ 44 px, and the tapped part is highlighted before
+  it counts.
+- The figure's tools (Current I, Voltage U, Junction, Loop) can be used at any time, on every
+  level; once the learner draws a mark of a kind, it replaces the editor's aid marks of that kind.
+  A click on a mark takes it away with any tool, and the eraser takes away what it is dragged
+  across. On level 3 and 4 the tools are in the A27 editor too: the figure takes over the drawn
+  circuit's parts, so marks drawn while building it carry over. A mark drawn before its station is
+  kept and checked there.
 - A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
   circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
   line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:

@@ -10,7 +10,7 @@ import { writer } from './text';
 
 /**
  * B11 Wheatstone bridge: two voltage dividers side by side on one supply, a sensor in one of them.
- * The voltage between their middles, the bridge voltage, is zero when the bridge is balanced and
+ * The voltage between their midpoints, the bridge voltage, is zero when the bridge is balanced and
  * tells how far the sensor is off. The task measures that voltage, or asks which value balances
  * the bridge.
  */
@@ -204,7 +204,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
           placeholder: PLACEHOLDER.resistance,
           cards: ['bridge'],
           hints: [
-            { text: { en: 'When is the voltage between the two middles zero?', de: 'Wann ist die Spannung zwischen den beiden Mitten null?' } },
+            { text: { en: 'When is the voltage between the two midpoints zero?', de: 'Wann ist die Spannung zwischen den beiden Mittelpunkten null?' } },
             { text: { en: 'When both dividers divide in the same ratio.', de: 'Wenn beide Teiler im selben Verhältnis teilen.' }, card: 'bridge' },
             { text: both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$') },
           ],
@@ -216,7 +216,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
           id: 'left-middle',
           kind: 'A10',
           title: { en: 'Voltage across $R_3$', de: 'Spannung an $R_3$' },
-          question: { en: 'Which voltage lies across $R_3$, the lower half of the left divider?', de: 'Welche Spannung liegt an $R_3$, der unteren Hälfte des linken Teilers?' },
+          question: { en: 'What voltage is across $R_3$, the lower resistor of the left divider?', de: 'Welche Spannung liegt an $R_3$, dem unteren Widerstand des linken Teilers?' },
           check: { type: 'value', part: 'R3', quantity: 'voltage' },
           placeholder: PLACEHOLDER.voltage,
           cards: ['bridge', 'series'],
@@ -231,7 +231,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
           id: 'bridge-voltage',
           kind: 'A10',
           title: { en: 'Bridge voltage', de: 'Brückenspannung' },
-          question: { en: 'Which voltage does a meter between the two middles show?', de: 'Welche Spannung zeigt ein Messgerät zwischen den beiden Mitten?' },
+          question: { en: 'What voltage does a meter between the two midpoints show?', de: 'Welche Spannung zeigt ein Messgerät zwischen den beiden Mittelpunkten?' },
           check: { type: 'value', expected: bridgeVoltage(drawn), tolerance: 0.01 },
           placeholder: '12mV',
           after: ['left-middle'],
@@ -266,8 +266,8 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     cards: ['bridge'],
     hints: [
       { text: { en: 'Which arm does the sensor sit in, and which arm does not notice it?', de: 'In welchem Zweig sitzt der Sensor, und welcher Zweig merkt nichts davon?' } },
-      { text: { en: 'Each arm has the full supply voltage: the left one does not change at all.', de: 'Jeder Zweig hat die volle Versorgungsspannung: Der linke ändert sich gar nicht.' }, card: 'bridge' },
-      { text: { en: 'In the right arm a larger $R_4$ takes a larger share of the voltage, and less current flows.', de: 'Im rechten Zweig bekommt ein größerer $R_4$ einen größeren Anteil der Spannung, und es fließt weniger Strom.' } },
+      { text: { en: 'Each arm has the full supply voltage across it: the left one does not change at all.', de: 'An jedem Zweig liegt die volle Versorgungsspannung: Der linke ändert sich gar nicht.' }, card: 'bridge' },
+      { text: { en: 'In the right arm a larger share of the voltage drops across a larger $R_4$, and less current flows.', de: 'Im rechten Zweig fällt an einem größeren $R_4$ ein größerer Anteil der Spannung ab, und es fließt weniger Strom.' } },
     ],
     solution: { en: 'The left arm stays as it is; in the right one $U_4$ rises and $I_4$ falls.', de: 'Der linke Zweig bleibt, wie er ist; im rechten steigt $U_4$, und $I_4$ sinkt.' },
   };
@@ -288,7 +288,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     circuit: circuit.elements,
     frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
     frameCards: { sensor: 'bridge' },
-    caption: { en: 'Two dividers side by side: the bridge voltage lies between their middles.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mitten.' },
+    caption: { en: 'Two dividers side by side: the bridge voltage lies between their midpoints.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten.' },
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },
@@ -344,7 +344,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
                 {
                   id: 'yes',
                   text: { en: 'Yes: a larger voltage needs a larger $R_2$.', de: 'Ja: Eine größere Spannung braucht einen größeren $R_2$.' },
-                  why: { en: 'Both dividers scale with the supply alike; their middles stay equal.', de: 'Beide Teiler ändern sich mit der Versorgung gleich; ihre Mitten bleiben gleich.' },
+                  why: { en: 'Both dividers scale with the supply alike; their midpoints stay at the same potential.', de: 'Beide Teiler ändern sich mit der Versorgung gleich; ihre Mittelpunkte bleiben auf gleichem Potenzial.' },
                 },
               ]),
         },
@@ -398,7 +398,7 @@ function exploreBridge(drawn: Drawn, after: string): Station {
     after: [after],
     cards: ['bridge'],
     hints: [
-      { text: { en: 'What does the meter between the middles show when the bridge is balanced?', de: 'Was zeigt das Messgerät zwischen den Mitten, wenn die Brücke abgeglichen ist?' } },
+      { text: { en: 'What does the meter between the midpoints show when the bridge is balanced?', de: 'Was zeigt das Messgerät zwischen den Mittelpunkten, wenn die Brücke abgeglichen ist?' } },
       { text: { en: 'Zero: find where the curve crosses the axis.', de: 'Null: Suche, wo die Kurve die Achse schneidet.' }, card: 'bridge' },
       { text: { en: 'Read $R_2$ there; it is $\\frac{R_1 R_4}{R_3}$.', de: 'Lies dort $R_2$ ab; es ist $\\frac{R_1 R_4}{R_3}$.' } },
     ],
@@ -411,8 +411,8 @@ export const BRIDGE: InfoCard = {
   title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
   body: [
     {
-      en: 'A bridge is two voltage dividers on the same supply. Between their middles lies the bridge voltage $U_D$: the difference of the two lower voltages.',
-      de: 'Eine Brücke sind zwei Spannungsteiler an derselben Versorgung. Zwischen ihren Mitten liegt die Brückenspannung $U_D$: der Unterschied der beiden unteren Spannungen.',
+      en: 'A bridge is two voltage dividers on the same supply. Between their midpoints lies the bridge voltage $U_D$: the difference of the two lower voltages.',
+      de: 'Eine Brücke sind zwei Spannungsteiler an derselben Versorgung. Zwischen ihren Mittelpunkten liegt die Brückenspannung $U_D$: der Unterschied der beiden unteren Spannungen.',
     },
     {
       en: 'It is zero, the bridge balanced, when both dividers divide alike: $\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$. That holds whatever the supply, which makes the bridge a precise way to compare resistances and to read small changes of a sensor.',

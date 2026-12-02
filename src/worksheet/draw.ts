@@ -1,4 +1,4 @@
-import { GRID, type EditorElement, type EditorKind } from '@quantus/circuit/model';
+import { GRID, isIdealWire, type EditorElement, type EditorKind } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
@@ -46,15 +46,26 @@ export const pointKey = (p: Point) => `${p.x},${p.y}`;
 export function drawStation(worksheet: Worksheet): Station {
   const circuit = withRightModels(worksheet);
   const palette: EditorKind[] = [...new Set<EditorKind>([...circuit.map((e) => e.kind).filter((k) => k !== 'ground'), 'wire'])];
+  // Values the learner would have to work out first are left out of the drawing.
+  const open = Boolean(worksheet.open?.length);
   return {
     id: DRAW_ID,
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: 'Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.',
-      de: 'Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.',
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
     },
-    check: { type: 'draw', circuit, frames: referenceFrames(worksheet), palette, points: pointsOf(worksheet), ...(worksheet.open?.length ? { open: worksheet.open } : {}) },
+    check: {
+      type: 'draw',
+      circuit,
+      frames: referenceFrames(worksheet),
+      palette,
+      points: pointsOf(worksheet),
+      ...(worksheet.open?.length ? { open: worksheet.open } : {}),
+      ...(worksheet.drawNote ? { note: worksheet.drawNote } : {}),
+      ...(worksheet.drawStart ? { start: worksheet.drawStart } : {}),
+    },
     devices: ['desktop'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
@@ -84,7 +95,20 @@ export interface Comparison {
 export type DrawProblem =
   | { kind: 'missing'; part: string; partKind: string }
   | { kind: 'extra' | 'value' | 'connection'; part: string }
-  | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] };
+  | { kind: 'frameMissing' | 'frameMembers'; label: WorksheetFrame['label'] }
+  /** A value in a field of another unit, with the field it fits (a power as a resistance → rated power). */
+  | { kind: 'field'; part: string; value: string; field: ValueField; into?: ValueField }
+  /** A rating with one of its two values: the one missing. */
+  | { kind: 'rating'; part: string; missing: 'ratedU' | 'ratedP' };
+
+/** A field of the A27 editor that gives a part its value. */
+export type ValueField = 'r' | 'ratedU' | 'ratedP' | 'u' | 'i';
+
+/** A part of the circuit, not a connection: anything but an ideal wire. */
+export const isPart = (e: EditorElement) => !isIdealWire(e);
+
+/** A part's kind, or '' for none. */
+const kindOf = (e: EditorElement | undefined) => e?.kind ?? '';
 
 /** The letters a part's name may start with, by its kind. */
 const LETTERS: Partial<Record<EditorKind, string[]>> = { resistor: ['R'], voltageSource: ['U', 'V', 'E'], currentSource: ['I'] };
@@ -106,7 +130,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   if (difference || !mapping) {
     const found = difference ?? { kind: 'connection' as const, part: '' };
     const problem: DrawProblem =
-      found.kind === 'missing' ? { kind: 'missing', part: found.part, partKind: check.circuit.find((e) => e.id === found.part)?.kind ?? '' } : { kind: found.kind, part: found.part };
+      found.kind === 'missing' ? { kind: 'missing', part: found.part, partKind: kindOf(check.circuit.find((e) => e.id === found.part)) } : { kind: found.kind, part: found.part };
     return { kind: 'drawing', problem };
   }
   const parts = (members: string[], map: (id: string) => string | undefined) =>
@@ -115,7 +139,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
       return mapped ? [mapped] : [];
     }));
   for (const frame of check.frames) {
-    const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && e.kind !== 'wire') ? id : undefined));
+    const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && isPart(e)) ? id : undefined));
     if (!wanted.size) continue;
     const names = Object.values(frame.label).map(label);
     const drawnFrame = drawn.frames.find((f) => names.includes(label(f.label)));
@@ -129,7 +153,7 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   for (const [mine, theirs] of Object.entries(mapping)) {
     pairs[theirs] = mine;
     if (mine !== theirs) names[theirs] = partSymbol(mine);
-    const kind = check.circuit.find((e) => e.id === theirs)?.kind;
+    const kind = kindOf(check.circuit.find((e) => e.id === theirs)) as EditorKind;
     const letters = kind && LETTERS[kind];
     if (letters && !letters.includes(mine[0])) warnings.push({ kind: 'partName', name: partSymbol(mine) });
   }
@@ -142,9 +166,13 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   return { kind: 'right', ...(warnings.length ? { warnings } : {}), names, parts: pairs, points };
 }
 
-/** The fields of a resistor or source that `framedCircuits` replaces by a tag. */
+/** The fields of a resistor, source or core that `framedCircuits` replaces by a tag. */
 const TAGGED = ['r', 'ratedU', 'ratedP', 'u', 'i', 'internalResistance', 'internalConductance'] as const;
-const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> = { resistor: ['r', '\\Omega'], voltageSource: ['u', 'V'], currentSource: ['i', 'A'] };
+const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> = {
+  resistor: ['r', '\\Omega'],
+  voltageSource: ['u', 'V'],
+  currentSource: ['i', 'A'],
+};
 
 /**
  * Parts alike may pair either way: two resistors without a value in one loop. For a pairing that
@@ -162,7 +190,7 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
   const tags = new Map<string, number>();
   const tagged = (e: EditorElement, key: string): EditorElement => {
     const unit = UNIT[e.kind];
-    if (!unit) return e;
+    if (!unit || !isPart(e)) return e;
     if (!tags.has(key)) tags.set(key, tags.size + 1);
     return { ...e, ...Object.fromEntries(TAGGED.map((field) => [field, undefined])), [unit[0]]: `${tags.get(key)}${unit[1]}` };
   };
@@ -180,7 +208,7 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
 }
 
 /** The fields that give a part its value. */
-const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
+export const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
 
 /**
  * The drawing, right, as the figure: an open part drawn without a value takes the sheet's, so the
@@ -188,10 +216,11 @@ const VALUES = ['r', 'ratedU', 'ratedP', 'u', 'i'] as const;
  */
 export function filledDrawing(drawn: EditorElement[], check: { circuit: EditorElement[]; open?: string[] }, parts: Record<string, string>): EditorElement[] {
   const blank = (e: EditorElement) => VALUES.every((key) => !e[key]?.trim());
+  const theirs = new Map(Object.entries(parts).map(([reference, learner]) => [learner, reference]));
   return drawn.map((element) => {
-    const theirs = check.open?.find((id) => parts[id] === element.id);
-    const reference = theirs && check.circuit.find((e) => e.id === theirs);
-    if (!reference || !blank(element)) return element;
+    const reference = check.circuit.find((e) => e.id === theirs.get(element.id));
+    if (!reference) return element;
+    if (!check.open?.includes(reference.id) || !blank(element)) return element;
     return { ...element, ...Object.fromEntries(VALUES.flatMap((key) => (reference[key] ? [[key, reference[key]]] : []))) };
   });
 }

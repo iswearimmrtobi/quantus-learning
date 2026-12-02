@@ -7,6 +7,7 @@ import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator }
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { capital, writer } from './text';
+import { CORE_LABELS, CORES } from './line';
 
 /**
  * B10 Kirchhoff's rules: two sources with their internal resistances feed one load side by side,
@@ -117,7 +118,11 @@ export interface Drawn {
   u2Value: number;
   r2: number;
   r3: number;
-  /** Across the load, volts. */
+  /** The load's resistance as Quantus reads it (from a rating), where it is not `r3` written out. */
+  r3Exact?: string;
+  /** The cable the load hangs on: each core's resistance, ohms, and as Quantus reads it. */
+  cable?: Cable;
+  /** Across the load's branch, volts. */
   u: number;
   /** Out of each source's plus terminal, and through the load, amperes. */
   i1: number;
@@ -140,11 +145,22 @@ function exactU2(u1: number, r1: number, r2: number, r3: number, u: number): str
   return denominator === 1n ? `${numerator}V` : `\\frac{${numerator}}{${denominator}}V`;
 }
 
-/** Values an exam gives the task: the second source's voltage and internal resistance, and the load, from earlier parts. */
+/** A cable's core: its resistance, ohms, and as Quantus reads it. */
+export interface Cable {
+  r: number;
+  exact: string;
+}
+
+/**
+ * Values an exam gives the task from earlier parts: the second source's voltage and internal
+ * resistance, the load (as Quantus reads it too), and the cable it hangs on.
+ */
 export interface KirchhoffPins {
   u2?: number;
   r2?: number;
   r3?: number;
+  r3Exact?: string;
+  cable?: Cable;
 }
 
 export function drawValues(random: Random, scenario: Scenario, given: string, pins: KirchhoffPins = {}): Drawn {
@@ -156,25 +172,33 @@ export function drawValues(random: Random, scenario: Scenario, given: string, pi
       let u2Value = pins.u2 ?? drawnU2;
       const drawnR = [resistor(random, s1.r.min, s1.r.max), resistor(random, s2.r.min, s2.r.max), resistor(random, scenario.load.r.min, scenario.load.r.max)];
       const [r1, r2, r3] = [drawnR[0], pins.r2 ?? drawnR[1], pins.r3 ?? drawnR[2]];
-      let u = (u1 / r1 + u2Value / r2) / (1 / r1 + 1 / r2 + 1 / r3);
+      // The load's branch: the load, and the cable's two cores where it hangs on one.
+      const branch = r3 + 2 * (pins.cable?.r ?? 0);
+      let u = (u1 / r1 + u2Value / r2) / (1 / r1 + 1 / r2 + 1 / branch);
       let u2 = engine(volts(u2Value));
       if (given === 'terminal') {
         u = significant(u, 3);
-        u2 = exactU2(u1, r1, r2, r3, u);
-        u2Value = u + r2 * (u / r3 - (u1 - u) / r1);
+        u2 = exactU2(u1, r1, r2, branch, u);
+        u2Value = u + r2 * (u / branch - (u1 - u) / r1);
       }
-      return { u1, r1, u2, u2Value, r2, r3, u, i1: (u1 - u) / r1, i2: (u2Value - u) / r2, i3: u / r3 };
+      const exact = { ...(pins.r3Exact ? { r3Exact: pins.r3Exact } : {}), ...(pins.cable ? { cable: pins.cable } : {}) };
+      return { u1, r1, u2, u2Value, r2, r3, ...exact, u, i1: (u1 - u) / r1, i2: (u2Value - u) / r2, i3: u / branch };
     },
     // Both sources clearly deliver or clearly take current, and the second stays near its range.
     (d) => d.i3 > 0 && Math.abs(d.i1) > 0.05 * d.i3 && Math.abs(d.i2) > 0.05 * d.i3 && d.u2Value > s2.u.min - 0.5 && d.u2Value < s2.u.max + 0.5,
   );
 }
 
-/** A source and the load joined by both rails: sources on the left and right, plus at the top, the load between. */
+/**
+ * A source and the load joined by both rails: sources on the left and right, plus at the top, the
+ * load between, on its cable's two cores where it hangs on one.
+ */
 function circuitOf(drawn: Drawn) {
+  const load = part({ id: 'R3', kind: 'resistor', r: drawn.r3Exact ?? engine(ohms(drawn.r3)) }, { id: 'load', terminals: ['A', 'B'] });
+  const core = (id: string, frame: string) => part({ id, kind: 'resistor', r: drawn.cable!.exact }, { id: frame });
   return ladder([
     series([part({ id: 'V1', kind: 'voltageSource', u: engine(volts(drawn.u1)) }), part({ id: 'R1', kind: 'resistor', r: engine(ohms(drawn.r1)) })], { id: 'source1' }),
-    part({ id: 'R3', kind: 'resistor', r: engine(ohms(drawn.r3)) }, { id: 'load', terminals: ['A', 'B'] }),
+    drawn.cable ? series([core(CORES[0], 'out'), load, core(CORES[1], 'back')]) : load,
     series([part({ id: 'V2', kind: 'voltageSource', u: drawn.u2 }), part({ id: 'R2', kind: 'resistor', r: engine(ohms(drawn.r2)) })], { id: 'source2' }),
   ]);
 }
@@ -196,11 +220,11 @@ function marking(random: Random): Station[] {
       id: 'junctions',
       kind: 'A3',
       title: { en: 'Mark the junctions', de: 'Knoten markieren' },
-      question: { en: 'Tap every junction of the circuit (Knoten); a second tap takes the mark away.', de: 'Tippe auf jeden Knoten der Schaltung; ein zweiter Tipp nimmt die Markierung weg.' },
+      question: { en: 'Mark every junction of the circuit (Knoten) with the tool “Junction” above the figure: click it; a second click takes the mark away.', de: 'Markiere jeden Knoten der Schaltung mit dem Werkzeug „Knoten“ über dem Bild: klick ihn an; ein zweiter Klick nimmt die Markierung weg.' },
       check: { type: 'junctions' },
       cards: ['junction'],
       onFigure: true,
-      caption: { en: 'Tap the points where three or more lines meet.', de: 'Tippe auf die Punkte, an denen drei oder mehr Leitungen zusammenkommen.' },
+      caption: { en: 'Click the points where three or more lines meet.', de: 'Klick die Punkte an, an denen drei oder mehr Leitungen zusammenkommen.' },
       hints: [
         { text: { en: 'Where does a current split up, or come together?', de: 'Wo teilt sich ein Strom auf, oder wo fließt er zusammen?' } },
         { text: { en: 'A junction joins at least three branches. A bend in a wire is none.', de: 'Ein Knoten verbindet mindestens drei Zweige. Ein Knick in einer Leitung ist keiner.' }, card: 'junction' },
@@ -213,14 +237,14 @@ function marking(random: Random): Station[] {
       kind: 'A4',
       title: { en: 'Draw the loops', de: 'Maschen einzeichnen' },
       question: {
-        en: 'Tap inside a mesh to draw a loop; tap again to turn it round, a third time to take it away. Draw as many independent loops as the circuit needs.',
-        de: 'Tippe in eine Masche, um einen Umlauf einzuzeichnen; noch einmal dreht ihn um, ein drittes Mal nimmt ihn weg. Zeichne so viele unabhängige Maschen, wie die Schaltung braucht.',
+        en: 'With the tool “Loop” above the figure, draw a circle in a mesh the way the loop turns; a click in the mesh takes it away. Draw as many independent loops as the circuit needs.',
+        de: 'Zeichne mit dem Werkzeug „Masche“ über dem Bild einen Kreis in eine Masche, in ihrem Umlaufsinn; ein Klick in die Masche nimmt ihn weg. Zeichne so viele unabhängige Maschen, wie die Schaltung braucht.',
       },
       check: { type: 'loops' },
       cards: ['loop'],
       onFigure: true,
       after: ['junctions'],
-      caption: { en: 'Tap inside a mesh to draw its loop.', de: 'Tippe in eine Masche, um ihren Umlauf zu zeichnen.' },
+      caption: { en: 'Draw a circle in a mesh for its loop.', de: 'Zeichne einen Kreis in eine Masche für ihren Umlauf.' },
       hints: [
         { text: { en: 'How many loop rules do you need besides the junction rules?', de: 'Wie viele Maschenregeln brauchst du neben den Knotenregeln?' } },
         { text: { en: 'Branches − junctions + 1: here three branches and two junctions.', de: 'Zweige − Knoten + 1: hier drei Zweige und zwei Knoten.' }, card: 'loop' },
@@ -234,24 +258,24 @@ function marking(random: Random): Station[] {
       title: { en: 'Reference arrows', de: 'Zählpfeile' },
       question: given
         ? {
-            en: 'The current arrows are drawn in directions chosen at random. Tap each part to give it a voltage arrow in the consumer system (Verbraucherzählpfeilsystem), and the label of the frame around the load for $U_{\\mathrm{AB}}$. A tap again turns an arrow, a third takes it away.',
-            de: 'Die Strompfeile sind in zufälligen Richtungen eingezeichnet. Tippe jedes Bauteil an, um ihm einen Spannungspfeil im Verbraucherzählpfeilsystem zu geben, und die Beschriftung des Rahmens um den Verbraucher für $U_{\\mathrm{AB}}$. Ein weiterer Tipp dreht einen Pfeil um, ein dritter nimmt ihn weg.',
+            en: 'The current arrows are drawn in directions chosen at random. With the tool “Voltage U”, drag along each part to give it a voltage arrow in the consumer system (Verbraucherzählpfeilsystem), and from one terminal of the frame around the load to the other for $U_{\\mathrm{AB}}$. Drawn again the other way, an arrow turns; a click takes it away.',
+            de: 'Die Strompfeile sind in zufälligen Richtungen eingezeichnet. Zieh mit dem Werkzeug „Spannung U“ entlang jedes Bauteils, um ihm einen Spannungspfeil im Verbraucherzählpfeilsystem zu geben, und von einer Klemme des Rahmens um den Verbraucher zur anderen für $U_{\\mathrm{AB}}$. Andersherum gezogen dreht sich ein Pfeil um; ein Klick nimmt ihn weg.',
           }
         : {
-            en: 'Give every branch a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); tap the label of the frame around the load for $U_{\\mathrm{AB}}$. Choose below which arrow a tap places; a tap again turns it, a third takes it away.',
-            de: 'Gib jedem Zweig einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; tippe die Beschriftung des Rahmens um den Verbraucher für $U_{\\mathrm{AB}}$ an. Wähle unten, welchen Pfeil ein Tipp setzt; ein weiterer Tipp dreht ihn um, ein dritter nimmt ihn weg.',
+            en: 'Give every branch a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem), and draw $U_{\\mathrm{AB}}$ from one terminal of the frame around the load to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away.',
+            de: 'Gib jedem Zweig einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem, und zeichne $U_{\\mathrm{AB}}$ von einer Klemme des Rahmens um den Verbraucher zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg.',
           },
       check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'], given },
       cards: ['arrows'],
       onFigure: true,
       after: ['loops'],
-      caption: { en: 'Tap the parts to place arrows.', de: 'Tippe auf die Bauteile, um Pfeile zu setzen.' },
+      caption: { en: 'Drag along the parts to draw arrows.', de: 'Zieh entlang der Bauteile, um Pfeile zu zeichnen.' },
       hints: [
         { text: { en: 'Does the direction of a current arrow have to be the real one?', de: 'Muss die Richtung eines Strompfeils die wirkliche sein?' } },
         {
           text: {
-            en: 'No: any direction will do, the sign of the result tells. One branch, one current: its arrows must agree.',
-            de: 'Nein: Jede Richtung geht, das Vorzeichen des Ergebnisses sagt es. Ein Zweig, ein Strom: Seine Pfeile müssen übereinstimmen.',
+            en: 'No: any direction will do, the sign of the result shows the real one. One branch, one current: its arrows must agree.',
+            de: 'Nein: Jede Richtung geht, das Vorzeichen des Ergebnisses zeigt die wirkliche. Ein Zweig, ein Strom: Seine Pfeile müssen übereinstimmen.',
           },
           card: 'arrows',
         },
@@ -334,7 +358,7 @@ function balance(after: string[]): Station[] {
       kind: 'A12',
       title: { en: 'Fill in the table', de: 'Tabelle ausfüllen' },
       question: {
-        en: 'Give voltage, current and power of each resistor, by their sizes.',
+        en: 'Give voltage, current and power of each resistor, as magnitudes.',
         de: 'Gib Spannung, Strom und Leistung jedes Widerstands an, jeweils dem Betrag nach.',
       },
       check: {
@@ -356,7 +380,7 @@ function balance(after: string[]): Station[] {
       kind: 'A13',
       title: { en: 'Power balance', de: 'Leistungsbilanz' },
       question: {
-        en: 'Show that the power the sources give equals the power taken. A source being charged counts either as giving negative power, or among what takes power.',
+        en: 'Show that the power the sources deliver equals the power absorbed. A source being charged counts either as delivering negative power, or among what absorbs power.',
         de: 'Zeige, dass die von den Quellen abgegebene Leistung gleich der aufgenommenen ist. Eine Quelle, die geladen wird, zählt entweder mit negativer abgegebener Leistung oder bei dem, was Leistung aufnimmt.',
       },
       check: { type: 'balance' },
@@ -364,7 +388,7 @@ function balance(after: string[]): Station[] {
       after: ['table'],
       hints: [
         { text: { en: 'Where does power come from, and where does it go?', de: 'Woher kommt Leistung, und wohin geht sie?' } },
-        { text: { en: 'A source gives $U_q I$ when the current leaves its plus terminal; the resistors take what the table says.', de: 'Eine Quelle gibt $U_q I$ ab, wenn der Strom ihren Pluspol verlässt; die Widerstände nehmen auf, was die Tabelle sagt.' }, card: 'arrows' },
+        { text: { en: 'A source gives $U_q I$ when the current leaves its plus terminal; the resistors absorb what the table says.', de: 'Eine Quelle gibt $U_q I$ ab, wenn der Strom ihren Pluspol verlässt; die Widerstände nehmen auf, was die Tabelle sagt.' }, card: 'arrows' },
         { text: both('$U_{q1} I_1 + U_{q2} I_2 = P_{R1} + P_{R2} + P_{R3}$') },
       ],
       solution: { en: 'Both sides of the balance:', de: 'Beide Seiten der Bilanz:' },
@@ -379,10 +403,11 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
 
 /**
  * The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too.
- * `from`: the letter of the exam's part the second source's internal resistance $R_2$ and the load
- * $R_3$ were worked out in; the text then names them, not their values.
+ * `from`: the letters of the exam's parts the second source's internal resistance $R_2$ was worked
+ * out in, and the load $R_3$ (with its cable, where it hangs on one) comes from; the text then names
+ * them, not their values.
  */
-export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: string): Worksheet {
+export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: { source: string; load: string }): Worksheet {
   const circuit = circuitOf(drawn);
   const [s1, s2] = scenario.sources;
   const say = writer({ u1: volts(drawn.u1), r1: ohms(drawn.r1), u2: volts(drawn.u2Value), r2: ohms(drawn.r2), r3: ohms(drawn.r3), u: volts(drawn.u) });
@@ -393,8 +418,10 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
   );
   const second = from
     ? say(
-        (v) => `, the ${s2.name.en} $U_{q2} = ${v.u2}$ with its internal resistance $R_2$ from ${from}); the ${scenario.load.name.en} is $R_3$ from ${from}).`,
-        (v) => `, ${the(s2)} $U_{q2} = ${v.u2}$ mit ${s2.neuter ? 'seinem' : 'ihrem'} Innenwiderstand $R_2$ aus ${from}); der Verbraucher (${scenario.load.name.de}) ist $R_3$ aus ${from}).`,
+        (v) =>
+          `, the ${s2.name.en} $U_{q2} = ${v.u2}$ with its internal resistance $R_2$ from ${from.source}); the ${scenario.load.name.en} is $R_3$ from ${from.load})${drawn.cable ? ', on its cable from there' : ''}.`,
+        (v) =>
+          `, ${the(s2)} $U_{q2} = ${v.u2}$ mit ${s2.neuter ? 'seinem' : 'ihrem'} Innenwiderstand $R_2$ aus ${from.source}); der Verbraucher (${scenario.load.name.de}) ist $R_3$ aus ${from.load})${drawn.cable ? ', an seinem Kabel von dort' : ''}.`,
       )
     : terminal
     ? say(
@@ -436,7 +463,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-voltage',
           kind: 'A10',
           title: { en: 'Source voltage $U_{q2}$', de: 'Quellenspannung $U_{q2}$' },
-          question: { en: `Which source voltage does the ${s2.name.en} have?`, de: `Welche Quellenspannung hat ${the(s2)}?` },
+          question: { en: `What source voltage does the ${s2.name.en} have?`, de: `Welche Quellenspannung hat ${the(s2)}?` },
           check: { type: 'value', part: 'V2', quantity: 'voltage' },
           placeholder: PLACEHOLDER.voltage,
           after: ['loop-signs'],
@@ -452,13 +479,13 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-current',
           kind: 'A10',
           title: { en: 'Current of the first source', de: 'Strom der ersten Quelle' },
-          question: { en: `Which current flows through the ${s1.name.en}?`, de: `Welcher Strom fließt durch ${the(s1)}?` },
+          question: { en: `What current flows through the ${s1.name.en}?`, de: `Welcher Strom fließt durch ${the(s1)}?` },
           check: { type: 'value', part: 'R1', quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           after: ['loop-signs'],
           cards: ['loop'],
           hints: [
-            { text: { en: 'Which voltage lies across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' } },
+            { text: { en: 'What voltage is across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' } },
             { text: { en: 'The loop through the first source and the load: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$.', de: 'Die Masche durch die erste Quelle und den Verbraucher: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$.' }, card: 'loop' },
             { text: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$'), card: 'ohm' },
           ],
@@ -470,7 +497,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'load-current',
           kind: 'A10',
           title: { en: 'Current through the load', de: 'Strom durch den Verbraucher' },
-          question: { en: `Which current flows through the ${scenario.load.name.en} $R_3$?`, de: `Welcher Strom fließt durch den Verbraucher (${scenario.load.name.de}) $R_3$?` },
+          question: { en: `What current flows through the ${scenario.load.name.en} $R_3$?`, de: `Welcher Strom fließt durch den Verbraucher (${scenario.load.name.de}) $R_3$?` },
           check: { type: 'value', part: 'R3', quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           after: ['loop-signs'],
@@ -494,7 +521,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
           id: 'source-current',
           kind: 'A10',
           title: { en: 'Current of the second source', de: 'Strom der zweiten Quelle' },
-          question: { en: `Which current flows through the ${s2.name.en}?`, de: `Welcher Strom fließt durch ${the(s2)}?` },
+          question: { en: `What current flows through the ${s2.name.en}?`, de: `Welcher Strom fließt durch ${the(s2)}?` },
           check: { type: 'value', part: 'R2', quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           after: ['load-current'],
@@ -523,10 +550,13 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
     ],
     circuit: circuit.elements,
+    // What the text leaves to work out: the second source's voltage from U_AB, the load from an earlier part.
+    ...(terminal || from ? { open: [...(terminal ? ['V2'] : []), ...(from ? ['R3'] : [])] } : {}),
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source1')!, label: capitalized(s1.name) },
       { ...circuit.frames.find((f) => f.id === 'load')!, label: capitalized(scenario.load.name) },
       { ...circuit.frames.find((f) => f.id === 'source2')!, label: capitalized(s2.name) },
+      ...(drawn.cable ? (['out', 'back'] as const).map((id) => ({ ...circuit.frames.find((f) => f.id === id)!, label: CORE_LABELS[id] })) : []),
     ],
     frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
     caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },

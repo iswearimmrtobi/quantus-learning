@@ -940,6 +940,28 @@ body {
   justify-content: center;
 }
 
+/* The tools above the figure that draw the marks, and what the chosen one does. */
+.learn-figure-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  padding: 8px 10px 0;
+  margin-bottom: 6px;
+}
+.learn-figure-tools button {
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.learn-figure-tools button.chosen {
+  border-color: var(--learn-blue);
+  box-shadow: 0 0 0 1px var(--learn-blue);
+}
+.learn-figure-tools .learn-tool-current.chosen {
+  border-color: var(--learn-copper);
+  box-shadow: 0 0 0 1px var(--learn-copper);
+}
+
 /* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */
 .learn-marks {
   pointer-events: none;
@@ -965,6 +987,32 @@ body {
 .learn-voltage.wrong polyline,
 .learn-loop.wrong path {
   stroke: var(--learn-red);
+}
+/* A stroke while it is drawn with a figure tool, in the colour of what it draws. */
+.learn-draw {
+  --learn-stroke: var(--learn-ink);
+  cursor: crosshair;
+}
+.learn-draw-current {
+  --learn-stroke: var(--learn-copper);
+}
+.learn-draw-voltage {
+  --learn-stroke: var(--learn-blue);
+}
+.learn-stroke {
+  pointer-events: none;
+}
+.learn-stroke polyline {
+  fill: none;
+  stroke: var(--learn-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.learn-stroke polygon {
+  fill: var(--learn-stroke);
+  opacity: 0.6;
 }
 .learn-current.wrong polygon,
 .learn-loop.wrong polygon,
@@ -1247,4 +1295,16 @@ body {
   position: static;
   opacity: 1;
   pointer-events: auto;
+}
+
+/* Test tools, only in the dev server (src/testing.ts). */
+.learn-test {
+  border: 1px dashed var(--learn-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  color: var(--learn-muted);
+}
+.learn-row.learn-test {
+  margin-top: 8px;
 }

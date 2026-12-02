@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { carriedChanges } from './exam/carried';
+import { startDrawing } from './exam/start';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from './exam/model';
@@ -7,6 +8,7 @@ import { sheetKey, useProgress } from './progress';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
+import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
 import { WorksheetView } from './WorksheetView';
@@ -17,11 +19,15 @@ interface Props {
   examId: string;
   seed: string;
   view: View;
+  /** The test tools shown: solve, reset. */
+  debug: boolean;
   language: string;
   /** Draws a new exam. */
   onNew(): void;
   /** Switches between practice (the learner's own level) and exam mode (level 4). */
   onExamMode(exam: boolean): void;
+  /** The tab opened, by the part's letter, kept in the link. */
+  onPart(letter: string): void;
   /** The route that gives this exam again, for the teacher's link. */
   route: Task;
 }
@@ -33,10 +39,10 @@ export const partKey = (examId: string, seed: string, letter: string) => sheetKe
  * An exam task (design/exercise-types.md § E): the header, the story with every part's task as on
  * paper, then a tab per part with its worksheet: its own figure and stations.
  */
-export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode, route }: Props) {
+export function ExamView({ exam, examId, seed, view, debug, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState(() => Math.max(0, exam.parts.findIndex((p) => p.letter === route.part)));
   const [sharing, setSharing] = useState(false);
   const part = exam.parts[tab];
   /** Exam mode is the exam level: no hints, no locks, no solution. */
@@ -47,6 +53,9 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
   const device = useDevice();
   /** Each part's stations as shown here. */
   const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);
+  /** The drawing this part starts with, kept the same object while it stays the same. */
+  const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
+  const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
 
   return (
@@ -69,6 +78,11 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
             {t('newTask')}
           </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
+          {debug && (
+            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(examId, seed, p.letter)))}>
+              Test: reset exam
+            </button>
+          )}
         </div>
       </header>
       <section className="learn-exam-story" aria-label={t('task')}>
@@ -85,7 +99,7 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
       </section>
       <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
         {exam.parts.map((p, k) => (
-          <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => setTab(k)}>
+          <button key={p.letter} role="tab" aria-selected={k === tab} onClick={() => (setTab(k), onPart(p.letter))}>
             {t('exam.part', { letter: p.letter })}
             {examMode && <span className="learn-exam-points">{t('points.short', { earned: String(points[k].earned), max: String(points[k].max) })}</span>}
           </button>
@@ -100,13 +114,14 @@ export function ExamView({ exam, examId, seed, view, language, onNew, onExamMode
         drawnGiven=""
         onGiven={() => {}}
         view={view}
+        debug={debug}
         language={language}
         onNew={onNew}
         progressKey={partKey(examId, seed, part.letter)}
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}
-        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode }}
+        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode, start }}
       />
       <ExamProtocol title={local(exam.title)} parts={points} />
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}

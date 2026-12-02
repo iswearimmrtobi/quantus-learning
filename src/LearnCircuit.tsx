@@ -6,9 +6,11 @@ import { currentArrows, KirchhoffOverlay, overlayLabels, overlayReserved, voltag
 import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
 import type { Frame } from '@quantus/schematic/frames';
 import type { Face } from '@quantus/schematic/taps';
+import { DrawLayer } from './DrawLayer';
 import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
 import type { Aids } from './settings';
 import type { Drawing } from './worksheet/drawing';
+import type { Tool } from './worksheet/gestures';
 import { useLearnT } from './texts';
 
 /** The figure is the Quantus editor without its own controls, fitted to the column, not editable. */
@@ -45,6 +47,8 @@ interface Props {
     face?(face: Face): void;
     node?(point: { x: number; y: number }): void;
   };
+  /** A tool chosen: strokes on the figure draw with it, and taps are not taken. */
+  draw?: { tool: Tool; onStroke(stroke: { x: number; y: number }[], radius: number): void };
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -53,7 +57,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -127,25 +131,28 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       fields={IDEAL_FIELDS}
       // The values at the parts would give the answers away; they show with the working only.
       results={aids.working || values ? solution?.elements : undefined}
-      onTapPart={taps?.part}
-      onTapWire={taps?.wire}
-      onTapFace={taps?.face}
-      onTapNode={taps?.node}
+      onTapPart={draw ? undefined : taps?.part}
+      onTapWire={draw ? undefined : taps?.wire}
+      onTapFace={draw ? undefined : taps?.face}
+      onTapNode={draw ? undefined : taps?.node}
       overlay={
-        marks && (
-          <>
-            <KirchhoffOverlay
-              solution={marks.drawn}
-              junctions={marks.junctions}
-              arrows={marks.arrows}
-              voltages={marks.voltages}
-              hover={hover}
-              onHover={setHover}
-              onFlip={flip}
-            />
-            {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} />}
-          </>
-        )
+        <>
+          {marks && (
+            <>
+              <KirchhoffOverlay
+                solution={marks.drawn}
+                junctions={marks.junctions}
+                arrows={marks.arrows}
+                voltages={marks.voltages}
+                hover={hover}
+                onHover={setHover}
+                onFlip={flip}
+              />
+              {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} />}
+            </>
+          )}
+          {draw && <DrawLayer tool={draw.tool} onStroke={draw.onStroke} />}
+        </>
       }
       labels={marks?.labels}
       reserved={marks?.reserved}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import { changed, type Context } from './check';
+import { changed, expectedOf, type Context } from './check';
 import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
 import { useDevice } from './device';
@@ -14,7 +14,10 @@ import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
 import { StationCard } from './StationCard';
+import { resetSheets, solvedState, wrongState } from './testing';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
+import { FigureMarksContext } from './FigureMarksContext';
+import { FigureTools } from './FigureTools';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
@@ -32,6 +35,8 @@ interface Props {
   onGiven(given: string | null): void;
   /** The level and the aids the editor draws. */
   view: View;
+  /** The test tools shown: solve, solve up to here, reset. */
+  debug: boolean;
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
@@ -45,7 +50,8 @@ interface Props {
    * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
    * with. The exam's page has the header and the Protokoll.
    */
-  inExam?: { letter: string; carried: Carried | null; points: boolean };
+  /** In an exam: the part's letter, the results carried, points instead of badges, and the drawing it starts with. */
+  inExam?: { letter: string; carried: Carried | null; points: boolean; start?: DrawnCircuit | null };
 }
 
 /** The figure's id, for the "Zum Schaltbild" links. */
@@ -55,7 +61,7 @@ const FIGURE_ID = 'learn-figure';
  * A worksheet (design/layout.md): the header, the task card and the figure on the left, sticky
  * while the stations on the right scroll; stacked on a narrow page.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, progressKey, lesson, seed, route, inExam }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -81,6 +87,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  /** Test tools (dev server only): the stations still to solve, one after the other, and a count that renews the cards. */
+  const [solving, setSolving] = useState<string[]>([]);
+  const [revision, setRevision] = useState(0);
 
   /** The circuit the learner drew (A27) and how their parts pair with the sheet's, once it is right. */
   const drawState = states[DRAW_ID];
@@ -92,7 +101,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     () => (drawnRight ? drawnFrames(referenceFrames(written), drawnRight.drawn.frames) : drawState?.solutionShown ? referenceFrames(written) : written.frames),
     [written, drawnRight?.drawn, drawState?.solutionShown],
   );
-  const layout = useMemo(() => layOut(worksheet, device, view), [worksheet, device, view]);
+  const start = inExam?.start;
+  const layout = useMemo(() => layOut(start ? { ...worksheet, drawStart: start } : worksheet, device, view), [worksheet, device, view, start]);
   /** The quantities' names: the learner's where they gave one, else the figure's. */
   const names = useMemo(() => ({ ...figureNames(worksheet), ...learnerNames(states) }), [worksheet, states]);
   // The cards below get the names from the context; the sheet itself is outside it.
@@ -129,8 +139,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const changes = useMemo(() => {
     const station = preview ? slots.find((slot) => slot.id === preview)?.station : null;
     if (station?.slider) {
-      const { part, also = [], field, unit, start } = station.slider;
-      return [part, ...also].map((id) => ({ part: id, set: { [field]: `${sliders[station.id] ?? start}${unit}` } }));
+      const { part, also = [], field, template, unit, start } = station.slider;
+      const value = sliders[station.id] ?? start;
+      return [part, ...also].map((id) => ({ part: id, set: { [field]: template ? template.replaceAll('{x}', String(value)) : `${value}${unit}` } }));
     }
     return station ? changesOf(station.check) : null;
   }, [preview, slots, sliders]);
@@ -138,7 +149,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const figure = useMemo(() => (changes ? changed(shown, changes) : shown), [changes, shown]);
   const active = current(slots, states)?.station ?? undefined;
   const offered = useMemo(() => slots.flatMap((slot) => (slot.station ? [slot.station] : [])), [slots]);
-  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, initial: saved?.drawing });
+  const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, frames, initial: saved?.drawing });
 
   // Kept once the learner has done something: a worksheet only opened is not progress.
   const opened = useRef({ states, checks, own: marks.own });
@@ -164,13 +175,41 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     }),
     [shown, solution, slots, marks.drawing, nameAliases, carried],
   );
+  // Test tools: solve the stations queued, one a render; a station on the figure waits for the
+  // figure's solution, which a drawing or model solved before it brings.
+  useEffect(() => {
+    if (!solving.length) return;
+    const [id, ...rest] = solving;
+    const station = slots.find((slot) => slot.id === id)?.station;
+    if (station && onFigure(station.check) && !solution) return;
+    if (station && !isDone(states[id])) {
+      update(id, (state) => solvedState(station, written, state, localized));
+      if (id === DRAW_ID) setElements(withRightModels(written));
+      if (onFigure(station.check)) marks.showSolution(station);
+    }
+    setSolving(rest);
+    setRevision((r) => r + 1);
+  }, [solving, solution, slots, states]); // eslint-disable-line react-hooks/exhaustive-deps
+  const solveUpTo = (id: string) => {
+    const k = slots.findIndex((slot) => slot.id === id);
+    setSolving(slots.slice(0, k + 1).map((slot) => slot.id));
+  };
+  const enterWrong = async (slot: Slot) => {
+    const check = slot.station?.check;
+    if (check?.type !== 'value') return;
+    const right = await expectedOf(check, context);
+    if (!right) return;
+    update(slot.id, (state) => wrongState(state, `1.2\\cdot ${right.result}`));
+    setRevision((r) => r + 1);
+  };
+
   /** What the figure expects now: the station to work on says so, or the worksheet. */
   const caption = current(slots, states)?.station?.caption ?? worksheet.caption;
 
   const stationCard = (slot: Slot) => (
     <StationCard
       // A station asked another way on another level is a new card.
-      key={`${slot.id}:${slot.station?.check.type ?? ''}`}
+      key={`${slot.id}:${slot.station?.check.type ?? ''}:${revision}`}
       slot={slot}
       status={statusOf(slot, slots, states)}
       waitingFor={waitingFor(slot, slots, states)}
@@ -199,7 +238,6 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         if (slot.station) marks.showSolution(slot.station);
       }}
       language={language}
-      figure={slot.station === active && active?.check.type === 'arrows' ? { tool: marks.tool, onTool: marks.setTool, pending: marks.pending !== null } : undefined}
       explore={
         slot.station?.slider && {
           value: sliders[slot.id] ?? slot.station.slider.start,
@@ -215,6 +253,15 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       help={helpOffered(view)}
       // In exam mode a station shows its points instead of its badge.
       points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
+      test={
+        debug && slot.station
+          ? {
+              onSolve: () => setSolving([slot.id]),
+              onSolveUpTo: () => solveUpTo(slot.id),
+              onWrong: slot.station.check.type === 'value' ? () => void enterWrong(slot) : undefined,
+            }
+          : undefined
+      }
     />
   );
 
@@ -276,6 +323,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             {toDraw ? (
               <p className="learn-muted learn-figure-hidden">{t('draw.first')}</p>
             ) : (
+            <>
+            {!changes && <FigureTools tools={marks.tools} tool={marks.tool} onTool={marks.setTool} />}
             <LearnCircuit
               elements={figure}
               // Only the worksheet's own parts change, such as a flipped arrow; a model stays as
@@ -284,16 +333,16 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               incomplete={incomplete}
               values={changes !== null}
               marked={changes ? changes.map((c) => c.part) : marks.drawing.tapped ? [marks.drawing.tapped] : undefined}
-              aids={aids}
+              aids={changes ? aids : marks.aids}
               language={language}
               onSolved={solved}
               learner={changes ? undefined : marks.learner}
               drawing={changes ? undefined : marks.drawn}
               wrong={marks.wrong}
               taps={changes ? undefined : marks.taps}
+              draw={!changes && marks.tool ? { tool: marks.tool, onStroke: marks.onStroke } : undefined}
               frames={frames}
               onTapFrame={(tapped) => {
-                if (!changes && marks.tapFrame(tapped)) return;
                 setFrame(tapped);
                 const linked = worksheet.frameCards?.[tapped.id];
                 if (linked) setCard(linked);
@@ -302,10 +351,22 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 frame ? t('frame.tapped', { label: frame.label }) : changes ? t(preview && slots.find((slot) => slot.id === preview)?.station?.slider ? 'explore.caption' : 'preview.caption') : <Rich text={local(caption)} />
               }
             />
+            </>
             )}
           </div>
         </div>
         <div className="learn-stations">
+          {debug && (
+            <div className="learn-row learn-test">
+              <span>Test</span>
+              <button type="button" onClick={() => setSolving(slots.map((slot) => slot.id))} disabled={solving.length > 0}>
+                {solving.length ? `Solving… (${solving.length})` : inExam ? 'Solve part' : 'Solve sheet'}
+              </button>
+              <button type="button" onClick={() => resetSheets([progressKey])}>
+                {inExam ? 'Reset part' : 'Reset sheet'}
+              </button>
+            </div>
+          )}
           {layout.parts.map((part, index) => part.slots.length > 0 && (
             <section key={index}>
               <h2 className="learn-part">
@@ -348,5 +409,10 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );
-  return <NamesContext.Provider value={names}>{sheet}</NamesContext.Provider>;
+  const figureMarks = { tools: marks.tools, tool: marks.tool, setTool: marks.setTool, own: marks.own, wrong: marks.wrong, strokeOn: marks.strokeOn, language };
+  return (
+    <NamesContext.Provider value={names}>
+      <FigureMarksContext.Provider value={figureMarks}>{sheet}</FigureMarksContext.Provider>
+    </NamesContext.Provider>
+  );
 }

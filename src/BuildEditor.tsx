@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { api, type Kirchhoff } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
@@ -42,12 +43,13 @@ export function BuildEditor({ elements, onChange, palette, requirements, values,
     };
   }, [request, values]);
 
-  return (
+  // In a portal: inside the station's form, Enter in any of the editor's fields would check the station.
+  return createPortal(
     <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="build-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="learn-dialog learn-build">
         <header className="learn-row">
           <h2 id="build-title">{t('build.title')}</h2>
-          <button className="learn-primary" onClick={onClose}>
+          <button type="button" className="learn-primary" onClick={onClose}>
             {t('build.done')}
           </button>
         </header>
@@ -72,6 +74,7 @@ export function BuildEditor({ elements, onChange, palette, requirements, values,
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

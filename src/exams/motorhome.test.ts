@@ -10,6 +10,7 @@ import type { ValueCheck, Worksheet } from '../worksheet/model';
 import { FRESH, type StationState } from '../worksheet/state';
 import { examWaitsFor } from '../worksheet/families';
 import { WORKSHEETS } from '../worksheets';
+import { CORES } from '../worksheets/line';
 import { MOTORHOME } from './motorhome';
 
 beforeAll(loadEngineForTests);
@@ -38,14 +39,29 @@ describe('Wohnmobil', () => {
     expect(MOTORHOME.make(new Random('same'))).toEqual(MOTORHOME.make(new Random('same')));
   });
 
-  it('carries the battery and the fridge of a) into b) and e) as they are', async () => {
+  it('carries the battery of a) into b) and e), and the fridge and its cable of b) into e), as they are', async () => {
     for (const seed of SEEDS) {
       const [a, b, , , e] = MOTORHOME.make(new Random(seed)).parts.map((p) => p.worksheet);
       const [sa, sb, se] = [await solve(a), await solve(b), await solve(e)];
       const resistance = async (s: typeof sa, part: string) => (await api.evaluate(valueOf(s.solution, part, 'resistance')!.result!)).value;
-      expect(await resistance(sb, 'RL'), seed).toBe(await resistance(sa, 'RL'));
-      expect(await resistance(se, 'R3'), seed).toBe(await resistance(sa, 'RL'));
+      expect(await resistance(sb, 'Ri'), seed).toBe(await resistance(sa, 'Ri'));
+      expect(await resistance(se, 'R3'), seed).toBe(await resistance(sb, 'RL'));
       expect(await resistance(se, 'R2'), seed).toBe(await resistance(sa, 'Ri'));
+      for (const core of CORES) expect(await resistance(se, core), `${seed} ${core}`).toBe(await resistance(sb, core));
+      // The cores in e) are framed as in b).
+      expect(e.frames.map((f) => f.label.de).sort(), seed).toEqual(expect.arrayContaining(['Hinleiter', 'Rückleiter']));
+    }
+  });
+
+  it('has e) mark the junctions, loops and arrows before the currents, the fridge’s branch with its cable', async () => {
+    for (const seed of SEEDS) {
+      const e = MOTORHOME.make(new Random(seed)).parts[4].worksheet;
+      const ids = e.parts.flatMap((p) => p.stations).map((s) => s.id);
+      expect(ids.slice(0, 5), seed).toEqual(['given', 'asked', 'junctions', 'loops', 'arrows']);
+      const { solution } = await solve(e);
+      // One current through the cores and the fridge.
+      const current = async (part: string) => (await api.evaluate(valueOf(solution, part, 'current')!.result!)).value;
+      for (const core of CORES) expect(Math.abs(Number(await current(core))), `${seed} ${core}`).toBeCloseTo(Math.abs(Number(await current('R3'))), 9);
     }
   });
 
@@ -82,8 +98,9 @@ describe('Wohnmobil', () => {
   it('names in b) and e) the part the carried values come from, and gives no value for them', () => {
     for (const seed of SEEDS) {
       const [, b, , , e] = MOTORHOME.make(new Random(seed)).parts;
-      expect(b.worksheet.scenario.de, seed).toContain('$R_L$ aus a)');
-      expect(e.worksheet.scenario.de, seed).toContain('$R_3$ aus a)');
+      expect(b.worksheet.scenario.de, seed).toContain('$R_i$ aus a)');
+      expect(e.worksheet.scenario.de, seed).toContain('$R_2$ aus a)');
+      expect(e.worksheet.scenario.de, seed).toContain('$R_3$ aus b)');
       for (const part of [b, e]) {
         const given = station(part.worksheet, 'given').check;
         if (given.type !== 'assign') throw new Error('No Gegeben');

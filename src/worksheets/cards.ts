@@ -24,8 +24,8 @@ export const QUANTITIES: InfoCard = {
   title: { en: 'Voltage, current, resistance', de: 'Spannung, Strom, Widerstand' },
   body: [
     {
-      en: 'The voltage $U$, in volts (V), is what drives charge through a circuit: the source provides it, the parts use it up.',
-      de: 'Die Spannung $U$, in Volt (V), treibt die Ladung durch den Stromkreis: Die Quelle liefert sie, die Bauteile verbrauchen sie.',
+      en: 'The voltage $U$, in volts (V), is what drives charge through a circuit: the source provides it, and it drops across the parts.',
+      de: 'Die Spannung $U$, in Volt (V), treibt die Ladung durch den Stromkreis: Die Quelle liefert sie, an den Bauteilen fällt sie ab.',
     },
     {
       en: 'The current $I$, in amperes (A), is how much charge flows through a part each second. In a loop without branches it is the same everywhere.',
@@ -68,7 +68,7 @@ export const POWER: InfoCard = {
       de: 'Elektrische Leistung ist Spannung mal Strom, in Watt (W). Mit dem ohmschen Gesetz lässt sie sich auch aus dem Widerstand berechnen.',
     },
     {
-      en: 'The energy a device takes is its power times the time it runs: watts times hours give watt-hours.',
+      en: 'The energy a device uses is its power times the time it runs: watts times hours give watt-hours.',
       de: 'Die Energie, die ein Gerät aufnimmt, ist seine Leistung mal die Zeit, die es läuft: Watt mal Stunden ergibt Wattstunden.',
     },
   ],
@@ -84,12 +84,12 @@ export const SERIES_CARD: InfoCard = {
       de: 'In Reihe liegen die Bauteile hintereinander, ohne Abzweig dazwischen: Durch jedes Bauteil fließt derselbe Strom.',
     },
     {
-      en: 'The voltages across the parts add up to the supply voltage, and the resistances add up to the total resistance. The largest resistance takes the largest share of the voltage.',
-      de: 'Die Spannungen an den Bauteilen ergeben zusammen die Versorgungsspannung, und die Widerstände addieren sich zum Gesamtwiderstand. Der größte Widerstand bekommt den größten Teil der Spannung.',
+      en: 'The voltages across the parts add up to the supply voltage, and the resistances add up to the total resistance. The largest share of the voltage drops across the largest resistance.',
+      de: 'Die Spannungen an den Bauteilen ergeben zusammen die Versorgungsspannung, und die Widerstände addieren sich zum Gesamtwiderstand. Am größten Widerstand fällt der größte Teil der Spannung ab.',
     },
     {
-      en: 'An LED takes a fixed voltage $U_F$ whatever the current; its series resistor takes the rest, $U - U_F$, and sets the current.',
-      de: 'Eine LED nimmt eine feste Spannung $U_F$, egal bei welchem Strom; ihr Vorwiderstand nimmt den Rest, $U - U_F$, und legt den Strom fest.',
+      en: 'A fixed voltage $U_F$ drops across an LED whatever the current; the rest, $U - U_F$, drops across its series resistor, which sets the current.',
+      de: 'An einer LED fällt eine feste Spannung $U_F$ ab, egal bei welchem Strom; an ihrem Vorwiderstand fällt der Rest ab, $U - U_F$, und er legt den Strom fest.',
     },
     {
       en: 'If one part breaks, the loop is open: no current flows anywhere.',
@@ -105,7 +105,7 @@ export const PARALLEL_CARD: InfoCard = {
   title: { en: 'Parallel connection', de: 'Parallelschaltung' },
   body: [
     {
-      en: 'In parallel every branch lies between the same two junctions: each part has the same voltage, the supply voltage.',
+      en: 'In parallel every branch lies between the same two junctions: each part has the same voltage across it, the supply voltage.',
       de: 'Parallel liegt jeder Zweig zwischen denselben zwei Knoten: An jedem Bauteil liegt dieselbe Spannung, die Versorgungsspannung.',
     },
     {
@@ -160,7 +160,7 @@ export const ARROWS_CARD: InfoCard = {
       de: 'Ein Pfeil sagt, in welche Richtung ein Strom oder eine Spannung gezählt wird. Er darf in jede Richtung zeigen: Ist die wirkliche Richtung die andere, kommt der Wert negativ heraus.',
     },
     {
-      en: 'Consumer system (Verbraucherzählpfeilsystem): at a consumer the voltage arrow points with the current arrow, at a source against it; then $P = U \\cdot I$ is positive for what a consumer takes. The generator system (Erzeugerzählpfeilsystem) turns it round.',
+      en: 'Consumer system (Verbraucherzählpfeilsystem): at a consumer the voltage arrow points with the current arrow, at a source against it; then $P = U \\cdot I$ is positive for what a consumer absorbs. The generator system (Erzeugerzählpfeilsystem) turns it round.',
       de: 'Verbraucherzählpfeilsystem: Am Verbraucher zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn; dann ist $P = U \\cdot I$ positiv für das, was ein Verbraucher aufnimmt. Das Erzeugerzählpfeilsystem kehrt es um.',
     },
     {

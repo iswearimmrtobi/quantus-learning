@@ -24,6 +24,8 @@ export interface ExamPart {
   worksheet: Worksheet;
   /** Values of its circuit that are results of earlier parts. */
   carries?: Carry[];
+  /** The earlier part (by index) whose drawing the circuit goes on from: the drawing (A27) starts with it. */
+  startsFrom?: number;
 }
 
 /**
@@ -79,10 +81,11 @@ export function examSheet(worksheet: Worksheet, keep: string[], task: Localized,
 
 /**
  * A part of an exam from a family's worksheet: the stations `keep` (see `examSheet`); the parts its
- * carries set are open in A27, as the text gives no value for them.
+ * carries set are open in A27, as the text gives no value for them. `startsFrom`: the earlier part
+ * whose drawing it goes on from.
  */
-export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], carries: Carry[] = []): ExamPart {
+export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], carries: Carry[] = [], startsFrom?: number): ExamPart {
   const sheet = examSheet(worksheet, keep, task, { en: `Part ${letter})`, de: `Teil ${letter})` });
   const open = [...new Set([...(sheet.open ?? []), ...carries.map((c) => c.element)])];
-  return { letter, task, worksheet: open.length ? { ...sheet, open } : sheet, ...(carries.length ? { carries } : {}) };
+  return { letter, task, worksheet: open.length ? { ...sheet, open } : sheet, ...(carries.length ? { carries } : {}), ...(startsFrom !== undefined ? { startsFrom } : {}) };
 }

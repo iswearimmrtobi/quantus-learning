@@ -147,6 +147,20 @@ export function effectiveDrawing(drawing: Drawing, asked: Asked, engine: Omit<Dr
   };
 }
 
+/**
+ * The marks the figure shows of `drawing`: the learner's own (`own`) and those the sheet gives,
+ * never the engine's fill-ins for what no station asks (it works with them unseen), nor what the
+ * editor draws itself as an aid (`aids`) where no station asks for it.
+ */
+export function shownMarks(drawing: Drawing, own: Drawing, asked: Asked, aids: { currentArrows: boolean; voltageArrows: boolean; loops: boolean }): Drawing {
+  return {
+    ...drawing,
+    currents: aids.currentArrows && !asked.currents ? [] : own.currents,
+    voltages: aids.voltageArrows && !asked.voltages ? [] : own.voltages,
+    loops: aids.loops && !asked.loops ? [] : own.loops,
+  };
+}
+
 /** Keys of the marks, as a check names the wrong ones. */
 export const markKey = {
   current: (id: string) => `current:${id}`,

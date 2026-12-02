@@ -14,7 +14,9 @@ import {
   cycleLoop,
   cycleSpan,
   EMPTY_DRAWING,
+  effectiveDrawing,
   fittingVoltages,
+  shownMarks,
   toggleJunction,
   toLearnerRequest,
   type Drawing,
@@ -146,5 +148,27 @@ describe('A8 signs', () => {
     expect(checkSigns(junction.terms, answer)).toEqual({ kind: 'right' });
     expect(checkSigns(junction.terms, { ...answer, 1: '+' })).toEqual({ kind: 'some', wrong: ['1'] });
     expect(checkSigns(junction.terms, {})).toEqual({ kind: 'some', wrong: ['0', '1', '2'] });
+  });
+});
+
+describe('marks shown', () => {
+  const engine = { currents: [{ id: 'R1', forward: true }], voltages: [{ id: 'R1', forward: true }], loops: [{ at: { x: 0, y: 0 }, clockwise: true, members: ['R1'] }] };
+  const own: Drawing = { ...EMPTY_DRAWING, currents: [{ id: 'R3', forward: false }] };
+  const off = { currentArrows: false, voltageArrows: false, loops: false };
+
+  it('never shows the engine’s marks for what no station asks, only the learner’s and the sheet’s', () => {
+    const asked = { currents: false, voltages: false, loops: false };
+    const shown = shownMarks(effectiveDrawing(own, asked, engine), own, asked, off);
+    expect(shown.currents).toEqual(own.currents);
+    expect(shown.voltages).toEqual([]);
+    expect(shown.loops).toEqual([]);
+  });
+
+  it('shows what a station asks as the learner draws it, and leaves the editor’s aids to the editor', () => {
+    const asked = { currents: true, voltages: false, loops: false };
+    expect(shownMarks(effectiveDrawing(own, asked, engine), own, asked, off).currents).toEqual(own.currents);
+    const on = { currentArrows: true, voltageArrows: true, loops: true };
+    const none = { currents: false, voltages: false, loops: false };
+    expect(shownMarks(effectiveDrawing(own, none, engine), own, none, on)).toMatchObject({ currents: [], voltages: [], loops: [] });
   });
 });

@@ -7,10 +7,11 @@ import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
 import { namesOf, type Station } from '../worksheet/model';
+import { plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
 import { EXAMS } from '../exams';
-import { expectLevelsRight } from './family-tests';
+import { expectDrawnValuesStated, expectLevelsRight } from './family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -84,10 +85,23 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     }
   });
 
+  it('names a quantity on Gegeben and Gesucht under one key: one name, one key', () => {
+    const named = stations.flatMap(({ check }) => (check.type === 'assign' ? check.symbols : check.type === 'asked' ? check.quantities : check.type === 'given' ? check.items.map((i) => ({ id: i.id, symbol: i.names[0] })) : []));
+    for (const a of named)
+      for (const b of named) {
+        if (a.id === b.id) expect(plainName(b.symbol), a.id).toBe(plainName(a.symbol));
+        else expect(plainName(b.symbol), `${a.id} and ${b.id}`).not.toBe(plainName(a.symbol));
+      }
+  });
+
   it('writes \\sym{key} only for quantities the sheet names', () => {
     const names = figureNames(worksheet);
     const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
     for (const text of texts) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
+  });
+
+  it('draws only values the text gives: every other part is open', async () => {
+    await expectDrawnValuesStated(worksheet);
   });
 
   it('checks as right on the higher levels: Gegeben and Gesucht typed, the circuit drawn', async () => {

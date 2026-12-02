@@ -11,39 +11,42 @@ const scenario = <S extends { id: string }>(scenarios: S[], id: string): S => sc
 
 /**
  * Wohnmobil (design/exercise-types.md § E): a) the leisure battery modelled from two measurements
- * (B6); b) the cable to the fridge, with the fridge from a) (B3); c) every device on board: the
+ * with the roof fan (B6); b) the fridge on its cable, fed by the battery of a) (B3); c) every device on board: the
  * total current and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel
- * charging the battery while the fridge runs, battery and fridge from a) (B10).
+ * charging the battery of a) while the fridge of b) runs on its cable (B10).
  */
 export const MOTORHOME: ExamGenerator = {
   id: 'motorhome',
   title: { en: 'Motorhome', de: 'Wohnmobil' },
   families: ['B6', 'B3', 'B5', 'B2', 'B10'],
   make(random: Random) {
-    // a) The battery: its open-circuit voltage, and the fridge's resistance and current, are what the rest goes on with.
+    // a) The battery: its open-circuit voltage and inner resistance are what the rest goes on with.
     const battery = scenario(realSource.SCENARIOS, 'motorhome');
     const values = realSource.drawValues(random, battery, 'terminal');
     const a = examPart(
       'a',
       {
-        en: 'Model the leisure battery from the two readings: its inner resistance, and the fridge’s resistance.',
-        de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Kühlschranks.',
+        en: 'Model the leisure battery from the two readings: its inner resistance, and the roof fan’s resistance.',
+        de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Dachlüfters.',
       },
       realSource.realSourceSheet(random, 'terminal', battery, values),
       ['given', 'asked', 'drop', 'inner', 'load-resistance'],
     );
 
-    // b) The fridge from a) at the end of its cable, fed with the battery's open-circuit voltage.
+    // b) The roof fan is off; the fridge at the back runs on a long cable from the battery of a).
     const cable = scenario(line.SCENARIOS, 'motorhome');
+    const fridge = line.drawLine(random, cable, 'cable', { u: values.uq, ri: values.ri });
     const b = examPart(
       'b',
       {
-        en: 'The fridge hangs on a long cable. How much voltage does the cable take, and what is left for the fridge?',
-        de: 'Der Kühlschrank hängt an einem langen Kabel. Wie viel Spannung nimmt das Kabel, und was bleibt für den Kühlschrank?',
+        en: 'The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage drops across the cable, and how much is left for the fridge?',
+        de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?',
       },
-      line.lineSheet(random, 'cable', cable, line.drawLine(random, cable, 'cable', { u: values.uq, r: values.rl }), 'a'),
+      line.lineSheet(random, 'cable', cable, fridge, 'a'),
       ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],
-      [{ from: 0, station: 'load-resistance', element: line.LOAD, field: 'r' }],
+      [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
+      // The drawing goes on from a): the battery stays, the roof fan goes, the cable and the fridge come.
+      0,
     );
 
     // c) Every device on board, and the fuse.
@@ -64,21 +67,23 @@ export const MOTORHOME: ExamGenerator = {
       ['given', 'asked', 'current', 'energy', 'lasts'],
     );
 
-    // e) The solar panel charges the battery from a) while the fridge from a) runs.
+    // e) The solar panel charges the battery of a) while the fridge of b) runs on its cable.
     const solar = scenario(kirchhoff.SCENARIOS, 'motorhome');
-    const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: values.rl });
+    const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: fridge.r, r3Exact: line.loadOf(fridge), cable: line.coreOf(fridge) });
     const e = examPart(
       'e',
       {
         en: 'By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules.',
         de: 'Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln.',
       },
-      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, 'a'),
-      ['given', 'asked', 'load-current', 'source-current', 'charging'],
+      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, { source: 'a', load: 'b' }),
+      ['given', 'asked', 'junctions', 'loops', 'arrows', 'load-current', 'source-current', 'charging'],
       [
         { from: 0, station: 'inner', element: 'R2', field: 'r' },
-        { from: 0, station: 'load-resistance', element: 'R3', field: 'r' },
+        ...line.CORES.map((element) => ({ from: 1, station: 'core', element, field: 'r' as const })),
       ],
+      // The drawing goes on from b): the battery and the fridge on its cable stay, the solar panel comes.
+      1,
     );
 
     return {

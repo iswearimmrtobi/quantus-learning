@@ -129,8 +129,27 @@ parts are which real component.
   - [x] A27 sends the open parts; a right drawing's open parts take the sheet's value in the figure;
         generator tests draw them without a value
   - [x] A27's hint names the rating plate
+  - [x] A test for every family, variant and exam part: every value drawn is one the text gives,
+        every other part is open
+  - [x] What it found: B1 by rating plate or U and I, B3's load by its rating, B4 by current or a
+        voltmeter, B8 by the output voltage, B10 by U_AB, the exam's e) load from b)
+  - [x] The A27 question says a part the text gives no value for is drawn without one
   - [ ] Checked in the browser: B2 by rating plate and by current at level 3
+  - [ ] Checked in the browser at level 3: B1 "voltage and current", B4 "current", B8 "output",
+        B10 "terminal voltage", each drawn with the open part blank
 - [ ] 14.10 Checked in the browser on B1 and B6 at every level
+- [ ] 14.11 Marks drawn with tools on the figure, at any time and on every level: a toolbar above
+      it (Current I, Voltage U, Junction, Loop); a kind the learner draws replaces the editor's aid
+  - [x] A stroke sets or removes a mark: a drag along a part its arrow, between two points a
+        voltage (a frame's terminals name it), a click a junction, a circle in a mesh its loop
+  - [x] The figure takes the drag while a tool is chosen and shows the stroke
+  - [x] The toolbar; a station's tool chosen when it comes up; texts of A2, A3, A4 say how to draw
+  - [x] Checked in the browser on B10: every tool draws, a click removes, no errors
+  - [x] Offered on level 1 too: the learner's marks of a kind replace the editor's
+  - [x] A click on a mark takes it away with any tool; an eraser takes away what it passes over
+  - [x] The tools in the A27 editor too, while the circuit is drawn; its marks carry to the figure
+  - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
+  - [ ] Checked by touch on a real phone
 
 ## M10 Exam tasks
 
@@ -172,6 +191,17 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
         current and the fuse, d) the night on the battery, e) Kirchhoff with the solar panel;
         generator tests (every part solves, given values in the text, carried results check)
   - [ ] Checked in the browser, practice and exam mode
+- [x] 10.8 One continuous circuit (after a first run through the Wohnmobil)
+  - [x] A cable's cores are resistors of ρ·l/A everywhere: figure, solution and drawing alike;
+        the slider sets them by a template
+  - [x] The figure shows only the marks the learner drew or the sheet gives, never the engine's
+        for what no station asks
+  - [x] a) measures the battery with the roof fan, so the fridge is only the one of b)
+  - [x] b) the fridge from its rating on its cable, fed by the real battery of a) (Rᵢ carried)
+  - [x] e) the fridge of b) on its cable and the battery of a); the learner marks junctions,
+        loops and arrows first
+  - [x] A part's drawing starts from the earlier part's it goes on from (b from a, e from b);
+        tests
 - [ ] 10.6 Werkstatt (B6, B3, B8): the tool battery, the extension reel, the loaded divider of a sensor
 - [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
 - [ ] 10.8 Smart Home (after M11)

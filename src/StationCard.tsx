@@ -7,7 +7,6 @@ import { checkStation, solutionValue, type Context } from './check';
 import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
-import type { Tool } from './useFigureMarks';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
 import { answerFor, changesOf, ready } from './worksheet/answers';
 import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
@@ -32,8 +31,6 @@ interface Props {
   previewing: boolean;
   onPreview(): void;
   language: string;
-  /** For a station on the figure: which arrows a tap places, and so on. */
-  figure?: { tool: Tool; onTool(tool: Tool): void; pending: boolean };
   /** A19: where the slider stands, and the switch that moves it (and shows it in the figure). */
   explore?: { value: number; onValue(value: number): void };
   /** The values at the parts are shown (the settings' working). */
@@ -42,6 +39,8 @@ interface Props {
   help: boolean;
   /** In an exam's exam mode: the points it earned, shown instead of the badge. */
   points?: number;
+  /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
+  test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -98,6 +97,14 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
           return t(`draw.${problem.kind}`, { label: local(problem.label) });
         case 'missing':
           return t('draw.missing', { kind: t(`draw.kind.${problem.partKind}` as LearnKey) });
+        case 'field': {
+          const name = (field: string) => t(`draw.fieldName.${field}` as LearnKey);
+          return problem.into
+            ? t('draw.field.into', { part: problem.part, value: problem.value, field: name(problem.field), into: name(problem.into) })
+            : t('draw.field', { part: problem.part, value: problem.value, field: name(problem.field) });
+        }
+        case 'rating':
+          return t('draw.rating', { part: problem.part, missing: t(`draw.fieldName.${problem.missing}`) });
         default:
           return t(`draw.${problem.kind}`, { part: problem.part });
       }
@@ -115,7 +122,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * A station (design/layout.md § Stations): number, title and a badge; the question in muted
  * text, the inputs, one feedback box.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, figure, explore, working, help, points }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -219,7 +226,6 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           context={context}
           placeholder={station.placeholder}
           verdict={shown}
-          figure={figure}
           onSubmit={() => void submit()}
           working={working}
         />
@@ -288,6 +294,18 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
             </ul>
           )}
         </>
+      )}
+      {test && (
+        <div className="learn-row learn-test">
+          <span>Test</span>
+          <button type="button" onClick={test.onSolve}>Solve</button>
+          <button type="button" onClick={test.onSolveUpTo}>Solve up to here</button>
+          {test.onWrong && (
+            <button type="button" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
+              Wrong value
+            </button>
+          )}
+        </div>
       )}
     </section>
   );

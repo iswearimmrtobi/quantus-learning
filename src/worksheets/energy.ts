@@ -162,7 +162,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'motorhome',
     setting: {
       en: 'A motorhome stands overnight without shore power: the fridge, the lights and the heating fan run from the leisure battery.',
-      de: 'Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse laufen an der Bordbatterie.',
+      de: 'Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse werden von der Bordbatterie versorgt.',
     },
     source: { en: 'Leisure battery', de: 'Bordbatterie' },
     device: { en: 'On-board loads', de: 'Bordnetz' },
@@ -251,7 +251,7 @@ const ENERGY_CARD: InfoCard = {
   title: { en: 'Energy and the kilowatt-hour', de: 'Energie und die Kilowattstunde' },
   body: [
     {
-      en: 'A device that takes the power $P$ for the time $t$ takes the energy $W = P \\cdot t$. Watts times hours give watt-hours.',
+      en: 'A device that draws the power $P$ for the time $t$ uses the energy $W = P \\cdot t$. Watts times hours give watt-hours.',
       de: 'Ein Gerät, das die Leistung $P$ während der Zeit $t$ aufnimmt, nimmt die Energie $W = P \\cdot t$ auf. Watt mal Stunden ergibt Wattstunden.',
     },
     {
@@ -343,7 +343,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
           id: 'current',
           kind: 'A10',
           title: { en: 'Current $I$', de: 'Strom $I$' },
-          question: { en: `Which current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
+          question: { en: `What current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
           check: { type: 'value', part: DEVICE, quantity: 'current' },
           placeholder: PLACEHOLDER.current,
           cards: ['power'],
@@ -358,7 +358,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
           id: 'power',
           kind: 'A10',
           title: { en: 'Power $P$', de: 'Leistung $P$' },
-          question: { en: `Which power does ${en.subject} take?`, de: `Welche Leistung nimmt ${de.subject} auf?` },
+          question: { en: `What power does ${en.subject} draw?`, de: `Welche Leistung nimmt ${de.subject} auf?` },
           check: { type: 'value', part: DEVICE, quantity: 'power' },
           placeholder: PLACEHOLDER.power,
           cards: given === 'meter' ? ['energy'] : ['power'],
@@ -366,7 +366,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
             given === 'meter'
               ? [
                   { text: { en: 'The meter counts energy: power over a time.', de: 'Der Zähler zählt Energie: Leistung über eine Zeit.' }, card: 'energy' },
-                  { text: { en: `Over ${period.en} it runs $${hours.en}$.`, de: `In ${period.de} läuft es $${hours.de}$.` } },
+                  { text: { en: `Over ${period.en} it runs $${hours.en}$.`, de: `In ${period.de} läuft das Gerät $${hours.de}$.` } },
                   { text: { en: '$P = \\frac{W}{t}$; kWh over hours give kW.', de: '$P = \\frac{W}{t}$; kWh durch Stunden ergibt kW.' } },
                 ]
               : [
@@ -381,13 +381,13 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     id: 'energy',
     kind: 'A10',
     title: { en: 'Energy $W$', de: 'Energie $W$' },
-    question: { en: `How much energy flows in ${period.en}? Give it in kilowatt-hours.`, de: `Wie viel Energie fließt in ${period.de}? Gib sie in Kilowattstunden an.` },
+    question: { en: `How much energy is converted in ${period.en}? Give it in kilowatt-hours.`, de: `Wie viel Energie wird in ${period.de} umgesetzt? Gib sie in Kilowattstunden an.` },
     check: { type: 'value', expected: energyOf(d), unit: 'kWh' },
     placeholder: '12kWh',
     after: [first.id],
     cards: ['energy'],
     hints: [
-      { text: { en: 'How long does it run in all?', de: 'Wie lange läuft es insgesamt?' } },
+      { text: { en: 'How long does it run in all?', de: 'Wie lange läuft das Gerät insgesamt?' } },
       { text: { en: `$t = ${hours.en}$; energy is power times time.`, de: `$t = ${hours.de}$; Energie ist Leistung mal Zeit.` }, card: 'energy' },
       { text: { en: '$W = P \\cdot t$; watts times hours, then divided by 1000 for kWh.', de: '$W = P \\cdot t$; Watt mal Stunden, dann durch 1000 für kWh.' } },
     ],
@@ -397,7 +397,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     id: 'joules',
     kind: 'A14',
     title: { en: 'In megajoules', de: 'In Megajoule' },
-    question: { en: 'Physics counts energy in joules. Write the energy in megajoules.', de: 'Die Physik zählt Energie in Joule. Schreibe die Energie in Megajoule.' },
+    question: { en: 'Physics measures energy in joules. Give the energy in megajoules.', de: 'Die Physik misst Energie in Joule. Gib die Energie in Megajoule an.' },
     check: { type: 'value', expected: energyOf(d), unit: 'MJ' },
     placeholder: '43MJ',
     after: [given === 'meter' ? first.id : 'energy'],
@@ -440,7 +440,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     cards: ['energy'],
     hints: [
       { text: { en: 'How much energy does the full battery hold?', de: 'Wie viel Energie steckt in der vollen Batterie?' } },
-      { text: { en: 'It gives its energy away at the power the loads take.', de: 'Sie gibt ihre Energie mit der Leistung ab, die die Verbraucher nehmen.' }, card: 'energy' },
+      { text: { en: 'It gives its energy away at the power the loads draw.', de: 'Sie gibt ihre Energie mit der Leistung ab, die die Verbraucher aufnehmen.' }, card: 'energy' },
       { text: { en: '$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$.', de: '$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$.' } },
     ],
     solution: { en: '$t = \\frac{W_B}{P}$', de: '$t = \\frac{W_B}{P}$' },
@@ -537,14 +537,14 @@ function componentFor(scenario: Scenario, d: Drawn, after: string): Station | nu
       need: d.i,
       unit: 'A',
       after: [after],
-      why: { low: { en: 'It draws more current: this one would trip.', de: 'Es zieht mehr Strom: Dieser würde auslösen.' }, high: better, best: better },
+      why: { low: { en: 'The device draws more current: this one would trip.', de: 'Das Gerät zieht mehr Strom: Dieser würde auslösen.' }, high: better, best: better },
       cards: ['power'],
       hints: [
         { text: { en: 'What does a breaker watch?', de: 'Was überwacht ein Leitungsschutzschalter?' } },
         { text: { en: 'The current: it trips when more flows than its rating.', de: 'Den Strom: Er löst aus, wenn mehr fließt als sein Nennstrom.' } },
         { text: { en: '$I = \\frac{P}{U}$; take the smallest rating of at least that.', de: '$I = \\frac{P}{U}$; nimm den kleinsten Nennstrom, der mindestens so groß ist.' }, card: 'power' },
       ],
-      solution: { en: 'The smallest breaker of at least $I = \\frac{P}{U}$.', de: 'Der kleinste Schalter mit mindestens $I = \\frac{P}{U}$.' },
+      solution: { en: 'The smallest breaker rated for at least $I = \\frac{P}{U}$.', de: 'Der kleinste Schalter mit einem Nennstrom von mindestens $I = \\frac{P}{U}$.' },
     });
   if (scenario.component === 'storage') {
     const daily = significant((d.p * d.use.hours) / 30, 12);

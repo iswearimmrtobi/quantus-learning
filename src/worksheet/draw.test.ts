@@ -48,6 +48,16 @@ describe('A27 checkDrawing', () => {
     expect(await checkDrawing(wanted, other)).toMatchObject({ kind: 'drawing', problem: { kind: 'value', part: 'RL' } });
   });
 
+  it('says which field a value belongs in, and that a rating needs both its values', async () => {
+    const drawn = copied({});
+    const set = (id: string, fields: Partial<EditorElement>) => ({ ...drawn, elements: drawn.elements.map((e) => (e.id === id ? { ...e, r: undefined, ...fields } : e)) });
+    expect(await checkDrawing(wanted, set('RL', { r: '36W' }))).toEqual({ kind: 'drawing', problem: { kind: 'field', part: 'RL', value: '36W', field: 'r', into: 'ratedP' } });
+    expect(await checkDrawing(wanted, set('RL', { ratedP: '36W' }))).toEqual({ kind: 'drawing', problem: { kind: 'rating', part: 'RL', missing: 'ratedU' } });
+    expect(await checkDrawing(wanted, set('RL', { r: '2A' }))).toEqual({ kind: 'drawing', problem: { kind: 'field', part: 'RL', value: '2A', field: 'r' } });
+    // A plain number is taken in the field's unit, as Quantus does.
+    expect(await checkDrawing(wanted, set('RL', { r: '1000' }))).toMatchObject({ kind: 'drawing', problem: { kind: 'value', part: 'RL' } });
+  });
+
   it('wants each frame with its label and its parts', async () => {
     const drawn = copied({});
     expect(await checkDrawing(wanted, { ...drawn, frames: drawn.frames.slice(1) })).toMatchObject({ kind: 'drawing', problem: { kind: 'frameMissing' } });

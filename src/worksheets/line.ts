@@ -1,4 +1,4 @@
-import type { EditorElement } from '@quantus/circuit/model';
+import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '../generate/values';
@@ -134,11 +134,24 @@ export const GIVEN: Variant[] = [
 
 export const SOURCE = 'U';
 export const LOAD = 'RL';
-/** The cores out and back: the wires at the top and the bottom of the loop. */
-export const CORES = ['L1', 'L2'] as const;
+/** The cores out and back: resistors in the wires at the top and the bottom of the loop. */
+export const CORES = ['RLtg1', 'RLtg2'] as const;
+
+/** The labels of the cores' frames, out and back, by frame id. */
+export const CORE_LABELS = {
+  out: { en: 'Core out', de: 'Hinleiter' },
+  back: { en: 'Core back', de: 'Rückleiter' },
+} as const;
+
+/** A core's resistance as the exam carries it on: ohms, and as Quantus reads it. */
+export const coreOf = (d: Drawn) => ({ r: d.core, exact: coreValue(d, 'cable') });
 
 export interface Drawn {
+  /** The supply's voltage; the load's rated voltage, where it is not the supply's. */
   u: number;
+  rated?: number;
+  /** The supply's inner resistance, ohms, where it is a real source. */
+  ri?: number;
   /** The load's rating, and its resistance, ohms. */
   p: number;
   r: number;
@@ -150,14 +163,16 @@ export interface Drawn {
   rho: number;
   /** One core's resistance, ohms: as worked out, or as measured (three digits). */
   core: number;
-  /** The load's resistance as Quantus reads it, where it is a result of an earlier part, not a rating. */
-  exactR?: string;
 }
 
-/** Values an exam gives the cable's task: the supply's voltage, and the load's resistance carried from an earlier part. */
+/**
+ * Values an exam gives the cable's task: the supply's voltage, and its inner resistance carried
+ * from an earlier part, the battery being a real one. The load is then rated at the scenario's
+ * voltage, not the supply's.
+ */
 export interface LinePins {
   u?: number;
-  r?: number;
+  ri?: number;
 }
 
 /** The specific resistance of `metal` at `temp` °C, Ω·mm²/m. */
@@ -167,9 +182,10 @@ export const rhoAt = (metal: Metal, temp: number) => significant(METALS[metal].r
 export function drawLine(random: Random, scenario: Scenario, given: string, pins: LinePins = {}): Drawn {
   return drawUntil(
     () => {
-      const u = pins.u ?? random.pick(scenario.u);
-      const drawnP = stepped(random, ...scenario.power);
-      const p = pins.r ? significant((u * u) / pins.r, 12) : drawnP;
+      const nominal = random.pick(scenario.u);
+      const u = pins.u ?? nominal;
+      const rated = u === nominal ? undefined : nominal;
+      const p = stepped(random, ...scenario.power);
       const length = stepped(random, ...scenario.length);
       const area = random.pick(scenario.areas);
       // An ohmmeter measures a cable lying in the cool shed: at 20 °C.
@@ -177,11 +193,11 @@ export function drawLine(random: Random, scenario: Scenario, given: string, pins
       const rho = rhoAt(scenario.metal, temp);
       const exact = (rho * length) / area;
       const core = given === 'measured' ? significant(exact, 3) : significant(exact, 12);
-      const r = pins.r ?? significant((u * u) / p, 12);
-      return { u, p, r, length, area, temp, metal: scenario.metal, rho, core, ...(pins.r ? { exactR: engine(ohms(pins.r)) } : {}) };
+      const r = significant((nominal * nominal) / p, 12);
+      return { u, ...(rated ? { rated } : {}), ...(pins.ri ? { ri: pins.ri } : {}), p, r, length, area, temp, metal: scenario.metal, rho, core };
     },
     (d) => {
-      const drop = (2 * d.core) / (2 * d.core + d.r);
+      const drop = (2 * d.core) / ((d.ri ?? 0) + 2 * d.core + d.r);
       // The cross-section that keeps 3 % is one a shop sells.
       const need = (2 * d.core * d.area * 0.97) / (0.03 * d.r);
       return drop > 0.01 && drop < 0.15 && need <= CROSS_SECTIONS[CROSS_SECTIONS.length - 1];
@@ -189,14 +205,39 @@ export function drawLine(random: Random, scenario: Scenario, given: string, pins
   );
 }
 
-/** The load's resistance as Quantus reads it. */
-const loadOf = (d: Drawn) => d.exactR ?? `\\frac{(${engine(volts(d.u))})^2}{${engine(watts(d.p))}}`;
+/** The load's resistance as Quantus reads it, from its rating. */
+export const loadOf = (d: Drawn) => `\\frac{(${engine(volts(d.rated ?? d.u))})^2}{${engine(watts(d.p))}}`;
+/** The load as the text gives it: by its rating plate. */
+const ratedLoad = (d: Drawn) => ({ ratedU: engine(volts(d.rated ?? d.u)), ratedP: engine(watts(d.p)) });
 
-/** A core as the circuit has it: of its material, length, cross-section and temperature, or measured. */
-function core(id: string, from: { x: number; y: number }, to: { x: number; y: number }, d: Drawn, given: string): EditorElement {
-  const ends = { x: from.x, y: from.y, x2: to.x, y2: to.y, rotation: 0 };
-  if (given === 'measured') return { id, kind: 'wire', ...ends, rOverride: engine(ohms(d.core)) };
-  return { id, kind: 'wire', ...ends, material: d.metal, length: `${d.length}m`, area: `${d.area}mm^2`, temp: `${d.temp}°C` };
+/** The battery's inner resistance, in series with its source voltage where it is a real one. */
+export const INNER = 'Ri';
+
+/** The supply: the source voltage, and the inner resistance in series where it is a real source. */
+const supplyOf = (d: Drawn) => {
+  const source = { id: SOURCE, kind: 'voltageSource' as const, u: engine(volts(d.u)) };
+  return d.ri ? series([part(source), part({ id: INNER, kind: 'resistor', r: engine(ohms(d.ri)) })], { id: 'source' }) : part(source, { id: 'source' });
+};
+
+/** A core's resistance as Quantus reads it, ρ·l/A: of `rho` in Ω·mm²/m, `length` in m and `area` in mm². */
+export const coreOhms = (rho: number, length: number | string, area: number) =>
+  `\\frac{${rho}\\,\\Omega\\cdot\\mathrm{mm^2}/\\mathrm{m}\\cdot ${length}\\,\\mathrm{m}}{${area}\\,\\mathrm{mm^2}}`;
+
+/** A core's resistance in the circuit: of its metal at its temperature, its length and cross-section, or as measured. */
+const coreValue = (d: Drawn, given: string) => (given === 'measured' ? engine(ohms(d.core)) : coreOhms(d.rho, d.length, d.area));
+
+/**
+ * A core as the circuit has it, from `from` to `to`: a resistor in the middle, as the learner draws
+ * it, with ideal leads to its ends.
+ */
+function core(id: string, from: { x: number; y: number }, to: { x: number; y: number }, d: Drawn, given: string): EditorElement[] {
+  const mid = (from.x + to.x) / 2;
+  const toward = Math.sign(to.x - from.x);
+  return [
+    { id: `${id}a`, kind: 'wire', x: from.x, y: from.y, x2: mid - toward * HALF, y2: from.y, rotation: 0 },
+    { id, kind: 'resistor', x: mid, y: from.y, rotation: toward < 0 ? 180 : 0, r: coreValue(d, given) },
+    { id: `${id}b`, kind: 'wire', x: mid + toward * HALF, y: from.y, x2: to.x, y2: to.y, rotation: 0 },
+  ];
 }
 
 /** How far a core starts from the supply's and the load's terminals, drawing units. */
@@ -204,7 +245,7 @@ const INSET = 140;
 
 /** The circuit: the supply on the left, the load on the right, the cores at the top and the bottom. */
 export function lineCircuit(d: Drawn, given: string) {
-  const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }), part({ id: LOAD, kind: 'resistor', r: loadOf(d) }, { id: 'load' }), {
+  const circuit = loop(supplyOf(d), part({ id: LOAD, kind: 'resistor', ...ratedLoad(d) }, { id: 'load' }), {
     across: 520,
   });
   const ys = circuit.elements.filter((e) => e.kind === 'wire' && e.y === e.y2 && e.x !== e.x2).map((e) => e.y);
@@ -217,8 +258,8 @@ export function lineCircuit(d: Drawn, given: string) {
     const [from, to] = [{ x: e.x + toward, y: e.y }, { x: e.x2! - toward, y: e.y }];
     return [
       { ...e, x2: from.x, y2: from.y },
-      core(e.y === top ? CORES[0] : CORES[1], from, to, d, given),
-      { ...e, id: `${e.id}b`, x: to.x, y: to.y },
+      ...core(e.y === top ? CORES[0] : CORES[1], from, to, d, given),
+      { ...e, id: `${e.id}c`, x: to.x, y: to.y },
     ];
   });
   return { elements, frames: circuit.frames };
@@ -255,8 +296,8 @@ const LINE_CARD: InfoCard = {
       de: 'Kupfer hat $\\rho = 0{,}0172\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$, Aluminium $0{,}0282\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$ (bei 20 °C).',
     },
     {
-      en: 'The current goes out through one core and back through the other: a cable of length $l$ is $2l$ of wire, in series with the load. What the cores take is missing at the load: the voltage drop.',
-      de: 'Der Strom fließt durch eine Ader hin und durch die andere zurück: Ein Kabel der Länge $l$ ist $2l$ Draht, in Reihe mit der Last. Was die Adern nehmen, fehlt an der Last: der Spannungsfall.',
+      en: 'The current goes out through one core and back through the other: a cable of length $l$ is $2l$ of wire, in series with the load. What drops across the cores is missing at the load: the voltage drop.',
+      de: 'Der Strom fließt durch eine Ader hin und durch die andere zurück: Ein Kabel der Länge $l$ ist $2l$ Draht, in Reihe mit der Last. Was an den Adern abfällt, fehlt an der Last: der Spannungsabfall.',
     },
   ],
   formula: 'R = \\frac{\\rho \\cdot l}{A} \\qquad \\Delta U = 2 R \\cdot I \\qquad U_L = U - \\Delta U',
@@ -276,16 +317,16 @@ const TEMPERATURE_CARD: InfoCard = {
 
 /** A1: the cable's model, among small pictures: both cores in series with the load. */
 function modelStation(random: Random, d: Drawn): Station {
-  const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) });
-  const load = part({ id: LOAD, kind: 'resistor', r: loadOf(d) });
+  const supply = supplyOf(d);
+  const load = part({ id: LOAD, kind: 'resistor', ...ratedLoad(d) });
   const r = (id: string) => part({ id, kind: 'resistor', r: engine(ohms(d.core)) });
   const options: ChoiceOption[] = [
-    { id: 'both', text: { en: 'A resistance for each core, in series with the load', de: 'Ein Widerstand je Ader, in Reihe mit der Last' }, picture: loop(supply, series([r('L2'), load, r('L1')])).elements, right: true },
+    { id: 'both', text: { en: 'A resistance for each core, in series with the load', de: 'Ein Widerstand je Ader, in Reihe mit der Last' }, picture: loop(supply, series([r(CORES[1]), load, r(CORES[0])])).elements, right: true },
     {
       id: 'one',
       text: { en: 'One resistance for the cable', de: 'Ein Widerstand für das Kabel' },
-      picture: loop(supply, series([load, r('L1')])).elements,
-      why: { en: 'The current runs out and back: both cores take their share.', de: 'Der Strom fließt hin und zurück: Beide Adern nehmen ihren Teil.' },
+      picture: loop(supply, series([load, r(CORES[0])])).elements,
+      why: { en: 'The current runs out and back: part of the voltage drops across each core.', de: 'Der Strom fließt hin und zurück: An jeder Ader fällt ein Teil der Spannung ab.' },
     },
     {
       id: 'ideal',
@@ -296,7 +337,7 @@ function modelStation(random: Random, d: Drawn): Station {
     {
       id: 'parallel',
       text: { en: 'A resistance beside the load', de: 'Ein Widerstand neben der Last' },
-      picture: loop(supply, { parallel: [load, r('L1')] }).elements,
+      picture: loop(supply, { parallel: [load, r(CORES[0])] }).elements,
       why: { en: 'The cores lie in the path of the current, not beside it: in series.', de: 'Die Adern liegen im Weg des Stroms, nicht daneben: in Reihe.' },
     },
   ];
@@ -317,10 +358,11 @@ function modelStation(random: Random, d: Drawn): Station {
 }
 
 /** A5: the supply and the load's rating, the cable's length (unless measured) and cross-section, a core as measured. */
-function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p', string>) => string, de: (v: Record<'u' | 'p', string>) => string) => Localized): Given[] {
+function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p' | 'n', string>) => string, de: (v: Record<'u' | 'p' | 'n', string>) => string) => Localized): Given[] {
   const both = (text: (language: Language) => string): Localized => ({ en: text('en'), de: text('de') });
   return [
-    { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
+    d.ri ? { id: 'U', symbol: 'U_q', names: ['U_q', 'U_0', 'U'], value: say((v) => v.u, (v) => v.u) } : { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
+    ...(d.rated ? [{ id: 'UN', symbol: 'U_N', value: say((v) => v.n, (v) => v.n) }] : []),
     { id: 'P', symbol: 'P', names: ['P', 'P_N'], value: say((v) => v.p, (v) => v.p) },
     ...(measured ? [] : [{ id: 'l', symbol: 'l', value: both((language) => `${num(d.length, language)}\\,\\mathrm{m}`) }]),
     { id: 'A', symbol: 'A', names: ['A', 'q'], value: both((language) => `${num(d.area, language)}\\,\\mathrm{mm^2}`) },
@@ -343,28 +385,33 @@ export function makeLine(random: Random, given: string): Worksheet {
 
 /**
  * The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too.
- * `from`: the letter of the exam's part the load's resistance $R_L$ was worked out in.
+ * `from`: the letter of the exam's part the battery's inner resistance $R_i$ was worked out in,
+ * where `d` has one.
  */
 export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn, from?: string): Worksheet {
   const circuit = lineCircuit(d, given);
-  const say = writer({ u: volts(d.u), p: watts(d.p) });
-  const rated = from
+  const say = writer({ u: volts(d.u), p: watts(d.p), n: volts(d.rated ?? d.u) });
+  const rated = d.ri
     ? say(
-        (v) => `${capital(scenario.loadName.en)} is the load $R_L$ from ${from}); the supply gives $U = ${v.u}$.`,
-        (v) => `${capital(scenario.loadName.de)} ist der Lastwiderstand $R_L$ aus ${from}); die Versorgung liefert $U = ${v.u}$.`,
+        (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.n}$. Supply: the ${scenario.source.en.toLowerCase()} from ${from}), $U_q = ${v.u}$, with its inner resistance $R_i$ from ${from}).`,
+        (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.n}$ ausgelegt. Versorgung: ${scenario.source.de} aus ${from}), $U_q = ${v.u}$, mit dem Innenwiderstand $R_i$ aus ${from}).`,
       )
     : say(
         (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.u}$; the supply gives $U = ${v.u}$.`,
         (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
       );
   const measured = given === 'measured';
+  const both = (text: string): Localized => ({ en: text, de: text });
+  // With a real battery, its inner resistance takes its share too.
+  const currentFormula = d.ri ? '$I = \\frac{U_q}{R_i + 2R + R_L}$' : '$I = \\frac{U}{2R + R_L}$';
+  const loadFormula = d.ri ? 'U_L = U_q - (R_i + 2R) \\cdot I' : 'U_L = U - 2R \\cdot I';
   const rhoText = (language: Language) => `${num(d.rho, language)}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}`;
 
   const coreStation: Station = {
     id: 'core',
     kind: 'A10',
     title: { en: 'Resistance of one core', de: 'Widerstand einer Ader' },
-    question: { en: 'Which resistance does one core of the cable have?', de: 'Welchen Widerstand hat eine Ader des Kabels?' },
+    question: { en: 'What resistance does one core of the cable have?', de: 'Welchen Widerstand hat eine Ader des Kabels?' },
     check: { type: 'value', part: CORES[0], quantity: 'resistance' },
     placeholder: '0.5Ohm',
     after: ['model'],
@@ -372,7 +419,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     hints: [
       { text: { en: 'What makes a wire’s resistance?', de: 'Wovon hängt der Widerstand eines Drahts ab?' }, card: 'line' },
       d.temp !== 20
-        ? { text: { en: 'Its metal, length and cross-section; and it is warm, which raises $\\rho$.', de: 'Von Metall, Länge und Querschnitt; und es ist warm, was $\\rho$ erhöht.' }, card: 'temperature' }
+        ? { text: { en: 'Its metal, length and cross-section; and it is warm, which raises $\\rho$.', de: 'Von Metall, Länge und Querschnitt; und das Kabel ist warm, was $\\rho$ erhöht.' }, card: 'temperature' }
         : { text: { en: 'Its metal, length and cross-section.', de: 'Von Metall, Länge und Querschnitt.' }, card: 'line' },
       { text: { en: `$R = \\frac{\\rho \\cdot l}{A}$ with $\\rho = ${rhoText('en')}$`, de: `$R = \\frac{\\rho \\cdot l}{A}$ mit $\\rho = ${rhoText('de')}$` } },
     ],
@@ -382,35 +429,43 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     id: 'current',
     kind: 'A10',
     title: { en: 'Current $I$', de: 'Strom $I$' },
-    question: { en: 'Which current flows through the cable?', de: 'Welcher Strom fließt durch das Kabel?' },
+    question: { en: 'What current flows through the cable?', de: 'Welcher Strom fließt durch das Kabel?' },
     check: { type: 'value', part: LOAD, quantity: 'current' },
     placeholder: PLACEHOLDER.current,
     after: [measured ? 'model' : 'core'],
     cards: ['series', 'ohm'],
     hints: [
       { text: { en: 'What does the current pass on its way?', de: 'Was durchfließt der Strom auf seinem Weg?' } },
-      from
-        ? { text: { en: `Both cores and the load, in series; the load’s resistance $R_L$ is your result from ${from}).`, de: `Beide Adern und die Last, in Reihe; der Widerstand der Last $R_L$ ist dein Ergebnis aus ${from}).` }, card: 'series' }
+      d.ri
+        ? {
+            text: {
+              en: `The battery’s inner resistance $R_i$ from ${from}), both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U_N^2}{P}$.`,
+              de: `Der Innenwiderstand $R_i$ der Batterie aus ${from}), beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U_N^2}{P}$.`,
+            },
+            card: 'series',
+          }
         : { text: { en: 'Both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U^2}{P}$.', de: 'Beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U^2}{P}$.' }, card: 'series' },
-      { text: { en: '$I = \\frac{U}{2R + R_L}$', de: '$I = \\frac{U}{2R + R_L}$' }, card: 'ohm' },
+      { text: both(currentFormula), card: 'ohm' },
     ],
-    solution: { en: '$I = \\frac{U}{2R + R_L}$', de: '$I = \\frac{U}{2R + R_L}$' },
+    solution: both(currentFormula),
   };
   const atLoad: Station = {
     id: 'load-voltage',
     kind: 'A10',
     title: { en: 'Voltage at the load', de: 'Spannung an der Last' },
-    question: { en: `Which voltage does ${scenario.loadName.en} get?`, de: `Welche Spannung bekommt ${scenario.loadName.de}?` },
+    question: { en: `What voltage is left across ${scenario.loadName.en}?`, de: `Welche Spannung liegt noch an der Last (${scenario.load.de})?` },
     check: { type: 'value', part: LOAD, quantity: 'voltage' },
     placeholder: PLACEHOLDER.voltage,
     after: ['current'],
     cards: ['line'],
     hints: [
-      { text: { en: 'What do the two cores take of the supply?', de: 'Was nehmen die beiden Adern von der Versorgung?' } },
-      { text: { en: 'The drop $\\Delta U = 2R \\cdot I$.', de: 'Den Spannungsfall $\\Delta U = 2R \\cdot I$.' }, card: 'line' },
-      { text: { en: '$U_L = U - 2R \\cdot I$, or $R_L \\cdot I$.', de: '$U_L = U - 2R \\cdot I$, oder $R_L \\cdot I$.' } },
+      { text: { en: 'How much of the supply voltage drops across the two cores?', de: 'Wie viel der Versorgungsspannung fällt an den beiden Adern ab?' } },
+      d.ri
+        ? { text: { en: 'The drop $\\Delta U = 2R \\cdot I$, and $R_i \\cdot I$ inside the battery.', de: 'Der Spannungsabfall $\\Delta U = 2R \\cdot I$, dazu $R_i \\cdot I$ in der Batterie.' }, card: 'line' }
+        : { text: { en: 'The drop $\\Delta U = 2R \\cdot I$.', de: 'Der Spannungsabfall $\\Delta U = 2R \\cdot I$.' }, card: 'line' },
+      { text: both(`$${loadFormula}$, or $R_L \\cdot I$.`) },
     ],
-    solution: { en: '$U_L = U - 2R \\cdot I = R_L \\cdot I$', de: '$U_L = U - 2R \\cdot I = R_L \\cdot I$' },
+    solution: both(`$${loadFormula} = R_L \\cdot I$`),
   };
   const rho20 = METALS[d.metal].rho;
   const length: Station = {
@@ -434,7 +489,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   const sheet: Worksheet = {
     id: 'line',
     family: 'B3',
-    title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsfall' },
+    title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${rated.en} ${cableText(d, given, 'en')}`, de: `${scenario.setting.de} ${rated.de} ${cableText(d, given, 'de')}` },
     tasks: [
@@ -442,19 +497,31 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       measured
         ? { en: 'Calculate the current, the voltage at the load and the cable’s length.', de: 'Berechnen Sie den Strom, die Spannung an der Last und die Länge des Kabels.' }
         : { en: 'Calculate a core’s resistance, the current and the voltage at the load.', de: 'Berechnen Sie den Widerstand einer Ader, den Strom und die Spannung an der Last.' },
-      { en: 'Choose a cable that keeps the drop within 3 %.', de: 'Wählen Sie ein Kabel, das den Spannungsfall unter 3 % hält.' },
+      { en: 'Choose a cable that keeps the drop within 3 %.', de: 'Wählen Sie ein Kabel, das den Spannungsabfall unter 3 % hält.' },
     ],
     circuit: circuit.elements,
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
       { ...circuit.frames.find((f) => f.id === 'load')!, label: scenario.load },
-      { id: 'out', label: { en: 'Core out', de: 'Hinleiter' }, members: [CORES[0]], terminals: [], closed: false },
-      { id: 'back', label: { en: 'Core back', de: 'Rückleiter' }, members: [CORES[1]], terminals: [], closed: false },
+      { id: 'out', label: CORE_LABELS.out, members: [CORES[0]], terminals: [], closed: false },
+      { id: 'back', label: CORE_LABELS.back, members: [CORES[1]], terminals: [], closed: false },
     ],
     frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
+    // A27: the text gives a core's material, length and cross-section, not its resistance: the learner
+    // draws each core as a resistor, with the value they work out or none.
+    ...(measured ? {} : { open: [...CORES] }),
+    drawNote: measured
+      ? {
+          en: 'Each core of the cable is a resistor of its own, with the value the ohmmeter shows: draw each as a resistor and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
+          de: 'Jede Ader des Kabels ist ein Widerstand für sich, mit dem Wert, den das Ohmmeter zeigt: Zeichne jede als Widerstand und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
+        }
+      : {
+          en: 'Each core of the cable is a resistor of its own: draw each as a resistor, without a value (or with the one you work out), and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
+          de: 'Jede Ader des Kabels ist ein Widerstand für sich: Zeichne jede als Widerstand, ohne Wert (oder mit dem, den du ausrechnest), und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
+        },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say).filter((g) => !from || g.id !== 'P')), askedStation(askedOf(measured)), modelStation(random, d)] },
+      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
     ],
     further: [
@@ -463,8 +530,8 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
             id: 'cold',
             kind: 'A22',
             title: { en: 'A cold night', de: 'Eine kalte Nacht' },
-            question: { en: 'At night the cable cools to −10 °C. Which resistance does one core have now?', de: 'Nachts kühlt das Kabel auf −10 °C ab. Welchen Widerstand hat eine Ader jetzt?' },
-            check: { type: 'value', part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { temp: '-10°C' } })) },
+            question: { en: 'At night the cable cools to −10 °C. What resistance does one core have now?', de: 'Nachts kühlt das Kabel auf −10 °C ab. Welchen Widerstand hat eine Ader jetzt?' },
+            check: { type: 'value', part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { r: coreOhms(rhoAt(d.metal, -10), d.length, d.area) } })) },
             placeholder: '0.5Ohm',
             after: ['core'],
             cards: ['temperature'],
@@ -479,12 +546,12 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
             id: 'longer',
             kind: 'A22',
             title: { en: 'Twice as long', de: 'Doppelt so lang' },
-            question: { en: `The cable is swapped for one twice as long. Which voltage does ${scenario.loadName.en} get now?`, de: `Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung bekommt ${scenario.loadName.de} jetzt?` },
+            question: { en: `The cable is swapped for one twice as long. What voltage is left across ${scenario.loadName.en} now?`, de: `Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung liegt jetzt noch an der Last (${scenario.load.de})?` },
             check: {
               type: 'value',
               part: LOAD,
               quantity: 'voltage',
-              changes: CORES.map((id) => ({ part: id, set: measured ? { rOverride: `2\\cdot ${engine(ohms(d.core))}` } : { length: `${2 * d.length}m` } })),
+              changes: CORES.map((id) => ({ part: id, set: { r: measured ? `2\\cdot ${engine(ohms(d.core))}` : coreOhms(d.rho, 2 * d.length, d.area) } })),
             },
             placeholder: PLACEHOLDER.voltage,
             after: ['load-voltage'],
@@ -500,7 +567,9 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     cards: [LINE_CARD, TEMPERATURE_CARD, SERIES_CARD, OHM, QUANTITIES],
   };
 
-  // A19 and A21, after the rest is drawn.
+  // A19 and A21, after the rest is drawn. They take the supply as ideal: a real battery's sheet (an
+  // exam's) has none.
+  if (d.ri) return sheet;
   const r = d.r;
   // The length at which the drop is 3 %: 2ρl/A = 0.03/0.97 · R_L.
   const longest = significant((0.03 / 0.97) * r * d.area / (2 * coreRho), 12);
@@ -518,10 +587,10 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         id: 'explore',
         title: { en: 'Lengthen the cable', de: 'Das Kabel verlängern' },
         question: {
-          en: 'Change the cable’s length with the slider: the figure and the plot of the load’s voltage follow. Up to which length does the load get at least 97 % of the supply?',
-          de: 'Ändere die Kabellänge mit dem Schieberegler: Schaltbild und Diagramm der Spannung an der Last folgen. Bis zu welcher Länge bekommt die Last mindestens 97 % der Versorgung?',
+          en: 'Change the cable’s length with the slider: the figure and the plot of the load’s voltage follow. Up to which length is at least 97 % of the supply voltage across the load?',
+          de: 'Ändere die Kabellänge mit dem Schieberegler: Schaltbild und Diagramm der Spannung an der Last folgen. Bis zu welcher Länge liegen an der Last mindestens 97 % der Versorgungsspannung?',
         },
-        slider: { part: CORES[0], also: [CORES[1]], field: 'length', symbol: 'l', unit: 'm', min: step, max, step, start: d.length },
+        slider: { part: CORES[0], also: [CORES[1]], field: 'r', template: coreOhms(d.rho, '{x}', d.area), symbol: 'l', unit: 'm', min: step, max, step, start: d.length },
         plot: {
           latex: `\\frac{${d.u}\\cdot ${r}}{${r} + \\frac{2\\cdot ${coreRho}\\cdot x}{${d.area}}}`,
           x: { symbol: 'l', unit: 'm', min: 0, max },
@@ -532,9 +601,9 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         after: ['load-voltage'],
         cards: ['line'],
         hints: [
-          { text: { en: 'Which voltage is 97 % of the supply?', de: 'Welche Spannung sind 97 % der Versorgung?' } },
+          { text: { en: 'What voltage is 97 % of the supply?', de: 'Welche Spannung sind 97 % der Versorgung?' } },
           { text: { en: 'Find where the curve falls to that height, and read the length below it.', de: 'Suche, wo die Kurve auf diese Höhe fällt, und lies die Länge darunter ab.' } },
-          { text: { en: 'Or work it out: the cores may take $\\frac{3}{97}$ of what the load takes, $2R = \\frac{0.03}{0.97} R_L$.', de: 'Oder rechne: Die Adern dürfen $\\frac{3}{97}$ dessen nehmen, was die Last nimmt, $2R = \\frac{0{,}03}{0{,}97} R_L$.' }, card: 'line' },
+          { text: { en: 'Or work it out: across the cores may drop $\\frac{3}{97}$ of the voltage across the load, $2R = \\frac{0.03}{0.97} R_L$.', de: 'Oder rechne: An den Adern dürfen $\\frac{3}{97}$ der Spannung an der Last abfallen, $2R = \\frac{0{,}03}{0{,}97} R_L$.' }, card: 'line' },
         ],
         solution: { en: '$l = \\frac{0.03}{0.97} \\cdot R_L \\cdot \\frac{A}{2\\rho}$', de: '$l = \\frac{0{,}03}{0{,}97} \\cdot R_L \\cdot \\frac{A}{2\\rho}$' },
       }),
@@ -542,24 +611,24 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   // The cross-section that keeps the drop within 3 % at this length: 2ρl/A ≤ 0.03/0.97 · R_L.
   const cableLength = measured ? (d.core * d.area) / rho20 : d.length;
   const need = significant((2 * coreRho * cableLength * 0.97) / (0.03 * r), 12);
-  const better = { en: 'That one keeps the drop low, but a thinner one does too, and costs less.', de: 'Dieses hält den Spannungsfall klein, aber ein dünneres tut es auch und kostet weniger.' };
+  const better = { en: 'That one keeps the drop low, but a thinner one does too, and costs less.', de: 'Dieses hält den Spannungsabfall klein, aber ein dünneres tut es auch und kostet weniger.' };
   stations.push(
     componentStation({
       id: 'rating',
       title: { en: 'A better cable', de: 'Ein besseres Kabel' },
       question: {
         en: `Which cross-section is the smallest that keeps the drop within 3 % of the supply, at the same length and of ${METALS[d.metal].name.en}?`,
-        de: `Welcher Querschnitt ist der kleinste, der den Spannungsfall unter 3 % der Versorgung hält, bei gleicher Länge und aus ${METALS[d.metal].name.de}?`,
+        de: `Welcher Querschnitt ist der kleinste, der den Spannungsabfall unter 3 % der Versorgung hält, bei gleicher Länge und aus ${METALS[d.metal].name.de}?`,
       },
       ratings: CROSS_SECTIONS,
       need,
       unit: 'mm^2',
-      why: { low: { en: 'Too thin: the cores still take more than 3 %.', de: 'Zu dünn: Die Adern nehmen noch mehr als 3 %.' }, high: better, best: better },
+      why: { low: { en: 'Too thin: more than 3 % still drops across the cores.', de: 'Zu dünn: An den Adern fallen noch mehr als 3 % ab.' }, high: better, best: better },
       after: ['load-voltage'],
       cards: ['line'],
       hints: [
         { text: { en: 'How large may the two cores together be, against the load?', de: 'Wie groß dürfen beide Adern zusammen sein, gemessen an der Last?' } },
-        { text: { en: 'They may take 3 % of the supply, the load 97 %: $2R \\le \\frac{0.03}{0.97} R_L$.', de: 'Sie dürfen 3 % der Versorgung nehmen, die Last 97 %: $2R \\le \\frac{0{,}03}{0{,}97} R_L$.' }, card: 'line' },
+        { text: { en: '3 % of the supply voltage may drop across them, 97 % across the load: $2R \\le \\frac{0.03}{0.97} R_L$.', de: 'An ihnen dürfen 3 % der Versorgungsspannung abfallen, an der Last 97 %: $2R \\le \\frac{0{,}03}{0{,}97} R_L$.' }, card: 'line' },
         { text: { en: '$A \\ge \\frac{2 \\rho l}{\\frac{0.03}{0.97} R_L}$; take the next cross-section up.', de: '$A \\ge \\frac{2 \\rho l}{\\frac{0{,}03}{0{,}97} R_L}$; nimm den nächstgrößeren Querschnitt.' } },
       ],
       solution: { en: 'The smallest cross-section of at least $\\frac{2 \\rho l \\cdot 0.97}{0.03 \\cdot R_L}$.', de: 'Der kleinste Querschnitt von mindestens $\\frac{2 \\rho l \\cdot 0{,}97}{0{,}03 \\cdot R_L}$.' },
@@ -572,7 +641,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
 export const LINE: WorksheetGenerator = {
   id: 'line',
   family: 'B3',
-  title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsfall' },
+  title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
   given: GIVEN,
   make: makeLine,
 };

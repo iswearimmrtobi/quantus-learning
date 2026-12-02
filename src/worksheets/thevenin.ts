@@ -48,7 +48,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'sensor',
     setting: {
       en: 'A temperature sensor $R_2$ sits under a fixed resistor $R_1$; the input of a measuring device $R_L$ reads the voltage across the sensor.',
-      de: 'Ein Temperatursensor $R_2$ sitzt unter einem festen Widerstand $R_1$; der Eingang eines Messgeräts $R_L$ liest die Spannung am Sensor.',
+      de: 'Ein Temperatursensor $R_2$ sitzt unter einem festen Widerstand $R_1$; der Eingang eines Messgeräts $R_L$ misst die Spannung am Sensor.',
     },
     network: { en: 'Sensor circuit', de: 'Sensorschaltung' },
     load: { en: 'Input', de: 'Eingang' },
@@ -98,7 +98,7 @@ export const SCENARIOS: Scenario[] = [
     id: 'transmitter',
     setting: {
       en: 'A pressure transmitter drives a current $I_q$ down a long cable $R_1$; a measuring resistor $R_2$ turns it into a voltage, which a display $R_L$ reads.',
-      de: 'Ein Drucktransmitter treibt einen Strom $I_q$ durch ein langes Kabel $R_1$; ein Messwiderstand $R_2$ macht daraus eine Spannung, die eine Anzeige $R_L$ liest.',
+      de: 'Ein Drucktransmitter treibt einen Strom $I_q$ durch ein langes Kabel $R_1$; ein Messwiderstand $R_2$ macht daraus eine Spannung, die eine Anzeige $R_L$ anzeigt.',
     },
     network: { en: 'Transmitter and cable', de: 'Transmitter und Kabel' },
     load: { en: 'Display', de: 'Anzeige' },
@@ -178,8 +178,8 @@ const THEVENIN_CARD: InfoCard = {
   title: { en: 'Equivalent voltage source (Thévenin)', de: 'Ersatzspannungsquelle (Thévenin)' },
   body: [
     {
-      en: 'Any network of sources and resistors, seen from two terminals A and B, acts like one voltage source $U_0$ with one resistance $R_i$ in series. Whatever load is put on A and B gets the same current from both.',
-      de: 'Jedes Netz aus Quellen und Widerständen wirkt, von zwei Klemmen A und B aus gesehen, wie eine Spannungsquelle $U_0$ mit einem Widerstand $R_i$ in Reihe. Jede Last an A und B bekommt von beiden denselben Strom.',
+      en: 'Any network of sources and resistors, seen from two terminals A and B, acts like one voltage source $U_0$ with one resistance $R_i$ in series. Any load on A and B draws the same current from both.',
+      de: 'Jedes Netz aus Quellen und Widerständen wirkt, von zwei Klemmen A und B aus gesehen, wie eine Spannungsquelle $U_0$ mit einem Widerstand $R_i$ in Reihe. Durch jede Last an A und B fließt bei beiden derselbe Strom.',
     },
     {
       en: '$U_0$ is the voltage between A and B with nothing on them (open circuit). $R_i$ is the resistance between A and B with every source set to zero: a voltage source becomes a wire, a current source a gap.',
@@ -194,8 +194,8 @@ const NORTON_CARD: InfoCard = {
   title: { en: 'Equivalent current source (Norton)', de: 'Ersatzstromquelle (Norton)' },
   body: [
     {
-      en: 'The same network acts just as well like a current source $I_k$ with $R_i$ beside it. $I_k$ is the current through a wire joining A and B (short circuit); $R_i$ is the same as for Thévenin.',
-      de: 'Dasselbe Netz wirkt ebenso wie eine Stromquelle $I_k$ mit $R_i$ daneben. $I_k$ ist der Strom durch einen Draht zwischen A und B (Kurzschluss); $R_i$ ist derselbe wie bei Thévenin.',
+      en: 'The same network acts just as well like a current source $I_k$ with $R_i$ in parallel. $I_k$ is the current through a wire joining A and B (short circuit); $R_i$ is the same as for Thévenin.',
+      de: 'Dasselbe Netz wirkt ebenso wie eine Stromquelle $I_k$ mit $R_i$ parallel dazu. $I_k$ ist der Strom durch einen Draht zwischen A und B (Kurzschluss); $R_i$ ist derselbe wie bei Thévenin.',
     },
   ],
   formula: 'I_k = \\frac{U_0}{R_i} \\qquad I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}',
@@ -221,7 +221,7 @@ function modelStation(random: Random): Station {
   const RL = part({ id: 'RL', kind: 'resistor' });
   const options: ChoiceOption[] = [
     { id: 'thevenin', text: { en: '$U_0$ with $R_i$ in series', de: '$U_0$ mit $R_i$ in Reihe' }, picture: loop(U0, series([RL, Ri])).elements, right: true },
-    { id: 'norton', text: { en: '$I_k$ with $R_i$ beside it', de: '$I_k$ mit $R_i$ daneben' }, picture: loop(Ik, parallel([Ri, RL])).elements, right: true },
+    { id: 'norton', text: { en: '$I_k$ with $R_i$ in parallel', de: '$I_k$ mit $R_i$ parallel' }, picture: loop(Ik, parallel([Ri, RL])).elements, right: true },
     {
       id: 'ideal',
       text: { en: '$U_0$ alone', de: '$U_0$ allein' },
@@ -230,9 +230,9 @@ function modelStation(random: Random): Station {
     },
     {
       id: 'beside',
-      text: { en: '$U_0$ with $R_i$ beside it', de: '$U_0$ mit $R_i$ daneben' },
+      text: { en: '$U_0$ with $R_i$ in parallel', de: '$U_0$ mit $R_i$ parallel' },
       picture: loop(U0, parallel([Ri, RL])).elements,
-      why: { en: 'A resistance beside an ideal voltage source changes nothing at the load: it must lie in series.', de: 'Ein Widerstand neben einer idealen Spannungsquelle ändert an der Last nichts: Er muss in Reihe liegen.' },
+      why: { en: 'A resistance in parallel with an ideal voltage source changes nothing at the load: it must lie in series.', de: 'Ein Widerstand parallel zu einer idealen Spannungsquelle ändert an der Last nichts: Er muss in Reihe liegen.' },
     },
   ];
   return {
@@ -249,9 +249,9 @@ function modelStation(random: Random): Station {
     hints: [
       { text: { en: 'What does the load notice of the network?', de: 'Was merkt die Last vom Netz?' } },
       { text: { en: 'A voltage that sags as more current is drawn: a source with an inner resistance.', de: 'Eine Spannung, die sinkt, je mehr Strom gezogen wird: eine Quelle mit Innenwiderstand.' }, card: 'thevenin' },
-      { text: { en: 'That can be a voltage source with $R_i$ in series, or a current source with $R_i$ beside it.', de: 'Das kann eine Spannungsquelle mit $R_i$ in Reihe sein, oder eine Stromquelle mit $R_i$ daneben.' }, card: 'norton' },
+      { text: { en: 'That can be a voltage source with $R_i$ in series, or a current source with $R_i$ in parallel.', de: 'Das kann eine Spannungsquelle mit $R_i$ in Reihe sein, oder eine Stromquelle mit $R_i$ parallel dazu.' }, card: 'norton' },
     ],
-    solution: { en: 'Both equivalent sources: $U_0$ with $R_i$ in series, and $I_k$ with $R_i$ beside it.', de: 'Beide Ersatzquellen: $U_0$ mit $R_i$ in Reihe, und $I_k$ mit $R_i$ daneben.' },
+    solution: { en: 'Both equivalent sources: $U_0$ with $R_i$ in series, and $I_k$ with $R_i$ in parallel.', de: 'Beide Ersatzquellen: $U_0$ mit $R_i$ in Reihe, und $I_k$ mit $R_i$ parallel.' },
   };
 }
 
@@ -294,13 +294,13 @@ function orderStation(random: Random, scenario: Scenario, given: string): Statio
     id: 'order',
     kind: 'A23',
     title: { en: 'The method in order', de: 'Das Verfahren in Reihenfolge' },
-    question: { en: 'Put the steps of the method in the order you take them.', de: 'Bringe die Schritte des Verfahrens in die Reihenfolge, in der du sie gehst.' },
+    question: { en: 'Put the steps of the method in the order you take them.', de: 'Bringe die Schritte des Verfahrens in die Reihenfolge, in der du sie ausführst.' },
     check,
     cards: [scenario.second ? 'superposition' : norton ? 'norton' : 'thevenin'],
     hints: [
       { text: { en: 'What must be off before you look from A and B?', de: 'Was muss weg sein, bevor du von A und B aus schaust?' } },
       { text: { en: 'The load: the equivalent source is the network without it.', de: 'Die Last: Die Ersatzquelle ist das Netz ohne sie.' } },
-      { text: { en: 'The source value and $R_i$ may come in either order; the load comes back last.', de: 'Quellenwert und $R_i$ dürfen in beliebiger Reihenfolge kommen; die Last kommt zuletzt wieder dran.' } },
+      { text: { en: 'The source value and $R_i$ may come in either order; the load comes back last.', de: 'Quellenwert und $R_i$ dürfen in beliebiger Reihenfolge kommen; die Last wird zuletzt wieder angeschlossen.' } },
     ],
     solution: { en: 'In the order shown in the info card.', de: 'In der Reihenfolge der Infokarte.' },
   };
@@ -327,8 +327,8 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     kind: 'A10',
     title: norton ? { en: 'Short-circuit current $I_k$', de: 'Kurzschlussstrom $I_k$' } : { en: 'Open-circuit voltage $U_0$', de: 'Leerlaufspannung $U_0$' },
     question: norton
-      ? { en: 'A and B are joined by a wire. Which current flows through it?', de: 'A und B werden mit einem Draht verbunden. Welcher Strom fließt hindurch?' }
-      : { en: 'With the load taken off, which voltage lies between A and B?', de: 'Welche Spannung liegt zwischen A und B, wenn die Last abgenommen ist?' },
+      ? { en: 'A and B are joined by a wire. What current flows through it?', de: 'A und B werden mit einem Draht verbunden. Welcher Strom fließt hindurch?' }
+      : { en: 'With the load taken off, what voltage is there between A and B?', de: 'Welche Spannung liegt zwischen A und B, wenn die Last abgenommen ist?' },
     check: sourceCheck(asked, at, network),
     placeholder: norton ? PLACEHOLDER.current : PLACEHOLDER.voltage,
     after: ['model'],
@@ -341,7 +341,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
         ]
       : [
           { text: { en: 'With nothing on A and B, what does the network look like?', de: 'Wie sieht das Netz aus, wenn an A und B nichts hängt?' } },
-          { text: { en: scenario.second ? 'Two sources: work out each one’s share alone, then add.' : 'A divider, or a source into a resistor.', de: scenario.second ? 'Zwei Quellen: Rechne den Anteil jeder allein, dann addiere.' : 'Ein Teiler, oder eine Quelle in einen Widerstand.' }, card: scenario.second ? 'superposition' : 'thevenin' },
+          { text: { en: scenario.second ? 'Two sources: work out each one’s share alone, then add.' : 'A divider, or a source feeding a resistor.', de: scenario.second ? 'Zwei Quellen: Rechne den Anteil jeder allein, dann addiere.' : 'Ein Teiler, oder eine Quelle an einem Widerstand.' }, card: scenario.second ? 'superposition' : 'thevenin' },
           { text: { en: `$U_0 = ${scenario.formulas.voltage}$`, de: `$U_0 = ${scenario.formulas.voltage}$` } },
         ],
     solution: norton ? { en: `$I_k = ${scenario.formulas.current}$`, de: `$I_k = ${scenario.formulas.current}$` } : { en: `$U_0 = ${scenario.formulas.voltage}$`, de: `$U_0 = ${scenario.formulas.voltage}$` },
@@ -365,7 +365,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     id: 'resistance',
     kind: 'A10',
     title: { en: 'Internal resistance $R_i$', de: 'Innenwiderstand $R_i$' },
-    question: { en: 'Which resistance lies between A and B with every source set to zero?', de: 'Welcher Widerstand liegt zwischen A und B, wenn jede Quelle null gesetzt ist?' },
+    question: { en: 'What resistance is there between A and B with every source set to zero?', de: 'Welcher Widerstand liegt zwischen A und B, wenn jede Quelle null gesetzt ist?' },
     check: sourceCheck('resistance', at, network),
     placeholder: PLACEHOLDER.resistance,
     after: ['model'],
@@ -375,7 +375,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
       {
         text:
           scenario.source === 'current'
-            ? { en: 'A current source becomes a gap: what is in series with it carries nothing.', de: 'Eine Stromquelle wird zur Lücke: Was mit ihr in Reihe liegt, führt nichts.' }
+            ? { en: 'A current source becomes a gap: what is in series with it carries no current.', de: 'Eine Stromquelle wird zur Lücke: Was mit ihr in Reihe liegt, führt keinen Strom.' }
             : { en: 'A wire: then look from A and B at what is left, in series and in parallel.', de: 'Ein Draht: Dann sieh von A und B aus, was übrig bleibt, in Reihe und parallel.' },
         card: 'parallel',
       },
@@ -387,7 +387,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     id: 'load',
     kind: 'A10',
     title: { en: 'Current through the load', de: 'Strom durch die Last' },
-    question: { en: 'The load is back on A and B. Which current flows through it?', de: 'Die Last hängt wieder an A und B. Welcher Strom fließt durch sie?' },
+    question: { en: 'The load is back on A and B. What current flows through it?', de: 'Die Last hängt wieder an A und B. Welcher Strom fließt durch sie?' },
     check: { type: 'value', part: LOAD, quantity: 'current' },
     placeholder: PLACEHOLDER.current,
     after: ['source', 'resistance'],
@@ -409,8 +409,8 @@ export function makeThevenin(random: Random, given: string): Worksheet {
           kind: 'A10' as const,
           title: { en: `The share of $${scenario.symbols[id]}$`, de: `Der Anteil von $${scenario.symbols[id]}$` },
           question: {
-            en: `Replace $${scenario.symbols[other.id]}$ by a wire. Which voltage $${symbol}$ does $${scenario.symbols[id]}$ alone give between A and B, with the load off?`,
-            de: `Ersetze $${scenario.symbols[other.id]}$ durch einen Draht. Welche Spannung $${symbol}$ gibt $${scenario.symbols[id]}$ allein zwischen A und B, ohne Last?`,
+            en: `Replace $${scenario.symbols[other.id]}$ by a wire. What voltage $${symbol}$ does $${scenario.symbols[id]}$ alone produce between A and B, with the load off?`,
+            de: `Ersetze $${scenario.symbols[other.id]}$ durch einen Draht. Welche Spannung $${symbol}$ erzeugt $${scenario.symbols[id]}$ allein zwischen A und B, ohne Last?`,
           },
           check: sourceCheck('voltage', at, network, [{ part: other.id, bridge: true }]),
           placeholder: PLACEHOLDER.voltage,

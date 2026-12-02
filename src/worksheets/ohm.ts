@@ -2,7 +2,7 @@ import { loop, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts, watts } from '../generate/values';
 import type { Localized } from '../texts';
-import type { Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
+import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
 import { capital, writer, type Language } from './text';
@@ -147,6 +147,13 @@ export const DEVICE = 'R';
 
 type Asked = 'current' | 'resistance' | 'power';
 
+/** What is asked as Gesucht names it: under the keys the texts write (`\sym{i}`), not the word's letter. */
+const ASKED_NAMES: Record<Asked, Named> = {
+  current: { id: 'i', symbol: 'I' },
+  resistance: { id: 'r', symbol: 'R' },
+  power: { id: 'p', symbol: 'P' },
+};
+
 /** A5: the two values the text gives, each to its symbol. */
 function givenStation(given: string, say: Say): Station {
   const value = (key: 'u' | 'i' | 'r' | 'p') => say((v) => v[key], (v) => v[key]);
@@ -188,9 +195,9 @@ function calculation(asked: Asked, given: string, after: string[], scenario: Sce
     power: { en: 'Power $\\sym{p}$', de: 'Leistung $\\sym{p}$' },
   };
   const questions: Record<Asked, Localized> = {
-    current: { en: `Which current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
-    resistance: { en: `Which resistance does ${en.device} have?`, de: `Welchen Widerstand hat ${de.device}?` },
-    power: { en: `Which power does ${en.device} take?`, de: `Welche Leistung nimmt ${de.device} auf?` },
+    current: { en: `What current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
+    resistance: { en: `What resistance does ${en.device} have?`, de: `Welchen Widerstand hat ${de.device}?` },
+    power: { en: `What power does ${en.device} draw?`, de: `Welche Leistung nimmt ${de.device} auf?` },
   };
   const ohm = (formula: string): Station['hints'] => [
     { text: { en: 'Which law links voltage, current and resistance?', de: 'Welches Gesetz verbindet Spannung, Strom und Widerstand?' }, card: 'ohm' },
@@ -245,7 +252,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
           givenStation(given, say),
           askedStation(
             [
-              ...asked.map((quantity) => ({ id: quantity[0], symbol: quantity[0].toUpperCase() })),
+              ...asked.map((quantity) => ASKED_NAMES[quantity]),
               { id: 'w', symbol: 'W', names: ['W', 'E'] },
             ],
             ['given'],
@@ -261,7 +268,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             id: 'milliamperes',
             kind: 'A14',
             title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
-            question: { en: 'Write the current through the device in milliamperes.', de: 'Schreibe den Strom durch das Gerät in Milliampere.' },
+            question: { en: 'Give the current through the device in milliamperes.', de: 'Gib den Strom durch das Gerät in Milliampere an.' },
             check: { type: 'value', part: DEVICE, quantity: 'current', unit: 'mA' },
             placeholder: '250mA',
             after: [asked.includes('current') ? 'current' : 'given'],
@@ -278,7 +285,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             kind: 'A14',
             title: { en: 'Energy', de: 'Energie' },
             question: {
-              en: `How much energy does ${en.device} take in ${time.text.en}? Give it in watt-hours.`,
+              en: `How much energy does ${en.device} use in ${time.text.en}? Give it in watt-hours.`,
               de: `Wie viel Energie nimmt ${de.device} in ${time.text.de} auf? Gib sie in Wattstunden an.`,
             },
             check: { type: 'value', expected: `${engine(watts(values.p))}\\cdot ${time.hours}\\,\\mathrm{h}`, unit: 'Wh' },
@@ -287,7 +294,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
             cards: ['power'],
             hints: [
               { text: { en: 'Energy is power times time.', de: 'Energie ist Leistung mal Zeit.' }, card: 'power' },
-              { text: { en: 'Write the time in hours.', de: 'Schreibe die Zeit in Stunden.' }, card: 'units' },
+              { text: { en: 'Convert the time to hours.', de: 'Rechne die Zeit in Stunden um.' }, card: 'units' },
               { text: { en: '$\\sym{w} = \\sym{p} \\cdot t$; watts times hours give watt-hours.', de: '$\\sym{w} = \\sym{p} \\cdot t$; Watt mal Stunden ergibt Wattstunden.' } },
             ],
             solution: say(
@@ -340,10 +347,10 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
         kind: 'A22',
         title: { en: 'Twice the resistance', de: 'Doppelter Widerstand' },
         question: {
-          en: `${capital(en.device)} is swapped for one with twice the resistance, at the same voltage. Which power does it take?`,
+          en: `${capital(en.device)} is swapped for one with twice the resistance, at the same voltage. What power does it draw?`,
           de: `${capital(de.device)} wird gegen ein Gerät mit doppeltem Widerstand getauscht, an derselben Spannung. Welche Leistung nimmt es auf?`,
         },
-        check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}` } }] },
+        check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}`, ratedU: undefined, ratedP: undefined } }] },
         placeholder: PLACEHOLDER.power,
         after: [asked.includes('power') ? 'power' : asked[1]],
         cards: ['power'],
@@ -365,7 +372,8 @@ export function makeOhm(random: Random, given: string): Worksheet {
   const { en, de } = scenario.names;
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(values.u)) }, { id: 'source' }),
-    part({ id: DEVICE, kind: 'resistor', r: values.exactR }, { id: 'device' }),
+    // As the text gives it: a rating plate, a resistance, or (known by U and I) no value: open.
+    part({ id: DEVICE, kind: 'resistor', ...(given === 'up' ? { ratedU: engine(volts(values.u)), ratedP: engine(watts(values.p)) } : { r: values.exactR }) }, { id: 'device' }),
   );
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
   const asked: Asked[] = given === 'ui' ? ['resistance', 'power'] : given === 'ur' ? ['current', 'power'] : ['current', 'resistance'];
@@ -388,11 +396,12 @@ export function makeOhm(random: Random, given: string): Worksheet {
         de: `Berechnen Sie ${names[asked[0]].de} und ${names[asked[1]].de}.`,
       },
       {
-        en: `${capital(en.device)} runs for ${scenario.time.text.en}. How much energy does it take?`,
+        en: `${capital(en.device)} runs for ${scenario.time.text.en}. How much energy does it use?`,
         de: `${capital(de.device)} läuft ${scenario.time.text.de} lang. Wie viel Energie nimmt ${de.pronoun} auf?`,
       },
     ],
     circuit: circuit.elements,
+    ...(given === 'ui' ? { open: [DEVICE] } : {}),
     frames: [
       { ...source, label: scenario.source },
       { ...device, label: scenario.device },
