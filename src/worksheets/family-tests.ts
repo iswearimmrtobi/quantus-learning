@@ -41,6 +41,44 @@ export async function expectGivenValuesOfCircuit(
   }
 }
 
+/** The fields that give a part a value to draw, as the A27 editor offers them. */
+const DRAWN_FIELDS = ['r', 'u', 'i', 'internalResistance', 'internalConductance', 'ratedU', 'ratedP'] as const;
+
+/** The values the text writes: each side of every `$…$` that evaluates to a number with a unit. */
+async function statedValues(text: string): Promise<string[]> {
+  const sides = [...text.matchAll(/\$([^$]+)\$/g)].flatMap((m) => m[1].split(/=|\\approx/)).map((s) => s.trim());
+  const values: string[] = [];
+  for (const side of new Set(sides)) {
+    const result = await api.evaluate(side).catch(() => null);
+    if (result && Number.isFinite(Number(result.value))) values.push(side);
+  }
+  return values;
+}
+
+/**
+ * A27 draws only what the text gives: every value of a part that is not open is one the scenario
+ * or a task states (a rating plate as both of its values). Any other part is open, drawn blank.
+ */
+export async function expectDrawnValuesStated(worksheet: Worksheet) {
+  const stated = await statedValues([worksheet.scenario.en, ...worksheet.tasks.map((t) => t.en)].join(' '));
+  for (const part of withRightModels(worksheet)) {
+    if (worksheet.open?.includes(part.id)) continue;
+    for (const field of DRAWN_FIELDS) {
+      const value = part[field]?.trim();
+      if (!value) continue;
+      let found = false;
+      for (const side of stated) {
+        const ratio = await api.evaluate(`\\frac{${side}}{${value}}`).catch(() => null);
+        if (ratio && Math.abs(Number(ratio.value) - 1) < 1e-9) {
+          found = true;
+          break;
+        }
+      }
+      expect(found, `${part.id}.${field} = ${value} is not in the text: draw it open`).toBe(true);
+    }
+  }
+}
+
 /** The phone check: every station is offered on a phone, none replaced or skipped. */
 export function expectAllOnPhone(worksheet: Worksheet) {
   expect(slotsOf(layOut(worksheet, 'phone')).every((slot) => slot.station !== null)).toBe(true);

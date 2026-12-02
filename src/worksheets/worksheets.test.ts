@@ -11,7 +11,7 @@ import { plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
 import { WORKSHEETS } from '.';
 import { EXAMS } from '../exams';
-import { expectLevelsRight } from './family-tests';
+import { expectDrawnValuesStated, expectLevelsRight } from './family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -98,6 +98,10 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     const names = figureNames(worksheet);
     const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
     for (const text of texts) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
+  });
+
+  it('draws only values the text gives: every other part is open', async () => {
+    await expectDrawnValuesStated(worksheet);
   });
 
   it('checks as right on the higher levels: Gegeben and Gesucht typed, the circuit drawn', async () => {
