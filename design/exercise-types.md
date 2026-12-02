@@ -61,7 +61,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 | A24 | **Read a datasheet** | takes values from a datasheet excerpt (battery, LED, resistor) | as A5 | none |
 | A25 | **Logic tasks** | fills a truth table, simplifies with a KV map, builds a gate circuit | the function | now (Quantus logic mode and editor) |
 | A26 | **Number systems** | converts bases, two's complement, IEEE 754 | value | now (Quantus Basis-N) |
-| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5 | core: comparing two circuits |
+| A27 | **Draw the circuit from the text** | draws the circuit the task describes in an empty editor with the family's palette, names the parts and frames the real components with their labels; the drawing then is the figure | the circuit (wires as nodes, parts by kind and value), each frame with its members and label; part names as in A5. A part carries only a value the text gives (a rating plate as its U_N and P_N); any other part is open, drawn without a value or with the right one, and a test holds every family to it | core: comparing two circuits |
 | A28 | **What is asked** (Gesucht) | types the quantities asked as symbols (`I`, `I = ?`), one per line | each asked quantity there; missing is an error, extra or another index a warning | now |
 
 Every station shares: hints in three stages (thought prompt → hint → approach), each with a link to

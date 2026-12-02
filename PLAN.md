@@ -129,7 +129,14 @@ parts are which real component.
   - [x] A27 sends the open parts; a right drawing's open parts take the sheet's value in the figure;
         generator tests draw them without a value
   - [x] A27's hint names the rating plate
+  - [x] A test for every family, variant and exam part: every value drawn is one the text gives,
+        every other part is open
+  - [x] What it found: B1 by rating plate or U and I, B3's load by its rating, B4 by current or a
+        voltmeter, B8 by the output voltage, B10 by U_AB, the exam's e) load from b)
+  - [x] The A27 question says a part the text gives no value for is drawn without one
   - [ ] Checked in the browser: B2 by rating plate and by current at level 3
+  - [ ] Checked in the browser at level 3: B1 "voltage and current", B4 "current", B8 "output",
+        B10 "terminal voltage", each drawn with the open part blank
 - [ ] 14.10 Checked in the browser on B1 and B6 at every level
 - [ ] 14.11 Marks drawn with tools on the figure, at any time and on every level: a toolbar above
       it (Current I, Voltage U, Junction, Loop); a kind the learner draws replaces the editor's aid
