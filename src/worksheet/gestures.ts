@@ -13,8 +13,8 @@ import { centreOf, markKey, toggleJunction, type Drawing, type DrawnLoop, type S
  * circle in a mesh its loop; a click on a mark takes it away again.
  */
 
-/** The marks the figure's tools draw. */
-export type Tool = 'current' | 'voltage' | 'junction' | 'loop';
+/** The marks the figure's tools draw, and the eraser that takes them away. */
+export type Tool = 'current' | 'voltage' | 'junction' | 'loop' | 'erase';
 
 const kit = circuitKit(PALETTE);
 const pinsOf = (element: EditorElement) => Object.values(terminals(element)) as Point[];
@@ -145,6 +145,9 @@ export function applyStroke(tool: Tool, stroke: Point[], radius: number, element
       return { drawing: { ...drawing, junctions: toggleJunction(drawing.junctions, hit.point) }, key: markKey.junction(hit.point) };
     }
 
+    case 'erase':
+      return null;
+
     case 'loop': {
       const faces = facesOf(elements, pinsOf);
       const middle = { x: stroke.reduce((s, p) => s + p.x, 0) / stroke.length, y: stroke.reduce((s, p) => s + p.y, 0) / stroke.length };
@@ -170,4 +173,51 @@ function nextSpanName(spans: Span[]): string {
     const name = `U_{${String.fromCharCode(97 + k)}}`;
     if (!spans.some((s) => s.name === name)) return name;
   }
+}
+
+/** The marks as the figure lays them out (`layMarks`), as far as finding one under the pointer needs. */
+export interface MarkPlaces {
+  currents: { key: string; from: Point; to: Point }[];
+  voltages: { key: string; from: Point; to: Point }[];
+  spans: { key: string; from: Point; to: Point }[];
+  junctions: { key: string; point: Point }[];
+  loops: { key: string; at: Point }[];
+}
+
+/** How far `p` lies from the segment a–b. */
+function toSegment(a: Point, b: Point, p: Point): number {
+  const [dx, dy] = [b.x - a.x, b.y - a.y];
+  const length = dx * dx + dy * dy;
+  const t = length ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length)) : 0;
+  return distance({ x: a.x + t * dx, y: a.y + t * dy }, p);
+}
+
+/** The key of the drawn mark nearest `p` within `radius`, a loop's whole circle counting; null if none. */
+export function markAt(places: MarkPlaces, p: Point, radius: number, loopRadius: number): string | null {
+  let best: string | null = null;
+  let nearest = Infinity;
+  const consider = (key: string, d: number) => d <= radius && d < nearest && ((best = key), (nearest = d));
+  for (const m of [...places.currents, ...places.voltages, ...places.spans]) consider(m.key, toSegment(m.from, m.to, p));
+  for (const m of places.junctions) consider(m.key, distance(m.point, p));
+  for (const m of places.loops) consider(m.key, Math.max(0, distance(m.at, p) - loopRadius));
+  return best;
+}
+
+/** The keys of every mark a stroke passes over, each once. */
+export function marksAlong(places: MarkPlaces, stroke: Point[], radius: number, loopRadius: number): string[] {
+  const keys = stroke.map((p) => markAt(places, p, radius, loopRadius)).filter((key): key is string => key !== null);
+  return [...new Set(keys)];
+}
+
+/** The drawing without the marks of `keys` (`markKey`). */
+export function withoutMarks(drawing: Drawing, keys: string[]): Drawing {
+  const gone = new Set(keys);
+  return {
+    ...drawing,
+    currents: drawing.currents.filter((a) => !gone.has(markKey.current(a.id))),
+    voltages: drawing.voltages.filter((a) => !gone.has(markKey.voltage(a.id))),
+    spans: drawing.spans.filter((s) => !gone.has(markKey.span(s))),
+    junctions: drawing.junctions.filter((j) => !gone.has(markKey.junction(j))),
+    loops: drawing.loops.filter((l) => !gone.has(markKey.loop(l))),
+  };
 }

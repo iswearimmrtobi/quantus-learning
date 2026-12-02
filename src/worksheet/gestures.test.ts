@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Point } from '@quantus/circuit/model';
 import { ladder, part, series } from '../generate/circuit';
 import { EMPTY_DRAWING, type Drawing } from './drawing';
-import { applyStroke, type Tool } from './gestures';
+import { applyStroke, markAt, marksAlong, withoutMarks, type MarkPlaces, type Tool } from './gestures';
 
 /** V1 and R1 down the left (x 0), R3 in the middle (x 200), V2 and R2 down the right (x 400); y 0 to 220. */
 const { elements } = ladder([
@@ -88,5 +88,40 @@ describe('loops', () => {
 
   it('need a circle, not a line', () => {
     expect(stroke('loop', line({ x: 60, y: 110 }, { x: 140, y: 110 }))).toBeNull();
+  });
+});
+
+describe('erasing', () => {
+  const places: MarkPlaces = {
+    currents: [{ key: 'current:R1', from: { x: -10, y: 170 }, to: { x: -10, y: 190 } }],
+    voltages: [{ key: 'voltage:R1', from: { x: 14, y: 190 }, to: { x: 14, y: 170 } }],
+    spans: [],
+    junctions: [{ key: 'junction:200,0', point: { x: 200, y: 0 } }],
+    loops: [{ key: 'loop:R1,R3,V1,W1,W3,W4,W5', at: { x: 100, y: 110 } }],
+  };
+  const drawing: Drawing = {
+    ...EMPTY_DRAWING,
+    currents: [{ id: 'R1', forward: true }],
+    voltages: [{ id: 'R1', forward: false }],
+    junctions: [{ x: 200, y: 0 }],
+    loops: [{ members: ['W4', 'R3', 'W3', 'W5', 'R1', 'W1', 'V1'], clockwise: true, at: { x: 100, y: 110 } }],
+  };
+
+  it('finds the mark under the pointer: on an arrow itself, a junction, anywhere in a loop’s circle', () => {
+    expect(markAt(places, { x: -12, y: 180 }, RADIUS, 14)).toBe('current:R1');
+    expect(markAt(places, { x: 15, y: 175 }, RADIUS, 14)).toBe('voltage:R1');
+    expect(markAt(places, { x: 203, y: 2 }, RADIUS, 14)).toBe('junction:200,0');
+    expect(markAt(places, { x: 104, y: 112 }, RADIUS, 14)).toBe('loop:R1,R3,V1,W1,W3,W4,W5');
+    expect(markAt(places, { x: 300, y: 110 }, RADIUS, 14)).toBeNull();
+  });
+
+  it('takes away every mark a stroke passes over', () => {
+    const keys = marksAlong(places, line({ x: -20, y: 180 }, { x: 20, y: 180 }), RADIUS, 14);
+    expect(keys.sort()).toEqual(['current:R1', 'voltage:R1']);
+    const left = withoutMarks(drawing, keys);
+    expect(left.currents).toEqual([]);
+    expect(left.voltages).toEqual([]);
+    expect(left.junctions).toHaveLength(1);
+    expect(withoutMarks(left, ['junction:200,0', 'loop:R1,R3,V1,W1,W3,W4,W5'])).toMatchObject({ junctions: [], loops: [] });
   });
 });
