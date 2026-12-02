@@ -578,6 +578,8 @@ export function makeSeries(random: Random, given: string): Worksheet {
     scenario: scenarioText(scenario, c, given, say),
     tasks: [asked],
     circuit: circuit.elements,
+    // What the meter's reading leaves to work out: the unknown resistors, or the supply.
+    ...(given === 'current' ? { open: [...scenario.unknown].filter((id) => ids.has(id)) } : given === 'voltage' ? { open: [SOURCE] } : {}),
     frames,
     frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
     caption: CAPTION,
