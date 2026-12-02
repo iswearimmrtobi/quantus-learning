@@ -210,8 +210,9 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 - Stations on the figure (A2, A3, A4 drawn with its tools; A17, A18 tapped) stay on the phone: the
   figure can be zoomed and panned, touch targets ≥ 44 px, and the tapped part is highlighted before
   it counts.
-- The figure's tools (Current I, Voltage U, Junction, Loop) can be used at any time, for each mark
-  the editor does not draw as an aid; a mark drawn before its station is kept and checked there.
+- The figure's tools (Current I, Voltage U, Junction, Loop) can be used at any time, on every
+  level; once the learner draws a mark of a kind, it replaces the editor's aid marks of that kind.
+  A mark drawn before its station is kept and checked there.
 - A station not offered is **replaced** where an equivalent exists (A15 build → A1 choose the
   circuit that meets the spec; A20 sketch → A1 choose the curve), otherwise **skipped** with a
   line "Nur auf größerem Bildschirm" that stays in the Protokoll. A worksheet is never blocked by it:
