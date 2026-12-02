@@ -550,6 +550,8 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
     ],
     circuit: circuit.elements,
+    // What the text leaves to work out: the second source's voltage from U_AB, the load from an earlier part.
+    ...(terminal || from ? { open: [...(terminal ? ['V2'] : []), ...(from ? ['R3'] : [])] } : {}),
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source1')!, label: capitalized(s1.name) },
       { ...circuit.frames.find((f) => f.id === 'load')!, label: capitalized(scenario.load.name) },
