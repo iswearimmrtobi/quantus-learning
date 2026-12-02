@@ -540,6 +540,49 @@ body {
 .learn-left > .learn-circuit .learn-working {
   max-height: 40%;
 }
+/*
+ * Editing in place: a station's editor (A15, A27) takes the figure's place, framed in copper and
+ * tinted; the task above and the station's question stay in view.
+ */
+.learn-figure-host {
+  display: none;
+}
+.learn-left.editing > .learn-circuit {
+  display: none;
+}
+.learn-left.editing > .learn-figure-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.learn-in-figure {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px 12px;
+  border: 2px solid var(--learn-copper);
+  border-radius: 12px;
+  background: var(--learn-amber-bg);
+  font-size: 15px;
+}
+.learn-in-figure .learn-editor-bar {
+  justify-content: space-between;
+  align-items: center;
+}
+.learn-in-figure h2 {
+  font-size: 18px;
+}
+.learn-in-figure p {
+  margin: 0;
+}
+.learn-in-figure .learn-build-editor {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
 .learn-taskcard h2 {
   margin: 0 0 4px;
   font-size: 15px;
@@ -793,6 +836,10 @@ body {
   }
   .learn-station-body {
     padding: 0 12px 12px;
+  }
+  /* An editor in the figure's place takes most of the height. */
+  .learn-columns:has(.learn-left.editing) {
+    grid-template-rows: minmax(0, 72fr) minmax(0, 28fr);
   }
   .learn-stations {
     border-left: none;

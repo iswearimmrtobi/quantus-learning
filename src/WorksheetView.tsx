@@ -18,6 +18,7 @@ import { resetSheets, solvedState, wrongState } from './testing';
 import { NamesContext, useLearnT, useLocalized, type Localized } from './texts';
 import { FigureMarksContext } from './FigureMarksContext';
 import { FigureTools } from './FigureTools';
+import { FigureSlotContext } from './InFigure';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
@@ -92,6 +93,10 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
+  /** Where a station's editor takes the figure's place, and whether one is open there. */
+  const [editorHost, setEditorHost] = useState<HTMLElement | null>(null);
+  const [editing, setEditing] = useState(false);
+  const figureSlot = useMemo(() => ({ host: editorHost, onOpen: setEditing }), [editorHost]);
   /**
    * The station the learner opened, or null when they closed it; undefined follows the work: the
    * station to work on now is open.
@@ -312,7 +317,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         </header>
       )}
       <div className="learn-columns">
-        <div className="learn-left">
+        <div className={editing ? 'learn-left editing' : 'learn-left'}>
           <section className="learn-taskcard" aria-label={t('task')}>
             <h2>{inExam ? t('exam.part', { letter: inExam.letter }) : t('task')}</h2>
             <p>
@@ -355,6 +360,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             </>
             )}
           </div>
+          <div className="learn-figure-host" ref={setEditorHost} />
         </div>
         <div className="learn-stations">
           {debug && (
@@ -419,7 +425,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const figureMarks = { tools: marks.tools, tool: marks.tool, setTool: marks.setTool, own: marks.own, wrong: marks.wrong, strokeOn: marks.strokeOn, language };
   return (
     <NamesContext.Provider value={names}>
-      <FigureMarksContext.Provider value={figureMarks}>{sheet}</FigureMarksContext.Provider>
+      <FigureMarksContext.Provider value={figureMarks}>
+        <FigureSlotContext.Provider value={figureSlot}>{sheet}</FigureSlotContext.Provider>
+      </FigureMarksContext.Provider>
     </NamesContext.Provider>
   );
 }

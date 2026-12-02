@@ -166,11 +166,12 @@ dialog ([design/layout.md](design/layout.md)).
   - [x] Shown under each part's heading
 - [x] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
       line with number, title and status (the result and ✓ when solved, the reason when locked)
-- [ ] 15.5 Editing in place: the arrows, the A15 build editor and the A27 draw editor in the figure,
-      with a toolbar above it and "Fertig", instead of dialogs
-  - [ ] The figure pane as the editor, tinted, with the toolbar; the marks tools moved there
-  - [ ] A15 in place
-  - [ ] A27 in place
+- [x] 15.5 Editing in place: the A15 build editor and the A27 draw editor in the figure's place,
+      with their heading and "Fertig" above, instead of dialogs (the marks tools were already there)
+  - [x] A slot in the left column: an editor shown there hides the figure, framed in copper and
+        tinted; a dialog where there is no figure
+  - [x] A15 in place
+  - [x] A27 in place
 - [ ] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in a row
       under the figure, the stations scrolling below; the "Zum Schaltbild" links go
 - [ ] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide and on a phone
