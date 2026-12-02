@@ -966,6 +966,32 @@ body {
 .learn-loop.wrong path {
   stroke: var(--learn-red);
 }
+/* A stroke while it is drawn with a figure tool, in the colour of what it draws. */
+.learn-draw {
+  --learn-stroke: var(--learn-ink);
+  cursor: crosshair;
+}
+.learn-draw-current {
+  --learn-stroke: var(--learn-copper);
+}
+.learn-draw-voltage {
+  --learn-stroke: var(--learn-blue);
+}
+.learn-stroke {
+  pointer-events: none;
+}
+.learn-stroke polyline {
+  fill: none;
+  stroke: var(--learn-stroke);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+}
+.learn-stroke polygon {
+  fill: var(--learn-stroke);
+  opacity: 0.6;
+}
 .learn-current.wrong polygon,
 .learn-loop.wrong polygon,
 .learn-loop.wrong .kirchhoff-loop-name,
