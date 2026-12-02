@@ -4,6 +4,7 @@ import type { Point } from '@quantus/schematic/geometry';
 import type { Device } from '../device';
 import type { Random } from '../generate/random';
 import type { Level } from '../settings';
+import type { Spotlight } from '../spotlights';
 import type { Localized } from '../texts';
 import type { ArrowsAsked, Drawing, Problem } from './drawing';
 import type { DrawnCircuit, DrawProblem } from './draw';
@@ -45,6 +46,8 @@ export interface Worksheet {
   cards: InfoCard[];
   /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
   level?: Level;
+  /** The Einführung: the parts of the page each station is about, by station id, shown while it is open. */
+  spotlights?: Record<string, Spotlight[]>;
 }
 
 /**

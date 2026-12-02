@@ -1646,3 +1646,53 @@ body {
   color: var(--learn-muted);
   margin-top: 4px;
 }
+
+/* Spotlights of the Einführung: frames and arrows over the page, clicks going through. */
+.learn-spotlights {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.learn-spotlights svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.learn-spotlights rect {
+  fill: none;
+  stroke: var(--learn-copper);
+  stroke-width: 2.5;
+}
+.learn-spotlights line {
+  stroke: var(--learn-copper);
+  stroke-width: 2.5;
+}
+.learn-spotlights marker path {
+  fill: var(--learn-copper);
+}
+.learn-spot-text {
+  position: absolute;
+  max-width: 220px;
+  box-sizing: border-box;
+  padding: 7px 26px 7px 10px;
+  border: 2px solid var(--learn-copper);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  box-shadow: 0 2px 10px color-mix(in srgb, #000 18%, transparent);
+}
+.learn-app .learn-spot-hide {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-height: 0;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--learn-muted);
+  font-size: 1rem;
+  pointer-events: auto;
+}

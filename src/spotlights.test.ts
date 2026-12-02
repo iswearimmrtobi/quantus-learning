@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { layOutSpotlights, PADDING } from './spotlights';
+
+const WINDOW = { width: 1200, height: 800 };
+const SIZE = { width: 200, height: 50 };
+const overlap = (a: { x: number; y: number; width: number; height: number }, b: typeof a) =>
+  a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+
+describe('spotlights', () => {
+  it('frames each place and puts its text beside it, towards the middle of the window', () => {
+    const [laid] = layOutSpotlights([{ x: 100, y: 300, width: 80, height: 30 }], [SIZE], WINDOW);
+    expect(laid!.frame).toEqual({ x: 100 - PADDING, y: 300 - PADDING, width: 80 + 2 * PADDING, height: 30 + 2 * PADDING });
+    expect(laid!.bubble.x).toBeGreaterThan(laid!.frame.x + laid!.frame.width);
+    // The arrow runs from the text to the frame's edge.
+    expect(laid!.to.x).toBeCloseTo(laid!.frame.x + laid!.frame.width);
+  });
+
+  it('puts the text left of a place at the right edge of the window', () => {
+    const [laid] = layOutSpotlights([{ x: 1100, y: 300, width: 80, height: 30 }], [SIZE], WINDOW);
+    expect(laid!.bubble.x + laid!.bubble.width).toBeLessThan(1100);
+  });
+
+  it('lets no text cover a frame or another text, and keeps every text in the window', () => {
+    const places = [
+      { x: 900, y: 300, width: 100, height: 40 },
+      { x: 900, y: 360, width: 100, height: 40 },
+      { x: 300, y: 330, width: 100, height: 40 },
+    ];
+    const laid = layOutSpotlights(places, places.map(() => SIZE), WINDOW).map((l) => l!);
+    for (const a of laid) {
+      expect(a.bubble.x).toBeGreaterThanOrEqual(0);
+      expect(a.bubble.x + a.bubble.width).toBeLessThanOrEqual(WINDOW.width);
+      for (const b of laid) {
+        expect(overlap(a.bubble, b.frame)).toBe(false);
+        if (a !== b) expect(overlap(a.bubble, b.bubble)).toBe(false);
+      }
+    }
+  });
+
+  it('leaves out a place the page does not show', () => {
+    expect(layOutSpotlights([null], [SIZE], WINDOW)).toEqual([null]);
+  });
+});

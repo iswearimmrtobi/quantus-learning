@@ -313,12 +313,13 @@ async function record(browser, base, clip, language, theme, dir) {
     await page.goto(`${base}#/lesson/${clip.lesson}?seed=${SEED}&given=any`);
     await page.locator('.learn-circuit svg.schematic-canvas').waitFor();
     await page.waitForTimeout(1500);
-    // The stations before it solved, with the test buttons, which then go out of sight.
+    // The stations before it solved, with the test buttons, which then go out of sight, as do the
+    // spotlights: the clip shows the gesture alone.
     for (let k = 0; k < clip.station; k++) {
       await page.locator('.learn-station.expanded').getByRole('button', { name: 'Solve', exact: true }).click();
       await page.waitForTimeout(700);
     }
-    await page.addStyleTag({ content: '.learn-test { display: none !important; }' });
+    await page.addStyleTag({ content: '.learn-test, .learn-spotlights { display: none !important; }' });
     await page.waitForTimeout(600);
     const region = await page.locator(clip.region === 'figure' ? '.learn-circuit' : '.learn-station.expanded').first().boundingBox();
 
