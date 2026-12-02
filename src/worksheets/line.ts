@@ -207,6 +207,8 @@ export function drawLine(random: Random, scenario: Scenario, given: string, pins
 
 /** The load's resistance as Quantus reads it, from its rating. */
 export const loadOf = (d: Drawn) => `\\frac{(${engine(volts(d.rated ?? d.u))})^2}{${engine(watts(d.p))}}`;
+/** The load as the text gives it: by its rating plate. */
+const ratedLoad = (d: Drawn) => ({ ratedU: engine(volts(d.rated ?? d.u)), ratedP: engine(watts(d.p)) });
 
 /** The battery's inner resistance, in series with its source voltage where it is a real one. */
 export const INNER = 'Ri';
@@ -243,7 +245,7 @@ const INSET = 140;
 
 /** The circuit: the supply on the left, the load on the right, the cores at the top and the bottom. */
 export function lineCircuit(d: Drawn, given: string) {
-  const circuit = loop(supplyOf(d), part({ id: LOAD, kind: 'resistor', r: loadOf(d) }, { id: 'load' }), {
+  const circuit = loop(supplyOf(d), part({ id: LOAD, kind: 'resistor', ...ratedLoad(d) }, { id: 'load' }), {
     across: 520,
   });
   const ys = circuit.elements.filter((e) => e.kind === 'wire' && e.y === e.y2 && e.x !== e.x2).map((e) => e.y);
@@ -316,7 +318,7 @@ const TEMPERATURE_CARD: InfoCard = {
 /** A1: the cable's model, among small pictures: both cores in series with the load. */
 function modelStation(random: Random, d: Drawn): Station {
   const supply = supplyOf(d);
-  const load = part({ id: LOAD, kind: 'resistor', r: loadOf(d) });
+  const load = part({ id: LOAD, kind: 'resistor', ...ratedLoad(d) });
   const r = (id: string) => part({ id, kind: 'resistor', r: engine(ohms(d.core)) });
   const options: ChoiceOption[] = [
     { id: 'both', text: { en: 'A resistance for each core, in series with the load', de: 'Ein Widerstand je Ader, in Reihe mit der Last' }, picture: loop(supply, series([r(CORES[1]), load, r(CORES[0])])).elements, right: true },
