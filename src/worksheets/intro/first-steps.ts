@@ -78,6 +78,8 @@ export function makeFirstSteps(random: Random): Worksheet {
               ]),
             },
             cards: ['quantities'],
+            // The labels of the frames, which the figure's caption points to.
+            clips: ['frame-card'],
             hints: [
               { text: { en: 'This is a thought prompt, the first of three tips. What would the torch do without its battery?', de: 'Das ist ein Denkanstoß, der erste von drei Tipps. Was täte die Taschenlampe ohne Batterie?' } },
               { text: { en: 'The second tip, a hint. It often links an info card, like this one.', de: 'Das ist der zweite Tipp, ein Hinweis. Oft verweist er auf eine Infokarte, wie dieser.' }, card: 'quantities' },

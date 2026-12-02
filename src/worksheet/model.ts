@@ -492,6 +492,8 @@ export interface Station {
   plot?: Plot;
   /** A19: the slider the learner explores with; the figure follows it. */
   slider?: Slider;
+  /** The clips "Zeig mir, wie" (ids of `CLIPS`) where those of its check do not show what it asks. */
+  clips?: string[];
 }
 
 /** An info card: a short explanation with formulas and a small figure. */

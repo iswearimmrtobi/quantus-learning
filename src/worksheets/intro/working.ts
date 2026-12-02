@@ -168,6 +168,7 @@ export function makeWorking(random: Random): Worksheet {
         check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: 'R2', set: { r: engine(ohms(2 * r2)) } }] },
         placeholder: PLACEHOLDER.current,
         after: ['tendency'],
+        clips: ['try'],
         cards: ['parallel'],
         hints: [
           { text: { en: 'Read it off at the supply, once $R_2$ is changed on the copy.', de: 'Lies ihn an der Versorgung ab, sobald $R_2$ auf der Kopie geändert ist.' } },

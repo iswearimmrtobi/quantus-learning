@@ -21,4 +21,12 @@ describe('the clips "Zeig mir, wie"', () => {
         if (!['A6', 'A7', 'A8', 'A14'].includes(station.kind) && station.check.type !== 'assign') expect(clipsOf(station).length, `${lesson.id} ${station.id}`).toBeGreaterThan(0);
     }
   });
+
+  it('a station names only clips there are', () => {
+    for (const lesson of LESSONS) {
+      const worksheet = lesson.make(new Random('clips'), lesson.given[0].id);
+      for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further])
+        for (const id of station.clips ?? []) expect(CLIPS[id], `${lesson.id} ${station.id}: ${id}`).toBeDefined();
+    }
+  });
 });

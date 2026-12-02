@@ -62,6 +62,8 @@ export function makeMarking(random: Random): Worksheet {
             cards: ['arrows'],
             onFigure: true,
             caption: { en: 'Drag along a part the way the current flows.', de: 'Zieh entlang eines Bauteils in Stromrichtung.' },
+            // Where marks are first drawn, also how to take them away and to zoom (REMOVING).
+            clips: ['current-arrows', 'erase-zoom'],
             hints: [
               { text: { en: 'Which way does the current leave the source?', de: 'In welche Richtung verlässt der Strom die Quelle?' } },
               { text: { en: 'Any direction counts, as long as one branch has one current: the sign of the result tells the real one.', de: 'Jede Richtung zählt, solange ein Zweig einen Strom hat: Das Vorzeichen des Ergebnisses zeigt die wirkliche.' }, card: 'arrows' },

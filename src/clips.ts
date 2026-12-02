@@ -32,19 +32,63 @@ export const CLIPS: Record<string, Clip> = {
   reduce: { id: 'reduce', caption: { en: 'Choose two resistances, then “In series” or “In parallel”; until one is left.', de: 'Zwei Widerstände wählen, dann „In Reihe“ oder „Parallel“ klicken, bis einer übrig ist.' } },
   fault: { id: 'fault', caption: { en: 'Tap the part in the figure, then “Check”.', de: 'Das Bauteil im Schaltbild antippen, dann auf „Prüfen“ klicken.' } },
   slider: { id: 'slider', caption: { en: 'Drag the slider: the figure and the plot follow it.', de: 'Den Regler ziehen: Schaltbild und Diagramm folgen ihm.' } },
+  'draw-place': {
+    id: 'draw-place',
+    caption: { en: 'Drag the parts from the palette into the picture; R turns the one just placed.', de: 'Die Bauteile aus der Palette ins Bild ziehen; R dreht das gerade gesetzte.' },
+  },
+  'draw-wire': {
+    id: 'draw-wire',
+    caption: { en: 'A wire: drag from one terminal to the next, until the loop is closed.', de: 'Eine Leitung: von einer Klemme zur nächsten ziehen, bis der Kreis geschlossen ist.' },
+  },
+  'draw-inspect': {
+    id: 'draw-inspect',
+    caption: {
+      en: 'Click a part: its name and value. The lamp gets no value, as the text gives none.',
+      de: 'Ein Bauteil anklicken: Name und Wert eintragen. Die Lampe bekommt keinen Wert, weil der Text keinen nennt.',
+    },
+  },
+  'draw-frame': {
+    id: 'draw-frame',
+    caption: {
+      en: 'Drag a box around the parts of one thing, click “Frame around selection”, choose its name.',
+      de: 'Einen Kasten um die Bauteile eines Geräts ziehen, auf „Rahmen um Auswahl“ klicken, seinen Namen wählen.',
+    },
+  },
+  asked: { id: 'asked', caption: { en: 'Only the names, a line each; _ for an index, → out of it.', de: 'Nur die Namen, einen je Zeile; _ beginnt einen Index, → führt wieder heraus.' } },
+  own: { id: 'own', caption: { en: 'Choose a part and a quantity, then type your value and “Check”.', de: 'Ein Bauteil und eine Größe wählen, dann den Wert tippen und auf „Prüfen“ klicken.' } },
+  tendency: { id: 'tendency', caption: { en: 'For each quantity ↑, ↓ or =, then “Check”.', de: 'Für jede Größe ↑, ↓ oder = wählen, dann auf „Prüfen“ klicken.' } },
+  try: {
+    id: 'try',
+    caption: {
+      en: '“Try it out”, double-click a part and change it: the values follow. “Reset” brings the task’s circuit back.',
+      de: '„Ausprobieren“, Doppelklick auf ein Bauteil und es ändern: Die Werte folgen. „Zurücksetzen“ holt die Schaltung der Aufgabe zurück.',
+    },
+  },
+  'erase-zoom': {
+    id: 'erase-zoom',
+    caption: {
+      en: 'A click on a mark takes it away; “Erase” takes away what it is dragged across. The wheel zooms, “Fit” shows it all.',
+      de: 'Ein Klick auf eine Markierung nimmt sie weg; „Radieren“ nimmt weg, worüber du ziehst. Das Mausrad zoomt, „Alles“ zeigt alles.',
+    },
+  },
+  signs: { id: 'signs', caption: { en: 'Read each arrow in the figure, then + or − for its term.', de: 'Jeden Pfeil im Schaltbild ansehen, dann + oder − für sein Glied wählen.' } },
+  'frame-card': { id: 'frame-card', caption: { en: 'Tap the label of a frame: its info card opens.', de: 'Auf die Beschriftung eines Rahmens tippen: Seine Infokarte öffnet sich.' } },
 };
 
 /** The clips that show how to answer `station`. */
 export function clipsOf(station: Station): Clip[] {
   const { check } = station;
+  if (station.clips) return station.clips.map((id) => CLIPS[id]);
   if (station.slider) return [CLIPS.slider];
   switch (check.type) {
     case 'value':
-    case 'own':
       return [CLIPS.value];
+    case 'own':
+      return [CLIPS.own];
     case 'given':
-    case 'asked':
       return [CLIPS.given];
+    case 'asked':
+      return [CLIPS.asked];
     case 'equation':
       return [CLIPS.equation];
     case 'arrows':
@@ -57,6 +101,12 @@ export function clipsOf(station: Station): Clip[] {
       return [CLIPS.reduce];
     case 'fault':
       return [CLIPS.fault];
+    case 'tendency':
+      return [CLIPS.tendency];
+    case 'signs':
+      return [CLIPS.signs];
+    case 'draw':
+      return [CLIPS['draw-place'], CLIPS['draw-wire'], CLIPS['draw-inspect'], CLIPS['draw-frame']];
     default:
       return [];
   }
