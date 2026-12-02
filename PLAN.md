@@ -161,9 +161,9 @@ dialog ([design/layout.md](design/layout.md)).
       a 1280 px window
 - [x] 15.2 The figure always in view: under the header the two columns fill the window, the left
       one holds the task card, the figure filling the rest and the caption; only the stations scroll
-- [ ] 15.3 The parts carry their sub-task text; the task card holds the scenario only
-  - [ ] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over
-  - [ ] Shown under each part's heading
+- [x] 15.3 The parts carry their sub-task text; the task card holds the scenario only
+  - [x] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over
+  - [x] Shown under each part's heading
 - [ ] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
       line with number, title and status (the result and ✓ when solved, the reason when locked)
 - [ ] 15.5 Editing in place: the arrows, the A15 build editor and the A27 draw editor in the figure,

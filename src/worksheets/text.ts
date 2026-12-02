@@ -21,4 +21,7 @@ export function writer<K extends string>(values: Record<K, Amount>) {
 export const written = (amount: Amount): Localized => ({ en: tex(amount, 'en'), de: tex(amount, 'de') });
 
 /** The text with its first letter in capitals, as at the start of a sentence. */
+/** Several texts as one, a sentence after the other. */
+export const join = (...texts: Localized[]): Localized => ({ en: texts.map((t) => t.en).join(' '), de: texts.map((t) => t.de).join(' ') });
+
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

@@ -428,18 +428,19 @@ export function makeThevenin(random: Random, given: string): Worksheet {
   if (scenario.second) first.after = shares.map((s) => s.id);
 
   const otherLoad = significant(v[LOAD] * 2, 12);
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Say what can replace the network, seen from A and B.', de: 'Geben Sie an, was das Netz, von A und B aus gesehen, ersetzen kann.' },
+    norton
+      ? { en: 'Calculate $I_k$ and $R_i$ of the equivalent current source, and the current through the load.', de: 'Berechnen Sie $I_k$ und $R_i$ der Ersatzstromquelle und den Strom durch die Last.' }
+      : { en: 'Calculate $U_0$ and $R_i$ of the equivalent voltage source, and the current through the load.', de: 'Berechnen Sie $U_0$ und $R_i$ der Ersatzspannungsquelle und den Strom durch die Last.' },
+  ];
   const sheet: Worksheet = {
     id: 'thevenin',
     family: 'B12',
     title: { en: 'Equivalent source and superposition', de: 'Ersatzquelle und Überlagerung' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${listed('en')}.`, de: `${scenario.setting.de} ${listed('de')}.` },
-    tasks: [
-      { en: 'Say what can replace the network, seen from A and B.', de: 'Geben Sie an, was das Netz, von A und B aus gesehen, ersetzen kann.' },
-      norton
-        ? { en: 'Calculate $I_k$ and $R_i$ of the equivalent current source, and the current through the load.', de: 'Berechnen Sie $I_k$ und $R_i$ der Ersatzstromquelle und den Strom durch die Last.' }
-        : { en: 'Calculate $U_0$ and $R_i$ of the equivalent voltage source, and the current through the load.', de: 'Berechnen Sie $U_0$ und $R_i$ der Ersatzspannungsquelle und den Strom durch die Last.' },
-    ],
     circuit: elements,
     frames: [
       { id: 'network', label: scenario.network, members: network, terminals: ends, closed: false },
@@ -450,6 +451,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     parts: [
       {
         title: { en: 'a) Seen from A and B', de: 'a) Von A und B aus gesehen' },
+        task: tasks[0],
         stations: [
           givenStation(
             ids.map((id) => {
@@ -467,6 +469,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
       },
       {
         title: norton ? { en: 'b) The equivalent current source', de: 'b) Die Ersatzstromquelle' } : { en: 'b) The equivalent voltage source', de: 'b) Die Ersatzspannungsquelle' },
+        task: tasks[1],
         stations: [...shares, first, equation, resistance, load, ownStation(['model'])],
       },
       { title: { en: 'c) The method', de: 'c) Das Verfahren' }, stations: [orderStation(random, scenario, given)] },

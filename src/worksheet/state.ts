@@ -32,7 +32,7 @@ export interface Slot {
 }
 
 export interface Layout {
-  parts: { title: Worksheet['parts'][number]['title']; slots: Slot[] }[];
+  parts: (Pick<Worksheet['parts'][number], 'title' | 'task'> & { slots: Slot[] })[];
   further: Slot[];
 }
 
@@ -120,7 +120,7 @@ export function layOut(worksheet: Worksheet, device: Device, view?: View): Layou
       return station ? [{ id: station.id, number: ++number, station: shownOn(station, device) }] : [];
     });
   return {
-    parts: worksheet.parts.map((part) => ({ title: part.title, slots: slots(part.stations) })),
+    parts: worksheet.parts.map((part) => ({ title: part.title, task: part.task, slots: slots(part.stations) })),
     further: slots(worksheet.further),
   };
 }

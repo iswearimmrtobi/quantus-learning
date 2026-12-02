@@ -5,7 +5,7 @@ import type { Localized } from '../texts';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from './common';
-import { capital, writer, type Language } from './text';
+import { capital, join, writer, type Language } from './text';
 
 /**
  * B1 Ohm's law and power: one device on one source. Scenarios from a torch to a toaster; the task
@@ -240,7 +240,7 @@ function calculation(asked: Asked, given: string, after: string[], scenario: Sce
 }
 
 /** The stations: given; the two asked, a current in mA, the energy, one's own; a lower voltage; double the resistance. */
-function stationsOf(random: Random, given: string, scenario: Scenario, values: Values, say: Say, asked: Asked[]): Pick<Worksheet, 'parts' | 'further'> {
+function stationsOf(random: Random, given: string, scenario: Scenario, values: Values, say: Say, asked: Asked[], tasks: Localized[]): Pick<Worksheet, 'parts' | 'further'> {
   const { en, de } = scenario.names;
   const lower = significant(values.u * 0.8, 3);
   const time = scenario.time;
@@ -248,6 +248,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
     parts: [
       {
         title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },
+        task: tasks[0],
         stations: [
           givenStation(given, say),
           askedStation(
@@ -261,6 +262,7 @@ function stationsOf(random: Random, given: string, scenario: Scenario, values: V
       },
       {
         title: { en: 'b) Calculation', de: 'b) Berechnung' },
+        task: join(tasks[1], tasks[2]),
         stations: [
           calculation(asked[0], given, ['given', 'asked'], scenario, say),
           calculation(asked[1], given, [asked[0]], scenario, say),
@@ -383,23 +385,24 @@ export function makeOhm(random: Random, given: string): Worksheet {
     power: { en: 'the power', de: 'die Leistung' },
   };
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Name what is given and what is asked, with symbols.', de: 'Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.' },
+    {
+      en: `Calculate ${names[asked[0]].en} and ${names[asked[1]].en} of ${en.object}.`,
+      de: `Berechnen Sie ${names[asked[0]].de} und ${names[asked[1]].de}.`,
+    },
+    {
+      en: `${capital(en.device)} runs for ${scenario.time.text.en}. How much energy does it use?`,
+      de: `${capital(de.device)} läuft ${scenario.time.text.de} lang. Wie viel Energie nimmt ${de.pronoun} auf?`,
+    },
+  ];
   return {
     id: 'ohm',
     family: 'B1',
     title: { en: "Ohm's law and power", de: 'Ohmsches Gesetz und Leistung' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
-    tasks: [
-      { en: 'Name what is given and what is asked, with symbols.', de: 'Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.' },
-      {
-        en: `Calculate ${names[asked[0]].en} and ${names[asked[1]].en} of ${en.object}.`,
-        de: `Berechnen Sie ${names[asked[0]].de} und ${names[asked[1]].de}.`,
-      },
-      {
-        en: `${capital(en.device)} runs for ${scenario.time.text.en}. How much energy does it use?`,
-        de: `${capital(de.device)} läuft ${scenario.time.text.de} lang. Wie viel Energie nimmt ${de.pronoun} auf?`,
-      },
-    ],
     circuit: circuit.elements,
     ...(given === 'ui' ? { open: [DEVICE] } : {}),
     frames: [
@@ -408,7 +411,7 @@ export function makeOhm(random: Random, given: string): Worksheet {
     ],
     frameCards: { source: 'quantities', device: 'ohm' },
     caption: CAPTION,
-    ...stationsOf(random, given, scenario, values, say, asked),
+    ...stationsOf(random, given, scenario, values, say, asked, tasks),
     cards: [QUANTITIES, OHM, POWER, UNITS],
   };
 }

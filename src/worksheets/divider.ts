@@ -355,6 +355,16 @@ export function makeDivider(random: Random, given: string): Worksheet {
   );
 
   const stations = calculations(d, given);
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Draw the divider.', de: 'Zeichnen Sie den Teiler.' },
+    given === 'output'
+      ? { en: 'Calculate the current through $R_1$ and the resistance $R_2$ must have.', de: 'Berechnen Sie den Strom durch $R_1$ und den nötigen Widerstand $R_2$.' }
+      : {
+          en: `Calculate the output voltage $U_2$ and the current through $R_1$${d.rl ? ', and the current through $R_L$' : ''}.`,
+          de: `Berechnen Sie die Ausgangsspannung $U_2$ und den Strom durch $R_1$${d.rl ? ', sowie den Strom durch $R_L$' : ''}.`,
+        },
+  ];
   const sheet: Worksheet = {
     id: 'divider',
     family: 'B8',
@@ -364,15 +374,6 @@ export function makeDivider(random: Random, given: string): Worksheet {
       en: `${scenario.setting.en} Supply: $U = ${supply.en}$; ${known.en}.`,
       de: `${scenario.setting.de} Versorgung: $U = ${supply.de}$; ${known.de}.`,
     },
-    tasks: [
-      { en: 'Draw the divider.', de: 'Zeichnen Sie den Teiler.' },
-      given === 'output'
-        ? { en: 'Calculate the current through $R_1$ and the resistance $R_2$ must have.', de: 'Berechnen Sie den Strom durch $R_1$ und den nötigen Widerstand $R_2$.' }
-        : {
-            en: `Calculate the output voltage $U_2$ and the current through $R_1$${d.rl ? ', and the current through $R_L$' : ''}.`,
-            de: `Berechnen Sie die Ausgangsspannung $U_2$ und den Strom durch $R_1$${d.rl ? ', sowie den Strom durch $R_L$' : ''}.`,
-          },
-    ],
     circuit: circuit.elements.filter((e) => !members.includes(e.id)),
     // The output voltage the text gives leaves R2 to work out.
     ...(given === 'output' ? { open: ['R2'] } : {}),
@@ -385,6 +386,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
     parts: [
       {
         title: { en: 'a) The divider', de: 'a) Der Teiler' },
+        task: tasks[0],
         stations: [
           {
             id: 'model',
@@ -419,7 +421,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
           ),
         ],
       },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...stations, ownStation(['model'])] },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...stations, ownStation(['model'])] },
       {
         title: { en: 'c) A change', de: 'c) Eine Änderung' },
         stations: [

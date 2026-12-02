@@ -535,20 +535,21 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
         },
       ];
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Mark the junctions and the loops, and draw the reference arrows.', de: 'Markieren Sie die Knoten und die Maschen, und zeichnen Sie die Zählpfeile ein.' },
+    { en: 'Set up the junction and loop rules.', de: 'Stellen Sie die Knoten- und Maschenregeln auf.' },
+    terminal
+      ? { en: 'Calculate the source voltage of the second source and the current of the first.', de: 'Berechnen Sie die Quellenspannung der zweiten Quelle und den Strom der ersten.' }
+      : { en: 'Calculate the current through the load and through the second source.', de: 'Berechnen Sie den Strom durch den Verbraucher und durch die zweite Quelle.' },
+    { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
+  ];
   return {
     id: 'kirchhoff-rules',
     family: 'B10',
     title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
     intro: INTRO,
     scenario: text,
-    tasks: [
-      { en: 'Mark the junctions and the loops, and draw the reference arrows.', de: 'Markieren Sie die Knoten und die Maschen, und zeichnen Sie die Zählpfeile ein.' },
-      { en: 'Set up the junction and loop rules.', de: 'Stellen Sie die Knoten- und Maschenregeln auf.' },
-      terminal
-        ? { en: 'Calculate the source voltage of the second source and the current of the first.', de: 'Berechnen Sie die Quellenspannung der zweiten Quelle und den Strom der ersten.' }
-        : { en: 'Calculate the current through the load and through the second source.', de: 'Berechnen Sie den Strom durch den Verbraucher und durch die zweite Quelle.' },
-      { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
-    ],
     circuit: circuit.elements,
     // What the text leaves to work out: the second source's voltage from U_AB, the load from an earlier part.
     ...(terminal || from ? { open: [...(terminal ? ['V2'] : []), ...(from ? ['R3'] : [])] } : {}),
@@ -561,10 +562,10 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
     frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
     caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },
     parts: [
-      { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, stations: [givenStation(values), askedStation(asked), ...marks.slice(0, 3)] },
-      { title: { en: 'b) The rules', de: 'b) Die Regeln' }, stations: marks.slice(3) },
-      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...calculations, ownStation(['loop-signs'])] },
-      { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, stations: balance(calculations.map((c) => c.id)) },
+      { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, task: tasks[0], stations: [givenStation(values), askedStation(asked), ...marks.slice(0, 3)] },
+      { title: { en: 'b) The rules', de: 'b) Die Regeln' }, task: tasks[1], stations: marks.slice(3) },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...calculations, ownStation(['loop-signs'])] },
+      { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, task: tasks[3], stations: balance(calculations.map((c) => c.id)) },
     ],
     further: [
       {

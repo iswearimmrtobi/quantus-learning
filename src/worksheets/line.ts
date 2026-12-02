@@ -486,19 +486,20 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   };
 
   const coreRho = rhoAt(d.metal, d.temp);
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Draw the cable’s model.', de: 'Zeichnen Sie das Ersatzschaltbild des Kabels.' },
+    measured
+      ? { en: 'Calculate the current, the voltage at the load and the cable’s length.', de: 'Berechnen Sie den Strom, die Spannung an der Last und die Länge des Kabels.' }
+      : { en: 'Calculate a core’s resistance, the current and the voltage at the load.', de: 'Berechnen Sie den Widerstand einer Ader, den Strom und die Spannung an der Last.' },
+    { en: 'Choose a cable that keeps the drop within 3 %.', de: 'Wählen Sie ein Kabel, das den Spannungsabfall unter 3 % hält.' },
+  ];
   const sheet: Worksheet = {
     id: 'line',
     family: 'B3',
     title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${rated.en} ${cableText(d, given, 'en')}`, de: `${scenario.setting.de} ${rated.de} ${cableText(d, given, 'de')}` },
-    tasks: [
-      { en: 'Draw the cable’s model.', de: 'Zeichnen Sie das Ersatzschaltbild des Kabels.' },
-      measured
-        ? { en: 'Calculate the current, the voltage at the load and the cable’s length.', de: 'Berechnen Sie den Strom, die Spannung an der Last und die Länge des Kabels.' }
-        : { en: 'Calculate a core’s resistance, the current and the voltage at the load.', de: 'Berechnen Sie den Widerstand einer Ader, den Strom und die Spannung an der Last.' },
-      { en: 'Choose a cable that keeps the drop within 3 %.', de: 'Wählen Sie ein Kabel, das den Spannungsabfall unter 3 % hält.' },
-    ],
     circuit: circuit.elements,
     frames: [
       { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
@@ -521,8 +522,8 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The model', de: 'a) Das Modell' }, stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
+      { title: { en: 'a) The model', de: 'a) Das Modell' }, task: tasks[0], stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
     ],
     further: [
       d.temp !== 20
@@ -634,7 +635,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       solution: { en: 'The smallest cross-section of at least $\\frac{2 \\rho l \\cdot 0.97}{0.03 \\cdot R_L}$.', de: 'Der kleinste Querschnitt von mindestens $\\frac{2 \\rho l \\cdot 0{,}97}{0{,}03 \\cdot R_L}$.' },
     }),
   );
-  sheet.parts.push({ title: { en: 'c) Working with the cable', de: 'c) Mit dem Kabel arbeiten' }, stations });
+  sheet.parts.push({ title: { en: 'c) Working with the cable', de: 'c) Mit dem Kabel arbeiten' }, task: tasks[2], stations });
   return sheet;
 }
 

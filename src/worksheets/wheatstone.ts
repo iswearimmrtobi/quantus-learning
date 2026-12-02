@@ -273,18 +273,19 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
   };
 
   const sags = random.chance(0.5);
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    balance
+      ? { en: 'Find the value of $R_2$ that balances the bridge.', de: 'Bestimmen Sie den Wert von $R_2$, der die Brücke abgleicht.' }
+      : { en: 'Calculate the voltage across $R_3$ and the bridge voltage.', de: 'Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.' },
+    { en: 'Say how the bridge reacts when the sensor changes.', de: 'Geben Sie an, wie die Brücke reagiert, wenn sich der Sensor ändert.' },
+  ];
   const sheet: Worksheet = {
     id: 'wheatstone',
     family: 'B11',
     title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
     intro: INTRO,
     scenario: text,
-    tasks: [
-      balance
-        ? { en: 'Find the value of $R_2$ that balances the bridge.', de: 'Bestimmen Sie den Wert von $R_2$, der die Brücke abgleicht.' }
-        : { en: 'Calculate the voltage across $R_3$ and the bridge voltage.', de: 'Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.' },
-      { en: 'Say how the bridge reacts when the sensor changes.', de: 'Geben Sie an, wie die Brücke reagiert, wenn sich der Sensor ändert.' },
-    ],
     circuit: circuit.elements,
     frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
     frameCards: { sensor: 'bridge' },
@@ -292,6 +293,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        task: tasks[0],
         stations: [
           givenStation([
             { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
@@ -313,7 +315,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
           ownStation([calculations[0].id]),
         ],
       },
-      { title: { en: 'b) The sensor changes', de: 'b) Der Sensor ändert sich' }, stations: [tendency] },
+      { title: { en: 'b) The sensor changes', de: 'b) Der Sensor ändert sich' }, task: tasks[1], stations: [tendency] },
     ],
     further: [
       {

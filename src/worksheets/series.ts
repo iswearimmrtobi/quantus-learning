@@ -576,7 +576,6 @@ export function makeSeries(random: Random, given: string): Worksheet {
     title: { en: 'Series connection', de: 'Reihenschaltung' },
     intro: INTRO,
     scenario: scenarioText(scenario, c, given, say),
-    tasks: [asked],
     circuit: circuit.elements,
     // What the meter's reading leaves to work out: the unknown resistors, or the supply.
     ...(given === 'current' ? { open: [...scenario.unknown].filter((id) => ids.has(id)) } : given === 'voltage' ? { open: [SOURCE] } : {}),
@@ -586,6 +585,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        task: asked,
         stations: [givenStation(givenOf(scenario, c, given, say)), askedStation(askedOf(given, measured, unknown)), ...calculations(scenario, c, given), ownStation([])],
       },
       {

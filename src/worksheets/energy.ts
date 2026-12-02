@@ -6,7 +6,7 @@ import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator }
 import { OHM, POWER, QUANTITIES, UNITS } from './cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from './common';
 import { BREAKERS, componentStation } from './components';
-import { capital, writer, type Language } from './text';
+import { capital, join, writer, type Language } from './text';
 
 /**
  * B2 Energy and cost: a device's power over the time it runs is energy, in kilowatt-hours, and
@@ -446,22 +446,23 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     solution: { en: '$t = \\frac{W_B}{P}$', de: '$t = \\frac{W_B}{P}$' },
   };
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    given === 'power' ? { en: 'Calculate the current.', de: 'Berechnen Sie den Strom.' } : { en: 'Calculate the power.', de: 'Berechnen Sie die Leistung.' },
+    given === 'meter'
+      ? { en: `Write the energy in megajoules, and work out what it ${sells ? 'earns' : 'costs'}.`, de: `Geben Sie die Energie in Megajoule an, und berechnen Sie, was sie ${sells ? 'einbringt' : 'kostet'}.` }
+      : {
+          en: `Calculate the energy in ${period.en} and what it ${sells ? 'earns' : 'costs'}.`,
+          de: `Berechnen Sie die Energie in ${period.de} und was sie ${sells ? 'einbringt' : 'kostet'}.`,
+        },
+    ...(d.wh ? [{ en: 'Calculate how long the full battery lasts.', de: 'Berechnen Sie, wie lange die volle Batterie reicht.' }] : []),
+  ];
   const sheet: Worksheet = {
     id: 'energy',
     family: 'B2',
     title: { en: 'Energy and cost', de: 'Energie und Kosten' },
     intro: INTRO,
     scenario: scenarioText(scenario, d, given),
-    tasks: [
-      given === 'power' ? { en: 'Calculate the current.', de: 'Berechnen Sie den Strom.' } : { en: 'Calculate the power.', de: 'Berechnen Sie die Leistung.' },
-      given === 'meter'
-        ? { en: `Write the energy in megajoules, and work out what it ${sells ? 'earns' : 'costs'}.`, de: `Geben Sie die Energie in Megajoule an, und berechnen Sie, was sie ${sells ? 'einbringt' : 'kostet'}.` }
-        : {
-            en: `Calculate the energy in ${period.en} and what it ${sells ? 'earns' : 'costs'}.`,
-            de: `Berechnen Sie die Energie in ${period.de} und was sie ${sells ? 'einbringt' : 'kostet'}.`,
-          },
-      ...(d.wh ? [{ en: 'Calculate how long the full battery lasts.', de: 'Berechnen Sie, wie lange die volle Batterie reicht.' }] : []),
-    ],
     circuit: circuit.elements,
     ...(given === 'power' ? {} : { open: [DEVICE] }),
     frames: [
@@ -471,8 +472,8 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     frameCards: { source: 'power', device: 'energy' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The device', de: 'a) Das Gerät' }, stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given)), first, ownStation([])] },
-      { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },
+      { title: { en: 'a) The device', de: 'a) Das Gerät' }, task: tasks[0], stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given)), first, ownStation([])] },
+      { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, task: join(...tasks.slice(1)), stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },
     ],
     further: [
       {

@@ -373,19 +373,20 @@ export function makeFuses(random: Random, given: string): Worksheet {
     }
   }
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    scenario.id === 'rcd'
+      ? { en: 'Estimate the current through a body, and say why an RCD protects.', de: 'Schätzen Sie den Strom durch einen Körper ab, und begründen Sie, warum ein FI-Schalter schützt.' }
+      : scenario.id === 'short'
+        ? { en: 'Calculate the current before and after the short circuit, and say how the breaker reacts.', de: 'Berechnen Sie den Strom vor und nach dem Kurzschluss, und geben Sie an, wie der Schalter reagiert.' }
+        : { en: 'Calculate the current through the breaker, and say what the breaker protects.', de: 'Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt.' },
+  ];
   return {
     id: 'fuses',
     family: 'B22',
     title: { en: 'Fuses and protection', de: 'Sicherungen und Schutz' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en}${devicesText.en}`, de: `${scenario.setting.de}${devicesText.de}` },
-    tasks: [
-      scenario.id === 'rcd'
-        ? { en: 'Estimate the current through a body, and say why an RCD protects.', de: 'Schätzen Sie den Strom durch einen Körper ab, und begründen Sie, warum ein FI-Schalter schützt.' }
-        : scenario.id === 'short'
-          ? { en: 'Calculate the current before and after the short circuit, and say how the breaker reacts.', de: 'Berechnen Sie den Strom vor und nach dem Kurzschluss, und geben Sie an, wie der Schalter reagiert.' }
-          : { en: 'Calculate the current through the breaker, and say what the breaker protects.', de: 'Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt.' },
-    ],
     circuit: circuit.elements,
     ...(given === 'currents' ? { open: d.devices.map((x) => x.id) } : {}),
     frames: [
@@ -395,7 +396,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
     frameCards: { source: 'fuse', loads: scenario.id === 'rcd' ? 'rcd' : 'parallel' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Protection', de: 'a) Schutz' }, stations: [givenStation(givenOf(d, given, scenario.id === 'short')), askedStation(askedOf(scenario.id)), ...stations] },
+      { title: { en: 'a) Protection', de: 'a) Schutz' }, task: tasks[0], stations: [givenStation(givenOf(d, given, scenario.id === 'short')), askedStation(askedOf(scenario.id)), ...stations] },
       { title: { en: 'b) Your own way', de: 'b) Dein eigener Weg' }, stations: [ownStation([])] },
     ],
     further,

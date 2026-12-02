@@ -73,8 +73,7 @@ export function examSheet(worksheet: Worksheet, keep: string[], task: Localized,
   const only = (stations: Station[]) => stations.filter((s) => kept.has(s.id)).map((s) => (s.after ? { ...s, after: [...new Set(waits(s.after))] } : s));
   return {
     ...worksheet,
-    tasks: [task],
-    parts: [{ title, stations: only([...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further]) }],
+    parts: [{ title, task, stations: only([...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further]) }],
     further: [],
   };
 }

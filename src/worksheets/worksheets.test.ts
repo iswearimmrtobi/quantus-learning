@@ -207,9 +207,8 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
       worksheet.intro,
       worksheet.scenario,
       worksheet.caption,
-      ...worksheet.tasks,
       ...worksheet.frames.map((f) => f.label),
-      ...worksheet.parts.map((p) => p.title),
+      ...worksheet.parts.flatMap((p) => [p.title, ...(p.task ? [p.task] : [])]),
       ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : []), ...checkTexts(s)]),
       ...worksheet.cards.flatMap((c) => [c.title, ...c.body]),
     ];

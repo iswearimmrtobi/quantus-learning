@@ -20,9 +20,8 @@ export interface Worksheet {
   title: Localized;
   /** One line under the title. */
   intro: Localized;
-  /** The task card: what happens, then the sub-tasks a., b., c. as the learner would get them on paper. */
+  /** The task card: what happens. The sub-tasks are the parts' own. */
   scenario: Localized;
-  tasks: Localized[];
   circuit: EditorElement[];
   /**
    * Parts whose value the text does not give (a device known by the voltage and current measured
@@ -76,9 +75,10 @@ export interface Variant {
   label: Localized;
 }
 
-/** A part a), b), c) of the worksheet: a heading and its stations. */
+/** A part a), b), c) of the worksheet: a heading, its sub-task as the learner would get it on paper, and its stations. */
 export interface Part {
   title: Localized;
+  task?: Localized;
   stations: Station[];
 }
 

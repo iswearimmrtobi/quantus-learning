@@ -325,17 +325,18 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
   const fuse = writer({ fuse: amperes(scenario.fuse), i: amperes(significant(drawn.i, 2)) });
   const known = writer({ u: volts(u) });
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    given === 'total'
+      ? { en: 'Calculate the current and the power of the unknown device.', de: 'Berechnen Sie Strom und Leistung des unbekannten Geräts.' }
+      : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },
+  ];
   return {
     id: 'parallel',
     family: 'B5',
     title: { en: 'Parallel connection', de: 'Parallelschaltung' },
     intro: INTRO,
     scenario: scenarioText(scenario, drawn, given),
-    tasks: [
-      given === 'total'
-        ? { en: 'Calculate the current and the power of the unknown device.', de: 'Berechnen Sie Strom und Leistung des unbekannten Geräts.' }
-        : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },
-    ],
     circuit: circuit.elements,
     ...(unknown ? { open: [unknown] } : {}),
     frames: [
@@ -347,6 +348,7 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        task: tasks[0],
         stations: [givenStation(givenOf(scenario, drawn, given)), askedStation(askedOf(drawn, given)), ...calculations(scenario, drawn, given), ownStation([])],
       },
       {

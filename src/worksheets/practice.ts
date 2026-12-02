@@ -48,8 +48,6 @@ export function practiceSheet(worksheet: Worksheet, random: Random): Worksheet {
   return {
     ...worksheet,
     title: { en: `Mixed practice: ${worksheet.title.en}`, de: `Gemischte Übung: ${worksheet.title.de ?? worksheet.title.en}` },
-    // The sub-tasks are the whole worksheet's; the stations kept say what is asked.
-    tasks: [],
     parts: worksheet.parts.map((part) => ({ ...part, stations: only(part.stations) })).filter((part) => part.stations.length),
     further: only(worksheet.further),
   };

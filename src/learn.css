@@ -550,14 +550,6 @@ body {
 .learn-taskcard p {
   margin: 0;
 }
-.learn-taskcard ol {
-  margin: 8px 0 0;
-  padding-left: 24px;
-}
-.learn-exam-task {
-  margin-top: 8px;
-  font-weight: 600;
-}
 
 /* An exam task: the tabs, then the part shown as a worksheet, the whole story folded in its task card. */
 .learn-exam-story {
@@ -629,6 +621,11 @@ body {
 }
 .learn-stations > section:first-child .learn-part {
   margin-top: 0;
+}
+/* A part's sub-task, as on paper, between its heading and its stations. */
+.learn-part-task {
+  margin: -6px 0 12px;
+  color: var(--learn-muted);
 }
 
 /* A station card. */

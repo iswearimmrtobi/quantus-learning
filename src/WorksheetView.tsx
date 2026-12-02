@@ -308,21 +308,6 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>
-            {inExam ? (
-              worksheet.tasks.map((task, index) => (
-                <p key={index} className="learn-exam-task">
-                  <Rich text={local(task)} />
-                </p>
-              ))
-            ) : worksheet.tasks.length > 0 && (
-              <ol type="a">
-                {worksheet.tasks.map((task, index) => (
-                  <li key={index}>
-                    <Rich text={local(task)} />
-                  </li>
-                ))}
-              </ol>
-            )}
             {story}
           </section>
           <div className="learn-circuit" id={FIGURE_ID}>
@@ -378,6 +363,11 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               <h2 className="learn-part">
                 <Rich text={local(part.title)} />
               </h2>
+              {part.task && (
+                <p className="learn-part-task">
+                  <Rich text={local(part.task)} />
+                </p>
+              )}
               {part.slots.map(stationCard)}
             </section>
           ))}

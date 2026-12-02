@@ -60,7 +60,7 @@ async function statedValues(text: string): Promise<string[]> {
  * or a task states (a rating plate as both of its values). Any other part is open, drawn blank.
  */
 export async function expectDrawnValuesStated(worksheet: Worksheet) {
-  const stated = await statedValues([worksheet.scenario.en, ...worksheet.tasks.map((t) => t.en)].join(' '));
+  const stated = await statedValues([worksheet.scenario.en, ...worksheet.parts.flatMap((part) => (part.task ? [part.task.en] : []))].join(' '));
   for (const part of withRightModels(worksheet)) {
     if (worksheet.open?.includes(part.id)) continue;
     for (const field of DRAWN_FIELDS) {

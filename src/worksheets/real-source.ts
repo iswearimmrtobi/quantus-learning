@@ -866,30 +866,31 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
   const load = circuit.frames.find((f) => f.id === 'load')!;
   const [laid] = frameLayouts([{ ...battery, label: '' }], circuit.elements, KIT);
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
+    { en: 'Draw the reference arrows and set up the loop rule.', de: 'Zeichnen Sie die Zählpfeile ein, und stellen Sie die Maschenregel auf.' },
+    given === 'source'
+      ? {
+          en: `Calculate the current, the terminal voltage and the power that ${en.load} draws.`,
+          de: `Berechnen Sie den Strom, die Klemmenspannung und die Leistung, die ${de.load} aufnimmt.`,
+        }
+      : given === 'terminal'
+        ? {
+            en: `Calculate the inner resistance of ${en.object} and the resistance of ${en.load}.`,
+            de: `Berechnen Sie den Innenwiderstand der Quelle und den Lastwiderstand.`,
+          }
+        : {
+            en: `Calculate the inner resistance, then the current and the terminal voltage with ${en.load} connected.`,
+            de: `Berechnen Sie den Innenwiderstand, dann Strom und Klemmenspannung, wenn ${de.load} angeschlossen ist.`,
+          },
+  ];
   return {
     id: 'real-source',
     family: 'B6',
     title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
-    tasks: [
-      { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
-      { en: 'Draw the reference arrows and set up the loop rule.', de: 'Zeichnen Sie die Zählpfeile ein, und stellen Sie die Maschenregel auf.' },
-      given === 'source'
-        ? {
-            en: `Calculate the current, the terminal voltage and the power that ${en.load} draws.`,
-            de: `Berechnen Sie den Strom, die Klemmenspannung und die Leistung, die ${de.load} aufnimmt.`,
-          }
-        : given === 'terminal'
-          ? {
-              en: `Calculate the inner resistance of ${en.object} and the resistance of ${en.load}.`,
-              de: `Berechnen Sie den Innenwiderstand der Quelle und den Lastwiderstand.`,
-            }
-          : {
-              en: `Calculate the inner resistance, then the current and the terminal voltage with ${en.load} connected.`,
-              de: `Berechnen Sie den Innenwiderstand, dann Strom und Klemmenspannung, wenn ${de.load} angeschlossen ist.`,
-            },
-    ],
     // The battery's parts come with the model chosen in station 2; until then its frame is a "?".
     circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),
     frames: [
@@ -903,6 +904,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
     parts: [
       {
         title: { en: 'a) Equivalent circuit', de: 'a) Ersatzschaltbild' },
+        task: tasks[0],
         stations: [
           givenStation(given, say),
           {
@@ -936,8 +938,8 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
           askedStation(ASKED[given] ?? ASKED.source, ['given']),
         ],
       },
-      { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, stations: arrowsAndLoop(scenario) },
-      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, stations: [...afterAsked(calculations(given, scenario, say)), ownStation(['model'])] },
+      { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, task: tasks[1], stations: arrowsAndLoop(scenario) },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...afterAsked(calculations(given, scenario, say)), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,

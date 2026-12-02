@@ -19,13 +19,12 @@ const sheet: Worksheet = {
   title: { en: 'Sheet' },
   intro: { en: '' },
   scenario: { en: 'Story.' },
-  tasks: [{ en: 'Sketch.' }, { en: 'Calculate.' }],
   circuit: [],
   frames: [],
   caption: { en: '' },
   parts: [
-    { title: { en: 'a)' }, stations: [station('given'), station('model', undefined, 'model'), station('why', ['model'])] },
-    { title: { en: 'b)' }, stations: [station('arrows', ['model']), station('inner', ['arrows', 'given']), station('load', ['inner'])] },
+    { title: { en: 'a)' }, task: { en: 'Sketch.' }, stations: [station('given'), station('model', undefined, 'model'), station('why', ['model'])] },
+    { title: { en: 'b)' }, task: { en: 'Calculate.' }, stations: [station('arrows', ['model']), station('inner', ['arrows', 'given']), station('load', ['inner'])] },
   ],
   further: [station('fuse', ['load'])],
   cards: [],
@@ -35,8 +34,8 @@ describe('examSheet', () => {
   it('keeps the stations named, the models, in order, in one part with the exam’s task', () => {
     const task = { en: 'Model the battery.' };
     const exam = examSheet(sheet, ['inner', 'fuse', 'given'], task);
-    expect(exam.tasks).toEqual([task]);
     expect(exam.parts).toHaveLength(1);
+    expect(exam.parts[0].task).toEqual(task);
     expect(exam.parts[0].title).toEqual(task);
     expect(exam.parts[0].stations.map((s) => s.id)).toEqual(['given', 'model', 'inner', 'fuse']);
     expect(exam.further).toEqual([]);

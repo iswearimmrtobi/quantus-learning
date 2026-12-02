@@ -311,24 +311,25 @@ export function makeMixed(random: Random, given: string): Worksheet {
     solution: { en: 'Resistor by resistor:', de: 'Widerstand für Widerstand:' },
   };
 
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Localized[] = [
+    { en: 'Reduce the network step by step and give its equivalent resistance.', de: 'Fassen Sie das Netzwerk schrittweise zusammen, und geben Sie seinen Ersatzwiderstand an.' },
+    current
+      ? { en: 'Calculate the supply voltage, then U, I and P of every resistor.', de: 'Berechnen Sie die Versorgungsspannung, dann U, I und P jedes Widerstands.' }
+      : { en: 'Calculate the total current, then U, I and P of every resistor.', de: 'Berechnen Sie den Gesamtstrom, dann U, I und P jedes Widerstands.' },
+  ];
   return {
     id: 'mixed',
     family: 'B7',
     title: { en: 'Mixed networks', de: 'Gemischte Schaltungen' },
     intro: INTRO,
     scenario: text,
-    tasks: [
-      { en: 'Reduce the network step by step and give its equivalent resistance.', de: 'Fassen Sie das Netzwerk schrittweise zusammen, und geben Sie seinen Ersatzwiderstand an.' },
-      current
-        ? { en: 'Calculate the supply voltage, then U, I and P of every resistor.', de: 'Berechnen Sie die Versorgungsspannung, dann U, I und P jedes Widerstands.' }
-        : { en: 'Calculate the total current, then U, I and P of every resistor.', de: 'Berechnen Sie den Gesamtstrom, dann U, I und P jedes Widerstands.' },
-    ],
     circuit: circuit.elements,
     frames: [],
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Equivalent resistance', de: 'a) Ersatzwiderstand' }, stations: [givenStation(values), askedStation(asked), reduce, equivalent] },
-      { title: { en: 'b) Currents and voltages', de: 'b) Ströme und Spannungen' }, stations: [supplyStation, table, ownStation(['supply'])] },
+      { title: { en: 'a) Equivalent resistance', de: 'a) Ersatzwiderstand' }, task: tasks[0], stations: [givenStation(values), askedStation(asked), reduce, equivalent] },
+      { title: { en: 'b) Currents and voltages', de: 'b) Ströme und Spannungen' }, task: tasks[1], stations: [supplyStation, table, ownStation(['supply'])] },
     ],
     further: [
       {
