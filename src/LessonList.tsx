@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
 import type { ExamGenerator } from './exam/model';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
@@ -18,9 +18,9 @@ export function LessonList({ subject, game, tab }: { subject: Subject; game: boo
 }
 
 /**
- * A subject's start page, in two columns: what to learn (where to go on, the families as a map
- * along what builds on what, the exams) and beside it the learner's progress and the topic chosen
- * on the map. Narrow, one column: the progress first, the topic chosen under the map.
+ * A subject's start page, in two columns: what to learn (the families as a map along what builds
+ * on what, the exams) and beside it where to go on, the learner's progress and the topic chosen
+ * on the map. Narrow, one column: the path and the progress first, the topic chosen under the map.
  */
 function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
   const t = useLearnT();
@@ -52,7 +52,6 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
             <h1 className="learn-sr-only">{local(subject.title)}</h1>
             <p>{local(subject.intro)}</p>
           </header>
-          <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <section className="learn-start-section learn-start-topics">
             <h2>{t('lessons.topics')}</h2>
             <p className="learn-muted">{t('map.intro')}</p>
@@ -78,6 +77,7 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
           )}
         </div>
         <aside className="learn-start-side">
+          <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <ProgressPanel progress={progress} subject={subject} done={done.size} game={game} />
           {chosenLesson && (
             <TopicCard
@@ -186,7 +186,6 @@ function ProgressPanel({ progress, subject, done, game }: { progress: Progress; 
   const earned = points(progress);
   const { level, from, to } = levelOf(earned);
   const all = badges({ progress, introduction: subject.introduction, worksheets: subject.worksheets, milestones: subject.milestones });
-  const got = all.filter((b) => b.earned).length;
   const name = (badge: Badge) => ('title' in badge ? local(badge.title) : t(`badge.${badge.id}`));
   const how = (badge: Badge) => ('how' in badge ? local(badge.how) : t(`badge.${badge.id}.how`));
   return (
@@ -199,38 +198,62 @@ function ProgressPanel({ progress, subject, done, game }: { progress: Progress; 
             <Bar done={earned - from} total={to - from} tone="amber" label={t('game.level', { n: String(level) })} value={t('game.pointsOf', { points: String(earned), to: String(to) })} />
             <span className="learn-muted learn-level-next">{t('game.toNext', { left: String(to - earned), next: String(level + 1) })}</span>
           </div>
-          <div className="learn-badges">
-            <div className="learn-stat-line">
-              <span>{t('game.badgesTitle')}</span>
-              <span className="learn-stat-value">
-                {got} / {all.length}
-              </span>
-            </div>
-            <ul className="learn-badge-grid">
-              {all.map((badge) => (
-                <li key={badge.id} title={`${name(badge)}: ${how(badge)}`} aria-label={`${name(badge)}: ${how(badge)}`}>
-                  <BadgeSign badge={badge} />
-                </li>
-              ))}
-            </ul>
-            <details>
-              <summary>{t('game.badgeList')}</summary>
-              <ul className="learn-badge-list">
-                {all.map((badge) => (
-                  <li key={badge.id} className={badge.earned ? 'learn-is-earned' : undefined}>
-                    <BadgeSign badge={badge} />
-                    <span>
-                      <strong>{name(badge)}</strong>
-                      <span className="learn-muted">{how(badge)}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          </div>
+          <Badges all={all} name={name} how={how} />
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * The badges: folded, their signs side by side; unfolded, under each other with what each is for.
+ * The signs glide from one place to the other (FLIP: measured before and after, then moved back
+ * and let go), unless the learner asked for less motion.
+ */
+function Badges({ all, name, how }: { all: Badge[]; name(badge: Badge): string; how(badge: Badge): string }) {
+  const t = useLearnT();
+  const [open, setOpen] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  const before = useRef<DOMRect[] | null>(null);
+  const signs = () => Array.from(list.current?.querySelectorAll<HTMLElement>('.learn-game-badge') ?? []);
+  const toggle = () => {
+    before.current = signs().map((sign) => sign.getBoundingClientRect());
+    setOpen((was) => !was);
+  };
+  useLayoutEffect(() => {
+    const from = before.current;
+    before.current = null;
+    if (!from || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    signs().forEach((sign, i) => {
+      const to = sign.getBoundingClientRect();
+      const [dx, dy] = [from[i].left - to.left, from[i].top - to.top];
+      if (dx || dy) sign.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.7,.2,1)', delay: i * 15 });
+    });
+  }, [open]);
+  const got = all.filter((b) => b.earned).length;
+  return (
+    <div className="learn-badges">
+      <button type="button" className="learn-stat-line learn-badges-toggle" aria-expanded={open} onClick={toggle}>
+        <span>{t('game.badgesTitle')}</span>
+        <span className="learn-stat-value">
+          {got} / {all.length}
+          <span className="learn-badges-chevron" aria-hidden="true">
+            ▾
+          </span>
+        </span>
+      </button>
+      <ul ref={list} className={open ? 'learn-badge-list learn-is-open' : 'learn-badge-list'}>
+        {all.map((badge) => (
+          <li key={badge.id} className={badge.earned ? 'learn-is-earned' : undefined} title={open ? undefined : `${name(badge)}: ${how(badge)}`}>
+            <BadgeSign badge={badge} />
+            <span className="learn-badge-text">
+              <strong>{name(badge)}</strong>
+              <span className="learn-muted">{how(badge)}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -255,9 +278,9 @@ function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
           : t('path.repeat.note', { n: String(step.missed.length) })
         : local(lesson(step.lesson).summary);
   return (
-    <section className="learn-start-section learn-path" aria-label={t('path')}>
-      <h2>{t('path')}</h2>
-      <ul className="learn-card-grid">
+    <section className="learn-path" aria-label={t('path')}>
+      <h2 className="learn-panel-title">{t('path')}</h2>
+      <ul className="learn-path-list">
         {steps.map((step, i) => (
           <li key={`${step.kind}:${step.lesson}`}>
             <a href={link(step)} className={i === 0 ? 'learn-path-main' : undefined}>
@@ -291,9 +314,12 @@ function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
 /** A family's state on the map: done, offered, or waiting for families it builds on. */
 type TopicState = 'done' | 'open' | 'waiting';
 
-/** The rows of the map, in px: a node's height, and the room for the lines below it. */
-const NODE = 76;
-const ROW = 116;
+/** The map's nodes are squares, as wide as a column of the widest row allows, within these bounds; and the room for the lines between rows. */
+const NODE_MAX = 200;
+const NODE_MIN = 120;
+const ROW_GAP = 48;
+/** From this size on, a node has room for what the topic teaches. */
+const NODE_SUMMARY = 150;
 
 /** The families as a map: a row per depth of what they build on, a line from each to those built on it. */
 function TopicMap({
@@ -319,9 +345,23 @@ function TopicMap({
   const byFamily = new Map(worksheets.map((w) => [w.family, w]));
   const node = new Map(layout.nodes.map((n) => [n.family, n]));
   const widest = Math.max(1, ...Array.from({ length: layout.rows }, (_, r) => layout.nodes.filter((n) => n.row === r).length));
+  // The map's width decides the nodes' size, so it is measured and followed.
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(800);
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    setWidth(element.clientWidth);
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const NODE = Math.round(Math.max(NODE_MIN, Math.min(NODE_MAX, width / widest - 16)));
+  const ROW = NODE + ROW_GAP;
   const height = (layout.rows - 1) * ROW + NODE;
   return (
-    <div className="learn-map" style={{ height, ['--learn-map-cols' as string]: widest }}>
+    <div ref={box} className="learn-map" style={{ height }}>
       <svg className="learn-map-lines" viewBox={`0 0 1000 ${height}`} preserveAspectRatio="none" aria-hidden="true">
         {layout.edges.map(([from, to]) => {
           const a = node.get(from)!;
@@ -347,7 +387,7 @@ function TopicMap({
             key={n.family}
             type="button"
             className={`learn-map-node learn-is-${state}`}
-            style={{ left: `${n.x * 100}%`, top: n.row * ROW, height: NODE }}
+            style={{ left: `${n.x * 100}%`, top: n.row * ROW, width: NODE, height: NODE }}
             aria-pressed={chosen === n.family}
             aria-label={`${n.family} ${local(lesson.title)}: ${t(`topic.${state}`)}`}
             onClick={() => onChoose(n.family)}
@@ -360,6 +400,7 @@ function TopicMap({
               {game && earned > 0 && <Stars n={earned} />}
             </span>
             <span className="learn-map-title">{local(lesson.title)}</span>
+            {NODE >= NODE_SUMMARY && <span className="learn-map-summary">{local(lesson.summary)}</span>}
           </button>
         );
       })}

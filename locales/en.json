@@ -35,7 +35,6 @@
     "game.pointsOf": "{points} / {to} points",
     "game.toNext": "{left} more points to level {next}",
     "game.badgesTitle": "Badges",
-    "game.badgeList": "What each badge is for",
     "badge.first": "First worksheet",
     "badge.first.how": "Finish a worksheet.",
     "badge.introduction": "Settled in",

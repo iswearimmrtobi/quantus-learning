@@ -1794,11 +1794,16 @@ body {
   gap: 40px;
   min-width: 0;
 }
+/* The side runs as tall as the main column, so the topic chosen, last in it, can follow the map down. */
 .learn-start-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.learn-start-side > .learn-topic {
   position: sticky;
   top: 16px;
-  display: grid;
-  gap: 16px;
 }
 .learn-start-lead p {
   margin: 0;
@@ -1823,7 +1828,8 @@ body {
 }
 .learn-card-grid a,
 .learn-card-locked,
-.learn-intro-list a {
+.learn-intro-list a,
+.learn-path-list a {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -1838,7 +1844,8 @@ body {
   text-decoration: none;
 }
 .learn-card-grid a:hover,
-.learn-intro-list a:hover {
+.learn-intro-list a:hover,
+.learn-path-list a:hover {
   border-color: var(--learn-ink);
 }
 .learn-card-locked {
@@ -1860,15 +1867,27 @@ body {
   font-size: 0.85rem;
   color: var(--learn-muted);
 }
-.learn-card-grid .learn-bar {
-  margin-top: auto;
+.learn-path {
+  display: grid;
+  gap: 12px;
 }
-.learn-card-grid a.learn-path-main {
+.learn-path-list {
+  display: grid;
+  gap: 8px;
+}
+.learn-start .learn-path-list a {
+  min-height: 0;
+  padding: 12px 14px;
+}
+.learn-path-list .learn-bar {
+  margin-top: 6px;
+}
+.learn-path-list a.learn-path-main {
   border-color: var(--learn-blue);
   box-shadow: inset 0 0 0 1px var(--learn-blue);
   background: color-mix(in srgb, var(--learn-blue) 7%, var(--learn-paper));
 }
-.learn-card-grid a.learn-path-main .learn-card-kind {
+.learn-path-list a.learn-path-main .learn-card-kind {
   color: var(--learn-blue);
 }
 .learn-intro-list .learn-is-done a {
@@ -1944,14 +1963,67 @@ body {
   display: grid;
   gap: 12px;
 }
-.learn-badge-grid {
+.learn-app .learn-badges-toggle {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.learn-badges-chevron {
+  display: inline-block;
+  margin-left: 8px;
+  color: var(--learn-muted);
+  transition: transform 0.25s;
+}
+.learn-badges-toggle[aria-expanded='true'] .learn-badges-chevron {
+  transform: rotate(180deg);
+}
+/* Folded: the signs in rows of five. Unfolded: one badge a line, its name and what it is for beside it. */
+.learn-start .learn-badge-list {
   display: grid;
   grid-template-columns: repeat(5, 40px);
   gap: 12px;
 }
+.learn-badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.learn-badge-text {
+  display: none;
+}
+.learn-start .learn-badge-list.learn-is-open {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.learn-badge-list.learn-is-open .learn-badge-text {
+  display: grid;
+  animation: learn-fade-in 0.3s 0.12s both;
+}
+.learn-badge-list li:not(.learn-is-earned) strong {
+  color: var(--learn-muted);
+  font-weight: 500;
+}
+@keyframes learn-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-badge-list.learn-is-open .learn-badge-text {
+    animation: none;
+  }
+}
 .learn-game-badge {
   display: grid;
   place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
   box-sizing: border-box;
@@ -1966,36 +2038,6 @@ body {
   border: 1.5px solid var(--learn-amber);
   background: var(--learn-amber-bg);
   color: var(--learn-amber);
-}
-.learn-badges summary {
-  font-size: 0.85rem;
-  color: var(--learn-blue);
-  cursor: pointer;
-}
-.learn-badge-list {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px !important;
-}
-.learn-badge-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-.learn-badge-list .learn-game-badge {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  font-size: 0.8rem;
-}
-.learn-badge-list li > span:last-child {
-  display: grid;
-}
-.learn-badge-list li:not(.learn-is-earned) strong {
-  color: var(--learn-muted);
-  font-weight: 500;
 }
 
 /* The topic chosen. */
@@ -2117,13 +2159,13 @@ body {
 .learn-app .learn-map-node {
   position: absolute;
   transform: translateX(-50%);
-  width: min(200px, calc(100% / var(--learn-map-cols) - 16px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px 12px;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  overflow: hidden;
   text-align: left;
   line-height: 1.2;
   background: var(--learn-paper);
@@ -2138,9 +2180,19 @@ body {
   font-variant-numeric: tabular-nums;
 }
 .learn-map-title {
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 500;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.learn-map-summary {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--learn-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -2173,13 +2225,16 @@ body {
   .learn-start-side {
     display: contents;
   }
+  .learn-start-side > .learn-topic {
+    position: static;
+  }
   .learn-start-lead {
     order: 1;
   }
-  .learn-progress-panel {
+  .learn-path {
     order: 2;
   }
-  .learn-path {
+  .learn-progress-panel {
     order: 3;
   }
   .learn-start-topics {
@@ -2210,7 +2265,7 @@ body {
   .learn-app .learn-map-node {
     position: static;
     transform: none;
-    width: auto;
+    width: auto !important;
     min-height: 64px;
     height: auto !important;
   }
