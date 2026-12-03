@@ -5,6 +5,7 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed, Random } from './generate/random';
 import { LessonList } from './LessonList';
+import { subjectOf } from './subjects';
 import { sheetKey, useProgress } from './progress';
 import { familiesDone } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
@@ -130,7 +131,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <p className="learn-muted learn-loading">{t('loading')}</p>
           )
         ) : !generator || route.kind !== 'lesson' ? (
-          <LessonList />
+          <LessonList subject={subjectOf(route.kind === 'lessons' ? route.subject : undefined)} />
         ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.

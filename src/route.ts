@@ -3,14 +3,14 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
  * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&level=…&aids=…`, or
- * the lesson list for anything else. `seed` fixes the generated task, `given` the variant of what
- * it gives (drawn from the seed without it); `level` (1–4) and `aids` (the aids that are on, by
+ * the start page for anything else: of the subject `#/subject/<id>` names, else of the first.
+ * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed without it); `level` (1–4) and `aids` (the aids that are on, by
  * name, comma-separated, or `none`) override the settings, so a link can fix them, e.g. for a test.
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
  * `#/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
  * letter of the part's tab it opens on.
  */
-export type Route = { kind: 'lessons' } | Task;
+export type Route = { kind: 'lessons'; subject?: string } | Task;
 
 /** A worksheet or an exam, as its link gives it. */
 export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
@@ -19,6 +19,8 @@ const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
+  const subject = /^\/subject\/([^/]+)\/?$/.exec(path);
+  if (subject) return { kind: 'lessons', subject: decodeURIComponent(subject[1]) };
   const match = /^\/(lesson|exam)\/([^/]+)\/?$/.exec(path);
   if (!match) return { kind: 'lessons' };
   const params = new URLSearchParams(query);
@@ -42,7 +44,7 @@ export function parseRoute(hash: string): Route {
 }
 
 export function routeHash(route: Route): string {
-  if (route.kind === 'lessons') return '#/';
+  if (route.kind === 'lessons') return route.subject ? `#/subject/${encodeURIComponent(route.subject)}` : '#/';
   const params = new URLSearchParams();
   if (route.seed) params.set('seed', route.seed);
   if (route.given) params.set('given', route.given);

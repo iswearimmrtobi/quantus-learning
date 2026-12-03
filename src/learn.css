@@ -1790,3 +1790,25 @@ body {
   position: static;
   cursor: default;
 }
+
+/* The subjects above the start page, as tabs: each a link to its own start page. */
+.learn-subjects {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-lessons .learn-subjects a {
+  margin-bottom: -1px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--learn-radius) var(--learn-radius) 0 0;
+  background: none;
+  color: var(--learn-muted);
+}
+.learn-lessons .learn-subjects a[aria-current='page'] {
+  border-color: var(--learn-line);
+  border-bottom-color: var(--learn-paper);
+  color: inherit;
+  font-weight: 600;
+}

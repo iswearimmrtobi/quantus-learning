@@ -2,29 +2,33 @@ import { loadProgress, markLesson, saveProgress, useProgress } from './progress'
 import { routeHash } from './route';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
-import { EXAMS } from './exams';
 import { learningPath, type Step } from './worksheet/path';
 import type { WorksheetGenerator } from './worksheet/model';
-import { INTRODUCTION, LESSONS, WORKSHEETS } from './worksheets';
+import { LESSONS } from './worksheets';
+import type { ExamGenerator } from './exam/model';
+import { SUBJECTS, type Subject } from './subjects';
 import { PRACTICE_ID } from './worksheets/practice';
 
 /**
- * The task families, shown for the start page and any route that names none: the ones offered,
- * then the ones that build on families not done yet, still open to anyone who wants to go ahead.
+ * The start page of a subject, under the tabs of every subject: its task families, the ones
+ * offered, then the ones that build on families not done yet, still open to anyone who wants to go
+ * ahead.
  */
-export function LessonList() {
+export function LessonList({ subject }: { subject: Subject }) {
   const t = useLearnT();
   const progress = useProgress();
+  const { introduction: INTRODUCTION, worksheets: WORKSHEETS, exams: EXAMS } = subject;
   const done = familiesDone(progress, WORKSHEETS);
   const waiting = (lesson: WorksheetGenerator) => waitsFor(lesson.family, done, WORKSHEETS);
   const offered = WORKSHEETS.filter((lesson) => !waiting(lesson).length);
   const later = WORKSHEETS.filter((lesson) => waiting(lesson).length);
   return (
     <nav className="learn-lessons" aria-label={t('lessons')}>
+      <SubjectTabs current={subject} />
       <h1>{t('lessons')}</h1>
       <p className="learn-muted">{t('lessons.intro')}</p>
       {/* While no family is done, the path goes through the Einführung first. */}
-      <Path steps={learningPath(progress, done.size ? WORKSHEETS : LESSONS)} />
+      <Path steps={learningPath(progress, done.size ? WORKSHEETS : [...INTRODUCTION, ...WORKSHEETS])} />
       <h2>{t('introduction')}</h2>
       <p className="learn-muted">{t('introduction.intro')}</p>
       <LessonLinks lessons={INTRODUCTION} done={familiesDone(progress, INTRODUCTION)} />
@@ -46,7 +50,7 @@ export function LessonList() {
         <>
           <h2>{t('exams')}</h2>
           <p className="learn-muted">{t('exams.intro')}</p>
-          <ExamLinks done={done} />
+          <ExamLinks exams={EXAMS} worksheets={WORKSHEETS} done={done} />
         </>
       )}
       {later.length > 0 && (
@@ -100,13 +104,13 @@ function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean 
 }
 
 /** The exams: a link each once the families it uses are done; until then their names, and what is missing. */
-function ExamLinks({ done }: { done: Set<string> }) {
+function ExamLinks({ exams, worksheets, done }: { exams: ExamGenerator[]; worksheets: WorksheetGenerator[]; done: Set<string> }) {
   const t = useLearnT();
   const local = useLocalized();
   return (
     <ul className="learn-exams">
-      {EXAMS.map((exam) => {
-        const waiting = examWaitsFor(exam.families, done, WORKSHEETS);
+      {exams.map((exam) => {
+        const waiting = examWaitsFor(exam.families, done, worksheets);
         const title = (
           <span className="learn-lesson-title">
             {local(exam.title)}
@@ -132,6 +136,24 @@ function ExamLinks({ done }: { done: Set<string> }) {
         );
       })}
     </ul>
+  );
+}
+
+/** A tab for each subject: links, so each start page has its own address. */
+function SubjectTabs({ current }: { current: Subject }) {
+  const local = useLocalized();
+  return (
+    <div className="learn-subjects">
+      {SUBJECTS.map((subject, i) => (
+        <a
+          key={subject.id}
+          href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })}
+          aria-current={subject === current ? 'page' : undefined}
+        >
+          {local(subject.title)}
+        </a>
+      ))}
+    </div>
   );
 }
 

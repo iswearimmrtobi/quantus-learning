@@ -246,8 +246,8 @@ already kept, and switched off with one setting.
 Later the page gets other subjects (digital, maths) as tabs, and recommendations across them; the
 page is built per subject now so those need no rewrite.
 
-- [ ] 17.1 Subjects: `Subject` (id, title, Einführung, families, exams); one, Elektrotechnik; the
-      start page shows its subject under tabs (shown once there are two); `#/subject/<id>`
+- [x] 17.1 Subjects: `Subject` (id, title, Einführung, families, exams); one, Elektrotechnik; the
+      start page shows its subject under a tab each; `#/subject/<id>`
 - [ ] 17.2 A line on what each lesson teaches (`summary`), en/de
 - [ ] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
 - [ ] 17.4 The start page
