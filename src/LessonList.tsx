@@ -235,7 +235,7 @@ function Badges({ all, name, how }: { all: Badge[]; name(badge: Badge): string; 
   const got = all.filter((b) => b.earned).length;
   return (
     <div className="learn-badges">
-      <button type="button" className="learn-stat-line learn-badges-toggle" aria-expanded={open} onClick={toggle}>
+      <button type="button" className="learn-plain learn-stat-line learn-badges-toggle" aria-expanded={open} onClick={toggle}>
         <span>{t('game.badgesTitle')}</span>
         <span className="learn-stat-value">
           {got} / {all.length}
@@ -459,7 +459,7 @@ function TopicCard({
     <section ref={ref} className={`learn-panel learn-topic learn-is-${state}`} aria-live="polite">
       <div className="learn-topic-meta">
         <span className="learn-label">{lesson.family}</span>
-        <span className={`learn-topic-state learn-is-${state}`}>{t(`topic.${state}`)}</span>
+        <span className={`learn-pill learn-topic-state learn-is-${state}`}>{t(`topic.${state}`)}</span>
         {game && <Stars n={earned} />}
       </div>
       <h3>{local(lesson.title)}</h3>
@@ -490,7 +490,7 @@ function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean 
   return (
     <button
       type="button"
-      className={done ? 'learn-mark learn-done' : 'learn-mark'}
+      className={done ? 'learn-plain learn-mark learn-is-done' : 'learn-plain learn-mark'}
       aria-pressed={done}
       aria-label={label}
       title={label}

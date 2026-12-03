@@ -24,7 +24,9 @@
   --learn-red-bg: light-dark(#fcecec, #301b1b);
   --learn-amber: light-dark(#a86200, #f0b452);
   --learn-amber-bg: light-dark(#fdf3e2, #2d2312);
+  /* Two radii: controls and small boxes; cards, panels, the figure and dialogs. */
   --learn-radius: 8px;
+  --learn-radius-lg: 12px;
 }
 
 /* The page scrolls as a whole (Quantus keeps its window fixed), so the figure can stay sticky. */
@@ -77,7 +79,7 @@ body {
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--learn-line);
-  border-radius: 12px;
+  border-radius: var(--learn-radius-lg);
   background: var(--background);
   color: var(--text);
 }
@@ -186,7 +188,7 @@ body {
   max-width: 560px;
   margin: 6vh 0;
   padding: 22px 24px;
-  border-radius: 12px;
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-paper);
   border: 1px solid var(--learn-line);
   line-height: 1.55;
@@ -246,25 +248,13 @@ body {
   border-top: 1px solid var(--learn-line);
   background: var(--learn-paper);
 }
-.learn-footer a,
-.learn-app .learn-footer .learn-link-button {
+.learn-app .learn-footer :is(a, .learn-link) {
   color: var(--learn-blue);
   font-weight: 600;
   text-decoration: none;
 }
-.learn-footer a:hover,
-.learn-app .learn-footer .learn-link-button:hover {
+.learn-app .learn-footer :is(a, .learn-link):hover {
   text-decoration: underline;
-}
-/* "Privacy" opens a dialog, so it is a button, but it reads as the footer's links. */
-.learn-app .learn-footer .learn-link-button {
-  padding: 0;
-  min-height: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .learn-home {
@@ -280,19 +270,23 @@ body {
   display: block;
 }
 /* The app is not finished: said next to its name, at the top and in "About". */
-.learn-beta {
+/* A pill: a short word in capitals, coloured by what it says (beta, a topic's state). */
+.learn-pill {
   flex: none;
   display: inline-block;
-  padding: 1px 7px;
-  border: 1px solid var(--learn-amber);
+  padding: 1px 8px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--learn-amber-bg);
-  color: var(--learn-amber);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   vertical-align: middle;
+}
+.learn-beta {
+  border-color: var(--learn-amber);
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
 }
 
 .learn-done {
@@ -463,7 +457,7 @@ body {
   max-height: 30%;
   overflow: auto;
   background: var(--learn-sheet);
-  border-radius: 12px;
+  border-radius: var(--learn-radius-lg);
   padding: 12px 16px;
 }
 /* The figure takes the rest of the column; the drawing is fitted into it, the working scrolls. */
@@ -514,7 +508,7 @@ body {
   gap: 6px;
   padding: 8px 12px 12px;
   border: 2px solid var(--learn-copper);
-  border-radius: 12px;
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-amber-bg);
   font-size: 15px;
 }
@@ -654,7 +648,7 @@ body {
  */
 .learn-station {
   border: 1px solid var(--learn-line);
-  border-radius: 10px;
+  border-radius: var(--learn-radius-lg);
   margin-bottom: 6px;
 }
 .learn-station.expanded {
@@ -691,7 +685,7 @@ body {
   gap: 10px;
   padding: 6px 12px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--learn-radius-lg);
   background: none;
   text-align: left;
   font: inherit;
@@ -764,7 +758,7 @@ body {
 .learn-feedback {
   margin: 10px 0 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
   border-left: 4px solid var(--learn-line);
   background: var(--learn-sheet);
 }
@@ -791,21 +785,21 @@ body {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.learn-link {
-  background: none;
-  border: 0;
+/* A button that is only its text: .learn-plain as such, .learn-link as a link reads. */
+.learn-app :is(.learn-plain, .learn-link) {
+  min-height: 0;
   padding: 0;
-  color: var(--learn-blue);
-  text-decoration: underline;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
-  font-weight: 600;
 }
 .learn-app .learn-link {
-  min-height: 0;
-  border: 0;
-  padding: 0;
-  background: none;
   color: var(--learn-blue);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 /* Narrow: the figure on top, the stations scrolling under it. */
@@ -918,7 +912,7 @@ body {
   width: 100%;
   margin: 3vh 0;
   padding: 20px 22px;
-  border-radius: 14px;
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-paper);
   border: 1px solid var(--learn-line);
   display: grid;
@@ -962,7 +956,7 @@ body {
   font-size: 1.1rem;
   background: var(--learn-sheet);
   padding: 2px 12px;
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
   overflow-x: auto;
 }
 .learn-card-figure {
@@ -994,7 +988,7 @@ body {
 }
 .learn-hints li {
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
   background: var(--learn-sheet);
   margin-top: 8px;
 }
@@ -1033,7 +1027,7 @@ body {
   white-space: pre-wrap;
   background: var(--learn-sheet);
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
   font-size: 14px;
 }
 @media (max-width: 600px) {
@@ -1092,7 +1086,7 @@ body {
   min-height: 44px;
   padding: 8px 10px;
   border: 1px solid var(--learn-line);
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
   cursor: pointer;
 }
 .learn-options.pictures label {
@@ -1313,13 +1307,8 @@ body {
   flex: 1 1 18em;
   min-width: 0;
 }
-.learn-equation .math-host {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--learn-line);
-  border-radius: 8px;
-  background: var(--learn-sheet);
-}
+/* A math field, in an equation or a line of working. */
+.learn-equation .math-host,
 .learn-equation .math-input {
   font-size: 20px;
   color: var(--learn-ink);
@@ -1334,13 +1323,6 @@ body {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.learn-lines .math-host {
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid var(--learn-line);
-  border-radius: 8px;
-  background: var(--learn-sheet);
 }
 .learn-lines li.wrong .math-host {
   border-color: var(--learn-red);
@@ -1503,7 +1485,7 @@ body {
 .learn-order li {
   padding: 4px 8px;
   border: 1px solid var(--learn-line);
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
 }
 .learn-order li > span:first-child {
   display: inline-block;
@@ -1549,7 +1531,7 @@ body {
   display: flex;
   overflow: hidden;
   border: 1px solid var(--learn-line);
-  border-radius: 12px;
+  border-radius: var(--learn-radius-lg);
   background: var(--background);
   color: var(--text);
 }
@@ -1686,7 +1668,7 @@ body {
   width: 72px;
   height: 36px;
   border: 2.5px solid var(--learn-copper);
-  border-radius: 8px;
+  border-radius: var(--learn-radius);
 }
 .learn-welcome-arrow {
   position: relative;
@@ -1867,7 +1849,7 @@ body {
   box-sizing: border-box;
   padding: 12px 14px;
   border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-sheet);
   color: inherit;
   font: inherit;
@@ -1994,10 +1976,10 @@ body {
 /* The panels of the side: progress, and the topic chosen. */
 .learn-panel {
   display: grid;
-  gap: 20px;
+  gap: 12px;
   padding: 20px;
   border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-paper);
 }
 .learn-game-level {
@@ -2011,14 +1993,8 @@ body {
   display: grid;
   gap: 12px;
 }
-.learn-app .learn-badges-toggle {
+.learn-badges-toggle {
   width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
 }
 .learn-badges-chevron {
   display: inline-block;
@@ -2090,7 +2066,6 @@ body {
 
 /* The topic chosen. */
 .learn-topic {
-  gap: 8px;
   border-top: 4px solid var(--learn-blue);
 }
 .learn-topic.learn-is-done {
@@ -2115,12 +2090,6 @@ body {
   margin: 0;
 }
 .learn-topic-state {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
   color: var(--learn-blue);
   background: color-mix(in srgb, var(--learn-blue) 12%, transparent);
 }
@@ -2157,17 +2126,16 @@ body {
   color: var(--learn-paper);
 }
 .learn-app .learn-topic-actions .learn-mark {
-  border: 0;
-  background: none;
   padding: 4px;
   font-size: 0.85rem;
+  text-align: center;
   color: var(--learn-muted);
 }
 .learn-app .learn-topic-actions .learn-mark:hover {
   color: var(--learn-ink);
   text-decoration: underline;
 }
-.learn-app .learn-topic-actions .learn-mark.learn-done {
+.learn-app .learn-topic-actions .learn-mark.learn-is-done {
   color: var(--learn-green);
 }
 

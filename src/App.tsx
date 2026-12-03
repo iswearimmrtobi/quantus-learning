@@ -105,7 +105,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           <img className="learn-logo" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="28" height="28" />
           <span>{t('title')}</span>
         </a>
-        <span className="learn-beta">{t('beta')}</span>
+        <span className="learn-pill learn-beta">{t('beta')}</span>
         <LessonMenu current={generator?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
@@ -179,7 +179,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           {t('footer.licenses')}
         </a>
         {' · '}
-        <button className="learn-link-button" onClick={() => setPrivacyOpen(true)}>
+        <button className="learn-link" onClick={() => setPrivacyOpen(true)}>
           {t('footer.privacy')}
         </button>
       </footer>
