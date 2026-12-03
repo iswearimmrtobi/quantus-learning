@@ -1733,9 +1733,35 @@ body {
 
 /* ---- The start page ----------------------------------------------------------------------
    Two columns: what to learn (main) and the learner's progress with the topic chosen (side).
-   One spacing scale: 8 inside a card, 16 between cards, 40 between sections. */
+   One spacing scale: 8 inside a card, 16 between cards, 40 between sections.
+   As on a worksheet, the page does not scroll: the bar, the tabs and the footer stay; under the
+   tabs the main column scrolls, and the side stays, only the progress scrolling in its card. */
+.learn-app:has(.learn-start) {
+  height: 100dvh;
+  min-height: 0;
+}
+.learn-main:has(> .learn-start) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
 .learn-start {
-  padding: 24px 40px 48px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 40px 0;
+}
+/* What scrolls under the tabs: the main column, the Einführung. Its padding keeps the scrollbar apart. */
+.learn-start-main,
+.learn-start-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 48px;
+}
+.learn-start-scroll {
+  flex: 1;
 }
 .learn-start ul {
   list-style: none;
@@ -1755,6 +1781,7 @@ body {
 .learn-subjects {
   display: flex;
   gap: 4px;
+  flex: none;
   margin-bottom: 24px;
   border-bottom: 1px solid var(--learn-line);
 }
@@ -1784,32 +1811,37 @@ body {
 }
 
 .learn-start-grid {
+  flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 40px;
-  align-items: start;
 }
 .learn-start-main {
   display: grid;
+  align-content: start;
   gap: 40px;
   min-width: 0;
+  padding-right: 8px;
 }
-/* The side stays in view and never runs taller than the window: the path and the topic chosen keep
-   their size, the progress between them gives way and scrolls in its own card. */
+/* The side fills the height beside the main column: the path and the topic chosen keep their size,
+   the progress between them gives way and scrolls in its own card (the side itself only in a very
+   low window). */
 .learn-start-side {
-  position: sticky;
-  top: 16px;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  max-height: calc(var(--learn-side-room, 100dvh) - 16px);
+  gap: 16px;
+  padding-bottom: 24px;
 }
 .learn-start-side > * {
   flex: none;
 }
 .learn-start-side > .learn-progress-panel {
   flex: 0 1 auto;
-  min-height: 120px;
+  min-height: 96px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -2223,17 +2255,25 @@ body {
 
 /* Narrower: one column; the progress under the lead, the topic chosen under the map. */
 @media (max-width: 1100px) {
+  /* One column, scrolling as a whole under the tabs. */
   .learn-start-grid {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 32px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 48px;
   }
   .learn-start-main,
   .learn-start-side {
     display: contents;
   }
+  .learn-start-main > * {
+    flex: none;
+  }
   .learn-start-side > .learn-progress-panel {
+    flex: none;
     overflow: visible;
   }
   .learn-start-lead {
@@ -2259,7 +2299,7 @@ body {
 /* A phone: the map as a list by row, without its lines. */
 @media (max-width: 600px) {
   .learn-start {
-    padding: 16px 16px 32px;
+    padding: 16px 16px 0;
   }
   .learn-map {
     height: auto !important;

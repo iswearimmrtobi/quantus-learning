@@ -42,7 +42,6 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
   useEffect(() => {
     if (picked.current) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [chosen]);
-  const side = useFitToWindow<HTMLElement>();
   return (
     <nav className="learn-start" aria-label={t('lessons')}>
       <SubjectTabs current={subject} />
@@ -77,7 +76,7 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
             </section>
           )}
         </div>
-        <aside ref={side} className="learn-start-side">
+        <aside className="learn-start-side">
           <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <ProgressPanel progress={progress} subject={subject} done={done.size} game={game} />
           {chosenLesson && (
@@ -97,28 +96,6 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
   );
 }
 
-/**
- * The side ends at the window's bottom wherever it starts: before the page has scrolled it starts
- * under the tabs, later it sticks near the top. Its height left is kept in `--learn-side-room`.
- */
-function useFitToWindow<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const fit = () => {
-      const el = ref.current;
-      if (el) el.style.setProperty('--learn-side-room', `${window.innerHeight - Math.max(0, el.getBoundingClientRect().top)}px`);
-    };
-    fit();
-    window.addEventListener('scroll', fit, { passive: true });
-    window.addEventListener('resize', fit);
-    return () => {
-      window.removeEventListener('scroll', fit);
-      window.removeEventListener('resize', fit);
-    };
-  }, []);
-  return ref;
-}
-
 /** The Einführung of a subject, a tab of its own: how to work here, one lesson per kind of interaction. */
 function IntroductionTab({ subject }: { subject: Subject }) {
   const t = useLearnT();
@@ -129,30 +106,32 @@ function IntroductionTab({ subject }: { subject: Subject }) {
   return (
     <nav className="learn-start" aria-label={t('introduction')}>
       <SubjectTabs current={subject} tab="introduction" />
-      <header className="learn-start-lead">
-        <h1 className="learn-sr-only">{t('introduction')}</h1>
-        <p>{t('introduction.intro')}</p>
-        <Bar done={done.size} total={introduction.length} label={t('introduction.count', { done: String(done.size), total: String(introduction.length) })} />
-      </header>
-      <ul className="learn-intro-list">
-        {introduction.map((lesson) => (
-          <li key={lesson.id} className={done.has(lesson.family) ? 'learn-is-done' : undefined}>
-            <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
-              <span className="learn-card-kind">
-                {lesson.family}
-                {done.has(lesson.family) && (
-                  <span className="learn-tick" aria-label={t('topic.done')}>
-                    {' '}
-                    ✓
-                  </span>
-                )}
-              </span>
-              <span className="learn-card-title">{local(lesson.title)}</span>
-              <span className="learn-card-note">{local(lesson.summary)}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div className="learn-start-scroll">
+        <header className="learn-start-lead">
+          <h1 className="learn-sr-only">{t('introduction')}</h1>
+          <p>{t('introduction.intro')}</p>
+          <Bar done={done.size} total={introduction.length} label={t('introduction.count', { done: String(done.size), total: String(introduction.length) })} />
+        </header>
+        <ul className="learn-intro-list">
+          {introduction.map((lesson) => (
+            <li key={lesson.id} className={done.has(lesson.family) ? 'learn-is-done' : undefined}>
+              <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
+                <span className="learn-card-kind">
+                  {lesson.family}
+                  {done.has(lesson.family) && (
+                    <span className="learn-tick" aria-label={t('topic.done')}>
+                      {' '}
+                      ✓
+                    </span>
+                  )}
+                </span>
+                <span className="learn-card-title">{local(lesson.title)}</span>
+                <span className="learn-card-note">{local(lesson.summary)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </nav>
   );
 }
