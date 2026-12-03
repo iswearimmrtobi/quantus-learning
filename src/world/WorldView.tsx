@@ -11,6 +11,8 @@ export interface ViewHandle {
 }
 
 const ZOOM_MAX = 2.2;
+/** How far past the world's edge the middle of the view may go, as a share of the view's width and height. */
+const OVERSHOOT = { x: 0.35, y: 0.2 };
 /** How many pixels a press may move and still be a click, not a drag. */
 const SLOP = 5;
 
@@ -50,14 +52,18 @@ export function WorldView({
     const { width, height } = view.current;
     return Math.max(0.15, Math.min(1, Math.min(width / box.width, height / box.height)));
   };
-  /** Keeps the middle of the view on the world, or the world in the middle where it is smaller than the view. */
+  /**
+   * Keeps the world in view: the middle of the view may go past the world's edge by a share of
+   * the view (OVERSHOOT), into the open sea around it, so even a world smaller than the view can
+   * be moved about.
+   */
   const clamp = () => {
     const v = view.current;
     v.z = Math.max(zoomMin(), Math.min(ZOOM_MAX, v.z));
-    const fit = (screen: number, from: number, size: number, t: number) =>
-      size * v.z <= screen ? (screen - size * v.z) / 2 - from * v.z : Math.max(screen / 2 - (from + size) * v.z, Math.min(screen / 2 - from * v.z, t));
-    v.x = fit(v.width, box.x, box.width, v.x);
-    v.y = fit(v.height, box.y, box.height, v.y);
+    const fit = (screen: number, from: number, size: number, t: number, over: number) =>
+      Math.max(screen / 2 - (from + size) * v.z - screen * over, Math.min(screen / 2 - from * v.z + screen * over, t));
+    v.x = fit(v.width, box.x, box.width, v.x, OVERSHOOT.x);
+    v.y = fit(v.height, box.y, box.height, v.y, OVERSHOOT.y);
   };
   const apply = () => {
     clamp();
