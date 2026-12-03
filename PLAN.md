@@ -237,6 +237,23 @@ families, suggested first to a learner with no progress, and never a prerequisit
   - [x] T1–T5 point at what each station is about
 - [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
 
+## M18 The lessons in a sound order: the circuit first, one topic each
+
+Done when the electrical lessons start from the circuit itself, each practises one topic, they
+build on each other in the order a textbook would, and no sheet teaches something wrong.
+
+- [ ] 18.1 B4 seat heater: the fuse holds on the high stage
+- [ ] 18.2 B8 level shifter: the output stays at or below 3.3 V
+- [ ] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked; R₂ adjustable in every text
+- [ ] 18.4 B12: two chargers feed a resistive load, not a battery as a resistor
+- [ ] 18.5 B7: a plain series/parallel network in place of the star–delta bridge
+- [ ] 18.6 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
+- [ ] 18.7 Variants named for what they ask (B11, B12)
+- [ ] 18.8 Order: B3 after B4, B22 after B5 and B3, B8 after B5; BUILDS_ON and the catalogue
+- [ ] 18.9 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"
+- [ ] 18.10 B0 "Der Stromkreis": closed and open, the ideal wire, one potential per node, short
+      circuit, where meters go; first on the path, B1 builds on it
+
 ## M10 Exam tasks
 
 Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results
