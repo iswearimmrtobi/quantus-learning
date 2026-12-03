@@ -133,7 +133,7 @@ function GameBar({ progress, subject }: { progress: Progress; subject: Subject }
 }
 
 function BadgeSign({ badge }: { badge: Badge }) {
-  return <span className={badge.earned ? 'learn-badge learn-is-earned' : 'learn-badge'}>{badge.sign}</span>;
+  return <span className={badge.earned ? 'learn-game-badge learn-is-earned' : 'learn-game-badge'}>{badge.sign}</span>;
 }
 
 /** A slim bar: how much of something is done, with its line. */

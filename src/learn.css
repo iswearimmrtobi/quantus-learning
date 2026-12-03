@@ -2101,7 +2101,7 @@ body {
   display: flex;
   gap: 3px;
 }
-.learn-badge {
+.learn-game-badge {
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -2114,7 +2114,7 @@ body {
   font-weight: 700;
   opacity: 0.6;
 }
-.learn-badge.learn-is-earned {
+.learn-game-badge.learn-is-earned {
   border: 1px solid var(--learn-amber);
   background: var(--learn-amber-bg);
   color: var(--learn-amber);
