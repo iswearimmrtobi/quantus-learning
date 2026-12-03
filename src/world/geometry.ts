@@ -1,0 +1,176 @@
+/** A point of the world, in world units (about a pixel at zoom 1). */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** A box of the world: its top left corner and its size. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+export const lerp = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+/** Rounds a coordinate for an SVG path: a tenth of a unit is fine enough. */
+export const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/** The length of a polyline. */
+export const polylineLength = (points: Point[]) => points.slice(1).reduce((sum, p, i) => sum + distance(points[i], p), 0);
+
+/** The point `at` units along a polyline (its end beyond it). */
+export function pointAlong(points: Point[], at: number): Point {
+  let left = at;
+  for (let i = 1; i < points.length; i++) {
+    const step = distance(points[i - 1], points[i]);
+    if (left <= step) return step ? lerp(points[i - 1], points[i], left / step) : points[i];
+    left -= step;
+  }
+  return points[points.length - 1];
+}
+
+/** A polyline as points about `step` units apart along it, its ends kept. */
+export function resample(points: Point[], step: number): Point[] {
+  const length = polylineLength(points);
+  const n = Math.max(1, Math.round(length / step));
+  return Array.from({ length: n + 1 }, (_, k) => pointAlong(points, (length * k) / n));
+}
+
+/** The distance from `p` to the segment `a`–`b`. */
+export function segmentDistance(p: Point, a: Point, b: Point): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length2 = dx * dx + dy * dy;
+  const t = length2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2)) : 0;
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+/**
+ * A smooth curve through `points` (Catmull-Rom, as cubic Béziers): the SVG path and the curve
+ * sampled about every `step` units.
+ */
+export function smoothCurve(points: Point[], step = 8): { d: string; samples: Point[] } {
+  const at = (i: number) => points[Math.max(0, Math.min(points.length - 1, i))];
+  let d = `M${r1(points[0].x)},${r1(points[0].y)}`;
+  const dense: Point[] = [points[0]];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    const c1 = { x: p1.x + (p2.x - p0.x) / 6, y: p1.y + (p2.y - p0.y) / 6 };
+    const c2 = { x: p2.x - (p3.x - p1.x) / 6, y: p2.y - (p3.y - p1.y) / 6 };
+    d += ` C${r1(c1.x)},${r1(c1.y)} ${r1(c2.x)},${r1(c2.y)} ${r1(p2.x)},${r1(p2.y)}`;
+    for (let k = 1; k <= 16; k++) {
+      const t = k / 16;
+      const s = 1 - t;
+      dense.push({
+        x: s * s * s * p1.x + 3 * s * s * t * c1.x + 3 * s * t * t * c2.x + t * t * t * p2.x,
+        y: s * s * s * p1.y + 3 * s * s * t * c1.y + 3 * s * t * t * c2.y + t * t * t * p2.y,
+      });
+    }
+  }
+  return { d, samples: resample(dense, step) };
+}
+
+/** A polyline as an SVG path. */
+export const linePath = (points: Point[], closed = false) =>
+  points.map((p, i) => `${i ? 'L' : 'M'}${r1(p.x)},${r1(p.y)}`).join('') + (closed ? 'Z' : '');
+
+/** A closed ring made rounder: each corner cut off (Chaikin), `rounds` times. */
+export function chaikin(ring: Point[], rounds = 2): Point[] {
+  let points = ring;
+  for (let round = 0; round < rounds; round++)
+    points = points.flatMap((p, i) => {
+      const q = points[(i + 1) % points.length];
+      return [lerp(p, q, 0.25), lerp(p, q, 0.75)];
+    });
+  return points;
+}
+
+/** The box around `points`, grown by `margin` on every side. */
+export function boxAround(points: Point[], margin: number): Box {
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const x = Math.min(...xs) - margin;
+  const y = Math.min(...ys) - margin;
+  return { x, y, width: Math.max(...xs) + margin - x, height: Math.max(...ys) + margin - y };
+}
+
+/**
+ * The outlines where `field` crosses `level` on a grid of `cell` units over `box` (marching
+ * squares), as closed rings. The field must be below `level` all round the box's edge.
+ */
+export function contours(field: (x: number, y: number) => number, box: Box, cell: number, level: number): Point[][] {
+  const columns = Math.ceil(box.width / cell) + 1;
+  const rows = Math.ceil(box.height / cell) + 1;
+  const values = new Float64Array(columns * rows);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) values[j * columns + i] = field(box.x + i * cell, box.y + j * cell);
+  return contoursOfGrid(values, columns, rows, box, cell, level);
+}
+
+/** As `contours`, on values already sampled: `values[j * columns + i]` at the grid's point i, j. */
+export function contoursOfGrid(values: ArrayLike<number>, columns: number, rows: number, box: Box, cell: number, level: number): Point[][] {
+  const value = (i: number, j: number) => (i <= 0 || j <= 0 || i >= columns - 1 || j >= rows - 1 ? -Infinity : values[j * columns + i]);
+  // Where the outline crosses each edge of the grid, keyed by the edge.
+  const point = (key: string): Point => {
+    const [kind, si, sj] = key.split(':');
+    const i = Number(si);
+    const j = Number(sj);
+    const a = value(i, j);
+    const b = kind === 'h' ? value(i + 1, j) : value(i, j + 1);
+    const t = Number.isFinite(a) && Number.isFinite(b) && a !== b ? (level - a) / (b - a) : 0.5;
+    return kind === 'h' ? { x: box.x + (i + t) * cell, y: box.y + j * cell } : { x: box.x + i * cell, y: box.y + (j + t) * cell };
+  };
+  // Each cell's segments run from edge to edge, inside (above the level) on their right (y down).
+  const next = new Map<string, string>();
+  for (let j = 0; j < rows - 1; j++)
+    for (let i = 0; i < columns - 1; i++) {
+      const top = `h:${i}:${j}`;
+      const bottom = `h:${i}:${j + 1}`;
+      const left = `v:${i}:${j}`;
+      const right = `v:${i + 1}:${j}`;
+      const tl = value(i, j) > level ? 1 : 0;
+      const tr = value(i + 1, j) > level ? 2 : 0;
+      const br = value(i + 1, j + 1) > level ? 4 : 0;
+      const bl = value(i, j + 1) > level ? 8 : 0;
+      const centre = (value(i, j) + value(i + 1, j) + value(i + 1, j + 1) + value(i, j + 1)) / 4 > level;
+      const link = (from: string, to: string) => next.set(from, to);
+      switch (tl | tr | br | bl) {
+        case 1: link(top, left); break;
+        case 2: link(right, top); break;
+        case 3: link(right, left); break;
+        case 4: link(bottom, right); break;
+        case 5: if (centre) { link(top, right); link(bottom, left); } else { link(top, left); link(bottom, right); } break;
+        case 6: link(bottom, top); break;
+        case 7: link(bottom, left); break;
+        case 8: link(left, bottom); break;
+        case 9: link(top, bottom); break;
+        case 10: if (centre) { link(left, top); link(right, bottom); } else { link(right, top); link(left, bottom); } break;
+        case 11: link(right, bottom); break;
+        case 12: link(left, right); break;
+        case 13: link(top, right); break;
+        case 14: link(left, top); break;
+      }
+    }
+  const rings: Point[][] = [];
+  const seen = new Set<string>();
+  for (const start of next.keys()) {
+    if (seen.has(start)) continue;
+    const ring: Point[] = [];
+    let key: string | undefined = start;
+    while (key && !seen.has(key)) {
+      seen.add(key);
+      ring.push(point(key));
+      key = next.get(key);
+    }
+    if (ring.length >= 3) rings.push(ring);
+  }
+  return rings;
+}
+
+/** The area of a ring, positive or negative with its turning. */
+export const ringArea = (ring: Point[]) => ring.reduce((sum, p, i) => {
+  const q = ring[(i + 1) % ring.length];
+  return sum + p.x * q.y - q.x * p.y;
+}, 0) / 2;
