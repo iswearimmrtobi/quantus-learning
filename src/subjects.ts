@@ -1,4 +1,5 @@
 import type { ExamGenerator } from './exam/model';
+import type { Milestone } from './game';
 import { EXAMS } from './exams';
 import type { Localized } from './texts';
 import type { WorksheetGenerator } from './worksheet/model';
@@ -17,6 +18,8 @@ export interface Subject {
   introduction: WorksheetGenerator[];
   worksheets: WorksheetGenerator[];
   exams: ExamGenerator[];
+  /** Its own badges, for groups of its families done. */
+  milestones: Milestone[];
 }
 
 export const ELECTRICAL: Subject = {
@@ -29,6 +32,22 @@ export const ELECTRICAL: Subject = {
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  milestones: [
+    {
+      id: 'basics',
+      sign: 'Ω',
+      title: { en: 'Basics', de: 'Grundlagen' },
+      how: { en: "Finish Ohm's law, series and parallel connection.", de: 'Schließe Ohmsches Gesetz, Reihen- und Parallelschaltung ab.' },
+      families: ['B1', 'B4', 'B5'],
+    },
+    {
+      id: 'networks',
+      sign: 'Σ',
+      title: { en: 'Networks', de: 'Netzwerke' },
+      how: { en: "Finish mixed networks and Kirchhoff's rules.", de: 'Schließe gemischte Schaltungen und Kirchhoffsche Regeln ab.' },
+      families: ['B7', 'B10'],
+    },
+  ],
 };
 
 /** Every subject, in the order of the tabs; the first is the start page's. */

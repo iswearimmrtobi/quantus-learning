@@ -2059,3 +2059,83 @@ body {
   margin-left: auto;
   font-size: 0.85rem;
 }
+
+/* Level and badges, under the topics done. */
+.learn-game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 24px;
+  margin-top: 8px;
+}
+.learn-game-level {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.learn-game .learn-meter-bar > span {
+  background: var(--learn-amber);
+}
+.learn-level-chip {
+  padding: 1px 8px;
+  border: 1px solid var(--learn-amber);
+  border-radius: 999px;
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.learn-badges summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  list-style: none;
+}
+.learn-badges summary::-webkit-details-marker {
+  display: none;
+}
+.learn-badge-row {
+  display: flex;
+  gap: 3px;
+}
+.learn-badge {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1px dashed var(--learn-line);
+  border-radius: 50%;
+  color: var(--learn-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  opacity: 0.6;
+}
+.learn-badge.learn-is-earned {
+  border: 1px solid var(--learn-amber);
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  opacity: 1;
+}
+.learn-start .learn-badges ul {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  margin: 10px 0 0;
+}
+.learn-badges li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+}
+.learn-badges li:not(.learn-is-earned) strong {
+  color: var(--learn-muted);
+  font-weight: 500;
+}
+.learn-badges li .learn-badge {
+  width: 28px;
+  height: 28px;
+  font-size: 0.8rem;
+}

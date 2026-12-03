@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ExamGenerator } from './exam/model';
-import { CLEAN_FOR_THREE, stars } from './game';
+import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash } from './route';
 import { SUBJECTS, type Subject } from './subjects';
@@ -35,6 +35,7 @@ export function LessonList({ subject, game }: { subject: Subject; game: boolean 
         <h1 className="learn-sr-only">{local(subject.title)}</h1>
         <p className="learn-muted">{local(subject.intro)}</p>
         <Meter done={done.size} total={worksheets.length} label={t('start.topicsDone', { done: String(done.size), total: String(worksheets.length) })} />
+        {game && <GameBar progress={progress} subject={subject} />}
       </header>
       <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
       {introduction.length > 0 && (
@@ -86,6 +87,53 @@ function SubjectTabs({ current }: { current: Subject }) {
       ))}
     </div>
   );
+}
+
+/** The level reached with its points, and the badges: earned ones in colour, the rest to aim for. */
+function GameBar({ progress, subject }: { progress: Progress; subject: Subject }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const earned = points(progress);
+  const { level, from, to } = levelOf(earned);
+  const all = badges({ progress, introduction: subject.introduction, worksheets: subject.worksheets, milestones: subject.milestones });
+  const got = all.filter((b) => b.earned).length;
+  return (
+    <section className="learn-game" aria-label={t('game')}>
+      <div className="learn-game-level">
+        <span className="learn-level-chip">{t('game.level', { n: String(level) })}</span>
+        <Meter
+          done={earned - from}
+          total={to - from}
+          label={t('game.points', { points: String(earned), left: String(to - earned), next: String(level + 1) })}
+        />
+      </div>
+      <details className="learn-badges">
+        <summary>
+          <span className="learn-badge-row" aria-hidden="true">
+            {all.map((badge) => (
+              <BadgeSign key={badge.id} badge={badge} />
+            ))}
+          </span>
+          <span className="learn-muted">{t('game.badges', { n: String(got), total: String(all.length) })}</span>
+        </summary>
+        <ul>
+          {all.map((badge) => (
+            <li key={badge.id} className={badge.earned ? 'learn-is-earned' : undefined}>
+              <BadgeSign badge={badge} />
+              <span>
+                <strong>{'title' in badge ? local(badge.title) : t(`badge.${badge.id}`)}</strong>
+                <span className="learn-muted learn-builds-on">{'how' in badge ? local(badge.how) : t(`badge.${badge.id}.how`)}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </section>
+  );
+}
+
+function BadgeSign({ badge }: { badge: Badge }) {
+  return <span className={badge.earned ? 'learn-badge learn-is-earned' : 'learn-badge'}>{badge.sign}</span>;
 }
 
 /** A slim bar: how much of something is done, with its line. */
