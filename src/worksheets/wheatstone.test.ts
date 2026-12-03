@@ -4,7 +4,7 @@ import { check, curveAt, solveChanged, tendencies, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
-import { balancingValue, bridgeVoltage, drawBridge, GIVEN, SCENARIOS, SOURCE, WHEATSTONE } from './wheatstone';
+import { balancingValue, bridgeFor, bridgeVoltage, GIVEN, SCENARIOS, SOURCE, WHEATSTONE } from './wheatstone';
 
 beforeAll(loadEngineForTests);
 
@@ -14,25 +14,44 @@ const SEEDS = Array.from({ length: 12 }, (_, k) => `b11-${k}`);
 const si = async (latex: string, unit: string) => Number((await api.evaluate(`\\frac{${latex}}{1\\,\\mathrm{${unit}}}`)).value);
 
 describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
-  it('gives a bridge voltage that is the difference of the two lower voltages', async () => {
+  it('gives a bridge voltage that is the difference of the two lower voltages: zero at balance', async () => {
     for (const seed of SEEDS) {
       const random = new Random(seed);
-      const drawn = drawBridge(random, random.pick(SCENARIOS));
+      const drawn = bridgeFor(random, random.pick(SCENARIOS), given);
       const { solution } = await drawnAndSolved(WHEATSTONE, seed, given);
       const [u3, u4] = [valueOf(solution, 'R3', 'voltage'), valueOf(solution, 'R4', 'voltage')];
       const difference = Math.abs((await si(u3!.result!, 'V')) - (await si(u4!.result!, 'V')));
-      expect(Math.abs(await si(bridgeVoltage(drawn), 'V')), seed).toBeCloseTo(difference, 9);
-      expect(Math.abs(drawn.ud), seed).toBeGreaterThan(0);
+      if (given === 'balance') expect(difference, seed).toBeLessThan(1e-9);
+      else {
+        expect(Math.abs(await si(bridgeVoltage(drawn), 'V')), seed).toBeCloseTo(difference, 9);
+        expect(Math.abs(drawn.ud), seed).toBeGreaterThan(0);
+      }
       expect(await si(valueOf(solution, SOURCE, 'voltage')!.result!, 'V'), seed).toBeCloseTo(drawn.u, 9);
     }
   });
 
-  it('balances the bridge with the value asked for', async () => {
+  it('balances the bridge with R1 R4 = R2 R3', async () => {
     for (const seed of SEEDS) {
       const random = new Random(seed);
-      const drawn = drawBridge(random, random.pick(SCENARIOS));
+      const drawn = bridgeFor(random, random.pick(SCENARIOS), given);
       const r2 = await si(balancingValue(drawn), 'Ω');
       expect(drawn.r1 * drawn.r4, seed).toBeCloseTo(r2 * drawn.r3, 6);
+      if (given === 'balance') expect(drawn.r2 / r2, seed).toBeCloseTo(1, 9);
+    }
+  });
+
+  it('asks at balance for the unknown R4, which the text does not give', async () => {
+    if (given !== 'balance') return;
+    for (const seed of SEEDS) {
+      const random = new Random(seed);
+      const drawn = bridgeFor(random, random.pick(SCENARIOS), given);
+      const { worksheet, solution } = await drawnAndSolved(WHEATSTONE, seed, given);
+      const unknown = worksheet.parts[0].stations.find((s) => s.id === 'unknown')!.check;
+      expect(unknown).toMatchObject({ type: 'value', part: 'R4', quantity: 'resistance' });
+      expect(await si(valueOf(solution, 'R4', 'resistance')!.result!, 'Ω'), seed).toBeCloseTo(drawn.r4, 6);
+      expect(worksheet.open, seed).toEqual(['R4']);
+      expect(worksheet.scenario.de, seed).not.toContain('R_4 =');
+      expect(worksheet.parts.flatMap((p) => p.stations).some((s) => s.id === 'explore'), seed).toBe(false);
     }
   });
 
@@ -54,6 +73,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
   });
 
   it('balances the bridge on the slider where the plot crosses zero', async () => {
+    if (given === 'balance') return;
     for (const seed of SEEDS) {
       const { worksheet, elements } = await drawnAndSolved(WHEATSTONE, seed, given);
       const explore = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'explore')!;

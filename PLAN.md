@@ -244,7 +244,7 @@ build on each other in the order a textbook would, and no sheet teaches somethin
 
 - [x] 18.1 B4 seat heater: the fuse holds on the high stage
 - [x] 18.2 B8 level shifter: the output stays at or below 3.3 V
-- [ ] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked
+- [x] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked
 - [x] 18.4 B11: R₂ is adjustable in every scenario's text, as the stations say
 - [ ] 18.5 B12: two chargers feed a resistive load, not a battery as a resistor
 - [ ] 18.6 B7: a plain series/parallel network in place of the star–delta bridge

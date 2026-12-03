@@ -1,6 +1,6 @@
 import { bridge, part } from '../generate/circuit';
 import type { Random } from '../generate/random';
-import { drawUntil, E12, engine, ohms, resistor, stepped, volts } from '../generate/values';
+import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, QUANTITIES, SERIES_CARD } from './cards';
@@ -11,14 +11,16 @@ import { writer } from './text';
 /**
  * B11 Wheatstone bridge: two voltage dividers side by side on one supply, a sensor in one of them.
  * The voltage between their midpoints, the bridge voltage, is zero when the bridge is balanced and
- * tells how far the sensor is off. The task measures that voltage, or asks which value balances
- * the bridge.
+ * tells how far the sensor is off. The task measures that voltage, or, as the bridge is meant to
+ * be used, gives the reading of $R_2$ at balance and asks for the unknown $R_4$.
  */
 
 interface Scenario {
   id: string;
   setting: Localized;
   sensor: Localized;
+  /** The sensor as a sentence names it, with its article. */
+  sensorName: Localized;
   /** What changes the sensor, and the word for "rises" in a tendency question. */
   cause: Localized;
   /** The supply, volts, in steps. */
@@ -38,6 +40,7 @@ export const SCENARIOS: Scenario[] = [
       de: 'Auf einen Kranhaken ist ein Dehnungsmessstreifen geklebt. Er sitzt mit zwei festen Widerständen seiner Größe und einem einstellbaren $R_2$ in einer Brücke; eine Last dehnt ihn, sein Widerstand steigt ein wenig.',
     },
     sensor: { en: 'Strain gauge', de: 'Dehnungsmessstreifen' },
+    sensorName: { en: 'the strain gauge', de: 'der Dehnungsmessstreifen' },
     cause: { en: 'the load grows', de: 'die Last wächst' },
     u: [5, 10, 1],
     draw(random) {
@@ -60,6 +63,7 @@ export const SCENARIOS: Scenario[] = [
       de: 'Ein Platinsensor Pt100 misst die Wassertemperatur einer Heizung. Er sitzt mit zwei festen Widerständen von $100\\,\\Omega$ und einem einstellbaren $R_2$ in einer Brücke; sein Widerstand steigt um $0{,}385\\,\\Omega$ je Kelvin.',
     },
     sensor: { en: 'Pt100', de: 'Pt100' },
+    sensorName: { en: 'the Pt100', de: 'der Pt100' },
     cause: { en: 'the water gets warmer', de: 'das Wasser wärmer wird' },
     u: [2, 5, 1],
     draw(random) {
@@ -80,6 +84,7 @@ export const SCENARIOS: Scenario[] = [
       de: 'Eine Straßenlaterne schaltet in der Dämmerung ein: Ein Fotowiderstand (LDR) sitzt in einer Brücke, deren Spannung ein Komparator überwacht. Im Dunkeln steigt der Widerstand des LDR; mit dem einstellbaren $R_2$ wird die Helligkeit eingestellt, bei der sie schaltet.',
     },
     sensor: { en: 'LDR', de: 'LDR' },
+    sensorName: { en: 'the LDR', de: 'der LDR' },
     cause: { en: 'it gets darker', de: 'es dunkler wird' },
     u: [5, 12, 1],
     draw(random) {
@@ -100,6 +105,7 @@ export const SCENARIOS: Scenario[] = [
       de: 'Im Labor wird ein Widerstand in einer Wheatstone-Brücke geprüft: links zwei feste Widerstände, rechts ein einstellbarer Dekadenwiderstand und der Prüfling.',
     },
     sensor: { en: 'Resistor under test', de: 'Prüfling' },
+    sensorName: { en: 'the resistor under test', de: 'der Prüfling' },
     cause: { en: 'it warms up', de: 'er sich erwärmt' },
     u: [5, 12, 1],
     draw(random) {
@@ -117,10 +123,10 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** What the task asks: the bridge voltage with the sensor as it is, or the value that balances the bridge. */
+/** What the task gives: all four resistors (the bridge voltage asked), or the bridge balanced with $R_2$ read off ($R_4$ asked). */
 export const GIVEN: Variant[] = [
   { id: 'measure', label: { en: 'All four resistors', de: 'Alle vier Widerstände' } },
-  { id: 'balance', label: { en: 'Balance the bridge', de: 'Brücke abgleichen' } },
+  { id: 'balance', label: { en: 'Balanced: R₂ read off', de: 'Abgeglichen: R₂ abgelesen' } },
 ];
 
 export const SOURCE = 'U';
@@ -153,6 +159,19 @@ export function drawBridge(random: Random, scenario: Scenario): Drawn {
   );
 }
 
+/**
+ * The bridge of a task: as drawn for `measure`; for `balance` with $R_2$ set where the bridge is
+ * balanced, a reading of six digits at most, as a decade resistor shows it.
+ */
+export function bridgeFor(random: Random, scenario: Scenario, given: string): Drawn {
+  if (given !== 'balance') return drawBridge(random, scenario);
+  const drawn = drawUntil(
+    () => drawBridge(random, scenario),
+    (d) => isNice((d.r1 * d.r4) / d.r3, 6),
+  );
+  return { ...drawn, r2: significant((drawn.r1 * drawn.r4) / drawn.r3, 6), ud: 0 };
+}
+
 const r = (value: number) => engine(ohms(value));
 
 /** The bridge voltage as the engine works it out, from the drawn values. */
@@ -166,7 +185,8 @@ const both = (text: string): Localized => ({ en: text, de: text });
 
 export function makeWheatstone(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
-  const drawn = drawBridge(random, scenario);
+  const balance = given === 'balance';
+  const drawn = bridgeFor(random, scenario, given);
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(drawn.u)) });
   const resistorOf = (id: string, value: number) => part({ id, kind: 'resistor', r: r(value) });
   const circuit = bridge(
@@ -180,35 +200,39 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     null,
   );
   const say = writer({ u: volts(drawn.u), r1: ohms(drawn.r1), r2: ohms(drawn.r2), r3: ohms(drawn.r3) });
-  const values = say(
-    (v) => `The bridge is fed with $U = ${v.u}$; $R_1 = ${v.r1}$, $R_2 = ${v.r2}$, $R_3 = ${v.r3}$.`,
-    (v) => `Die Brücke wird mit $U = ${v.u}$ gespeist; $R_1 = ${v.r1}$, $R_2 = ${v.r2}$, $R_3 = ${v.r3}$.`,
-  );
-  const text: Localized = {
-    en: `${scenario.setting.en} ${values.en} ${drawn.state.en}`,
-    de: `${scenario.setting.de} ${values.de} ${drawn.state.de}`,
-  };
-  const balance = given === 'balance';
+  const values = balance
+    ? say(
+        (v) => `The bridge is fed with $U = ${v.u}$; $R_1 = ${v.r1}$, $R_3 = ${v.r3}$. $R_2$ is turned until the meter between the two midpoints shows nothing: at $R_2 = ${v.r2}$.`,
+        (v) => `Die Brücke wird mit $U = ${v.u}$ gespeist; $R_1 = ${v.r1}$, $R_3 = ${v.r3}$. $R_2$ wird verstellt, bis das Messgerät zwischen den beiden Mittelpunkten nichts mehr anzeigt: bei $R_2 = ${v.r2}$.`,
+      )
+    : say(
+        (v) => `The bridge is fed with $U = ${v.u}$; $R_1 = ${v.r1}$, $R_2 = ${v.r2}$, $R_3 = ${v.r3}$.`,
+        (v) => `Die Brücke wird mit $U = ${v.u}$ gespeist; $R_1 = ${v.r1}$, $R_2 = ${v.r2}$, $R_3 = ${v.r3}$.`,
+      );
+  // At balance the sensor's value is what is asked; the text does not give it.
+  const text: Localized = balance
+    ? { en: `${scenario.setting.en} ${values.en}`, de: `${scenario.setting.de} ${values.de}` }
+    : { en: `${scenario.setting.en} ${values.en} ${drawn.state.en}`, de: `${scenario.setting.de} ${values.de} ${drawn.state.de}` };
 
   const calculations: Station[] = balance
     ? [
         {
-          id: 'balancing',
+          id: 'unknown',
           kind: 'A10',
-          title: { en: 'Balancing value of $R_2$', de: 'Abgleichwert von $R_2$' },
+          title: { en: 'The unknown $R_4$', de: 'Der unbekannte $R_4$' },
           question: {
-            en: '$R_2$ is adjustable. To which value must it be set so that the bridge voltage is zero?',
-            de: '$R_2$ ist einstellbar. Auf welchen Wert muss er gestellt werden, damit die Brückenspannung null ist?',
+            en: `The bridge is balanced. What resistance does ${scenario.sensorName.en} $R_4$ have?`,
+            de: `Die Brücke ist abgeglichen. Welchen Widerstand hat ${scenario.sensorName.de} $R_4$?`,
           },
-          check: { type: 'value', expected: balancingValue(drawn) },
+          check: { type: 'value', part: 'R4', quantity: 'resistance' },
           placeholder: PLACEHOLDER.resistance,
           cards: ['bridge'],
           hints: [
-            { text: { en: 'When is the voltage between the two midpoints zero?', de: 'Wann ist die Spannung zwischen den beiden Mittelpunkten null?' } },
-            { text: { en: 'When both dividers divide in the same ratio.', de: 'Wenn beide Teiler im selben Verhältnis teilen.' }, card: 'bridge' },
-            { text: both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$') },
+            { text: { en: 'What does it mean that the meter between the midpoints shows nothing?', de: 'Was bedeutet es, dass das Messgerät zwischen den Mittelpunkten nichts anzeigt?' } },
+            { text: { en: 'Both midpoints are at the same potential: both dividers divide in the same ratio.', de: 'Beide Mittelpunkte liegen auf gleichem Potenzial: Beide Teiler teilen im selben Verhältnis.' }, card: 'bridge' },
+            { text: both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, solved for $R_4$.'), },
           ],
-          solution: both('$R_2 = \\frac{R_1 R_4}{R_3}$'),
+          solution: both('$R_4 = \\frac{R_2 R_3}{R_1}$'),
         },
       ]
     : [
@@ -272,11 +296,12 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     solution: { en: 'The left arm stays as it is; in the right one $U_4$ rises and $I_4$ falls.', de: 'Der linke Zweig bleibt, wie er ist; im rechten steigt $U_4$, und $I_4$ sinkt.' },
   };
 
-  const sags = random.chance(0.5);
+  // A balanced bridge shows no voltage that could sag: it is asked whether the balance holds.
+  const sags = random.chance(0.5) && !balance;
   // The sub-tasks as on paper, each under its part.
   const tasks: Localized[] = [
     balance
-      ? { en: 'Find the value of $R_2$ that balances the bridge.', de: 'Bestimmen Sie den Wert von $R_2$, der die Brücke abgleicht.' }
+      ? { en: 'Determine the resistance $R_4$ from the balanced bridge.', de: 'Bestimmen Sie aus dem Abgleich den Widerstand $R_4$.' }
       : { en: 'Calculate the voltage across $R_3$ and the bridge voltage.', de: 'Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.' },
     { en: 'Say how the bridge reacts when the sensor changes.', de: 'Geben Sie an, wie die Brücke reagiert, wenn sich der Sensor ändert.' },
   ];
@@ -287,6 +312,8 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     intro: INTRO,
     scenario: text,
     circuit: circuit.elements,
+    // At balance the text does not give the sensor's value: drawn, it is left open.
+    ...(balance ? { open: ['R4'] } : {}),
     frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
     frameCards: { sensor: 'bridge' },
     caption: { en: 'Two dividers side by side: the bridge voltage lies between their midpoints.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten.' },
@@ -300,12 +327,14 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
             { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
             { id: 'R2', symbol: 'R_2', value: say((v) => v.r2, (v) => v.r2) },
             { id: 'R3', symbol: 'R_3', value: say((v) => v.r3, (v) => v.r3) },
-            // As the scenario writes the sensor's value.
-            { id: 'R4', symbol: 'R_4', value: { en: /R_4 = ([^$]+)\$/.exec(drawn.state.en)![1], de: /R_4 = ([^$]+)\$/.exec(drawn.state.de ?? drawn.state.en)![1] } },
+            // As the scenario writes the sensor's value; at balance it is what is asked.
+            ...(balance
+              ? []
+              : [{ id: 'R4', symbol: 'R_4', value: { en: /R_4 = ([^$]+)\$/.exec(drawn.state.en)![1], de: /R_4 = ([^$]+)\$/.exec(drawn.state.de ?? drawn.state.en)![1] } }]),
           ]),
           askedStation(
             balance
-              ? [{ id: 'R2', symbol: 'R_2' }]
+              ? [{ id: 'R4', symbol: 'R_4' }]
               : [
                   { id: 'U3', symbol: 'U_3' },
                   { id: 'Ud', symbol: 'U_d', names: ['U_d', 'U_{\\mathrm{Br}}', 'U_B'] },
@@ -364,7 +393,8 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     ],
     cards: [BRIDGE, SERIES_CARD, OHM, QUANTITIES],
   };
-  sheet.parts.push({ title: { en: 'c) Balancing by hand', de: 'c) Von Hand abgleichen' }, stations: [exploreBridge(drawn, calculations[0].id)] });
+  // Balancing by hand, where the task has not done it already.
+  if (!balance) sheet.parts.push({ title: { en: 'c) Balancing by hand', de: 'c) Von Hand abgleichen' }, stations: [exploreBridge(drawn, calculations[0].id)] });
   return sheet;
 }
 
