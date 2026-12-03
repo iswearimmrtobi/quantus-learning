@@ -65,7 +65,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B12 given %s', (given) => {
     }
   });
 
-  it('adds the two chargers’ shares to the open-circuit voltage', async () => {
+  it('adds the two supplies’ shares to the open-circuit voltage', async () => {
     for (const seed of SEEDS) {
       const { worksheet, elements, solution } = await drawnAndSolved(THEVENIN, seed, given);
       const stations = worksheet.parts.flatMap((p) => p.stations);

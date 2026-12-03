@@ -15,7 +15,7 @@ import { writer } from './text';
  * B12 Equivalent source and superposition: whatever sits between two terminals A and B, seen from
  * there, is a voltage source $U_0$ with $R_i$ in series (Thévenin), or a current source $I_k$
  * with $R_i$ beside it (Norton). A sensor's divider seen by the input it feeds, an amplifier
- * behind an attenuator, two chargers on one battery (by superposition), a current-loop
+ * behind an attenuator, two supplies on one heated blanket (by superposition), a current-loop
  * transmitter with its measuring resistor. The task asks for the Thévenin or the Norton source.
  */
 
@@ -75,11 +75,11 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'chargers',
     setting: {
-      en: 'Two chargers feed one battery $R_L$: the first with $U_1$ through its cable $R_1$, the second with $U_2$ through its cable $R_2$.',
-      de: 'Zwei Ladegeräte speisen eine Batterie $R_L$: das erste mit $U_1$ über sein Kabel $R_1$, das zweite mit $U_2$ über sein Kabel $R_2$.',
+      en: 'In a motorhome the alternator, with $U_1$ through its cable $R_1$, and a charger, with $U_2$ through its cable $R_2$, feed a heated blanket $R_L$ together.',
+      de: 'Im Wohnmobil speisen die Lichtmaschine mit $U_1$ über ihr Kabel $R_1$ und ein Ladegerät mit $U_2$ über sein Kabel $R_2$ gemeinsam eine Heizdecke $R_L$.',
     },
-    network: { en: 'Chargers', de: 'Ladegeräte' },
-    load: { en: 'Battery', de: 'Batterie' },
+    network: { en: 'Alternator and charger', de: 'Lichtmaschine und Ladegerät' },
+    load: { en: 'Heated blanket', de: 'Heizdecke' },
     draw: (random) => {
       const u1 = random.pick([12, 13.8, 14.4]);
       return { U1: u1, U2: random.pick([12, 13.8, 14.4].filter((u) => u !== u1)), R1: random.pick([0.5, 1, 1.5, 2]), R2: random.pick([0.5, 1, 1.5, 2]), RL: stepped(random, 4, 10, 1) };
@@ -399,7 +399,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     ],
     solution: norton ? { en: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$', de: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$' } : { en: '$I_L = \\frac{U_0}{R_i + R_L}$', de: '$I_L = \\frac{U_0}{R_i + R_L}$' },
   };
-  // Superposition: each charger's share alone, the other replaced by a wire.
+  // Superposition: each supply's share alone, the other replaced by a wire.
   const shares: Station[] = scenario.second
     ? (['U1', 'U2'] as const).map((id, k) => {
         const other = elements.find((e) => e.id === (id === 'U1' ? 'U2' : 'U1'))!;
