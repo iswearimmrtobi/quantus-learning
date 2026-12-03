@@ -16,7 +16,7 @@ import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
-import { DEBUG_LESSONS, LESSONS, WORKSHEETS } from './worksheets';
+import { LESSONS, WORKSHEETS } from './worksheets';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
 import { useTestRevision } from './testing';
@@ -65,7 +65,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
     return lessons.length ? practice(lessons) : undefined;
   }, [from]);
   // An unknown lesson shows the list, as any unknown route does.
-  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : [...LESSONS, ...DEBUG_LESSONS].find((w) => w.id === route.id);
+  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : LESSONS.find((w) => w.id === route.id);
   /** The lesson to go on with once this one's sheet is finished. */
   const followingLesson = generator ? nextLesson(generator.id, LESSONS, progress) : null;
   const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
@@ -106,7 +106,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           <span>{t('title')}</span>
         </a>
         <span className="learn-pill learn-beta">{t('beta')}</span>
-        <LessonMenu current={generator?.id} debug={settings.debug} />
+        <LessonMenu current={generator?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
         <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
@@ -206,8 +206,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   );
 }
 
-/** "Lektionen ▾": the task families, as links, and in debug mode the debug lessons; closes when one is chosen. */
-function LessonMenu({ current, debug }: { current?: string; debug: boolean }) {
+/** "Lektionen ▾": the task families, as links; closes when one is chosen. */
+function LessonMenu({ current }: { current?: string }) {
   const t = useLearnT();
   const local = useLocalized();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -220,7 +220,7 @@ function LessonMenu({ current, debug }: { current?: string; debug: boolean }) {
     <details className="learn-menu" ref={menu}>
       <summary>{t('lessons')}</summary>
       <ul>
-        {[...LESSONS, ...(debug ? DEBUG_LESSONS : [])].map((w) => (
+        {LESSONS.map((w) => (
           <li key={w.id}>
             <a href={routeHash({ kind: 'lesson', id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
               <span className="learn-family">{w.family}</span> {local(w.title)}

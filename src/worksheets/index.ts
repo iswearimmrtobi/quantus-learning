@@ -3,7 +3,6 @@ import { DIVIDER } from './divider';
 import { CIRCUIT } from './circuit';
 import { ENERGY } from './energy';
 import { FUSES } from './fuses';
-import { GENERATOR_TEST } from './generator-test';
 import { DRAWING } from './intro/drawing';
 import { FIRST_STEPS } from './intro/first-steps';
 import { MARKING } from './intro/marking';
@@ -47,9 +46,3 @@ export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON, M
 
 /** Every lesson a link can open: the Einführung and the families. */
 export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];
-
-/**
- * Lessons for trying the app out: listed in the menu only in debug mode, but a link opens them
- * always. Never on the map, in the path or in the Gemischte Übung.
- */
-export const DEBUG_LESSONS: WorksheetGenerator[] = [GENERATOR_TEST];
