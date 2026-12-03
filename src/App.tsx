@@ -139,6 +139,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             game={settings.game}
             view={settings.startView}
             onView={(startView) => onSettings({ ...settings, startView })}
+            free={settings.freeOrder}
             debug={settings.debug}
           />
         ) : worksheet && ready ? (

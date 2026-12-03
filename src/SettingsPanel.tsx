@@ -87,6 +87,14 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
         </label>
       </fieldset>
       <fieldset>
+        <legend>{t('order')}</legend>
+        <p className="learn-muted">{t('order.hint')}</p>
+        <label className="learn-check">
+          <input type="checkbox" checked={settings.freeOrder} onChange={(e) => set({ freeOrder: e.target.checked })} />
+          {t('order.free')}
+        </label>
+      </fieldset>
+      <fieldset>
         <legend>{t('debug')}</legend>
         <p className="learn-muted">{t('debug.hint')}</p>
         <label className="learn-check">

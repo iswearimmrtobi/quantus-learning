@@ -33,6 +33,8 @@ export interface LearnSettings {
   debug: boolean;
   /** With the game parts on, the start page as a world map or as the list of topics. */
   startView: StartView;
+  /** Whether a topic may be started before the topics it builds on are done. */
+  freeOrder: boolean;
 }
 
 export type StartView = 'map' | 'list';
@@ -59,6 +61,7 @@ const DEFAULTS: LearnSettings = {
   game: true,
   debug: import.meta.env.DEV,
   startView: 'map',
+  freeOrder: true,
 };
 
 type Saved = Partial<LearnSettings> & { aids?: Partial<Aids> };

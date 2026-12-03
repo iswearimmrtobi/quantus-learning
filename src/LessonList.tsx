@@ -27,6 +27,7 @@ export function LessonList({
   tab,
   view = 'map',
   onView,
+  free = true,
   debug = false,
 }: {
   subject: Subject;
@@ -34,14 +35,16 @@ export function LessonList({
   tab?: 'introduction';
   view?: StartView;
   onView?(view: StartView): void;
+  /** Whether a topic may be started before those it builds on are done. */
+  free?: boolean;
   debug?: boolean;
 }) {
   if (tab === 'introduction') return <IntroductionTab subject={subject} />;
   const toggle = game && onView ? <ViewToggle view={view} onView={onView} /> : null;
   return game && view === 'map' ? (
-    <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} />
+    <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} free={free} />
   ) : (
-    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} />
+    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} free={free} list={game} />
   );
 }
 
@@ -76,7 +79,7 @@ function useMedia(query: string): boolean {
  * progress float over it, and a topic chosen opens its card beside its marker (narrow, as a sheet
  * at the bottom). The world is drawn from a seed of the subject's lessons in its style.
  */
-function MapPage({ subject, debug, toggle }: { subject: Subject; debug: boolean; toggle: ReactNode }) {
+function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: boolean; toggle: ReactNode; free: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -101,6 +104,7 @@ function MapPage({ subject, debug, toggle }: { subject: Subject; debug: boolean;
       done={done}
       worksheets={worksheets}
       game
+      free={free}
       onClose={() => setChosen(undefined)}
     />
   );
@@ -155,10 +159,11 @@ function MapPage({ subject, debug, toggle }: { subject: Subject; debug: boolean;
 
 /**
  * A subject's start page, in two columns: what to learn (the families as a map along what builds
- * on what, the exams) and beside it where to go on, the learner's progress and the topic chosen
- * on the map. Narrow, one column: the path and the progress first, the topic chosen under the map.
+ * on what, or as a `list` of cards, and the exams) and beside it where to go on, the learner's
+ * progress and the topic chosen on the map. Narrow, one column: the path and the progress first,
+ * the topic chosen under the map.
  */
-function SubjectPage({ subject, game, toggle }: { subject: Subject; game: boolean; toggle?: ReactNode }) {
+function SubjectPage({ subject, game, toggle, free, list }: { subject: Subject; game: boolean; toggle?: ReactNode; free: boolean; list: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -190,19 +195,23 @@ function SubjectPage({ subject, game, toggle }: { subject: Subject; game: boolea
           </header>
           <section className="learn-start-section learn-start-topics">
             <h2>{t('lessons.topics')}</h2>
-            <p className="learn-muted">{t('map.intro')}</p>
-            <TopicMap
-              worksheets={worksheets}
-              progress={progress}
-              done={done}
-              game={game}
-              stateOf={stateOf}
-              chosen={chosen}
-              onChoose={(family) => {
-                picked.current = true;
-                setChosen(family);
-              }}
-            />
+            <p className="learn-muted">{t(list ? (free ? 'topics.intro' : 'topics.intro.locked') : free ? 'map.intro' : 'map.intro.locked')}</p>
+            {list ? (
+              <TopicList worksheets={worksheets} progress={progress} done={done} game={game} free={free} stateOf={stateOf} />
+            ) : (
+              <TopicMap
+                worksheets={worksheets}
+                progress={progress}
+                done={done}
+                game={game}
+                stateOf={stateOf}
+                chosen={chosen}
+                onChoose={(family) => {
+                  picked.current = true;
+                  setChosen(family);
+                }}
+              />
+            )}
           </section>
           {exams.length > 0 && (
             <section className="learn-start-section learn-start-exams">
@@ -215,7 +224,7 @@ function SubjectPage({ subject, game, toggle }: { subject: Subject; game: boolea
         <aside className="learn-start-side">
           <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <ProgressPanel progress={progress} subject={subject} done={done.size} game={game} />
-          {chosenLesson && (
+          {chosenLesson && !list && (
             <TopicCard
               ref={card}
               lesson={chosenLesson}
@@ -224,6 +233,7 @@ function SubjectPage({ subject, game, toggle }: { subject: Subject; game: boolea
               done={done}
               worksheets={worksheets}
               game={game}
+              free={free}
             />
           )}
         </aside>
@@ -547,6 +557,79 @@ function TopicMap({
   );
 }
 
+/**
+ * The families as a list of cards, as the Einführung shows its lessons: each a link to its
+ * worksheet (the one left unfinished, if any), with its stars; one that waits for others, unless
+ * the order is free, shown locked.
+ */
+function TopicList({
+  worksheets,
+  progress,
+  done,
+  game,
+  free,
+  stateOf,
+}: {
+  worksheets: WorksheetGenerator[];
+  progress: Progress;
+  done: Set<string>;
+  game: boolean;
+  free: boolean;
+  stateOf(family: string): TopicState;
+}) {
+  const t = useLearnT();
+  const local = useLocalized();
+  return (
+    <ul className="learn-card-grid learn-topic-list">
+      {worksheets.map((lesson) => {
+        const state = stateOf(lesson.family);
+        const waiting = waitsFor(lesson.family, done, worksheets);
+        const locked = !free && waiting.length > 0;
+        const sheet = unfinished(progress, lesson.id);
+        const earned = stars(progress.lessons[lesson.id]);
+        const body = (
+          <>
+            <span className="learn-label learn-map-code">
+              <span>
+                {lesson.family}
+                {state === 'done' && (
+                  <span className="learn-tick" aria-label={t('topic.done')}>
+                    {' '}
+                    ✓
+                  </span>
+                )}
+              </span>
+              {game && earned > 0 && <Stars n={earned} />}
+            </span>
+            <span className="learn-card-title">{local(lesson.title)}</span>
+            <span className="learn-card-note">{local(lesson.summary)}</span>
+            {locked && <span className="learn-card-note learn-topic-lock">🔒 {waiting.join(', ')}</span>}
+            {sheet && !locked && (
+              <span className="learn-bar" aria-label={t('topic.continue', { done: String(sheet.done), total: String(sheet.total) })}>
+                <span style={{ width: `${sheet.total ? (100 * sheet.done) / sheet.total : 0}%` }} />
+              </span>
+            )}
+          </>
+        );
+        const link = sheet ? routeHash({ kind: 'lesson', id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined }) : routeHash({ kind: 'lesson', id: lesson.id });
+        return (
+          <li key={lesson.id}>
+            {locked ? (
+              <span className="learn-card learn-is-waiting" aria-disabled="true" title={t('topic.waits.locked', { families: waiting.join(', ') })}>
+                {body}
+              </span>
+            ) : (
+              <a href={link} className={state === 'done' ? 'learn-card learn-is-done' : 'learn-card'}>
+                {body}
+              </a>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** A lesson's stars, of three. */
 function Stars({ n }: { n: number }) {
   const t = useLearnT();
@@ -576,9 +659,12 @@ function TopicCard({
   done,
   worksheets,
   game,
+  free,
   onClose,
 }: {
   ref?: Ref<HTMLElement>;
+  /** Whether it may be started before those it builds on are done. */
+  free: boolean;
   onClose?(): void;
   lesson: WorksheetGenerator;
   state: TopicState;
@@ -594,6 +680,7 @@ function TopicCard({
   const sheet = unfinished(progress, lesson.id);
   const count = record?.finished ?? 0;
   const earned = stars(record);
+  const locked = !free && waiting.length > 0;
   return (
     <section ref={ref} className={`learn-panel learn-topic learn-is-${state}`} aria-live="polite">
       <div className="learn-topic-meta">
@@ -608,18 +695,20 @@ function TopicCard({
       </div>
       <h3>{local(lesson.title)}</h3>
       <p>{local(lesson.summary)}</p>
-      {waiting.length > 0 && <p className="learn-muted">{t('topic.waits', { families: waiting.join(', ') })}</p>}
+      {waiting.length > 0 && <p className="learn-muted">{t(locked ? 'topic.waits.locked' : 'topic.waits', { families: waiting.join(', ') })}</p>}
       {count > 0 && <p className="learn-muted">{count === 1 ? t('topic.finished.one') : t('topic.finished', { n: String(count) })}</p>}
       {game && <p className="learn-muted">{t(`stars.next.${earned}`, { n: String(cleanOf(record)), of: String(CLEAN_FOR_THREE) })}</p>}
       <div className="learn-topic-actions">
-        {sheet && (
+        {sheet && !locked && (
           <a className="learn-button learn-button-primary" href={routeHash({ kind: 'lesson', id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined })}>
             {t('topic.continue', { done: String(sheet.done), total: String(sheet.total) })}
           </a>
         )}
-        <a className={sheet ? 'learn-button' : 'learn-button learn-button-primary'} href={routeHash({ kind: 'lesson', id: lesson.id })}>
-          {count || sheet ? t('topic.again') : t('topic.start')}
-        </a>
+        {!locked && (
+          <a className={sheet ? 'learn-button' : 'learn-button learn-button-primary'} href={routeHash({ kind: 'lesson', id: lesson.id })}>
+            {count || sheet ? t('topic.again') : t('topic.start')}
+          </a>
+        )}
         <MarkDone lesson={lesson} done={done.has(lesson.family)} />
       </div>
     </section>

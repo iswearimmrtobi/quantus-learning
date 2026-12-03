@@ -41,6 +41,20 @@ describe('the start page', () => {
     expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
   });
 
+  it('shows the list view as cards linking to the worksheets', () => {
+    show({ view: 'list', onView() {} });
+    expect(host.querySelector('.learn-world')).toBeNull();
+    expect(host.querySelector('.learn-map')).toBeNull();
+    expect(host.querySelectorAll('.learn-topic-list > li')).toHaveLength(ELECTRICAL.worksheets.length);
+  });
+
+  it('locks the topics waiting for others unless the order is free', () => {
+    show({ view: 'list', onView() {}, free: false });
+    const locked = host.querySelectorAll('.learn-topic-list .learn-is-waiting[aria-disabled]').length;
+    expect(locked).toBeGreaterThan(0);
+    expect(host.querySelectorAll('.learn-topic-list a.learn-card')).toHaveLength(ELECTRICAL.worksheets.length - locked);
+  });
+
   it('shows only the list without the game parts, and no toggle', () => {
     show({ game: false, view: 'map', onView() {} });
     expect(host.querySelector('.learn-world')).toBeNull();
