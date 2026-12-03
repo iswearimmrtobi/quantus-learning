@@ -891,7 +891,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
     title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
-    // The battery's parts come with the model chosen in station 2; until then its frame is a "?".
+    // The battery's parts come with the model chosen in "What is inside the battery?"; until then its frame is a "?".
     circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),
     frames: [
       { id: 'battery', label: scenario.source, members: [], terminals: [], closed: true, box: laid.rect },
@@ -907,6 +907,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
         task: tasks[0],
         stations: [
           givenStation(given, say),
+          askedStation(ASKED[given] ?? ASKED.source, ['given']),
           {
             id: 'model',
             kind: 'A1',
@@ -916,7 +917,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
               de: `Der Rahmen „${scenario.source.de}“ ist noch leer. Welches Modell passt zum Aufgabentext?`,
             },
             check: { type: 'model', frame: 'battery', options: models(random, circuit, battery, values) },
-            caption: { en: 'Choose in station 2 what goes into the frame “?”.', de: 'Wähle in Station 2, was in den Rahmen „?“ gehört.' },
+            caption: { en: 'Choose in “What is inside the battery?” what goes into the frame “?”.', de: 'Wähle in „Was steckt in der Batterie?“, was in den Rahmen „?“ gehört.' },
             cards: ['real-source'],
             hints: [
               { text: { en: 'What happens to the voltage at the terminals when current flows?', de: 'Was passiert mit der Spannung an den Klemmen, wenn Strom fließt?' } },
@@ -934,8 +935,6 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
             solution: { en: 'A source voltage $\\sym{Uq}$ with the inner resistance $\\sym{Ri}$ in series.', de: 'Eine Quellenspannung $\\sym{Uq}$ mit dem Innenwiderstand $\\sym{Ri}$ in Reihe.' },
           },
           whyDrop(random, scenario),
-          // Last in a), so the model stays station 2 as its caption says.
-          askedStation(ASKED[given] ?? ASKED.source, ['given']),
         ],
       },
       { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, task: tasks[1], stations: arrowsAndLoop(scenario) },

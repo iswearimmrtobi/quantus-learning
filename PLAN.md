@@ -248,7 +248,7 @@ build on each other in the order a textbook would, and no sheet teaches somethin
 - [x] 18.4 B11: R₂ is adjustable in every scenario's text, as the stations say
 - [x] 18.5 B12: two chargers feed a resistive load, not a battery as a resistor
 - [x] 18.6 B7: a plain series/parallel network in place of the star–delta bridge
-- [ ] 18.7 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
+- [x] 18.7 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
 - [ ] 18.8 Variants named for what they ask (B11, B12)
 - [ ] 18.9 Order: B3 after B4, B22 after B5 and B3, B8 after B5; BUILDS_ON and the catalogue
 - [ ] 18.10 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"

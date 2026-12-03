@@ -396,22 +396,6 @@ export function makeDivider(random: Random, given: string): Worksheet {
         title: { en: 'a) The divider', de: 'a) Der Teiler' },
         task: tasks[0],
         stations: [
-          {
-            id: 'model',
-            kind: 'A1',
-            title: { en: 'What divides the voltage?', de: 'Was teilt die Spannung?' },
-            question: { en: `The frame “${scenario.label.en}” is still empty. Which circuit fits?`, de: `Der Rahmen „${scenario.label.de}“ ist noch leer. Welche Schaltung passt?` },
-            check: { type: 'model', frame: 'divider', options: models(random, inside, around.terminals, !!d.rl) },
-            caption: { en: 'Choose in station 1 what goes into the frame “?”.', de: 'Wähle in Station 1, was in den Rahmen „?“ gehört.' },
-            cards: ['divider'],
-            hints: [
-              { text: { en: 'The output should be a part of the supply voltage, not all of it and not none.', de: 'Am Ausgang soll ein Teil der Versorgungsspannung liegen, nicht alles und nicht nichts.' } },
-              { text: { en: 'Two resistors in series share the voltage between them.', de: 'Zwei Widerstände in Reihe teilen sich die Spannung.' }, card: 'series' },
-              { text: { en: 'The output is taken across the lower one.', de: 'Abgegriffen wird am unteren.' }, card: 'divider' },
-            ],
-            solution: { en: '$R_1$ and $R_2$ in series; the output is the voltage across $R_2$.', de: '$R_1$ und $R_2$ in Reihe; der Ausgang ist die Spannung an $R_2$.' },
-          },
-          // After the model, so it stays station 1 as its caption says.
           givenStation([
             { id: 'U', symbol: 'U', value: supply },
             { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
@@ -427,6 +411,21 @@ export function makeDivider(random: Random, given: string): Worksheet {
               : [{ id: 'U2', symbol: 'U_2', names: ['U_2', 'U_a'] }, { id: 'I1', symbol: 'I_1' }, ...(d.rl ? [{ id: 'IL', symbol: 'I_L' }] : [])],
             ['given'],
           ),
+          {
+            id: 'model',
+            kind: 'A1',
+            title: { en: 'What divides the voltage?', de: 'Was teilt die Spannung?' },
+            question: { en: `The frame “${scenario.label.en}” is still empty. Which circuit fits?`, de: `Der Rahmen „${scenario.label.de}“ ist noch leer. Welche Schaltung passt?` },
+            check: { type: 'model', frame: 'divider', options: models(random, inside, around.terminals, !!d.rl) },
+            caption: { en: 'Choose in “What divides the voltage?” what goes into the frame “?”.', de: 'Wähle in „Was teilt die Spannung?“, was in den Rahmen „?“ gehört.' },
+            cards: ['divider'],
+            hints: [
+              { text: { en: 'The output should be a part of the supply voltage, not all of it and not none.', de: 'Am Ausgang soll ein Teil der Versorgungsspannung liegen, nicht alles und nicht nichts.' } },
+              { text: { en: 'Two resistors in series share the voltage between them.', de: 'Zwei Widerstände in Reihe teilen sich die Spannung.' }, card: 'series' },
+              { text: { en: 'The output is taken across the lower one.', de: 'Abgegriffen wird am unteren.' }, card: 'divider' },
+            ],
+            solution: { en: '$R_1$ and $R_2$ in series; the output is the voltage across $R_2$.', de: '$R_1$ und $R_2$ in Reihe; der Ausgang ist die Spannung an $R_2$.' },
+          },
         ],
       },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...stations, ownStation(['model'])] },

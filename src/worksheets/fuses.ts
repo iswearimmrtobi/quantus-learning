@@ -396,8 +396,11 @@ export function makeFuses(random: Random, given: string): Worksheet {
     frameCards: { source: 'fuse', loads: scenario.id === 'rcd' ? 'rcd' : 'parallel' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) Protection', de: 'a) Schutz' }, task: tasks[0], stations: [givenStation(givenOf(d, given, scenario.id === 'short')), askedStation(askedOf(scenario.id)), ...stations] },
-      { title: { en: 'b) Your own way', de: 'b) Dein eigener Weg' }, stations: [ownStation([])] },
+      {
+        title: { en: 'a) Protection', de: 'a) Schutz' },
+        task: tasks[0],
+        stations: [givenStation(givenOf(d, given, scenario.id === 'short')), askedStation(askedOf(scenario.id)), ...stations, ownStation([])],
+      },
     ],
     further,
     cards: [FUSE_CARD, RCD_CARD, PARALLEL_CARD, POWER, OHM, QUANTITIES],
