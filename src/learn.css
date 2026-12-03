@@ -2860,7 +2860,8 @@ body {
   position: absolute;
   top: 16px;
   right: 16px;
-  width: 260px;
+  box-sizing: border-box;
+  width: 300px;
   display: grid;
   gap: 10px;
   padding: 14px 16px;
@@ -2878,9 +2879,17 @@ body {
   align-items: center;
   gap: 6px;
 }
+.learn-maplab-panel input,
+.learn-maplab-panel select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.learn-maplab-seed button {
+  flex: none;
+}
 .learn-maplab-seed input {
   flex: 1;
-  min-width: 0;
   font-family: ui-monospace, monospace;
 }
 .learn-maplab-slider {

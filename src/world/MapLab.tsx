@@ -53,7 +53,7 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
           subject="map-lab"
           scene={scene}
           places={places}
-          castles={input.exams.map((e) => ({ id: e.id, title: `${e.id}: ${e.families.join(', ')}`, waiting: e.families.filter((f) => !done.has(f)) }))}
+          castles={input.exams.map((e) => ({ id: e.id, title: e.id, waiting: e.families.filter((f) => !done.has(f)) }))}
           chosen={chosen}
           onChoose={setChosen}
           player={player}
