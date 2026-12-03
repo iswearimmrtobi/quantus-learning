@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLIPS, clipsOf, clipUrl } from './clips';
 import { Random } from './generate/random';
@@ -12,6 +12,15 @@ describe('the clips "Zeig mir, wie"', () => {
           const file = `public/${clipUrl(clip, language, theme, '')}`;
           expect(existsSync(file), file).toBe(true);
         }
+  });
+
+  it('open in a popup where they show more than the station', () => {
+    const script = readFileSync('scripts/record-clips.mjs', 'utf8');
+    const regions = new Map([...script.matchAll(/id: '([\w-]+)',[^]*?region: ([^\n]+),\n/g)].map(([, id, region]) => [id, region]));
+    for (const clip of Object.values(CLIPS)) {
+      expect(regions.has(clip.id), clip.id).toBe(true);
+      expect(clip.wide ?? false, clip.id).toBe(regions.get(clip.id) !== "'station'");
+    }
   });
 
   it('show something for every station the Einführung asks, but plain choices (A6, A7, A8) and conversions (A14)', () => {

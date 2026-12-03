@@ -1676,6 +1676,13 @@ body {
   color: var(--learn-muted);
   margin-top: 4px;
 }
+/* Clips of the whole figure, editor or page: in a popup as wide as they were recorded (720px). */
+.learn-dialog.learn-clip-dialog {
+  max-width: min(760px, 100%);
+}
+.learn-clip-dialog .learn-clip video {
+  width: 720px;
+}
 
 /* Spotlights of the Einführung: frames and arrows over the page, clicks going through but on a
    text, frame line or arrow, which puts that one away. */
