@@ -1,0 +1,145 @@
+import { Random } from '../../generate/random';
+import { boxAround, chaikin, contours, distance, linePath, smoothCurve, type Point } from '../geometry';
+import { SPACING, type Walk, type World, type WorldShape } from '../layout';
+import { fbm } from '../noise';
+import { clearance, jitteredGrid, type Prop, type TrailScene } from '../scene';
+
+export const TRAIL_SHAPE: WorldShape = { spine: 'column', regionGap: 1.05, wobble: 0.14 };
+
+/**
+ * A trail down through the countryside: roads from topic to topic, a river or two across with
+ * bridges where a road meets one, fields, ponds and meadows, forests where the noise says so,
+ * mountains off to the sides, and a gate where the trail begins.
+ */
+export function trail(world: World): TrailScene {
+  const { seed } = world;
+  const random = new Random(`${seed}|trail`);
+  const forest = fbm(new Random(`${seed}|forest`), 3);
+  const meadow = fbm(new Random(`${seed}|meadow`), 3);
+  const bend = fbm(new Random(`${seed}|river`), 3);
+  const places = [...world.nodes, ...world.exams, ...(world.start ? [world.start] : [])];
+  const box = boxAround(places, SPACING * 1.6);
+
+  // The start: a gate on the road to the first topic.
+  const walks: Walk[] = world.walks;
+  const start = world.start ? { x: world.start.x, y: world.start.y, dir: world.start.dir } : null;
+  const gate: Prop | null = start ? { ...start, size: 1, angle: Math.atan2(start.dir.y, start.dir.x) } : null;
+
+  // Rivers: across the world through the widest gaps between the topics, bending no further than the gap allows.
+  const ys = [...places.map((p) => p.y)].sort((p, q) => p - q);
+  const gaps = ys
+    .slice(1)
+    .map((y, i) => ({ y: (y + ys[i]) / 2, room: y - ys[i] }))
+    .filter((g) => g.room > 110)
+    .sort((p, q) => q.room - p.room);
+  const rivers: TrailScene['rivers'] = [];
+  const riverPoints: Point[][] = [];
+  for (const gap of gaps.slice(0, gaps.length > 3 && random.chance(0.6) ? 2 : 1)) {
+    const swing = Math.min(70, gap.room / 2 - 45);
+    const points: Point[] = [];
+    for (let x = box.x - 40; x <= box.x + box.width + 40; x += 60) points.push({ x, y: gap.y + bend(x / 260, gap.y / 260) * swing });
+    const curve = smoothCurve(points);
+    rivers.push({ d: curve.d, width: 22 + random.next() * 14 });
+    riverPoints.push(curve.samples);
+  }
+  // A bridge where a road crosses a river.
+  const bridges: Prop[] = [];
+  for (const walk of walks)
+    for (const river of riverPoints) {
+      let best: { at: number; d: number } | null = null;
+      walk.points.forEach((p, i) => {
+        const d = Math.min(...river.map((q) => distance(p, q)));
+        if (d < 10 && (!best || d < best.d)) best = { at: i, d };
+      });
+      if (best) {
+        const i = (best as { at: number }).at;
+        const a = walk.points[Math.max(0, i - 1)];
+        const b = walk.points[Math.min(walk.points.length - 1, i + 1)];
+        bridges.push({ ...walk.points[i], size: 1, angle: Math.atan2(b.y - a.y, b.x - a.x) });
+      }
+    }
+
+  const near = clearance(walks, places);
+  const wet = clearance(
+    riverPoints.map((points) => ({ from: '', to: '', points, d: '' })),
+    [],
+  );
+  const free = (p: Point, road: number, place: number, river: number) => near.walk(p) > road && near.place(p) > place && wet.walk(p) > river;
+
+  // Meadows: lighter patches of grass where the noise is high.
+  const meadows = contours((x, y) => meadow(x / 240, y / 240), box, 18, 0.25).map((ring) => linePath(chaikin(ring, 2), true));
+
+  // Fields: rows of crops in tilted patches, where nothing else is.
+  const scatter = new Random(`${seed}|scatter`);
+  const fields: TrailScene['fields'] = [];
+  const fieldBoxes: Point[] = [];
+  for (const p of jitteredGrid(box, 150, () => scatter.next())) {
+    if (!scatter.chance(0.7) || !free(p, 60, 120, 50) || forest(p.x / 200, p.y / 200) > 0.15) continue;
+    const [w, h] = [70 + scatter.next() * 50, 50 + scatter.next() * 40];
+    const angle = (scatter.next() - 0.5) * 0.7;
+    const corner = (u: number, v: number) => ({
+      x: p.x + (u * w * Math.cos(angle) - v * h * Math.sin(angle)) / 2,
+      y: p.y + (u * w * Math.sin(angle) + v * h * Math.cos(angle)) / 2,
+    });
+    const ring = [corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1)];
+    const furrows = Array.from({ length: 5 }, (_, k) => {
+      const v = -0.7 + (k * 1.4) / 4;
+      return linePath([corner(-0.85, v), corner(0.85, v)]);
+    }).join('');
+    fields.push({ d: linePath(ring, true), kind: scatter.int(0, 2), rows: furrows });
+    fieldBoxes.push(p);
+  }
+  const offFields = (p: Point) => fieldBoxes.every((f) => distance(f, p) > 75);
+
+  // Ponds: a few small round waters.
+  const ponds: string[] = [];
+  for (const p of jitteredGrid(box, 320, () => scatter.next())) {
+    if (!scatter.chance(0.35) || !free(p, 60, 110, 80) || !offFields(p)) continue;
+    const ring = Array.from({ length: 7 }, (_, k) => {
+      const angle = (k / 7) * Math.PI * 2;
+      const r = 22 + scatter.next() * 16;
+      return { x: p.x + Math.cos(angle) * r * 1.3, y: p.y + Math.sin(angle) * r };
+    });
+    ponds.push(linePath(chaikin(ring, 3), true));
+  }
+
+  // Mountains far off the road; forests where the noise says so; stones and flowers here and there.
+  const mountains: Prop[] = [];
+  for (const p of jitteredGrid(box, 60, () => scatter.next()))
+    if (near.place(p) > 230 && near.walk(p) > 160 && wet.walk(p) > 50 && offFields(p))
+      mountains.push({ ...p, size: 0.8 + scatter.next() * 0.6, kind: scatter.int(0, 2) });
+  const trees: Prop[] = [];
+  for (const p of jitteredGrid(box, 24, () => scatter.next())) {
+    if (forest(p.x / 200, p.y / 200) < 0.22 || !free(p, 24, 70, 26) || !offFields(p)) continue;
+    if (mountains.some((m) => distance(m, p) < 34 * m.size)) continue;
+    trees.push({ ...p, size: 0.8 + scatter.next() * 0.45, kind: scatter.int(0, 2) });
+  }
+  const stones: Prop[] = [];
+  const flowers: Prop[] = [];
+  for (const p of jitteredGrid(box, 70, () => scatter.next())) {
+    if (!free(p, 18, 60, 20) || !offFields(p) || trees.some((t) => distance(t, p) < 16)) continue;
+    if (scatter.chance(0.15)) stones.push({ ...p, size: 0.7 + scatter.next() * 0.6 });
+    else if (scatter.chance(0.3)) flowers.push({ ...p, size: 1, kind: scatter.int(0, 2) });
+  }
+  mountains.sort((a, b) => a.y - b.y);
+  trees.sort((a, b) => a.y - b.y);
+
+  return {
+    style: 'trail',
+    world,
+    box,
+    walks,
+    start,
+    rivers,
+    bridges,
+    fields,
+    ponds,
+    meadows,
+    mountains,
+    trees,
+    stones,
+    flowers,
+    gate,
+    compass: { x: box.x + box.width - 90, y: box.y + 90, size: 1 },
+  };
+}

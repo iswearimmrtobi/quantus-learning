@@ -2399,6 +2399,57 @@ body {
 .learn-w-compass-light { fill: var(--learn-w-halo); }
 .learn-w-compass text { font: 600 16px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-ink); opacity: 0.6; }
 
+/* The trail: grass, fields, rivers, roads. */
+:root {
+  --learn-w-ground: light-dark(#a9d483, #2c4a2e);
+  --learn-w-meadow: light-dark(#bfe099, #35573a);
+  --learn-w-field-0: light-dark(#ecd27a, #6b6234);
+  --learn-w-field-1: light-dark(#8fc46a, #3b6239);
+  --learn-w-field-2: light-dark(#c7a27a, #5d4a38);
+  --learn-w-river: light-dark(#6fb7dc, #1d4f6e);
+  --learn-w-road: light-dark(#ead7a8, #8c7a55);
+  --learn-w-road-edge: light-dark(#c7ad78, #5e5139);
+  --learn-w-road-done: light-dark(#f6c35a, #e0a83e);
+}
+.learn-w-ground { fill: var(--learn-w-ground); }
+.learn-w-meadow { fill: var(--learn-w-meadow); }
+.learn-w-field path:first-child { stroke: var(--learn-w-road-edge); stroke-width: 2; }
+.learn-w-field-0 path:first-child { fill: var(--learn-w-field-0); }
+.learn-w-field-1 path:first-child { fill: var(--learn-w-field-1); }
+.learn-w-field-2 path:first-child { fill: var(--learn-w-field-2); }
+.learn-w-furrows { fill: none; stroke: var(--learn-w-shadow); stroke-width: 3; stroke-linecap: round; }
+.learn-w-pond { fill: var(--learn-w-river); stroke: var(--learn-w-road-edge); stroke-width: 3; }
+.learn-w-river { fill: none; stroke: var(--learn-w-river); stroke-linecap: round; }
+.learn-w-river-bank { fill: none; stroke: var(--learn-w-road-edge); stroke-linecap: round; opacity: 0.6; }
+.learn-w-river-shine { fill: none; stroke: var(--learn-w-ripple); stroke-dasharray: 18 30; opacity: 0.8; }
+.learn-w-bridge-deck { fill: var(--learn-w-wood); }
+.learn-w-bridge-rail { stroke: var(--learn-w-wood-dark); stroke-width: 3; }
+.learn-w-bridge-planks { stroke: var(--learn-w-wood-dark); stroke-width: 1; opacity: 0.7; }
+.learn-w-flower-0 { fill: #f6f1f1; }
+.learn-w-flower-1 { fill: #f4c430; }
+.learn-w-flower-2 { fill: #e87aa4; }
+.learn-w-post { fill: var(--learn-w-wood-dark); }
+.learn-w-sign { fill: var(--learn-w-wood); stroke: var(--learn-w-wood-dark); stroke-width: 2; }
+.learn-w-sign-text { font: 700 13px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; fill: #fff8e6; }
+.learn-world-trail .learn-world-view { background: var(--learn-w-ground); }
+.learn-w-casing { display: none; }
+.learn-world-trail .learn-w-casing {
+  display: inline;
+  fill: none;
+  stroke: var(--learn-w-road-edge);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+.learn-world-trail .learn-w-walk {
+  stroke: var(--learn-w-road);
+  stroke-width: 13;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.learn-world-trail .learn-w-walk.learn-is-done {
+  stroke: var(--learn-w-road-done);
+}
+
 /* The walks: dashed footprints, drawn on once the topic they come from is done. */
 .learn-w-walk {
   fill: none;

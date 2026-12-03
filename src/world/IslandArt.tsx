@@ -3,7 +3,7 @@ import type { IslandScene, Prop } from './scene';
 const at = (p: Prop, extra = '') => `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${extra}`;
 
 /** A mountain: a lit side, a shaded side and, when high, snow. */
-function Mountain({ p }: { p: Prop }) {
+export function Mountain({ p }: { p: Prop }) {
   const peaks = [
     'M-26,14 L-6,-20 L2,-10 L9,-18 L28,14 Z',
     'M-24,14 L0,-24 L24,14 Z',
@@ -23,7 +23,7 @@ function Mountain({ p }: { p: Prop }) {
 }
 
 /** A tree: a round one, a pine, or a pair. */
-function Tree({ p }: { p: Prop }) {
+export function Tree({ p }: { p: Prop }) {
   const k = p.kind ?? 0;
   return (
     <g transform={at(p, ` scale(${p.size.toFixed(2)})`)}>

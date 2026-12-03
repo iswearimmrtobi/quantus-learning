@@ -46,6 +46,8 @@ export interface TrailScene extends SceneBase {
   rivers: { d: string; width: number }[];
   bridges: Prop[];
   fields: { d: string; kind: number; rows: string }[];
+  /** Lighter patches of grass. */
+  meadows: string[];
   ponds: string[];
   mountains: Prop[];
   trees: Prop[];

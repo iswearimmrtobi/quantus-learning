@@ -4,6 +4,7 @@ import { routeHash } from '../route';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
+import { TrailGround, TrailProps } from './TrailArt';
 import { route, START } from './layout';
 import type { Scene } from './scene';
 import { WorldView, type ViewHandle } from './WorldView';
@@ -173,12 +174,19 @@ export function WorldMap({
           onClick={() => onChoose(undefined)}
         >
           {scene.style === 'islands' && <IslandGround scene={scene} />}
+          {scene.style === 'trail' && <TrailGround scene={scene} />}
+          <g className="learn-w-casings">
+            {scene.walks.map((w) => (
+              <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
+            ))}
+          </g>
           <g className="learn-w-walks">
             {scene.walks.map((w) => (
               <path key={`${w.from}-${w.to}`} className={w.from === START || done(w.from) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
             ))}
           </g>
           {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
+          {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
           {world.exams.map((e) => (
             <CastleArt key={e.id} p={e} open={!castles.find((c) => c.id === e.id)?.waiting.length} />
           ))}
@@ -199,7 +207,7 @@ export function WorldMap({
             ))}
           </g>
         </svg>
-        {scene.start && (
+        {scene.start && scene.style !== 'trail' && (
           <span className="learn-world-start" style={{ left: scene.start.x, top: scene.start.y }}>
             {t(`map.start.${scene.style}`)}
           </span>
