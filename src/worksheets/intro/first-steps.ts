@@ -1,5 +1,6 @@
 import { loop, part } from '../../generate/circuit';
 import type { Random } from '../../generate/random';
+import type { Spotlight } from '../../spotlights';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts, watts } from '../../generate/values';
 import type { Worksheet, WorksheetGenerator } from '../../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
@@ -13,6 +14,13 @@ import { writer } from '../text';
 
 export const SOURCE = 'U';
 export const LAMP = 'R';
+
+/** Once a station is right: where the work goes on. */
+const NEXT: Spotlight = {
+  place: 'next',
+  from: 'done',
+  text: { en: 'Right! Go on here: open the next station.', de: 'Richtig! Hier geht es weiter: Öffne die nächste Station.' },
+};
 
 export function makeFirstSteps(random: Random): Worksheet {
   const { u, r, i } = drawUntil(
@@ -202,20 +210,24 @@ export function makeFirstSteps(random: Random): Worksheet {
         { place: 'task', text: { en: 'The task: what happens, with its values.', de: 'Hier steht die Aufgabe: was passiert, und mit welchen Werten.' } },
         { place: 'figure', text: { en: 'Its circuit. A frame’s label says what it stands for.', de: 'Hier ist ihre Schaltung. Die Beschriftung eines Rahmens sagt, wofür er steht.' } },
         { place: 'check', text: { en: 'Choose an answer, then check it here.', de: 'Wähle eine Antwort, dann prüfe sie hier.' } },
+        NEXT,
       ],
       current: [
         { place: 'input', text: { en: 'The number and its unit: 0.25 A or 250 mA.', de: 'Tippe hier die Zahl mit ihrer Einheit ein: 0,25 A oder 250 mA.' } },
         { place: 'tips', text: { en: 'Stuck? Help, one stage at a time.', de: 'Kommst du nicht weiter? Hier gibt es Hilfe, Stufe für Stufe.' } },
+        NEXT,
       ],
       milliamperes: [
         { place: 'input', text: { en: 'The same current, here in mA.', de: 'Hier ist derselbe Strom in mA gefragt.' } },
+        NEXT,
       ],
       help: [
         { place: 'tips', text: { en: 'Open the tips here and count them.', de: 'Öffne hier die Tipps und zähle sie.' } },
         { place: 'solution', text: { en: 'After three tips or three tries: the solution.', de: 'Nach drei Tipps oder drei Versuchen kannst du hier die Lösung ansehen.' } },
+        NEXT,
       ],
       power: [
-        { place: 'newTask', text: { en: 'Done? The same task with other values.', de: 'Fertig? Hier gibt es dieselbe Aufgabe mit anderen Werten.' } },
+        { place: 'newTask', from: 'done', text: { en: 'Done? The same task with other values.', de: 'Fertig? Hier gibt es dieselbe Aufgabe mit anderen Werten.' } },
       ],
     },
   };

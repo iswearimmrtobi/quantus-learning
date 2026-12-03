@@ -16,6 +16,11 @@ describe.each(INTRODUCTION.map((l) => [l.id, l] as const))('%s spotlights', (_, 
     }
   });
 
+  it('point to the next station only once the open one is done', () => {
+    for (const spotlights of Object.values(worksheet.spotlights ?? {}))
+      for (const spotlight of spotlights) if (spotlight.place === 'next') expect(spotlight.from).toBe('done');
+  });
+
   it('draw the circuit first only where the level asks for it', () => {
     if (worksheet.spotlights?.[DRAW_ID]) expect(worksheet.level).toBeGreaterThanOrEqual(3);
   });
