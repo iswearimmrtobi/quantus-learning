@@ -1,18 +1,34 @@
 import type { LearnerResult } from '@quantus/api';
 import type { ExtraLabel } from '@quantus/circuit/CircuitEditor';
-import type { EditorElement, Point } from '@quantus/circuit/model';
+import { terminals, type EditorElement, type Point } from '@quantus/circuit/model';
 import { Katex } from '@quantus/components/Katex';
-import { ARROW_HALF, ARROW_OFFSET, beside, head, LOOP_R, openHead, VOLTAGE_HALF, VOLTAGE_OFFSET } from '@quantus/components/KirchhoffOverlay';
+import {
+  ARROW_HALF,
+  ARROW_OFFSET,
+  beside,
+  head,
+  LOOP_R,
+  LoopLine,
+  LoopName,
+  loopClass,
+  loopReserved,
+  openHead,
+  VOLTAGE_HALF,
+  VOLTAGE_OFFSET,
+} from '@quantus/components/KirchhoffOverlay';
 import type { Rect } from '@quantus/schematic/labels';
+import { faceOfLoop, loopShape, type LoopShape } from '@quantus/schematic/loops';
+import { facesOf } from '@quantus/schematic/taps';
 import { markKey, type Drawing } from './worksheet/drawing';
 
-/** The marks the learner drew, laid out: arrows beside their parts, a loop arrow in each mesh. */
+/** The marks the learner drew, laid out: arrows beside their parts, each loop along its mesh. */
 interface Laid {
   currents: { key: string; from: Point; to: Point; side: 'above' | 'left'; name?: string }[];
   voltages: { key: string; from: Point; to: Point }[];
   spans: { key: string; from: Point; to: Point; name: string }[];
   junctions: { key: string; point: Point; name: string }[];
-  loops: { key: string; at: Point; clockwise: boolean; name: string }[];
+  /** `shape`: along its mesh; without one, a round arrow at `at`. */
+  loops: { key: string; at: Point; clockwise: boolean; name: string; shape: LoopShape | null }[];
 }
 
 /** A voltage arrow between two points stops short of them, so their dots stay visible. */
@@ -52,12 +68,24 @@ export function layMarks(drawing: Drawing, elements: EditorElement[], learner: L
     };
   });
   const [node, mesh] = language === 'de' ? ['K', 'M'] : ['N', 'L'];
+  const faces = drawing.loops.length ? facesOf(elements, (e) => Object.values(terminals(e)) as Point[]) : [];
+  const isWire = (id: string) => byId.get(id)?.kind === 'wire';
+  const shapeOf = (loop: Drawing['loops'][number]) => {
+    const face = faceOfLoop(faces, loop.members, isWire, loop.at);
+    return face && loopShape(face.polygon, loop.clockwise);
+  };
   return {
     currents,
     voltages,
     spans,
     junctions: drawing.junctions.map((point, k) => ({ key: markKey.junction(point), point, name: `${node}_{${k + 1}}` })),
-    loops: drawing.loops.map((loop, k) => ({ key: markKey.loop(loop), at: loop.at, clockwise: loop.clockwise, name: `${mesh}_{${k + 1}}` })),
+    loops: drawing.loops.map((loop, k) => ({
+      key: markKey.loop(loop),
+      at: loop.at,
+      clockwise: loop.clockwise,
+      name: `${mesh}_{${k + 1}}`,
+      shape: shapeOf(loop),
+    })),
   };
 }
 
@@ -112,7 +140,7 @@ export function marksReserved(laid: Laid): Rect[] {
   const r = LOOP_R + 4;
   return [
     ...[...laid.currents, ...laid.voltages, ...laid.spans].map(({ from, to }) => box(from, to)),
-    ...laid.loops.map(({ at }) => ({ x: at.x - r, y: at.y - r, w: 2 * r, h: 2 * r })),
+    ...laid.loops.flatMap(({ at, shape }) => (shape ? loopReserved(shape) : [{ x: at.x - r, y: at.y - r, w: 2 * r, h: 2 * r }])),
   ];
 }
 
@@ -121,36 +149,33 @@ const unit = (from: Point, to: Point) => {
   return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
 };
 
-/** `M_{1}` as SVG text with a subscript, as Quantus draws its loop names. */
-function LoopName({ latex, at }: { latex: string; at: Point }) {
-  const match = /^(.+?)_\{(.+)\}$/.exec(latex);
-  return (
-    <text className="kirchhoff-loop-name" x={at.x} y={at.y} textAnchor="middle" dominantBaseline="central">
-      {match ? match[1] : latex}
-      {match && (
-        <tspan dy="3" fontSize="8">
-          {match[2]}
-        </tspan>
-      )}
-    </text>
-  );
-}
-
 interface Props {
   laid: Laid;
   /** Marks a check found wrong, by `markKey`: drawn red. */
   wrong: ReadonlySet<string>;
+  /** The loop pointed at, by its index, and where pointing at one goes. */
+  hover?: number | null;
+  onHover?(index: number | null): void;
 }
 
 /**
  * The learner's marks in the Quantus look, in the worksheet's colours: current arrows copper,
- * voltage arrows blue, junction dots, loop arrows turning the way drawn; a wrong one red.
+ * voltage arrows blue, junction dots, loops along their meshes turning the way drawn, each in its
+ * own colour; a wrong one red.
  */
-export function LearnerMarks({ laid, wrong }: Props) {
+export function LearnerMarks({ laid, wrong, hover = null, onHover }: Props) {
   const cls = (base: string, key: string) => (wrong.has(key) ? `${base} wrong` : base);
   return (
     <g className="learn-marks">
-      {laid.loops.map(({ key, at, clockwise, name }) => {
+      {laid.loops.map(({ key, at, clockwise, name, shape }, k) => {
+        const className = cls(`${loopClass(k, hover === k)} learn-loop`, key);
+        if (shape) {
+          return (
+            <g key={key} className={className} onPointerEnter={() => onHover?.(k)} onPointerLeave={() => onHover?.(null)}>
+              <LoopLine shape={shape} name={name} hit={!!onHover} />
+            </g>
+          );
+        }
         // From just right of the top round to just left of it, mirrored for the other turn.
         const angle = (degrees: number) => (degrees * Math.PI) / 180;
         const [start, end] = clockwise ? [angle(-60), angle(240)] : [angle(240), angle(-60)];
@@ -159,7 +184,7 @@ export function LearnerMarks({ laid, wrong }: Props) {
         const turn = clockwise ? 1 : -1;
         const tangent = { x: -Math.sin(end) * turn, y: Math.cos(end) * turn };
         return (
-          <g key={key} className={cls('kirchhoff-loop learn-loop', key)}>
+          <g key={key} className={className}>
             <path d={`M${p.x} ${p.y}A${LOOP_R} ${LOOP_R} 0 1 ${clockwise ? 1 : 0} ${q.x} ${q.y}`} />
             <polygon points={head({ x: q.x + tangent.x * 3, y: q.y + tangent.y * 3 }, tangent, 6)} />
             <LoopName latex={name} at={at} />

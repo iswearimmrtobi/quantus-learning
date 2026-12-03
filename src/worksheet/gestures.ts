@@ -4,6 +4,7 @@ import { circuitKit } from '@quantus/circuit/kit';
 import { terminals, type EditorElement, type Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { pointKey, wirePoints } from '@quantus/schematic/geometry';
+import { distanceToLoop } from '@quantus/schematic/loops';
 import { facesOf, inPolygon, tapTarget, type TapKind } from '@quantus/schematic/taps';
 import { centreOf, markKey, toggleJunction, type Drawing, type DrawnLoop, type Span } from './drawing';
 
@@ -181,7 +182,8 @@ export interface MarkPlaces {
   voltages: { key: string; from: Point; to: Point }[];
   spans: { key: string; from: Point; to: Point }[];
   junctions: { key: string; point: Point }[];
-  loops: { key: string; at: Point }[];
+  /** A loop along its mesh has the corners of its line, `shape.outline`; else it is a round arrow at `at`. */
+  loops: { key: string; at: Point; shape?: { outline: Point[] } | null }[];
 }
 
 /** How far `p` lies from the segment a–b. */
@@ -192,14 +194,14 @@ function toSegment(a: Point, b: Point, p: Point): number {
   return distance({ x: a.x + t * dx, y: a.y + t * dy }, p);
 }
 
-/** The key of the drawn mark nearest `p` within `radius`, a loop's whole circle counting; null if none. */
+/** The key of the drawn mark nearest `p` within `radius`, a loop's whole line (or circle) counting; null if none. */
 export function markAt(places: MarkPlaces, p: Point, radius: number, loopRadius: number): string | null {
   let best: string | null = null;
   let nearest = Infinity;
   const consider = (key: string, d: number) => d <= radius && d < nearest && ((best = key), (nearest = d));
   for (const m of [...places.currents, ...places.voltages, ...places.spans]) consider(m.key, toSegment(m.from, m.to, p));
   for (const m of places.junctions) consider(m.key, distance(m.point, p));
-  for (const m of places.loops) consider(m.key, Math.max(0, distance(m.at, p) - loopRadius));
+  for (const m of places.loops) consider(m.key, m.shape ? distanceToLoop(m.shape.outline, p) : Math.max(0, distance(m.at, p) - loopRadius));
   return best;
 }
 

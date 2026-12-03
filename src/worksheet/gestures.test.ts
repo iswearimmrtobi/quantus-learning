@@ -115,6 +115,18 @@ describe('erasing', () => {
     expect(markAt(places, { x: 300, y: 110 }, RADIUS, 14)).toBeNull();
   });
 
+  it('finds a loop along its mesh on its line, not in the middle', () => {
+    const outline = [
+      { x: 32, y: 32 },
+      { x: 168, y: 32 },
+      { x: 168, y: 168 },
+      { x: 32, y: 168 },
+    ];
+    const along: MarkPlaces = { ...places, currents: [], voltages: [], loops: [{ key: 'loop:x', at: { x: 100, y: 100 }, shape: { outline } }] };
+    expect(markAt(along, { x: 100, y: 36 }, RADIUS, 14)).toBe('loop:x');
+    expect(markAt(along, { x: 100, y: 100 }, RADIUS, 14)).toBeNull();
+  });
+
   it('takes away every mark a stroke passes over', () => {
     const keys = marksAlong(places, line({ x: -20, y: 180 }, { x: 20, y: 180 }), RADIUS, 14);
     expect(keys.sort()).toEqual(['current:R1', 'voltage:R1']);

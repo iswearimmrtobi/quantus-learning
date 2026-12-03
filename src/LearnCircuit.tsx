@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError, type Kirchhoff, type LearnerRequest } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type Shown } from '@quantus/circuit/model';
-import { currentArrows, KirchhoffOverlay, overlayLabels, overlayReserved, voltageArrows, type Hover } from '@quantus/components/KirchhoffOverlay';
+import { currentArrows, KirchhoffOverlay, loopShapes, overlayLabels, overlayReserved, voltageArrows, type Hover } from '@quantus/components/KirchhoffOverlay';
 import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
 import type { Frame } from '@quantus/schematic/frames';
 import type { Face } from '@quantus/schematic/taps';
@@ -69,6 +69,8 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [hover, setHover] = useState<Hover>(null);
+  /** The learner's own loop pointed at, by its index. */
+  const [ownHover, setOwnHover] = useState<number | null>(null);
   const [shown, setShown] = useState<Shown>({ ...SHOWN, voltage: false, current: false });
 
   // Values shown at the parts are rounded to four digits, as a slider's make long decimals.
@@ -121,21 +123,27 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
     const voltages = aids.voltageArrows ? voltageArrows(solution, elements) : [];
     // The overlay draws a loop for each of the solution's; without the aid it gets none.
     const drawn: Kirchhoff = aids.loops ? solution : { ...solution, loops: [] };
+    const loops = loopShapes(drawn, elements);
     const own = drawing ? layMarks(drawing, elements, solution.learner, language) : null;
     return {
       drawn,
+      loops,
       junctions,
       arrows,
       voltages,
       own,
       labels: [...overlayLabels(drawn, junctions, arrows), ...(own ? marksLabels(own) : [])],
-      reserved: [...overlayReserved(drawn, [...arrows, ...voltages]), ...(own ? marksReserved(own) : [])],
+      reserved: [...overlayReserved(drawn, [...arrows, ...voltages], loops), ...(own ? marksReserved(own) : [])],
     };
   }, [solution, elements, aids, drawing, language]);
 
   const highlight = useMemo(
-    () => (hover?.kind === 'loop' && aids.loops ? solution?.loops[hover.index]?.members.map((m) => m.id) : marked),
-    [hover, solution, aids.loops, marked],
+    () => {
+      if (hover?.kind === 'loop' && aids.loops) return solution?.loops[hover.index]?.members.map((m) => m.id);
+      if (ownHover !== null && drawing?.loops[ownHover]) return drawing.loops[ownHover].members;
+      return marked;
+    },
+    [hover, ownHover, solution, aids.loops, drawing, marked],
   );
 
   const flip = (lead: string) => onChange(elements.map((e) => (e.id === lead ? { ...e, reversed: !e.reversed } : e)));
@@ -162,6 +170,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
             <>
               <KirchhoffOverlay
                 solution={marks.drawn}
+                loops={marks.loops}
                 junctions={marks.junctions}
                 arrows={marks.arrows}
                 voltages={marks.voltages}
@@ -169,7 +178,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
                 onHover={setHover}
                 onFlip={flip}
               />
-              {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} />}
+              {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} hover={draw ? null : ownHover} onHover={setOwnHover} />}
             </>
           )}
           {draw && <DrawLayer tool={draw.tool} onStroke={draw.onStroke} />}

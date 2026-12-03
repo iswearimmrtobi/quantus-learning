@@ -1331,9 +1331,24 @@ body {
 }
 .learn-current.wrong line,
 .learn-voltage.wrong line,
-.learn-voltage.wrong polyline,
-.learn-loop.wrong path {
+.learn-voltage.wrong polyline {
   stroke: var(--learn-red);
+}
+/*
+ * Loops in colours of their own, clear of the copper currents, blue voltages and the red and green
+ * of a check; a wrong one red. Pointed at, a loop takes the pointer although the marks don't.
+ */
+.learn-circuit {
+  --loop-0: light-dark(#7a3fd6, #b493ff);
+  --loop-1: light-dark(#b8237f, #ff86cf);
+  --loop-2: light-dark(#0b7f99, #5fcde6);
+  --loop-3: light-dark(#6f7d00, #c9d85a);
+}
+.kirchhoff-loop.learn-loop.wrong {
+  --loop: var(--learn-red);
+}
+.learn-marks .kirchhoff-loop-hit {
+  pointer-events: stroke;
 }
 /* A stroke while it is drawn with a figure tool, in the colour of what it draws. */
 .learn-draw {
@@ -1362,8 +1377,6 @@ body {
   opacity: 0.6;
 }
 .learn-current.wrong polygon,
-.learn-loop.wrong polygon,
-.learn-loop.wrong .kirchhoff-loop-name,
 .learn-junction.wrong {
   fill: var(--learn-red);
 }
