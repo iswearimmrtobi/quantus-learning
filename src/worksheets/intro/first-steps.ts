@@ -209,8 +209,8 @@ export function makeFirstSteps(random: Random): Worksheet {
     cards: [QUANTITIES, OHM, POWER, UNITS],
     level: 1,
     welcome: {
-      en: 'This lesson shows you around a worksheet. While you work on a station, orange frames mark the parts of the page it is about, and an arrow leads to each from a short text that says what to do there.\n\nRead the text, then do what it says. Once you no longer need a hint, click its text, frame or arrow to put it away. Each new station brings its own.',
-      de: 'Diese Lektion zeigt dir, wie ein Arbeitsblatt funktioniert. Während du an einer Station arbeitest, markieren orangefarbene Rahmen die Teile der Seite, um die es geht, und ein Pfeil führt von einem kurzen Text dorthin, der sagt, was du dort tun kannst.\n\nLies den Text und tu, was er sagt. Brauchst du einen Hinweis nicht mehr, klick auf seinen Text, Rahmen oder Pfeil, dann verschwindet er. Jede neue Station bringt ihre eigenen.',
+      en: 'While you work on a station, orange frames mark the parts of the page it is about, and an arrow leads to each from a short text that says what to do there.\n\nRead the text, then do what it says. Once you no longer need a hint, click its text, frame or arrow to put it away. Each new station brings its own.',
+      de: 'Während du an einer Station arbeitest, markieren orangefarbene Rahmen die Teile der Seite, um die es geht, und ein Pfeil führt von einem kurzen Text dorthin, der sagt, was du dort tun kannst.\n\nLies den Text und tu, was er sagt. Brauchst du einen Hinweis nicht mehr, klick auf seinen Text, Rahmen oder Pfeil, dann verschwindet er. Jede neue Station bringt ihre eigenen.',
     },
     spotlights: {
       source: [
