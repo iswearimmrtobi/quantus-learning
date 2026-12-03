@@ -12,12 +12,13 @@ interface Props {
   /** The lesson to go on with, or none (every lesson done): then the start page. */
   next: Localized | null;
   onNext(): void;
+  onOverview(): void;
   onNew(): void;
   onClose(): void;
 }
 
-/** The end of a worksheet: the time it took, then stay, go on to the next lesson, or a new task. */
-export function SheetEndDialog({ title, seconds, done, total, next, onNext, onNew, onClose }: Props) {
+/** The end of a worksheet: the time it took, then stay, back to the start page, a new task, or on to the next lesson. */
+export function SheetEndDialog({ title, seconds, done, total, next, onNext, onOverview, onNew, onClose }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const primary = useRef<HTMLButtonElement>(null);
@@ -41,6 +42,7 @@ export function SheetEndDialog({ title, seconds, done, total, next, onNext, onNe
         </p>
         <div className="learn-dialog-actions learn-row">
           <button onClick={onClose}>{t('end.stay')}</button>
+          {next && <button onClick={onOverview}>{t('end.overview')}</button>}
           <button onClick={onNew}>{t('end.again')}</button>
           <button ref={primary} className="learn-primary" onClick={onNext}>
             {next ? t('end.next', { title: local(next) }) : t('end.overview')}

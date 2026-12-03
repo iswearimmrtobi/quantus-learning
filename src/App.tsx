@@ -149,6 +149,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             onNew={() => go({ ...route, seed: newSeed() })}
             next={followingLesson?.title ?? null}
             onNext={() => go(followingLesson ? { kind: 'lesson', id: followingLesson.id } : { kind: 'lessons' })}
+            onOverview={() => go({ kind: 'lessons' })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
             lesson={generator.id}
             seed={seed!}

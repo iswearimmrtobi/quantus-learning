@@ -47,6 +47,8 @@ interface Props {
   /** The lesson to go on with when the sheet is finished (null: the start page), and the way there. */
   next?: Localized | null;
   onNext?(): void;
+  /** Back to the start page. */
+  onOverview?(): void;
   /** Where its progress is kept (`sheetKey`), the lesson it counts for, and the seed that drew it. */
   progressKey: string;
   lesson: string;
@@ -70,7 +72,7 @@ interface Props {
  * card and the figure on the left always in view, the stations on the right scrolling on their own;
  * on a narrow page the figure on top and the stations under it.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, next = null, onNext, progressKey, lesson, seed, route, inExam, story, after }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -553,6 +555,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           total={toCount.length}
           next={next}
           onNext={() => (setEnding(false), onNext?.())}
+          onOverview={() => (setEnding(false), onOverview?.())}
           onNew={() => (setEnding(false), onNew())}
           onClose={() => setEnding(false)}
         />
