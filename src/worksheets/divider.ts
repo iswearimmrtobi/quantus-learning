@@ -32,6 +32,8 @@ interface Scenario {
   /** The divider's frame label. */
   label: Localized;
   draw(random: Random): Divider;
+  /** Where the output must lie for the scenario to make sense, volts: from, to. */
+  output?: [number, number];
   /** A7: what changes, as the change to the circuit and the text that tells it. */
   tendency(d: Divider): { question: Localized; changes: Change[]; hint: Localized; solution: Localized };
 }
@@ -136,6 +138,8 @@ export const SCENARIOS: Scenario[] = [
     draw(random) {
       return { u: 5, r1: resistor(random, 1000, 4700), r2: resistor(random, 1800, 10000) };
     },
+    // High enough to read as a 1, no higher than the input takes.
+    output: [2.5, 3.3],
     tendency: (d) => ({
       question: {
         en: 'For a safer margin, $R_1$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
@@ -162,7 +166,8 @@ const lower = (d: Divider) => (d.rl ? (d.r2 * d.rl) / (d.r2 + d.rl) : d.r2);
 export const outputOf = (d: Divider) => significant((d.u * lower(d)) / (d.r1 + lower(d)), 12);
 
 /**
- * Draws a divider whose output is a sensible share of the supply (a tenth to nine tenths). With
+ * Draws a divider whose output is a sensible share of the supply (a tenth to nine tenths), and
+ * where the scenario says so, in its range (a level shifter's within what the input takes). With
  * the output given, it must have few digits; the lower resistor is then worked out from it.
  */
 export function drawDivider(random: Random, scenario: Scenario, given: string): Divider & { exact: { r2: string } } {
@@ -180,7 +185,10 @@ export function drawDivider(random: Random, scenario: Scenario, given: string): 
     },
     (d) => {
       const share = outputOf(d) / d.u;
-      return d.r2 > 0 && share > 0.1 && share < 0.9 && (given !== 'output' || isNice(outputOf(d), 3));
+      const [low, high] = scenario.output ?? [0, Infinity];
+      return (
+        d.r2 > 0 && share > 0.1 && share < 0.9 && outputOf(d) >= low && outputOf(d) <= high && (given !== 'output' || isNice(outputOf(d), 3))
+      );
     },
   );
 }

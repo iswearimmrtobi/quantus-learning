@@ -20,6 +20,10 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B8 given %s', (given) => {
       expect(u2 / outputOf(d), seed).toBeCloseTo(1, 9);
       expect(u2 / d.u, seed).toBeGreaterThan(0.1);
       expect(u2 / d.u, seed).toBeLessThan(0.9);
+      if (scenario.output) {
+        expect(u2, seed).toBeGreaterThanOrEqual(scenario.output[0] - 1e-9);
+        expect(u2, seed).toBeLessThanOrEqual(scenario.output[1] + 1e-9);
+      }
       expect(await magnitude(valueOf(solution, 'R1', 'resistance'), 'Ω'), seed).toBeCloseTo(d.r1, 6);
     }
   });
@@ -48,6 +52,15 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B8 given %s', (given) => {
       const [plotted] = (await curveAt(explore.plot.latex, [r2]))!;
       expect(plotted / (share * d.u), seed).toBeCloseTo(1, 6);
       expect(r2, seed).toBeLessThanOrEqual(explore.slider!.max);
+    }
+  });
+
+  it('keeps a level shifter’s output within what a 3.3 V input takes', () => {
+    const level = SCENARIOS.find((s) => s.id === 'level')!;
+    for (let k = 0; k < 40; k++) {
+      const u2 = outputOf(drawDivider(new Random(`level-${k}`), level, given));
+      expect(u2, `level-${k}`).toBeLessThanOrEqual(3.3 + 1e-9);
+      expect(u2, `level-${k}`).toBeGreaterThanOrEqual(2.5 - 1e-9);
     }
   });
 
