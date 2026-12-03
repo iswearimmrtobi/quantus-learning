@@ -37,6 +37,12 @@ export function makeDrawing(random: Random): Worksheet {
       en: 'From level 3 you draw the circuit first: how the editor works.',
       de: 'Ab Stufe 3 zeichnest du die Schaltung zuerst selbst: So geht der Editor.',
     },
+    learn: [
+      { en: 'How to draw a circuit in the editor: parts, wires and values', de: 'Wie du im Editor eine Schaltung zeichnest: Bauteile, Leitungen und Werte' },
+      { en: 'What to do with a part whose value the text does not give', de: 'Was du mit einem Bauteil machst, dessen Wert der Text nicht nennt' },
+      { en: 'How to frame and label the parts that make up one real thing', de: 'Wie du die Bauteile, die ein reales Ding bilden, umrahmst und beschriftest' },
+      { en: 'How the worksheet goes on in your drawing, with your names', de: 'Wie das Arbeitsblatt in deiner Zeichnung weitergeht, mit deinen Namen' },
+    ],
     scenario: say(
       (v) => `A battery of $${v.u}$ lights a small lamp through a series resistor of $${v.r1}$. A current of $${v.i}$ flows.`,
       (v) => `Eine Batterie mit $${v.u}$ bringt eine kleine Lampe über einen Vorwiderstand von $${v.r1}$ zum Leuchten. Es fließt ein Strom von $${v.i}$.`,

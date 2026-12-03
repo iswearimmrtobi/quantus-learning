@@ -43,6 +43,12 @@ export function makeTyping(random: Random): Worksheet {
       en: 'From level 2 you type what is given and asked, and formulas.',
       de: 'Ab Stufe 2 tippst du Gegebenes, Gesuchtes und Formeln selbst.',
     },
+    learn: [
+      { en: 'How to type what is given and asked, one value per line', de: 'Wie du Gegebenes und Gesuchtes eintippst, jeden Wert auf einer eigenen Zeile' },
+      { en: 'How to type an index, a fraction and a unit such as Ω', de: 'Wie du einen Index, einen Bruch und eine Einheit wie Ω tippst' },
+      { en: 'How to write a formula that Quantus checks: any form that is right counts', de: 'Wie du eine Formel schreibst, die Quantus prüft: Jede Form, die stimmt, zählt' },
+      { en: 'How to calculate on with a result of your own', de: 'Wie du mit einem eigenen Zwischenergebnis weiterrechnest' },
+    ],
     scenario: say(
       (v) => `A power supply of $${v.u}$ feeds two resistors in series, $R_1 = ${v.r1}$ and $R_2 = ${v.r2}$.`,
       (v) => `Ein Netzteil mit $${v.u}$ speist zwei Widerstände in Reihe, $R_1 = ${v.r1}$ und $R_2 = ${v.r2}$.`,

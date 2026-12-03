@@ -38,6 +38,12 @@ export function makeMarking(random: Random): Worksheet {
       en: 'Arrows, junctions and loops: drawn with the tools above the figure.',
       de: 'Pfeile, Knoten und Maschen zeichnest du mit den Werkzeugen über dem Bild.',
     },
+    learn: [
+      { en: 'How to draw current and voltage arrows with the tools above the figure', de: 'Wie du mit den Werkzeugen über dem Bild Strom- und Spannungspfeile zeichnest' },
+      { en: 'How to mark junctions and loops', de: 'Wie du Knoten und Maschen markierst' },
+      { en: 'How the signs in the junction and loop rules follow from your marks', de: 'Wie die Vorzeichen in Knoten- und Maschenregel aus deinen Markierungen folgen' },
+      { en: 'How to take marks away and zoom', de: 'Wie du Markierungen wegnimmst und zoomst' },
+    ],
     scenario: say(
       (v) => `A source of $${v.u}$ with $R_1 = ${v.r1}$ feeds two resistors in parallel, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
       (v) => `Eine Quelle mit $${v.u}$ und $R_1 = ${v.r1}$ speist zwei parallele Widerstände, $R_2 = ${v.r2}$ und $R_3 = ${v.r3}$.`,

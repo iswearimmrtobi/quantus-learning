@@ -42,6 +42,13 @@ export function makeFirstSteps(random: Random): Worksheet {
       en: 'Left the task and its circuit, right the stations, one after another.',
       de: 'Links die Aufgabe und ihre Schaltung, rechts die Stationen, eine nach der anderen.',
     },
+    learn: [
+      { en: 'How a worksheet is laid out: the task and its circuit on the left, the stations on the right', de: 'Wie ein Arbeitsblatt aufgebaut ist: links die Aufgabe mit ihrer Schaltung, rechts die Stationen' },
+      { en: 'How to choose an answer and have it checked', de: 'Wie du eine Antwort wählst und prüfen lässt' },
+      { en: 'How to enter a value with its unit, also in milliamperes', de: 'Wie du einen Wert mit Einheit eingibst, auch in Milliampere' },
+      { en: 'How to get help in three stages, and when you see the solution', de: 'Wie du dir in drei Stufen helfen lässt und wann du die Lösung siehst' },
+      { en: 'What Weiterdenken asks after the task', de: 'Was „Weiterdenken“ nach der Aufgabe fragt' },
+    ],
     scenario: say(
       (v) => `A torch runs off a battery of $${v.u}$. Its bulb has a resistance of $${v.r}$.`,
       (v) => `Eine Taschenlampe läuft mit einer Batterie von $${v.u}$. Ihre Glühlampe hat einen Widerstand von $${v.r}$.`,

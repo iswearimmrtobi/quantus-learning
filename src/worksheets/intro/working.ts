@@ -40,6 +40,12 @@ export function makeWorking(random: Random): Worksheet {
       en: 'Merge parts, tap a part, move a slider, try a change.',
       de: 'Hier fasst du Bauteile zusammen, tippst eines an, bewegst einen Regler und probierst etwas aus.',
     },
+    learn: [
+      { en: 'How to reduce a network step by step', de: 'Wie du ein Netzwerk Schritt für Schritt zusammenfasst' },
+      { en: 'How to answer by tapping a part in the figure', de: 'Wie du antwortest, indem du ein Bauteil im Schaltbild antippst' },
+      { en: 'How to move a slider and say what a change does', de: 'Wie du einen Regler bewegst und sagst, was eine Änderung bewirkt' },
+      { en: 'How to try a change out on a copy of the circuit', de: 'Wie du eine Änderung an einer Kopie der Schaltung ausprobierst' },
+    ],
     scenario: say(
       (v) => `Three lamps hang in parallel on a supply of $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
       (v) => `Drei Lampen hängen parallel an einer Versorgung mit $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ und $R_3 = ${v.r3}$.`,

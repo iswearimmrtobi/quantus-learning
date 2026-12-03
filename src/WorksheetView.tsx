@@ -93,7 +93,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const [card, setCard] = useState<string | null>(null);
   const [sharing, setSharing] = useState(false);
   /** The Einführung's word before the sheet, until it is closed; the spotlights wait for it. */
-  const [welcoming, setWelcoming] = useState(!!written.welcome);
+  const [welcoming, setWelcoming] = useState(!!(written.learn || written.welcome));
   /** Where a station's editor takes the figure's place, and whether one is open there. */
   const [editorHost, setEditorHost] = useState<HTMLElement | null>(null);
   const [editing, setEditing] = useState(false);
@@ -515,7 +515,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           {after}
         </div>
       </div>
-      {welcoming && written.welcome && <WelcomeDialog title={worksheet.title} text={written.welcome} onClose={() => setWelcoming(false)} />}
+      {welcoming && <WelcomeDialog title={worksheet.title} learn={written.learn} text={written.welcome} onClose={() => setWelcoming(false)} />}
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
