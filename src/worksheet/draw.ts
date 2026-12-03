@@ -179,13 +179,18 @@ const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> 
  * keeps the frames too, the circuits to compare again, once `mapping` (learner's → reference part)
  * has shown them the same: every resistor and source valued by a tag for its kind, its value (open
  * as one) and its frame, the learner's by the reference part it was paired with and the frame
- * drawn around it, matched by label. No part is open in them.
+ * drawn around it, matched by label. No part is open in them. A given part with the value of an
+ * open one is tagged as open, so the two may swap.
  */
 export function framedCircuits(check: { circuit: EditorElement[]; frames: WorksheetFrame[]; open?: string[] }, drawn: DrawnCircuit, mapping: Record<string, string>) {
+  const valueOf = (e: EditorElement) => `${e.kind}|${JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+  // An open part may be drawn with the value it works out to; where a given part has that value
+  // (a balanced bridge's sensor and its R2), the two may pair either way, as open ones do.
+  const openValues = new Set(check.circuit.filter((e) => check.open?.includes(e.id)).map(valueOf));
   const classOf = (id: string) => {
     const e = check.circuit.find((x) => x.id === id);
     if (!e) return '';
-    return `${e.kind}|${check.open?.includes(id) ? 'open' : JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+    return check.open?.includes(id) || openValues.has(valueOf(e)) ? `${e.kind}|open` : valueOf(e);
   };
   const tags = new Map<string, number>();
   const tagged = (e: EditorElement, key: string): EditorElement => {
