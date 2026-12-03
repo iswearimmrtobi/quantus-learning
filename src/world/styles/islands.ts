@@ -14,6 +14,8 @@ const HILL = 1.05;
 export const CELL = 14;
 /** How deep a region's land sinks where another region's rises: the water kept between islands. */
 const CHANNEL = 0.9;
+/** How far a mountain keeps from the beach. */
+const INLAND = 95;
 /** Water this long or shorter on a walk gets a bridge; longer, a boat. */
 const BRIDGE_MAX = 200;
 
@@ -167,10 +169,13 @@ export function islands(world: World): IslandScene {
   const offLabels = (p: Point) => labels.every((l) => Math.abs(p.x - l.x) > 86 || Math.abs(p.y - 8 - l.y) > 26);
 
   const scatter = new Random(`${seed}|scatter`);
+  // Mountains stand inland: grass all round, as far as the coast must keep from them.
+  const inland = (p: Point) =>
+    [45, INLAND].every((r) => Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4).every((a) => at({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }) > GRASS));
   const mountains: Prop[] = [];
   for (const p of jitteredGrid(box, 52, () => scatter.next())) {
     const h = at(p);
-    if (h > HILL && rocks(p.x / 300, p.y / 300) > -0.05 && near.walk(p) > 40 && near.place(p) > 82 && offLabels(p))
+    if (h > HILL && rocks(p.x / 300, p.y / 300) > -0.05 && near.walk(p) > 40 && near.place(p) > 82 && offLabels(p) && inland(p))
       mountains.push({ ...p, size: 0.75 + 0.6 * Math.min(1, h - HILL) + scatter.next() * 0.25, kind: scatter.int(0, 2) });
   }
   const trees: Prop[] = [];
