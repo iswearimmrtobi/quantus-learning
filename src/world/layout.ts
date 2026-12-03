@@ -24,6 +24,8 @@ export interface WorldShape {
   regionGap: number;
   /** How much a walk bends away from the straight line, as a part of its length. */
   wobble: number;
+  /** Whether walks run best at multiples of 45° (traces on a board). */
+  octilinear?: boolean;
 }
 
 /** A topic on the map: where it is, its depth in what builds on what, and its region. */
@@ -178,7 +180,7 @@ export function worldLayout(input: WorldInput, shape: WorldShape): World {
   let kept: { troubles: number; at: Point[] } | null = null;
   for (let attempt = 0; attempt < ATTEMPTS && kept?.troubles !== 0; attempt++) {
     nodes.forEach((n, i) => Object.assign(n, anchor[i]));
-    place(nodes, anchor, edges, minimum, new Random(`${seed}|place|${attempt}`), 0.6 / (1 + (attempt % 4)), attempt > 0);
+    place(nodes, anchor, edges, minimum, new Random(`${seed}|place|${attempt}`), 0.6 / (1 + (attempt % 4)), attempt > 0, shape.octilinear ?? false);
     const troubles = untangle(nodes, edges, minimum, new Random(`${seed}|untangle|${attempt}`));
     if (!kept || troubles < kept.troubles) kept = { troubles, at: nodes.map((n) => ({ x: n.x, y: n.y })) };
   }
@@ -204,10 +206,13 @@ export function worldLayout(input: WorldInput, shape: WorldShape): World {
       edges.every(([a, b]) => segmentsCross(node, p, nodes[a], nodes[b]) === null || nodes[a] === node || nodes[b] === node) &&
       edges.every(([a, b]) => nodes[a] === node || nodes[b] === node || segmentDistance(p, nodes[a], nodes[b]) >= CLEAR);
     const turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.1, -2.1, 2.6, -2.6, Math.PI];
-    const at = (turn: number) => ({ x: node.x + Math.cos(base + turn) * SPACING, y: node.y + Math.sin(base + turn) * SPACING });
-    const turn = turns.find((t) => clear(at(t))) ?? 0;
-    dir = { x: Math.cos(base + turn), y: Math.sin(base + turn) };
-    start = { family: root, dir, ...at(turn) };
+    const ways = [1, 1.5, 2].flatMap((far) => turns.map((turn) => ({ turn, far })));
+    const at = ({ turn, far }: { turn: number; far: number }) => ({ x: node.x + Math.cos(base + turn) * SPACING * far, y: node.y + Math.sin(base + turn) * SPACING * far });
+    // The first clear way, else the one farthest from every other family.
+    const room = (p: Point) => Math.min(...nodes.filter((n) => n !== node).map((n) => distance(n, p)));
+    const way = ways.find((w) => clear(at(w))) ?? ways.reduce((best, w) => (room(at(w)) > room(at(best)) ? w : best));
+    dir = { x: Math.cos(base + way.turn), y: Math.sin(base + way.turn) };
+    start = { family: root, dir, ...at(way) };
   }
 
   // The walks: from each family built on to each that builds on it, bent a little either way, less
@@ -297,6 +302,8 @@ function place(
   pull: number,
   /** Whether the families of a row are placed in a random order, not the catalogue's. */
   shuffle: boolean,
+  /** Whether lines at multiples of 45° are wanted. */
+  octilinear: boolean,
 ) {
   const rank = nodes.map(() => (shuffle ? random.next() : 0));
   const order = nodes.map((_, i) => i).sort((a, b) => nodes[a].row - nodes[b].row || rank[a] - rank[b] || a - b);
@@ -322,6 +329,13 @@ function place(
           const angle = turn + (k * Math.PI) / 10;
           candidates.push({ x: nodes[c].x + Math.cos(angle) * radius, y: nodes[c].y + Math.sin(angle) * radius });
         }
+    if (octilinear)
+      for (const q of parents)
+        for (const factor of [1.05, 1.4, 1.8])
+          for (let k = 0; k < 8; k++) {
+            const radius = minimum(n, nodes[q]) * factor;
+            candidates.push({ x: nodes[q].x + Math.cos((k * Math.PI) / 4) * radius, y: nodes[q].y + Math.sin((k * Math.PI) / 4) * radius });
+          }
     const cost = (p: Point) => {
       if (placed.some((k) => distance(p, nodes[k]) < minimum(n, nodes[k]))) return Infinity;
       let troubles = 0;
@@ -338,7 +352,14 @@ function place(
       const drift = (distance(p, anchor[i]) / SPACING) ** 2;
       const apart = centre ? (distance(p, centre) / SPACING) ** 2 : 0;
       const waiting = partners.reduce((sum, k) => sum + Math.max(0, distance(p, nodes[k]) / SPACING - 1.5) ** 2, 0);
-      return troubles * 1000 + stretch * 3 + drift * pull + apart + waiting * 2;
+      const askew = octilinear
+        ? parents.reduce((sum, q) => {
+            const angle = Math.atan2(p.y - nodes[q].y, p.x - nodes[q].x);
+            const off = Math.abs(angle - Math.round(angle / (Math.PI / 4)) * (Math.PI / 4));
+            return sum + off * off;
+          }, 0)
+        : 0;
+      return troubles * 1000 + stretch * 3 + drift * pull + apart + waiting * 2 + askew * 12;
     };
     let best = candidates[0];
     let lowest = Infinity;
