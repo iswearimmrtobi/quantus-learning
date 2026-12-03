@@ -1,4 +1,4 @@
-import { distance, segmentsCross, type Point } from './geometry';
+import { distance, polylineCrossings, type Point } from './geometry';
 import { SPACING, START, type Walk } from './layout';
 import type { Scene } from './scene';
 import { CELL, COAST, islandHeights } from './styles/islands';
@@ -23,27 +23,6 @@ const WALK_CLEAR = { topic: SPACING * 0.4, exam: SPACING * 0.5, start: SPACING *
 /** Two walks from or to the same place may meet this near it. */
 const JOIN = 40;
 
-const bounds = (points: Point[]) => {
-  const xs = points.map((p) => p.x);
-  const ys = points.map((p) => p.y);
-  return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
-};
-
-/** Where two walks cross, apart from near a place both go to. */
-function crossings(a: Walk, b: Walk, spots: Map<string, Spot>): Point[] {
-  const ba = bounds(a.points);
-  const bb = bounds(b.points);
-  if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) return [];
-  const shared = [a.from, a.to].filter((id) => id === b.from || id === b.to).map((id) => spots.get(id)!).filter(Boolean);
-  const found: Point[] = [];
-  for (let i = 1; i < a.points.length; i++)
-    for (let j = 1; j < b.points.length; j++) {
-      const p = segmentsCross(a.points[i - 1], a.points[i], b.points[j - 1], b.points[j]);
-      if (p && shared.every((s) => distance(s, p) > JOIN) && found.every((q) => distance(q, p) > JOIN)) found.push(p);
-    }
-  return found;
-}
-
 /**
  * What `scene` breaks of the map's rules: walks crossing each other or running past a place they do
  * not go to, places too close together, islands of two regions grown into one, mountains at the
@@ -58,10 +37,11 @@ export function problems(scene: Scene): Problem[] {
     ...(scene.start ? [{ x: scene.start.x, y: scene.start.y, id: START, kind: 'start' as const }] : []),
   ];
   const spotOf = new Map(spots.map((s) => [s.id, s]));
+  const ends = (a: Walk, b: Walk) => [a.from, a.to].filter((id) => id === b.from || id === b.to).flatMap((id) => spotOf.get(id) ?? []);
 
   for (let i = 0; i < walks.length; i++)
     for (let j = i + 1; j < walks.length; j++)
-      for (const p of crossings(walks[i], walks[j], spotOf))
+      for (const p of polylineCrossings(walks[i].points, walks[j].points, ends(walks[i], walks[j]), JOIN))
         out.push({ ...p, kind: 'crossing', what: `${walks[i].from}→${walks[i].to} × ${walks[j].from}→${walks[j].to}` });
 
   for (const walk of walks)

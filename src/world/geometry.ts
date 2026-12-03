@@ -185,3 +185,21 @@ export function segmentsCross(a: Point, b: Point, c: Point, d: Point): Point | n
   const u = ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / denominator;
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a.x + r.x * t, y: a.y + r.y * t } : null;
 }
+
+/** Where two polylines cross (a point per crossing, at least `near` apart), apart from within `near` of any of `except`. */
+export function polylineCrossings(a: Point[], b: Point[], except: Point[] = [], near = 0): Point[] {
+  const bounds = (points: Point[]) => {
+    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const p of points) [x0, y0, x1, y1] = [Math.min(x0, p.x), Math.min(y0, p.y), Math.max(x1, p.x), Math.max(y1, p.y)];
+    return { x0, y0, x1, y1 };
+  };
+  const [ba, bb] = [bounds(a), bounds(b)];
+  if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) return [];
+  const found: Point[] = [];
+  for (let i = 1; i < a.length; i++)
+    for (let j = 1; j < b.length; j++) {
+      const p = segmentsCross(a[i - 1], a[i], b[j - 1], b[j]);
+      if (p && except.every((s) => distance(s, p) > near) && found.every((q) => distance(q, p) > near)) found.push(p);
+    }
+  return found;
+}

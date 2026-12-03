@@ -1,6 +1,6 @@
 import { Random } from '../../generate/random';
-import { boxAround, distance, linePath, resample, type Point } from '../geometry';
-import { START, type Walk, type World, type WorldShape } from '../layout';
+import { boxAround, distance, linePath, polylineCrossings, resample, type Point } from '../geometry';
+import { CLEAR, START, type Walk, type World, type WorldShape } from '../layout';
 import { clearance, jitteredGrid, type CircuitScene, type Prop } from '../scene';
 
 export const CIRCUIT_SHAPE: WorldShape = { spine: 'meander', regionGap: 1.6, wobble: 0 };
@@ -9,9 +9,12 @@ export const CIRCUIT_SHAPE: WorldShape = { spine: 'meander', regionGap: 1.6, wob
 const GRID = 20;
 const snap = (p: Point): Point => ({ x: Math.round(p.x / GRID) * GRID, y: Math.round(p.y / GRID) * GRID });
 
+/** How many forms a trace can take. */
+const FORMS = 5;
+
 /**
- * A trace from `a` to `b` as a layout tool would draw it: straight and at 45°, the diagonal
- * either in the middle or at one end.
+ * A trace from `a` to `b` as a layout tool would draw it: straight and at 45°, the diagonal in
+ * the middle (0), at the start (1), at the end (2), or a quarter of the way from either end (3, 4).
  */
 function trace(a: Point, b: Point, form: number): Point[] {
   const dx = b.x - a.x;
@@ -23,8 +26,8 @@ function trace(a: Point, b: Point, form: number): Point[] {
   const along = Math.abs(dx) >= Math.abs(dy) ? { x: sx, y: 0 } : { x: 0, y: sy };
   const slant = { x: sx, y: sy };
   const go = (from: Point, dir: Point, n: number) => ({ x: from.x + dir.x * n, y: from.y + dir.y * n });
-  if (form === 0) {
-    const p1 = go(a, along, straight / 2);
+  if (form === 0 || form >= 3) {
+    const p1 = go(a, along, straight * [0.5, 0, 0, 0.25, 0.75][form]);
     const p2 = go(p1, slant, diagonal);
     return [a, p1, p2, b];
   }
@@ -54,10 +57,26 @@ export function circuit(layout: World): CircuitScene {
   const node = new Map(nodes.map((n) => [n.family, n]));
   const pointOf = (id: string): Point => (id === START ? start! : node.get(id)!);
 
-  const walks: Walk[] = layout.walks.map((w) => {
-    const points = trace(pointOf(w.from), pointOf(w.to), random.int(0, 2));
-    return { from: w.from, to: w.to, points: resample(points, 8), d: linePath(points) };
-  });
+  // Each trace in the first of its forms (a random one first) that crosses no trace before and
+  // runs past no chip, else the form with the fewest such troubles.
+  const spots: (Point & { id: string })[] = [...nodes.map((n) => ({ ...n, id: n.family })), ...exams, ...(start ? [{ ...start, id: START }] : [])];
+  const walks: Walk[] = [];
+  for (const w of layout.walks) {
+    const [a, b] = [pointOf(w.from), pointOf(w.to)];
+    const first = random.int(0, 2);
+    const made = Array.from({ length: FORMS }, (_, k) => {
+      const corners = trace(a, b, (first + k) % FORMS);
+      const points = resample(corners, 8);
+      const crossings = walks.reduce((sum, v) => {
+        const shared = [v.from, v.to].filter((id) => id === w.from || id === w.to).map((id) => pointOf(id));
+        return sum + polylineCrossings(points, v.points, shared, 40).length;
+      }, 0);
+      const past = spots.filter((p) => p.id !== w.from && p.id !== w.to && points.some((q) => distance(p, q) < CLEAR)).length;
+      return { corners, points, troubles: crossings + past };
+    });
+    const best = made.reduce((low, m) => (m.troubles < low.troubles ? m : low));
+    walks.push({ from: w.from, to: w.to, points: best.points, d: linePath(best.corners) });
+  }
   const world: World = { ...layout, nodes, exams, start, regions, walks };
 
   // A package around each milestone's chips, named like a part.
