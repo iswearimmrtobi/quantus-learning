@@ -79,6 +79,14 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
         </details>
       </fieldset>
       <fieldset>
+        <legend>{t('game')}</legend>
+        <p className="learn-muted">{t('game.hint')}</p>
+        <label className="learn-check">
+          <input type="checkbox" checked={settings.game} onChange={(e) => set({ game: e.target.checked })} />
+          {t('game.show')}
+        </label>
+      </fieldset>
+      <fieldset>
         <legend>{t('debug')}</legend>
         <p className="learn-muted">{t('debug.hint')}</p>
         <label className="learn-check">

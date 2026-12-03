@@ -27,6 +27,8 @@ export interface LearnSettings {
   level: Level;
   /** The aids set by hand under "Anpassen"; they override the level's. */
   custom: Aids | null;
+  /** Stars, points, level and badges on the start page; off, it shows only what is done. */
+  game: boolean;
   /** The test tools on the pages: solve a station, a sheet or an exam part, reset them. */
   debug: boolean;
 }
@@ -50,6 +52,7 @@ const DEFAULTS: LearnSettings = {
   // Learners start working on their own: they draw the aids themselves, the app checks.
   level: 2,
   custom: null,
+  game: true,
   debug: import.meta.env.DEV,
 };
 
