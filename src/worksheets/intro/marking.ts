@@ -212,7 +212,7 @@ export function makeMarking(random: Random): Worksheet {
       ],
       loops: [
         { place: 'tool-loop', until: 'chosen', text: { en: 'The tool for loops.', de: 'Das ist das Werkzeug für Maschen.' } },
-        { place: 'zoom', text: { en: 'Zoom here; “Fit” shows the whole drawing.', de: 'Hier zoomen; „Alles“ zeigt die ganze Zeichnung.' } },
+        { place: 'zoom', from: 'chosen', text: { en: 'Zoom here; “Fit” shows the whole drawing.', de: 'Hier zoomen; „Alles“ zeigt die ganze Zeichnung.' } },
       ],
       'junction-signs': [
         { place: 'input', text: { en: '+ or − for each current.', de: 'Wähle + oder − für jeden Strom.' } },
