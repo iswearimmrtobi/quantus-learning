@@ -42,6 +42,7 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
   useEffect(() => {
     if (picked.current) card.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [chosen]);
+  const side = useFitToWindow<HTMLElement>();
   return (
     <nav className="learn-start" aria-label={t('lessons')}>
       <SubjectTabs current={subject} />
@@ -76,7 +77,7 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
             </section>
           )}
         </div>
-        <aside className="learn-start-side">
+        <aside ref={side} className="learn-start-side">
           <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <ProgressPanel progress={progress} subject={subject} done={done.size} game={game} />
           {chosenLesson && (
@@ -94,6 +95,28 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
       </div>
     </nav>
   );
+}
+
+/**
+ * The side ends at the window's bottom wherever it starts: before the page has scrolled it starts
+ * under the tabs, later it sticks near the top. Its height left is kept in `--learn-side-room`.
+ */
+function useFitToWindow<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const fit = () => {
+      const el = ref.current;
+      if (el) el.style.setProperty('--learn-side-room', `${window.innerHeight - Math.max(0, el.getBoundingClientRect().top)}px`);
+    };
+    fit();
+    window.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+  return ref;
 }
 
 /** The Einführung of a subject, a tab of its own: how to work here, one lesson per kind of interaction. */

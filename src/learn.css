@@ -1794,16 +1794,24 @@ body {
   gap: 40px;
   min-width: 0;
 }
-/* The side runs as tall as the main column, so the topic chosen, last in it, can follow the map down. */
+/* The side stays in view and never runs taller than the window: the path and the topic chosen keep
+   their size, the progress between them gives way and scrolls in its own card. */
 .learn-start-side {
-  align-self: stretch;
+  position: sticky;
+  top: 16px;
   display: flex;
   flex-direction: column;
   gap: 24px;
+  max-height: calc(var(--learn-side-room, 100dvh) - 16px);
 }
-.learn-start-side > .learn-topic {
-  position: sticky;
-  top: 16px;
+.learn-start-side > * {
+  flex: none;
+}
+.learn-start-side > .learn-progress-panel {
+  flex: 0 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .learn-start-lead p {
   margin: 0;
@@ -2225,8 +2233,8 @@ body {
   .learn-start-side {
     display: contents;
   }
-  .learn-start-side > .learn-topic {
-    position: static;
+  .learn-start-side > .learn-progress-panel {
+    overflow: visible;
   }
   .learn-start-lead {
     order: 1;
