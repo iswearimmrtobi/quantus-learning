@@ -25,7 +25,8 @@ skipped), generator tests (a sample of seeds all solve, answers in range).
 **Done so far.** M0 skeleton, M1 groundwork, M2 the embedded Quantus editor, M3 the worksheet frame,
 M4 the first station kinds, M5 generated tasks (B1, B4, B5, B6, B8), M6 the learner's arrows,
 junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and networks (A9, A12, A13,
-A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22).
+A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22), M17 the start page as a map
+of the topics, with optional stars, level and badges.
 
 ---
 
@@ -235,31 +236,6 @@ families, suggested first to a learner with no progress, and never a prerequisit
         to the page in one file, so the Quantus editor stays as it is
   - [x] T1–T5 point at what each station is about
 - [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
-
-## M17 Start page: a map of the topics
-
-Done when the start page invites the learner on: where to go on at the top, the topics as a map
-along what builds on what, each with a line on what it teaches, and, for those who want them,
-stars, a level and badges. Not a game app: the game parts are quiet, earned from the progress
-already kept, and switched off with one setting.
-
-Later the page gets other subjects (digital, maths) as tabs, and recommendations across them; the
-page is built per subject now so those need no rewrite.
-
-- [x] 17.1 Subjects: `Subject` (id, title, Einführung, families, exams); one, Elektrotechnik; the
-      start page shows its subject under a tab each; `#/subject/<id>`
-- [x] 17.2 A line on what each lesson teaches (`summary`), en/de
-- [x] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
-- [x] 17.4 The start page
-  - [x] The path on top; the map below it, done, offered and waiting told apart; a topic chosen
-        shows its line, what it builds on, Start and the switch "done"
-  - [x] The Einführung first for a newcomer, then folded to one line with its count
-  - [x] Phone: the map as a list by row
-- [x] 17.5 The setting "Stars, level and badges" (on by default), off: none of them anywhere
-- [x] 17.6 Stars: ★ a worksheet finished, ★★ one with no station missed, ★★★ three with none
-      missed; `clean` counted per lesson, read from `missed` for progress saved before; tests
-- [x] 17.7 Points and level from the worksheets finished; badges for milestones; both pure and
-      tested; a bar on the start page, badges shown when earned
 
 ## M10 Exam tasks
 
