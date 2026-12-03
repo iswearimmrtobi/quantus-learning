@@ -498,6 +498,14 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               <button type="button" onClick={() => resetSheets([progressKey])}>
                 {inExam ? 'Reset part' : 'Reset sheet'}
               </button>
+              {!inExam && (
+                <button type="button" onClick={onNew} title={`Seed ${seed}`}>
+                  New seed ({seed})
+                </button>
+              )}
+              <button type="button" onClick={() => console.log(`${lesson} ?seed=${seed}`, written)}>
+                Log to console
+              </button>
             </div>
           )}
           {layout.parts.map((part, index) => part.slots.length > 0 && (
