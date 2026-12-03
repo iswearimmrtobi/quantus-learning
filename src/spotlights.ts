@@ -36,13 +36,18 @@ export type Place = keyof typeof PLACES;
 
 /**
  * What the learner did on the station open: took a part from the editor's palette, placed one in
- * its drawing, pressed "Prüfen", got it right (or saw the solution).
+ * its drawing, chose a tool above the figure that one of its spotlights points at, pressed
+ * "Prüfen", got it right (or saw the solution).
  */
-export type Moment = 'grabbed' | 'placed' | 'checked' | 'done';
+export type Moment = 'grabbed' | 'placed' | 'chosen' | 'checked' | 'done';
 
 /** A part taken from the palette of the editor that takes the figure's place, and one in its drawing. */
 export const GRAB = '.learn-figure-host .schematic-palette .palette-item';
 export const PLACED = '.learn-figure-host svg.schematic-canvas .part';
+
+/** Whether a tool above the figure that a spotlight points at is the one chosen. */
+export const toolChosen = (spotlights: Spotlight[], root: Document = document) =>
+  spotlights.some((s) => s.place.startsWith('tool-') && !!root.querySelector(`${PLACES[s.place]}.chosen`));
 
 /** A part of the page to point at while a station is open, and what to say about it. */
 export interface Spotlight {

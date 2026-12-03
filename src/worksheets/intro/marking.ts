@@ -197,19 +197,19 @@ export function makeMarking(random: Random): Worksheet {
     ownTools: true,
     spotlights: {
       currents: [
-        { place: 'tool-current', text: { en: 'Choose this tool first.', de: 'Wähle zuerst dieses Werkzeug.' } },
-        { place: 'figure', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
+        { place: 'tool-current', until: 'chosen', text: { en: 'Choose this tool first.', de: 'Wähle zuerst dieses Werkzeug.' } },
+        { place: 'figure', from: 'chosen', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
       ],
       voltages: [
-        { place: 'tool-voltage', text: { en: 'Now this tool.', de: 'Nimm jetzt dieses Werkzeug.' } },
-        { place: 'figure', text: { en: 'Drag along each part, the way its voltage arrow points.', de: 'Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils.' } },
+        { place: 'tool-voltage', until: 'chosen', text: { en: 'Now this tool.', de: 'Nimm jetzt dieses Werkzeug.' } },
+        { place: 'figure', from: 'chosen', text: { en: 'Drag along each part, the way its voltage arrow points.', de: 'Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils.' } },
       ],
       junctions: [
-        { place: 'tool-junction', text: { en: 'The tool for junctions.', de: 'Das ist das Werkzeug für Knoten.' } },
-        { place: 'figure', text: { en: 'Click where three or more wires meet.', de: 'Klick dort, wo drei oder mehr Leitungen zusammenkommen.' } },
+        { place: 'tool-junction', until: 'chosen', text: { en: 'The tool for junctions.', de: 'Das ist das Werkzeug für Knoten.' } },
+        { place: 'figure', from: 'chosen', text: { en: 'Click where three or more wires meet.', de: 'Klick dort, wo drei oder mehr Leitungen zusammenkommen.' } },
       ],
       loops: [
-        { place: 'tool-loop', text: { en: 'The tool for loops.', de: 'Das ist das Werkzeug für Maschen.' } },
+        { place: 'tool-loop', until: 'chosen', text: { en: 'The tool for loops.', de: 'Das ist das Werkzeug für Maschen.' } },
         { place: 'zoom', text: { en: 'Zoom here; “Fit” shows the whole drawing.', de: 'Hier zoomen; „Alles“ zeigt die ganze Zeichnung.' } },
       ],
       'junction-signs': [

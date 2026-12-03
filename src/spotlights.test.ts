@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layOutSpotlights, lit, PADDING, type Moment, type Spotlight } from './spotlights';
+import { layOutSpotlights, lit, PADDING, toolChosen, type Moment, type Spotlight } from './spotlights';
 
 const WINDOW = { width: 1200, height: 800 };
 const SIZE = { width: 200, height: 50 };
@@ -63,5 +63,15 @@ describe('lit', () => {
     expect(lit({ ...plain, from: 'placed' }, after('placed', 'checked'))).toBe(false);
     expect(lit(next, after('checked'))).toBe(false);
     expect(lit(next, after('checked', 'done'))).toBe(true);
+  });
+});
+
+describe('toolChosen', () => {
+  it('sees the tool a spotlight points at being chosen, not another one', () => {
+    const spotlights: Spotlight[] = [{ place: 'tool-voltage', text: { en: 'x' }, until: 'chosen' }];
+    document.body.innerHTML = '<button class="learn-tool-current chosen"></button><button class="learn-tool-voltage"></button>';
+    expect(toolChosen(spotlights)).toBe(false);
+    document.body.innerHTML = '<button class="learn-tool-current"></button><button class="learn-tool-voltage chosen"></button>';
+    expect(toolChosen(spotlights)).toBe(true);
   });
 });
