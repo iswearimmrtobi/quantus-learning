@@ -4,6 +4,9 @@ import { SPACING, type Walk, type World, type WorldShape } from '../layout';
 import { fbm } from '../noise';
 import { clearance, jitteredGrid, type Prop, type TrailScene } from '../scene';
 
+/** How far mountains keep from rivers and ponds. */
+const DRY = 120;
+
 export const TRAIL_SHAPE: WorldShape = { spine: 'column', regionGap: 1.05, wobble: 0.14 };
 
 /**
@@ -63,6 +66,7 @@ export function trail(world: World): TrailScene {
   const wet = clearance(
     riverPoints.map((points) => ({ from: '', to: '', points, d: '' })),
     [],
+    128,
   );
   const free = (p: Point, road: number, place: number, river: number) => near.walk(p) > road && near.place(p) > place && wet.walk(p) > river;
 
@@ -93,6 +97,7 @@ export function trail(world: World): TrailScene {
 
   // Ponds: a few small round waters.
   const ponds: string[] = [];
+  const pondAt: Point[] = [];
   for (const p of jitteredGrid(box, 320, () => scatter.next())) {
     if (!scatter.chance(0.35) || !free(p, 60, 110, 80) || !offFields(p)) continue;
     const ring = Array.from({ length: 7 }, (_, k) => {
@@ -101,12 +106,14 @@ export function trail(world: World): TrailScene {
       return { x: p.x + Math.cos(angle) * r * 1.3, y: p.y + Math.sin(angle) * r };
     });
     ponds.push(linePath(chaikin(ring, 3), true));
+    pondAt.push(p);
   }
 
   // Mountains far off the road; forests where the noise says so; stones and flowers here and there.
   const mountains: Prop[] = [];
+  const far = clearance(walks, places, 192);
   for (const p of jitteredGrid(box, 60, () => scatter.next()))
-    if (near.place(p) > 230 && near.walk(p) > 160 && wet.walk(p) > 50 && offFields(p))
+    if (near.place(p) > 230 && far.walk(p) > 160 && wet.walk(p) >= DRY && pondAt.every((q) => distance(p, q) > DRY) && offFields(p))
       mountains.push({ ...p, size: 0.8 + scatter.next() * 0.6, kind: scatter.int(0, 2) });
   const trees: Prop[] = [];
   for (const p of jitteredGrid(box, 24, () => scatter.next())) {
