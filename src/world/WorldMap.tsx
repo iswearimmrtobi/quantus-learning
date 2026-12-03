@@ -5,6 +5,7 @@ import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
 import { TrailGround, TrailProps } from './TrailArt';
+import { CircuitGround, CircuitProps, Processor } from './CircuitArt';
 import { route, START } from './layout';
 import type { Scene } from './scene';
 import { WorldView, type ViewHandle } from './WorldView';
@@ -175,6 +176,7 @@ export function WorldMap({
         >
           {scene.style === 'islands' && <IslandGround scene={scene} />}
           {scene.style === 'trail' && <TrailGround scene={scene} />}
+          {scene.style === 'circuit' && <CircuitGround scene={scene} label={groupTitle} />}
           <g className="learn-w-casings">
             {scene.walks.map((w) => (
               <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
@@ -185,11 +187,20 @@ export function WorldMap({
               <path key={`${w.from}-${w.to}`} className={w.from === START || done(w.from) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
             ))}
           </g>
+          <g className="learn-w-flows">
+            {scene.walks
+              .filter((w) => w.from === START || done(w.from))
+              .map((w) => (
+                <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
+              ))}
+          </g>
           {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
           {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
-          {world.exams.map((e) => (
-            <CastleArt key={e.id} p={e} open={!castles.find((c) => c.id === e.id)?.waiting.length} />
-          ))}
+          {scene.style === 'circuit' && <CircuitProps scene={scene} />}
+          {world.exams.map((e) => {
+            const open = !castles.find((c) => c.id === e.id)?.waiting.length;
+            return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} /> : <CastleArt key={e.id} p={e} open={open} />;
+          })}
           <g className="learn-w-fog">
             {world.nodes.map((n) => (
               <g key={n.family} className={place.get(n.family)?.state === 'waiting' ? 'learn-w-cloud' : 'learn-w-cloud learn-is-clear'} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>

@@ -2450,6 +2450,84 @@ body {
   stroke: var(--learn-w-road-done);
 }
 
+/* The circuit board: solder mask, copper, silk screen; current flows along the traces of topics done. */
+:root {
+  --learn-w-board: light-dark(#1f6f4a, #0c2a1e);
+  --learn-w-board-edge: light-dark(#17573a, #071b13);
+  --learn-w-grid-dot: light-dark(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.07));
+  --learn-w-copper: light-dark(#c98b3e, #9c6a2e);
+  --learn-w-copper-lit: light-dark(#ffd27a, #ffc252);
+  --learn-w-silk-ink: light-dark(#f4f1e6, #c9d1c9);
+  --learn-w-chip: light-dark(#23262b, #121417);
+  --learn-w-pin: light-dark(#d0d4d9, #8b9299);
+  --learn-w-pad: light-dark(#d8b468, #a5843f);
+}
+.learn-world-circuit .learn-world-view { background: light-dark(#2b3a33, #05090a); }
+.learn-w-board { fill: var(--learn-w-board); }
+.learn-w-board-edge { fill: var(--learn-w-board-edge); }
+.learn-w-grid-dot { fill: var(--learn-w-grid-dot); }
+.learn-w-pad { fill: var(--learn-w-pad); }
+.learn-w-hole { fill: var(--learn-w-board-edge); }
+.learn-w-package-body { fill: none; stroke: var(--learn-w-silk-ink); stroke-width: 2; stroke-dasharray: 10 6; opacity: 0.55; }
+.learn-w-package-pins { stroke: var(--learn-w-pad); stroke-width: 6; opacity: 0.55; }
+.learn-w-silk-dot { fill: var(--learn-w-silk-ink); opacity: 0.6; }
+.learn-w-silk-name { font: 700 18px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; fill: var(--learn-w-silk-ink); opacity: 0.75; }
+.learn-w-silk { font-family: 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-silk-ink); opacity: 0.6; }
+.learn-w-chip { fill: var(--learn-w-chip); }
+.learn-w-chip-dot { fill: var(--learn-w-pin); opacity: 0.5; }
+.learn-w-pins { stroke: var(--learn-w-pin); stroke-width: 3; fill: none; }
+.learn-w-resistor { fill: #1c1c1c; }
+.learn-w-capacitor { fill: #b08a5a; }
+.learn-w-elko { fill: #2a4a8a; }
+.learn-w-elko-mark { fill: #d6dbe4; }
+.learn-w-elko-top { fill: #b9c2cf; }
+.learn-w-port { fill: #c7ccd2; stroke: #8a9097; stroke-width: 2; }
+.learn-w-port-mouth { fill: #22252a; }
+.learn-w-port-contacts { stroke: #e2b552; stroke-width: 1.6; }
+.learn-w-led-green { fill: #4ee08a; filter: drop-shadow(0 0 3px #4ee08a); }
+.learn-w-led-amber { fill: #ffb43a; }
+.learn-w-cpu-die { fill: #3a3f47; }
+.learn-w-cpu-crown { fill: var(--learn-w-pin); opacity: 0.5; }
+.learn-w-cpu.learn-is-open .learn-w-cpu-crown { fill: var(--learn-w-copper-lit); opacity: 1; filter: drop-shadow(0 0 4px var(--learn-w-copper-lit)); }
+.learn-w-cpu.learn-is-open .learn-w-pins { stroke: var(--learn-w-copper-lit); }
+.learn-world-circuit .learn-w-casing {
+  display: inline;
+  fill: none;
+  stroke: var(--learn-w-board-edge);
+  stroke-width: 11;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.learn-world-circuit .learn-w-walk {
+  stroke: var(--learn-w-copper);
+  stroke-width: 6;
+  stroke-dasharray: none;
+  stroke-linejoin: round;
+  opacity: 1;
+}
+.learn-world-circuit .learn-w-walk.learn-is-done {
+  stroke: var(--learn-w-copper-lit);
+}
+.learn-w-flow { display: none; }
+.learn-world-circuit .learn-w-flow {
+  display: inline;
+  fill: none;
+  stroke: #fffbe6;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 22;
+  filter: drop-shadow(0 0 3px #ffd27a);
+  animation: learn-w-current 1.2s linear infinite;
+}
+@keyframes learn-w-current {
+  to { stroke-dashoffset: -24; }
+}
+.learn-world-circuit .learn-w-cloud { fill: light-dark(#0d1f17, #000000); opacity: 0.55; }
+.learn-world-circuit .learn-w-cloud.learn-is-clear { opacity: 0; }
+.learn-world-circuit .learn-world-marker.learn-is-done .learn-world-pin {
+  box-shadow: 0 0 16px 3px color-mix(in srgb, var(--learn-green) 70%, transparent);
+}
+
 /* The walks: dashed footprints, drawn on once the topic they come from is done. */
 .learn-w-walk {
   fill: none;
@@ -2787,6 +2865,7 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .learn-world-circuit .learn-w-flow,
   .learn-w-cloud circle,
   .learn-world-token span,
   .learn-w-castle.learn-is-open .learn-w-banner,
