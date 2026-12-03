@@ -256,7 +256,7 @@ page is built per subject now so those need no rewrite.
   - [x] The Einführung first for a newcomer, then folded to one line with its count
   - [x] Phone: the map as a list by row
 - [x] 17.5 The setting "Stars, level and badges" (on by default), off: none of them anywhere
-- [ ] 17.6 Stars: ★ a worksheet finished, ★★ one with no station missed, ★★★ three with none
+- [x] 17.6 Stars: ★ a worksheet finished, ★★ one with no station missed, ★★★ three with none
       missed; `clean` counted per lesson, read from `missed` for progress saved before; tests
 - [ ] 17.7 Points and level from the worksheets finished; badges for milestones; both pure and
       tested; a bar on the start page, badges shown when earned

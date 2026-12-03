@@ -1912,7 +1912,6 @@ body {
   position: absolute;
   transform: translateX(-50%);
   width: min(168px, calc(100% / var(--learn-map-cols) - 12px));
-  height: 64px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2027,6 +2026,8 @@ body {
     position: static;
     transform: none;
     width: auto;
+    min-height: 64px;
+    height: auto !important;
   }
 }
 
@@ -2038,4 +2039,23 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* A lesson's stars: earned ones in amber, the rest as outlines. */
+.learn-stars {
+  margin-left: 6px;
+  color: var(--learn-line);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.learn-star-on {
+  color: var(--learn-amber);
+}
+.learn-map-code {
+  display: flex;
+  align-items: baseline;
+}
+.learn-map-code .learn-stars {
+  margin-left: auto;
+  font-size: 0.85rem;
 }

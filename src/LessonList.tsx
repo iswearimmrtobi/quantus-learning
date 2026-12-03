@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ExamGenerator } from './exam/model';
-import { finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
+import { CLEAN_FOR_THREE, stars } from './game';
+import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash } from './route';
 import { SUBJECTS, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
@@ -16,7 +17,7 @@ import { PRACTICE_ID } from './worksheets/practice';
  * (folded once the learner is under way), the families as a map along what builds on what, and
  * the exams.
  */
-export function LessonList({ subject }: { subject: Subject }) {
+export function LessonList({ subject, game }: { subject: Subject; game: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -61,7 +62,7 @@ export function LessonList({ subject }: { subject: Subject }) {
       )}
       <h2>{t('lessons.topics')}</h2>
       <p className="learn-muted">{t('map.intro')}</p>
-      <TopicMap key={subject.id} worksheets={worksheets} progress={progress} done={done} first={steps.find((s) => s.kind !== 'repeat')?.lesson} />
+      <TopicMap key={subject.id} worksheets={worksheets} progress={progress} done={done} game={game} first={steps.find((s) => s.kind !== 'repeat')?.lesson} />
       {exams.length > 0 && (
         <>
           <h2>{t('exams')}</h2>
@@ -156,15 +157,15 @@ function ProgressLine({ done, total }: { done: number; total: number }) {
 type TopicState = 'done' | 'open' | 'waiting';
 
 /** The rows of the map, in px: a node's height, and the room for the lines below it. */
-const NODE = 64;
-const ROW = 104;
+const NODE = 72;
+const ROW = 112;
 
 /**
  * The families as a map: a row per depth of what they build on, a line from each to those built
  * on it. A family chosen shows what it teaches below the map, with Start; the one the path goes
  * on with is chosen at first.
  */
-function TopicMap({ worksheets, progress, done, first }: { worksheets: WorksheetGenerator[]; progress: Progress; done: Set<string>; first?: string }) {
+function TopicMap({ worksheets, progress, done, game, first }: { worksheets: WorksheetGenerator[]; progress: Progress; done: Set<string>; game: boolean; first?: string }) {
   const t = useLearnT();
   const local = useLocalized();
   const layout = useMemo(() => mapLayout(worksheets.map((w) => w.family)), [worksheets]);
@@ -208,7 +209,7 @@ function TopicMap({ worksheets, progress, done, first }: { worksheets: Worksheet
               key={n.family}
               type="button"
               className={`learn-map-node learn-is-${state}`}
-              style={{ left: `${n.x * 100}%`, top: n.row * ROW }}
+              style={{ left: `${n.x * 100}%`, top: n.row * ROW, height: NODE }}
               aria-pressed={chosen === n.family}
               aria-label={`${n.family} ${local(lesson.title)}: ${t(`topic.${state}`)}`}
               onClick={() => {
@@ -219,14 +220,29 @@ function TopicMap({ worksheets, progress, done, first }: { worksheets: Worksheet
               <span className="learn-map-code">
                 {n.family}
                 {state === 'done' && <span className="learn-tick"> ✓</span>}
+                {game && stars(progress.lessons[lesson.id]) > 0 && <Stars n={stars(progress.lessons[lesson.id])} />}
               </span>
               <span className="learn-map-title">{local(lesson.title)}</span>
             </button>
           );
         })}
       </div>
-      <div ref={card}>{chosenLesson && <TopicCard lesson={chosenLesson} state={stateOf(chosenLesson.family)} progress={progress} done={done} worksheets={worksheets} />}</div>
+      <div ref={card}>{chosenLesson && <TopicCard lesson={chosenLesson} state={stateOf(chosenLesson.family)} progress={progress} done={done} worksheets={worksheets} game={game} />}</div>
     </section>
+  );
+}
+
+/** A lesson's stars, of three. */
+function Stars({ n }: { n: number }) {
+  const t = useLearnT();
+  return (
+    <span className="learn-stars" role="img" aria-label={t('stars', { n: String(n) })} title={t('stars', { n: String(n) })}>
+      {[1, 2, 3].map((i) => (
+        <span key={i} className={i <= n ? 'learn-star-on' : undefined}>
+          {i <= n ? '★' : '☆'}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -237,23 +253,45 @@ const unfinished = (progress: Progress, lesson: string): SheetProgress | undefin
     .sort((a, b) => b.updated - a.updated)[0];
 
 /** The family chosen on the map: what it teaches, what it builds on, how far the learner got, Start. */
-function TopicCard({ lesson, state, progress, done, worksheets }: { lesson: WorksheetGenerator; state: TopicState; progress: Progress; done: Set<string>; worksheets: WorksheetGenerator[] }) {
+function TopicCard({
+  lesson,
+  state,
+  progress,
+  done,
+  worksheets,
+  game,
+}: {
+  lesson: WorksheetGenerator;
+  state: TopicState;
+  progress: Progress;
+  done: Set<string>;
+  worksheets: WorksheetGenerator[];
+  game: boolean;
+}) {
   const t = useLearnT();
   const local = useLocalized();
   const waiting = waitsFor(lesson.family, done, worksheets);
   const record = progress.lessons[lesson.id];
   const sheet = unfinished(progress, lesson.id);
   const count = record?.finished ?? 0;
+  const earned = stars(record);
   return (
     <article className={`learn-topic learn-is-${state}`} aria-live="polite">
       <header>
         <span className="learn-family">{lesson.family}</span>
         <h3>{local(lesson.title)}</h3>
+        {game && <Stars n={earned} />}
         <span className={`learn-topic-state learn-is-${state}`}>{t(`topic.${state}`)}</span>
       </header>
       <p>{local(lesson.summary)}</p>
       {waiting.length > 0 && <p className="learn-muted">{t('topic.waits', { families: waiting.join(', ') })}</p>}
-      {count > 0 && <p className="learn-muted">{count === 1 ? t('topic.finished.one') : t('topic.finished', { n: String(count) })}</p>}
+      {(count > 0 || game) && (
+        <p className="learn-muted">
+          {count > 0 && (count === 1 ? t('topic.finished.one') : t('topic.finished', { n: String(count) }))}
+          {count > 0 && game && ' · '}
+          {game && t(`stars.next.${earned}`, { n: String(cleanOf(record)), of: String(CLEAN_FOR_THREE) })}
+        </p>
+      )}
       <div className="learn-row">
         {sheet && (
           <a className="learn-primary" href={routeHash({ kind: 'lesson', id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined })}>

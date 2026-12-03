@@ -38,6 +38,8 @@ export interface LessonProgress {
   /** When the last one was finished, and the kinds of the stations missed on it. */
   last: number;
   missed: StationKind[];
+  /** Worksheets finished with no station missed; progress saved before it was counted has none (see `cleanOf`). */
+  clean?: number;
   /** Marked done (true) or not done (false) by hand, over what the worksheets say; a worksheet finished since clears it. */
   marked?: boolean;
 }
@@ -96,10 +98,12 @@ export function recordSheet(
   const wasFinished = before && before.total > 0 && before.done >= before.total;
   if (shown.length > 0 && done === shown.length && !wasFinished) {
     const lesson = lessons[sheet.lesson];
+    const missedNow = shown.filter((s) => missed(sheet.states[s.id])).map((s) => s.kind);
     lessons[sheet.lesson] = {
       finished: (lesson?.finished ?? 0) + 1,
       last: now,
-      missed: shown.filter((s) => missed(sheet.states[s.id])).map((s) => s.kind),
+      missed: missedNow,
+      clean: cleanOf(lesson) + (missedNow.length ? 0 : 1),
     };
   }
   return { ...progress, sheets: newest({ ...progress.sheets, [key]: next }), lessons };
@@ -110,6 +114,13 @@ export function markLesson(progress: Progress, id: string, done: boolean): Progr
   const lesson = progress.lessons[id] ?? { finished: 0, last: 0, missed: [] };
   return { ...progress, lessons: { ...progress.lessons, [id]: { ...lesson, marked: done } } };
 }
+
+/**
+ * The worksheets of a lesson finished with no station missed. Progress saved before they were
+ * counted has only the last one's: one if nothing was missed on it.
+ */
+export const cleanOf = (lesson: LessonProgress | undefined) =>
+  lesson?.clean ?? (lesson && lesson.finished > 0 && !lesson.missed.length ? 1 : 0);
 
 /** A lesson done: marked so by hand, else a worksheet of it finished. */
 export const lessonDone = (lesson: LessonProgress | undefined) => lesson?.marked ?? (lesson?.finished ?? 0) > 0;
@@ -142,6 +153,7 @@ export function importText(current: Progress, text: string): Progress | null {
     lessons[id] = own
       ? {
           finished: Math.max(own.finished, lesson.finished),
+          clean: Math.max(cleanOf(own), cleanOf(lesson)),
           ...(own.last >= lesson.last ? { last: own.last, missed: own.missed } : { last: lesson.last, missed: lesson.missed }),
           ...(marked !== undefined ? { marked } : {}),
         }

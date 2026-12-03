@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  cleanOf,
   EMPTY_PROGRESS,
   exportText,
   importText,
@@ -39,11 +40,20 @@ describe('progress', () => {
   it('counts a worksheet finished once, with the stations missed', () => {
     const states = { a: { ...FRESH, solved: true }, b: { ...FRESH, solutionShown: true } };
     let progress = recordSheet(EMPTY_PROGRESS, 'k', sheet(states), shown, 5);
-    expect(progress.lessons.series).toEqual({ finished: 1, last: 5, missed: ['A6'] });
+    expect(progress.lessons.series).toEqual({ finished: 1, last: 5, missed: ['A6'], clean: 0 });
     progress = recordSheet(progress, 'k', sheet(states), shown, 6);
     expect(progress.lessons.series.finished).toBe(1);
     progress = recordSheet(progress, 'other', sheet({ a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true, tries: 1 } }), shown, 7);
-    expect(progress.lessons.series).toEqual({ finished: 2, last: 7, missed: [] });
+    expect(progress.lessons.series).toEqual({ finished: 2, last: 7, missed: [], clean: 1 });
+  });
+
+  it('counts the worksheets with no station missed, from the last one for progress saved before', () => {
+    expect(cleanOf(undefined)).toBe(0);
+    expect(cleanOf({ finished: 3, last: 1, missed: [] })).toBe(1);
+    expect(cleanOf({ finished: 3, last: 1, missed: ['A6'] })).toBe(0);
+    const old = { ...EMPTY_PROGRESS, lessons: { series: { finished: 3, last: 1, missed: [] } } };
+    const progress = recordSheet(old, 'k', sheet({ a: { ...FRESH, solved: true }, b: { ...FRESH, solved: true } }), shown, 5);
+    expect(progress.lessons.series.clean).toBe(2);
   });
 
   it('marks a lesson done or not done by hand, until a worksheet of it is finished', () => {
