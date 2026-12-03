@@ -295,62 +295,6 @@ body {
   vertical-align: middle;
 }
 
-.learn-lessons {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 24px 20px;
-}
-.learn-lessons h1 {
-  margin: 0 0 4px;
-  font-size: 1.5rem;
-}
-.learn-lessons ul {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.learn-lessons a {
-  display: flex;
-  align-items: baseline;
-  padding: 12px 14px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-  background: var(--learn-sheet);
-  color: inherit;
-  text-decoration: none;
-}
-.learn-lessons a:hover {
-  border-color: var(--learn-ink);
-}
-/* An exam not unlocked yet: like a link, but dashed and muted. */
-.learn-lessons .learn-locked {
-  display: flex;
-  align-items: baseline;
-  padding: 12px 14px;
-  border: 1px dashed var(--learn-line);
-  border-radius: var(--learn-radius);
-  color: var(--learn-muted);
-}
-.learn-lessons h2 {
-  margin: 24px 0 4px;
-  font-size: 1.15rem;
-}
-.learn-path-kind {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--learn-muted);
-}
-.learn-lesson-title {
-  flex: 1;
-}
-/* What a family waits for, on its own line under the title. */
-.learn-builds-on {
-  display: block;
-  font-size: 0.85rem;
-}
 .learn-done {
   flex: none;
   margin-left: 8px;
@@ -1765,133 +1709,392 @@ body {
   cursor: default;
 }
 
-/* The subjects above the start page, as tabs: each a link to its own start page. */
+/* The end of a worksheet: its buttons above the Protokoll, and the dialog when it is finished. */
+.learn-sheet-end {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.learn-end .learn-end-time {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}
+
+/* Read out, not shown. */
+.learn-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- The start page ----------------------------------------------------------------------
+   Two columns: what to learn (main) and the learner's progress with the topic chosen (side).
+   One spacing scale: 8 inside a card, 16 between cards, 40 between sections. */
+.learn-start {
+  padding: 24px 40px 48px;
+}
+.learn-start ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.learn-start h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+.learn-start-section > p {
+  margin: 0 0 16px;
+  max-width: 75ch;
+}
+
+/* The tabs: the Einführung, then each subject. */
 .learn-subjects {
   display: flex;
   gap: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
   border-bottom: 1px solid var(--learn-line);
 }
-.learn-lessons .learn-subjects a {
+.learn-subjects a {
   margin-bottom: -1px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid transparent;
   border-radius: var(--learn-radius) var(--learn-radius) 0 0;
+  color: var(--learn-muted);
+  text-decoration: none;
+}
+.learn-subjects a:hover {
+  color: var(--learn-ink);
+}
+.learn-subjects a[aria-current='page'] {
+  border-color: var(--learn-line);
+  border-bottom-color: var(--learn-paper);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.learn-tab-count {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-start-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 40px;
+  align-items: start;
+}
+.learn-start-main {
+  display: grid;
+  gap: 40px;
+  min-width: 0;
+}
+.learn-start-side {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 16px;
+}
+.learn-start-lead p {
+  margin: 0;
+  max-width: 75ch;
+  color: var(--learn-muted);
+  font-size: 1.05rem;
+}
+.learn-start-lead .learn-stat {
+  max-width: 340px;
+  margin-top: 16px;
+}
+
+/* Cards in a grid of equal columns: the path, the Einführung, the exams. A single card keeps its column's width. */
+.learn-card-grid,
+.learn-start .learn-intro-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.learn-start .learn-intro-list {
+  margin-top: 24px;
+}
+.learn-card-grid a,
+.learn-card-locked,
+.learn-intro-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 104px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-sheet);
+  color: inherit;
+  text-decoration: none;
+}
+.learn-card-grid a:hover,
+.learn-intro-list a:hover {
+  border-color: var(--learn-ink);
+}
+.learn-card-locked {
+  border-style: dashed;
   background: none;
   color: var(--learn-muted);
 }
-.learn-lessons .learn-subjects a[aria-current='page'] {
-  border-color: var(--learn-line);
-  border-bottom-color: var(--learn-paper);
-  color: inherit;
+.learn-card-kind {
+  font-size: 0.75rem;
   font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--learn-muted);
 }
-
-/* The start page: the whole width of the screen. */
-.learn-lessons.learn-start {
-  max-width: none;
-  padding: 24px 40px;
+.learn-card-title {
+  font-weight: 500;
 }
-.learn-start-head p {
-  margin: 0 0 12px;
-  max-width: 60ch;
+.learn-card-note {
+  font-size: 0.85rem;
+  color: var(--learn-muted);
 }
-/* A slim bar of how much is done, with its line beside it. */
-.learn-meter {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
+.learn-card-grid .learn-bar {
+  margin-top: auto;
 }
-.learn-meter-bar {
-  display: block;
-  flex: 0 0 160px;
-  height: 6px;
-  border-radius: 3px;
-  background: var(--learn-sheet);
-  box-shadow: inset 0 0 0 1px var(--learn-line);
-  overflow: hidden;
-}
-.learn-meter-bar > span {
-  display: block;
-  height: 100%;
-  background: var(--learn-green);
-  transition: width 0.3s;
-}
-
-/* The path as cards side by side: the first, where to go on, stands out. */
-.learn-start .learn-path ul {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 290px));
-  margin: 20px 0 8px;
-}
-.learn-start .learn-path a {
-  height: 100%;
-  box-sizing: border-box;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
-}
-.learn-start .learn-path a.learn-path-main {
-  border: 2px solid var(--learn-blue);
+.learn-card-grid a.learn-path-main {
+  border-color: var(--learn-blue);
+  box-shadow: inset 0 0 0 1px var(--learn-blue);
   background: color-mix(in srgb, var(--learn-blue) 7%, var(--learn-paper));
 }
-.learn-start .learn-path a.learn-path-main .learn-path-kind {
+.learn-card-grid a.learn-path-main .learn-card-kind {
   color: var(--learn-blue);
 }
-.learn-start .learn-path a.learn-path-main::after {
-  content: '→';
-  align-self: flex-end;
-  margin-top: auto;
-  color: var(--learn-blue);
-  font-weight: 700;
-}
-.learn-start .learn-path .learn-meter-bar {
-  flex: none;
-  margin-top: 4px;
-}
-
-/* The Einführung's tab: its lessons as cards. */
-.learn-start .learn-intro-list {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  margin-top: 20px;
-}
-.learn-start .learn-intro-list a {
-  align-items: flex-start;
-  height: 100%;
-  box-sizing: border-box;
+.learn-intro-list .learn-is-done a {
+  border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
 }
 .learn-tick {
   color: var(--learn-green);
   font-weight: 700;
 }
-.learn-intro-list .learn-is-done a {
-  border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
+
+/* A bar of how much is done, its line above it. */
+.learn-stat {
+  display: grid;
+  gap: 6px;
+}
+.learn-stat-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+.learn-stat-value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.learn-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--learn-sheet);
+  box-shadow: inset 0 0 0 1px var(--learn-line);
+  overflow: hidden;
+}
+.learn-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--learn-green);
+  transition: width 0.3s;
+}
+.learn-bar-amber > span {
+  background: var(--learn-amber);
 }
 
-/* The map of the topics, and beside it the topic chosen, kept in view while scrolling. */
-.learn-map-wrap {
+/* The panels of the side: progress, and the topic chosen. */
+.learn-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
-  gap: 32px;
-  align-items: start;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
 }
-.learn-map-wrap > .learn-topic-side {
-  position: sticky;
-  top: 16px;
-  margin-top: 16px;
+.learn-start .learn-panel-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--learn-muted);
 }
-@media (max-width: 1100px) {
-  .learn-map-wrap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .learn-map-wrap > .learn-topic-side {
-    position: static;
-    margin-top: 0;
-  }
+.learn-level {
+  display: grid;
+  gap: 6px;
 }
+.learn-level-next {
+  font-size: 0.8rem;
+}
+.learn-badges {
+  display: grid;
+  gap: 12px;
+}
+.learn-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  gap: 12px;
+}
+.learn-game-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--learn-line);
+  border-radius: 50%;
+  color: var(--learn-muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.learn-game-badge.learn-is-earned {
+  border: 1.5px solid var(--learn-amber);
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+}
+.learn-badges summary {
+  font-size: 0.85rem;
+  color: var(--learn-blue);
+  cursor: pointer;
+}
+.learn-badge-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px !important;
+}
+.learn-badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+.learn-badge-list .learn-game-badge {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+}
+.learn-badge-list li > span:last-child {
+  display: grid;
+}
+.learn-badge-list li:not(.learn-is-earned) strong {
+  color: var(--learn-muted);
+  font-weight: 500;
+}
+
+/* The topic chosen. */
+.learn-topic {
+  gap: 8px;
+  border-top: 4px solid var(--learn-blue);
+}
+.learn-topic.learn-is-done {
+  border-top-color: var(--learn-green);
+}
+.learn-topic.learn-is-waiting {
+  border-top-color: var(--learn-line);
+}
+.learn-topic-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.learn-topic-meta .learn-stars {
+  margin-left: auto;
+}
+.learn-topic h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.learn-topic p {
+  margin: 0;
+}
+.learn-topic-state {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--learn-blue);
+  background: color-mix(in srgb, var(--learn-blue) 12%, transparent);
+}
+.learn-topic-state.learn-is-done {
+  color: var(--learn-green);
+  background: var(--learn-green-bg);
+}
+.learn-topic-state.learn-is-waiting {
+  color: var(--learn-muted);
+  background: var(--learn-sheet);
+}
+.learn-topic-actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.learn-button {
+  display: block;
+  padding: 10px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+.learn-button:hover {
+  border-color: var(--learn-ink);
+}
+.learn-button-primary {
+  border-color: var(--learn-ink);
+  background: var(--learn-ink);
+  color: var(--learn-paper);
+}
+.learn-app .learn-topic-actions .learn-mark {
+  border: 0;
+  background: none;
+  padding: 4px;
+  font-size: 0.85rem;
+  color: var(--learn-muted);
+}
+.learn-app .learn-topic-actions .learn-mark:hover {
+  color: var(--learn-ink);
+  text-decoration: underline;
+}
+.learn-app .learn-topic-actions .learn-mark.learn-done {
+  color: var(--learn-green);
+}
+
+/* Stars: earned ones in amber, the rest as outlines. */
+.learn-stars {
+  color: var(--learn-line);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.learn-star-on {
+  color: var(--learn-amber);
+}
+
+/* The map: nodes placed by row and across, the lines drawn under them. */
 .learn-map {
   position: relative;
-  margin: 16px 0 12px;
+  margin-top: 8px;
 }
 .learn-map-lines {
   position: absolute;
@@ -1914,23 +2117,23 @@ body {
 .learn-app .learn-map-node {
   position: absolute;
   transform: translateX(-50%);
-  width: min(260px, calc(100% / var(--learn-map-cols) - 24px));
+  width: min(200px, calc(100% / var(--learn-map-cols) - 16px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 1px;
-  padding: 6px 10px;
+  gap: 2px;
+  padding: 8px 12px;
   text-align: left;
   line-height: 1.2;
   background: var(--learn-paper);
   cursor: pointer;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
 }
 .learn-map-code {
-  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.75rem;
   color: var(--learn-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1953,69 +2156,48 @@ body {
   color: var(--learn-muted);
 }
 .learn-app .learn-map-node[aria-pressed='true'] {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-blue) 35%, transparent);
-  border-color: var(--learn-blue);
   border-style: solid;
+  border-color: var(--learn-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-blue) 35%, transparent);
 }
 
-/* The topic chosen on the map. */
-.learn-topic {
-  padding: 14px 16px;
-  border: 1px solid var(--learn-line);
-  border-left: 4px solid var(--learn-blue);
-  border-radius: var(--learn-radius);
-  background: var(--learn-sheet);
+/* Narrower: one column; the progress under the lead, the topic chosen under the map. */
+@media (max-width: 1100px) {
+  .learn-start-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+  }
+  .learn-start-main,
+  .learn-start-side {
+    display: contents;
+  }
+  .learn-start-lead {
+    order: 1;
+  }
+  .learn-progress-panel {
+    order: 2;
+  }
+  .learn-path {
+    order: 3;
+  }
+  .learn-start-topics {
+    order: 4;
+  }
+  .learn-topic {
+    order: 5;
+    margin-top: -16px;
+  }
+  .learn-start-exams {
+    order: 6;
+  }
 }
-.learn-topic.learn-is-done {
-  border-left-color: var(--learn-green);
-}
-.learn-topic.learn-is-waiting {
-  border-left-color: var(--learn-line);
-}
-.learn-topic header {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-}
-.learn-topic h3 {
-  flex: 1;
-  margin: 0;
-  font-size: 1.15rem;
-}
-.learn-topic p {
-  margin: 6px 0;
-}
-.learn-topic-state {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--learn-blue);
-}
-.learn-topic-state.learn-is-done {
-  color: var(--learn-green);
-}
-.learn-topic-state.learn-is-waiting {
-  color: var(--learn-muted);
-}
-.learn-topic .learn-row {
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 12px;
-}
-.learn-lessons .learn-topic .learn-row a {
-  padding: 8px 16px;
-  align-items: center;
-}
-.learn-lessons .learn-topic a.learn-primary {
-  border-color: var(--learn-ink);
-}
-.learn-topic .learn-mark {
-  font-size: 0.85rem;
-}
-
-/* Narrow: the map as a list by row, without its lines. */
+/* A phone: the map as a list by row, without its lines. */
 @media (max-width: 600px) {
+  .learn-start {
+    padding: 16px 16px 32px;
+  }
   .learn-map {
     height: auto !important;
     display: grid;
@@ -2025,9 +2207,6 @@ body {
   .learn-map-lines {
     display: none;
   }
-  .learn-lessons.learn-start {
-    padding: 20px;
-  }
   .learn-app .learn-map-node {
     position: static;
     transform: none;
@@ -2035,148 +2214,4 @@ body {
     min-height: 64px;
     height: auto !important;
   }
-}
-
-/* Read out, not shown. */
-.learn-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* A lesson's stars: earned ones in amber, the rest as outlines. */
-.learn-stars {
-  margin-left: 6px;
-  color: var(--learn-line);
-  letter-spacing: 1px;
-  white-space: nowrap;
-}
-.learn-star-on {
-  color: var(--learn-amber);
-}
-.learn-map-code {
-  display: flex;
-  align-items: baseline;
-}
-.learn-map-code .learn-stars {
-  margin-left: auto;
-  font-size: 0.85rem;
-}
-
-/* Level and badges: a panel of their own beside the subject's line. */
-.learn-start-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px 40px;
-}
-.learn-start-intro {
-  flex: 1 1 420px;
-}
-.learn-game {
-  flex: 0 1 460px;
-  display: grid;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-  background: var(--learn-paper);
-}
-.learn-game-level {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: 4px 14px;
-}
-.learn-game-level-n {
-  grid-row: span 2;
-  padding: 4px 12px;
-  border: 1px solid var(--learn-amber);
-  border-radius: var(--learn-radius);
-  background: var(--learn-amber-bg);
-  color: var(--learn-amber);
-  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.learn-game .learn-meter-bar {
-  flex: none;
-  width: 100%;
-  height: 8px;
-  border-radius: 4px;
-}
-.learn-game .learn-meter-bar > span {
-  background: var(--learn-amber);
-}
-.learn-game-level .learn-muted {
-  font-size: 0.85rem;
-}
-.learn-lessons ul.learn-badge-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-}
-.learn-game-badge {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 36px;
-  height: 36px;
-  box-sizing: border-box;
-  border: 1.5px dashed var(--learn-line);
-  border-radius: 50%;
-  color: var(--learn-muted);
-  font-size: 0.9rem;
-  font-weight: 700;
-  line-height: 1;
-}
-.learn-game-badge.learn-is-earned {
-  border: 1.5px solid var(--learn-amber);
-  background: var(--learn-amber-bg);
-  color: var(--learn-amber);
-}
-.learn-badges summary {
-  font-size: 0.85rem;
-  color: var(--learn-muted);
-  cursor: pointer;
-}
-.learn-start .learn-badges ul {
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px 16px;
-  margin: 10px 0 0;
-}
-.learn-badges li {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-.learn-badges li:not(.learn-is-earned) strong {
-  color: var(--learn-muted);
-  font-weight: 500;
-}
-
-
-/* The end of a worksheet: its buttons above the Protokoll, and the dialog when it is finished. */
-.learn-sheet-end {
-  flex-wrap: wrap;
-  gap: 10px;
-  margin: 8px 0 4px;
-}
-.learn-end .learn-end-time {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin: 12px 0 6px;
-}
-
-.learn-tab-count {
-  margin-left: 6px;
-  font-weight: 400;
 }
