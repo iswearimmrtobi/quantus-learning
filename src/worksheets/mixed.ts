@@ -1,4 +1,4 @@
-import { bridge, loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '../generate/circuit';
+import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '../generate/circuit';
 import type { Random } from '../generate/random';
 import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '../generate/values';
 import type { Localized } from '../texts';
@@ -8,14 +8,14 @@ import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, ty
 import { writer } from './text';
 
 /**
- * B7 Mixed networks and equivalent resistance: resistors in series and in parallel, nested, a
- * ladder, a bridge. The learner reduces the network step by step to the one resistance the supply
- * sees, then works out the currents and voltages of every resistor. The task gives the supply's
+ * B7 Mixed networks and equivalent resistance: resistors in series and in parallel, nested, or a
+ * ladder; nothing that needs a star–delta conversion. The learner reduces the network step by
+ * step to the one resistance the supply sees, then works out the currents and voltages of every resistor. The task gives the supply's
  * voltage, or the constant current of a lab supply.
  */
 
 /** The shape of a scenario's network. */
-type Shape = 'mixed' | 'ladder' | 'bridge';
+type Shape = 'mixed' | 'ladder';
 
 interface Scenario {
   id: string;
@@ -68,16 +68,16 @@ export const SCENARIOS: Scenario[] = [
     i: [0.0001, 0.001, 0.0001],
   },
   {
-    id: 'bridge',
+    id: 'test-load',
     setting: {
-      en: 'On a sensor board five resistors form a bridge; the supply feeds the whole of it.',
-      de: 'Auf einer Sensorplatine bilden fünf Widerstände eine Brücke; die Versorgung speist sie als Ganzes.',
+      en: 'To test a power supply, load resistors are joined in series and in parallel into one test load.',
+      de: 'Um ein Netzteil zu prüfen, werden Lastwiderstände in Reihe und parallel zu einer Prüflast verschaltet.',
     },
-    shape: 'bridge',
-    count: [5, 5],
-    values: seriesValues(100, 1000, E12),
-    u: [5, 12, 1],
-    i: [0.005, 0.05, 0.005],
+    shape: 'mixed',
+    count: [3, 5],
+    values: seriesValues(10, 100, E12),
+    u: [5, 24, 1],
+    i: [0.1, 1, 0.05],
   },
 ];
 
@@ -93,8 +93,8 @@ export const SOURCE = 'U';
 /** The network drawn: its parts with their values in ohms, how they are joined, the supply. */
 export interface Drawn {
   values: Record<string, number>;
-  /** Series and parallel nets; for a bridge its arms and the part across. */
-  net: Net | { bridge: [string, string, string, string, string] };
+  /** Series and parallel nets. */
+  net: Net;
   /** The resistance the supply sees, ohms. */
   total: number;
   /** The supply's voltage, or its current, as given. */
@@ -105,14 +105,6 @@ export interface Drawn {
 }
 
 const resistorPart = (id: string, value: number): Part => ({ id, kind: 'resistor', r: engine(ohms(value)) });
-
-/** A bridge's resistance: the star at the left middle node turned into a delta. */
-function bridgeResistance([r1, r3, r2, r4, r5]: number[]): number {
-  const s = r1 * r3 + r3 * r5 + r5 * r1;
-  const [rails, top, bottom] = [s / r5, s / r3, s / r1];
-  const par = (a: number, b: number) => (a * b) / (a + b);
-  return par(rails, par(top, r2) + par(bottom, r4));
-}
 
 /** A resistor of a parallel group in `net`, whose break leaves a path. */
 function inParallel(net: Net): string | null {
@@ -135,42 +127,32 @@ export function drawNetwork(random: Random, scenario: Scenario, given: string): 
         values[id] = ohms;
         return part(resistorPart(id, ohms));
       };
-      let net: Drawn['net'];
-      let total: number;
-      if (scenario.shape === 'bridge') {
-        const ids = ['R1', 'R3', 'R2', 'R4', 'R5'] as const;
-        for (const id of ids) values[id] = random.pick(scenario.values);
-        net = { bridge: [...ids] };
-        total = bridgeResistance(ids.map((id) => values[id]));
+      let net: Net;
+      if (scenario.shape === 'ladder') {
+        // R along the line, 2R down each rung, the last rung's 2R as the termination.
+        const r = random.pick(scenario.values);
+        const rungs = random.int(scenario.count[0], scenario.count[1]);
+        const ladder = (k: number): Net => {
+          const along = next(r);
+          const down = next(2 * r);
+          const rest = k === rungs ? next(2 * r) : ladder(k + 1);
+          return series([along, parallel([down, rest])]);
+        };
+        net = ladder(1);
       } else {
-        if (scenario.shape === 'ladder') {
-          // R along the line, 2R down each rung, the last rung's 2R as the termination.
-          const r = random.pick(scenario.values);
-          const rungs = random.int(scenario.count[0], scenario.count[1]);
-          const ladder = (k: number): Net => {
-            const along = next(r);
-            const down = next(2 * r);
-            const rest = k === rungs ? next(2 * r) : ladder(k + 1);
-            return series([along, parallel([down, rest])]);
-          };
-          net = ladder(1);
-        } else {
-          const n = random.int(scenario.count[0], scenario.count[1]);
-          const parts = Array.from({ length: n }, () => partsOf(next(random.pick(scenario.values)))[0]);
-          net = network(random, parts, 'mixed');
-        }
-        total = resistance(net, (p) => values[p.id]);
+        const n = random.int(scenario.count[0], scenario.count[1]);
+        const parts = Array.from({ length: n }, () => partsOf(next(random.pick(scenario.values)))[0]);
+        net = network(random, parts, 'mixed');
       }
+      const total = resistance(net, (p) => values[p.id]);
       const u = stepped(random, ...scenario.u);
       const i = stepped(random, ...scenario.i);
-      const breakable = 'bridge' in net ? 'R5' : (inParallel(net) ?? '');
+      const breakable = inParallel(net) ?? '';
       return { values, net, total, u, i, breakable };
     },
     (d) =>
-      // A parallel group to break; a bridge out of balance, so its middle carries current; with the
-      // current given, a supply voltage of the scenario's size.
+      // A parallel group to break; with the current given, a supply voltage of the scenario's size.
       d.breakable !== '' &&
-      (!('bridge' in d.net) || Math.abs(d.values.R1 * d.values.R4 - d.values.R2 * d.values.R3) > 0.05 * d.values.R1 * d.values.R4) &&
       (given !== 'current' || (d.i * d.total >= scenario.u[0] / 2 && d.i * d.total <= scenario.u[1] * 1.5)),
   );
 }
@@ -178,10 +160,6 @@ export function drawNetwork(random: Random, scenario: Scenario, given: string): 
 /** The circuit: the supply on the left feeding the network. */
 function circuitOf(drawn: Drawn, given: string) {
   const supply = part(given === 'current' ? { id: SOURCE, kind: 'currentSource', i: engine(amperes(drawn.i)) } : { id: SOURCE, kind: 'voltageSource', u: engine(volts(drawn.u)) });
-  if ('bridge' in drawn.net) {
-    const [r1, r3, r2, r4, r5] = drawn.net.bridge.map((id) => part(resistorPart(id, drawn.values[id])));
-    return bridge(supply, { topLeft: r1, bottomLeft: r3, topRight: r2, bottomRight: r4 }, r5);
-  }
   return loop(supply, drawn.net);
 }
 
@@ -203,7 +181,6 @@ export function makeMixed(random: Random, given: string): Worksheet {
     en: `${scenario.setting.en} The resistors: ${list('en')}. ${supply.en}`,
     de: `${scenario.setting.de} Die Widerstände: ${list('de')}. ${supply.de}`,
   };
-  const bridged = 'bridge' in drawn.net;
   const broken = drawn.breakable;
   const inBoth = (f: (language: 'en' | 'de') => string): Localized => ({ en: f('en'), de: f('de') });
   // A5: each resistor and the supply's voltage or current; A28: the equivalent resistance and what the supply leaves open.
@@ -218,20 +195,20 @@ export function makeMixed(random: Random, given: string): Worksheet {
     kind: 'A16',
     title: { en: 'Reduce step by step', de: 'Schrittweise zusammenfassen' },
     question: {
-      en: 'Merge two resistances in series or in parallel, step by step, until one is left between the supply’s terminals.' + (bridged ? ' Where nothing is in series or parallel, turn a star into a delta.' : ''),
-      de: 'Fasse Schritt für Schritt zwei Widerstände in Reihe oder parallel zusammen, bis zwischen den Klemmen der Versorgung einer übrig ist.' + (bridged ? ' Wo nichts in Reihe oder parallel liegt, wandle einen Stern in ein Dreieck um.' : ''),
+      en: 'Merge two resistances in series or in parallel, step by step, until one is left between the supply’s terminals.',
+      de: 'Fasse Schritt für Schritt zwei Widerstände in Reihe oder parallel zusammen, bis zwischen den Klemmen der Versorgung einer übrig ist.',
     },
     check: { type: 'reduce', source: SOURCE },
-    cards: bridged ? ['equivalent', 'star-delta'] : ['equivalent'],
+    cards: ['equivalent'],
     caption: { en: 'Follow the current from the supply: where does it split, where does it meet again?', de: 'Folge dem Strom von der Versorgung: Wo teilt er sich, wo kommt er wieder zusammen?' },
     hints: [
       { text: { en: 'Which two resistors carry the same current, with nothing branching off between them?', de: 'Welche zwei Widerstände führen denselben Strom, ohne dass dazwischen etwas abzweigt?' } },
       {
         text: {
-          en: 'Those are in series. Two that hang between the same two nodes are in parallel.' + (bridged ? ' In a bridge neither holds at first: three resistors meeting in one node form a star.' : ''),
-          de: 'Die liegen in Reihe. Zwei, die zwischen denselben zwei Knoten hängen, liegen parallel.' + (bridged ? ' In einer Brücke gilt zunächst keins von beiden: Drei Widerstände an einem Knoten bilden einen Stern.' : ''),
+          en: 'Those are in series. Two that hang between the same two nodes are in parallel.',
+          de: 'Die liegen in Reihe. Zwei, die zwischen denselben zwei Knoten hängen, liegen parallel.',
         },
-        card: bridged ? 'star-delta' : 'equivalent',
+        card: 'equivalent',
       },
       { text: { en: 'Start at the far end from the supply and work back towards it.', de: 'Fang am von der Versorgung entfernten Ende an und arbeite dich zu ihr zurück.' }, card: 'equivalent' },
     ],
@@ -352,7 +329,7 @@ export function makeMixed(random: Random, given: string): Worksheet {
         solution: { en: 'Reduced without it:', de: 'Ohne ihn zusammengefasst:' },
       },
     ],
-    cards: [EQUIVALENT, STAR_DELTA, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
+    cards: [EQUIVALENT, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
   };
 }
 
@@ -375,22 +352,6 @@ export const EQUIVALENT: InfoCard = {
   ],
   formula: 'R_{\\mathrm{Reihe}} = R_1 + R_2 \\qquad R_{\\mathrm{parallel}} = \\frac{R_1 R_2}{R_1 + R_2}',
   figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '12V' }), series([part({ id: 'R1', kind: 'resistor', r: '100\\Omega' }), parallel([part({ id: 'R2', kind: 'resistor', r: '220\\Omega' }), part({ id: 'R3', kind: 'resistor', r: '470\\Omega' })])])).elements },
-};
-
-export const STAR_DELTA: InfoCard = {
-  id: 'star-delta',
-  title: { en: 'Star–delta conversion', de: 'Stern-Dreieck-Umwandlung' },
-  body: [
-    {
-      en: 'Some networks, such as a bridge, have no two resistors in series or in parallel. Three resistors meeting in one node (a star) can then be replaced by three between their outer ends (a delta), or back; seen from outside, nothing changes.',
-      de: 'Manche Netzwerke, etwa eine Brücke, haben keine zwei Widerstände in Reihe oder parallel. Drei Widerstände, die sich in einem Knoten treffen (ein Stern), lassen sich dann durch drei zwischen ihren äußeren Enden ersetzen (ein Dreieck) oder umgekehrt; von außen ändert sich nichts.',
-    },
-    {
-      en: 'Star to delta: each side of the delta is the sum of the products of the star resistors in pairs, divided by the star resistor opposite. Delta to star: each arm is the product of the two adjacent sides, divided by the sum of all three.',
-      de: 'Stern zu Dreieck: Jede Dreieckseite ist die Summe der paarweisen Produkte der Sternwiderstände, geteilt durch den gegenüberliegenden Sternwiderstand. Dreieck zu Stern: Jeder Arm ist das Produkt der beiden anliegenden Seiten, geteilt durch die Summe aller drei.',
-    },
-  ],
-  formula: 'R_{ab} = \\frac{R_a R_b + R_b R_c + R_c R_a}{R_c} \\qquad R_a = \\frac{R_{ab} R_{ca}}{R_{ab} + R_{bc} + R_{ca}}',
 };
 
 export const MIXED: WorksheetGenerator = {

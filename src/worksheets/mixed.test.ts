@@ -67,11 +67,3 @@ it('draws every scenario from some seed', () => {
   const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
   expect(seen.size).toBe(SCENARIOS.length);
 });
-
-it('makes a bridge out of balance, so its middle carries current', () => {
-  const scenario = SCENARIOS.find((s) => s.id === 'bridge')!;
-  for (let k = 0; k < 40; k++) {
-    const { values } = drawNetwork(new Random(`bridge-${k}`), scenario, 'voltage');
-    expect(Math.abs(values.R1 * values.R4 - values.R2 * values.R3)).toBeGreaterThan(0.05 * values.R1 * values.R4);
-  }
-});

@@ -247,13 +247,14 @@ build on each other in the order a textbook would, and no sheet teaches somethin
 - [x] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked
 - [x] 18.4 B11: R₂ is adjustable in every scenario's text, as the stations say
 - [x] 18.5 B12: two chargers feed a resistive load, not a battery as a resistor
-- [ ] 18.6 B7: a plain series/parallel network in place of the star–delta bridge
+- [x] 18.6 B7: a plain series/parallel network in place of the star–delta bridge
 - [ ] 18.7 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
 - [ ] 18.8 Variants named for what they ask (B11, B12)
 - [ ] 18.9 Order: B3 after B4, B22 after B5 and B3, B8 after B5; BUILDS_ON and the catalogue
 - [ ] 18.10 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"
 - [ ] 18.11 B0 "Der Stromkreis": closed and open, the ideal wire, one potential per node, short
       circuit, where meters go; first on the path, B1 builds on it
+- [ ] 18.12 Star–delta (the five-resistor bridge) as a sheet of its own after B10, with its info card
 
 ## M10 Exam tasks
 
