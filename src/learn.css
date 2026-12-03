@@ -2448,6 +2448,36 @@ body {
 .learn-w-sign { fill: var(--learn-w-wood); stroke: var(--learn-w-wood-dark); stroke-width: 2; }
 .learn-w-sign-text { font: 700 13px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; fill: #fff8e6; }
 .learn-world-trail .learn-world-view { background: var(--learn-w-ground); }
+/* The trail's villages, farms, fences and animals. */
+:root {
+  --learn-w-wall: light-dark(#f4e8cc, #b8a98a);
+  --learn-w-roof-0: light-dark(#c4553d, #8e3b2b);
+  --learn-w-roof-1: light-dark(#5f6f86, #46526a);
+  --learn-w-barn: light-dark(#b0432f, #7c3123);
+  --learn-w-barn-roof: light-dark(#6e2d22, #4d1f18);
+  --learn-w-window: light-dark(#7cb4d6, #f3d27a);
+  --learn-w-wool: light-dark(#fbf8f0, #d8d2c4);
+  --learn-w-hide: light-dark(#7a5232, #5b3d27);
+}
+.learn-w-house-wall { fill: var(--learn-w-wall); stroke: var(--learn-w-wood-dark); stroke-width: 0.8; }
+.learn-w-house-roof { fill: var(--learn-w-roof-0); }
+.learn-w-house-1 .learn-w-house-roof { fill: var(--learn-w-roof-1); }
+.learn-w-house-door { fill: var(--learn-w-wood-dark); }
+.learn-w-house-window { fill: var(--learn-w-window); }
+.learn-w-barn-wall { fill: var(--learn-w-barn); }
+.learn-w-barn-roof { fill: var(--learn-w-barn-roof); }
+.learn-w-barn-door { fill: none; stroke: var(--learn-w-wall); stroke-width: 1.2; }
+.learn-w-silo { fill: var(--learn-w-rock); stroke: var(--learn-w-rock-shade); stroke-width: 1; }
+.learn-w-sails path { fill: var(--learn-w-wall); stroke: var(--learn-w-wood-dark); stroke-width: 1; }
+.learn-w-sails { animation: learn-w-turn 14s linear infinite; }
+@keyframes learn-w-turn { to { transform: rotate(360deg); } }
+.learn-w-fence-rail { fill: none; stroke: var(--learn-w-wood); stroke-width: 2; }
+.learn-w-fence-posts { fill: none; stroke: var(--learn-w-wood-dark); stroke-width: 4; stroke-dasharray: 2.5 11; }
+.learn-w-sheep-wool { fill: var(--learn-w-wool); stroke: var(--learn-w-rock-shade); stroke-width: 0.6; }
+.learn-w-sheep-head { fill: #3a332c; }
+.learn-w-sheep-legs, .learn-w-cow-legs { stroke: #3a332c; stroke-width: 1.2; }
+.learn-w-cow-body { fill: var(--learn-w-wool); }
+.learn-w-cow-spot, .learn-w-cow-head { fill: var(--learn-w-hide); }
 .learn-w-casing { display: none; }
 .learn-world-trail .learn-w-casing {
   display: inline;
@@ -2991,7 +3021,8 @@ body {
   .learn-world-token span,
   .learn-w-castle.learn-is-open .learn-w-banner,
   .learn-world-marker.learn-is-open .learn-world-pin,
-  .learn-world-marker.learn-is-wanted .learn-world-pin {
+  .learn-world-marker.learn-is-wanted .learn-world-pin,
+  .learn-w-sails {
     animation: none;
   }
 }

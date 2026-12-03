@@ -53,6 +53,17 @@ export interface TrailScene extends SceneBase {
   trees: Prop[];
   stones: Prop[];
   flowers: Prop[];
+  /** Around each topic: cottages (kind 0, 1) and a barn (2). */
+  houses: Prop[];
+  /** Fences along stretches of road. */
+  fences: string[];
+  bushes: Prop[];
+  /** A signpost where three roads or more meet. */
+  signs: Prop[];
+  /** Beside fields: a windmill (kind 0) or a barn (1). */
+  farms: Prop[];
+  /** Sheep (kind 0) and cows (1) on the meadows, facing left or right (angle −1, 1). */
+  animals: Prop[];
   gate: Prop | null;
   compass: Prop;
 }
