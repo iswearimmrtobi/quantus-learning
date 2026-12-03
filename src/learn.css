@@ -1787,9 +1787,10 @@ body {
   font-weight: 600;
 }
 
-/* The start page: wider than a list, for the map. */
+/* The start page: as wide as a screen allows a map to be read. */
 .learn-lessons.learn-start {
-  max-width: 820px;
+  max-width: 1180px;
+  padding: 24px 32px;
 }
 .learn-start-head p {
   margin: 0 0 12px;
@@ -1820,7 +1821,7 @@ body {
 
 /* The path as cards side by side: the first, where to go on, stands out. */
 .learn-start .learn-path ul {
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   margin: 20px 0 8px;
 }
 .learn-start .learn-path a {
@@ -1849,31 +1850,13 @@ body {
   margin-top: 4px;
 }
 
-/* The Einführung: open for a newcomer, else one line with its count. */
-.learn-intro {
-  margin-top: 20px;
-  padding: 10px 14px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-}
-.learn-intro summary {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  cursor: pointer;
-}
-.learn-intro-title {
-  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-}
-.learn-intro > p {
-  margin: 8px 0 0;
-}
+/* The Einführung's tab: its lessons as cards. */
 .learn-start .learn-intro-list {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  margin-top: 20px;
 }
 .learn-start .learn-intro-list a {
+  align-items: flex-start;
   height: 100%;
   box-sizing: border-box;
 }
@@ -1911,7 +1894,7 @@ body {
 .learn-app .learn-map-node {
   position: absolute;
   transform: translateX(-50%);
-  width: min(168px, calc(100% / var(--learn-map-cols) - 12px));
+  width: min(220px, calc(100% / var(--learn-map-cols) - 16px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2150,4 +2133,9 @@ body {
   font-size: 1.4rem;
   font-weight: 700;
   margin: 12px 0 6px;
+}
+
+.learn-tab-count {
+  margin-left: 6px;
+  font-weight: 400;
 }

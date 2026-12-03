@@ -17,16 +17,15 @@ import { PRACTICE_ID } from './worksheets/practice';
  * (folded once the learner is under way), the families as a map along what builds on what, and
  * the exams.
  */
-export function LessonList({ subject, game }: { subject: Subject; game: boolean }) {
+export function LessonList({ subject, game, tab }: { subject: Subject; game: boolean; tab?: 'introduction' }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
+  if (tab === 'introduction') return <IntroductionTab subject={subject} />;
   const { introduction, worksheets, exams } = subject;
   const done = familiesDone(progress, worksheets);
-  const introDone = familiesDone(progress, introduction);
   // While no family is done, the path goes through the Einführung first.
   const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets]);
-  const newcomer = done.size === 0 && introDone.size < introduction.length;
   return (
     <nav className="learn-lessons learn-start" aria-label={t('lessons')}>
       <SubjectTabs current={subject} />
@@ -38,29 +37,6 @@ export function LessonList({ subject, game }: { subject: Subject; game: boolean 
         {game && <GameBar progress={progress} subject={subject} />}
       </header>
       <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
-      {introduction.length > 0 && (
-        <details className="learn-intro" open={newcomer || undefined}>
-          <summary>
-            <span className="learn-intro-title">{t('introduction')}</span>
-            <span className="learn-muted">{t('introduction.count', { done: String(introDone.size), total: String(introduction.length) })}</span>
-          </summary>
-          <p className="learn-muted">{t('introduction.intro')}</p>
-          <ul className="learn-intro-list">
-            {introduction.map((lesson) => (
-              <li key={lesson.id} className={introDone.has(lesson.family) ? 'learn-is-done' : undefined}>
-                <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
-                  <span className="learn-family">{lesson.family}</span>
-                  <span className="learn-lesson-title">
-                    {local(lesson.title)}
-                    <span className="learn-muted learn-builds-on">{local(lesson.summary)}</span>
-                  </span>
-                  {introDone.has(lesson.family) && <span className="learn-tick" aria-label={t('topic.done')}>✓</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
       <h2>{t('lessons.topics')}</h2>
       <p className="learn-muted">{t('map.intro')}</p>
       <TopicMap key={subject.id} worksheets={worksheets} progress={progress} done={done} game={game} first={steps.find((s) => s.kind !== 'repeat')?.lesson} />
@@ -75,13 +51,73 @@ export function LessonList({ subject, game }: { subject: Subject; game: boolean 
   );
 }
 
-/** A tab for each subject: links, so each start page has its own address. */
-function SubjectTabs({ current }: { current: Subject }) {
+/** The Einführung of a subject, a tab of its own: how to work here, one lesson per kind of interaction. */
+function IntroductionTab({ subject }: { subject: Subject }) {
+  const t = useLearnT();
   const local = useLocalized();
+  const progress = useProgress();
+  const { introduction } = subject;
+  const done = familiesDone(progress, introduction);
+  return (
+    <nav className="learn-lessons learn-start" aria-label={t('introduction')}>
+      <SubjectTabs current={subject} tab="introduction" />
+      <header className="learn-start-head">
+        <h1 className="learn-sr-only">{t('introduction')}</h1>
+        <p className="learn-muted">{t('introduction.intro')}</p>
+        <Meter done={done.size} total={introduction.length} label={t('introduction.count', { done: String(done.size), total: String(introduction.length) })} />
+      </header>
+      <ul className="learn-intro-list">
+        {introduction.map((lesson) => (
+          <li key={lesson.id} className={done.has(lesson.family) ? 'learn-is-done' : undefined}>
+            <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
+              <span className="learn-family">{lesson.family}</span>
+              <span className="learn-lesson-title">
+                {local(lesson.title)}
+                <span className="learn-muted learn-builds-on">{local(lesson.summary)}</span>
+              </span>
+              {done.has(lesson.family) && (
+                <span className="learn-tick" aria-label={t('topic.done')}>
+                  ✓
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/**
+ * The tabs above the start page: the Einführung of the subject shown, then every subject. Links,
+ * so each has its own address.
+ */
+function SubjectTabs({ current, tab }: { current: Subject; tab?: 'introduction' }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const progress = useProgress();
+  const first = current === SUBJECTS[0];
+  const introDone = familiesDone(progress, current.introduction).size;
   return (
     <div className="learn-subjects">
+      {current.introduction.length > 0 && (
+        <a
+          className="learn-tab-intro"
+          href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'introduction' })}
+          aria-current={tab === 'introduction' ? 'page' : undefined}
+        >
+          {t('introduction')}
+          <span className="learn-muted learn-tab-count">
+            {introDone}/{current.introduction.length}
+          </span>
+        </a>
+      )}
       {SUBJECTS.map((subject, i) => (
-        <a key={subject.id} href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })} aria-current={subject === current ? 'page' : undefined}>
+        <a
+          key={subject.id}
+          href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })}
+          aria-current={subject === current && !tab ? 'page' : undefined}
+        >
           {local(subject.title)}
         </a>
       ))}

@@ -46,6 +46,8 @@ describe('routes', () => {
     const routes: Route[] = [
       { kind: 'lessons' },
       { kind: 'lessons', subject: 'digital' },
+      { kind: 'lessons', tab: 'introduction' },
+      { kind: 'lessons', subject: 'digital', tab: 'introduction' },
       { kind: 'lesson', id: 'kirchhoff-rules' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: '7' },
       { kind: 'lesson', id: 'kirchhoff-rules', seed: '7', given: 'terminal' },
@@ -56,7 +58,7 @@ describe('routes', () => {
       { kind: 'exam', id: 'motorhome', seed: '7', level: 4 },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
-    expect(routeHash(routes[5])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
+    expect(routeHash(routes[7])).toBe('#/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
   });
 });
 

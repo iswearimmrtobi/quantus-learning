@@ -133,7 +133,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <p className="learn-muted learn-loading">{t('loading')}</p>
           )
         ) : !generator || route.kind !== 'lesson' ? (
-          <LessonList subject={subjectOf(route.kind === 'lessons' ? route.subject : undefined)} game={settings.game} />
+          <LessonList subject={subjectOf(route.kind === 'lessons' ? route.subject : undefined)} tab={route.kind === 'lessons' ? route.tab : undefined} game={settings.game} />
         ) : worksheet && ready ? (
           <WorksheetView
             // A new seed is a new task: the worksheet starts afresh.
