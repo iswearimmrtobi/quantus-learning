@@ -1339,10 +1339,10 @@ body {
  * of a check; a wrong one red. Pointed at, a loop takes the pointer although the marks don't.
  */
 .learn-circuit {
-  --loop-0: light-dark(#7a3fd6, #b493ff);
-  --loop-1: light-dark(#b8237f, #ff86cf);
-  --loop-2: light-dark(#0b7f99, #5fcde6);
-  --loop-3: light-dark(#6f7d00, #c9d85a);
+  --loop-0: light-dark(#7c22f0, #b77bff);
+  --loop-1: light-dark(#e0137f, #ff4fb8);
+  --loop-2: light-dark(#0098c7, #2fd9ff);
+  --loop-3: light-dark(#5f9c00, #a6ef2a);
 }
 .kirchhoff-loop.learn-loop.wrong {
   --loop: var(--learn-red);
