@@ -110,10 +110,13 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-/** What the task asks for: the Thévenin source, or the Norton source. */
+/**
+ * What the task asks for: the Thévenin source, or the Norton source. The network is given alike
+ * in both, so the labels say what is asked.
+ */
 export const GIVEN: Variant[] = [
-  { id: 'thevenin', label: { en: 'Thévenin: U₀ and Rᵢ', de: 'Ersatzspannungsquelle: U₀ und Rᵢ' } },
-  { id: 'norton', label: { en: 'Norton: Iₖ and Rᵢ', de: 'Ersatzstromquelle: Iₖ und Rᵢ' } },
+  { id: 'thevenin', label: { en: 'Asked: Thévenin source, U₀ and Rᵢ', de: 'Gesucht: Ersatzspannungsquelle, U₀ und Rᵢ' } },
+  { id: 'norton', label: { en: 'Asked: Norton source, Iₖ and Rᵢ', de: 'Gesucht: Ersatzstromquelle, Iₖ und Rᵢ' } },
 ];
 
 export const LOAD = 'RL';
