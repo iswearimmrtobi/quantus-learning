@@ -23,11 +23,11 @@ export function WelcomeDialog({ title, text, onClose }: { title: Localized; text
         <div className="learn-welcome-sample" aria-hidden="true">
           <span className="learn-welcome-frame" />
           <span className="learn-welcome-arrow" />
-          <span className="learn-spot-text">{t('welcome.sample')}</span>
+          <span className="learn-spot-text">{t('lesson.welcome.sample')}</span>
         </div>
         <div className="learn-dialog-actions learn-row">
           <button ref={ok} className="learn-primary" onClick={onClose}>
-            {t('welcome.start')}
+            {t('lesson.welcome.start')}
           </button>
         </div>
       </div>
