@@ -174,3 +174,14 @@ export const ringArea = (ring: Point[]) => ring.reduce((sum, p, i) => {
   const q = ring[(i + 1) % ring.length];
   return sum + p.x * q.y - q.x * p.y;
 }, 0) / 2;
+
+/** Where the segments `a`–`b` and `c`–`d` cross, or null if they do not. */
+export function segmentsCross(a: Point, b: Point, c: Point, d: Point): Point | null {
+  const r = { x: b.x - a.x, y: b.y - a.y };
+  const s = { x: d.x - c.x, y: d.y - c.y };
+  const denominator = r.x * s.y - r.y * s.x;
+  if (Math.abs(denominator) < 1e-9) return null;
+  const t = ((c.x - a.x) * s.y - (c.y - a.y) * s.x) / denominator;
+  const u = ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / denominator;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a.x + r.x * t, y: a.y + r.y * t } : null;
+}

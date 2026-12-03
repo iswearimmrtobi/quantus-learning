@@ -161,7 +161,10 @@ export function WorldMap({
   card,
   groupTitle,
   inset = 0,
+  marks = [],
 }: {
+  /** Places to ring in red over everything (the Map lab's problems). */
+  marks?: Point[];
   /** How much of the map's right a panel covers. */
   inset?: number;
   subject: string;
@@ -277,6 +280,9 @@ export function WorldMap({
             return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} /> : <CastleArt key={e.id} p={e} open={open} />;
           })}
           <Fog scene={scene} place={place} castles={castles} />
+          {marks.map((p, i) => (
+            <circle key={i} className="learn-w-problem" cx={p.x} cy={p.y} r="22" />
+          ))}
         </svg>
         {scene.start && scene.style !== 'trail' && (
           <span className="learn-world-start" style={{ left: scene.start.x, top: scene.start.y }}>

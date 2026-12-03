@@ -11,7 +11,7 @@ const SHALLOW = 0.3;
 export const COAST = 0.55;
 const GRASS = 0.68;
 const HILL = 1.05;
-const CELL = 14;
+export const CELL = 14;
 /** Water this long or shorter on a walk gets a bridge; longer, a boat. */
 const BRIDGE_MAX = 200;
 

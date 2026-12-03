@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { newSeed } from '../generate/random';
 import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
+import { problems } from './check';
 import { depthOrder, fakeWorld } from './fake';
 import { WORLD_STYLES, type WorldStyle } from './scene';
 import { makeScene } from './styles';
@@ -24,6 +25,7 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
 
   const input = useMemo(() => fakeWorld({ seed, topics, exams, milestones }), [seed, topics, exams, milestones]);
   const scene = useMemo(() => makeScene(style, input), [style, input]);
+  const found = useMemo(() => problems(scene), [scene]);
   const done = useMemo(() => new Set(depthOrder(input).slice(0, doneCount)), [input, doneCount]);
   const waiting = (family: string) => (input.buildsOn[family] ?? []).filter((b) => !done.has(b));
   const places: Place[] = input.families.map((family) => ({
@@ -78,6 +80,7 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
             )
           }
           groupTitle={(group) => group}
+          marks={found}
         />
         <aside className="learn-maplab-panel">
           <p className="learn-muted">{t('maplab.intro')}</p>
@@ -100,6 +103,9 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
               ))}
             </select>
           </label>
+          <p className={found.length ? 'learn-maplab-problems learn-is-bad' : 'learn-maplab-problems'} title={found.map((p) => `${p.kind}: ${p.what}`).join('\n')}>
+            {t('maplab.problems')}: <strong>{found.length}</strong>
+          </p>
         </aside>
       </div>
     </nav>

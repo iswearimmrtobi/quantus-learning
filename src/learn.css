@@ -2900,6 +2900,17 @@ body {
   display: flex;
   justify-content: space-between;
 }
+.learn-maplab-problems.learn-is-bad {
+  color: #c62828;
+}
+/* Where the map breaks a rule, in the Map lab. */
+.learn-w-problem {
+  fill: none;
+  stroke: #e53935;
+  stroke-width: 4;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
 @media (max-width: 720px) {
   .learn-maplab-panel {
     top: auto;
