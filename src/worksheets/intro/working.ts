@@ -211,6 +211,7 @@ export const WORKING: WorksheetGenerator = {
   id: 'intro-working',
   family: 'T4',
   title: { en: 'Working with the circuit', de: 'Mit der Schaltung arbeiten' },
+  summary: { en: 'Reduce a circuit, find a fault, move a slider and see what changes.', de: 'Schaltung zusammenfassen, Fehler finden, mit dem Schieberegler ausprobieren.' },
   given: [{ id: 'any', label: { en: 'Three lamps in parallel', de: 'Drei Lampen parallel' } }],
   make: makeWorking,
 };

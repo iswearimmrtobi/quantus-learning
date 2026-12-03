@@ -244,6 +244,7 @@ export const FIRST_STEPS: WorksheetGenerator = {
   id: 'intro-first-steps',
   family: 'T1',
   title: { en: 'First steps', de: 'Erste Schritte' },
+  summary: { en: 'Choose, type a value with its unit, use the hints: how a worksheet works.', de: 'Wählen, Werte mit Einheit eintippen, Tipps nutzen: so funktioniert ein Arbeitsblatt.' },
   given: [{ id: 'any', label: { en: 'Voltage and resistance', de: 'Spannung und Widerstand' } }],
   make: makeFirstSteps,
 };

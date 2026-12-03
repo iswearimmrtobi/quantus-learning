@@ -175,6 +175,7 @@ export const TYPING_LESSON: WorksheetGenerator = {
   id: 'intro-typing',
   family: 'T2',
   title: { en: 'Typing lines and formulas', de: 'Formeln eintippen' },
+  summary: { en: 'Given and asked as typed lines, fractions and indices, an equation of your own.', de: 'Gegeben und Gesucht als Zeilen, Brüche und Indizes, eine eigene Gleichung.' },
   given: [{ id: 'any', label: { en: 'Voltage and resistances', de: 'Spannung und Widerstände' } }],
   make: makeTyping,
 };

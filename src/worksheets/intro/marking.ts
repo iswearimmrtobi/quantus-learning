@@ -228,6 +228,7 @@ export const MARKING: WorksheetGenerator = {
   id: 'intro-marking',
   family: 'T3',
   title: { en: 'Marking the figure', de: 'Im Schaltbild zeichnen' },
+  summary: { en: 'Draw current and voltage arrows, junctions and loops on the circuit.', de: 'Strom- und Spannungspfeile, Knoten und Maschen ins Schaltbild zeichnen.' },
   given: [{ id: 'any', label: { en: 'Source and three resistors', de: 'Quelle und drei Widerstände' } }],
   make: makeMarking,
 };

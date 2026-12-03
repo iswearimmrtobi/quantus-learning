@@ -17,6 +17,7 @@ export function practice(from: WorksheetGenerator[]): WorksheetGenerator {
     id: PRACTICE_ID,
     family: 'B',
     title: { en: 'Mixed practice', de: 'Gemischte Übung' },
+    summary: { en: 'A few stations from the topics you have done.', de: 'Ein paar Stationen aus den Themen, die du schon kannst.' },
     given: [{ id: 'any', label: { en: 'Any', de: 'Beliebig' } }],
     make: (random: Random) => {
       const lesson = random.pick(from);

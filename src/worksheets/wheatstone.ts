@@ -440,6 +440,7 @@ export const WHEATSTONE: WorksheetGenerator = {
   id: 'wheatstone',
   family: 'B11',
   title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
+  summary: { en: 'A balanced bridge measures resistance precisely: find the unknown one.', de: 'Eine abgeglichene Brücke misst Widerstände genau: finde den unbekannten.' },
   given: GIVEN,
   make: makeWheatstone,
 };

@@ -643,6 +643,7 @@ export const LINE: WorksheetGenerator = {
   id: 'line',
   family: 'B3',
   title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
+  summary: { en: 'Why long, thin cables lose voltage, and which cross-section a load needs.', de: 'Warum lange, dünne Leitungen Spannung kosten, und welchen Querschnitt ein Verbraucher braucht.' },
   given: GIVEN,
   make: makeLine,
 };

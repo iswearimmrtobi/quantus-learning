@@ -504,6 +504,7 @@ export const PARALLEL: WorksheetGenerator = {
   id: 'parallel',
   family: 'B5',
   title: { en: 'Parallel connection', de: 'Parallelschaltung' },
+  summary: { en: 'Parts side by side: one voltage, the currents add up.', de: 'Bauteile nebeneinander: eine Spannung, die Ströme addieren sich.' },
   given: GIVEN,
   make: makeParallel,
 };

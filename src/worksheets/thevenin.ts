@@ -504,6 +504,7 @@ export const THEVENIN: WorksheetGenerator = {
   id: 'thevenin',
   family: 'B12',
   title: { en: 'Equivalent source and superposition', de: 'Ersatzquelle und Überlagerung' },
+  summary: { en: 'Replace a whole network by one source and a resistor, or solve it source by source.', de: 'Ein ganzes Netz durch eine Quelle und einen Widerstand ersetzen, oder es Quelle für Quelle lösen.' },
   given: GIVEN,
   make: makeThevenin,
 };

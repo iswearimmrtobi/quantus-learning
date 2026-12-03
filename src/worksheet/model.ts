@@ -65,16 +65,19 @@ export interface WorksheetGenerator {
   id: string;
   family: string;
   title: Localized;
+  /** One line on what the lesson teaches, for the start page. */
+  summary: Localized;
   /** The choices for "Gegeben"; one is drawn when none is chosen. */
   given: Variant[];
   make(random: Random, given: string): Worksheet;
 }
 
 /** A worksheet written out, the same for every seed. */
-export const fixed = (worksheet: Worksheet, given: Variant[]): WorksheetGenerator => ({
+export const fixed = (worksheet: Worksheet, summary: Localized, given: Variant[]): WorksheetGenerator => ({
   id: worksheet.id,
   family: worksheet.family,
   title: worksheet.title,
+  summary,
   given,
   make: () => worksheet,
 });

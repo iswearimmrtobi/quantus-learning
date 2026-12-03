@@ -577,6 +577,7 @@ export const ENERGY: WorksheetGenerator = {
   id: 'energy',
   family: 'B2',
   title: { en: 'Energy and cost', de: 'Energie und Kosten' },
+  summary: { en: 'From power and time to kilowatt-hours and what they cost: kettle, heater, solar panel.', de: 'Von Leistung und Zeit zu Kilowattstunden und ihren Kosten: Wasserkocher, Heizlüfter, Solarmodul.' },
   given: GIVEN,
   make: makeEnergy,
 };

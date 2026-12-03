@@ -420,6 +420,7 @@ export const OHM_LAW: WorksheetGenerator = {
   id: 'ohm',
   family: 'B1',
   title: { en: "Ohm's law and power", de: 'Ohmsches Gesetz und Leistung' },
+  summary: { en: 'Voltage, current and resistance with U = R·I, and the power a device draws.', de: 'Spannung, Strom und Widerstand mit U = R·I, und die Leistung eines Geräts.' },
   given: GIVEN,
   make: makeOhm,
 };

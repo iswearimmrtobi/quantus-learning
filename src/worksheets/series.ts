@@ -769,6 +769,7 @@ export const SERIES: WorksheetGenerator = {
   id: 'series',
   family: 'B4',
   title: { en: 'Series connection', de: 'Reihenschaltung' },
+  summary: { en: 'Parts one after another: one current, the voltages add up.', de: 'Bauteile hintereinander: ein Strom, die Spannungen addieren sich.' },
   given: GIVEN,
   make: makeSeries,
 };

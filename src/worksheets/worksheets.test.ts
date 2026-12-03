@@ -251,3 +251,11 @@ describe.each(LESSONS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator
     for (const { label } of generator.given) expect(label.en + label.de).not.toContain('$');
   });
 });
+
+it('says in one line, in English and German, what each lesson teaches', () => {
+  for (const lesson of LESSONS) {
+    expect(lesson.summary.en.trim(), lesson.id).not.toBe('');
+    expect(lesson.summary.de?.trim(), lesson.id).toBeTruthy();
+    expect(lesson.summary.en.length, lesson.id).toBeLessThanOrEqual(100);
+  }
+});

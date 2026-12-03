@@ -461,6 +461,7 @@ export const FUSES: WorksheetGenerator = {
   id: 'fuses',
   family: 'B22',
   title: { en: 'Fuses and protection', de: 'Sicherungen und Schutz' },
+  summary: { en: 'Which fuse protects a cable and its loads, and when it trips.', de: 'Welche Sicherung Leitung und Verbraucher schützt, und wann sie auslöst.' },
   given: GIVEN,
   make: makeFuses,
 };

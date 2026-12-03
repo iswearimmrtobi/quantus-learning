@@ -950,6 +950,7 @@ export const REAL_SOURCE: WorksheetGenerator = {
   id: 'real-source',
   family: 'B6',
   title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
+  summary: { en: 'Batteries with an inner resistance: why the voltage drops under load.', de: 'Batterien mit Innenwiderstand: warum die Spannung unter Last sinkt.' },
   given: GIVEN,
   make: makeRealSource,
 };

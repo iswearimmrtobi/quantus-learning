@@ -120,6 +120,7 @@ export const DRAWING: WorksheetGenerator = {
   id: 'intro-drawing',
   family: 'T5',
   title: { en: 'Drawing a circuit', de: 'Eine Schaltung zeichnen' },
+  summary: { en: 'Build a circuit from a text: parts, wires, values and names.', de: 'Eine Schaltung nach Text aufbauen: Bauteile, Leitungen, Werte und Namen.' },
   given: [{ id: 'any', label: { en: 'Battery, resistor and lamp', de: 'Batterie, Widerstand und Lampe' } }],
   make: makeDrawing,
 };

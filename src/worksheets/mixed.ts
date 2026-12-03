@@ -397,6 +397,7 @@ export const MIXED: WorksheetGenerator = {
   id: 'mixed',
   family: 'B7',
   title: { en: 'Mixed networks', de: 'Gemischte Schaltungen' },
+  summary: { en: 'Series and parallel together: reduce a network step by step.', de: 'Reihe und parallel gemischt: ein Netz Schritt für Schritt zusammenfassen.' },
   given: GIVEN,
   make: makeMixed,
 };

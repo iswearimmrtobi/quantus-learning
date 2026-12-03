@@ -649,6 +649,7 @@ export const KIRCHHOFF: WorksheetGenerator = {
   id: 'kirchhoff-rules',
   family: 'B10',
   title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
+  summary: { en: 'Junction and loop rules for networks that no longer reduce to series and parallel.', de: 'Knoten- und Maschenregel für Netze, die sich nicht mehr zusammenfassen lassen.' },
   given: GIVEN,
   make: makeKirchhoff,
 };

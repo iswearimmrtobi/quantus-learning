@@ -668,6 +668,7 @@ export const DIVIDER: WorksheetGenerator = {
   id: 'divider',
   family: 'B8',
   title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
+  summary: { en: 'Split a voltage or a current in the ratio of the resistors.', de: 'Spannung oder Strom im Verhältnis der Widerstände teilen.' },
   given: GIVEN,
   make: makeDivider,
 };
