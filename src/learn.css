@@ -2139,3 +2139,15 @@ body {
   height: 28px;
   font-size: 0.8rem;
 }
+
+/* The end of a worksheet: its buttons above the Protokoll, and the dialog when it is finished. */
+.learn-sheet-end {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 4px;
+}
+.learn-end .learn-end-time {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin: 12px 0 6px;
+}

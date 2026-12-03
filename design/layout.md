@@ -159,6 +159,12 @@ station texts ("Infokarte: Maschenregel").
 
 ## Protokoll
 
-At the end of the worksheet: working time, intermediate results checked (and how many right), and
-a table per station: status, wrong tries, tips used. "Protokoll kopieren" (as text for a teacher),
-"Neue Aufgabe".
+At the end of the worksheet, its buttons first: "Abschließen", "Neue Aufgabe", "Protokoll kopieren"
+(as text for a teacher). Then working time, intermediate results checked (and how many right), and
+a table per station: status, wrong tries, tips used. A11 (own intermediate result) is optional: it
+counts neither for finishing nor for stars.
+
+"Abschließen" stops the time and opens the end dialog; so does the last station done (Weiterdenken
+too). The dialog shows the working time and the stations done, and offers: stay, the same task with
+new values, or the next lesson not done yet (the overview once all are). A sheet ended early counts
+for the stars once its stations are done.

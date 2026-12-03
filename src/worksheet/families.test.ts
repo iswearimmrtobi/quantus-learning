@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS, type Progress } from '../progress';
 import { WORKSHEETS } from '../worksheets';
-import { BUILDS_ON, examWaitsFor, familiesDone, waitsFor } from './families';
+import { BUILDS_ON, examWaitsFor, familiesDone, nextLesson, waitsFor } from './families';
 
 const lessons = WORKSHEETS.map(({ id, family }) => ({ id, family }));
 const finished = (...ids: string[]): Progress => ({
@@ -54,5 +54,18 @@ describe('exams', () => {
 
   it('are not held up by a family that has no lesson yet', () => {
     expect(examWaitsFor(['B6', 'B17'], new Set(['B6']), lessons)).toEqual([]);
+  });
+});
+
+describe('next lesson', () => {
+  const [a, b, c] = lessons;
+  it('goes on with the first lesson after this one not done yet', () => {
+    expect(nextLesson(a.id, lessons, EMPTY_PROGRESS)?.id).toBe(b.id);
+    expect(nextLesson(a.id, lessons, finished(b.id))?.id).toBe(c.id);
+  });
+  it('goes back to an earlier one when every later one is done, and to none when all are', () => {
+    const last = lessons[lessons.length - 1];
+    expect(nextLesson(last.id, lessons, EMPTY_PROGRESS)?.id).toBe(a.id);
+    expect(nextLesson(last.id, lessons, finished(...lessons.map((l) => l.id)))).toBeNull();
   });
 });

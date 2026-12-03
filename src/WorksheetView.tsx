@@ -12,6 +12,7 @@ import { LearnCircuit } from './LearnCircuit';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
 import type { Task } from './route';
+import { SheetEndDialog } from './SheetEndDialog';
 import { ShareLink } from './ShareLink';
 import { WelcomeDialog } from './WelcomeDialog';
 import { SpotlightOverlay } from './SpotlightOverlay';
@@ -43,6 +44,9 @@ interface Props {
   language: string;
   /** Draws a new task: the same worksheet afresh. */
   onNew(): void;
+  /** The lesson to go on with when the sheet is finished (null: the start page), and the way there. */
+  next?: Localized | null;
+  onNext?(): void;
   /** Where its progress is kept (`sheetKey`), the lesson it counts for, and the seed that drew it. */
   progressKey: string;
   lesson: string;
@@ -66,7 +70,7 @@ interface Props {
  * card and the figure on the left always in view, the stations on the right scrolling on their own;
  * on a narrow page the figure on top and the stations under it.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, progressKey, lesson, seed, route, inExam, story, after }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, next = null, onNext, progressKey, lesson, seed, route, inExam, story, after }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const device = useDevice();
@@ -88,6 +92,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** Every result checked, and how many were right, for the Protokoll. */
   const [checks, setChecks] = useState(saved?.checks ?? { checked: 0, right: 0 });
   const [started] = useState(() => saved?.started ?? Date.now());
+  /** When the sheet was finished, and whether the end dialog is open. */
+  const [ended, setEnded] = useState(saved?.ended);
+  const [ending, setEnding] = useState(false);
   const [frame, setFrame] = useState<Frame | null>(null);
   /** The info card shown in the overlay, or null while it is closed. */
   const [card, setCard] = useState<string | null>(null);
@@ -198,15 +205,34 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const marks = useFigureMarks({ worksheet, stations: offered, active, aids, solution, elements: shown, frames, initial: saved?.drawing });
 
   // Kept once the learner has done something: a worksheet only opened is not progress.
-  const opened = useRef({ states, checks, own: marks.own });
+  const opened = useRef({ states, checks, own: marks.own, ended });
   useEffect(() => {
     const first = opened.current;
-    if (states === first.states && checks === first.checks && marks.own === first.own) return;
+    if (states === first.states && checks === first.checks && marks.own === first.own && ended === first.ended) return;
     // A11 is optional: the sheet is finished without it.
     const shownStations = counted(slots).flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
-    const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started };
+    const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started, ...(ended ? { ended } : {}) };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
-  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, progressKey]);
+  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, ended, progressKey]);
+  /** The stations that count, and how many are done; every one done, Weiterdenken too, ends the sheet. */
+  const toCount = counted(slots);
+  const doneCount = toCount.filter((slot) => isDone(states[slot.id])).length;
+  const allDone = toCount.length > 0 && doneCount === toCount.length;
+  const wasAllDone = useRef(allDone);
+  /** "Finish": the time stops, if it still ran. */
+  const finish = () => {
+    setEnded((at) => at ?? Date.now());
+    setEnding(true);
+  };
+  useEffect(() => {
+    // Only on the step to all done here, not for a sheet that was done when it was opened; the
+    // time is taken now, even if the learner finished early and went on.
+    if (allDone && !wasAllDone.current && !inExam) {
+      setEnded(Date.now());
+      setEnding(true);
+    }
+    wasAllDone.current = allDone;
+  }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps
   /** The earlier results carried, set on the learner's own parts once they drew the circuit. */
   const carriedKey = JSON.stringify(inExam?.carried ? { ...inExam.carried, changes: inExam.carried.changes.map((c) => ({ ...c, part: drawnRight?.parts[c.part] ?? c.part })) } : null);
   const carried = useMemo(() => JSON.parse(carriedKey) as Carried | null, [carriedKey]);
@@ -495,7 +521,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           {!inExam && (
             <ProtocolView
               started={started}
+              ended={ended}
               onNew={onNew}
+              onFinish={finish}
               protocol={{
                 title: local(worksheet.title),
                 ...checks,
@@ -517,6 +545,18 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         </div>
       </div>
       {welcoming && <WelcomeDialog title={worksheet.title} learn={written.learn} text={written.welcome} onClose={() => setWelcoming(false)} />}
+      {ending && !inExam && (
+        <SheetEndDialog
+          title={worksheet.title}
+          seconds={Math.max(0, ((ended ?? Date.now()) - started) / 1000)}
+          done={doneCount}
+          total={toCount.length}
+          next={next}
+          onNext={() => (setEnding(false), onNext?.())}
+          onNew={() => (setEnding(false), onNew())}
+          onClose={() => setEnding(false)}
+        />
+      )}
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>

@@ -6,25 +6,30 @@ interface Props {
   /** Everything but the working time, which runs from `started`. */
   protocol: Omit<Protocol, 'seconds'>;
   started: number;
+  /** When the sheet was finished: the time stops there. */
+  ended?: number;
   onNew(): void;
+  onFinish(): void;
 }
 
 /**
  * The Protokoll at the end of the worksheet (design/layout.md § Protokoll): working time, results
- * checked, a row per station; copied as text for a teacher.
+ * checked, a row per station; copied as text for a teacher. Its buttons come first, so finishing
+ * needs no scrolling past the table.
  */
-export function ProtocolView({ protocol, started, onNew }: Props) {
+export function ProtocolView({ protocol, started, ended, onNew, onFinish }: Props) {
   const t = useLearnT();
   const [now, setNow] = useState(Date.now);
   const [copied, setCopied] = useState(false);
   /** The text, shown where the clipboard cannot be written. */
   const [fallback, setFallback] = useState<string | null>(null);
   useEffect(() => {
+    if (ended) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [ended]);
 
-  const full: Protocol = { ...protocol, seconds: Math.max(0, (now - started) / 1000) };
+  const full: Protocol = { ...protocol, seconds: Math.max(0, ((ended ?? now) - started) / 1000) };
   const copy = () => {
     const text = protocolText(full, t);
     navigator.clipboard.writeText(text).then(
@@ -38,6 +43,14 @@ export function ProtocolView({ protocol, started, onNew }: Props) {
 
   return (
     <section className="learn-protocol" aria-labelledby="protocol-title">
+      <div className="learn-row learn-sheet-end">
+        <button className="learn-primary" onClick={onFinish}>
+          {t('sheet.finish')}
+        </button>
+        <button onClick={onNew}>{t('newTask')}</button>
+        <button onClick={copy}>{copied ? t('protocol.copied') : t('protocol.copy')}</button>
+      </div>
+      {fallback && <pre className="learn-protocol-text">{fallback}</pre>}
       <h2 className="learn-part" id="protocol-title">
         {t('protocol')}
       </h2>
@@ -72,13 +85,6 @@ export function ProtocolView({ protocol, started, onNew }: Props) {
           </tbody>
         </table>
       </div>
-      <div className="learn-row">
-        <button onClick={copy}>{copied ? t('protocol.copied') : t('protocol.copy')}</button>
-        <button className="learn-primary" onClick={onNew}>
-          {t('newTask')}
-        </button>
-      </div>
-      {fallback && <pre className="learn-protocol-text">{fallback}</pre>}
     </section>
   );
 }

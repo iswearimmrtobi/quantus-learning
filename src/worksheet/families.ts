@@ -55,3 +55,13 @@ export function examWaitsFor(families: string[], done: Set<string>, lessons: Les
   const exist = new Set(lessons.map((lesson) => lesson.family));
   return families.filter((family) => exist.has(family) && !done.has(family));
 }
+
+/**
+ * The lesson to go on with after `current`: the first one after it in `lessons` not done yet,
+ * else the first not done anywhere; null once every lesson is done.
+ */
+export function nextLesson<L extends Lesson>(current: string, lessons: L[], progress: Progress): L | null {
+  const open = (lesson: L) => lesson.id !== current && !lessonDone(progress.lessons[lesson.id]);
+  const at = lessons.findIndex((lesson) => lesson.id === current);
+  return lessons.slice(at + 1).find(open) ?? lessons.find(open) ?? null;
+}

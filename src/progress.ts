@@ -25,6 +25,8 @@ export interface SheetProgress {
   drawing?: Drawing;
   elements?: EditorElement[];
   started: number;
+  /** When the learner finished it, by "Finish" or with every station done: the working time stops there. */
+  ended?: number;
   updated: number;
   /** The stations shown, and how many of them are done (solved or their solution seen). */
   total: number;

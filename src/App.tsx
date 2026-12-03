@@ -7,7 +7,7 @@ import { newSeed, Random } from './generate/random';
 import { LessonList } from './LessonList';
 import { subjectOf } from './subjects';
 import { sheetKey, useProgress } from './progress';
-import { familiesDone } from './worksheet/families';
+import { familiesDone, nextLesson } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
 import { routeHash, useRoute } from './route';
 import { Help } from './Help';
@@ -66,6 +66,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   }, [from]);
   // An unknown lesson shows the list, as any unknown route does.
   const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : LESSONS.find((w) => w.id === route.id);
+  /** The lesson to go on with once this one's sheet is finished. */
+  const followingLesson = generator ? nextLesson(generator.id, LESSONS, progress) : null;
   const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
   const seed = route.kind !== 'lessons' ? route.seed : undefined;
   // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
@@ -145,6 +147,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             debug={settings.debug}
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
+            next={followingLesson?.title ?? null}
+            onNext={() => go(followingLesson ? { kind: 'lesson', id: followingLesson.id } : { kind: 'lessons' })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
             lesson={generator.id}
             seed={seed!}
