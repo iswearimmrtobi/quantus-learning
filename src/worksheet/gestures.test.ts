@@ -86,6 +86,14 @@ describe('loops', () => {
     expect(stroke('loop', [{ x: 100, y: 110 }], both.drawing)!.drawing.loops).toEqual([both.drawing.loops[1]]);
   });
 
+  it('go round several meshes when the circle takes in their middles', () => {
+    const outer = stroke('loop', circle({ x: 200, y: 110 }, 160, true))!;
+    expect(outer.drawing.loops).toHaveLength(1);
+    expect(outer.drawing.loops[0].members.filter((id) => !id.startsWith('W')).sort()).toEqual(['R1', 'R2', 'V1', 'V2']);
+    const mesh = stroke('loop', circle({ x: 100, y: 110 }, 40, false), outer.drawing)!;
+    expect(mesh.drawing.loops).toHaveLength(2);
+  });
+
   it('need a circle, not a line', () => {
     expect(stroke('loop', line({ x: 60, y: 110 }, { x: 140, y: 110 }))).toBeNull();
   });

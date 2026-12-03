@@ -1,6 +1,7 @@
 import type { Kirchhoff, KirchhoffMember, LearnerArrow, LearnerRequest, LearnerResult } from '@quantus/api';
 import { GRID, type EditorElement, type Point } from '@quantus/circuit/model';
 import { longestPiece, pointKey, wireSegments } from '@quantus/schematic/geometry';
+import { centreOf } from '@quantus/schematic/loops';
 import type { Face } from '@quantus/schematic/taps';
 import type { Verdict } from './model';
 
@@ -57,20 +58,6 @@ export function cycleArrow(arrows: LearnerArrow[], id: string): LearnerArrow[] {
 export function toggleJunction(junctions: Point[], point: Point): Point[] {
   const key = pointKey(point);
   return junctions.some((p) => pointKey(p) === key) ? junctions.filter((p) => pointKey(p) !== key) : [...junctions, point];
-}
-
-/** Where a loop's arrow goes in a face: its centre of area. */
-export function centreOf(polygon: Point[]): Point {
-  let [area, x, y] = [0, 0, 0];
-  polygon.forEach((p, k) => {
-    const q = polygon[(k + 1) % polygon.length];
-    const cross = p.x * q.y - q.x * p.y;
-    area += cross;
-    x += (p.x + q.x) * cross;
-    y += (p.y + q.y) * cross;
-  });
-  if (Math.abs(area) < 1e-9) return polygon[0];
-  return { x: x / (3 * area), y: y / (3 * area) };
 }
 
 const sameMembers = (a: string[], b: string[]) => a.length === b.length && a.every((id) => b.includes(id));

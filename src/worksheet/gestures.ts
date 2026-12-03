@@ -4,14 +4,15 @@ import { circuitKit } from '@quantus/circuit/kit';
 import { terminals, type EditorElement, type Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import { pointKey, wirePoints } from '@quantus/schematic/geometry';
-import { distanceToLoop } from '@quantus/schematic/loops';
+import { centreOf, distanceToLoop, mergeFaces } from '@quantus/schematic/loops';
 import { facesOf, inPolygon, tapTarget, type TapKind } from '@quantus/schematic/taps';
-import { centreOf, markKey, toggleJunction, type Drawing, type DrawnLoop, type Span } from './drawing';
+import { markKey, toggleJunction, type Drawing, type DrawnLoop, type Span } from './drawing';
 
 /**
  * What a stroke drawn on the figure with a tool does to the learner's marks: a drag along a part
  * places its arrow the way it was drawn, a drag between two points a voltage between them, a
- * circle in a mesh its loop; a click on a mark takes it away again.
+ * circle in a mesh its loop, a circle round several meshes the loop round them all; a click on a
+ * mark takes it away again.
  */
 
 /** The marks the figure's tools draw, and the eraser that takes them away. */
@@ -152,7 +153,10 @@ export function applyStroke(tool: Tool, stroke: Point[], radius: number, element
     case 'loop': {
       const faces = facesOf(elements, pinsOf);
       const middle = { x: stroke.reduce((s, p) => s + p.x, 0) / stroke.length, y: stroke.reduce((s, p) => s + p.y, 0) / stroke.length };
-      const face = faces.find((f) => inPolygon(f.polygon, click ? start : middle)) ?? faces.find((f) => inPolygon(f.polygon, start));
+      // A circle round the middles of several meshes takes them together: the loop round them all.
+      const around = click ? [] : faces.filter((f) => inPolygon(stroke, centreOf(f.polygon)));
+      const outer = around.length > 1 ? mergeFaces(around) : null;
+      const face = outer ?? faces.find((f) => inPolygon(f.polygon, click ? start : middle)) ?? faces.find((f) => inPolygon(f.polygon, start));
       if (!face) return null;
       const there = drawing.loops.find((l) => sameMembers(l.members, face.members));
       if (click) {

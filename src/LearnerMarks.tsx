@@ -17,7 +17,7 @@ import {
   VOLTAGE_OFFSET,
 } from '@quantus/components/KirchhoffOverlay';
 import type { Rect } from '@quantus/schematic/labels';
-import { faceOfLoop, loopShape, type LoopShape } from '@quantus/schematic/loops';
+import { loopCircuit, shapeOfLoop, type LoopShape } from '@quantus/schematic/loops';
 import { facesOf } from '@quantus/schematic/taps';
 import { markKey, type Drawing } from './worksheet/drawing';
 
@@ -68,12 +68,9 @@ export function layMarks(drawing: Drawing, elements: EditorElement[], learner: L
     };
   });
   const [node, mesh] = language === 'de' ? ['K', 'M'] : ['N', 'L'];
-  const faces = drawing.loops.length ? facesOf(elements, (e) => Object.values(terminals(e)) as Point[]) : [];
-  const isWire = (id: string) => byId.get(id)?.kind === 'wire';
-  const shapeOf = (loop: Drawing['loops'][number]) => {
-    const face = faceOfLoop(faces, loop.members, isWire, loop.at);
-    return face && loopShape(face.polygon, loop.clockwise);
-  };
+  const pins = (e: EditorElement) => Object.values(terminals(e)) as Point[];
+  const circuit = drawing.loops.length ? loopCircuit(elements, pins, facesOf(elements, pins)) : null;
+  const shapeOf = (loop: Drawing['loops'][number]) => circuit && shapeOfLoop(circuit, loop.members, loop.clockwise);
   return {
     currents,
     voltages,
