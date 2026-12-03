@@ -9,7 +9,7 @@ import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { mapLayout } from './worksheet/map';
 import type { WorksheetGenerator } from './worksheet/model';
 import { learningPath, type Step } from './worksheet/path';
-import { DEBUG_LESSONS, LESSONS } from './worksheets';
+import { LESSONS } from './worksheets';
 import { PRACTICE_ID } from './worksheets/practice';
 import type { StartView } from './settings';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
@@ -84,20 +84,18 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
   const local = useLocalized();
   const progress = useProgress();
   const { introduction, worksheets, exams } = subject;
-  // In debug mode the debug lessons are places of the world too: the map is drawn with them.
-  const places = debug ? [...worksheets, ...DEBUG_LESSONS] : worksheets;
   const done = familiesDone(progress, worksheets);
   const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets]);
   const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets).length ? 'waiting' : 'open');
   const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
   const [style, setStyle] = useState<WorldStyle>(subject.world);
-  const scene = useMemo(() => makeScene(style, worldInput({ ...subject, worksheets: places })), [style, subject, debug]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scene = useMemo(() => makeScene(style, worldInput(subject)), [style, subject]);
   const [chosen, setChosen] = useState<string>();
   const narrow = useMedia('(max-width: 720px)');
   // On a phone the panel would hide the map: folded at first.
   const [hud, setHud] = useState(() => !narrow);
-  const chosenLesson = places.find((w) => w.family === chosen);
+  const chosenLesson = worksheets.find((w) => w.family === chosen);
   const card = chosenLesson && (
     <TopicCard
       lesson={chosenLesson}
@@ -118,7 +116,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
         <WorldMap
           subject={subject.id}
           scene={scene}
-          places={places.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
+          places={worksheets.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
           castles={exams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
           chosen={chosen}
           onChoose={setChosen}
