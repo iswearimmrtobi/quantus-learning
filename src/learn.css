@@ -1821,7 +1821,7 @@ body {
 
 /* The path as cards side by side: the first, where to go on, stands out. */
 .learn-start .learn-path ul {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(240px, 290px));
   margin: 20px 0 8px;
 }
 .learn-start .learn-path a {
@@ -1868,7 +1868,27 @@ body {
   border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
 }
 
-/* The map of the topics: nodes placed by row and across, the lines drawn under them. */
+/* The map of the topics, and beside it the topic chosen, kept in view while scrolling. */
+.learn-map-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  gap: 32px;
+  align-items: start;
+}
+.learn-map-wrap > .learn-topic-side {
+  position: sticky;
+  top: 16px;
+  margin-top: 16px;
+}
+@media (max-width: 1100px) {
+  .learn-map-wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .learn-map-wrap > .learn-topic-side {
+    position: static;
+    margin-top: 0;
+  }
+}
 .learn-map {
   position: relative;
   margin: 16px 0 12px;
@@ -2046,85 +2066,103 @@ body {
   font-size: 0.85rem;
 }
 
-/* Level and badges, under the topics done. */
-.learn-game {
+/* Level and badges: a panel of their own beside the subject's line. */
+.learn-start-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 8px 24px;
-  margin-top: 8px;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.learn-start-intro {
+  flex: 1 1 420px;
+}
+.learn-game {
+  flex: 0 1 460px;
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
 }
 .learn-game-level {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 10px;
+  gap: 4px 14px;
+}
+.learn-game-level-n {
+  grid-row: span 2;
+  padding: 4px 12px;
+  border: 1px solid var(--learn-amber);
+  border-radius: var(--learn-radius);
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.learn-game .learn-meter-bar {
+  flex: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
 }
 .learn-game .learn-meter-bar > span {
   background: var(--learn-amber);
 }
-.learn-level-chip {
-  padding: 1px 8px;
-  border: 1px solid var(--learn-amber);
-  border-radius: 999px;
-  background: var(--learn-amber-bg);
-  color: var(--learn-amber);
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
+.learn-game-level .learn-muted {
+  font-size: 0.85rem;
 }
-.learn-badges summary {
+.learn-lessons ul.learn-badge-row {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.9rem;
-  cursor: pointer;
-  list-style: none;
-}
-.learn-badges summary::-webkit-details-marker {
-  display: none;
-}
-.learn-badge-row {
-  display: flex;
-  gap: 3px;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
 }
 .learn-game-badge {
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1px dashed var(--learn-line);
+  width: 36px;
+  height: 36px;
+  box-sizing: border-box;
+  border: 1.5px dashed var(--learn-line);
   border-radius: 50%;
   color: var(--learn-muted);
-  font-size: 0.7rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  opacity: 0.6;
+  line-height: 1;
 }
 .learn-game-badge.learn-is-earned {
-  border: 1px solid var(--learn-amber);
+  border: 1.5px solid var(--learn-amber);
   background: var(--learn-amber-bg);
   color: var(--learn-amber);
-  opacity: 1;
+}
+.learn-badges summary {
+  font-size: 0.85rem;
+  color: var(--learn-muted);
+  cursor: pointer;
 }
 .learn-start .learn-badges ul {
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px 16px;
   margin: 10px 0 0;
 }
 .learn-badges li {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
+  line-height: 1.3;
 }
 .learn-badges li:not(.learn-is-earned) strong {
   color: var(--learn-muted);
   font-weight: 500;
 }
-.learn-badges li .learn-badge {
-  width: 28px;
-  height: 28px;
-  font-size: 0.8rem;
-}
+
 
 /* The end of a worksheet: its buttons above the Protokoll, and the dialog when it is finished. */
 .learn-sheet-end {

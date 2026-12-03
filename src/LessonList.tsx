@@ -31,9 +31,11 @@ export function LessonList({ subject, game, tab }: { subject: Subject; game: boo
       <SubjectTabs current={subject} />
       <header className="learn-start-head">
         {/* The tab above names the subject; the heading is for those who read the page by its headings. */}
-        <h1 className="learn-sr-only">{local(subject.title)}</h1>
-        <p className="learn-muted">{local(subject.intro)}</p>
-        <Meter done={done.size} total={worksheets.length} label={t('start.topicsDone', { done: String(done.size), total: String(worksheets.length) })} />
+        <div className="learn-start-intro">
+          <h1 className="learn-sr-only">{local(subject.title)}</h1>
+          <p className="learn-muted">{local(subject.intro)}</p>
+          <Meter done={done.size} total={worksheets.length} label={t('start.topicsDone', { done: String(done.size), total: String(worksheets.length) })} />
+        </div>
         {game && <GameBar progress={progress} subject={subject} />}
       </header>
       <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
@@ -136,22 +138,25 @@ function GameBar({ progress, subject }: { progress: Progress; subject: Subject }
   return (
     <section className="learn-game" aria-label={t('game')}>
       <div className="learn-game-level">
-        <span className="learn-level-chip">{t('game.level', { n: String(level) })}</span>
-        <Meter
-          done={earned - from}
-          total={to - from}
-          label={t('game.points', { points: String(earned), left: String(to - earned), next: String(level + 1) })}
-        />
+        <span className="learn-game-level-n">{t('game.level', { n: String(level) })}</span>
+        <span className="learn-meter-bar" role="progressbar" aria-valuemin={from} aria-valuemax={to} aria-valuenow={earned} aria-label={t('game.level', { n: String(level) })}>
+          <span style={{ width: `${(100 * (earned - from)) / (to - from)}%` }} />
+        </span>
+        <span className="learn-muted">{t('game.points', { points: String(earned), left: String(to - earned), next: String(level + 1) })}</span>
       </div>
+      <ul className="learn-badge-row">
+        {all.map((badge) => {
+          const name = 'title' in badge ? local(badge.title) : t(`badge.${badge.id}`);
+          const how = 'how' in badge ? local(badge.how) : t(`badge.${badge.id}.how`);
+          return (
+            <li key={badge.id} title={`${name}: ${how}`} aria-label={`${name}: ${how}`}>
+              <BadgeSign badge={badge} />
+            </li>
+          );
+        })}
+      </ul>
       <details className="learn-badges">
-        <summary>
-          <span className="learn-badge-row" aria-hidden="true">
-            {all.map((badge) => (
-              <BadgeSign key={badge.id} badge={badge} />
-            ))}
-          </span>
-          <span className="learn-muted">{t('game.badges', { n: String(got), total: String(all.length) })}</span>
-        </summary>
+        <summary>{t('game.badges', { n: String(got), total: String(all.length) })}</summary>
         <ul>
           {all.map((badge) => (
             <li key={badge.id} className={badge.earned ? 'learn-is-earned' : undefined}>
@@ -311,7 +316,7 @@ function TopicMap({ worksheets, progress, done, game, first }: { worksheets: Wor
           );
         })}
       </div>
-      <div ref={card}>{chosenLesson && <TopicCard lesson={chosenLesson} state={stateOf(chosenLesson.family)} progress={progress} done={done} worksheets={worksheets} game={game} />}</div>
+      <div ref={card} className="learn-topic-side">{chosenLesson && <TopicCard lesson={chosenLesson} state={stateOf(chosenLesson.family)} progress={progress} done={done} worksheets={worksheets} game={game} />}</div>
     </section>
   );
 }
