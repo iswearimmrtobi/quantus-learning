@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { GRAB, layOutSpotlights, lit, placeOf, PLACED, type Box, type Moment, type Spotlight } from './spotlights';
+import { GRAB, layOutSpotlights, lit, placeOf, PLACED, PLACES, type Box, type Moment, type Spotlight } from './spotlights';
 import { useLearnT, useLocalized } from './texts';
 
 const sameBoxes = (a: (Box | null)[], b: (Box | null)[]) =>
@@ -79,6 +79,15 @@ export function SpotlightOverlay({
     ...(checked ? (['checked'] as const) : []),
     ...(done ? (['done'] as const) : []),
   ]);
+  // A spotlight that comes up with what the learner did brings its place into view, such as the
+  // next station below the one just checked.
+  const comingUp = spotlights
+    .filter((s, k) => s.from && !hidden.includes(k) && lit(s, happened))
+    .map((s) => s.place)
+    .join();
+  useEffect(() => {
+    for (const place of comingUp ? comingUp.split(',') : []) document.querySelector(PLACES[place as keyof typeof PLACES])?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [comingUp]);
   const laid = layOutSpotlights(
     places.map((p, k) => (hidden.includes(k) || !lit(spotlights[k], happened) ? null : p)),
     sizes,
