@@ -177,7 +177,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         {
           id: 'half',
           text: { en: 'Half the voltage of the source, one wire each way', de: 'Die halbe Spannung der Quelle, je Draht die Hälfte' },
-          why: { en: 'The wires hold nothing back, so nothing drops across them: the voltage is shared only by what holds the current back.', de: 'Die Drähte hemmen nichts, also fällt an ihnen nichts ab: Die Spannung teilt sich nur auf, was den Strom hemmt.' },
+          why: { en: 'The wires hold nothing back, so nothing drops across them: the voltage is shared only by what holds the current back.', de: 'Die Drähte hemmen nichts, also fällt an ihnen nichts ab: Die Spannung teilt sich nur auf das auf, was den Strom hemmt.' },
         },
         {
           id: 'length',
@@ -221,7 +221,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
     placeholder: PLACEHOLDER.current,
     cards: ['circuit'],
     hints: [
-      { text: { en: 'Where could the current go on its way round, other than on?', de: 'Wohin könnte der Strom auf seinem Weg im Kreis abbiegen?' } },
+      { text: { en: 'Where could the current turn off on its way round?', de: 'Wohin könnte der Strom auf seinem Weg im Kreis abbiegen?' } },
       { text: { en: 'Nowhere: the loop has no branch, so the same current flows through every part.', de: 'Nirgendwohin: Der Kreis hat keinen Abzweig, also fließt durch jedes Teil derselbe Strom.' }, card: 'circuit' },
       { text: { en: 'The current measured in the line.', de: 'Der Strom, der in der Leitung gemessen wurde.' } },
     ],
