@@ -103,8 +103,8 @@ export function makeDrawing(random: Random): Worksheet {
     level: 3,
     spotlights: {
       draw: [
-        { place: 'palette', text: { en: 'Drag the parts from here.', de: 'Zieh die Bauteile von hier ins Bild.' } },
-        { place: 'canvas', text: { en: 'Build the circuit here: a wire runs from terminal to terminal.', de: 'Baue die Schaltung hier: Eine Leitung geht von Klemme zu Klemme.' } },
+        { place: 'palette', until: 'grabbed', text: { en: 'Drag the parts from here.', de: 'Zieh die Bauteile von hier ins Bild.' } },
+        { place: 'canvas', from: 'placed', text: { en: 'Build the circuit here: a wire runs from terminal to terminal.', de: 'Baue die Schaltung hier: Eine Leitung geht von Klemme zu Klemme.' } },
       ],
     },
   };
