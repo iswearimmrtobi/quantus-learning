@@ -1787,10 +1787,10 @@ body {
   font-weight: 600;
 }
 
-/* The start page: as wide as a screen allows a map to be read. */
+/* The start page: the whole width of the screen. */
 .learn-lessons.learn-start {
-  max-width: 1180px;
-  padding: 24px 32px;
+  max-width: none;
+  padding: 24px 40px;
 }
 .learn-start-head p {
   margin: 0 0 12px;
@@ -1821,7 +1821,7 @@ body {
 
 /* The path as cards side by side: the first, where to go on, stands out. */
 .learn-start .learn-path ul {
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   margin: 20px 0 8px;
 }
 .learn-start .learn-path a {
@@ -1852,7 +1852,7 @@ body {
 
 /* The Einführung's tab: its lessons as cards. */
 .learn-start .learn-intro-list {
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   margin-top: 20px;
 }
 .learn-start .learn-intro-list a {
@@ -1894,7 +1894,7 @@ body {
 .learn-app .learn-map-node {
   position: absolute;
   transform: translateX(-50%);
-  width: min(220px, calc(100% / var(--learn-map-cols) - 16px));
+  width: min(260px, calc(100% / var(--learn-map-cols) - 24px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -2004,6 +2004,9 @@ body {
   }
   .learn-map-lines {
     display: none;
+  }
+  .learn-lessons.learn-start {
+    padding: 20px;
   }
   .learn-app .learn-map-node {
     position: static;
