@@ -2855,6 +2855,51 @@ body {
   background: var(--learn-paper);
   font-size: 0.85rem;
 }
+/* The Map lab (debug mode): its settings over the map, where the path and progress float on the real one. */
+.learn-maplab-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 260px;
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--learn-radius-lg);
+  background: color-mix(in srgb, var(--learn-paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  font-size: 0.9rem;
+}
+.learn-maplab-panel p {
+  margin: 0;
+}
+.learn-maplab-seed {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.learn-maplab-seed input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, monospace;
+}
+.learn-maplab-slider {
+  display: grid;
+  gap: 2px;
+}
+.learn-maplab-slider span {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 720px) {
+  .learn-maplab-panel {
+    top: auto;
+    bottom: 8px;
+    left: 64px;
+    right: 8px;
+    width: auto;
+  }
+}
 .learn-world-sheet {
   position: absolute;
   left: 8px;

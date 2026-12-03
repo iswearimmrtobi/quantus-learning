@@ -4,7 +4,8 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 /**
  * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&level=…&aids=…`, or
  * the start page for anything else: of the subject `#/subject/<id>` names, else of the first; with
- * `/introduction` after it (`#/introduction` for the first), its tab of the Einführung.
+ * `/introduction` after it (`#/introduction` for the first), its tab of the Einführung; with
+ * `/map-lab`, the Map lab (debug mode: a world of made-up topics, for trying the map generator).
  * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed
  * without it); `level` (1–4) and `aids` (the aids that are on, by name, comma-separated, or
  * `none`) override the settings, so a link can fix them, e.g. for a test.
@@ -12,7 +13,10 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * `#/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
  * letter of the part's tab it opens on.
  */
-export type Route = { kind: 'lessons'; subject?: string; tab?: 'introduction' } | Task;
+export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | Task;
+
+/** A tab of the start page besides the subject's own. */
+export type StartTab = 'introduction' | 'map-lab';
 
 /** A worksheet or an exam, as its link gives it. */
 export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
@@ -21,11 +25,11 @@ const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
-  const start = /^(?:\/subject\/([^/]+))?(\/introduction)?\/?$/.exec(path);
+  const start = /^(?:\/subject\/([^/]+))?(?:\/(introduction|map-lab))?\/?$/.exec(path);
   if (start && (start[1] || start[2])) {
     const route: Route = { kind: 'lessons' };
     if (start[1]) route.subject = decodeURIComponent(start[1]);
-    if (start[2]) route.tab = 'introduction';
+    if (start[2]) route.tab = start[2] as StartTab;
     return route;
   }
   const match = /^\/(lesson|exam)\/([^/]+)\/?$/.exec(path);

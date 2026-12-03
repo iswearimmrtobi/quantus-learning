@@ -68,3 +68,43 @@ describe('the start page', () => {
     expect(host.querySelector('.learn-map')).not.toBeNull();
   });
 });
+
+describe('the Map lab', () => {
+  /** Sets a range or text input as the learner would. */
+  const set = (input: HTMLInputElement, value: string) => {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    act(() => {
+      setter.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+
+  it('is a tab only in debug mode', () => {
+    show({ view: 'map', onView() {}, debug: true });
+    expect(host.querySelector('a[href="#/map-lab"]')).not.toBeNull();
+    host.remove();
+    show({ view: 'map', onView() {} });
+    expect(host.querySelector('a[href="#/map-lab"]')).toBeNull();
+    host.remove();
+    show({ tab: 'map-lab' });
+    expect(host.querySelector('.learn-maplab-panel')).toBeNull();
+  });
+
+  it('draws as many topics as the slider says, and another world for another seed', () => {
+    show({ tab: 'map-lab', debug: true });
+    const [topics] = host.querySelectorAll<HTMLInputElement>('.learn-maplab-slider input[type=range]');
+    expect(host.querySelectorAll('button.learn-world-marker')).toHaveLength(13);
+    set(topics, '30');
+    expect(host.querySelectorAll('button.learn-world-marker')).toHaveLength(30);
+    const art = host.querySelector('.learn-world-art')!.innerHTML;
+    set(host.querySelector<HTMLInputElement>('.learn-maplab-seed input')!, 'another');
+    expect(host.querySelector('.learn-world-art')!.innerHTML).not.toBe(art);
+  });
+
+  it('marks topics done with its slider', () => {
+    show({ tab: 'map-lab', debug: true });
+    const done = host.querySelectorAll<HTMLInputElement>('.learn-maplab-slider input[type=range]')[3];
+    set(done, '5');
+    expect(host.querySelectorAll('button.learn-world-marker.learn-is-done')).toHaveLength(5);
+  });
+});

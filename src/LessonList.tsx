@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import type { ExamGenerator } from './exam/model';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
-import { routeHash } from './route';
+import { routeHash, type StartTab } from './route';
 import { SUBJECTS, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
@@ -15,6 +15,7 @@ import type { StartView } from './settings';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
 import { worldInput } from './world/seed';
 import { makeScene } from './world/styles';
+import { MapLab } from './world/MapLab';
 import { WorldMap } from './world/WorldMap';
 
 /**
@@ -32,19 +33,20 @@ export function LessonList({
 }: {
   subject: Subject;
   game: boolean;
-  tab?: 'introduction';
+  tab?: StartTab;
   view?: StartView;
   onView?(view: StartView): void;
   /** Whether a topic may be started before those it builds on are done. */
   free?: boolean;
   debug?: boolean;
 }) {
-  if (tab === 'introduction') return <IntroductionTab subject={subject} />;
+  if (tab === 'introduction') return <IntroductionTab subject={subject} debug={debug} />;
+  if (tab === 'map-lab' && debug) return <MapLab subject={subject} tabs={<SubjectTabs current={subject} tab="map-lab" debug />} />;
   const toggle = game && onView ? <ViewToggle view={view} onView={onView} /> : null;
   return game && view === 'map' ? (
     <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} free={free} />
   ) : (
-    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} free={free} list={game} />
+    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} free={free} list={game} debug={debug} />
   );
 }
 
@@ -111,7 +113,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
   return (
     <nav className="learn-start learn-start-world" aria-label={t('lessons')}>
       <h1 className="learn-sr-only">{local(subject.title)}</h1>
-      <SubjectTabs current={subject} extra={toggle} />
+      <SubjectTabs current={subject} extra={toggle} debug={debug} />
       <div className="learn-world-stage">
         <WorldMap
           subject={subject.id}
@@ -163,7 +165,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
  * progress and the topic chosen on the map. Narrow, one column: the path and the progress first,
  * the topic chosen under the map.
  */
-function SubjectPage({ subject, game, toggle, free, list }: { subject: Subject; game: boolean; toggle?: ReactNode; free: boolean; list: boolean }) {
+function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Subject; game: boolean; toggle?: ReactNode; free: boolean; list: boolean; debug: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -185,7 +187,7 @@ function SubjectPage({ subject, game, toggle, free, list }: { subject: Subject; 
   }, [chosen]);
   return (
     <nav className="learn-start" aria-label={t('lessons')}>
-      <SubjectTabs current={subject} extra={toggle} />
+      <SubjectTabs current={subject} extra={toggle} debug={debug} />
       <div className="learn-start-grid">
         <div className="learn-start-main">
           <header className="learn-start-lead">
@@ -243,7 +245,7 @@ function SubjectPage({ subject, game, toggle, free, list }: { subject: Subject; 
 }
 
 /** The Einführung of a subject, a tab of its own: how to work here, one lesson per kind of interaction. */
-function IntroductionTab({ subject }: { subject: Subject }) {
+function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -251,7 +253,7 @@ function IntroductionTab({ subject }: { subject: Subject }) {
   const done = familiesDone(progress, introduction);
   return (
     <nav className="learn-start" aria-label={t('introduction')}>
-      <SubjectTabs current={subject} tab="introduction" />
+      <SubjectTabs current={subject} tab="introduction" debug={debug} />
       <div className="learn-start-scroll">
         <header className="learn-start-lead">
           <h1 className="learn-sr-only">{t('introduction')}</h1>
@@ -283,10 +285,10 @@ function IntroductionTab({ subject }: { subject: Subject }) {
 }
 
 /**
- * The tabs above the start page: the Einführung of the subject shown, then every subject. Links,
- * so each has its own address.
+ * The tabs above the start page: the Einführung of the subject shown, then every subject, and in
+ * debug mode the Map lab. Links, so each has its own address.
  */
-function SubjectTabs({ current, tab, extra }: { current: Subject; tab?: 'introduction'; extra?: ReactNode }) {
+function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject; tab?: StartTab; extra?: ReactNode; debug?: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -307,6 +309,11 @@ function SubjectTabs({ current, tab, extra }: { current: Subject; tab?: 'introdu
           {local(subject.title)}
         </a>
       ))}
+      {debug && (
+        <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
+          {t('maplab')}
+        </a>
+      )}
       {extra && <span className="learn-subjects-extra">{extra}</span>}
     </div>
   );
