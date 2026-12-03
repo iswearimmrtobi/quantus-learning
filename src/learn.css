@@ -1856,56 +1856,88 @@ body {
   margin-top: 16px;
 }
 
-/* Cards in a grid of equal columns: the path, the Einführung, the exams. A single card keeps its column's width. */
-.learn-card-grid,
-.learn-start .learn-intro-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 16px;
-}
-.learn-start .learn-intro-list {
-  margin-top: 24px;
-}
-.learn-card-grid a,
-.learn-card-locked,
-.learn-intro-list a,
-.learn-path-list a {
+/*
+ * A card: the Einführung, the exams, the path, the topics on the map. Its label, title and note;
+ * done in green, waiting dashed, the one to go on with in blue.
+ */
+.learn-app .learn-card {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  height: 100%;
-  min-height: 104px;
   box-sizing: border-box;
-  padding: 14px 16px;
+  padding: 12px 14px;
   border: 1px solid var(--learn-line);
   border-radius: var(--learn-radius);
   background: var(--learn-sheet);
   color: inherit;
+  font: inherit;
+  text-align: left;
   text-decoration: none;
 }
-.learn-card-grid a:hover,
-.learn-intro-list a:hover,
-.learn-path-list a:hover {
+.learn-app :is(a, button).learn-card:hover {
   border-color: var(--learn-ink);
 }
-.learn-card-locked {
+.learn-app .learn-card.learn-is-done {
+  border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
+  background: color-mix(in srgb, var(--learn-green) 6%, var(--learn-sheet));
+}
+.learn-app .learn-card.learn-is-waiting {
   border-style: dashed;
   background: none;
   color: var(--learn-muted);
 }
-.learn-card-kind {
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--learn-muted);
+.learn-app .learn-card.learn-is-current {
+  border-color: var(--learn-blue);
+  box-shadow: inset 0 0 0 1px var(--learn-blue);
+  background: color-mix(in srgb, var(--learn-blue) 7%, var(--learn-sheet));
+}
+.learn-card.learn-is-current .learn-label {
+  color: var(--learn-blue);
 }
 .learn-card-title {
   font-weight: 500;
 }
 .learn-card-note {
   font-size: 0.85rem;
+  line-height: 1.3;
   color: var(--learn-muted);
+}
+.learn-clamp-3,
+.learn-clamp-4 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.learn-clamp-3 {
+  -webkit-line-clamp: 3;
+}
+.learn-clamp-4 {
+  -webkit-line-clamp: 4;
+}
+
+/* A small heading in capitals: a panel's title, a card's kind. */
+.learn-app .learn-label {
+  margin: 0;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--learn-muted);
+}
+
+/* Cards in a grid: every card as large as the others, however wide the column holding them. */
+.learn-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 240px);
+  gap: 16px;
+}
+.learn-card-grid .learn-card {
+  height: 100%;
+  min-height: 120px;
+}
+.learn-start-lead + .learn-card-grid {
+  margin-top: 24px;
 }
 .learn-path {
   display: grid;
@@ -1915,23 +1947,8 @@ body {
   display: grid;
   gap: 8px;
 }
-.learn-start .learn-path-list a {
-  min-height: 0;
-  padding: 12px 14px;
-}
 .learn-path-list .learn-bar {
   margin-top: 6px;
-}
-.learn-path-list a.learn-path-main {
-  border-color: var(--learn-blue);
-  box-shadow: inset 0 0 0 1px var(--learn-blue);
-  background: color-mix(in srgb, var(--learn-blue) 7%, var(--learn-paper));
-}
-.learn-path-list a.learn-path-main .learn-card-kind {
-  color: var(--learn-blue);
-}
-.learn-intro-list .learn-is-done a {
-  border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
 }
 .learn-tick {
   color: var(--learn-green);
@@ -1983,20 +2000,11 @@ body {
   border-radius: var(--learn-radius);
   background: var(--learn-paper);
 }
-.learn-start .learn-panel-title {
-  margin: 0;
-  font-family: inherit;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--learn-muted);
-}
-.learn-level {
+.learn-game-level {
   display: grid;
   gap: 6px;
 }
-.learn-level-next {
+.learn-game-level-next {
   font-size: 0.8rem;
 }
 .learn-badges {
@@ -2199,53 +2207,22 @@ body {
 .learn-app .learn-map-node {
   position: absolute;
   transform: translateX(-50%);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 6px;
-  padding: 12px 14px;
   overflow: hidden;
-  text-align: left;
   line-height: 1.2;
-  background: var(--learn-paper);
   cursor: pointer;
 }
 .learn-map-code {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  font-size: 0.75rem;
-  color: var(--learn-muted);
   font-variant-numeric: tabular-nums;
 }
-.learn-map-title {
-  font-size: 0.95rem;
-  font-weight: 500;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.learn-map-summary {
-  font-size: 0.8rem;
-  line-height: 1.3;
-  color: var(--learn-muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.learn-app .learn-map-node.learn-is-done {
-  border-color: color-mix(in srgb, var(--learn-green) 60%, var(--learn-line));
-  background: color-mix(in srgb, var(--learn-green) 6%, var(--learn-paper));
+/* Waiting, a node still covers the lines under it. */
+.learn-app .learn-map-node.learn-is-waiting {
+  background: var(--learn-paper);
 }
 .learn-app .learn-map-node.learn-is-open {
   border-color: var(--learn-blue);
-}
-.learn-app .learn-map-node.learn-is-waiting {
-  border-style: dashed;
-  color: var(--learn-muted);
 }
 .learn-app .learn-map-node[aria-pressed='true'] {
   border-style: solid;
@@ -2300,6 +2277,9 @@ body {
 @media (max-width: 600px) {
   .learn-start {
     padding: 16px 16px 0;
+  }
+  .learn-card-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
   .learn-map {
     height: auto !important;

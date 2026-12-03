@@ -112,11 +112,11 @@ function IntroductionTab({ subject }: { subject: Subject }) {
           <p>{t('introduction.intro')}</p>
           <Bar done={done.size} total={introduction.length} label={t('introduction.count', { done: String(done.size), total: String(introduction.length) })} />
         </header>
-        <ul className="learn-intro-list">
+        <ul className="learn-card-grid">
           {introduction.map((lesson) => (
-            <li key={lesson.id} className={done.has(lesson.family) ? 'learn-is-done' : undefined}>
-              <a href={routeHash({ kind: 'lesson', id: lesson.id })}>
-                <span className="learn-card-kind">
+            <li key={lesson.id}>
+              <a href={routeHash({ kind: 'lesson', id: lesson.id })} className={done.has(lesson.family) ? 'learn-card learn-is-done' : 'learn-card'}>
+                <span className="learn-label">
                   {lesson.family}
                   {done.has(lesson.family) && (
                     <span className="learn-tick" aria-label={t('topic.done')}>
@@ -192,13 +192,13 @@ function ProgressPanel({ progress, subject, done, game }: { progress: Progress; 
   const how = (badge: Badge) => ('how' in badge ? local(badge.how) : t(`badge.${badge.id}.how`));
   return (
     <section className="learn-panel learn-progress-panel" aria-label={t('start.progress')}>
-      <h2 className="learn-panel-title">{t('start.progress')}</h2>
+      <h2 className="learn-label">{t('start.progress')}</h2>
       <Bar done={done} total={total} label={t('lessons.topics')} value={`${done} / ${total}`} />
       {game && (
         <>
-          <div className="learn-level">
+          <div className="learn-game-level">
             <Bar done={earned - from} total={to - from} tone="amber" label={t('game.level', { n: String(level) })} value={t('game.pointsOf', { points: String(earned), to: String(to) })} />
-            <span className="learn-muted learn-level-next">{t('game.toNext', { left: String(to - earned), next: String(level + 1) })}</span>
+            <span className="learn-muted learn-game-level-next">{t('game.toNext', { left: String(to - earned), next: String(level + 1) })}</span>
           </div>
           <Badges all={all} name={name} how={how} />
         </>
@@ -281,12 +281,12 @@ function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
         : local(lesson(step.lesson).summary);
   return (
     <section className="learn-path" aria-label={t('path')}>
-      <h2 className="learn-panel-title">{t('path')}</h2>
+      <h2 className="learn-label">{t('path')}</h2>
       <ul className="learn-path-list">
         {steps.map((step, i) => (
           <li key={`${step.kind}:${step.lesson}`}>
-            <a href={link(step)} className={i === 0 ? 'learn-path-main' : undefined}>
-              <span className="learn-card-kind">{t(`path.${step.kind}`)}</span>
+            <a href={link(step)} className={i === 0 ? 'learn-card learn-is-current' : 'learn-card'}>
+              <span className="learn-label">{t(`path.${step.kind}`)}</span>
               <span className="learn-card-title">
                 {lesson(step.lesson).family} {local(lesson(step.lesson).title)}
               </span>
@@ -301,8 +301,8 @@ function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
         ))}
         {practice.length > 0 && (
           <li>
-            <a href={routeHash({ kind: 'lesson', id: PRACTICE_ID, from: practice })}>
-              <span className="learn-card-kind">{t('path.practice')}</span>
+            <a href={routeHash({ kind: 'lesson', id: PRACTICE_ID, from: practice })} className="learn-card">
+              <span className="learn-label">{t('path.practice')}</span>
               <span className="learn-card-title">{t('practice')}</span>
               <span className="learn-card-note">{t('practice.note', { families: practice.join(', ') })}</span>
             </a>
@@ -388,21 +388,21 @@ function TopicMap({
           <button
             key={n.family}
             type="button"
-            className={`learn-map-node learn-is-${state}`}
+            className={`learn-card learn-map-node learn-is-${state}`}
             style={{ left: `${n.x * 100}%`, top: n.row * ROW, width: NODE, height: NODE }}
             aria-pressed={chosen === n.family}
             aria-label={`${n.family} ${local(lesson.title)}: ${t(`topic.${state}`)}`}
             onClick={() => onChoose(n.family)}
           >
-            <span className="learn-map-code">
+            <span className="learn-label learn-map-code">
               <span>
                 {n.family}
                 {state === 'done' && <span className="learn-tick"> ✓</span>}
               </span>
               {game && earned > 0 && <Stars n={earned} />}
             </span>
-            <span className="learn-map-title">{local(lesson.title)}</span>
-            {NODE >= NODE_SUMMARY && <span className="learn-map-summary">{local(lesson.summary)}</span>}
+            <span className="learn-card-title learn-clamp-3">{local(lesson.title)}</span>
+            {NODE >= NODE_SUMMARY && <span className="learn-card-note learn-clamp-4">{local(lesson.summary)}</span>}
           </button>
         );
       })}
@@ -458,7 +458,7 @@ function TopicCard({
   return (
     <section ref={ref} className={`learn-panel learn-topic learn-is-${state}`} aria-live="polite">
       <div className="learn-topic-meta">
-        <span className="learn-panel-title">{lesson.family}</span>
+        <span className="learn-label">{lesson.family}</span>
         <span className={`learn-topic-state learn-is-${state}`}>{t(`topic.${state}`)}</span>
         {game && <Stars n={earned} />}
       </div>
@@ -511,7 +511,7 @@ function ExamLinks({ exams, worksheets, done }: { exams: ExamGenerator[]; worksh
         const waiting = examWaitsFor(exam.families, done, worksheets);
         const body = (
           <>
-            <span className="learn-card-kind">{t('exams.kind')}</span>
+            <span className="learn-label">{t('exams.kind')}</span>
             <span className="learn-card-title">{local(exam.title)}</span>
             <span className="learn-card-note">
               {waiting.length ? t('exams.locked', { families: waiting.join(', ') }) : t('exams.uses', { families: exam.families.join(', ') })}
@@ -521,11 +521,13 @@ function ExamLinks({ exams, worksheets, done }: { exams: ExamGenerator[]; worksh
         return (
           <li key={exam.id}>
             {waiting.length ? (
-              <span className="learn-card-locked" aria-disabled="true">
+              <span className="learn-card learn-is-waiting" aria-disabled="true">
                 {body}
               </span>
             ) : (
-              <a href={routeHash({ kind: 'exam', id: exam.id })}>{body}</a>
+              <a href={routeHash({ kind: 'exam', id: exam.id })} className="learn-card">
+                {body}
+              </a>
             )}
           </li>
         );
