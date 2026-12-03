@@ -250,11 +250,11 @@ page is built per subject now so those need no rewrite.
       start page shows its subject under a tab each; `#/subject/<id>`
 - [x] 17.2 A line on what each lesson teaches (`summary`), en/de
 - [x] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
-- [ ] 17.4 The start page
-  - [ ] The path on top; the map below it, done, offered and waiting told apart; a topic chosen
+- [x] 17.4 The start page
+  - [x] The path on top; the map below it, done, offered and waiting told apart; a topic chosen
         shows its line, what it builds on, Start and the switch "done"
-  - [ ] The Einführung first for a newcomer, then folded to one line with its count
-  - [ ] Phone: the map as a list by row
+  - [x] The Einführung first for a newcomer, then folded to one line with its count
+  - [x] Phone: the map as a list by row
 - [ ] 17.5 The setting "Stars, level and badges" (on by default), off: none of them anywhere
 - [ ] 17.6 Stars: ★ a worksheet finished, ★★ one with no station missed, ★★★ three with none
       missed; `clean` counted per lesson, read from `missed` for progress saved before; tests

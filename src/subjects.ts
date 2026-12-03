@@ -12,6 +12,8 @@ import { INTRODUCTION, WORKSHEETS } from './worksheets';
 export interface Subject {
   id: string;
   title: Localized;
+  /** A line or two under the title on its start page: what the subject covers. */
+  intro: Localized;
   introduction: WorksheetGenerator[];
   worksheets: WorksheetGenerator[];
   exams: ExamGenerator[];
@@ -20,6 +22,10 @@ export interface Subject {
 export const ELECTRICAL: Subject = {
   id: 'electrical',
   title: { en: 'Electrical engineering', de: 'Elektrotechnik' },
+  intro: {
+    en: "From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.",
+    de: 'Vom Ohmschen Gesetz bis zur Ersatzquelle, an echten Schaltungen. Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine.',
+  },
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,

@@ -320,24 +320,6 @@ body {
   color: inherit;
   text-decoration: none;
 }
-/* A lesson: its link, and beside it the switch that marks it done by hand. */
-.learn-lessons .learn-lesson {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.learn-lessons .learn-lesson a {
-  flex: 1;
-}
-.learn-lessons .learn-mark {
-  flex: none;
-  width: 9em;
-  margin: 0;
-  font-size: 0.85rem;
-}
-.learn-lessons .learn-mark.learn-done {
-  color: var(--learn-green);
-}
 .learn-lessons a:hover {
   border-color: var(--learn-ink);
 }
@@ -353,14 +335,6 @@ body {
 .learn-lessons h2 {
   margin: 24px 0 4px;
   font-size: 1.15rem;
-}
-/* The learning path above the list: the step's kind over the lesson it leads to. */
-.learn-lessons .learn-path a {
-  flex-direction: column;
-  gap: 2px;
-}
-.learn-lessons .learn-path a.learn-path-main {
-  border-color: var(--learn-ink);
 }
 .learn-path-kind {
   font-size: 0.8rem;
@@ -1811,4 +1785,257 @@ body {
   border-bottom-color: var(--learn-paper);
   color: inherit;
   font-weight: 600;
+}
+
+/* The start page: wider than a list, for the map. */
+.learn-lessons.learn-start {
+  max-width: 820px;
+}
+.learn-start-head p {
+  margin: 0 0 12px;
+  max-width: 60ch;
+}
+/* A slim bar of how much is done, with its line beside it. */
+.learn-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+.learn-meter-bar {
+  display: block;
+  flex: 0 0 160px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--learn-sheet);
+  box-shadow: inset 0 0 0 1px var(--learn-line);
+  overflow: hidden;
+}
+.learn-meter-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--learn-green);
+  transition: width 0.3s;
+}
+
+/* The path as cards side by side: the first, where to go on, stands out. */
+.learn-start .learn-path ul {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  margin: 20px 0 8px;
+}
+.learn-start .learn-path a {
+  height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}
+.learn-start .learn-path a.learn-path-main {
+  border: 2px solid var(--learn-blue);
+  background: color-mix(in srgb, var(--learn-blue) 7%, var(--learn-paper));
+}
+.learn-start .learn-path a.learn-path-main .learn-path-kind {
+  color: var(--learn-blue);
+}
+.learn-start .learn-path a.learn-path-main::after {
+  content: '→';
+  align-self: flex-end;
+  margin-top: auto;
+  color: var(--learn-blue);
+  font-weight: 700;
+}
+.learn-start .learn-path .learn-meter-bar {
+  flex: none;
+  margin-top: 4px;
+}
+
+/* The Einführung: open for a newcomer, else one line with its count. */
+.learn-intro {
+  margin-top: 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-intro summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+}
+.learn-intro-title {
+  font-family: 'Barlow Semi Condensed', Barlow, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.learn-intro > p {
+  margin: 8px 0 0;
+}
+.learn-start .learn-intro-list {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+.learn-start .learn-intro-list a {
+  height: 100%;
+  box-sizing: border-box;
+}
+.learn-tick {
+  color: var(--learn-green);
+  font-weight: 700;
+}
+.learn-intro-list .learn-is-done a {
+  border-color: color-mix(in srgb, var(--learn-green) 50%, var(--learn-line));
+}
+
+/* The map of the topics: nodes placed by row and across, the lines drawn under them. */
+.learn-map {
+  position: relative;
+  margin: 16px 0 12px;
+}
+.learn-map-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.learn-map-line {
+  fill: none;
+  stroke: var(--learn-line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.learn-map-line.learn-is-done {
+  stroke: color-mix(in srgb, var(--learn-green) 70%, var(--learn-line));
+  stroke-dasharray: none;
+  stroke-width: 2;
+}
+.learn-app .learn-map-node {
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(168px, calc(100% / var(--learn-map-cols) - 12px));
+  height: 64px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.2;
+  background: var(--learn-paper);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.learn-map-code {
+  font-size: 0.8rem;
+  color: var(--learn-muted);
+  font-variant-numeric: tabular-nums;
+}
+.learn-map-title {
+  font-size: 0.9rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.learn-app .learn-map-node.learn-is-done {
+  border-color: color-mix(in srgb, var(--learn-green) 60%, var(--learn-line));
+  background: color-mix(in srgb, var(--learn-green) 6%, var(--learn-paper));
+}
+.learn-app .learn-map-node.learn-is-open {
+  border-color: var(--learn-blue);
+}
+.learn-app .learn-map-node.learn-is-waiting {
+  border-style: dashed;
+  color: var(--learn-muted);
+}
+.learn-app .learn-map-node[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-blue) 35%, transparent);
+  border-color: var(--learn-blue);
+  border-style: solid;
+}
+
+/* The topic chosen on the map. */
+.learn-topic {
+  padding: 14px 16px;
+  border: 1px solid var(--learn-line);
+  border-left: 4px solid var(--learn-blue);
+  border-radius: var(--learn-radius);
+  background: var(--learn-sheet);
+}
+.learn-topic.learn-is-done {
+  border-left-color: var(--learn-green);
+}
+.learn-topic.learn-is-waiting {
+  border-left-color: var(--learn-line);
+}
+.learn-topic header {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.learn-topic h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.15rem;
+}
+.learn-topic p {
+  margin: 6px 0;
+}
+.learn-topic-state {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--learn-blue);
+}
+.learn-topic-state.learn-is-done {
+  color: var(--learn-green);
+}
+.learn-topic-state.learn-is-waiting {
+  color: var(--learn-muted);
+}
+.learn-topic .learn-row {
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 12px;
+}
+.learn-lessons .learn-topic .learn-row a {
+  padding: 8px 16px;
+  align-items: center;
+}
+.learn-lessons .learn-topic a.learn-primary {
+  border-color: var(--learn-ink);
+}
+.learn-topic .learn-mark {
+  font-size: 0.85rem;
+}
+
+/* Narrow: the map as a list by row, without its lines. */
+@media (max-width: 600px) {
+  .learn-map {
+    height: auto !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .learn-map-lines {
+    display: none;
+  }
+  .learn-app .learn-map-node {
+    position: static;
+    transform: none;
+    width: auto;
+  }
+}
+
+/* Read out, not shown. */
+.learn-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
