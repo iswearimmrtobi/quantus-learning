@@ -45,6 +45,9 @@ export type Moment = 'grabbed' | 'placed' | 'chosen' | 'checked' | 'done';
 export const GRAB = '.learn-figure-host .schematic-palette .palette-item';
 export const PLACED = '.learn-figure-host svg.schematic-canvas .part';
 
+/** The learner's marks on the figure: arrows, junctions, loops. */
+export const MARKS = '.learn-circuit .learn-marks > *';
+
 /** Whether a tool above the figure that a spotlight points at is the one chosen. */
 export const toolChosen = (spotlights: Spotlight[], root: Document = document) =>
   spotlights.some((s) => s.place.startsWith('tool-') && !!root.querySelector(`${PLACES[s.place]}.chosen`));
@@ -57,14 +60,18 @@ export interface Spotlight {
   from?: Moment;
   /** Put away by itself once this happened. */
   until?: Moment;
+  /** Shown only once the figure has this many of the learner's marks, such as one arrow per branch. */
+  marks?: number;
 }
 
 /**
- * Whether a spotlight is up after what happened: it waits for its `from` and goes with its
- * `until`; once the answer is checked, only the ones that wait for the check or for it being right stay.
+ * Whether a spotlight is up after what happened and with `marks` of the learner's on the figure: it
+ * waits for its `from` and its number of marks and goes with its `until`; once the answer is
+ * checked, only the ones that wait for the check or for it being right stay.
  */
-export function lit(spotlight: Spotlight, happened: ReadonlySet<Moment>): boolean {
+export function lit(spotlight: Spotlight, happened: ReadonlySet<Moment>, marks = 0): boolean {
   if (spotlight.from && !happened.has(spotlight.from)) return false;
+  if (spotlight.marks && marks < spotlight.marks) return false;
   if (spotlight.until && happened.has(spotlight.until)) return false;
   if (happened.has('checked') && spotlight.from !== 'checked' && spotlight.from !== 'done') return false;
   return true;

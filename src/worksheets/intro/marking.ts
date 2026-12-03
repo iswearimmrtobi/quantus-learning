@@ -199,6 +199,8 @@ export function makeMarking(random: Random): Worksheet {
       currents: [
         { place: 'tool-current', until: 'chosen', text: { en: 'Choose this tool first.', de: 'Wähle zuerst dieses Werkzeug.' } },
         { place: 'figure', from: 'chosen', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
+        // Once each branch has its arrow: where to check it. Only here, the first check on the figure.
+        { place: 'check', marks: 3, text: { en: 'Three arrows: check them here.', de: 'Drei Pfeile: Prüfe sie hier.' } },
       ],
       voltages: [
         { place: 'tool-voltage', until: 'chosen', text: { en: 'Now this tool.', de: 'Nimm jetzt dieses Werkzeug.' } },

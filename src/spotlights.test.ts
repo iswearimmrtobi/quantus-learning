@@ -56,6 +56,13 @@ describe('lit', () => {
     expect(lit(canvas, after('grabbed', 'placed'))).toBe(true);
   });
 
+  it('waits for its number of marks on the figure', () => {
+    const check: Spotlight = { place: 'check', text, marks: 3 };
+    expect(lit(check, after(), 2)).toBe(false);
+    expect(lit(check, after(), 3)).toBe(true);
+    expect(lit(check, after('checked'), 3)).toBe(false);
+  });
+
   it('puts every spotlight away once the answer is checked, but the ones that wait for it', () => {
     const next: Spotlight = { place: 'next', text, from: 'done' };
     expect(lit(plain, after())).toBe(true);
