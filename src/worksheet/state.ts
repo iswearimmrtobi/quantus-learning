@@ -127,6 +127,12 @@ export function layOut(worksheet: Worksheet, device: Device, view?: View): Layou
 
 export const slotsOf = (layout: Layout): Slot[] => [...layout.parts.flatMap((part) => part.slots), ...layout.further];
 
+/** Optional: A11, the learner's own intermediate result. It counts for nothing and is never the station to work on. */
+export const optional = (station: Station | null) => station?.check.type === 'own';
+
+/** The stations that count: shown, and not optional. */
+export const counted = (slots: Slot[]): Slot[] => slots.filter((slot) => slot.station && !optional(slot.station));
+
 /** Done enough for what builds on it: solved, or its solution seen. */
 export const isDone = (state: StationState | undefined) => !!state && (state.solved || state.solutionShown);
 
@@ -167,7 +173,7 @@ export function checked(state: StationState, answer: Answer, verdict: Verdict): 
   };
 }
 
-/** The first station to work on: open and not done. */
+/** The first station to work on: open, not done, and not optional. */
 export function current(slots: Slot[], states: Record<string, StationState>): Slot | undefined {
-  return slots.find((slot) => statusOf(slot, slots, states) === 'open');
+  return slots.find((slot) => !optional(slot.station) && statusOf(slot, slots, states) === 'open');
 }

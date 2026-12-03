@@ -13,6 +13,9 @@ describe('protocol', () => {
     expect(rowStatus('open', 1, 0)).toBe('started');
     expect(rowStatus('open', 0, 2)).toBe('started');
     expect(rowStatus('solved', 2, 1)).toBe('solved');
+    expect(rowStatus('open', 0, 0, true)).toBe('optional');
+    expect(rowStatus('locked', 0, 0, true)).toBe('optional');
+    expect(rowStatus('solved', 0, 0, true)).toBe('solved');
   });
 
   it('writes a line per station', () => {

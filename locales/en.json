@@ -305,6 +305,7 @@
     "protocol.copied": "Copied",
     "protocol.status.open": "open",
     "protocol.status.started": "started",
+    "protocol.status.optional": "optional",
     "protocol.status.locked": "locked",
     "protocol.status.solved": "solved",
     "protocol.status.shown": "solution seen",

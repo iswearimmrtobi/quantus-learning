@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from './model';
 import { AIDS_OFF, AIDS_ON } from '../settings';
-import { checked, current, FRESH, helpOffered, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
+import { checked, counted, current, FRESH, helpOffered, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
 
 const station = (id: string, more: Partial<Station> = {}): Station => ({
   id,
@@ -137,6 +137,14 @@ describe('locks', () => {
     expect(current(slots, {})?.id).toBe('a');
     expect(current(slots, { a: solved })?.id).toBe('b');
     expect(current(slots, { a: solved, b: solved })).toBeUndefined();
+  });
+
+  it('leaves an optional station (A11) out of the count and never makes it the one to work on', () => {
+    const own = station('own', { kind: 'A11', check: { type: 'own' } });
+    const withOwn = slotsOf(layOut(sheet([station('a'), own], [station('f')]), 'desktop'));
+    expect(counted(withOwn).map((slot) => slot.id)).toEqual(['a', 'f']);
+    expect(current(withOwn, { a: solved })?.id).toBe('f');
+    expect(current(withOwn, { a: solved, f: solved })).toBeUndefined();
   });
 });
 

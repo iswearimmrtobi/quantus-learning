@@ -27,7 +27,7 @@ import { onFigure, type Variant, type Worksheet } from './worksheet/model';
 import { drawnFrames, DRAW_ID, filledDrawing, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
-import { checked, current, FRESH, helpOffered, isDone, layOut, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
+import { checked, counted, current, FRESH, helpOffered, isDone, layOut, optional, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
   worksheet: Worksheet;
@@ -202,7 +202,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   useEffect(() => {
     const first = opened.current;
     if (states === first.states && checks === first.checks && marks.own === first.own) return;
-    const shownStations = slots.flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
+    // A11 is optional: the sheet is finished without it.
+    const shownStations = counted(slots).flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
     const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
   }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, progressKey]);
@@ -503,7 +504,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                   return {
                     number: slot.number,
                     title: slot.station ? local(slot.station.title) : '',
-                    status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints),
+                    status: rowStatus(statusOf(slot, slots, states), state.tries, state.hints, optional(slot.station)),
                     tries: state.tries,
                     hints: state.hints,
                     warnings: state.warnings ?? 0,
