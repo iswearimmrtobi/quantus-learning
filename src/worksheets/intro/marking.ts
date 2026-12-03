@@ -8,7 +8,8 @@ import { writer } from '../text';
 /**
  * T3 Im Schaltbild zeichnen: the tools above the figure, one at a time. Current arrows, then
  * voltage arrows, junctions, loops, and the signs that follow from them, on a source with $R_1$
- * feeding $R_2$ and $R_3$ in parallel. At level 2, where the editor draws no aids.
+ * feeding $R_2$ and $R_3$ in parallel. At level 2, where the editor draws no aids; the learner
+ * chooses each tool.
  */
 
 export const SOURCE = 'V';
@@ -187,9 +188,10 @@ export function makeMarking(random: Random): Worksheet {
     further: [],
     cards: CARDS,
     level: 2,
+    ownTools: true,
     spotlights: {
       currents: [
-        { place: 'tool-current', text: { en: 'This tool is chosen for you.', de: 'Dieses Werkzeug ist schon gewählt.' } },
+        { place: 'tool-current', text: { en: 'Choose this tool first.', de: 'Wähle zuerst dieses Werkzeug.' } },
         { place: 'figure', text: { en: 'Drag along each part, starting on it.', de: 'Zieh entlang jedes Bauteils, auf ihm beginnend.' } },
       ],
       voltages: [

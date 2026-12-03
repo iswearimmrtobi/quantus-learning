@@ -46,6 +46,8 @@ export interface Worksheet {
   cards: InfoCard[];
   /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
   level?: Level;
+  /** The learner chooses the tools above the figure: no station takes up its own. */
+  ownTools?: boolean;
   /** The Einführung: the parts of the page each station is about, by station id, shown while it is open. */
   spotlights?: Record<string, Spotlight[]>;
   /** The Einführung: a word before the sheet, in a dialog when it opens (paragraphs split by blank lines). */

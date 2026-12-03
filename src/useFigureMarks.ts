@@ -82,7 +82,8 @@ interface Options {
 export function useFigureMarks({ worksheet, stations, active, aids, solution, elements, frames, initial }: Options) {
   const [own, setOwn] = useState<Drawing>(() => initial ?? startingDrawing(worksheet));
   const [wrong, setWrong] = useState<ReadonlySet<string>>(new Set());
-  const [tool, setTool] = useState<Tool | null>(() => toolFor(active?.check));
+  const startTool = (check: Check | undefined) => (worksheet.ownTools ? null : toolFor(check));
+  const [tool, setTool] = useState<Tool | null>(() => startTool(active?.check));
 
   const checks = stations.map((s) => s.check);
   const asked: Asked = useStable({
@@ -121,8 +122,9 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   }, []);
 
   const check: Check | undefined = active?.check;
-  // A station that asks for marks takes up its tool; the learner may choose another.
-  useEffect(() => setTool(toolFor(check)), [check]);
+  // A station that asks for marks takes up its tool, unless the sheet leaves it to the learner
+  // (then none is chosen); the learner may choose another.
+  useEffect(() => setTool(startTool(check)), [check]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /** The tools offered: all of them, but current arrows the sheet gives are not the learner's to change. */
   const givenCurrents = checks.some((c) => c.type === 'arrows' && !!c.given?.length);
