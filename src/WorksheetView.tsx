@@ -531,6 +531,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               key={openId}
               spotlights={spotlights}
               hidden={unlit[openId!] ?? []}
+              checked={!!states[openId!]?.verdict || isDone(states[openId!])}
+              done={isDone(states[openId!])}
               onHide={(k) => setUnlit((all) => ({ ...all, [openId!]: [...(all[openId!] ?? []), k] }))}
             />
           )}

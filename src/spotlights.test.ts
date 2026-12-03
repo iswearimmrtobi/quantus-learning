@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { layOutSpotlights, PADDING } from './spotlights';
+import { layOutSpotlights, lit, PADDING, type Moment, type Spotlight } from './spotlights';
 
 const WINDOW = { width: 1200, height: 800 };
 const SIZE = { width: 200, height: 50 };
@@ -39,5 +39,29 @@ describe('spotlights', () => {
 
   it('leaves out a place the page does not show', () => {
     expect(layOutSpotlights([null], [SIZE], WINDOW)).toEqual([null]);
+  });
+});
+
+describe('lit', () => {
+  const text = { en: 'x' };
+  const after = (...moments: Moment[]) => new Set(moments);
+  const plain: Spotlight = { place: 'check', text };
+
+  it('waits for its moment and goes with its end', () => {
+    const palette: Spotlight = { place: 'palette', text, until: 'grabbed' };
+    const canvas: Spotlight = { place: 'canvas', text, from: 'placed' };
+    expect(lit(palette, after())).toBe(true);
+    expect(lit(palette, after('grabbed'))).toBe(false);
+    expect(lit(canvas, after('grabbed'))).toBe(false);
+    expect(lit(canvas, after('grabbed', 'placed'))).toBe(true);
+  });
+
+  it('puts every spotlight away once the answer is checked, but the ones that wait for it', () => {
+    const next: Spotlight = { place: 'next', text, from: 'done' };
+    expect(lit(plain, after())).toBe(true);
+    expect(lit(plain, after('checked'))).toBe(false);
+    expect(lit({ ...plain, from: 'placed' }, after('placed', 'checked'))).toBe(false);
+    expect(lit(next, after('checked'))).toBe(false);
+    expect(lit(next, after('checked', 'done'))).toBe(true);
   });
 });

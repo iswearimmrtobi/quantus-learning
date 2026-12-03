@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { layOutSpotlights, placeOf, type Box, type Spotlight } from './spotlights';
+import { GRAB, layOutSpotlights, lit, placeOf, PLACED, type Box, type Moment, type Spotlight } from './spotlights';
 import { useLearnT, useLocalized } from './texts';
 
 const sameBoxes = (a: (Box | null)[], b: (Box | null)[]) =>
@@ -15,19 +15,49 @@ const boxOf = (element: Element | null): Box | null => {
  * Rectangles around parts of the page and arrows to them from short texts, drawn over everything
  * while a station of the Einführung is open. It follows the page as it scrolls, resizes and
  * changes (measured each frame) and lets clicks through, but on a text, frame or arrow: that puts
- * the one spotlight away (`hidden` holds the ones put away, by index).
+ * the one spotlight away (`hidden` holds the ones put away, by index). A spotlight also waits for,
+ * or goes with, what the learner does (`lit`): the sheet says whether the answer was checked and
+ * is done; a part grabbed from the editor's palette or placed in its drawing is seen here, once
+ * for the station open.
  */
-export function SpotlightOverlay({ spotlights, hidden, onHide }: { spotlights: Spotlight[]; hidden: number[]; onHide(k: number): void }) {
+export function SpotlightOverlay({
+  spotlights,
+  hidden,
+  onHide,
+  checked,
+  done,
+}: {
+  spotlights: Spotlight[];
+  hidden: number[];
+  onHide(k: number): void;
+  checked: boolean;
+  done: boolean;
+}) {
   const t = useLearnT();
   const local = useLocalized();
   const [places, setPlaces] = useState<(Box | null)[]>([]);
   const [sizes, setSizes] = useState<{ width: number; height: number }[]>([]);
   const [window_, setWindow] = useState({ width: window.innerWidth, height: window.innerHeight });
   const bubbles = useRef<(HTMLDivElement | null)[]>([]);
+  const [grabbed, setGrabbed] = useState(false);
+  const [placed, setPlaced] = useState(false);
+
+  useEffect(() => {
+    const grab = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest(GRAB)) setGrabbed(true);
+    };
+    document.addEventListener('pointerdown', grab, true);
+    document.addEventListener('dragstart', grab, true);
+    return () => {
+      document.removeEventListener('pointerdown', grab, true);
+      document.removeEventListener('dragstart', grab, true);
+    };
+  }, []);
 
   useEffect(() => {
     let frame = 0;
     const tick = () => {
+      if (document.querySelector(PLACED)) setPlaced(true);
       const next = spotlights.map((s) => boxOf(placeOf(s.place)));
       setPlaces((prev) => (sameBoxes(prev, next) ? prev : next));
       setWindow((prev) => (prev.width === window.innerWidth && prev.height === window.innerHeight ? prev : { width: window.innerWidth, height: window.innerHeight }));
@@ -43,8 +73,14 @@ export function SpotlightOverlay({ spotlights, hidden, onHide }: { spotlights: S
     setSizes((prev) => (prev.length === next.length && prev.every((s, k) => s.width === next[k].width && s.height === next[k].height) ? prev : next));
   }, [spotlights, places, local]);
 
+  const happened = new Set<Moment>([
+    ...(grabbed || placed ? (['grabbed'] as const) : []),
+    ...(placed ? (['placed'] as const) : []),
+    ...(checked ? (['checked'] as const) : []),
+    ...(done ? (['done'] as const) : []),
+  ]);
   const laid = layOutSpotlights(
-    places.map((p, k) => (hidden.includes(k) ? null : p)),
+    places.map((p, k) => (hidden.includes(k) || !lit(spotlights[k], happened) ? null : p)),
     sizes,
     window_,
   );

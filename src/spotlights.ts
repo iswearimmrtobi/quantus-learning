@@ -29,14 +29,40 @@ export const PLACES = {
   given: '.learn-given',
   palette: '.learn-figure-host .schematic-palette',
   canvas: '.learn-figure-host svg.schematic-canvas',
+  next: '.learn-station.closed.next',
 } as const;
 
 export type Place = keyof typeof PLACES;
+
+/**
+ * What the learner did on the station open: took a part from the editor's palette, placed one in
+ * its drawing, pressed "Prüfen", got it right (or saw the solution).
+ */
+export type Moment = 'grabbed' | 'placed' | 'checked' | 'done';
+
+/** A part taken from the palette of the editor that takes the figure's place, and one in its drawing. */
+export const GRAB = '.learn-figure-host .schematic-palette .palette-item';
+export const PLACED = '.learn-figure-host svg.schematic-canvas .part';
 
 /** A part of the page to point at while a station is open, and what to say about it. */
 export interface Spotlight {
   place: Place;
   text: Localized;
+  /** Shown only once this happened. */
+  from?: Moment;
+  /** Put away by itself once this happened. */
+  until?: Moment;
+}
+
+/**
+ * Whether a spotlight is up after what happened: it waits for its `from` and goes with its
+ * `until`; once the answer is checked, only the ones that wait for the check or for it being right stay.
+ */
+export function lit(spotlight: Spotlight, happened: ReadonlySet<Moment>): boolean {
+  if (spotlight.from && !happened.has(spotlight.from)) return false;
+  if (spotlight.until && happened.has(spotlight.until)) return false;
+  if (happened.has('checked') && spotlight.from !== 'checked' && spotlight.from !== 'done') return false;
+  return true;
 }
 
 /**
