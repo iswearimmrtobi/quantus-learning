@@ -80,11 +80,11 @@ export const CIRCUIT_CARD: InfoCard = {
     },
     {
       en: 'An ideal wire holds nothing back: both its ends are at the same potential, so no voltage lies across it. All points joined by wire are one node, at one potential.',
-      de: 'Ein idealer Draht hemmt nichts: Seine beiden Enden haben dasselbe Potential, an ihm liegt also keine Spannung. Alle Punkte, die ein Draht verbindet, sind ein Knoten mit einem Potential.',
+      de: 'Ein idealer Draht hemmt nichts: Seine beiden Enden haben dasselbe Potenzial, an ihm liegt also keine Spannung. Alle Punkte, die ein Draht verbindet, sind ein Knoten mit einem Potenzial.',
     },
     {
       en: 'A voltage is the difference of potential between two points: measured across a part, with the voltmeter beside it. A current flows through a part: measured with the ammeter in the loop, in its path.',
-      de: 'Eine Spannung ist der Potentialunterschied zwischen zwei Punkten: gemessen an einem Bauteil, mit dem Spannungsmesser daneben. Ein Strom fließt durch ein Bauteil: gemessen mit dem Strommesser im Kreis, in seinem Weg.',
+      de: 'Eine Spannung ist der Potenzialunterschied zwischen zwei Punkten: gemessen an einem Bauteil, mit dem Spannungsmesser daneben. Ein Strom fließt durch ein Bauteil: gemessen mit dem Strommesser im Kreis, in seinem Weg.',
     },
     {
       en: 'Open circuit: no current, and the whole voltage of the source lies across the gap. Short circuit: a wire across a part, which then gets no voltage; the current is held back only by what is left.',
@@ -126,7 +126,7 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
       picture: shorted,
       why: {
         en: 'Both ends of the load are joined by wire: they are at the same potential, so the load gets no voltage. The current takes the wire, a short circuit.',
-        de: 'Beide Enden der Last sind durch einen Draht verbunden: Sie haben dasselbe Potential, die Last bekommt keine Spannung. Der Strom nimmt den Draht, ein Kurzschluss.',
+        de: 'Beide Enden der Last sind durch einen Draht verbunden: Sie haben dasselbe Potenzial, die Last bekommt keine Spannung. Der Strom nimmt den Draht, ein Kurzschluss.',
       },
     },
   ];
@@ -143,7 +143,7 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
     hints: [
       { text: { en: 'Follow the current with your finger from one pole of the source. Do you get back to the other?', de: 'Folge dem Strom mit dem Finger von einem Pol der Quelle. Kommst du zum anderen zurück?' } },
       { text: { en: 'It must pass through the load on the way, and nothing may bypass it.', de: 'Auf dem Weg muss er durch die Last, und nichts darf an ihr vorbeiführen.' }, card: 'circuit' },
-      { text: { en: 'A wire across the load gives both its ends one potential.', de: 'Ein Draht über der Last gibt ihren beiden Enden ein Potential.' } },
+      { text: { en: 'A wire across the load gives both its ends one potential.', de: 'Ein Draht über der Last gibt ihren beiden Enden ein Potenzial.' } },
     ],
     solution: { en: 'Only the closed loop through the load, with nothing beside it.', de: 'Nur der geschlossene Kreis durch die Last, ohne etwas daneben.' },
   };
@@ -172,7 +172,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         {
           id: 'full',
           text: say((v) => `$${v.u}$`, (v) => `$${v.u}$`),
-          why: { en: 'That lies across the load. An ideal wire has the same potential at both ends.', de: 'Die liegt an der Last. Ein idealer Draht hat an beiden Enden dasselbe Potential.' },
+          why: { en: 'That lies across the load. An ideal wire has the same potential at both ends.', de: 'Die liegt an der Last. Ein idealer Draht hat an beiden Enden dasselbe Potenzial.' },
         },
         {
           id: 'half',
@@ -182,17 +182,17 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         {
           id: 'length',
           text: { en: 'It depends on how long the wire is', de: 'Das hängt davon ab, wie lang der Draht ist' },
-          why: { en: 'Not for an ideal wire: long or short, it has no resistance, and both ends one potential. (Real cables come later.)', de: 'Nicht bei einem idealen Draht: Lang oder kurz, er hat keinen Widerstand, und beide Enden ein Potential. (Echte Leitungen kommen später.)' },
+          why: { en: 'Not for an ideal wire: long or short, it has no resistance, and both ends one potential. (Real cables come later.)', de: 'Nicht bei einem idealen Draht: Lang oder kurz, er hat keinen Widerstand, und beide Enden ein Potenzial. (Echte Leitungen kommen später.)' },
         },
       ]),
     },
     cards: ['circuit'],
     hints: [
-      { text: { en: 'A voltage is a difference of potential between two points.', de: 'Eine Spannung ist ein Potentialunterschied zwischen zwei Punkten.' } },
-      { text: { en: 'An ideal wire holds nothing back: what potential does its other end have?', de: 'Ein idealer Draht hemmt nichts: Welches Potential hat sein anderes Ende?' }, card: 'circuit' },
+      { text: { en: 'A voltage is a difference of potential between two points.', de: 'Eine Spannung ist ein Potenzialunterschied zwischen zwei Punkten.' } },
+      { text: { en: 'An ideal wire holds nothing back: what potential does its other end have?', de: 'Ein idealer Draht hemmt nichts: Welches Potenzial hat sein anderes Ende?' }, card: 'circuit' },
       { text: { en: 'The same: both ends belong to one node.', de: 'Dasselbe: Beide Enden gehören zu einem Knoten.' } },
     ],
-    solution: { en: '$0\\,\\mathrm{V}$: both ends of an ideal wire are at the same potential.', de: '$0\\,\\mathrm{V}$: Beide Enden eines idealen Drahts haben dasselbe Potential.' },
+    solution: { en: '$0\\,\\mathrm{V}$: both ends of an ideal wire are at the same potential.', de: '$0\\,\\mathrm{V}$: Beide Enden eines idealen Drahts haben dasselbe Potenzial.' },
   };
 
   const lampVoltage: Station = {
@@ -206,7 +206,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
     cards: ['circuit'],
     hints: [
       { text: { en: 'Which points are joined to which pole of the source, by wire alone?', de: 'Welche Punkte sind allein durch Draht mit welchem Pol der Quelle verbunden?' } },
-      { text: { en: 'Each end of the load is at the potential of one pole: the wires take nothing away.', de: 'Jedes Ende der Last hat das Potential eines Pols: Die Drähte nehmen nichts weg.' }, card: 'circuit' },
+      { text: { en: 'Each end of the load is at the potential of one pole: the wires take nothing away.', de: 'Jedes Ende der Last hat das Potenzial eines Pols: Die Drähte nehmen nichts weg.' }, card: 'circuit' },
       { text: { en: 'So the load gets the whole voltage of the source.', de: 'Also bekommt die Last die ganze Spannung der Quelle.' } },
     ],
     solution: { en: '$U_L = U$: the wires take no voltage.', de: '$U_L = U$: An den Drähten fällt keine Spannung ab.' },
@@ -249,7 +249,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
           text: say((v) => `No current flows; the ${load.en} still has $${v.u}$ across it.`, (v) => `Es fließt kein Strom; an der Last liegen weiter $${v.u}$.`),
           why: {
             en: 'Without current the load holds nothing back: both its ends take the potential of the same pole. The difference now lies across the gap.',
-            de: 'Ohne Strom fällt an der Last nichts ab: Beide Enden haben das Potential desselben Pols. Der Unterschied liegt jetzt an der Unterbrechung.',
+            de: 'Ohne Strom fällt an der Last nichts ab: Beide Enden haben das Potenzial desselben Pols. Der Unterschied liegt jetzt an der Unterbrechung.',
           },
         },
         {
@@ -268,7 +268,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
     cards: ['circuit'],
     hints: [
       { text: { en: 'Can any current flow round an open loop?', de: 'Kann in einem offenen Kreis Strom fließen?' } },
-      { text: { en: 'No current: the load holds nothing back, so its ends are at the potential of one pole.', de: 'Kein Strom: An der Last fällt nichts ab, ihre Enden haben das Potential eines Pols.' }, card: 'circuit' },
+      { text: { en: 'No current: the load holds nothing back, so its ends are at the potential of one pole.', de: 'Kein Strom: An der Last fällt nichts ab, ihre Enden haben das Potenzial eines Pols.' }, card: 'circuit' },
       { text: { en: 'The two sides of the gap are joined to the two poles.', de: 'Die beiden Seiten der Unterbrechung hängen an den beiden Polen.' } },
     ],
     solution: { en: 'No current; the voltage of the source lies across the gap.', de: 'Kein Strom; die Spannung der Quelle liegt an der Unterbrechung.' },
@@ -290,7 +290,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         {
           id: 'brighter',
           text: { en: 'The load works harder, since it now gets current by two ways.', de: 'Die Last arbeitet stärker, weil sie jetzt auf zwei Wegen Strom bekommt.' },
-          why: { en: 'The wire joins both ends of the load: one potential, no voltage across the load, so no current through it.', de: 'Der Draht verbindet beide Enden der Last: ein Potential, keine Spannung an der Last, also kein Strom durch sie.' },
+          why: { en: 'The wire joins both ends of the load: one potential, no voltage across the load, so no current through it.', de: 'Der Draht verbindet beide Enden der Last: ein Potenzial, keine Spannung an der Last, also kein Strom durch sie.' },
         },
         {
           id: 'same',
@@ -307,7 +307,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
     after: ['voltage'],
     cards: ['circuit'],
     hints: [
-      { text: { en: 'What potential do the two ends of the load have now?', de: 'Welches Potential haben die beiden Enden der Last jetzt?' } },
+      { text: { en: 'What potential do the two ends of the load have now?', de: 'Welches Potenzial haben die beiden Enden der Last jetzt?' } },
       { text: { en: 'The same: a wire joins them. So what voltage lies across the load?', de: 'Dasselbe: Ein Draht verbindet sie. Welche Spannung liegt dann an der Last?' }, card: 'circuit' },
       { text: { en: 'And what holds the current back now, on its way round?', de: 'Und was hemmt den Strom jetzt noch, auf seinem Weg im Kreis?' } },
     ],
@@ -390,7 +390,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
             {
               id: 'wire',
               text: { en: 'The voltmeter to the two ends of a wire.', de: 'Den Spannungsmesser an die beiden Enden eines Drahts.' },
-              why: { en: 'Both ends of a wire are at one potential: it reads $0\\,\\mathrm{V}$.', de: 'Beide Enden eines Drahts haben ein Potential: Er zeigt $0\\,\\mathrm{V}$.' },
+              why: { en: 'Both ends of a wire are at one potential: it reads $0\\,\\mathrm{V}$.', de: 'Beide Enden eines Drahts haben ein Potenzial: Er zeigt $0\\,\\mathrm{V}$.' },
             },
           ]),
         },
@@ -412,7 +412,7 @@ export const CIRCUIT: WorksheetGenerator = {
   id: 'circuit',
   family: 'B0',
   title: { en: 'The circuit', de: 'Der Stromkreis' },
-  summary: { en: 'Closed and open loop, the ideal wire and its one potential, the short circuit.', de: 'Geschlossener und offener Kreis, der ideale Draht und sein Potential, der Kurzschluss.' },
+  summary: { en: 'Closed and open loop, the ideal wire and its one potential, the short circuit.', de: 'Geschlossener und offener Kreis, der ideale Draht und sein Potenzial, der Kurzschluss.' },
   given: GIVEN,
   make: makeCircuit,
 };
