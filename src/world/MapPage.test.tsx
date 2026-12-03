@@ -55,6 +55,12 @@ describe('the start page', () => {
     expect(host.querySelectorAll('.learn-topic-list a.learn-card')).toHaveLength(ELECTRICAL.worksheets.length - locked);
   });
 
+  it('covers the map with fog, cleared around what is reached', () => {
+    show({ view: 'map', onView() {} });
+    expect(host.querySelector('.learn-w-fog-sheet')).not.toBeNull();
+    expect(host.querySelectorAll('.learn-w-hole').length).toBeGreaterThan(0);
+  });
+
   it('shows only the list without the game parts, and no toggle', () => {
     show({ game: false, view: 'map', onView() {} });
     expect(host.querySelector('.learn-world')).toBeNull();

@@ -2297,6 +2297,7 @@ body {
   --learn-w-walk-done: light-dark(#c06d12, #ffc061);
   --learn-w-shadow: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.35));
   --learn-w-cloud: light-dark(#ffffff, #3a4352);
+  --learn-w-fog: light-dark(#eef1f4, #262c36);
   --learn-w-sail: light-dark(#fffdf6, #e8e2d2);
   --learn-w-wall: light-dark(#cfc6b8, #8b8579);
   --learn-w-wall-dark: light-dark(#9d9384, #5f5a52);
@@ -2538,6 +2539,7 @@ body {
   to { stroke-dashoffset: -24; }
 }
 .learn-world-circuit .learn-w-cloud { fill: light-dark(#0d1f17, #000000); opacity: 0.55; }
+.learn-world-circuit .learn-w-fog-sheet { fill: light-dark(#14271e, #000000); }
 .learn-world-circuit .learn-w-cloud.learn-is-clear { opacity: 0; }
 .learn-world-circuit .learn-world-marker.learn-is-done .learn-world-pin {
   box-shadow: 0 0 16px 3px color-mix(in srgb, var(--learn-green) 70%, transparent);
@@ -2574,8 +2576,13 @@ body {
   to { transform: scaleX(0.75) skewY(6deg); }
 }
 
-/* The fog: clouds over what waits for topics not done yet, drifting, gone once they are. */
-.learn-w-fog {
+/* The fog of war: a sheet over all the learner has not got to, grained, cleared softly around what
+   is reached; denser clouds drift over the topics waiting, gone once they are open. */
+.learn-w-fog-sheet {
+  fill: var(--learn-w-fog);
+  pointer-events: none;
+}
+.learn-w-clouds {
   filter: blur(5px);
 }
 .learn-w-cloud {
@@ -2697,7 +2704,7 @@ body {
   color: var(--learn-muted);
 }
 .learn-world-marker.learn-is-waiting .learn-world-name {
-  opacity: 0.75;
+  opacity: 0.6;
 }
 .learn-world-note {
   font-size: 0.75rem;

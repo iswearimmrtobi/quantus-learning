@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Random } from '../generate/random';
 import { routeHash } from '../route';
 import { useLearnT } from '../texts';
@@ -52,6 +52,81 @@ function puffs(key: string): { x: number; y: number; r: number }[] {
     const far = k === 0 ? 0 : 26 + random.next() * 30;
     return { x: Math.cos(angle) * far, y: Math.sin(angle) * far * 0.7, r: 30 + random.next() * 22 };
   });
+}
+
+/** How far the fog clears around a place reached, and how far past the world's edge it reaches (to cover the open sea around it). */
+const CLEAR = 200;
+const FOG_MARGIN = 4000;
+
+/**
+ * The fog of war: one sheet over the whole world, and the open around it, with soft holes where
+ * the learner has got to: the start, the topics offered or done, the exams open, and along the
+ * walks from what is done. What waits stays under it, with a few denser clouds on top.
+ */
+function Fog({ scene, place, castles }: { scene: Scene; place: Map<string, Place>; castles: Castle[] }) {
+  const id = `fog${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const { world, box } = scene;
+  const reached = (family: string) => place.get(family)?.state !== 'waiting';
+  const done = (family: string) => place.get(family)?.state === 'done';
+  const holes: Point[] = [
+    ...(scene.start ? [scene.start] : []),
+    ...world.nodes.filter((n) => reached(n.family)),
+    ...world.exams.filter((e) => !castles.find((c) => c.id === e.id)?.waiting.length),
+  ];
+  const area = { x: box.x - FOG_MARGIN, y: box.y - FOG_MARGIN, width: box.width + 2 * FOG_MARGIN, height: box.height + 2 * FOG_MARGIN };
+  return (
+    <g className="learn-w-fog">
+      <defs>
+        <radialGradient id={`${id}-hole`}>
+          <stop offset="0.3" stopColor="#000" stopOpacity="1" />
+          <stop offset="1" stopColor="#000" stopOpacity="0" />
+        </radialGradient>
+        <filter id={`${id}-soft`} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="40" />
+        </filter>
+        <filter id={`${id}-grain`} filterUnits="userSpaceOnUse" {...area}>
+          <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves="3" seed={Math.floor(new Random(`${world.seed}|fog`).next() * 1000)} result="noise" />
+          <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.6 0 0 0 0.62" result="shade" />
+          <feComposite in="SourceGraphic" in2="shade" operator="in" />
+        </filter>
+        <mask id={`${id}-mask`} maskUnits="userSpaceOnUse" {...area}>
+          <rect {...area} fill="#fff" />
+          <g filter={`url(#${id}-soft)`}>
+            {scene.walks
+              .filter((w) => w.from === START || done(w.from))
+              .map((w) => (
+                <path key={`${w.from}-${w.to}`} d={w.d} fill="none" stroke="#000" strokeWidth={CLEAR * 0.9} strokeLinecap="round" />
+              ))}
+          </g>
+          {/* Each clearing of a few puffs, so its edge is ragged, not a circle. */}
+          {holes.map((p, i) => (
+            <g key={i} className="learn-w-hole">
+              {puffs(`${world.seed}|clear|${p.x}|${p.y}`).map((c, k) => (
+                <circle key={k} cx={p.x + c.x * 2} cy={p.y + c.y * 2} r={CLEAR * (0.7 + c.r / 100)} fill={`url(#${id}-hole)`} />
+              ))}
+            </g>
+          ))}
+        </mask>
+      </defs>
+      <rect className="learn-w-fog-sheet" {...area} mask={`url(#${id}-mask)`} filter={`url(#${id}-grain)`} />
+      <g className="learn-w-clouds">
+        {world.nodes.map((n) => (
+          <g key={n.family} className={reached(n.family) ? 'learn-w-cloud learn-is-clear' : 'learn-w-cloud'} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
+            {puffs(`${world.seed}|fog|${n.family}`).map((c, i) => (
+              <circle key={i} cx={c.x} cy={c.y} r={c.r} />
+            ))}
+          </g>
+        ))}
+        {world.exams.map((e) => (
+          <g key={e.id} className={castles.find((c) => c.id === e.id)?.waiting.length ? 'learn-w-cloud' : 'learn-w-cloud learn-is-clear'} transform={`translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})`}>
+            {puffs(`${world.seed}|fog|${e.id}`).map((c, i) => (
+              <circle key={i} cx={c.x} cy={c.y} r={c.r * 1.1} />
+            ))}
+          </g>
+        ))}
+      </g>
+    </g>
+  );
 }
 
 /** A castle for an exam: flags out once it is open, a gate shut before. */
@@ -201,22 +276,7 @@ export function WorldMap({
             const open = !castles.find((c) => c.id === e.id)?.waiting.length;
             return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} /> : <CastleArt key={e.id} p={e} open={open} />;
           })}
-          <g className="learn-w-fog">
-            {world.nodes.map((n) => (
-              <g key={n.family} className={place.get(n.family)?.state === 'waiting' ? 'learn-w-cloud' : 'learn-w-cloud learn-is-clear'} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
-                {puffs(`${world.seed}|fog|${n.family}`).map((c, i) => (
-                  <circle key={i} cx={c.x} cy={c.y} r={c.r} />
-                ))}
-              </g>
-            ))}
-            {world.exams.map((e) => (
-              <g key={e.id} className={castles.find((c) => c.id === e.id)?.waiting.length ? 'learn-w-cloud' : 'learn-w-cloud learn-is-clear'} transform={`translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})`}>
-                {puffs(`${world.seed}|fog|${e.id}`).map((c, i) => (
-                  <circle key={i} cx={c.x} cy={c.y} r={c.r * 1.1} />
-                ))}
-              </g>
-            ))}
-          </g>
+          <Fog scene={scene} place={place} castles={castles} />
         </svg>
         {scene.start && scene.style !== 'trail' && (
           <span className="learn-world-start" style={{ left: scene.start.x, top: scene.start.y }}>
