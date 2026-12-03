@@ -61,6 +61,35 @@ The figure pinned at the top (about half the height), the stations scrolling und
 On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
 the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
+## The start page as a world map
+
+With the game parts on ("Sterne, Level und Abzeichen"), a subject's start page is a world map; a
+toggle at the end of the tabs switches to the list (the topics in rows, the path and progress
+beside them), and the choice is kept in the settings. With the game parts off there is only the
+list.
+
+- **Drawn, not made by hand**: the world is generated from a seed of the subject's id, its
+  families with their English titles in catalogue order, and its exams (`src/world/seed.ts`). The
+  same lessons always give the same world; a lesson added, renamed or moved gives a new one.
+  What builds on what (`BUILDS_ON`) stays fixed: it decides which topics are joined and their
+  order along the map; the seed decides the land, the places and the shape of the ways.
+- **A style per subject** (`Subject.world`): `islands` (an island per milestone and per group grown
+  from one topic, bridges and boats between them, a harbour at the start), `trail` (roads down
+  through fields, forests and rivers, a gate at the start), `circuit` (chips on a board, traces at
+  45°, a package per milestone, a network port at the start, current along what is done).
+  Electrical engineering is `islands`. The debug setting adds a switch to preview the others.
+- **The map fills the page** under the tabs: drag to move, wheel or two fingers to zoom, arrow keys
+  and + and − when it has the focus, ⌖ back to the learner. Topics are buttons in catalogue order
+  (Tab goes through them, the map follows the focus); they keep about their size as the map zooms.
+- **Over the map**: on the right the path and the progress (level, badges), foldable, folded at
+  first on a phone; a topic chosen opens its card beside its marker (on a phone, as a sheet at the
+  bottom).
+- **Game touches**: clouds over topics and exams that wait for topics not done (their names show
+  through, they stay open to choose), cleared once they are unlocked; a spark standing on the topic
+  the learner goes on with, walking there along the ways when that changes; exams as castles
+  (processors on the board), shut until their topics are done; ways drawn on once the topic they
+  come from is done. Less motion: no walking, drifting or pulsing.
+
 ## Stations
 
 An accordion: one station is open at a time, the current one (the first not solved) by itself;

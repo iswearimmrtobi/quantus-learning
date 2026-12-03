@@ -26,7 +26,9 @@ skipped), generator tests (a sample of seeds all solve, answers in range).
 M4 the first station kinds, M5 generated tasks (B1, B4, B5, B6, B8), M6 the learner's arrows,
 junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and networks (A9, A12, A13,
 A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22), M17 the start page as a map
-of the topics, with optional stars, level and badges.
+of the topics, with optional stars, level and badges; in game mode that map is a world drawn from
+a seed of the lessons (islands, trail or circuit board per subject, design/layout.md § The start
+page as a world map).
 
 ---
 
