@@ -41,6 +41,20 @@ describe('the start page', () => {
     expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
   });
 
+  it('opens an exam card when a castle is chosen, telling what it waits for and marking those topics', () => {
+    show({ view: 'map', onView() {} });
+    act(() => host.querySelector<HTMLButtonElement>('button.learn-world-castle.learn-is-waiting')!.click());
+    const card = host.querySelector('.learn-world-card .learn-exam-card')!;
+    expect(card).not.toBeNull();
+    expect(card.querySelector('.learn-exam-topics .learn-is-waiting')).not.toBeNull();
+    expect(card.querySelector('a.learn-button')).toBeNull();
+    expect(host.querySelectorAll('.learn-world-marker.learn-is-wanted').length).toBeGreaterThan(0);
+    // A topic of the card chosen shows that topic's card instead.
+    act(() => card.querySelector<HTMLButtonElement>('.learn-exam-topics button')!.click());
+    expect(host.querySelector('.learn-exam-card')).toBeNull();
+    expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
+  });
+
   it('shows the list view as cards linking to the worksheets', () => {
     show({ view: 'list', onView() {} });
     expect(host.querySelector('.learn-world')).toBeNull();

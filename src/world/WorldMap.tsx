@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Random } from '../generate/random';
-import { routeHash } from '../route';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
@@ -156,6 +155,9 @@ export function WorldMap({
   castles,
   chosen,
   onChoose,
+  chosenExam,
+  onChooseExam,
+  examCard,
   player,
   game,
   card,
@@ -173,6 +175,11 @@ export function WorldMap({
   castles: Castle[];
   chosen?: string;
   onChoose(family: string | undefined): void;
+  /** The exam whose card is open: its topics are marked on the map. */
+  chosenExam?: string;
+  onChooseExam(id: string | undefined): void;
+  /** The chosen exam's card, shown beside its castle. */
+  examCard?: ReactNode;
   /** The family the learner goes on with. */
   player?: string;
   game: boolean;
@@ -233,13 +240,18 @@ export function WorldMap({
   }, [player, scene]);
   const tokenAt = pointOf(standing) ?? pointOf(player);
 
-  // A topic chosen glides to the left of the view, so its card has room on the right.
+  // A topic or exam chosen glides to the left of the view, so its card has room on the right.
+  const chosenCastle = chosenExam ? world.exams.find((e) => e.id === chosenExam) : undefined;
   useEffect(() => {
     const n = chosen && node.get(chosen);
     if (n && card) view.current?.centre(n, undefined, { x: -170, y: 0 });
   }, [chosen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (chosenCastle && examCard) view.current?.centre(chosenCastle, undefined, { x: -170, y: 0 });
+  }, [chosenExam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chosenNode = chosen ? node.get(chosen) : undefined;
+  const wanted = new Set(chosenCastle?.families ?? []);
   return (
     <div className={`learn-world learn-world-${scene.style}`}>
       <WorldView ref={view} box={scene.box} start={startAt} label={t('map.label')} inset={inset}>
@@ -250,7 +262,7 @@ export function WorldMap({
           viewBox={`${scene.box.x} ${scene.box.y} ${scene.box.width} ${scene.box.height}`}
           style={{ left: scene.box.x, top: scene.box.y }}
           aria-hidden="true"
-          onClick={() => onChoose(undefined)}
+          onClick={() => (onChoose(undefined), onChooseExam(undefined))}
         >
           {scene.style === 'islands' && <IslandGround scene={scene} />}
           {scene.style === 'trail' && <TrailGround scene={scene} />}
@@ -293,20 +305,21 @@ export function WorldMap({
           const castle = castles.find((c) => c.id === e.id)!;
           const open = !castle.waiting.length;
           const text = open ? t('exams.uses', { families: e.families.join(', ') }) : t('exams.locked', { families: castle.waiting.join(', ') });
-          const body = (
-            <>
+          return (
+            <button
+              key={e.id}
+              type="button"
+              className={open ? 'learn-world-castle' : 'learn-world-castle learn-is-waiting'}
+              style={{ left: e.x, top: e.y }}
+              data-x={e.x}
+              data-y={e.y}
+              aria-pressed={chosenExam === e.id}
+              aria-label={`${t('exams.kind')}: ${castle.title}. ${text}`}
+              onClick={() => onChooseExam(chosenExam === e.id ? undefined : e.id)}
+            >
               <span className="learn-world-name">{castle.title}</span>
               <span className="learn-world-note">{open ? t('exams.kind') : `🔒 ${castle.waiting.join(', ')}`}</span>
-            </>
-          );
-          return open ? (
-            <a key={e.id} className="learn-world-castle" href={routeHash({ kind: 'exam', id: e.id })} style={{ left: e.x, top: e.y }} data-x={e.x} data-y={e.y} aria-label={`${t('exams.kind')}: ${castle.title}. ${text}`}>
-              {body}
-            </a>
-          ) : (
-            <span key={e.id} className="learn-world-castle learn-is-waiting" style={{ left: e.x, top: e.y }} title={text}>
-              {body}
-            </span>
+            </button>
           );
         })}
         {world.nodes.map((n) => {
@@ -315,7 +328,7 @@ export function WorldMap({
             <button
               key={n.family}
               type="button"
-              className={`learn-world-marker learn-is-${p.state}`}
+              className={`learn-world-marker learn-is-${p.state}${wanted.has(n.family) ? ' learn-is-wanted' : ''}`}
               style={{ left: n.x, top: n.y }}
               data-x={n.x}
               data-y={n.y}
@@ -348,6 +361,11 @@ export function WorldMap({
         {card && chosenNode && (
           <div className="learn-world-card" style={{ left: chosenNode.x, top: chosenNode.y }}>
             {card}
+          </div>
+        )}
+        {examCard && chosenCastle && (
+          <div className="learn-world-card" style={{ left: chosenCastle.x, top: chosenCastle.y }}>
+            {examCard}
           </div>
         )}
       </WorldView>

@@ -16,6 +16,7 @@ import { WORLD_STYLES, type WorldStyle } from './world/scene';
 import { worldInput } from './world/seed';
 import { makeScene } from './world/styles';
 import { MapLab } from './world/MapLab';
+import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
 
 /**
@@ -94,6 +95,9 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
   const [style, setStyle] = useState<WorldStyle>(subject.world);
   const scene = useMemo(() => makeScene(style, worldInput(subject)), [style, subject]);
   const [chosen, setChosen] = useState<string>();
+  const [chosenExam, setChosenExam] = useState<string>();
+  const chooseTopic = (family: string | undefined) => (setChosen(family), family && setChosenExam(undefined));
+  const chooseExam = (id: string | undefined) => (setChosenExam(id), id && setChosen(undefined));
   const narrow = useMedia('(max-width: 720px)');
   // On a phone the panel would hide the map: folded at first.
   const [hud, setHud] = useState(() => !narrow);
@@ -110,6 +114,17 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
       onClose={() => setChosen(undefined)}
     />
   );
+  const exam = exams.find((e) => e.id === chosenExam);
+  const examCard = exam && (
+    <ExamCard
+      title={local(exam.title)}
+      topics={worksheets.filter((w) => exam.families.includes(w.family)).map((w) => ({ family: w.family, title: local(w.title), done: done.has(w.family) }))}
+      href={routeHash({ kind: 'exam', id: exam.id })}
+      onChooseTopic={chooseTopic}
+      onClose={() => setChosenExam(undefined)}
+    />
+  );
+  const sheet = card || examCard;
   return (
     <nav className="learn-start learn-start-world" aria-label={t('lessons')}>
       <h1 className="learn-sr-only">{local(subject.title)}</h1>
@@ -121,7 +136,10 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
           places={worksheets.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
           castles={exams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
           chosen={chosen}
-          onChoose={setChosen}
+          onChoose={chooseTopic}
+          chosenExam={chosenExam}
+          onChooseExam={chooseExam}
+          examCard={narrow ? undefined : examCard}
           player={player}
           game
           card={narrow ? undefined : card}
@@ -143,7 +161,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
             </div>
           )}
         </aside>
-        {narrow && card && <div className="learn-world-sheet">{card}</div>}
+        {narrow && sheet && <div className="learn-world-sheet">{sheet}</div>}
         {debug && (
           <label className="learn-world-debug">
             {t('map.style')}{' '}

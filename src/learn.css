@@ -2723,12 +2723,46 @@ body {
   transform: translate(-50%, 34px) scale(var(--mark));
   transform-origin: 50% -34px;
 }
-.learn-world-castle.learn-is-waiting {
-  cursor: default;
+.learn-app .learn-world-castle {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.learn-world-castle[aria-pressed='true'] .learn-world-name {
+  outline: 3px solid color-mix(in srgb, var(--learn-blue) 55%, transparent);
 }
 .learn-world-castle:focus-visible {
   outline: 3px solid var(--learn-blue);
   border-radius: 6px;
+}
+/* The topics of the exam whose card is open. */
+.learn-world-marker.learn-is-wanted .learn-world-pin {
+  outline: 4px dashed #e0a100;
+  outline-offset: 4px;
+  animation: learn-w-wanted 1.6s ease-in-out infinite alternate;
+}
+@keyframes learn-w-wanted {
+  to { outline-offset: 8px; }
+}
+.learn-exam-topics {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-exam-topics button {
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-align: left;
+}
+.learn-exam-topics button:hover {
+  background: color-mix(in srgb, var(--learn-blue) 10%, transparent);
+}
+.learn-exam-topics .learn-is-waiting {
+  color: var(--learn-muted);
 }
 .learn-world-start {
   padding: 1px 10px;
@@ -2956,7 +2990,8 @@ body {
   .learn-w-cloud circle,
   .learn-world-token span,
   .learn-w-castle.learn-is-open .learn-w-banner,
-  .learn-world-marker.learn-is-open .learn-world-pin {
+  .learn-world-marker.learn-is-open .learn-world-pin,
+  .learn-world-marker.learn-is-wanted .learn-world-pin {
     animation: none;
   }
 }

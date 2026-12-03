@@ -3,6 +3,7 @@ import { newSeed } from '../generate/random';
 import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
 import { problems } from './check';
+import { ExamCard } from './ExamCard';
 import { depthOrder, fakeWorld } from './fake';
 import { WORLD_STYLES, type WorldStyle } from './scene';
 import { makeScene } from './styles';
@@ -22,6 +23,9 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
   const [doneCount, setDoneCount] = useState(0);
   const [style, setStyle] = useState<WorldStyle>(subject.world);
   const [chosen, setChosen] = useState<string>();
+  const [chosenExam, setChosenExam] = useState<string>();
+  const chooseTopic = (family: string | undefined) => (setChosen(family), family && setChosenExam(undefined));
+  const chooseExam = (id: string | undefined) => (setChosenExam(id), id && setChosen(undefined));
 
   const input = useMemo(() => fakeWorld({ seed, topics, exams, milestones }), [seed, topics, exams, milestones]);
   const scene = useMemo(() => makeScene(style, input), [style, input]);
@@ -36,6 +40,7 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
   }));
   const player = depthOrder(input).find((family) => !done.has(family) && !waiting(family).length);
   const node = chosen ? scene.world.nodes.find((n) => n.family === chosen) : undefined;
+  const exam = input.exams.find((e) => e.id === chosenExam);
 
   const slider = (label: string, value: number, set: (n: number) => void, min: number, max: number) => (
     <label className="learn-maplab-slider">
@@ -57,7 +62,20 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
           places={places}
           castles={input.exams.map((e) => ({ id: e.id, title: e.id, waiting: e.families.filter((f) => !done.has(f)) }))}
           chosen={chosen}
-          onChoose={setChosen}
+          onChoose={chooseTopic}
+          chosenExam={chosenExam}
+          onChooseExam={chooseExam}
+          examCard={
+            exam && (
+              <ExamCard
+                title={exam.id}
+                topics={exam.families.map((family) => ({ family, title: family, done: done.has(family) }))}
+                href="#/map-lab"
+                onChooseTopic={chooseTopic}
+                onClose={() => setChosenExam(undefined)}
+              />
+            )
+          }
           player={player}
           game
           card={
