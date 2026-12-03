@@ -4,7 +4,7 @@ import { Random } from '../generate/random';
 import { judgeAsked } from '../worksheet/lines';
 import { loadEngineForTests } from '../test/engine';
 import { drawnAndSolved, expectAllOnPhone, expectGivenValuesOfCircuit, magnitude } from './family-tests';
-import { DEVICE, GIVEN, OHM_LAW, SOURCE } from './ohm';
+import { DEVICE, GIVEN, OHM_LAW, SCENARIOS, SOURCE } from './ohm';
 
 beforeAll(loadEngineForTests);
 
@@ -15,31 +15,44 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
     for (const seed of SEEDS) {
       const { worksheet, elements, solution } = await drawnAndSolved(OHM_LAW, seed, given);
       await expectGivenValuesOfCircuit(worksheet, elements, solution, (symbol, s) =>
-        symbol === 'u' ? valueOf(s, SOURCE, 'voltage') : valueOf(s, DEVICE, ({ i: 'current', r: 'resistance', p: 'power' } as const)[symbol as 'i']),
+        symbol === 'u' ? valueOf(s, SOURCE, 'voltage') : valueOf(s, DEVICE, ({ i: 'current', r: 'resistance' } as const)[symbol as 'i']),
       );
     }
   });
 
-  it('keeps the devices in their ranges: up to 6 A and 1.5 kW', async () => {
+  it('keeps each load’s current in its scenario’s range', async () => {
     for (const seed of SEEDS) {
+      const scenario = new Random(seed).pick(SCENARIOS);
       const { solution } = await drawnAndSolved(OHM_LAW, seed, given);
-      expect(await magnitude(valueOf(solution, DEVICE, 'current'), 'A'), seed).toBeLessThanOrEqual(6);
-      expect(await magnitude(valueOf(solution, DEVICE, 'power'), 'W'), seed).toBeLessThanOrEqual(1500);
+      const i = await magnitude(valueOf(solution, DEVICE, 'current'), 'A');
+      expect(i, seed).toBeGreaterThanOrEqual(scenario.current[0] * 0.999);
+      expect(i, seed).toBeLessThanOrEqual(scenario.current[1] * 1.001);
     }
   });
 
-  it('asks on Gesucht for the quantities it calculates, under their keys and letters', () => {
-    const worksheet = OHM_LAW.make(new Random('asked'), given);
-    const stations = worksheet.parts.flatMap((p) => p.stations);
-    const asked = stations.find((s) => s.id === 'asked')!.check;
-    if (asked.type !== 'asked') throw new Error('No A28 station "asked".');
-    const keys = { current: 'i', resistance: 'r', power: 'p' } as Record<string, string>;
-    const calculated = stations.filter((s) => s.kind === 'A10').map((s) => keys[s.id]);
-    expect(asked.quantities.map((q) => q.id)).toEqual([...calculated, 'w']);
-    const verdict = judgeAsked(asked.quantities, [...calculated.map((k) => k.toUpperCase()), 'W']);
-    expect(verdict).toMatchObject({ kind: 'right' });
-    expect(verdict).not.toHaveProperty('warnings');
+  it('asks the one of U, I, R the text does not give, and nothing of power or energy', () => {
+    for (const seed of SEEDS) {
+      const worksheet = OHM_LAW.make(new Random(seed), given);
+      const stations = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
+      const asked = stations.find((s) => s.id === 'asked')!.check;
+      if (asked.type !== 'asked') throw new Error('No A28 station "asked".');
+      const keys = { voltage: 'u', current: 'i', resistance: 'r' } as Record<string, string>;
+      const calculated = stations.filter((s) => s.kind === 'A10').map((s) => keys[s.id]);
+      expect(calculated, seed).toHaveLength(1);
+      expect(asked.quantities.map((q) => q.id), seed).toEqual(calculated);
+      expect(judgeAsked(asked.quantities, calculated.map((k) => k.toUpperCase())), seed).toMatchObject({ kind: 'right' });
+      for (const station of stations) {
+        const check = station.check;
+        if (check.type === 'value') expect(['voltage', 'current', 'resistance', undefined], station.id).toContain(check.quantity);
+        if (check.type === 'tendency') for (const q of check.quantities) expect(q.quantity, station.id).not.toBe('power');
+      }
+    }
   });
 
   it('loses no station on a phone', () => expectAllOnPhone(OHM_LAW.make(new Random('phone'), given)));
+});
+
+it('draws every scenario from some seed', () => {
+  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
+  expect(seen.size).toBe(SCENARIOS.length);
 });
