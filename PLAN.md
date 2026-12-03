@@ -249,7 +249,7 @@ page is built per subject now so those need no rewrite.
 - [x] 17.1 Subjects: `Subject` (id, title, Einführung, families, exams); one, Elektrotechnik; the
       start page shows its subject under a tab each; `#/subject/<id>`
 - [x] 17.2 A line on what each lesson teaches (`summary`), en/de
-- [ ] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
+- [x] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
 - [ ] 17.4 The start page
   - [ ] The path on top; the map below it, done, offered and waiting told apart; a topic chosen
         shows its line, what it builds on, Start and the switch "done"
