@@ -236,6 +236,31 @@ families, suggested first to a learner with no progress, and never a prerequisit
   - [x] T1–T5 point at what each station is about
 - [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
 
+## M17 Start page: a map of the topics
+
+Done when the start page invites the learner on: where to go on at the top, the topics as a map
+along what builds on what, each with a line on what it teaches, and, for those who want them,
+stars, a level and badges. Not a game app: the game parts are quiet, earned from the progress
+already kept, and switched off with one setting.
+
+Later the page gets other subjects (digital, maths) as tabs, and recommendations across them; the
+page is built per subject now so those need no rewrite.
+
+- [ ] 17.1 Subjects: `Subject` (id, title, Einführung, families, exams); one, Elektrotechnik; the
+      start page shows its subject under tabs (shown once there are two); `#/subject/<id>`
+- [ ] 17.2 A line on what each lesson teaches (`summary`), en/de
+- [ ] 17.3 The map's layout: a row per depth along `BUILDS_ON`, ordered to keep lines short; tests
+- [ ] 17.4 The start page
+  - [ ] The path on top; the map below it, done, offered and waiting told apart; a topic chosen
+        shows its line, what it builds on, Start and the switch "done"
+  - [ ] The Einführung first for a newcomer, then folded to one line with its count
+  - [ ] Phone: the map as a list by row
+- [ ] 17.5 The setting "Stars, level and badges" (on by default), off: none of them anywhere
+- [ ] 17.6 Stars: ★ a worksheet finished, ★★ one with no station missed, ★★★ three with none
+      missed; `clean` counted per lesson, read from `missed` for progress saved before; tests
+- [ ] 17.7 Points and level from the worksheets finished; badges for milestones; both pure and
+      tested; a bar on the start page, badges shown when earned
+
 ## M10 Exam tasks
 
 Needs M8, M9, M14. Done when the Wohnmobil exam runs in exam mode with carried results
