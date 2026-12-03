@@ -242,7 +242,7 @@ families, suggested first to a learner with no progress, and never a prerequisit
 Done when the electrical lessons start from the circuit itself, each practises one topic, they
 build on each other in the order a textbook would, and no sheet teaches something wrong.
 
-- [ ] 18.1 B4 seat heater: the fuse holds on the high stage
+- [x] 18.1 B4 seat heater: the fuse holds on the high stage
 - [ ] 18.2 B8 level shifter: the output stays at or below 3.3 V
 - [ ] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked; R₂ adjustable in every text
 - [ ] 18.4 B12: two chargers feed a resistive load, not a battery as a resistor

@@ -57,7 +57,10 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
           ? 2 * (await magnitude(valueOf(solution, 'Rv', 'power'), 'W'))
           : scenario === 'cable'
             ? await magnitude(valueOf(solution, SOURCE, 'power'), 'W')
-            : await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
+            : scenario === 'heater'
+              ? // The high stage, R2 bridged: the whole voltage across R1.
+                (await magnitude(valueOf(solution, SOURCE, 'voltage'), 'V')) / (await magnitude(valueOf(solution, 'R1', 'resistance'), '\\Omega'))
+              : await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
       expect(rating.check.min! / need, seed).toBeCloseTo(1, 6);
     }
   });

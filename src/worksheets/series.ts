@@ -707,20 +707,21 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
         id: 'rating',
         title: { en: 'The fuse of the seat heater', de: 'Die Sicherung der Sitzheizung' },
         question: {
-          en: 'The heater gets its own blade fuse. Which is the smallest that carries its current on the low stage?',
-          de: 'Die Heizung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die ihren Strom auf der kleinen Stufe trägt?',
+          en: 'The heater gets its own blade fuse. It must hold on either stage. Which is the smallest that does?',
+          de: 'Die Heizung bekommt eine eigene Flachsicherung. Sie muss auf beiden Stufen halten. Welche ist die kleinste, die das tut?',
         },
         ratings: BLADE_FUSES,
-        need: c.i,
+        // The high stage, with $R_2$ bridged, draws the most.
+        need: significant(c.u / c.links.find((l) => l.id === 'R1')!.value, 12),
         unit: 'A',
-        why: { low: { en: 'The heater draws more: this fuse would blow.', de: 'Die Heizung zieht mehr: Diese Sicherung würde durchbrennen.' }, high: better, best: better },
+        why: { low: { en: 'On the high stage the heater draws more: this fuse would blow.', de: 'Auf der großen Stufe zieht die Heizung mehr: Diese Sicherung würde durchbrennen.' }, high: better, best: better },
         cards: ['series'],
         hints: [
-          { text: { en: 'What current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
-          { text: { en: 'The current of the series circuit: the same in every part.', de: 'Der Strom der Reihenschaltung: in jedem Bauteil derselbe.' }, card: 'series' },
+          { text: { en: 'On which stage does the most current flow through the fuse?', de: 'Auf welcher Stufe fließt der größte Strom durch die Sicherung?' } },
+          { text: { en: 'On the high stage $R_2$ is bridged: only $R_1$ is left, so $I = \\frac{U}{R_1}$.', de: 'Auf der großen Stufe ist $R_2$ überbrückt: Nur $R_1$ bleibt, also $I = \\frac{U}{R_1}$.' }, card: 'series' },
           { text: { en: 'Take the smallest fuse rated for at least that current.', de: 'Nimm die kleinste Sicherung, deren Nennstrom mindestens so groß ist.' } },
         ],
-        solution: { en: 'The smallest blade fuse rated for at least $I = \\frac{U}{R_1 + R_2}$.', de: 'Die kleinste Flachsicherung mit einem Nennstrom von mindestens $I = \\frac{U}{R_1 + R_2}$.' },
+        solution: { en: 'The smallest blade fuse rated for at least the high stage’s $I = \\frac{U}{R_1}$.', de: 'Die kleinste Flachsicherung mit einem Nennstrom von mindestens $I = \\frac{U}{R_1}$ der großen Stufe.' },
       });
     case 'cable':
       return componentStation({
