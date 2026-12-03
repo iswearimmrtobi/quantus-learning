@@ -143,7 +143,7 @@ export function islands(world: World): IslandScene {
   // On the island if there is room, else on the water beside it.
   const fits = [(e: Point) => at(e) > GRASS, (e: Point) => at(e) < SHALLOW - 0.05];
   for (const region of world.regions) {
-    if (!region.group) continue;
+    if (!region.group || !region.named) continue;
     const half = 70;
     find: for (const fit of fits)
       for (let k = 0; k < 160; k++) {

@@ -37,6 +37,8 @@ export interface WorldNode extends Point {
 export interface Region {
   /** The milestone it stands for, if any. */
   group?: string;
+  /** Whether the milestone's name is written on it: on the biggest of the regions a milestone is cut into. */
+  named?: boolean;
   families: string[];
   centre: Point;
 }
@@ -77,8 +79,8 @@ export interface World {
   box: Box;
 }
 
-/** At most this many families to a region; a family that would make one bigger begins a new one. */
-const REGION_MAX = 6;
+/** At most this many families to a region; a family that would make one bigger begins a new one, a bigger milestone is cut. */
+export const REGION_MAX = 4;
 const ITERATIONS = 320;
 
 /**
@@ -95,17 +97,32 @@ export function worldLayout(input: WorldInput, shape: WorldShape): World {
   const rowOf = new Map(base.nodes.map((n) => [n.family, n.row]));
   const parents = (family: string) => base.edges.filter(([, to]) => to === family).map(([from]) => from);
 
-  // Regions: the milestones first, then each family with a parent's region that has room, else one of its own.
+  // Regions: the milestones first, cut by depth into regions of at most REGION_MAX (a family with a
+  // parent's where it has room), then each family with a parent's region that has room, else one of its own.
   const regionOf = new Map<string, number>();
   const regions: Region[] = [];
+  const depthOrder = (list: string[]) => [...list].sort((a, b) => rowOf.get(a)! - rowOf.get(b)! || families.indexOf(a) - families.indexOf(b));
   for (const group of input.groups) {
-    const members = group.families.filter((f) => known.has(f) && !regionOf.has(f));
+    const members = depthOrder(group.families.filter((f) => known.has(f) && !regionOf.has(f)));
     if (!members.length) continue;
-    members.forEach((f) => regionOf.set(f, regions.length));
-    regions.push({ group: group.id, families: members, centre: { x: 0, y: 0 } });
+    const first = regions.length;
+    for (const family of members) {
+      const own = regions.slice(first).map((_, k) => first + k);
+      const room = (r: number) => regions[r].families.length < REGION_MAX;
+      const parent = parents(family).map((p) => regionOf.get(p)).find((r) => r !== undefined && r >= first && room(r));
+      const target = parent ?? own.find(room);
+      if (target === undefined) {
+        regionOf.set(family, regions.length);
+        regions.push({ group: group.id, families: [family], centre: { x: 0, y: 0 } });
+      } else {
+        regionOf.set(family, target);
+        regions[target].families.push(family);
+      }
+    }
+    const biggest = regions.slice(first).reduce((best, r) => (r.families.length > best.families.length ? r : best));
+    biggest.named = true;
   }
-  const byDepth = [...families].sort((a, b) => rowOf.get(a)! - rowOf.get(b)! || families.indexOf(a) - families.indexOf(b));
-  for (const family of byDepth) {
+  for (const family of depthOrder(families)) {
     if (regionOf.has(family)) continue;
     const room = parents(family)
       .map((p) => regionOf.get(p))
