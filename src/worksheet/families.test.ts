@@ -22,8 +22,9 @@ describe('family dependencies', () => {
   });
 
   it('offers a family once the ones it builds on are done', () => {
-    expect(waitsFor('B1', new Set(), lessons)).toEqual([]);
-    expect(waitsFor('B4', new Set(), lessons)).toEqual(['B1']);
+    expect(waitsFor('B0', new Set(), lessons)).toEqual([]);
+    expect(waitsFor('B1', new Set(), lessons)).toEqual(['B0']);
+    expect(waitsFor('B4', new Set(['B0']), lessons)).toEqual(['B1']);
     expect(waitsFor('B7', new Set(['B1', 'B4']), lessons)).toEqual(['B5']);
     expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons)).toEqual([]);
   });

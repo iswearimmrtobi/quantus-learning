@@ -33,7 +33,8 @@ describe('mapLayout', () => {
     const node = new Map(layout.nodes.map((n) => [n.family, n]));
     for (const [from, to] of layout.edges) expect(node.get(from)!.row, `${from} → ${to}`).toBeLessThan(node.get(to)!.row);
     for (const n of layout.nodes) expect(n.x > 0 && n.x < 1, n.family).toBe(true);
-    expect(node.get('B1')!.row).toBe(0);
+    expect(node.get('B0')!.row).toBe(0);
+    expect(node.get('B1')!.row).toBe(1);
     expect(crossings(layout)).toBeLessThanOrEqual(1);
   });
 });

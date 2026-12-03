@@ -80,6 +80,7 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 | # | Family | Scenarios | Typical stations | Engine |
 |---|---|---|---|---|
+| B0 | **The circuit** | closed and open loop, the ideal wire (one potential at both ends, 0 V across it), the whole voltage across the load, one current round the loop, short circuit, where a meter goes; torch, bicycle light, doorbell, model railway | A5, A6, A10, A22 | now |
 | B1 | **Ohm's law** | U, I and R alone, on loads whose resistance stays: heating wire, toaster element, rear-window heater, heated blanket, soldering iron, a resistor | A5, A7, A10, A14 | now |
 | B2 | **Power and energy** | P = U·I and the rating plate, P = U²/R for a heating element; kettle, standby devices over a year, e-car charge, solar panel yield | A7, A10, A14, A21 | now |
 | B3 | **Line resistance and voltage drop** | extension cable on a reel, garden pump at 50 m, car cable, copper vs aluminium; warm vs cold (temperature coefficient) | A1, A10, A19, A21 | now (Quantus materials) |
@@ -156,15 +157,15 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 Most families build on others; a family is offered (not forced) once the ones it builds on are done.
 Only the nearest are named; what those build on is implied. The lessons are listed in this order:
-B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
+B0, B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
 
 ```
-B1 Ohm ─┬─ B2 power and energy
-        └─ B4 series ─┬─ B3 line resistance
-                      └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
-                                      ├─ B8 divider ── B11 bridge
-                                      ├─ B6 real sources ─┐
-                                      └─ B7 mixed ────────┴─ B10 Kirchhoff ── B12 equivalent source
+B0 circuit ── B1 Ohm ─┬─ B2 power and energy
+                      └─ B4 series ─┬─ B3 line resistance
+                                    └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
+                                                    ├─ B8 divider ── B11 bridge
+                                                    ├─ B6 real sources ─┐
+                                                    └─ B7 mixed ────────┴─ B10 Kirchhoff ── B12 equivalent source
 B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
 B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
 ```

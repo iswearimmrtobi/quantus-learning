@@ -6,6 +6,7 @@ import { lessonDone, type Progress } from '../progress';
  * named here builds on none.
  */
 export const BUILDS_ON: Record<string, string[]> = {
+  B1: ['B0'],
   B2: ['B1'],
   B3: ['B4'],
   B4: ['B1'],

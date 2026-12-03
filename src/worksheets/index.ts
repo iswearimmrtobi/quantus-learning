@@ -1,5 +1,6 @@
 import type { WorksheetGenerator } from '../worksheet/model';
 import { DIVIDER } from './divider';
+import { CIRCUIT } from './circuit';
 import { ENERGY } from './energy';
 import { FUSES } from './fuses';
 import { DRAWING } from './intro/drawing';
@@ -22,6 +23,7 @@ import { WHEATSTONE } from './wheatstone';
  * § D): each after the families it builds on. The order of the "Lektionen" menu and of "Weiter".
  */
 export const WORKSHEETS: WorksheetGenerator[] = [
+  CIRCUIT,
   OHM_LAW,
   ENERGY,
   SERIES,

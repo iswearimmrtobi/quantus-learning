@@ -37,8 +37,8 @@ export const ELECTRICAL: Subject = {
       id: 'basics',
       sign: 'Ω',
       title: { en: 'Basics', de: 'Grundlagen' },
-      how: { en: "Finish Ohm's law, series and parallel connection.", de: 'Schließe Ohmsches Gesetz, Reihen- und Parallelschaltung ab.' },
-      families: ['B1', 'B4', 'B5'],
+      how: { en: "Finish the circuit, Ohm's law, series and parallel connection.", de: 'Schließe Stromkreis, Ohmsches Gesetz, Reihen- und Parallelschaltung ab.' },
+      families: ['B0', 'B1', 'B4', 'B5'],
     },
     {
       id: 'networks',
