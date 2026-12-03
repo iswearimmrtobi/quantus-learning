@@ -9,6 +9,7 @@ import { checkOrder, rightComponent, withRightModels } from '../worksheet/answer
 import { namesOf, type Station } from '../worksheet/model';
 import { plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
+import { BUILDS_ON } from '../worksheet/families';
 import { INTRODUCTION, LESSONS, WORKSHEETS } from '.';
 import { EXAMS } from '../exams';
 import { expectDrawnValuesStated, expectLevelsRight } from './family-tests';
@@ -226,10 +227,11 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
   });
 });
 
-it('lists one worksheet per family, in the order of the catalogue', () => {
-  const numbers = WORKSHEETS.map((w) => Number(w.family.slice(1)));
-  expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
-  expect(new Set(numbers).size).toBe(numbers.length);
+it('lists one worksheet per family, each after the families it builds on', () => {
+  const families = WORKSHEETS.map((w) => w.family);
+  expect(new Set(families).size).toBe(families.length);
+  for (const [k, family] of families.entries())
+    for (const before of BUILDS_ON[family] ?? []) if (families.includes(before)) expect(families.indexOf(before), `${before} before ${family}`).toBeLessThan(k);
 });
 
 it('lists the Einführung in its order, T1 first, with ids of its own', () => {

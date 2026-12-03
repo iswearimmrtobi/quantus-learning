@@ -10,13 +10,15 @@ const finished = (...ids: string[]): Progress => ({
 });
 
 describe('family dependencies', () => {
-  it('only name families of the catalogue, never one later than itself', () => {
-    const number = (family: string) => Number(family.slice(1));
-    for (const [family, before] of Object.entries(BUILDS_ON)) {
-      for (const b of before) expect(b).toMatch(/^B\d+$/);
-      // B19 builds on B21: numbers come before gates, though the catalogue lists them after.
-      if (family !== 'B19') for (const b of before) expect(number(b)).toBeLessThan(number(family));
-    }
+  it('only name families of the catalogue, and none builds on itself, not even through others', () => {
+    const before = (family: string, seen: string[]): void => {
+      for (const b of BUILDS_ON[family] ?? []) {
+        expect(b).toMatch(/^B\d+$/);
+        expect([...seen, family], `${[...seen, family].join(' → ')} → ${b}`).not.toContain(b);
+        before(b, [...seen, family]);
+      }
+    };
+    for (const family of Object.keys(BUILDS_ON)) before(family, []);
   });
 
   it('offers a family once the ones it builds on are done', () => {

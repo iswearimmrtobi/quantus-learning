@@ -155,16 +155,18 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 ## D. Building on each other
 
 Most families build on others; a family is offered (not forced) once the ones it builds on are done.
+Only the nearest are named; what those build on is implied. The lessons are listed in this order:
+B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
 
 ```
-B1 Ohm/power ─┬─ B2 energy and cost
-              ├─ B3 line resistance
-              ├─ B4 series ──┬─ B8 divider ── B11 bridge
-              └─ B5 parallel ┴─ B7 mixed ─┬─ B10 Kirchhoff ── B12 equivalent source
-B4 + B5 ── B6 real sources ───────────────┘
+B1 Ohm ─┬─ B2 energy and cost
+        └─ B4 series ─┬─ B3 line resistance
+                      └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
+                                      ├─ B8 divider ── B11 bridge
+                                      ├─ B6 real sources ─┐
+                                      └─ B7 mixed ────────┴─ B10 Kirchhoff ── B12 equivalent source
 B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
 B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
-B5 ── B22 fuses and protection
 ```
 
 Stations build on each other the same way inside a worksheet (A2 arrows before A8 signs before

@@ -1,17 +1,18 @@
 import { lessonDone, type Progress } from '../progress';
 
 /**
- * The task families each family builds on (design/exercise-types.md § D). A family is offered,
- * not forced, once those are done; one not named here builds on none.
+ * The task families each family builds on (design/exercise-types.md § D), only the nearest:
+ * what those build on is implied. A family is offered, not forced, once those are done; one not
+ * named here builds on none.
  */
 export const BUILDS_ON: Record<string, string[]> = {
   B2: ['B1'],
-  B3: ['B1'],
+  B3: ['B4'],
   B4: ['B1'],
-  B5: ['B1'],
-  B6: ['B4', 'B5'],
-  B7: ['B4', 'B5'],
-  B8: ['B4'],
+  B5: ['B4'],
+  B6: ['B5'],
+  B7: ['B5'],
+  B8: ['B5'],
   B9: ['B7'],
   B10: ['B7', 'B6'],
   B11: ['B8'],
@@ -24,7 +25,7 @@ export const BUILDS_ON: Record<string, string[]> = {
   B18: ['B17'],
   B19: ['B21'],
   B20: ['B19'],
-  B22: ['B5'],
+  B22: ['B5', 'B3'],
 };
 
 /** A lesson as far as the path is concerned: its id and its task family. */

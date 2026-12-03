@@ -18,22 +18,22 @@ import { THEVENIN } from './thevenin';
 import { WHEATSTONE } from './wheatstone';
 
 /**
- * Every worksheet, one per task family, in the order of the catalogue (design/exercise-types.md
- * § B): the order of the "Lektionen" menu.
+ * Every worksheet, one per task family, in the order they are learnt (design/exercise-types.md
+ * § D): each after the families it builds on. The order of the "Lektionen" menu and of "Weiter".
  */
 export const WORKSHEETS: WorksheetGenerator[] = [
   OHM_LAW,
   ENERGY,
-  LINE,
   SERIES,
+  LINE,
   PARALLEL,
+  FUSES,
+  DIVIDER,
+  WHEATSTONE,
   REAL_SOURCE,
   MIXED,
-  DIVIDER,
   KIRCHHOFF,
-  WHEATSTONE,
   THEVENIN,
-  FUSES,
 ];
 
 /**
