@@ -23,7 +23,7 @@ interface Scenario {
   cause: Localized;
   /** The supply, volts, in steps. */
   u: [number, number, number];
-  /** The fixed resistors and the sensor's resistance, drawn together. */
+  /** The other resistors (R1, R2 adjustable, R3) and the sensor's resistance, drawn together. */
   draw(random: Random): { fixed: [number, number, number]; sensor: number; changed: number; state: Localized };
 }
 
@@ -34,8 +34,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'strain-gauge',
     setting: {
-      en: 'A strain gauge is glued to a crane hook. It sits in a bridge with three fixed resistors of its own size; a load stretches it, and its resistance rises a little.',
-      de: 'Auf einen Kranhaken ist ein Dehnungsmessstreifen geklebt. Er sitzt mit drei festen Widerständen seiner Größe in einer Brücke; eine Last dehnt ihn, sein Widerstand steigt ein wenig.',
+      en: 'A strain gauge is glued to a crane hook. It sits in a bridge with two fixed resistors of its own size and an adjustable $R_2$; a load stretches it, and its resistance rises a little.',
+      de: 'Auf einen Kranhaken ist ein Dehnungsmessstreifen geklebt. Er sitzt mit zwei festen Widerständen seiner Größe und einem einstellbaren $R_2$ in einer Brücke; eine Last dehnt ihn, sein Widerstand steigt ein wenig.',
     },
     sensor: { en: 'Strain gauge', de: 'Dehnungsmessstreifen' },
     cause: { en: 'the load grows', de: 'die Last wächst' },
@@ -56,8 +56,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'pt100',
     setting: {
-      en: 'A Pt100 platinum sensor measures the water temperature of a heating system. It sits in a bridge with three fixed resistors of $100\\,\\Omega$; its resistance rises by $0.385\\,\\Omega$ per kelvin.',
-      de: 'Ein Platinsensor Pt100 misst die Wassertemperatur einer Heizung. Er sitzt mit drei festen Widerständen von $100\\,\\Omega$ in einer Brücke; sein Widerstand steigt um $0{,}385\\,\\Omega$ je Kelvin.',
+      en: 'A Pt100 platinum sensor measures the water temperature of a heating system. It sits in a bridge with two fixed resistors of $100\\,\\Omega$ and an adjustable $R_2$; its resistance rises by $0.385\\,\\Omega$ per kelvin.',
+      de: 'Ein Platinsensor Pt100 misst die Wassertemperatur einer Heizung. Er sitzt mit zwei festen Widerständen von $100\\,\\Omega$ und einem einstellbaren $R_2$ in einer Brücke; sein Widerstand steigt um $0{,}385\\,\\Omega$ je Kelvin.',
     },
     sensor: { en: 'Pt100', de: 'Pt100' },
     cause: { en: 'the water gets warmer', de: 'das Wasser wärmer wird' },
@@ -76,8 +76,8 @@ export const SCENARIOS: Scenario[] = [
   {
     id: 'ldr',
     setting: {
-      en: 'A street lamp switches on at dusk: a light-dependent resistor (LDR) sits in a bridge, whose voltage a comparator watches. In the dark the LDR’s resistance rises.',
-      de: 'Eine Straßenlaterne schaltet in der Dämmerung ein: Ein Fotowiderstand (LDR) sitzt in einer Brücke, deren Spannung ein Komparator überwacht. Im Dunkeln steigt der Widerstand des LDR.',
+      en: 'A street lamp switches on at dusk: a light-dependent resistor (LDR) sits in a bridge, whose voltage a comparator watches. In the dark the LDR’s resistance rises; the adjustable $R_2$ sets the light level at which it switches.',
+      de: 'Eine Straßenlaterne schaltet in der Dämmerung ein: Ein Fotowiderstand (LDR) sitzt in einer Brücke, deren Spannung ein Komparator überwacht. Im Dunkeln steigt der Widerstand des LDR; mit dem einstellbaren $R_2$ wird die Helligkeit eingestellt, bei der sie schaltet.',
     },
     sensor: { en: 'LDR', de: 'LDR' },
     cause: { en: 'it gets darker', de: 'es dunkler wird' },
