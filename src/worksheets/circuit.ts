@@ -14,7 +14,7 @@ import { writer } from './text';
  * ideal wire has the same potential at both ends, so no voltage lies across it, and the whole
  * voltage of the source lies across the load; the current is the same everywhere in the loop.
  * Open and short circuit, and where a meter goes. The task gives the source's voltage and the
- * current measured in the line; what the lamp gets is asked.
+ * current measured in the line; what the load gets is asked.
  */
 
 interface Scenario {
@@ -110,10 +110,10 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
   const source = part({ id: SOURCE, kind: 'voltageSource', u });
   const lamp = part({ id: DEVICE, kind: 'resistor' });
   const closed = loop(source, lamp).elements;
-  // A wire beside the lamp: drawn as a part first, then made a wire between its terminals.
+  // A wire beside the load: drawn as a part first, then made a wire between its terminals.
   const shorted = loop(source, parallel([lamp, part({ id: 'W', kind: 'resistor' })])).elements.map((e) => (e.id === 'W' ? { ...e, ...bridged(e) } : e));
   const options: ChoiceOption[] = [
-    { id: 'closed', text: { en: 'A closed loop through the lamp', de: 'Ein geschlossener Kreis durch die Lampe' }, picture: closed, right: true },
+    { id: 'closed', text: { en: 'A closed loop through the load', de: 'Ein geschlossener Kreis durch die Last' }, picture: closed, right: true },
     {
       id: 'open',
       text: { en: 'One wire is missing', de: 'Ein Draht fehlt' },
@@ -122,11 +122,11 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
     },
     {
       id: 'shorted',
-      text: { en: 'A wire beside the lamp', de: 'Ein Draht neben der Lampe' },
+      text: { en: 'A wire beside the load', de: 'Ein Draht neben der Last' },
       picture: shorted,
       why: {
-        en: 'Both ends of the lamp are joined by wire: they are at the same potential, so the lamp gets no voltage. The current takes the wire, a short circuit.',
-        de: 'Beide Enden der Lampe sind durch einen Draht verbunden: Sie haben dasselbe Potential, die Lampe bekommt keine Spannung. Der Strom nimmt den Draht, ein Kurzschluss.',
+        en: 'Both ends of the load are joined by wire: they are at the same potential, so the load gets no voltage. The current takes the wire, a short circuit.',
+        de: 'Beide Enden der Last sind durch einen Draht verbunden: Sie haben dasselbe Potential, die Last bekommt keine Spannung. Der Strom nimmt den Draht, ein Kurzschluss.',
       },
     },
   ];
@@ -142,10 +142,10 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
     cards: ['circuit'],
     hints: [
       { text: { en: 'Follow the current with your finger from one pole of the source. Do you get back to the other?', de: 'Folge dem Strom mit dem Finger von einem Pol der Quelle. Kommst du zum anderen zurück?' } },
-      { text: { en: 'It must pass through the lamp on the way, and nothing may bypass it.', de: 'Auf dem Weg muss er durch die Lampe, und nichts darf an ihr vorbeiführen.' }, card: 'circuit' },
-      { text: { en: 'A wire across the lamp gives both its ends one potential.', de: 'Ein Draht über der Lampe gibt ihren beiden Enden ein Potential.' } },
+      { text: { en: 'It must pass through the load on the way, and nothing may bypass it.', de: 'Auf dem Weg muss er durch die Last, und nichts darf an ihr vorbeiführen.' }, card: 'circuit' },
+      { text: { en: 'A wire across the load gives both its ends one potential.', de: 'Ein Draht über der Last gibt ihren beiden Enden ein Potential.' } },
     ],
-    solution: { en: 'Only the closed loop through the lamp, with nothing beside it.', de: 'Nur der geschlossene Kreis durch die Lampe, ohne etwas daneben.' },
+    solution: { en: 'Only the closed loop through the load, with nothing beside it.', de: 'Nur der geschlossene Kreis durch die Last, ohne etwas daneben.' },
   };
 }
 
@@ -155,7 +155,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
   const { u, i } = drawValues(random, scenario);
   const say = writer({ u: volts(u), i: amperes(i) });
   const U = engine(volts(u));
-  // The lamp's resistance is not given: the circuit holds it exactly, so the current comes out as measured.
+  // The load's resistance is not given: the circuit holds it exactly, so the current comes out as measured.
   const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: U }, { id: 'source' }), part({ id: DEVICE, kind: 'resistor', r: `\\frac{${U}}{${engine(amperes(i))}}` }, { id: 'device' }));
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
   const load = { en: scenario.device.en.toLowerCase(), de: scenario.device.de };
@@ -172,7 +172,7 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         {
           id: 'full',
           text: say((v) => `$${v.u}$`, (v) => `$${v.u}$`),
-          why: { en: 'That lies across the lamp. An ideal wire has the same potential at both ends.', de: 'Die liegt an der Lampe. Ein idealer Draht hat an beiden Enden dasselbe Potential.' },
+          why: { en: 'That lies across the load. An ideal wire has the same potential at both ends.', de: 'Die liegt an der Last. Ein idealer Draht hat an beiden Enden dasselbe Potential.' },
         },
         {
           id: 'half',
