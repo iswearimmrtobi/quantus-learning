@@ -9,8 +9,9 @@ import { BREAKERS, componentStation } from './components';
 import { capital, join, writer, type Language } from './text';
 
 /**
- * B2 Energy and cost: a device's power over the time it runs is energy, in kilowatt-hours, and
- * energy has a price. A kettle used every day, a fan heater in winter, an e-car's charge, the
+ * B2 Power and energy: what a device draws is its power, $P = U \cdot I$ (and for a heating
+ * element, whose resistance stays, $P = \frac{U^2}{R}$); its power over the time it runs is
+ * energy, in kilowatt-hours, and energy has a price. A kettle used every day, a fan heater in winter, an e-car's charge, the
  * standby of a living room over a year, a solar panel's yield. The task gives the power from the
  * rating plate, the voltage and the current measured, or the energy a meter counted.
  */
@@ -44,6 +45,11 @@ export interface Scenario {
   component?: 'breaker' | 'storage';
   /** It runs from a battery that stores this much, watt-hours (from, to, step): how long it lasts is asked. */
   battery?: [number, number, number];
+  /**
+   * Its load is a heating element, whose resistance stays when the voltage changes, named here:
+   * its resistance, and what a lower voltage or another resistance does to the power, are asked.
+   */
+  heating?: Localized;
 }
 
 const hoursText = (hours: number, language: Language) => `${num(hours, language)}\\,\\mathrm{h}`;
@@ -68,6 +74,7 @@ export const SCENARIOS: Scenario[] = [
     },
     price: [0.28, 0.4, 0.01],
     component: 'breaker',
+    heating: { en: 'the heating element of the kettle', de: 'das Heizelement des Wasserkochers' },
   },
   {
     id: 'heater',
@@ -88,6 +95,7 @@ export const SCENARIOS: Scenario[] = [
     },
     price: [0.28, 0.4, 0.01],
     component: 'breaker',
+    heating: { en: 'the heating element of the fan heater', de: 'das Heizelement des Heizlüfters' },
   },
   {
     id: 'car',
@@ -377,6 +385,28 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
           solution: given === 'meter' ? { en: '$P = \\frac{W}{t}$', de: '$P = \\frac{W}{t}$' } : { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' },
         };
 
+  // The resistance of a heating element, from what is given and the power; not for a load that only acts like one.
+  const exactR = `\\frac{(${engine(volts(d.u))})^2}{${d.exactP}}`;
+  const heating = scenario.heating;
+  const resistance: Station | null = heating
+    ? {
+        id: 'resistance',
+        kind: 'A10',
+        title: { en: 'Resistance $R$', de: 'Widerstand $R$' },
+        question: { en: `What resistance does ${heating.en} have?`, de: `Welchen Widerstand hat ${heating.de}?` },
+        check: { type: 'value', part: DEVICE, quantity: 'resistance' },
+        placeholder: PLACEHOLDER.resistance,
+        after: [first.id],
+        cards: ['power'],
+        hints: [
+          { text: { en: 'Which two of voltage, current and power do you know now?', de: 'Welche zwei von Spannung, Strom und Leistung kennst du jetzt?' } },
+          { text: { en: "Ohm's law with the current, or the power with the voltage squared.", de: 'Das ohmsche Gesetz mit dem Strom, oder die Leistung mit der Spannung im Quadrat.' }, card: 'power' },
+          { text: { en: '$R = \\frac{U}{I} = \\frac{U^2}{P}$', de: '$R = \\frac{U}{I} = \\frac{U^2}{P}$' } },
+        ],
+        solution: { en: '$R = \\frac{U^2}{P}$', de: '$R = \\frac{U^2}{P}$' },
+      }
+    : null;
+
   const energy: Station = {
     id: 'energy',
     kind: 'A10',
@@ -448,7 +478,10 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
 
   // The sub-tasks as on paper, each under its part.
   const tasks: Localized[] = [
-    given === 'power' ? { en: 'Calculate the current.', de: 'Berechnen Sie den Strom.' } : { en: 'Calculate the power.', de: 'Berechnen Sie die Leistung.' },
+    {
+      en: `Calculate the ${given === 'power' ? 'current' : 'power'}${heating ? ' and the resistance of the heating element' : ''}.`,
+      de: `Berechnen Sie ${given === 'power' ? 'den Strom' : 'die Leistung'}${heating ? ' und den Widerstand des Heizelements' : ''}.`,
+    },
     given === 'meter'
       ? { en: `Write the energy in megajoules, and work out what it ${sells ? 'earns' : 'costs'}.`, de: `Geben Sie die Energie in Megajoule an, und berechnen Sie, was sie ${sells ? 'einbringt' : 'kostet'}.` }
       : {
@@ -460,7 +493,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
   const sheet: Worksheet = {
     id: 'energy',
     family: 'B2',
-    title: { en: 'Energy and cost', de: 'Energie und Kosten' },
+    title: { en: 'Power and energy', de: 'Leistung und Energie' },
     intro: INTRO,
     scenario: scenarioText(scenario, d, given),
     circuit: circuit.elements,
@@ -472,7 +505,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     frameCards: { source: 'power', device: 'energy' },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The device', de: 'a) Das Gerät' }, task: tasks[0], stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given)), first, ownStation([])] },
+      { title: { en: 'a) The device', de: 'a) Das Gerät' }, task: tasks[0], stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given, scenario)), first, ...(resistance ? [resistance] : []), ownStation([])] },
       { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, task: join(...tasks.slice(1)), stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },
     ],
     further: [
@@ -494,6 +527,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
         ],
         solution: { en: 'Energy in kWh times the rise in price.', de: 'Energie in kWh mal die Preiserhöhung.' },
       },
+      ...(resistance ? heatingFurther(d, exactR, en.object, de.object) : []),
     ],
     cards: [ENERGY_CARD, COST_CARD, POWER, UNITS, OHM, QUANTITIES],
   };
@@ -516,11 +550,74 @@ function givenOf(d: Drawn, given: string): Given[] {
   return [{ id: 'U', symbol: 'U', value: value('u') }, second, ...battery];
 }
 
-/** A28: the device's current or power, the energy where the meter does not give it, and how long a battery lasts. */
-function askedOf(d: Drawn, given: string): Named[] {
+/** A28: the device's current or power, a heating element's resistance, the energy where the meter does not give it, and how long a battery lasts. */
+function askedOf(d: Drawn, given: string, scenario: Scenario): Named[] {
   const energy: Named = { id: 'W', symbol: 'W', names: ['W', 'E'] };
-  const asked: Named[] = given === 'power' ? [{ id: 'I', symbol: 'I' }, energy] : given === 'meter' ? [{ id: 'P', symbol: 'P' }] : [{ id: 'P', symbol: 'P' }, energy];
+  const first: Named[] = [given === 'power' ? { id: 'I', symbol: 'I' } : { id: 'P', symbol: 'P' }, ...(scenario.heating ? [{ id: 'R', symbol: 'R' }] : [])];
+  const asked: Named[] = given === 'meter' ? first : [...first, energy];
   return d.wh ? [...asked, { id: 't', symbol: 't', names: ['t', 't_B'] }] : asked;
+}
+
+/**
+ * Weiterdenken for a heating element, whose resistance stays: the mains a tenth lower, and an
+ * element of twice the resistance. The power goes with the square of the voltage, and inversely
+ * with the resistance.
+ */
+/** `en` and `de`: the device as an object (accusative). */
+function heatingFurther(d: Drawn, exactR: string, en: string, de: string): Station[] {
+  const lower = significant(d.u * 0.9, 3);
+  // As a resistance, so a change of voltage leaves it.
+  const asResistor = { r: exactR, ratedU: undefined, ratedP: undefined };
+  return [
+    {
+      id: 'lower',
+      kind: 'A22',
+      title: { en: 'A tenth less voltage', de: 'Ein Zehntel weniger Spannung' },
+      question: writer({ lower: volts(lower) })(
+        (v) => `At the end of a long cable only $${v.lower}$ reach ${en}. Does each quantity rise, fall or stay?`,
+        (v) => `Am Ende eines langen Kabels kommen nur noch $${v.lower}$ an. Steigt, sinkt oder bleibt jede Größe?`,
+      ),
+      check: {
+        type: 'tendency',
+        changes: [
+          { part: DEVICE, set: asResistor },
+          { part: SOURCE, set: { u: engine(volts(lower)) } },
+        ],
+        quantities: [
+          { id: 'R', symbol: 'R', part: DEVICE, quantity: 'resistance' },
+          { id: 'I', symbol: 'I', part: DEVICE, quantity: 'current' },
+          { id: 'P', symbol: 'P', part: DEVICE, quantity: 'power' },
+        ],
+      },
+      after: ['resistance'],
+      cards: ['power'],
+      hints: [
+        { text: { en: 'Which of the three belongs to the heating element itself?', de: 'Welche der drei Größen gehört zum Heizelement selbst?' } },
+        { text: { en: 'Its resistance stays; with less voltage, less current flows.', de: 'Sein Widerstand bleibt; mit weniger Spannung fließt weniger Strom.' }, card: 'ohm' },
+        { text: { en: '$P = U \\cdot I$: both factors are smaller, so $P = \\frac{U^2}{R}$ falls by about a fifth.', de: '$P = U \\cdot I$: Beide Faktoren werden kleiner, also sinkt $P = \\frac{U^2}{R}$ um etwa ein Fünftel.' } },
+      ],
+      solution: { en: '$R$ stays, $I$ falls by a tenth, $P$ by about a fifth: $0{.}9^2 = 0{.}81$.', de: '$R$ bleibt, $I$ sinkt um ein Zehntel, $P$ um etwa ein Fünftel: $0{,}9^2 = 0{,}81$.' },
+    },
+    {
+      id: 'double',
+      kind: 'A22',
+      title: { en: 'Twice the resistance', de: 'Doppelter Widerstand' },
+      question: {
+        en: `A heating element of twice the resistance goes into ${en}, at the same voltage. What power does it draw?`,
+        de: `In ${de} kommt ein Heizelement mit doppeltem Widerstand, an derselben Spannung. Welche Leistung nimmt es auf?`,
+      },
+      check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { ...asResistor, r: `2\\cdot ${exactR}` } }] },
+      placeholder: PLACEHOLDER.power,
+      after: ['resistance'],
+      cards: ['power'],
+      hints: [
+        { text: { en: 'At the same voltage, what does twice the resistance do to the current?', de: 'Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?' } },
+        { text: { en: 'Half the current flows, at the same voltage.', de: 'Es fließt der halbe Strom, bei gleicher Spannung.' }, card: 'ohm' },
+        { text: { en: '$P = \\frac{U^2}{R}$: twice $R$ gives half the power.', de: '$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung.' }, card: 'power' },
+      ],
+      solution: { en: 'Half the power: $P = \\frac{U^2}{2R}$.', de: 'Die halbe Leistung: $P = \\frac{U^2}{2R}$.' },
+    },
+  ];
 }
 
 /** A21: the breaker of the device's circuit, or the home battery that stores a day's yield. */
@@ -576,8 +673,8 @@ function componentFor(scenario: Scenario, d: Drawn, after: string): Station | nu
 export const ENERGY: WorksheetGenerator = {
   id: 'energy',
   family: 'B2',
-  title: { en: 'Energy and cost', de: 'Energie und Kosten' },
-  summary: { en: 'From power and time to kilowatt-hours and what they cost: kettle, heater, solar panel.', de: 'Von Leistung und Zeit zu Kilowattstunden und ihren Kosten: Wasserkocher, Heizlüfter, Solarmodul.' },
+  title: { en: 'Power and energy', de: 'Leistung und Energie' },
+  summary: { en: 'The power a device draws, and over time the kilowatt-hours and what they cost.', de: 'Die Leistung eines Geräts, und über die Zeit die Kilowattstunden und ihre Kosten.' },
   given: GIVEN,
   make: makeEnergy,
 };

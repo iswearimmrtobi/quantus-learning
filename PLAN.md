@@ -251,7 +251,7 @@ build on each other in the order a textbook would, and no sheet teaches somethin
 - [x] 18.7 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
 - [x] 18.8 Variants named for what they ask (B12; B11 came with 18.3)
 - [x] 18.9 Order: B3 after B4, B22 after B5 and B3, B8 after B5; BUILDS_ON and the catalogue; parallel after series, only the nearest prerequisites named, so the map has no crossing lines
-- [ ] 18.10 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"
+- [x] 18.10 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"
 - [ ] 18.11 B0 "Der Stromkreis": closed and open, the ideal wire, one potential per node, short
       circuit, where meters go; first on the path, B1 builds on it
 - [ ] 18.12 Star–delta (the five-resistor bridge) as a sheet of its own after B10, with its info card

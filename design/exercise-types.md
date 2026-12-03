@@ -80,8 +80,8 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 | # | Family | Scenarios | Typical stations | Engine |
 |---|---|---|---|---|
-| B1 | **Ohm's law and power** | torch, heating wire, toaster, USB charger, phone charger | A5, A7, A10, A14 | now |
-| B2 | **Energy and cost** | kettle, standby devices over a year, e-car charge, solar panel yield | A10, A14, A21 | now |
+| B1 | **Ohm's law** | U, I and R alone, on loads whose resistance stays: heating wire, toaster element, rear-window heater, heated blanket, soldering iron, a resistor | A5, A7, A10, A14 | now |
+| B2 | **Power and energy** | P = U·I and the rating plate, P = U²/R for a heating element; kettle, standby devices over a year, e-car charge, solar panel yield | A7, A10, A14, A21 | now |
 | B3 | **Line resistance and voltage drop** | extension cable on a reel, garden pump at 50 m, car cable, copper vs aluminium; warm vs cold (temperature coefficient) | A1, A10, A19, A21 | now (Quantus materials) |
 
 ### Resistor networks
@@ -159,7 +159,7 @@ Only the nearest are named; what those build on is implied. The lessons are list
 B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
 
 ```
-B1 Ohm ─┬─ B2 energy and cost
+B1 Ohm ─┬─ B2 power and energy
         └─ B4 series ─┬─ B3 line resistance
                       └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
                                       ├─ B8 divider ── B11 bridge

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
-import { expectedOf, valueOf } from '../check';
+import { expectedOf, solveChanged, tendencies, valueOf } from '../check';
 import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { rightComponent } from '../worksheet/answers';
@@ -72,5 +72,47 @@ describe('B2 on a battery', () => {
     const kettle = SCENARIOS.find((s) => s.id === 'kettle')!;
     const worksheet = energySheet('power', kettle, drawEnergy(new Random('k'), kettle, 'power'));
     expect(worksheet.parts.flatMap((part) => part.stations).some((s) => s.id === 'lasts')).toBe(false);
+  });
+});
+
+describe('B2 with a heating element', () => {
+  const heating = SCENARIOS.filter((s) => s.heating);
+
+  it('marks only loads whose resistance stays as heating elements', () => {
+    expect(heating.map((s) => s.id).sort()).toEqual(['heater', 'kettle']);
+  });
+
+  it.each(GIVEN.map((v) => v.id))('asks its resistance, and what less voltage and twice the resistance do to the power (given %s)', async (given) => {
+    for (const scenario of heating) {
+      for (const seed of SEEDS.slice(0, 4)) {
+        const d = drawEnergy(new Random(seed), scenario, given);
+        const worksheet = energySheet(given, scenario, d);
+        const elements = worksheet.circuit;
+        const solution = await solveChanged(elements, []);
+        const stations = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
+        const resistance = stations.find((s) => s.id === 'resistance')!;
+        expect(resistance.check).toMatchObject({ type: 'value', part: DEVICE, quantity: 'resistance' });
+        expect(await magnitude(valueOf(solution, DEVICE, 'resistance'), '\\Omega'), seed).toBeCloseTo((d.u * d.u) / d.p, 6);
+        const asked = stations.find((s) => s.id === 'asked')!.check;
+        if (asked.type !== 'asked') throw new Error('No A28 station "asked".');
+        expect(asked.quantities.map((q) => q.id), seed).toContain('R');
+        const lower = stations.find((s) => s.id === 'lower')!.check;
+        if (lower.type !== 'tendency') throw new Error('No tendency "lower".');
+        expect(await tendencies(lower, { elements, solution }), seed).toEqual({ R: 'same', I: 'down', P: 'down' });
+        const double = stations.find((s) => s.id === 'double')!.check;
+        if (double.type !== 'value') throw new Error('No value "double".');
+        const after = await solveChanged(elements, double.changes!);
+        expect((await magnitude(valueOf(after, DEVICE, 'power'), 'W')) / d.p, seed).toBeCloseTo(0.5, 9);
+      }
+    }
+  });
+
+  it('asks no resistance where the load only acts like one', () => {
+    for (const scenario of SCENARIOS.filter((s) => !s.heating)) {
+      const worksheet = energySheet('power', scenario, drawEnergy(new Random('r'), scenario, 'power'));
+      const ids = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].map((s) => s.id);
+      expect(ids, scenario.id).not.toContain('resistance');
+      expect(ids, scenario.id).not.toContain('double');
+    }
   });
 });
