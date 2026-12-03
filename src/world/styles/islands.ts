@@ -12,6 +12,8 @@ export const COAST = 0.55;
 const GRASS = 0.68;
 const HILL = 1.05;
 export const CELL = 14;
+/** How deep a region's land sinks where another region's rises: the water kept between islands. */
+const CHANNEL = 0.9;
 /** Water this long or shorter on a walk gets a bridge; longer, a boat. */
 const BRIDGE_MAX = 200;
 
@@ -23,7 +25,8 @@ interface Source extends Point {
 
 /**
  * The height of the land over `world`: a bump for each topic and exam, smaller ones along the walks
- * within a region, the highest region's counting, roughened by noise; sampled on a grid over its box.
+ * within a region, the highest region's counting less the next one's (so two regions never grow
+ * into one island), roughened by noise; sampled on a grid over its box.
  */
 export function islandHeights(world: World) {
   const roughness = fbm(new Random(`${world.seed}|coast`), 4);
@@ -49,9 +52,13 @@ export function islandHeights(world: World) {
       if (d2 > 9 * s.sigma * s.sigma) continue;
       sums[s.region] += s.weight * Math.exp(-d2 / (2 * s.sigma * s.sigma));
     }
-    let best = 0;
-    for (let r = 0; r < regionCount; r++) best = Math.max(best, sums[r]);
-    return best + 0.3 * roughness(x / 220, y / 220);
+    // The highest region's land, sunk where another region's rises too: a channel between them.
+    let [best, second] = [0, 0];
+    for (let r = 0; r < regionCount; r++) {
+      if (sums[r] > best) [best, second] = [sums[r], best];
+      else if (sums[r] > second) second = sums[r];
+    }
+    return best - CHANNEL * second + 0.3 * roughness(x / 220, y / 220);
   };
 
   const box: Box = boxAround([...world.nodes, ...world.exams, ...(world.start ? [world.start] : [])], SPACING * 1.9);
