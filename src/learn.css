@@ -2266,3 +2266,480 @@ body {
     height: auto !important;
   }
 }
+
+/* ---- The world map ---------------------------------------------------------------------------
+   With the game parts on, a subject's start page is a world drawn from a seed of its lessons. The
+   map fills the page under the tabs; the path and the progress float over it on the right, the
+   zoom on the bottom left. Its colours follow light and dark like the rest. */
+:root {
+  --learn-w-sea: light-dark(#7cc3df, #0e2738);
+  --learn-w-ripple: light-dark(#a5d8ec, #17384d);
+  --learn-w-shallow: light-dark(#a8dcee, #16405a);
+  --learn-w-sand: light-dark(#f1dfae, #6b5d3f);
+  --learn-w-sand-edge: light-dark(#d9c48d, #85744f);
+  --learn-w-grass: light-dark(#a6d47e, #2f5233);
+  --learn-w-hill: light-dark(#86bd61, #3c6640);
+  --learn-w-rock: light-dark(#b4a998, #7b7366);
+  --learn-w-rock-shade: light-dark(#8d8272, #5a5348);
+  --learn-w-snow: light-dark(#ffffff, #dfe6ee);
+  --learn-w-tree: light-dark(#4e9a3c, #24532a);
+  --learn-w-tree-light: light-dark(#6fba52, #33703a);
+  --learn-w-pine: light-dark(#3f7f3a, #1f4728);
+  --learn-w-pine-shade: light-dark(#2f6a2d, #183a20);
+  --learn-w-trunk: light-dark(#7b5636, #5b412b);
+  --learn-w-wood: light-dark(#a0703f, #8a6a48);
+  --learn-w-wood-dark: light-dark(#6e4a28, #4e3a26);
+  --learn-w-walk: light-dark(#7a5a3a, #e4cf9f);
+  --learn-w-walk-done: light-dark(#c06d12, #ffc061);
+  --learn-w-shadow: light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.35));
+  --learn-w-cloud: light-dark(#ffffff, #3a4352);
+  --learn-w-sail: light-dark(#fffdf6, #e8e2d2);
+  --learn-w-wall: light-dark(#cfc6b8, #8b8579);
+  --learn-w-wall-dark: light-dark(#9d9384, #5f5a52);
+  --learn-w-banner: light-dark(#c42b2b, #ff7b7b);
+  --learn-w-ink: light-dark(#3b2f22, #f1e6cf);
+  --learn-w-halo: light-dark(rgb(255 250 235 / 0.85), rgb(10 20 28 / 0.8));
+}
+
+.learn-start-world {
+  padding-bottom: 0;
+}
+.learn-start-world .learn-subjects {
+  margin-bottom: 0;
+}
+.learn-subjects {
+  align-items: flex-end;
+}
+.learn-subjects-extra {
+  margin-left: auto;
+  padding-bottom: 6px;
+}
+.learn-app .learn-view-toggle button {
+  padding: 2px 12px;
+  font-size: 0.9rem;
+}
+/* The stage under the tabs: full width (out of the page's padding) and the rest of the height. */
+.learn-world-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0 -40px;
+  overflow: hidden;
+}
+.learn-world,
+.learn-world-view {
+  position: absolute;
+  inset: 0;
+}
+.learn-world-view {
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--learn-w-sea);
+}
+.learn-world-view:focus-visible {
+  outline: 3px solid var(--learn-blue);
+  outline-offset: -3px;
+}
+.learn-world-view.learn-is-dragging {
+  cursor: grabbing;
+}
+.learn-world-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  --mark: 1;
+  --inverse: 1;
+}
+.learn-world-art {
+  position: absolute;
+  overflow: visible;
+}
+
+/* The islands. */
+.learn-w-sea { fill: var(--learn-w-sea); }
+.learn-w-ripple { fill: none; stroke: var(--learn-w-ripple); stroke-width: 1.5; stroke-linecap: round; }
+.learn-w-shallow { fill: var(--learn-w-shallow); }
+.learn-w-sand { fill: var(--learn-w-sand); stroke: var(--learn-w-sand-edge); stroke-width: 2; }
+.learn-w-grass { fill: var(--learn-w-grass); }
+.learn-w-hill { fill: var(--learn-w-hill); }
+.learn-w-wave { fill: none; stroke: var(--learn-w-ripple); stroke-width: 2; stroke-linecap: round; }
+.learn-w-shadow { fill: var(--learn-w-shadow); }
+.learn-w-rock { fill: var(--learn-w-rock); }
+.learn-w-rock-shade { fill: var(--learn-w-rock-shade); }
+.learn-w-snow { fill: var(--learn-w-snow); }
+.learn-w-tree { fill: var(--learn-w-tree); }
+.learn-w-tree-light { fill: var(--learn-w-tree-light); }
+.learn-w-pine { fill: var(--learn-w-pine); }
+.learn-w-pine-shade { fill: var(--learn-w-pine-shade); }
+.learn-w-trunk { fill: var(--learn-w-trunk); }
+.learn-w-hull { fill: var(--learn-w-wood-dark); }
+.learn-w-sail { fill: var(--learn-w-sail); }
+.learn-w-flag { fill: var(--learn-w-banner); }
+.learn-w-wake { fill: none; stroke: var(--learn-w-sail); stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; }
+.learn-w-pier,
+.learn-w-bridge { fill: none; stroke: var(--learn-w-wood); stroke-width: 13; stroke-linecap: butt; }
+.learn-w-planks { fill: none; stroke: var(--learn-w-wood-dark); stroke-width: 13; stroke-dasharray: 2 5; }
+.learn-w-label {
+  font: 600 22px 'Barlow Semi Condensed', system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: var(--learn-w-ink);
+  opacity: 0.6;
+  paint-order: stroke;
+  stroke: var(--learn-w-halo);
+  stroke-width: 4;
+}
+.learn-w-compass circle { fill: none; stroke: var(--learn-w-ink); stroke-width: 1.5; opacity: 0.35; }
+.learn-w-compass-dark { fill: var(--learn-w-ink); opacity: 0.6; }
+.learn-w-compass-light { fill: var(--learn-w-halo); }
+.learn-w-compass text { font: 600 16px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-ink); opacity: 0.6; }
+
+/* The walks: dashed footprints, drawn on once the topic they come from is done. */
+.learn-w-walk {
+  fill: none;
+  stroke: var(--learn-w-walk);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 9;
+  opacity: 0.75;
+}
+.learn-w-walk.learn-is-done {
+  stroke: var(--learn-w-walk-done);
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+  opacity: 1;
+}
+
+/* The exams' castles. */
+.learn-w-wall { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
+.learn-w-keep { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
+.learn-w-gate { fill: var(--learn-w-wood-dark); }
+.learn-w-window { fill: var(--learn-w-wood-dark); }
+.learn-w-pole { stroke: var(--learn-w-wood-dark); stroke-width: 2; }
+.learn-w-banner { fill: var(--learn-w-wall-dark); transform-box: fill-box; transform-origin: left center; }
+.learn-w-castle.learn-is-open .learn-w-banner {
+  fill: var(--learn-w-banner);
+  animation: learn-w-flutter 1.6s ease-in-out infinite alternate;
+}
+@keyframes learn-w-flutter {
+  to { transform: scaleX(0.75) skewY(6deg); }
+}
+
+/* The fog: clouds over what waits for topics not done yet, drifting, gone once they are. */
+.learn-w-fog {
+  filter: blur(5px);
+}
+.learn-w-cloud {
+  fill: var(--learn-w-cloud);
+  opacity: 0.72;
+  transition: opacity 1.4s ease;
+}
+.learn-w-cloud circle {
+  animation: learn-w-drift 9s ease-in-out infinite alternate;
+}
+.learn-w-cloud circle:nth-child(2n) {
+  animation-duration: 12s;
+  animation-direction: alternate-reverse;
+}
+.learn-w-cloud.learn-is-clear {
+  opacity: 0;
+}
+@keyframes learn-w-drift {
+  to { transform: translate(10px, -4px); }
+}
+
+/* The places over the map: they keep about their size on the screen as the map zooms. */
+.learn-world-marker,
+.learn-world-castle,
+.learn-world-start,
+.learn-world-token {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(var(--mark));
+}
+.learn-app .learn-world-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 150px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* The pin's middle on the place. */
+  transform: translate(-50%, -28px) scale(var(--mark));
+  transform-origin: 50% 28px;
+}
+.learn-app .learn-world-marker:hover {
+  border: 0;
+}
+.learn-world-pin {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid var(--learn-line);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  font: 700 1.05rem 'Barlow Semi Condensed', system-ui, sans-serif;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--learn-ink) 25%, transparent), 0 6px 14px rgb(0 0 0 / 0.18);
+  transition: transform 0.15s ease;
+}
+.learn-world-marker:hover .learn-world-pin,
+.learn-world-marker:focus-visible .learn-world-pin {
+  transform: translateY(-3px) scale(1.06);
+}
+.learn-world-marker.learn-is-open .learn-world-pin {
+  border-color: var(--learn-blue);
+  color: var(--learn-blue);
+  animation: learn-w-beckon 2.2s ease-out infinite;
+}
+.learn-world-marker.learn-is-done .learn-world-pin {
+  border-color: color-mix(in srgb, var(--learn-green) 70%, black);
+  background: var(--learn-green);
+  color: var(--learn-paper);
+  font-size: 1.5rem;
+}
+.learn-world-marker.learn-is-waiting .learn-world-pin {
+  border-style: dashed;
+  color: var(--learn-muted);
+}
+.learn-world-marker[aria-pressed='true'] .learn-world-pin {
+  outline: 4px solid color-mix(in srgb, var(--learn-blue) 55%, transparent);
+  outline-offset: 3px;
+}
+.learn-world-marker:focus-visible {
+  outline: none;
+}
+.learn-world-marker:focus-visible .learn-world-pin {
+  outline: 3px solid var(--learn-blue);
+  outline-offset: 3px;
+}
+@keyframes learn-w-beckon {
+  0% { box-shadow: 0 3px 0 color-mix(in srgb, var(--learn-blue) 40%, transparent), 0 0 0 0 color-mix(in srgb, var(--learn-blue) 45%, transparent); }
+  70%, 100% { box-shadow: 0 3px 0 color-mix(in srgb, var(--learn-blue) 40%, transparent), 0 0 0 16px transparent; }
+}
+.learn-world-stars {
+  margin-top: -12px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--learn-paper);
+  color: var(--learn-line);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+}
+.learn-world-name {
+  max-width: 150px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--learn-w-halo);
+  color: var(--learn-ink);
+  font: 600 0.85rem/1.2 'Barlow Semi Condensed', system-ui, sans-serif;
+  text-align: center;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.learn-world-code {
+  color: var(--learn-muted);
+}
+.learn-world-marker.learn-is-waiting .learn-world-name {
+  opacity: 0.75;
+}
+.learn-world-note {
+  font-size: 0.75rem;
+  color: var(--learn-muted);
+  background: var(--learn-w-halo);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+
+.learn-world-castle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-decoration: none;
+  transform: translate(-50%, 34px) scale(var(--mark));
+  transform-origin: 50% -34px;
+}
+.learn-world-castle.learn-is-waiting {
+  cursor: default;
+}
+.learn-world-castle:focus-visible {
+  outline: 3px solid var(--learn-blue);
+  border-radius: 6px;
+}
+.learn-world-start {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--learn-w-halo);
+  color: var(--learn-w-ink);
+  font: 700 0.8rem 'Barlow Semi Condensed', system-ui, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  transform: translate(-50%, 18px) scale(var(--mark));
+}
+
+/* The learner's token: a glowing spark standing above the pin it goes on with. */
+.learn-world-token {
+  pointer-events: none;
+  transform: translate(-50%, -64px) scale(var(--mark));
+  transform-origin: 50% 64px;
+  z-index: 2;
+}
+.learn-world-token span {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: radial-gradient(circle at 35% 35%, #fff6c8, #ffc23a 45%, #f08a00);
+  border: 2px solid #fff;
+  box-shadow: 0 0 14px 4px rgb(255 190 40 / 0.65), 0 3px 6px rgb(0 0 0 / 0.3);
+  animation: learn-w-hover 1.4s ease-in-out infinite alternate;
+}
+@keyframes learn-w-hover {
+  to { translate: 0 -5px; }
+}
+
+/* The chosen topic's card, beside its marker, keeping its size on the screen. */
+.learn-world-card {
+  position: absolute;
+  width: 330px;
+  transform: translate(86px, -50%) scale(var(--inverse));
+  transform-origin: -86px 50%;
+  z-index: 3;
+  cursor: auto;
+  user-select: text;
+}
+.learn-world-card .learn-topic {
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.25);
+}
+.learn-topic-close {
+  margin-left: auto;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.learn-topic-meta .learn-stars + .learn-topic-close {
+  margin-left: 4px;
+}
+
+/* The zoom, bottom left; the path and progress, right; a test switch for the style. */
+.learn-world-controls {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.learn-app .learn-world-controls button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.3rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+.learn-world-hud {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+}
+.learn-world-hud > * {
+  pointer-events: auto;
+}
+.learn-app .learn-world-hud-toggle {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.2);
+}
+.learn-world-hud-body {
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.learn-world-hud-body > * {
+  flex: none;
+  border-radius: var(--learn-radius-lg);
+  background: color-mix(in srgb, var(--learn-paper) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+}
+.learn-world-hud-body > .learn-path {
+  padding: 12px;
+}
+.learn-world-debug {
+  position: absolute;
+  left: 72px;
+  bottom: 16px;
+  padding: 4px 8px;
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  font-size: 0.85rem;
+}
+.learn-world-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-height: 60%;
+  overflow-y: auto;
+  z-index: 4;
+}
+.learn-world-sheet .learn-topic {
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.25);
+}
+
+@media (max-width: 600px) {
+  .learn-world-stage {
+    margin: 0 -16px;
+  }
+  .learn-app .learn-view-toggle button {
+    padding: 2px 8px;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 720px) {
+  .learn-world-hud {
+    width: min(320px, calc(100% - 32px));
+  }
+  .learn-world-hud:not(.learn-is-folded) {
+    bottom: auto;
+    max-height: 60%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .learn-w-cloud circle,
+  .learn-world-token span,
+  .learn-w-castle.learn-is-open .learn-w-banner,
+  .learn-world-marker.learn-is-open .learn-world-pin {
+    animation: none;
+  }
+}

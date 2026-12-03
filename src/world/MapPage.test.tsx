@@ -1,0 +1,50 @@
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { LessonList } from '../LessonList';
+import { ELECTRICAL } from '../subjects';
+
+beforeAll(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
+});
+
+let host: HTMLElement;
+afterEach(() => host?.remove());
+
+function show(props: Partial<Parameters<typeof LessonList>[0]>) {
+  host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  act(() => root.render(<LessonList subject={ELECTRICAL} game {...props} />));
+  return root;
+}
+
+describe('the start page', () => {
+  it('shows the world map in game mode: a button for every topic, a castle for each exam', () => {
+    show({ view: 'map', onView() {} });
+    expect(host.querySelector('.learn-world-islands')).not.toBeNull();
+    expect(host.querySelectorAll('button.learn-world-marker')).toHaveLength(ELECTRICAL.worksheets.length);
+    expect(host.querySelectorAll('.learn-world-castle')).toHaveLength(ELECTRICAL.exams.length);
+  });
+
+  it('switches to the list with the toggle', () => {
+    const onView = vi.fn();
+    show({ view: 'map', onView });
+    const list = [...host.querySelectorAll<HTMLButtonElement>('.learn-view-toggle button')].find((b) => b.getAttribute('aria-pressed') === 'false')!;
+    act(() => list.click());
+    expect(onView).toHaveBeenCalledWith('list');
+  });
+
+  it('opens a topic card when a marker is chosen', () => {
+    show({ view: 'map', onView() {} });
+    act(() => host.querySelector<HTMLButtonElement>('button.learn-world-marker')!.click());
+    expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
+  });
+
+  it('shows only the list without the game parts, and no toggle', () => {
+    show({ game: false, view: 'map', onView() {} });
+    expect(host.querySelector('.learn-world')).toBeNull();
+    expect(host.querySelector('.learn-view-toggle')).toBeNull();
+    expect(host.querySelector('.learn-map')).not.toBeNull();
+  });
+});

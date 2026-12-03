@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react';
 import type { ExamGenerator } from './exam/model';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
@@ -11,10 +11,146 @@ import type { WorksheetGenerator } from './worksheet/model';
 import { learningPath, type Step } from './worksheet/path';
 import { LESSONS } from './worksheets';
 import { PRACTICE_ID } from './worksheets/practice';
+import type { StartView } from './settings';
+import { WORLD_STYLES, type WorldStyle } from './world/scene';
+import { worldInput } from './world/seed';
+import { makeScene } from './world/styles';
+import { WorldMap } from './world/WorldMap';
 
-/** The start page of a subject, or its tab of the Einführung, under the tabs. */
-export function LessonList({ subject, game, tab }: { subject: Subject; game: boolean; tab?: 'introduction' }) {
-  return tab === 'introduction' ? <IntroductionTab subject={subject} /> : <SubjectPage key={subject.id} subject={subject} game={game} />;
+/**
+ * The start page of a subject, or its tab of the Einführung, under the tabs. With the game parts
+ * on, the subject's page is its world map, or the list of its topics if the learner switched to it.
+ */
+export function LessonList({
+  subject,
+  game,
+  tab,
+  view = 'map',
+  onView,
+  debug = false,
+}: {
+  subject: Subject;
+  game: boolean;
+  tab?: 'introduction';
+  view?: StartView;
+  onView?(view: StartView): void;
+  debug?: boolean;
+}) {
+  if (tab === 'introduction') return <IntroductionTab subject={subject} />;
+  const toggle = game && onView ? <ViewToggle view={view} onView={onView} /> : null;
+  return game && view === 'map' ? (
+    <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} />
+  ) : (
+    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} />
+  );
+}
+
+/** Map or list: how the subject's start page shows its topics. */
+function ViewToggle({ view, onView }: { view: StartView; onView(view: StartView): void }) {
+  const t = useLearnT();
+  return (
+    <span className="learn-segmented learn-view-toggle" role="group" aria-label={t('map.view')}>
+      {(['map', 'list'] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => onView(v)}>
+          {t(`map.view.${v}`)}
+        </button>
+      ))}
+    </span>
+  );
+}
+
+/** Whether `query` matches, followed as the window changes. */
+function useMedia(query: string): boolean {
+  return useSyncExternalStore(
+    (changed) => {
+      const list = matchMedia(query);
+      list.addEventListener('change', changed);
+      return () => list.removeEventListener('change', changed);
+    },
+    () => matchMedia(query).matches,
+  );
+}
+
+/**
+ * A subject's start page as a world: the map fills the page under the tabs, the path and the
+ * progress float over it, and a topic chosen opens its card beside its marker (narrow, as a sheet
+ * at the bottom). The world is drawn from a seed of the subject's lessons in its style.
+ */
+function MapPage({ subject, debug, toggle }: { subject: Subject; debug: boolean; toggle: ReactNode }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const progress = useProgress();
+  const { introduction, worksheets, exams } = subject;
+  const done = familiesDone(progress, worksheets);
+  const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets]);
+  const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets).length ? 'waiting' : 'open');
+  const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
+  const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
+  const [style, setStyle] = useState<WorldStyle>(subject.world);
+  const scene = useMemo(() => makeScene(style, worldInput(subject)), [style, subject]);
+  const [chosen, setChosen] = useState<string>();
+  const narrow = useMedia('(max-width: 720px)');
+  // On a phone the panel would hide the map: folded at first.
+  const [hud, setHud] = useState(() => !narrow);
+  const chosenLesson = worksheets.find((w) => w.family === chosen);
+  const card = chosenLesson && (
+    <TopicCard
+      lesson={chosenLesson}
+      state={stateOf(chosenLesson.family)}
+      progress={progress}
+      done={done}
+      worksheets={worksheets}
+      game
+      onClose={() => setChosen(undefined)}
+    />
+  );
+  return (
+    <nav className="learn-start learn-start-world" aria-label={t('lessons')}>
+      <h1 className="learn-sr-only">{local(subject.title)}</h1>
+      <SubjectTabs current={subject} extra={toggle} />
+      <div className="learn-world-stage">
+        <WorldMap
+          subject={subject.id}
+          scene={scene}
+          places={worksheets.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
+          castles={exams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
+          chosen={chosen}
+          onChoose={setChosen}
+          player={player}
+          game
+          card={narrow ? undefined : card}
+          inset={hud && !narrow ? 340 : 0}
+          groupTitle={(group) => {
+            const milestone = subject.milestones.find((m) => m.id === group);
+            return milestone ? `${milestone.sign} ${local(milestone.title)}` : group;
+          }}
+        />
+        <aside className={hud ? 'learn-world-hud' : 'learn-world-hud learn-is-folded'}>
+          <button type="button" className="learn-world-hud-toggle" aria-expanded={hud} onClick={() => setHud(!hud)} title={t(hud ? 'map.hud.hide' : 'map.hud.show')}>
+            <span aria-hidden="true">{hud ? '›' : '‹'}</span>
+            <span className="learn-sr-only">{t(hud ? 'map.hud.hide' : 'map.hud.show')}</span>
+          </button>
+          {hud && (
+            <div className="learn-world-hud-body">
+              <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
+              <ProgressPanel progress={progress} subject={subject} done={done.size} game />
+            </div>
+          )}
+        </aside>
+        {narrow && card && <div className="learn-world-sheet">{card}</div>}
+        {debug && (
+          <label className="learn-world-debug">
+            {t('map.style')}{' '}
+            <select value={style} onChange={(e) => setStyle(e.target.value as WorldStyle)}>
+              {WORLD_STYLES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+    </nav>
+  );
 }
 
 /**
@@ -22,7 +158,7 @@ export function LessonList({ subject, game, tab }: { subject: Subject; game: boo
  * on what, the exams) and beside it where to go on, the learner's progress and the topic chosen
  * on the map. Narrow, one column: the path and the progress first, the topic chosen under the map.
  */
-function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
+function SubjectPage({ subject, game, toggle }: { subject: Subject; game: boolean; toggle?: ReactNode }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -44,7 +180,7 @@ function SubjectPage({ subject, game }: { subject: Subject; game: boolean }) {
   }, [chosen]);
   return (
     <nav className="learn-start" aria-label={t('lessons')}>
-      <SubjectTabs current={subject} />
+      <SubjectTabs current={subject} extra={toggle} />
       <div className="learn-start-grid">
         <div className="learn-start-main">
           <header className="learn-start-lead">
@@ -140,7 +276,7 @@ function IntroductionTab({ subject }: { subject: Subject }) {
  * The tabs above the start page: the Einführung of the subject shown, then every subject. Links,
  * so each has its own address.
  */
-function SubjectTabs({ current, tab }: { current: Subject; tab?: 'introduction' }) {
+function SubjectTabs({ current, tab, extra }: { current: Subject; tab?: 'introduction'; extra?: ReactNode }) {
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
@@ -161,6 +297,7 @@ function SubjectTabs({ current, tab }: { current: Subject; tab?: 'introduction' 
           {local(subject.title)}
         </a>
       ))}
+      {extra && <span className="learn-subjects-extra">{extra}</span>}
     </div>
   );
 }
@@ -439,8 +576,10 @@ function TopicCard({
   done,
   worksheets,
   game,
+  onClose,
 }: {
-  ref: Ref<HTMLElement>;
+  ref?: Ref<HTMLElement>;
+  onClose?(): void;
   lesson: WorksheetGenerator;
   state: TopicState;
   progress: Progress;
@@ -461,6 +600,11 @@ function TopicCard({
         <span className="learn-label">{lesson.family}</span>
         <span className={`learn-pill learn-topic-state learn-is-${state}`}>{t(`topic.${state}`)}</span>
         {game && <Stars n={earned} />}
+        {onClose && (
+          <button type="button" className="learn-plain learn-topic-close" onClick={onClose} aria-label={t('close')} title={t('close')}>
+            ×
+          </button>
+        )}
       </div>
       <h3>{local(lesson.title)}</h3>
       <p>{local(lesson.summary)}</p>

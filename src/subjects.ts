@@ -3,6 +3,7 @@ import type { Milestone } from './game';
 import { EXAMS } from './exams';
 import type { Localized } from './texts';
 import type { WorksheetGenerator } from './worksheet/model';
+import type { WorldStyle } from './world/scene';
 import { INTRODUCTION, WORKSHEETS } from './worksheets';
 
 /**
@@ -20,6 +21,8 @@ export interface Subject {
   exams: ExamGenerator[];
   /** Its own badges, for groups of its families done. */
   milestones: Milestone[];
+  /** How its world map looks: drawn from a seed of its lessons in this style. */
+  world: WorldStyle;
 }
 
 export const ELECTRICAL: Subject = {
@@ -32,6 +35,7 @@ export const ELECTRICAL: Subject = {
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  world: 'islands',
   milestones: [
     {
       id: 'basics',

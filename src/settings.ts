@@ -31,7 +31,11 @@ export interface LearnSettings {
   game: boolean;
   /** The test tools on the pages: solve a station, a sheet or an exam part, reset them. */
   debug: boolean;
+  /** With the game parts on, the start page as a world map or as the list of topics. */
+  startView: StartView;
 }
+
+export type StartView = 'map' | 'list';
 
 export const AIDS_ON: Aids = { junctions: true, currentArrows: true, voltageArrows: true, loops: true, working: true };
 export const AIDS_OFF: Aids = { junctions: false, currentArrows: false, voltageArrows: false, loops: false, working: false };
@@ -54,6 +58,7 @@ const DEFAULTS: LearnSettings = {
   custom: null,
   game: true,
   debug: import.meta.env.DEV,
+  startView: 'map',
 };
 
 type Saved = Partial<LearnSettings> & { aids?: Partial<Aids> };
@@ -72,6 +77,7 @@ export function migrate(saved: Saved, defaults: LearnSettings = DEFAULTS): Learn
     settings.custom = same(old, AIDS_ON) || same(old, AIDS_OFF) ? null : old;
   }
   if (!LEVELS.includes(settings.level)) settings.level = defaults.level;
+  if (settings.startView !== 'map' && settings.startView !== 'list') settings.startView = defaults.startView;
   if (settings.custom) settings.custom = { ...AIDS_OFF, ...settings.custom };
   return settings;
 }
