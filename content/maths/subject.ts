@@ -1,8 +1,9 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
 import { LINEAR_EQUATIONS } from './linear-equations/generator';
+import { REARRANGING } from './rearranging/generator';
 
 /** Every worksheet, one per task family, in the order they are learnt. */
-export const WORKSHEETS: WorksheetGenerator[] = [LINEAR_EQUATIONS];
+export const WORKSHEETS: WorksheetGenerator[] = [LINEAR_EQUATIONS, REARRANGING];
 
 /** Mathematics: the pilot of a second subject, shown only with the test tools on. */
 export const MATHS = defineSubject({
@@ -16,7 +17,8 @@ export const MATHS = defineSubject({
   introduction: [],
   worksheets: WORKSHEETS,
   exams: [],
-  buildsOn: {},
+  // Rearranging a formula is solving an equation, in symbols.
+  buildsOn: { M2: ['M1'] },
   world: 'plot',
   levels: [
     {
