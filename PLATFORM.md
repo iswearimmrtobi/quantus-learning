@@ -170,9 +170,9 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 4: Lessons in one language
 
-- [ ] `Localized` may lack a language. Lessons declare `languages`, and `text()` falls back per
+- [x] `Localized` may lack a language. Lessons declare `languages`, and `text()` falls back per
   text.
-- [ ] Tests check every lesson text against the lesson's declared languages. App UI strings still
+- [x] Tests check every lesson text against the lesson's declared languages. App UI strings still
   need both.
 
 ## Step 5: A shorter authoring surface
