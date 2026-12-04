@@ -238,6 +238,12 @@ describe('carried results (Folgefehler)', () => {
     const here: Context = { elements: circuit, solution: await solved([]), carried: { changes: [{ part: 'RL', set: { r: '3Ohm' } }], from: ['a'] } };
     expect(await check('3A', { expected: '4\\,\\mathrm{A}' }, here)).toEqual({ kind: 'wrong' });
   });
+
+  it('reads a unit squared or cubed as a keyboard writes it', async () => {
+    const volume: ValueCheck = { expected: '240\\,\\mathrm{cm}^{3}' };
+    for (const answer of ['240 cm³', '240cm^3', '0,24 dm³']) expect(await check(answer, volume, context), answer).toEqual({ kind: 'right' });
+    expect(await check('12 m²', { expected: '12\\,\\mathrm{m}^{2}' }, context)).toEqual({ kind: 'right' });
+  });
 });
 
 describe('money', () => {

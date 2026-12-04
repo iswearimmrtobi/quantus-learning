@@ -25,7 +25,10 @@ export const normalized = (answer: string) =>
     .trim()
     // Quantus writes a decimal comma `0{,}05`.
     .replace(/(\d),(\d)/g, '$1{,}$2')
-    .replace(/(\d)[eE]([+-]?\d+)/g, '$1\\cdot 10^{$2}');
+    .replace(/(\d)[eE]([+-]?\d+)/g, '$1\\cdot 10^{$2}')
+    // A unit squared or cubed as a keyboard writes it, and as Quantus names it: `cm³`.
+    .replace(/²/g, '^{2}')
+    .replace(/³/g, '^{3}');
 
 /**
  * An amount of money as a plain number of euros: `12,50 €` as `12,50`, `35 ct` as `\frac{35}{100}`;
