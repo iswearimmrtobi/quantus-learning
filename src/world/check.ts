@@ -22,6 +22,8 @@ interface Spot extends Point {
 const WALK_CLEAR = { topic: SPACING * 0.4, exam: SPACING * 0.5, start: SPACING * 0.3 };
 /** Two walks from or to the same place may meet this near it. */
 const JOIN = 40;
+/** How near the sea, every way, a mountain's foot (28 units wide each side at size 1) may come. */
+const MOUNTAIN_SHORE = 60;
 
 /**
  * What `scene` breaks of the map's rules: walks crossing each other or running past a place they do
@@ -59,7 +61,7 @@ export function problems(scene: Scene): Problem[] {
     }
 
   if (scene.style === 'islands') {
-    const { box, grid, columns, rows, at } = islandHeights(world);
+    const { box, grid, columns, rows, shore } = islandHeights(world);
     // The land as islands: each grid point above the coast labelled with its island.
     const island = new Int32Array(columns * rows).fill(-1);
     let count = 0;
@@ -92,14 +94,7 @@ export function problems(scene: Scene): Problem[] {
       else if (other !== n.region) out.push({ x: n.x, y: n.y, kind: 'islands-joined', what: `region ${n.region} with ${other} at ${n.family}` });
     }
     for (const m of scene.mountains)
-      find: for (const r of [30, 55, 80])
-        for (let k = 0; k < 8; k++) {
-          const q = { x: m.x + Math.cos((k * Math.PI) / 4) * r, y: m.y + Math.sin((k * Math.PI) / 4) * r };
-          if (at(q) < COAST) {
-            out.push({ x: m.x, y: m.y, kind: 'mountain-at-coast', what: `${Math.round(m.x)},${Math.round(m.y)}` });
-            break find;
-          }
-        }
+      if (shore(m) < MOUNTAIN_SHORE + 28 * m.size) out.push({ x: m.x, y: m.y, kind: 'mountain-at-coast', what: `${Math.round(m.x)},${Math.round(m.y)}` });
   }
   return out;
 }

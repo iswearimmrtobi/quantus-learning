@@ -77,7 +77,32 @@ export function islandHeights(world: World) {
     const g = (a: number, b: number) => grid[(j0 + b) * columns + i0 + a];
     return g(0, 0) * (1 - u) * (1 - v) + g(1, 0) * u * (1 - v) + g(0, 1) * (1 - u) * v + g(1, 1) * u * v;
   };
-  return { box, grid, columns, rows, at };
+  // How far each grid point is from the nearest water: a chamfer transform, forward then back.
+  const dry = new Float64Array(columns * rows);
+  for (let k = 0; k < dry.length; k++) dry[k] = grid[k] <= COAST ? 0 : Infinity;
+  const diagonal = CELL * Math.SQRT2;
+  const pass = (forward: boolean) => {
+    const step = forward ? 1 : -1;
+    for (let j = forward ? 0 : rows - 1; j >= 0 && j < rows; j += step)
+      for (let i = forward ? 0 : columns - 1; i >= 0 && i < columns; i += step) {
+        const k = j * columns + i;
+        let best = dry[k];
+        for (const [di, dj, w] of [[-step, 0, CELL], [0, -step, CELL], [-step, -step, diagonal], [step, -step, diagonal]]) {
+          const [ni, nj] = [i + di, j + dj];
+          if (ni >= 0 && nj >= 0 && ni < columns && nj < rows) best = Math.min(best, dry[nj * columns + ni] + w);
+        }
+        dry[k] = best;
+      }
+  };
+  pass(true);
+  pass(false);
+  /** The distance from `p` to the nearest water (the nearest grid point's, less half a cell to be safe). */
+  const shore = (p: Point) => {
+    const i = Math.max(0, Math.min(columns - 1, Math.round((p.x - box.x) / CELL)));
+    const j = Math.max(0, Math.min(rows - 1, Math.round((p.y - box.y) / CELL)));
+    return dry[j * columns + i] - CELL * 0.71;
+  };
+  return { box, grid, columns, rows, at, shore };
 }
 
 /**
@@ -90,7 +115,7 @@ export function islands(world: World): IslandScene {
   const { seed } = world;
   const forest = fbm(new Random(`${seed}|forest`), 3);
   const rocks = fbm(new Random(`${seed}|rocks`), 3);
-  const { box, grid, columns, rows, at } = islandHeights(world);
+  const { box, grid, columns, rows, at, shore } = islandHeights(world);
   const band = (level: number, smallest: number) =>
     contoursOfGrid(grid, columns, rows, box, CELL, level)
       .filter((ring) => Math.abs(ringArea(ring)) > smallest)
@@ -169,14 +194,14 @@ export function islands(world: World): IslandScene {
   const offLabels = (p: Point) => labels.every((l) => Math.abs(p.x - l.x) > 86 || Math.abs(p.y - 8 - l.y) > 26);
 
   const scatter = new Random(`${seed}|scatter`);
-  // Mountains stand inland: grass all round, as far as the coast must keep from them.
-  const inland = (p: Point) =>
-    [45, INLAND].every((r) => Array.from({ length: 8 }, (_, k) => (k * Math.PI) / 4).every((a) => at({ x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r }) > GRASS));
+  // Mountains stand inland: the sea farther from them, every way, than the coast must keep (and their foot is wide).
   const mountains: Prop[] = [];
   for (const p of jitteredGrid(box, 52, () => scatter.next())) {
     const h = at(p);
-    if (h > HILL && rocks(p.x / 300, p.y / 300) > -0.05 && near.walk(p) > 40 && near.place(p) > 82 && offLabels(p) && inland(p))
-      mountains.push({ ...p, size: 0.75 + 0.6 * Math.min(1, h - HILL) + scatter.next() * 0.25, kind: scatter.int(0, 2) });
+    const size = 0.75 + 0.6 * Math.min(1, Math.max(0, h - HILL)) + scatter.next() * 0.25;
+    const kind = scatter.int(0, 2);
+    if (h > HILL && rocks(p.x / 300, p.y / 300) > -0.05 && near.walk(p) > 40 && near.place(p) > 82 && offLabels(p) && shore(p) > INLAND + 30 * size)
+      mountains.push({ ...p, size, kind });
   }
   const trees: Prop[] = [];
   for (const p of jitteredGrid(box, 22, () => scatter.next())) {
