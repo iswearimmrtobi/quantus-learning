@@ -3,8 +3,8 @@ import type { Junction } from './junctions';
 import type { Walk, World } from './layout';
 
 /** The world styles: a subject chooses one. */
-export type WorldStyle = 'islands' | 'trail' | 'circuit' | 'plot';
-export const WORLD_STYLES: WorldStyle[] = ['islands', 'trail', 'circuit', 'plot'];
+export type WorldStyle = 'islands' | 'trail' | 'circuit' | 'plot' | 'schematic';
+export const WORLD_STYLES: WorldStyle[] = ['islands', 'trail', 'circuit', 'plot', 'schematic'];
 
 /** A small thing placed on the map: where, how big, and turned how far (radians). */
 export interface Prop extends Point {
@@ -100,7 +100,26 @@ export interface PlotScene extends SceneBase {
   figures: Prop[];
 }
 
-export type Scene = IslandScene | TrailScene | CircuitScene | PlotScene;
+export interface SchematicScene extends SceneBase {
+  style: 'schematic';
+  /** The drawing sheet, and the border drawn inside it. */
+  sheet: Box;
+  border: Box;
+  /** The border's zone marks: numbers along the top and bottom, letters down the sides. */
+  zones: (Point & { text: string })[];
+  /** The title block in the border's lower right corner. */
+  titleBlock: Box;
+  /** A dashed frame around each milestone's topics, as the editor frames a part of a circuit. */
+  frames: { box: Box; group: string; name: string }[];
+  /** Symbols on the wires' long straight runs: resistor (0), capacitor (1), inductor (2), diode (3); `angle` along the wire. */
+  components: (Prop & { name: string; value: string; side: Point })[];
+  /** Formulas written beside the circuit. */
+  notes: (Point & { text: string })[];
+  /** The voltage source where the circuit begins, its `angle` the way out. */
+  source: Prop | null;
+}
+
+export type Scene = IslandScene | TrailScene | CircuitScene | PlotScene | SchematicScene;
 
 /** Places on a grid of `cell` units over `box`, each moved a little at random off its point. */
 export function jitteredGrid(box: Box, cell: number, next: () => number): Point[] {

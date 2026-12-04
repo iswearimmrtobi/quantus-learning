@@ -15,7 +15,7 @@ import { chromium, firefox } from '@playwright/test';
 import { createServer } from 'vite';
 
 const VIEWPORT = { width: 1440, height: 900 };
-const STYLES = ['islands', 'trail', 'circuit', 'plot'];
+const STYLES = ['islands', 'trail', 'circuit', 'plot', 'schematic'];
 const BROWSERS = { firefox, chromium };
 
 /** CSS that switches one suspect off, to see what it costs. */

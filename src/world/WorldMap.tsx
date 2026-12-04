@@ -6,6 +6,7 @@ import { IslandGround, IslandProps } from './IslandArt';
 import { Signpost, TrailGround, TrailProps } from './TrailArt';
 import { CircuitGround, CircuitProps, Processor } from './CircuitArt';
 import { Intersection, PlotGround, PlotProps, Theorem } from './PlotArt';
+import { Meter, SchematicGround, SchematicProps, WireHop } from './SchematicArt';
 import { drawFog } from './fog';
 import { signOf, type Junction } from './junctions';
 import { route, START } from './layout';
@@ -143,10 +144,11 @@ function Clouds({ scene, place, castles }: { scene: Scene; place: Map<string, Pl
 
 /**
  * Where two walks cross on purpose: on a board a 0 Ω jumper carrying one trace over the other;
- * on graph paper an intersection point; at sea a buoy; elsewhere a little square with a signpost beside it.
+ * on graph paper an intersection point; in a schematic a wire hopping over; at sea a buoy; elsewhere a little square with a signpost beside it.
  */
 function JunctionArt({ j, style }: { j: Junction; style: Scene['style'] }) {
   if (style === 'plot') return <Intersection j={j} />;
+  if (style === 'schematic') return <WireHop j={j} />;
   if (style === 'circuit')
     return (
       <g className="learn-w-jumper" transform={`translate(${j.x.toFixed(1)} ${j.y.toFixed(1)}) rotate(${((j.angle * 180) / Math.PI).toFixed(1)})`}>
@@ -395,6 +397,7 @@ export function WorldMap({
           {scene.style === 'trail' && <TrailGround scene={scene} />}
           {scene.style === 'circuit' && <CircuitGround scene={scene} label={groupTitle} />}
           {scene.style === 'plot' && <PlotGround scene={scene} label={groupTitle} />}
+          {scene.style === 'schematic' && <SchematicGround scene={scene} label={groupTitle} />}
           <g className="learn-w-casings">
             {scene.walks.map((w) => (
               <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
@@ -419,12 +422,14 @@ export function WorldMap({
           {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
           {scene.style === 'circuit' && <CircuitProps scene={scene} />}
           {scene.style === 'plot' && <PlotProps scene={scene} />}
+          {scene.style === 'schematic' && <SchematicProps scene={scene} />}
           {world.exams.map((e) => {
             const open = !castles.find((c) => c.id === e.id)?.waiting.length;
             // The castle itself opens its exam as its name below does (the button stays what keyboards and readers use).
             const choose = (event: React.MouseEvent) => (event.stopPropagation(), onChooseExam(chosenExam === e.id ? undefined : e.id));
             if (scene.style === 'circuit') return <Processor key={e.id} p={e} open={open} onClick={choose} />;
             if (scene.style === 'plot') return <Theorem key={e.id} p={e} open={open} onClick={choose} />;
+            if (scene.style === 'schematic') return <Meter key={e.id} p={e} id={e.id} open={open} onClick={choose} />;
             return <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
           })}
         </svg>

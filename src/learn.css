@@ -2664,6 +2664,73 @@ body {
 .learn-world-plot .learn-world-fog { color: light-dark(#e9ecf0, #121722); }
 .learn-world-plot .learn-w-cloud.learn-is-clear { opacity: 0; }
 
+/* The schematic: a blueprint sheet with a border, wires at right angles, symbols on them, current through those done. */
+:root {
+  --learn-w-blueprint: light-dark(#1f5596, #0d2244);
+  --learn-w-blueprint-line: rgb(255 255 255 / 0.07);
+  --learn-w-blueprint-major: rgb(255 255 255 / 0.14);
+  --learn-w-chalk: light-dark(#eaf2ff, #c5d6f0);
+  --learn-w-wire: light-dark(rgb(234 242 255 / 0.45), rgb(197 214 240 / 0.35));
+  --learn-w-wire-lit: light-dark(#ffffff, #e6f0ff);
+  --learn-w-spark: light-dark(#ffe066, #ffd23f);
+}
+.learn-world-schematic .learn-world-view { background: light-dark(#d7dee8, #070d18); }
+.learn-w-blueprint { fill: var(--learn-w-blueprint); }
+.learn-w-blueprint-line { fill: none; stroke: var(--learn-w-blueprint-line); stroke-width: 1; }
+.learn-w-blueprint-major { fill: none; stroke: var(--learn-w-blueprint-major); stroke-width: 1.5; }
+.learn-w-border { fill: none; stroke: var(--learn-w-chalk); stroke-width: 2.5; opacity: 0.8; }
+.learn-w-border-thin { fill: none; stroke: var(--learn-w-chalk); stroke-width: 1.2; opacity: 0.6; }
+.learn-w-zone { font: 600 15px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-chalk); opacity: 0.7; }
+.learn-w-title { font: 700 20px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--learn-w-chalk); }
+.learn-w-title-small { font: 14px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-chalk); opacity: 0.75; }
+.learn-w-frame-outline { fill: rgb(255 255 255 / 0.03); stroke: var(--learn-w-chalk); stroke-width: 2; stroke-dasharray: 16 5 3 5; opacity: 0.6; }
+.learn-w-frame-name { font: 700 18px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; fill: var(--learn-w-chalk); opacity: 0.85; }
+.learn-w-note { font: italic 17px 'Times New Roman', Georgia, serif; fill: var(--learn-w-chalk); opacity: 0.55; }
+.learn-w-gap { stroke: var(--learn-w-blueprint); stroke-width: 10; }
+.learn-w-symbol { fill: var(--learn-w-blueprint); stroke: var(--learn-w-chalk); stroke-width: 2.5; stroke-linejoin: round; }
+.learn-w-symbol-filled { fill: var(--learn-w-chalk); }
+.learn-w-symbol-plate { stroke: var(--learn-w-chalk); stroke-width: 3.5; }
+.learn-w-designator { font: 600 14px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-chalk); }
+.learn-w-value { font-weight: 400; opacity: 0.75; }
+.learn-w-node { fill: none; stroke: var(--learn-w-chalk); stroke-width: 1.2; stroke-dasharray: 2 6; opacity: 0.5; }
+.learn-w-meter { cursor: pointer; }
+.learn-w-meter-case { fill: var(--learn-w-blueprint); stroke: var(--learn-w-chalk); stroke-width: 2.5; }
+.learn-w-meter-scale, .learn-w-meter-ticks { fill: none; stroke: var(--learn-w-chalk); stroke-width: 2; opacity: 0.7; }
+.learn-w-meter-needle path { stroke: var(--learn-w-chalk); stroke-width: 2.5; stroke-linecap: round; transform: rotate(-48deg); transition: transform 0.8s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.learn-w-meter-hub { fill: var(--learn-w-chalk); }
+.learn-w-meter-unit { font: 700 16px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-chalk); }
+.learn-w-meter.learn-is-open .learn-w-meter-case { stroke: var(--learn-w-spark); }
+.learn-w-meter.learn-is-open .learn-w-meter-needle path { stroke: var(--learn-w-spark); transform: rotate(38deg); }
+.learn-w-meter.learn-is-open .learn-w-meter-unit { fill: var(--learn-w-spark); }
+.learn-world-schematic .learn-w-walk {
+  stroke: var(--learn-w-wire);
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  stroke-linejoin: miter;
+  opacity: 1;
+}
+.learn-world-schematic .learn-w-walk.learn-is-done {
+  stroke: var(--learn-w-wire-lit);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+.learn-world-schematic .learn-w-flow {
+  display: inline;
+  fill: none;
+  stroke: var(--learn-w-spark);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 32;
+  animation: learn-w-electrons 1.6s linear infinite;
+}
+@keyframes learn-w-electrons {
+  to { stroke-dashoffset: -32.1; }
+}
+.learn-world-schematic .learn-w-cloud { opacity: 0.6; }
+.learn-world-schematic .learn-w-cloud-stop { stop-color: light-dark(#cfd9e6, #050b16); }
+.learn-world-schematic .learn-world-fog { color: light-dark(#d3dce8, #060c18); }
+.learn-world-schematic .learn-w-cloud.learn-is-clear { opacity: 0; }
+
 /* The walks: dashed footprints, drawn on once the topic they come from is done. */
 .learn-w-walk {
   fill: none;
@@ -3119,6 +3186,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .learn-world-circuit .learn-w-flow,
   .learn-world-plot .learn-w-flow,
+  .learn-world-schematic .learn-w-flow,
   .learn-w-cloud circle,
   .learn-world-token span,
   .learn-w-castle.learn-is-open .learn-w-banner,
