@@ -56,11 +56,10 @@ interface Props {
   /** The route that gives this task again, for the teacher's link. */
   route: Task;
   /**
-   * As a part of an exam: its letter, and the learner's own earlier results its circuit goes on
-   * with. The exam's page has the header and the Protokoll.
+   * In an exam: the part's letter, the results carried, points instead of badges, the drawing it
+   * starts with, and what follows once its last station is done (the exam's own dialog).
    */
-  /** In an exam: the part's letter, the results carried, points instead of badges, and the drawing it starts with. */
-  inExam?: { letter: string; carried: Carried | null; points: boolean; start?: DrawnCircuit | null };
+  inExam?: { letter: string; carried: Carried | null; points: boolean; start?: DrawnCircuit | null; onFinished?(): void };
   /** In an exam: the whole story with every part's task, folded at the foot of the task card. */
   story?: ReactNode;
   /** In an exam: what follows the stations, its Protokoll. */
@@ -235,9 +234,12 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   useEffect(() => {
     // Only on the step to all done here, not for a sheet that was done when it was opened; the
     // time is taken now, even if the learner finished early and went on.
-    if (allDone && !wasAllDone.current && !inExam) {
-      setEnded(Date.now());
-      setEnding(true);
+    if (allDone && !wasAllDone.current) {
+      if (inExam) inExam.onFinished?.();
+      else {
+        setEnded(Date.now());
+        setEnding(true);
+      }
     }
     wasAllDone.current = allDone;
   }, [allDone]); // eslint-disable-line react-hooks/exhaustive-deps

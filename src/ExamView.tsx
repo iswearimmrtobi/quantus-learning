@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { carriedChanges } from './exam/carried';
 import { startDrawing } from './exam/start';
 import { useDevice } from './device';
@@ -58,6 +58,14 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
   const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
+  /** The part just finished, whose dialog is open. */
+  const [finished, setFinished] = useState<number | null>(null);
+  const last = exam.parts.length - 1;
+  const goTo = (k: number) => {
+    setTab(k);
+    onPart(exam.parts[k].letter);
+  };
+  const toProtocol = () => document.getElementById('exam-protocol-title')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   return (
     <div className="learn-worksheet learn-exam">
@@ -110,7 +118,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}
-        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode, start }}
+        inExam={{ letter: part.letter, carried: carriedChanges(exam, tab, states), points: examMode, start, onFinished: () => setFinished(tab) }}
         story={
           <details className="learn-exam-story">
             <summary>{t('exam.story')}</summary>
@@ -126,9 +134,58 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
             </ol>
           </details>
         }
-        after={<ExamProtocol title={local(exam.title)} parts={points} />}
+        after={
+          <>
+            {tab < last && (
+              <div className="learn-row learn-exam-next">
+                <button className="learn-primary" onClick={() => goTo(tab + 1)}>
+                  {t('exam.next', { letter: exam.parts[tab + 1].letter })}
+                </button>
+              </div>
+            )}
+            <ExamProtocol title={local(exam.title)} parts={points} />
+          </>
+        }
       />
+      {finished !== null && (
+        <PartEndDialog
+          letter={exam.parts[finished].letter}
+          next={finished < last ? exam.parts[finished + 1].letter : null}
+          points={finished < last ? points[finished] : { earned: points.reduce((sum, p) => sum + p.earned, 0), max: points.reduce((sum, p) => sum + p.max, 0) }}
+          showPoints={examMode}
+          onStay={() => setFinished(null)}
+          onNext={() => {
+            setFinished(null);
+            if (finished < last) goTo(finished + 1);
+            else toProtocol();
+          }}
+        />
+      )}
       {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+    </div>
+  );
+}
+
+/**
+ * A part of the exam finished: its points (the exam's total after the last part), then stay, or
+ * on to the next part; after the last part, to the exam's Protokoll.
+ */
+function PartEndDialog({ letter, next, points, showPoints, onStay, onNext }: { letter: string; next: string | null; points: { earned: number; max: number }; showPoints: boolean; onStay(): void; onNext(): void }) {
+  const t = useLearnT();
+  const primary = useRef<HTMLButtonElement>(null);
+  useEffect(() => primary.current?.focus(), []);
+  return (
+    <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="part-end-title" onKeyDown={(e) => e.key === 'Escape' && onStay()}>
+      <div className="learn-dialog learn-end">
+        <h2 id="part-end-title">{next ? t('exam.end.part', { letter }) : t('exam.end.all')}</h2>
+        {showPoints && <p className="learn-end-time">{t(next ? 'exam.end.points' : 'exam.end.total', { earned: String(points.earned), max: String(points.max) })}</p>}
+        <div className="learn-dialog-actions learn-row">
+          <button onClick={onStay}>{t('end.stay')}</button>
+          <button ref={primary} className="learn-primary" onClick={onNext}>
+            {next ? t('exam.next', { letter: next }) : t('exam.end.protocol')}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

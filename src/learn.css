@@ -602,6 +602,11 @@ body {
   border-bottom-color: var(--learn-paper);
   font-weight: 600;
 }
+/* "Go on to part b)", above the exam's Protokoll. */
+.learn-exam-next {
+  justify-content: flex-end;
+  margin: 20px 0 8px;
+}
 .learn-segmented {
   display: inline-flex;
 }
