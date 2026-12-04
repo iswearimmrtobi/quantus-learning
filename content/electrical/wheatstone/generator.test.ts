@@ -1,10 +1,9 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { check, curveAt, solveChanged, tendencies, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { balancingValue, bridgeFor, bridgeVoltage, GIVEN, SOURCE, WHEATSTONE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -90,11 +89,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
       expect(u3 / u4, seed).toBeCloseTo(1, 9);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(WHEATSTONE, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(WHEATSTONE);

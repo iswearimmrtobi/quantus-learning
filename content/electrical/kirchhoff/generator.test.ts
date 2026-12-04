@@ -7,7 +7,7 @@ import { balancesOf, checkStation, rounded, valueOf, type Context } from '@app/c
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '@app/worksheet/drawing';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { drawValues, GIVEN, KIRCHHOFF } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -93,11 +93,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B10 given %s', (given) => {
     const tasks = new Set(SEEDS.map((seed) => makeSheet(KIRCHHOFF, seed, given).scenario.en));
     expect(tasks.size).toBeGreaterThan(SEEDS.length / 2);
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(KIRCHHOFF, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(KIRCHHOFF);

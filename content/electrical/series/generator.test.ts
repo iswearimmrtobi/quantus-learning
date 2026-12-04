@@ -6,7 +6,7 @@ import { Random } from '@sdk/random';
 import { amperes, engine, ohms, volts } from '@sdk/values';
 import { loadEngineForTests } from '@app/test/engine';
 import { layOut, slotsOf } from '@app/worksheet/state';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { drawChain, GIVEN, SERIES, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -77,11 +77,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
       expect(slotsOf(layOut(worksheet, 'desktop')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A15');
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(SERIES, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(SERIES);

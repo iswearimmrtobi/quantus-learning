@@ -1,10 +1,9 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectedOf, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { rightComponent } from '@app/worksheet/answers';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { BODY, drawDevices, FUSES, GIVEN, LOOP, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -51,11 +50,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B22 given %s', (given) => {
       expect(i / d.i, seed).toBeLessThan(scenario.id === 'rcd' ? 1.1 : 1.000001);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(FUSES, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(FUSES);

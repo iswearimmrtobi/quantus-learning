@@ -1,10 +1,9 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { changed, check, equivalentOf, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { isReduced, networkOf, take, type Network, type Step, type StepKind } from '@app/worksheet/reduce';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { drawNetwork, GIVEN, MIXED, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -61,11 +60,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B7 given %s', (given) => {
       expect(await magnitude(after!.resistance, 'Ω'), seed).toBeGreaterThan(drawn.total);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(MIXED, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(MIXED);

@@ -7,7 +7,7 @@ import { loadEngineForTests } from '@app/test/engine';
 import { checkOrder } from '@app/worksheet/answers';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Station } from '@app/worksheet/model';
-import { drawnAndSolved, expectAllOnPhone } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests } from '@app/test/family-tests';
 import { drawValues, GIVEN, THEVENIN } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -99,11 +99,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B12 given %s', (given) => {
     expect(worksheet.figure!.frames[0].terminals.map((t) => t.name)).toEqual(['A', 'B']);
     expect(worksheet.figure!.frames[0].members).not.toContain('RL');
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(THEVENIN, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(THEVENIN);

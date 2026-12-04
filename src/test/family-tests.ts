@@ -1,16 +1,29 @@
+/// <reference types="node" />
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { makeSheet } from '../worksheet/sheet';
 import { text } from '@sdk/text';
+import { languagesOf, type Subject } from '@sdk/subject';
+import type { Lesson } from '@sdk/model';
 import { plainValue } from '../kinds/core/numbers';
-import { expect } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { Random } from '@sdk/random';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
-import { withRightModels } from '../worksheet/answers';
-import { checkDrawing, checkGiven, expectedOf } from '../check';
+import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
+import { checkBuild, checkDrawing, checkGiven, curveAt, expectedOf, tendencies, type Context } from '../check';
 import { filledDrawing, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { renameParts } from '../worksheet/rename';
-import { judgeAsked } from '../worksheet/lines';
-import { namesOf, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
+import { judgeAsked, plainName } from '../worksheet/lines';
+import { figureNames } from '../worksheet/names';
+import { circuitOf } from '@sdk/model';
+import { namesOf, type Station, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
 import { layOut, slotsOf, viewOf } from '../worksheet/state';
+import { fingerprint } from '../worksheet/fingerprint';
+import { lessonsOf } from '../subjects';
+import { loadEngineForTests } from './engine';
+import { expectLanguages, textsIn } from './languages';
 
 /** What the generator tests of a family share; for the tests only. */
 
@@ -63,6 +76,7 @@ async function statedValues(text: string): Promise<string[]> {
  * or a task states (a rating plate as both of its values). Any other part is open, drawn blank.
  */
 export async function expectDrawnValuesStated(worksheet: Worksheet) {
+  if (!circuitOf(worksheet)) return;
   const stated = await statedValues([worksheet.scenario, ...worksheet.parts.flatMap((part) => (part.task ? [part.task] : []))].map((t) => text(t, 'en')).join(' '));
   for (const part of withRightModels(worksheet)) {
     if (worksheet.figure!.open?.includes(part.id)) continue;
@@ -150,4 +164,258 @@ export async function expectLevelsRight(worksheet: Worksheet) {
       }
     }
   }
+}
+
+/** Every station, with what replaces it on smaller devices. */
+const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [s, ...(s.instead ? stationsOf([s.instead]) : [])]);
+
+/**
+ * What every worksheet must hold, as tests of the `describe` it is called in: its stations, their
+ * checks and hints, its figure and texts, solved by the engine and checked on the higher levels.
+ * `familyTests` runs it on every sheet a lesson draws; the Einführung and the exams call it alone.
+ */
+export function sheetChecks(worksheet: Worksheet) {
+  const figure = circuitOf(worksheet);
+  const stations = stationsOf([...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]);
+  const cards = new Set(worksheet.cards.map((c) => c.id));
+
+  it('gives stations unique ids and builds only on stations that exist', () => {
+    // A station offered instead takes the place, and the id, of the one it replaces.
+    const ids = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].map((s) => s.id);
+    for (const station of stations) expect(ids, station.id).toContain(station.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const station of stations) for (const id of station.after ?? []) expect(ids, station.id).toContain(id);
+  });
+
+  it('names each quantity of Gegeben first as the figure does, no name twice', () => {
+    for (const { check } of stations) {
+      if (check.type !== 'assign') continue;
+      for (const named of check.symbols) expect(namesOf(named)[0]).toBe(named.symbol);
+      const all = check.symbols.flatMap(namesOf);
+      expect(new Set(all).size, all.join(' ')).toBe(all.length);
+    }
+  });
+
+  // The Einführung teaches one thing at a time: Gegeben and Gesucht only where they are its topic.
+  it.skipIf(worksheet.family.startsWith('T'))('asks what is given and what is asked', () => {
+    expect(stations.some((s) => s.check.type === 'assign')).toBe(true);
+    expect(stations.some((s) => s.check.type === 'asked')).toBe(true);
+  });
+
+  it('gives on Gegeben only values the text has, as it writes them', () => {
+    for (const { check } of stations) {
+      if (check.type !== 'assign') continue;
+      for (const item of check.items) {
+        const value = typeof item.value === 'string' ? { en: item.value, de: item.value } : item.value;
+        expect(worksheet.scenario.en, value.en).toContain(value.en);
+        expect(worksheet.scenario.de, value.de).toContain(value.de ?? value.en);
+      }
+    }
+  });
+
+  it('names a quantity on Gegeben and Gesucht under one key: one name, one key', () => {
+    const named = stations.flatMap(({ check }) => (check.type === 'assign' ? check.symbols : check.type === 'asked' ? check.quantities : check.type === 'given' ? check.items.map((i) => ({ id: i.id, symbol: i.names[0] })) : []));
+    for (const a of named)
+      for (const b of named) {
+        if (a.id === b.id) expect(plainName(b.symbol), a.id).toBe(plainName(a.symbol));
+        else expect(plainName(b.symbol), `${a.id} and ${b.id}`).not.toBe(plainName(a.symbol));
+      }
+  });
+
+  it('writes \\sym{key} only for quantities the sheet names', () => {
+    const names = figureNames(worksheet);
+    for (const text of textsIn(stations)) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
+  });
+
+  it.skipIf(!figure)('draws only values the text gives: every other part is open', async () => {
+    await expectDrawnValuesStated(worksheet);
+  });
+
+  it('checks as right on the higher levels: Gegeben and Gesucht typed, the circuit drawn', async () => {
+    await expectLevelsRight(worksheet);
+  });
+
+  it('links only info cards it has', () => {
+    const linked = [...stations.flatMap((s) => [...(s.cards ?? []), ...s.hints.flatMap((h) => (h.card ? [h.card] : []))]), ...Object.values(figure?.frameCards ?? {})];
+    for (const id of linked) expect(cards, id).toContain(id);
+    for (const frame of Object.keys(figure?.frameCards ?? {})) expect(figure!.frames.map((f) => f.id)).toContain(frame);
+  });
+
+  it.skipIf(!figure)('asks only for parts of its circuit', () => {
+    // A part may also come with a model chosen into the figure (A1).
+    const models = stations.flatMap((s) => (s.check.type === 'model' ? s.check.options.flatMap((o) => o.elements) : []));
+    const parts = [...figure!.circuit, ...models].map((e) => e.id);
+    for (const station of stations) {
+      const { check } = station;
+      const asked = check.type === 'value' ? (check.part ? [check.part] : []) : check.type === 'tendency' ? check.quantities.map((q) => q.part) : [];
+      const changed = check.type === 'value' || check.type === 'tendency' ? (check.changes ?? []).map((c) => c.part) : [];
+      for (const part of [...asked, ...changed]) expect(parts, station.id).toContain(part);
+    }
+  });
+
+  it('answers a variation (A22) as a concept question, a tendency or a value', () => {
+    for (const station of stations) if (station.kind === 'A22') expect(['choice', 'tendency', 'value'], station.id).toContain(station.check.type);
+  });
+
+  it('fills only placeholder frames it has, with one right model each', () => {
+    for (const station of stations) {
+      if (station.check.type !== 'model') continue;
+      const frame = figure?.frames.find((f) => f.id === (station.check as { frame: string }).frame);
+      expect(frame?.closed && frame.members.length === 0, station.id).toBe(true);
+      expect(station.check.options.filter((o) => o.right)).toHaveLength(1);
+    }
+  });
+
+  it('has a right option in every question, one unless several may be chosen, and explains every wrong one', () => {
+    for (const station of stations) {
+      if (station.check.type !== 'choice') continue;
+      const right = station.check.options.filter((o) => o.right);
+      expect(right.length, station.id).toBeGreaterThan(0);
+      if (!station.check.multiple) expect(right, station.id).toHaveLength(1);
+      for (const option of station.check.options) if (!option.right) expect(option.why, `${station.id} ${option.id}`).toBeTruthy();
+    }
+  });
+
+  it('assigns values only to symbols it offers', () => {
+    for (const station of stations) {
+      if (station.check.type !== 'assign') continue;
+      const symbols = station.check.symbols.map((s) => s.id);
+      for (const item of station.check.items) for (const id of item.answers) expect(symbols, station.id).toContain(id);
+    }
+  });
+
+  it.skipIf(!figure)('solves, and every value and tendency asked for comes out of the solution', async () => {
+    const elements = withRightModels(worksheet);
+    const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
+    expect(solution.error).toBeFalsy();
+    const context: Context = { elements, solution };
+    for (const station of stations) {
+      const { check } = station;
+      if (check.type === 'value') {
+        const value = await expectedOf(check, context);
+        expect(value?.value, station.id).toBeTruthy();
+        expect(Number.isFinite(Number(value!.value)), station.id).toBe(true);
+      }
+      if (check.type === 'tendency') expect(await tendencies(check, context), station.id).not.toBeNull();
+    }
+  });
+
+  it('works with the circuit as it asks: a circuit to build has one that does, offered instead off a desktop', async () => {
+    for (const station of stations) {
+      const { check } = station;
+      if (check.type === 'build') {
+        expect(await checkBuild(check, check.example), station.id).toEqual({ kind: 'right' });
+        expect(station.devices, station.id).toEqual(['desktop']);
+        expect(station.instead, station.id).toBeTruthy();
+      }
+      if (check.type === 'component') expect(rightComponent(check), station.id).not.toBeNull();
+      if (check.type === 'order') {
+        expect([...check.start].sort(), station.id).toEqual(check.steps.map((s) => s.id).sort());
+        expect(checkOrder(check, check.start).kind, station.id).not.toBe('right');
+      }
+      if (check.type === 'sketch') {
+        const ys = await curveAt(check.plot.latex, check.xs);
+        for (const y of ys ?? [NaN]) expect(y >= check.plot.y.min && y <= check.plot.y.max, `${station.id} ${y}`).toBe(true);
+      }
+      if (station.slider) {
+        const { min, max, start } = station.slider;
+        expect(start >= min && start <= max, station.id).toBe(true);
+      }
+      if (station.plot) {
+        const [y] = (await curveAt(station.plot.latex, [(station.plot.x.min + station.plot.x.max) / 2])) ?? [NaN];
+        expect(Number.isFinite(y), station.id).toBe(true);
+      }
+    }
+  });
+
+  it('writes LaTeX with its backslashes in every text', () => {
+    // Every text is in the lesson's languages: src/test/languages.test.ts.
+    const prose = textsIn(worksheet).flatMap((t) => Object.values(t));
+    // LaTeX that kept its backslashes: no `cdot` for `\\cdot`, no form feed for `\\f`, `$` in pairs.
+    const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
+    for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
+    for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg|sym)\b/);
+    for (const text of prose) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
+  });
+}
+
+/** The seeds the fingerprints are recorded for (src/test/fingerprints.test.ts). */
+export const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
+
+const SUBJECTS = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
+const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
+
+/** What a family's tests may add to `familyTests`. */
+export interface FamilyExtra {
+  /** The seeds of the sweep, in every variant of what is given; the recorded ones by default. */
+  seeds?: string[];
+  /**
+   * The value in the solved circuit of a quantity Gegeben (A5) lists, by its key: every value the
+   * text gives must be it, so the text and the figure tell the same task.
+   */
+  givenValue?: (key: string, solution: Kirchhoff, elements: EditorElement[]) => Promise<CircuitValue | null> | CircuitValue | null;
+}
+
+/**
+ * The tests every lesson of a pack gets from one call in its generator.test.ts: the sweep over
+ * seeds and variants (`sheetChecks`, solved by the engine, on every level), the same task from the
+ * same seed, Gegeben as the text gives it, every station on a phone, its texts in its languages,
+ * its tasks as recorded in its pack's fingerprints, and every scenario drawn from some seed.
+ */
+export function familyTests(generator: WorksheetGenerator, extra: FamilyExtra = {}) {
+  const seeds = extra.seeds ?? SEEDS;
+  const subject = SUBJECTS.find((s) => lessonsOf(s).includes(generator));
+  const scenarios = (generator as Partial<Lesson<{ id: string }>>).scenarios ?? [];
+
+  describe(`${generator.family} ${generator.id}`, () => {
+    beforeAll(loadEngineForTests);
+
+    it('names every variant of what is given once, in plain text, and says in one line what it teaches', () => {
+      expect(generator.given.length).toBeGreaterThan(0);
+      expect(new Set(generator.given.map((v) => v.id)).size).toBe(generator.given.length);
+      // A select shows plain text: no LaTeX in a variant's name.
+      for (const { label } of generator.given) expect(Object.values(label).join(' ')).not.toContain('$');
+      for (const summary of Object.values(generator.summary)) expect(summary.length).toBeLessThanOrEqual(100);
+    });
+
+    it.skipIf(!scenarios.length)('draws every scenario from some seed', () => {
+      // With a variant chosen, the scenario is the first draw of the seed's stream.
+      const seen = new Set(Array.from({ length: 20 * scenarios.length }, (_, k) => new Random(`scenario-${k}`).pick(scenarios).id));
+      expect([...seen].sort()).toEqual(scenarios.map((s) => s.id).sort());
+    });
+
+    describe.each(generator.given.map((v) => [v.id] as const))('given %s', (given) => {
+      it('draws the same task from the same seed', () => {
+        for (const seed of seeds) expect(JSON.stringify(makeSheet(generator, seed, given)), seed).toBe(JSON.stringify(makeSheet(generator, seed, given)));
+      });
+
+      it('loses no station on a phone', () => {
+        for (const seed of seeds) expectAllOnPhone(makeSheet(generator, seed, given));
+      });
+
+      it.skipIf(!subject)('writes every text in its languages', () => {
+        const languages = languagesOf(subject!, generator);
+        expectLanguages({ title: generator.title, summary: generator.summary, given: generator.given }, languages, generator.id);
+        for (const seed of seeds) expectLanguages(makeSheet(generator, seed, given), languages, `${generator.id}?seed=${seed}&given=${given}`);
+      });
+
+      it.skipIf(!subject)('sets the tasks recorded in its pack\'s fingerprints', () => {
+        const file = join(CONTENT, subject!.id, 'fingerprints.json');
+        const recorded = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>) : {};
+        for (const seed of SEEDS) {
+          const key = `lesson/${generator.id}?seed=${seed}&given=${given}`;
+          expect(fingerprint(makeSheet(generator, seed, given)), `${key} changed; accept with \`npm run fingerprints\` if that was meant`).toBe(recorded[key]);
+        }
+      });
+
+      it.skipIf(!extra.givenValue)('gives in the text the values of the circuit it solves', async () => {
+        for (const seed of seeds) {
+          const { worksheet, elements, solution } = await drawnAndSolved(generator, seed, given);
+          await expectGivenValuesOfCircuit(worksheet, elements, solution, extra.givenValue!);
+        }
+      });
+
+      describe.each(seeds.map((seed) => [seed, makeSheet(generator, seed, given)] as const))('?seed=%s', (_, worksheet) => sheetChecks(worksheet));
+    });
+  });
 }

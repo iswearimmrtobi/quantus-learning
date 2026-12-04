@@ -4,7 +4,7 @@ import { valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { judgeAsked } from '@app/worksheet/lines';
 import { loadEngineForTests } from '@app/test/engine';
-import { drawnAndSolved, expectAllOnPhone, expectGivenValuesOfCircuit, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 import { DEVICE, GIVEN, OHM_LAW, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -13,15 +13,6 @@ beforeAll(loadEngineForTests);
 const SEEDS = Array.from({ length: 12 }, (_, k) => `b1-${k}`);
 
 describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
-  it('gives in the text the values of the circuit it solves', async () => {
-    for (const seed of SEEDS) {
-      const { worksheet, elements, solution } = await drawnAndSolved(OHM_LAW, seed, given);
-      await expectGivenValuesOfCircuit(worksheet, elements, solution, (symbol, s) =>
-        symbol === 'u' ? valueOf(s, SOURCE, 'voltage') : valueOf(s, DEVICE, ({ i: 'current', r: 'resistance' } as const)[symbol as 'i']),
-      );
-    }
-  });
-
   it('keeps each load’s current in its scenario’s range', async () => {
     for (const seed of SEEDS) {
       const scenario = new Random(seed).pick(SCENARIOS);
@@ -50,11 +41,8 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
       }
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(OHM_LAW, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
+familyTests(OHM_LAW, {
+  givenValue: (key, solution) => (key === 'u' ? valueOf(solution, SOURCE, 'voltage') : valueOf(solution, DEVICE, ({ i: 'current', r: 'resistance' } as const)[key as 'i'])),
 });

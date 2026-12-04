@@ -1,4 +1,3 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { expectedOf, solveChanged, valueOf } from '@app/check';
@@ -9,7 +8,7 @@ import type { Station } from '@app/worksheet/model';
 import { checkDrawing } from '@app/check';
 import { drawStation, filledDrawing } from '@app/worksheet/draw';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
-import { drawnAndSolved, drawnCopy, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, drawnCopy, familyTests, magnitude } from '@app/test/family-tests';
 import { CORES, coreOhms, drawLine, GIVEN, LINE, LOAD, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
 
@@ -74,8 +73,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B3 given %s', (given) => {
       expect((await magnitude(valueOf(after, LOAD, 'voltage'), 'V')) / d.u, seed).toBeCloseTo(0.97, 6);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(LINE, 'phone', given)));
 });
 
 it('A27: a core of material, length and cross-section is drawn as a resistor, with a rounded value or none, and framed', async () => {
@@ -102,7 +99,4 @@ it('A27: a core of material, length and cross-section is drawn as a resistor, wi
   }
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(LINE);

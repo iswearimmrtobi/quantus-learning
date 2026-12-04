@@ -7,7 +7,7 @@ import { loadEngineForTests } from '@app/test/engine';
 import { frameSpan } from '@app/figures/circuit/useFigureMarks';
 import { withRightModels } from '@app/worksheet/answers';
 import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '@app/worksheet/drawing';
-import { expectAllOnPhone } from '@app/test/family-tests';
+import { familyTests } from '@app/test/family-tests';
 import { GIVEN, REAL_SOURCE } from './generator';
 
 beforeAll(loadEngineForTests);
@@ -26,23 +26,6 @@ const quantityOf = (solution: Kirchhoff, shorted: Kirchhoff, symbol: string) =>
   })[symbol];
 
 describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
-  it('gives in the text the values of the circuit it solves', async () => {
-    for (const seed of SEEDS) {
-      const worksheet = makeSheet(REAL_SOURCE, seed, given);
-      const elements = withRightModels(worksheet);
-      const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
-      const shorted = (await solveChanged(elements, [{ part: 'RL', set: { r: '0\\Omega' } }]))!;
-      const station = worksheet.parts[0].stations.find((s) => s.id === 'given')!;
-      if (station.check.type !== 'assign') throw new Error('A5 expected');
-      for (const item of station.check.items) {
-        const value = quantityOf(solution, shorted, item.answers[0])!;
-        const text = typeof item.value === 'string' ? item.value : item.value.en;
-        const ratio = await api.evaluate(`\\frac{${text}}{${value.result}}`);
-        expect(Number(ratio.value), `${seed}: ${text} as ${item.answers[0]}`).toBeCloseTo(1, 9);
-      }
-    }
-  });
-
   it('keeps the values in the ranges of a real battery', async () => {
     for (const seed of SEEDS) {
       const worksheet = makeSheet(REAL_SOURCE, seed, given);
@@ -81,10 +64,13 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(REAL_SOURCE, 'phone', given)));
-
   it('draws different tasks from different seeds', () => {
     const tasks = new Set(SEEDS.map((seed) => JSON.stringify(makeSheet(REAL_SOURCE, seed, given).scenario)));
     expect(tasks.size).toBeGreaterThan(SEEDS.length / 2);
   });
+});
+
+familyTests(REAL_SOURCE, {
+  // The short-circuit current is the battery's with its terminals joined.
+  givenValue: async (key, solution, elements) => quantityOf(solution, (await solveChanged(elements, [{ part: 'RL', set: { r: '0\\Omega' } }]))!, key) ?? null,
 });

@@ -5,7 +5,7 @@ import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { CIRCUIT, DEVICE, GIVEN, SOURCE } from './generator';
 import SCENARIOS from './scenarios';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -45,11 +45,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B0 given %s', (given) => {
       expect(station.cards ?? [], station.id).not.toContain('ohm');
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(CIRCUIT, 'phone', given)));
 });
 
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
-});
+familyTests(CIRCUIT);

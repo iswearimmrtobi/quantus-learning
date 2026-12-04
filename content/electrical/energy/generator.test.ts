@@ -1,4 +1,3 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { text } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
@@ -8,7 +7,7 @@ import { loadEngineForTests } from '@app/test/engine';
 import { rightComponent } from '@app/worksheet/answers';
 import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, energySheet, GIVEN } from './generator';
 import SCENARIOS from './scenarios';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -47,13 +46,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B2 given %s', (given) => {
       else expect(right.value, seed).toBeGreaterThanOrEqual(i);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(ENERGY, 'phone', given)));
-});
-
-it('draws every scenario from some seed', () => {
-  const seen = new Set(Array.from({ length: 60 }, (_, k) => new Random(`s${k}`).pick(SCENARIOS).id));
-  expect(seen.size).toBe(SCENARIOS.length);
 });
 
 describe('B2 on a battery', () => {
@@ -119,3 +111,5 @@ describe('B2 with a heating element', () => {
     }
   });
 });
+
+familyTests(ENERGY);

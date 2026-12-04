@@ -1,11 +1,10 @@
-import { makeSheet } from '@app/worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { curveAt, solveChanged, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { DIVIDER, drawDivider, GIVEN, outputOf } from './generator';
 import SCENARIOS from './scenarios';
-import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);
 
@@ -65,6 +64,6 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B8 given %s', (given) => {
       expect(u2, `level-${k}`).toBeGreaterThanOrEqual(2.5 - 1e-9);
     }
   });
-
-  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(DIVIDER, 'phone', given)));
 });
+
+familyTests(DIVIDER);
