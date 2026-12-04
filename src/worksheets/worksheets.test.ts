@@ -111,15 +111,15 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
   });
 
   it('links only info cards it has', () => {
-    const linked = [...stations.flatMap((s) => [...(s.cards ?? []), ...s.hints.flatMap((h) => (h.card ? [h.card] : []))]), ...Object.values(worksheet.frameCards ?? {})];
+    const linked = [...stations.flatMap((s) => [...(s.cards ?? []), ...s.hints.flatMap((h) => (h.card ? [h.card] : []))]), ...Object.values(worksheet.figure!.frameCards ?? {})];
     for (const id of linked) expect(cards, id).toContain(id);
-    for (const frame of Object.keys(worksheet.frameCards ?? {})) expect(worksheet.frames.map((f) => f.id)).toContain(frame);
+    for (const frame of Object.keys(worksheet.figure!.frameCards ?? {})) expect(worksheet.figure!.frames.map((f) => f.id)).toContain(frame);
   });
 
   it('asks only for parts of its circuit', () => {
     // A part may also come with a model chosen into the figure (A1).
     const models = stations.flatMap((s) => (s.check.type === 'model' ? s.check.options.flatMap((o) => o.elements) : []));
-    const parts = [...worksheet.circuit, ...models].map((e) => e.id);
+    const parts = [...worksheet.figure!.circuit, ...models].map((e) => e.id);
     for (const station of stations) {
       const { check } = station;
       const asked = check.type === 'value' ? (check.part ? [check.part] : []) : check.type === 'tendency' ? check.quantities.map((q) => q.part) : [];
@@ -135,7 +135,7 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
   it('fills only placeholder frames it has, with one right model each', () => {
     for (const station of stations) {
       if (station.check.type !== 'model') continue;
-      const frame = worksheet.frames.find((f) => f.id === (station.check as { frame: string }).frame);
+      const frame = worksheet.figure!.frames.find((f) => f.id === (station.check as { frame: string }).frame);
       expect(frame?.closed && frame.members.length === 0, station.id).toBe(true);
       expect(station.check.options.filter((o) => o.right)).toHaveLength(1);
     }
@@ -208,8 +208,8 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
       worksheet.title,
       worksheet.intro,
       worksheet.scenario,
-      worksheet.caption,
-      ...worksheet.frames.map((f) => f.label),
+      worksheet.figure!.caption,
+      ...worksheet.figure!.frames.map((f) => f.label),
       ...worksheet.parts.flatMap((p) => [p.title, ...(p.task ? [p.task] : [])]),
       ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : []), ...checkTexts(s)]),
       ...worksheet.cards.flatMap((c) => [c.title, ...c.body]),

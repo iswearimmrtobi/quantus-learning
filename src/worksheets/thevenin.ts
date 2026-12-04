@@ -444,13 +444,16 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     title: { en: 'Equivalent source and superposition', de: 'Ersatzquelle und Überlagerung' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${listed('en')}.`, de: `${scenario.setting.de} ${listed('de')}.` },
-    circuit: elements,
-    frames: [
-      { id: 'network', label: scenario.network, members: network, terminals: ends, closed: false },
-      { id: 'load', label: scenario.load, members: [LOAD], terminals: [], closed: false },
-    ],
-    frameCards: { network: norton ? 'norton' : 'thevenin', load: 'ohm' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: elements,
+      frames: [
+        { id: 'network', label: scenario.network, members: network, terminals: ends, closed: false },
+        { id: 'load', label: scenario.load, members: [LOAD], terminals: [], closed: false },
+      ],
+      frameCards: { network: norton ? 'norton' : 'thevenin', load: 'ohm' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Seen from A and B', de: 'a) Von A und B aus gesehen' },

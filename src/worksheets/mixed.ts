@@ -301,9 +301,12 @@ export function makeMixed(random: Random, given: string): Worksheet {
     title: { en: 'Mixed networks', de: 'Gemischte Schaltungen' },
     intro: INTRO,
     scenario: text,
-    circuit: circuit.elements,
-    frames: [],
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [],
+      caption: CAPTION,
+    },
     parts: [
       { title: { en: 'a) Equivalent resistance', de: 'a) Ersatzwiderstand' }, task: tasks[0], stations: [givenStation(values), askedStation(asked), reduce, equivalent] },
       { title: { en: 'b) Currents and voltages', de: 'b) Ströme und Spannungen' }, task: tasks[1], stations: [supplyStation, table, ownStation(['supply'])] },

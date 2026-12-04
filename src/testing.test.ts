@@ -23,7 +23,7 @@ describe('test tools', () => {
     expect(state.verdict).toEqual({ kind: 'right', names: {}, parts: {}, points: {} });
     const drawn = state.answer as DrawnCircuit;
     expect(drawn.elements).toEqual(withRightModels(worksheet));
-    expect(drawn.frames.map((f) => f.label)).toEqual(worksheet.frames.map((f) => f.label.en));
+    expect(drawn.frames.map((f) => f.label)).toEqual(worksheet.figure!.frames.map((f) => f.label.en));
   });
 
   it('enters a wrong value as a try, and leaves the station open', () => {

@@ -323,15 +323,18 @@ export function makeCircuit(random: Random, given: string): Worksheet {
       (v) => `${scenario.setting.en} The source gives $${v.u}$; an ammeter in the line reads $${v.i}$. Take the wires as ideal.`,
       (v) => `${scenario.setting.de} Die Quelle liefert $${v.u}$; ein Strommesser in der Leitung zeigt $${v.i}$. Die Drähte gelten als ideal.`,
     ),
-    circuit: circuit.elements,
-    // The load is known by what it takes, not by a value of its own.
-    open: [DEVICE],
-    frames: [
-      { ...source, label: scenario.source },
-      { ...device, label: scenario.device },
-    ],
-    frameCards: { source: 'quantities', device: 'circuit' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      // The load is known by what it takes, not by a value of its own.
+      open: [DEVICE],
+      frames: [
+        { ...source, label: scenario.source },
+        { ...device, label: scenario.device },
+      ],
+      frameCards: { source: 'quantities', device: 'circuit' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },

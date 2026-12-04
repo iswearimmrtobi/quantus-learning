@@ -892,15 +892,18 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
     // The battery's parts come with the model chosen in "What is inside the battery?"; until then its frame is a "?".
-    circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),
-    frames: [
-      { id: 'battery', label: scenario.source, members: [], terminals: [], closed: true, box: laid.rect },
-      { ...(load as LaidFrame), label: scenario.load },
-    ],
-    // What the text gives no value for: worked out from the two readings.
-    ...(given === 'terminal' ? { open: ['Ri', 'RL'] } : given === 'short' ? { open: ['Ri'] } : {}),
-    frameCards: { battery: 'real-source', load: 'ohm' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),
+      frames: [
+        { id: 'battery', label: scenario.source, members: [], terminals: [], closed: true, box: laid.rect },
+        { ...(load as LaidFrame), label: scenario.load },
+      ],
+      // What the text gives no value for: worked out from the two readings.
+      ...(given === 'terminal' ? { open: ['Ri', 'RL'] } : given === 'short' ? { open: ['Ri'] } : {}),
+      frameCards: { battery: 'real-source', load: 'ohm' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Equivalent circuit', de: 'a) Ersatzschaltbild' },

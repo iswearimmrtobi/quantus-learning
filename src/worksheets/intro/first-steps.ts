@@ -53,15 +53,18 @@ export function makeFirstSteps(random: Random): Worksheet {
       (v) => `A torch runs off a battery of $${v.u}$. Its bulb has a resistance of $${v.r}$.`,
       (v) => `Eine Taschenlampe läuft mit einer Batterie von $${v.u}$. Ihre Glühlampe hat einen Widerstand von $${v.r}$.`,
     ),
-    circuit: circuit.elements,
-    frames: [
-      { ...battery, label: { en: 'Battery', de: 'Batterie' } },
-      { ...bulb, label: { en: 'Bulb', de: 'Glühlampe' } },
-    ],
-    frameCards: { battery: 'quantities', bulb: 'ohm' },
-    caption: {
-      en: 'The figure is the circuit of the task. Tap the label of a frame to see what it stands for.',
-      de: 'Das Schaltbild ist die Schaltung der Aufgabe. Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [
+        { ...battery, label: { en: 'Battery', de: 'Batterie' } },
+        { ...bulb, label: { en: 'Bulb', de: 'Glühlampe' } },
+      ],
+      frameCards: { battery: 'quantities', bulb: 'ohm' },
+      caption: {
+        en: 'The figure is the circuit of the task. Tap the label of a frame to see what it stands for.',
+        de: 'Das Schaltbild ist die Schaltung der Aufgabe. Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
+      },
     },
     parts: [
       {

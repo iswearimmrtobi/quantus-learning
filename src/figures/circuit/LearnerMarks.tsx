@@ -19,7 +19,7 @@ import {
 import type { Rect } from '@quantus/schematic/labels';
 import { loopCircuit, shapeOfLoop, type LoopShape } from '@quantus/schematic/loops';
 import { facesOf } from '@quantus/schematic/taps';
-import { markKey, type Drawing } from './worksheet/drawing';
+import { markKey, type Drawing } from '../../worksheet/drawing';
 
 /** The marks the learner drew, laid out: arrows beside their parts, each loop along its mesh. */
 interface Laid {

@@ -63,7 +63,7 @@ async function statedValues(text: string): Promise<string[]> {
 export async function expectDrawnValuesStated(worksheet: Worksheet) {
   const stated = await statedValues([worksheet.scenario.en, ...worksheet.parts.flatMap((part) => (part.task ? [part.task.en] : []))].join(' '));
   for (const part of withRightModels(worksheet)) {
-    if (worksheet.open?.includes(part.id)) continue;
+    if (worksheet.figure!.open?.includes(part.id)) continue;
     for (const field of DRAWN_FIELDS) {
       const value = part[field]?.trim();
       if (!value) continue;

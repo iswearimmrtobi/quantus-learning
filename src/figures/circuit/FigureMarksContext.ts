@@ -1,8 +1,8 @@
 import { createContext, useContext } from 'react';
 import type { EditorElement, Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Drawing } from './worksheet/drawing';
-import type { Tool } from './worksheet/gestures';
+import type { Drawing } from '../../worksheet/drawing';
+import type { Tool } from '../../worksheet/gestures';
 
 /**
  * The figure's tools and the learner's marks, for the editor in which the learner builds the

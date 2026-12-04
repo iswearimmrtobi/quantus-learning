@@ -13,8 +13,8 @@ import type { LineProblem } from './lines';
 import type { Reduction, StepError } from './reduce';
 
 /**
- * A worksheet (design/layout.md): one task family's scenario on a circuit, its parts a), b), c)
- * with their stations, then Weiterdenken. Texts are given per language; `$…$` in them is LaTeX.
+ * A worksheet (design/layout.md): one task family's scenario, perhaps on a figure, its parts a),
+ * b), c) with their stations, then Weiterdenken. Texts are given per language; `$…$` in them is LaTeX.
  */
 export interface Worksheet {
   id: string;
@@ -25,6 +25,30 @@ export interface Worksheet {
   intro: Localized;
   /** The task card: what happens. The sub-tasks are the parts' own. */
   scenario: Localized;
+  /** What the task is drawn as beside the task card; a sheet without one has only the task card. */
+  figure?: Figure;
+  parts: Part[];
+  /** Weiterdenken: variations after the parts. */
+  further: Station[];
+  cards: InfoCard[];
+  /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
+  level?: Level;
+  /** The learner chooses the tools above the figure: no station takes up its own. */
+  ownTools?: boolean;
+  /** The Einführung: the parts of the page each station is about, by station id, shown while it is open. */
+  spotlights?: Record<string, Spotlight[]>;
+  /** The Einführung: what the lesson teaches, one point each, at the top of the dialog it opens with. */
+  learn?: Localized[];
+  /** The Einführung: a word before the sheet, in the dialog it opens with (paragraphs split by blank lines). */
+  welcome?: Localized;
+}
+
+/** The figures a worksheet may have. */
+export type Figure = CircuitFigure;
+
+/** A circuit in the Quantus editor (src/figures/circuit): the stations work on it, and from level 3 the learner draws it first (A27). */
+export interface CircuitFigure {
+  kind: 'circuit';
   circuit: EditorElement[];
   /**
    * Parts whose value the text does not give (a device known by the voltage and current measured
@@ -41,20 +65,6 @@ export interface Worksheet {
   frameCards?: Record<string, string>;
   /** Under the figure while no station asks anything of it. */
   caption: Localized;
-  parts: Part[];
-  /** Weiterdenken: variations after the parts. */
-  further: Station[];
-  cards: InfoCard[];
-  /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
-  level?: Level;
-  /** The learner chooses the tools above the figure: no station takes up its own. */
-  ownTools?: boolean;
-  /** The Einführung: the parts of the page each station is about, by station id, shown while it is open. */
-  spotlights?: Record<string, Spotlight[]>;
-  /** The Einführung: what the lesson teaches, one point each, at the top of the dialog it opens with. */
-  learn?: Localized[];
-  /** The Einführung: a word before the sheet, in the dialog it opens with (paragraphs split by blank lines). */
-  welcome?: Localized;
 }
 
 /**

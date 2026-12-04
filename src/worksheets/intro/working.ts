@@ -50,13 +50,16 @@ export function makeWorking(random: Random): Worksheet {
       (v) => `Three lamps hang in parallel on a supply of $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
       (v) => `Drei Lampen hängen parallel an einer Versorgung mit $${v.u}$: $R_1 = ${v.r1}$, $R_2 = ${v.r2}$ und $R_3 = ${v.r3}$.`,
     ),
-    circuit: circuit.elements,
-    frames: [
-      { ...supply, label: { en: 'Supply', de: 'Versorgung' } },
-      { ...lamps, label: { en: 'Lamps', de: 'Lampen' } },
-    ],
-    frameCards: { supply: 'quantities', lamps: 'parallel' },
-    caption: { en: 'The stations say what to do on the figure.', de: 'Die Stationen sagen, was im Schaltbild zu tun ist.' },
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [
+        { ...supply, label: { en: 'Supply', de: 'Versorgung' } },
+        { ...lamps, label: { en: 'Lamps', de: 'Lampen' } },
+      ],
+      frameCards: { supply: 'quantities', lamps: 'parallel' },
+      caption: { en: 'The stations say what to do on the figure.', de: 'Die Stationen sagen, was im Schaltbild zu tun ist.' },
+    },
     parts: [
       {
         title: { en: 'a) Reduce', de: 'a) Zusammenfassen' },

@@ -8,10 +8,10 @@ import type { Frame } from '@quantus/schematic/frames';
 import type { Face } from '@quantus/schematic/taps';
 import { DrawLayer } from './DrawLayer';
 import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
-import type { Aids } from './settings';
-import type { Drawing } from './worksheet/drawing';
-import type { Tool } from './worksheet/gestures';
-import { useLearnT } from './texts';
+import type { Aids } from '../../settings';
+import type { Drawing } from '../../worksheet/drawing';
+import type { Tool } from '../../worksheet/gestures';
+import { useLearnT } from '../../texts';
 
 /**
  * The figure is the Quantus editor without its palette and status bar, not editable: its zoom

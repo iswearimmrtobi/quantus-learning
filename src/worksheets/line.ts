@@ -521,27 +521,30 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${rated.en} ${cableText(d, given, 'en')}`, de: `${scenario.setting.de} ${rated.de} ${cableText(d, given, 'de')}` },
-    circuit: circuit.elements,
-    frames: [
-      { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
-      { ...circuit.frames.find((f) => f.id === 'load')!, label: scenario.load },
-      { id: 'out', label: CORE_LABELS.out, members: [CORES[0]], terminals: [], closed: false },
-      { id: 'back', label: CORE_LABELS.back, members: [CORES[1]], terminals: [], closed: false },
-    ],
-    frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
-    // A27: the text gives a core's material, length and cross-section, not its resistance: the learner
-    // draws each core as a resistor, with the value they work out or none.
-    ...(measured ? {} : { open: [...CORES] }),
-    drawNote: measured
-      ? {
-          en: 'Each core of the cable is a resistor of its own, with the value the ohmmeter shows: draw each as a resistor and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
-          de: 'Jede Ader des Kabels ist ein Widerstand für sich, mit dem Wert, den das Ohmmeter zeigt: Zeichne jede als Widerstand und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
-        }
-      : {
-          en: 'Each core of the cable is a resistor of its own: draw each as a resistor, without a value (or with the one you work out), and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
-          de: 'Jede Ader des Kabels ist ein Widerstand für sich: Zeichne jede als Widerstand, ohne Wert (oder mit dem, den du ausrechnest), und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
-        },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
+        { ...circuit.frames.find((f) => f.id === 'load')!, label: scenario.load },
+        { id: 'out', label: CORE_LABELS.out, members: [CORES[0]], terminals: [], closed: false },
+        { id: 'back', label: CORE_LABELS.back, members: [CORES[1]], terminals: [], closed: false },
+      ],
+      frameCards: { source: 'line', load: 'ohm', out: 'line', back: 'line' },
+      // A27: the text gives a core's material, length and cross-section, not its resistance: the learner
+      // draws each core as a resistor, with the value they work out or none.
+      ...(measured ? {} : { open: [...CORES] }),
+      drawNote: measured
+        ? {
+            en: 'Each core of the cable is a resistor of its own, with the value the ohmmeter shows: draw each as a resistor and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
+            de: 'Jede Ader des Kabels ist ein Widerstand für sich, mit dem Wert, den das Ohmmeter zeigt: Zeichne jede als Widerstand und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
+          }
+        : {
+            en: 'Each core of the cable is a resistor of its own: draw each as a resistor, without a value (or with the one you work out), and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other.',
+            de: 'Jede Ader des Kabels ist ein Widerstand für sich: Zeichne jede als Widerstand, ohne Wert (oder mit dem, den du ausrechnest), und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere.',
+          },
+      caption: CAPTION,
+    },
     parts: [
       { title: { en: 'a) The model', de: 'a) Das Modell' }, task: tasks[0], stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured, !!from && !measured)), modelStation(random, d)] },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...(measured ? [current, atLoad, length] : [coreStation, current, ...(from ? [drop] : []), atLoad]), ownStation(['model'])] },

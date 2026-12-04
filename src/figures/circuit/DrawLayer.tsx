@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import type { Point } from '@quantus/circuit/model';
 import { head } from '@quantus/components/KirchhoffOverlay';
-import type { Tool } from './worksheet/gestures';
+import type { Tool } from '../../worksheet/gestures';
 
 /** How near a point must come to what it means, in screen pixels: a finger needs more. */
 const RADIUS = { touch: 22, pointer: 8 };

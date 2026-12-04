@@ -1,5 +1,6 @@
 import { offeredOn, type Device } from '../device';
 import { drawStation, DRAW_ID } from './draw';
+import { circuitOf } from '../figures/circuit/figure';
 import { kindOf } from '../kinds';
 import { levelAids, type Aids, type Level } from '../settings';
 import type { Answer, Station, Verdict, Worksheet } from './model';
@@ -83,7 +84,7 @@ export const viewOf = (level: Level, custom?: Aids | null): View => ({ level, ai
 export function layOut(worksheet: Worksheet, device: Device, view?: View): Layout {
   // From level 3 the learner draws the circuit first; where the editor is not offered, the figure
   // is there as on level 2, with its model choices (A1).
-  const draw = view && view.level >= 3 ? drawStation(worksheet) : null;
+  const draw = view && view.level >= 3 && circuitOf(worksheet) ? drawStation(worksheet) : null;
   const drawing = !!draw && offeredOn(draw.devices, device);
   if (draw) worksheet = { ...worksheet, parts: worksheet.parts.map((part, k) => (k === 0 ? { ...part, stations: [draw, ...part.stations] } : part)) };
   let number = 0;

@@ -1,5 +1,6 @@
 import type { Random } from '../generate/random';
 import type { Localized } from '../texts';
+import { circuitOf } from '../figures/circuit/figure';
 import type { Station, Worksheet } from '../worksheet/model';
 
 /**
@@ -95,8 +96,9 @@ export interface PartOptions {
 export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], { carries = [], startsFrom, asked }: PartOptions = {}): ExamPart {
   const kept = examSheet(worksheet, keep, task, { en: `Part ${letter})`, de: `Teil ${letter})` });
   const sheet = asked ? askedOnly(kept, asked) : kept;
-  const open = [...new Set([...(sheet.open ?? []), ...carries.map((c) => c.element)])];
-  return { letter, task, worksheet: open.length ? { ...sheet, open } : sheet, ...(carries.length ? { carries } : {}), ...(startsFrom !== undefined ? { startsFrom } : {}) };
+  const figure = circuitOf(sheet);
+  const open = [...new Set([...(figure?.open ?? []), ...carries.map((c) => c.element)])];
+  return { letter, task, worksheet: figure && open.length ? { ...sheet, figure: { ...figure, open } } : sheet, ...(carries.length ? { carries } : {}), ...(startsFrom !== undefined ? { startsFrom } : {}) };
 }
 
 /** `worksheet` with Gesucht (A28) asking only the quantities `ids`, in its order. */

@@ -272,15 +272,18 @@ export function makeOhm(random: Random, given: string): Worksheet {
     title: { en: "Ohm's law", de: 'Ohmsches Gesetz' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
-    circuit: circuit.elements,
-    // What the text gives no value for is drawn open: the load known by U and I, the source by I and R.
-    ...(given === 'ui' ? { open: [DEVICE] } : given === 'ir' ? { open: [SOURCE] } : {}),
-    frames: [
-      { ...source, label: scenario.source },
-      { ...device, label: scenario.device },
-    ],
-    frameCards: { source: 'quantities', device: 'ohm' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      // What the text gives no value for is drawn open: the load known by U and I, the source by I and R.
+      ...(given === 'ui' ? { open: [DEVICE] } : given === 'ir' ? { open: [SOURCE] } : {}),
+      frames: [
+        { ...source, label: scenario.source },
+        { ...device, label: scenario.device },
+      ],
+      frameCards: { source: 'quantities', device: 'ohm' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },

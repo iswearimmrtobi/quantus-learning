@@ -72,7 +72,7 @@ describe('Wohnmobil', () => {
       expect(await resistance(se, 'R2'), seed).toBe(await resistance(sa, 'Ri'));
       for (const core of CORES) expect(await resistance(se, core), `${seed} ${core}`).toBe(await resistance(sb, core));
       // The cores in e) are framed as in b).
-      expect(e.frames.map((f) => f.label.de).sort(), seed).toEqual(expect.arrayContaining(['Hinleiter', 'Rückleiter']));
+      expect(e.figure!.frames.map((f) => f.label.de).sort(), seed).toEqual(expect.arrayContaining(['Hinleiter', 'Rückleiter']));
     }
   });
 
@@ -129,7 +129,7 @@ describe('Wohnmobil', () => {
         if (given.type !== 'assign') throw new Error('No Gegeben');
         const carried = part.carries!.map((c) => c.element);
         expect(given.items.flatMap((i) => i.answers).filter((id) => carried.includes(id)), seed).toEqual([]);
-        expect(part.worksheet.open, seed).toEqual(expect.arrayContaining(carried));
+        expect(part.worksheet.figure!.open, seed).toEqual(expect.arrayContaining(carried));
       }
     }
   });

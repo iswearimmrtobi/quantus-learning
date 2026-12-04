@@ -2,6 +2,7 @@ import { GRID, isIdealWire, type EditorElement, type EditorKind } from '@quantus
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
+import { circuitOf } from '../figures/circuit/figure';
 import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
@@ -26,7 +27,7 @@ export function referenceFrames(worksheet: Worksheet): WorksheetFrame[] {
       s.check.type === 'model' ? [[s.check.frame, s.check.options.find((o) => o.right)!] as const] : [],
     ),
   );
-  return worksheet.frames.map((frame) => {
+  return (circuitOf(worksheet)?.frames ?? []).map((frame) => {
     const model = models.get(frame.id);
     return model ? { ...frame, members: model.elements.map((e) => e.id), terminals: model.terminals ?? frame.terminals, closed: false, box: undefined } : frame;
   });
@@ -42,19 +43,21 @@ function pointsOf(worksheet: Worksheet): Point[] {
 /** A point as a key of `points` in A27's verdict. */
 export const pointKey = (p: Point) => `${p.x},${p.y}`;
 
-/** The station, first on the sheet: the palette has the kinds of parts the circuit has, and wires. */
+/** The station, first on a sheet with a circuit figure: the palette has the kinds of parts the circuit has, and wires. */
 export function drawStation(worksheet: Worksheet): Station {
+  const figure = circuitOf(worksheet);
+  if (!figure) throw new Error(`${worksheet.id} has no circuit to draw`);
   const circuit = withRightModels(worksheet);
   const palette: EditorKind[] = [...new Set<EditorKind>([...circuit.map((e) => e.kind).filter((k) => k !== 'ground'), 'wire'])];
   // Values the learner would have to work out first are left out of the drawing.
-  const open = Boolean(worksheet.open?.length);
+  const open = Boolean(figure.open?.length);
   return {
     id: DRAW_ID,
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
-      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${figure.drawNote ? ` ${figure.drawNote.en}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${figure.drawNote ? ` ${figure.drawNote.de}` : ''}`,
     },
     check: {
       type: 'draw',
@@ -62,9 +65,9 @@ export function drawStation(worksheet: Worksheet): Station {
       frames: referenceFrames(worksheet),
       palette,
       points: pointsOf(worksheet),
-      ...(worksheet.open?.length ? { open: worksheet.open } : {}),
-      ...(worksheet.drawNote ? { note: worksheet.drawNote } : {}),
-      ...(worksheet.drawStart ? { start: worksheet.drawStart } : {}),
+      ...(figure.open?.length ? { open: figure.open } : {}),
+      ...(figure.drawNote ? { note: figure.drawNote } : {}),
+      ...(figure.drawStart ? { start: figure.drawStart } : {}),
     },
     devices: ['desktop'],
     hints: [

@@ -88,7 +88,7 @@ describe('B2 with a heating element', () => {
       for (const seed of SEEDS.slice(0, 4)) {
         const d = drawEnergy(new Random(seed), scenario, given);
         const worksheet = energySheet(given, scenario, d);
-        const elements = worksheet.circuit;
+        const elements = worksheet.figure!.circuit;
         const solution = await solveChanged(elements, []);
         const stations = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
         const resistance = stations.find((s) => s.id === 'resistance')!;

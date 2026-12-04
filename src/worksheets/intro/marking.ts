@@ -48,10 +48,13 @@ export function makeMarking(random: Random): Worksheet {
       (v) => `A source of $${v.u}$ with $R_1 = ${v.r1}$ feeds two resistors in parallel, $R_2 = ${v.r2}$ and $R_3 = ${v.r3}$.`,
       (v) => `Eine Quelle mit $${v.u}$ und $R_1 = ${v.r1}$ speist zwei parallele Widerstände, $R_2 = ${v.r2}$ und $R_3 = ${v.r3}$.`,
     ),
-    circuit: circuit.elements,
-    frames: [{ ...supply, label: { en: 'Source', de: 'Quelle' } }],
-    frameCards: { supply: 'quantities' },
-    caption: { en: 'Choose a tool above the figure to draw on it.', de: 'Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen.' },
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [{ ...supply, label: { en: 'Source', de: 'Quelle' } }],
+      frameCards: { supply: 'quantities' },
+      caption: { en: 'Choose a tool above the figure to draw on it.', de: 'Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen.' },
+    },
     parts: [
       {
         title: { en: 'a) Arrows', de: 'a) Pfeile' },

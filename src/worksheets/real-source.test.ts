@@ -4,7 +4,7 @@ import { api, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { checkStation, ruleOf, solveChanged, valueOf, type Context } from '../check';
 import { loadEngineForTests } from '../test/engine';
-import { frameSpan } from '../useFigureMarks';
+import { frameSpan } from '../figures/circuit/useFigureMarks';
 import { withRightModels } from '../worksheet/answers';
 import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '../worksheet/drawing';
 import { expectAllOnPhone } from './family-tests';
@@ -63,7 +63,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
       const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
       const model = worksheet.parts[0].stations.find((s) => s.id === 'model')!;
       if (model.check.type !== 'model') throw new Error('A1 expected');
-      const battery = { ...worksheet.frames[0], label: 'battery', terminals: model.check.options.find((o) => o.right)!.terminals! };
+      const battery = { ...worksheet.figure!.frames[0], label: 'battery', terminals: model.check.options.find((o) => o.right)!.terminals! };
       const drawing = { ...EMPTY_DRAWING, ...engineDrawing(solution, elements), spans: [frameSpan(battery, elements)!] };
       const withLearner = await api.solveKirchhoff({ ...toKirchhoffRequest(elements), learner: toLearnerRequest(drawing, elements) });
       const context: Context = { elements, solution: withLearner, drawing };

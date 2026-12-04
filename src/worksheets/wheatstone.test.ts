@@ -50,7 +50,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
       const unknown = worksheet.parts[0].stations.find((s) => s.id === 'unknown')!.check;
       expect(unknown).toMatchObject({ type: 'value', part: 'R4', quantity: 'resistance' });
       expect(await si(valueOf(solution, 'R4', 'resistance')!.result!, 'Ω'), seed).toBeCloseTo(drawn.r4, 6);
-      expect(worksheet.open, seed).toEqual(['R4']);
+      expect(worksheet.figure!.open, seed).toEqual(['R4']);
       expect(worksheet.scenario.de, seed).not.toContain('R_4 =');
       expect(worksheet.parts.flatMap((p) => p.stations).some((s) => s.id === 'explore'), seed).toBe(false);
     }

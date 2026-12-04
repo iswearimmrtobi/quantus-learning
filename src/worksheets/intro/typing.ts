@@ -53,10 +53,13 @@ export function makeTyping(random: Random): Worksheet {
       (v) => `A power supply of $${v.u}$ feeds two resistors in series, $R_1 = ${v.r1}$ and $R_2 = ${v.r2}$.`,
       (v) => `Ein Netzteil mit $${v.u}$ speist zwei Widerstände in Reihe, $R_1 = ${v.r1}$ und $R_2 = ${v.r2}$.`,
     ),
-    circuit: circuit.elements,
-    frames: [{ ...supply, label: { en: 'Power supply', de: 'Netzteil' } }],
-    frameCards: { supply: 'quantities' },
-    caption: { en: 'Type the names as the task writes them: $U$, $R_1$, $R_2$.', de: 'Tippe die Namen so, wie die Aufgabe sie schreibt: $U$, $R_1$, $R_2$.' },
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      frames: [{ ...supply, label: { en: 'Power supply', de: 'Netzteil' } }],
+      frameCards: { supply: 'quantities' },
+      caption: { en: 'Type the names as the task writes them: $U$, $R_1$, $R_2$.', de: 'Tippe die Namen so, wie die Aufgabe sie schreibt: $U$, $R_1$, $R_2$.' },
+    },
     parts: [
       {
         title: { en: 'a) Given and asked, typed', de: 'a) Gegeben und gesucht, getippt' },

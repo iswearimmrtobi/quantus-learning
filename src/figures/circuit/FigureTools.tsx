@@ -1,5 +1,5 @@
-import type { Tool } from './worksheet/gestures';
-import { useLearnT } from './texts';
+import type { Tool } from '../../worksheet/gestures';
+import { useLearnT } from '../../texts';
 
 interface Props {
   tools: Tool[];

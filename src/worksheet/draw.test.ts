@@ -72,8 +72,8 @@ describe('A27 with parts the text gives no value for', () => {
   const check = drawStation(sheet).check as Check<'draw'>;
 
   it('takes them drawn without a value', async () => {
-    expect(sheet.open).toEqual(['Ri', 'RL']);
-    const elements = check.circuit.map((e) => (sheet.open!.includes(e.id) ? { ...e, r: '' } : e));
+    expect(sheet.figure!.open).toEqual(['Ri', 'RL']);
+    const elements = check.circuit.map((e) => (sheet.figure!.open!.includes(e.id) ? { ...e, r: '' } : e));
     expect(await checkDrawing(check, { elements, frames: check.frames.map((f) => ({ id: f.id, label: f.label.de!, members: f.members, terminals: [] })) })).toMatchObject({ kind: 'right' });
   });
 

@@ -1,6 +1,7 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Check, ChoiceOption, GivenValue, ModelOption, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
+import { circuitOf } from '../figures/circuit/figure';
 
 /**
  * A21: the component chosen meets the requirement, and with `best` is the best of those that do;
@@ -99,9 +100,9 @@ export function chosenModels(worksheet: Worksheet, states: Record<string, Statio
   return chosen;
 }
 
-/** The circuit as the figure shows it once the right model is in every placeholder frame. */
+/** The circuit as the figure shows it once the right model is in every placeholder frame; none without a circuit figure. */
 export const withRightModels = (worksheet: Worksheet) => [
-  ...worksheet.circuit,
+  ...(circuitOf(worksheet)?.circuit ?? []),
   ...[...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].flatMap((s) => (s.check.type === 'model' ? s.check.options.find((o) => o.right)!.elements : [])),
 ];
 

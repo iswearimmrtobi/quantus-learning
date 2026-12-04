@@ -19,9 +19,7 @@ const sheet: Worksheet = {
   title: { en: 'Sheet' },
   intro: { en: '' },
   scenario: { en: 'Story.' },
-  circuit: [],
-  frames: [],
-  caption: { en: '' },
+  figure: { kind: 'circuit', circuit: [], frames: [], caption: { en: '' } },
   parts: [
     { title: { en: 'a)' }, task: { en: 'Sketch.' }, stations: [station('given'), station('model', undefined, 'model'), station('why', ['model'])] },
     { title: { en: 'b)' }, task: { en: 'Calculate.' }, stations: [station('arrows', ['model']), station('inner', ['arrows', 'given']), station('load', ['inner'])] },
@@ -56,16 +54,16 @@ describe('examSheet', () => {
 
 describe('examPart', () => {
   it('opens the parts its carries set', () => {
-    const part = examPart('b', { en: 'Cable.' }, { ...sheet, open: ['R1'] }, ['given'], { carries: [{ from: 0, station: 'load', element: 'RL', field: 'r' }] });
+    const part = examPart('b', { en: 'Cable.' }, { ...sheet, figure: { ...sheet.figure!, open: ['R1'] } }, ['given'], { carries: [{ from: 0, station: 'load', element: 'RL', field: 'r' }] });
     expect(part.letter).toBe('b');
     expect(part.worksheet.parts[0].title).toEqual({ en: 'Part b)', de: 'Teil b)' });
-    expect(part.worksheet.open).toEqual(['R1', 'RL']);
+    expect(part.worksheet.figure!.open).toEqual(['R1', 'RL']);
     expect(part.carries).toHaveLength(1);
   });
 
   it('carries nothing by default', () => {
     const part = examPart('a', { en: '' }, sheet, ['given']);
     expect(part.carries).toBeUndefined();
-    expect(part.worksheet.open).toBeUndefined();
+    expect(part.worksheet.figure!.open).toBeUndefined();
   });
 });

@@ -496,14 +496,17 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
     title: { en: 'Power and energy', de: 'Leistung und Energie' },
     intro: INTRO,
     scenario: scenarioText(scenario, d, given),
-    circuit: circuit.elements,
-    ...(given === 'power' ? {} : { open: [DEVICE] }),
-    frames: [
-      { ...source, label: scenario.source },
-      { ...device, label: scenario.device },
-    ],
-    frameCards: { source: 'power', device: 'energy' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      ...(given === 'power' ? {} : { open: [DEVICE] }),
+      frames: [
+        { ...source, label: scenario.source },
+        { ...device, label: scenario.device },
+      ],
+      frameCards: { source: 'power', device: 'energy' },
+      caption: CAPTION,
+    },
     parts: [
       { title: { en: 'a) The device', de: 'a) Das Gerät' }, task: tasks[0], stations: [givenStation(givenOf(d, given)), askedStation(askedOf(d, given, scenario)), first, ...(resistance ? [resistance] : []), ownStation([])] },
       { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, task: join(...tasks.slice(1)), stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },

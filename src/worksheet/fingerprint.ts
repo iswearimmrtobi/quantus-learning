@@ -45,8 +45,19 @@ function hash(text: string): string {
 }
 
 /**
+ * A worksheet as its task is hashed: a circuit figure counts as its fields at the top, without its
+ * kind, the shape in which the fingerprints were first recorded; so they stay as they are.
+ */
+function identity(worksheet: Worksheet): object {
+  const { figure, ...rest } = worksheet;
+  if (figure?.kind !== 'circuit') return worksheet;
+  const { kind: _kind, ...fields } = figure;
+  return { ...rest, ...fields };
+}
+
+/**
  * The task a worksheet sets, as a short hash: its values, circuit, frames, stations and what each
  * checks. Wording (texts, hints, solutions, info cards) is left out, so it can be improved freely;
  * anything else that changes is a different task, and progress saved on the old one no longer fits.
  */
-export const fingerprint = (worksheet: Worksheet): string => hash(canonical(worksheet) ?? '');
+export const fingerprint = (worksheet: Worksheet): string => hash(canonical(identity(worksheet)) ?? '');

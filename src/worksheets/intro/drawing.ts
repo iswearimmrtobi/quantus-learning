@@ -47,18 +47,21 @@ export function makeDrawing(random: Random): Worksheet {
       (v) => `A battery of $${v.u}$ lights a small lamp through a series resistor of $${v.r1}$. A current of $${v.i}$ flows.`,
       (v) => `Eine Batterie mit $${v.u}$ bringt eine kleine Lampe über einen Vorwiderstand von $${v.r1}$ zum Leuchten. Es fließt ein Strom von $${v.i}$.`,
     ),
-    circuit: circuit.elements,
-    open: [LAMP],
-    drawNote: {
-      en: 'A wire: drag from one terminal to another. The lamp is a resistor without a value: the text gives none.',
-      de: 'Eine Leitung: Zieh von einer Klemme zur anderen. Die Lampe ist ein Widerstand ohne Wert: Der Text nennt keinen.',
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      open: [LAMP],
+      drawNote: {
+        en: 'A wire: drag from one terminal to another. The lamp is a resistor without a value: the text gives none.',
+        de: 'Eine Leitung: Zieh von einer Klemme zur anderen. Die Lampe ist ein Widerstand ohne Wert: Der Text nennt keinen.',
+      },
+      frames: [
+        { ...battery, label: { en: 'Battery', de: 'Batterie' } },
+        { ...lamp, label: { en: 'Lamp', de: 'Lampe' } },
+      ],
+      frameCards: { battery: 'quantities', lamp: 'ohm' },
+      caption: { en: 'Your drawing is the figure now.', de: 'Deine Zeichnung ist jetzt das Schaltbild.' },
     },
-    frames: [
-      { ...battery, label: { en: 'Battery', de: 'Batterie' } },
-      { ...lamp, label: { en: 'Lamp', de: 'Lampe' } },
-    ],
-    frameCards: { battery: 'quantities', lamp: 'ohm' },
-    caption: { en: 'Your drawing is the figure now.', de: 'Deine Zeichnung ist jetzt das Schaltbild.' },
     parts: [
       {
         title: { en: 'a) In your drawing', de: 'a) In deiner Zeichnung' },

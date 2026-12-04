@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { carriedChanges } from './exam/carried';
 import { startDrawing } from './exam/start';
+import { circuitOf } from './figures/circuit/figure';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from './exam/model';
@@ -60,7 +61,11 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
   const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
   /** In exam mode the part as on paper: without its info cards. */
-  const sheet = useMemo(() => (examMode ? { ...part.worksheet, cards: [], frameCards: undefined } : part.worksheet), [part, examMode]);
+  const sheet = useMemo(() => {
+    if (!examMode) return part.worksheet;
+    const figure = circuitOf(part.worksheet);
+    return { ...part.worksheet, cards: [], ...(figure ? { figure: { ...figure, frameCards: undefined } } : {}) };
+  }, [part, examMode]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
   /** The part just finished, whose dialog is open. */
   const [finished, setFinished] = useState<number | null>(null);

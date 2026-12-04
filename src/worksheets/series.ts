@@ -576,12 +576,15 @@ export function makeSeries(random: Random, given: string): Worksheet {
     title: { en: 'Series connection', de: 'Reihenschaltung' },
     intro: INTRO,
     scenario: scenarioText(scenario, c, given, say),
-    circuit: circuit.elements,
-    // What the meter's reading leaves to work out: the unknown resistors, or the supply.
-    ...(given === 'current' ? { open: [...scenario.unknown].filter((id) => ids.has(id)) } : given === 'voltage' ? { open: [SOURCE] } : {}),
-    frames,
-    frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      // What the meter's reading leaves to work out: the unknown resistors, or the supply.
+      ...(given === 'current' ? { open: [...scenario.unknown].filter((id) => ids.has(id)) } : given === 'voltage' ? { open: [SOURCE] } : {}),
+      frames,
+      frameCards: Object.fromEntries(frames.map((f) => [f.id, f.id === 'lamp' ? 'ohm' : 'series'])),
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },

@@ -550,17 +550,20 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
     title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
     intro: INTRO,
     scenario: text,
-    circuit: circuit.elements,
-    // What the text leaves to work out: the second source's voltage from U_AB, the load from an earlier part.
-    ...(terminal || from ? { open: [...(terminal ? ['V2'] : []), ...(from ? ['R3'] : [])] } : {}),
-    frames: [
-      { ...circuit.frames.find((f) => f.id === 'source1')!, label: capitalized(s1.name) },
-      { ...circuit.frames.find((f) => f.id === 'load')!, label: capitalized(scenario.load.name) },
-      { ...circuit.frames.find((f) => f.id === 'source2')!, label: capitalized(s2.name) },
-      ...(drawn.cable ? (['out', 'back'] as const).map((id) => ({ ...circuit.frames.find((f) => f.id === id)!, label: CORE_LABELS[id] })) : []),
-    ],
-    frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
-    caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      // What the text leaves to work out: the second source's voltage from U_AB, the load from an earlier part.
+      ...(terminal || from ? { open: [...(terminal ? ['V2'] : []), ...(from ? ['R3'] : [])] } : {}),
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source1')!, label: capitalized(s1.name) },
+        { ...circuit.frames.find((f) => f.id === 'load')!, label: capitalized(scenario.load.name) },
+        { ...circuit.frames.find((f) => f.id === 'source2')!, label: capitalized(s2.name) },
+        ...(drawn.cable ? (['out', 'back'] as const).map((id) => ({ ...circuit.frames.find((f) => f.id === id)!, label: CORE_LABELS[id] })) : []),
+      ],
+      frameCards: { source1: 'arrows', load: 'arrows', source2: 'arrows' },
+      caption: { en: 'Tap the label of a frame to see what it stands for.', de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.' },
+    },
     parts: [
       { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, task: tasks[0], stations: [givenStation(values), askedStation(asked), ...marks.slice(0, 3)] },
       { title: { en: 'b) The rules', de: 'b) Die Regeln' }, task: tasks[1], stations: marks.slice(3) },

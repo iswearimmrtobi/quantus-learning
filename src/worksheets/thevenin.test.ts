@@ -95,8 +95,8 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B12 given %s', (given) => {
 
   it('names A and B on the network’s frame', () => {
     const worksheet = makeSheet(THEVENIN, 'frame', given);
-    expect(worksheet.frames[0].terminals.map((t) => t.name)).toEqual(['A', 'B']);
-    expect(worksheet.frames[0].members).not.toContain('RL');
+    expect(worksheet.figure!.frames[0].terminals.map((t) => t.name)).toEqual(['A', 'B']);
+    expect(worksheet.figure!.frames[0].members).not.toContain('RL');
   });
 
   it('loses no station on a phone', () => expectAllOnPhone(makeSheet(THEVENIN, 'phone', given)));

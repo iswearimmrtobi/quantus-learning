@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Kirchhoff, LearnerRequest } from '@quantus/api';
 import { GRID, junctionPoint, terminals, type EditorElement, type Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Aids } from './settings';
+import type { Aids } from '../../settings';
 import {
   EMPTY_DRAWING,
   effectiveDrawing,
@@ -12,13 +12,13 @@ import {
   fittingVoltages,
   type Asked,
   type Drawing,
-} from './worksheet/drawing';
+} from '../../worksheet/drawing';
 import { LOOP_R } from '@quantus/components/KirchhoffOverlay';
 import { layMarks } from './LearnerMarks';
-import { applyStroke, marksAlong, markAt, withoutMarks, type Tool } from './worksheet/gestures';
-import type { Check, Station, Worksheet } from './worksheet/model';
+import { applyStroke, marksAlong, markAt, withoutMarks, type Tool } from '../../worksheet/gestures';
+import type { Check, Station, Worksheet } from '../../worksheet/model';
 
-export type { Tool } from './worksheet/gestures';
+export type { Tool } from '../../worksheet/gestures';
 
 /** The tool a station that asks for marks on the figure starts with; none for the others. */
 function toolFor(check: Check | undefined): Tool | null {

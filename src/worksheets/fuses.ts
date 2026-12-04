@@ -387,14 +387,17 @@ export function makeFuses(random: Random, given: string): Worksheet {
     title: { en: 'Fuses and protection', de: 'Sicherungen und Schutz' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en}${devicesText.en}`, de: `${scenario.setting.de}${devicesText.de}` },
-    circuit: circuit.elements,
-    ...(given === 'currents' ? { open: d.devices.map((x) => x.id) } : {}),
-    frames: [
-      { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
-      { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
-    ],
-    frameCards: { source: 'fuse', loads: scenario.id === 'rcd' ? 'rcd' : 'parallel' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      ...(given === 'currents' ? { open: d.devices.map((x) => x.id) } : {}),
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
+        { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
+      ],
+      frameCards: { source: 'fuse', loads: scenario.id === 'rcd' ? 'rcd' : 'parallel' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Protection', de: 'a) Schutz' },

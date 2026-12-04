@@ -382,15 +382,18 @@ export function makeDivider(random: Random, given: string): Worksheet {
       en: `${scenario.setting.en} Supply: $U = ${supply.en}$; ${known.en}.`,
       de: `${scenario.setting.de} Versorgung: $U = ${supply.de}$; ${known.de}.`,
     },
-    circuit: circuit.elements.filter((e) => !members.includes(e.id)),
-    // The output voltage the text gives leaves R2 to work out.
-    ...(given === 'output' ? { open: ['R2'] } : {}),
-    frames: [
-      { ...circuit.frames.find((f) => f.id === 'source')!, label: { en: 'Supply', de: 'Versorgung' } },
-      { id: 'divider', label: scenario.label, members: [], terminals: [], closed: true, box: laid.rect },
-    ],
-    frameCards: { source: 'divider', divider: d.rl ? 'loaded-divider' : 'divider' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements.filter((e) => !members.includes(e.id)),
+      // The output voltage the text gives leaves R2 to work out.
+      ...(given === 'output' ? { open: ['R2'] } : {}),
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source')!, label: { en: 'Supply', de: 'Versorgung' } },
+        { id: 'divider', label: scenario.label, members: [], terminals: [], closed: true, box: laid.rect },
+      ],
+      frameCards: { source: 'divider', divider: d.rl ? 'loaded-divider' : 'divider' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) The divider', de: 'a) Der Teiler' },

@@ -438,6 +438,13 @@ body {
   grid-template-columns: minmax(0, 1fr) clamp(380px, 40vw, 510px);
   grid-template-rows: minmax(0, 1fr);
 }
+/* Without a figure the task card takes the narrower column, and nothing caps its height. */
+.learn-columns.no-figure {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+}
+.learn-columns.no-figure .learn-taskcard {
+  max-height: none;
+}
 .learn-left {
   min-height: 0;
   overflow-y: auto;
@@ -821,6 +828,9 @@ body {
   .learn-columns {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
+  }
+  .learn-columns.no-figure {
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .learn-left {
     padding: 8px 12px;

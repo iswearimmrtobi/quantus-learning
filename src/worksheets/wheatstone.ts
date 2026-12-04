@@ -311,12 +311,15 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
     title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
     intro: INTRO,
     scenario: text,
-    circuit: circuit.elements,
-    // At balance the text does not give the sensor's value: drawn, it is left open.
-    ...(balance ? { open: ['R4'] } : {}),
-    frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
-    frameCards: { sensor: 'bridge' },
-    caption: { en: 'Two dividers side by side: the bridge voltage lies between their midpoints.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten.' },
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      // At balance the text does not give the sensor's value: drawn, it is left open.
+      ...(balance ? { open: ['R4'] } : {}),
+      frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
+      frameCards: { sensor: 'bridge' },
+      caption: { en: 'Two dividers side by side: the bridge voltage lies between their midpoints.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten.' },
+    },
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },

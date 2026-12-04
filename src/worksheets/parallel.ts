@@ -337,14 +337,17 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
     title: { en: 'Parallel connection', de: 'Parallelschaltung' },
     intro: INTRO,
     scenario: scenarioText(scenario, drawn, given),
-    circuit: circuit.elements,
-    ...(unknown ? { open: [unknown] } : {}),
-    frames: [
-      { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
-      { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
-    ],
-    frameCards: { source: 'parallel', loads: 'parallel' },
-    caption: CAPTION,
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      ...(unknown ? { open: [unknown] } : {}),
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
+        { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
+      ],
+      frameCards: { source: 'parallel', loads: 'parallel' },
+      caption: CAPTION,
+    },
     parts: [
       {
         title: { en: 'a) Calculation', de: 'a) Berechnung' },
