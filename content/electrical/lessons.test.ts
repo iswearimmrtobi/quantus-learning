@@ -4,6 +4,7 @@ import { ELECTRICAL, INTRODUCTION, LESSONS, WORKSHEETS } from './subject';
 import { EXAMS } from './exams/index';
 import { SEEDS, sheetChecks } from '@app/test/family-tests';
 import { loadEngineForTests } from '@app/test/engine';
+import { introductionOf, lessonsOf } from '@app/subjects';
 
 beforeAll(loadEngineForTests);
 
@@ -25,9 +26,13 @@ it('lists one worksheet per family, each after the families it builds on', () =>
     for (const before of ELECTRICAL.buildsOn[family] ?? []) if (families.includes(before)) expect(families.indexOf(before), `${before} before ${family}`).toBeLessThan(k);
 });
 
-it('lists the Einführung in its order, T1 first, with ids of its own', () => {
-  expect(INTRODUCTION.map((w) => w.family)).toEqual(INTRODUCTION.map((_, k) => `T${k + 1}`));
-  expect(new Set(LESSONS.map((w) => w.id)).size).toBe(LESSONS.length);
+it('lists the Einführung in its order, after the shared T1 and T2, with ids of its own', () => {
+  const introduction = introductionOf(ELECTRICAL);
+  expect(introduction.map((w) => w.family)).toEqual(introduction.map((_, k) => `T${k + 1}`));
+  expect(INTRODUCTION[0].family).toBe('T3');
+  const lessons = lessonsOf(ELECTRICAL);
+  expect(lessons).toEqual(expect.arrayContaining(LESSONS));
+  expect(new Set(lessons.map((w) => w.id)).size).toBe(lessons.length);
 });
 
 describe.each(INTRODUCTION.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {

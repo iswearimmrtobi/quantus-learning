@@ -228,15 +228,17 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 
 ## G. Einführung (family T)
 
-Short worksheets that teach how to work here, not electronics: the physics is trivial (a battery
-and a lamp, two resistors) so the attention goes to the interaction. Each station's text says
+Short worksheets that teach how to work here, not the subject: the task is trivial (a price per
+kilo, a speed; a battery and a lamp) so the attention goes to the interaction. T1 and T2 are the
+app's (`src/einfuehrung/`), on everyday examples without a figure, and come first in every subject;
+T3 on are a pack's own. Each station's text says
 exactly what to do, and a short clip shows the gesture where words are not enough. They are real
 worksheets, listed above the families, suggested first while nothing is done, never required.
 
 | # | Lesson | Teaches | Stations |
 |---|---|---|---|
-| T1 | Erste Schritte | the page, stations and locks, a choice, a value with unit and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben | A6, A10, A14 |
-| T2 | Formeln eintippen | Gegeben and Gesucht lines, indices, fractions, an equation, an own intermediate result | A5 typed, A28, A9, A11 |
+| T1 | Erste Schritte | the page, stations and locks, a choice, a value with unit and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben (apples by the kilo) | A6, A10, A14 |
+| T2 | Formeln eintippen | Gegeben and Gesucht lines, indices, fractions, an equation, calculating on with an own result (a bike ride's average speed) | A5 typed, A28, A9, A10 |
 | T3 | Im Schaltbild zeichnen | the figure's tools: arrows, voltages, junctions, loops, removing, the eraser, zoom | A2, A3, A4, A8 |
 | T4 | Mit der Schaltung arbeiten | reduce step by step, find the fault, a slider, je–desto, Ausprobieren | A16, A17, A19, A7 |
 | T5 | Eine Schaltung zeichnen | the editor: palette, wires, values, an open part, names, frames (larger screens only) | A27 |

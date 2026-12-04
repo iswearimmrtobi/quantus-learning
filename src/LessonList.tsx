@@ -3,7 +3,7 @@ import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash, type StartTab } from './route';
-import { lessonsOf, SubjectContext, useSubject, useSubjects, type Subject } from './subjects';
+import { introductionOf, lessonsOf, SubjectContext, useSubject, useSubjects, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { mapLayout } from './worksheet/map';
@@ -90,7 +90,8 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress(subject.id);
-  const { introduction, worksheets, exams } = subject;
+  const { worksheets, exams } = subject;
+  const introduction = introductionOf(subject);
   const done = familiesDone(progress, worksheets);
   const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets], subject.buildsOn);
   const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
@@ -191,7 +192,8 @@ function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Su
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress(subject.id);
-  const { introduction, worksheets, exams } = subject;
+  const { worksheets, exams } = subject;
+  const introduction = introductionOf(subject);
   const done = familiesDone(progress, worksheets);
   // While no family is done, the path goes through the Einführung first.
   const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets], subject.buildsOn);
@@ -272,7 +274,7 @@ function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean 
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress(subject.id);
-  const { introduction } = subject;
+  const introduction = introductionOf(subject);
   const done = familiesDone(progress, introduction);
   return (
     <nav className="learn-start" aria-label={t('introduction')}>
@@ -317,15 +319,16 @@ function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject;
   const progress = useProgress(current.id);
   const subjects = useSubjects();
   const first = current === subjects[0];
-  const introDone = familiesDone(progress, current.introduction).size;
+  const introduction = introductionOf(current);
+  const introDone = familiesDone(progress, introduction).size;
   return (
     <>
       <div className="learn-subjects">
-        {current.introduction.length > 0 && (
+        {introduction.length > 0 && (
           <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
             {t('introduction')}
             <span className="learn-tab-count">
-              {introDone}/{current.introduction.length}
+              {introDone}/{introduction.length}
             </span>
           </a>
         )}
@@ -368,7 +371,7 @@ function ProgressPanel({ progress, subject, done, game }: { progress: Progress; 
   const total = subject.worksheets.length;
   const earned = points(progress);
   const { level, from, to } = levelOf(earned);
-  const all = badges({ progress, introduction: subject.introduction, worksheets: subject.worksheets, milestones: subject.milestones });
+  const all = badges({ progress, introduction: introductionOf(subject), worksheets: subject.worksheets, milestones: subject.milestones });
   const name = (badge: Badge) => ('title' in badge ? local(badge.title) : t(`badge.${badge.id}`));
   const how = (badge: Badge) => ('how' in badge ? local(badge.how) : t(`badge.${badge.id}.how`));
   return (

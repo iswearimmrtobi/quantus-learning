@@ -2,13 +2,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import type { WorksheetGenerator } from '@sdk/model';
 import type { Subject } from '@sdk/subject';
+import { SHARED_INTRODUCTION } from '../einfuehrung';
 import { fingerprint } from '../worksheet/fingerprint';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 import { lessonsOf } from '../subjects';
 
 /**
- * The tasks the seeds give, as fingerprints, kept per pack in content/<subject>/fingerprints.json:
+ * The tasks the seeds give, as fingerprints, kept per pack in content/<subject>/fingerprints.json
+ * (the app's shared Einführung in src/einfuehrung/fingerprints.json):
  * a lesson or exam whose task changes fails here until the change is accepted with
  * `npm run fingerprints`, so no task changes by accident under a link a course already uses.
  * Wording is not part of a fingerprint.
@@ -18,20 +21,24 @@ const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 const UPDATE = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_FINGERPRINTS === '1';
 const SUBJECTS = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
 
-/** Every task the seeds give in `subject`, by its link: each lesson in each variant, each exam with each part. */
-function current(subject: Subject): Record<string, string> {
+/** Every task the seeds give of `lessons` and `exams`, by its link: each lesson in each variant, each exam with each part. */
+function current({ lessons, exams = [] }: { lessons: readonly WorksheetGenerator[]; exams?: Subject['exams'] }): Record<string, string> {
   const prints: Record<string, string> = {};
-  for (const lesson of lessonsOf(subject))
+  for (const lesson of lessons)
     for (const { id: given } of lesson.given) for (const seed of SEEDS) prints[`lesson/${lesson.id}?seed=${seed}&given=${given}`] = fingerprint(makeSheet(lesson, seed, given));
-  for (const exam of subject.exams)
+  for (const exam of exams)
     for (const seed of SEEDS) for (const part of makeExam(exam, seed).parts) prints[`exam/${exam.id}?seed=${seed}&part=${part.letter}`] = fingerprint(part.worksheet);
   return prints;
 }
 
-describe.each(SUBJECTS.map((subject) => [subject.id, subject] as const))('the tasks the seeds give in %s', (id, subject) => {
+const RECORDS = [
+  ...SUBJECTS.map((subject) => [subject.id, join(CONTENT, subject.id, 'fingerprints.json'), { lessons: [...subject.introduction, ...subject.worksheets], exams: subject.exams }] as const),
+  ['the shared Einführung', join(dirname(fileURLToPath(import.meta.url)), '../einfuehrung/fingerprints.json'), { lessons: SHARED_INTRODUCTION }] as const,
+];
+
+describe.each(RECORDS)('the tasks the seeds give in %s', (_, file, tasks) => {
   it('are the ones recorded', () => {
-    const file = join(CONTENT, id, 'fingerprints.json');
-    const now = current(subject);
+    const now = current(tasks);
     if (UPDATE || !existsSync(file)) writeFileSync(file, `${JSON.stringify(now, Object.keys(now).sort(), 2)}\n`);
     const recorded = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
     const changed = Object.keys({ ...recorded, ...now }).filter((key) => recorded[key] !== now[key]);

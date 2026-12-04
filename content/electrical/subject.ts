@@ -5,9 +5,7 @@ import { CIRCUIT } from './circuit/generator';
 import { ENERGY } from './energy/generator';
 import { FUSES } from './fuses/generator';
 import { DRAWING } from './einfuehrung/drawing';
-import { FIRST_STEPS } from './einfuehrung/first-steps';
 import { MARKING } from './einfuehrung/marking';
-import { TYPING_LESSON } from './einfuehrung/typing';
 import { WORKING } from './einfuehrung/working';
 import { KIRCHHOFF } from './kirchhoff/generator';
 import { LINE } from './line/generator';
@@ -40,12 +38,13 @@ export const WORKSHEETS: WorksheetGenerator[] = [
 ];
 
 /**
- * The Einführung (design/exercise-types.md § G): how to work here, one lesson per kind of
- * interaction. Listed above the families; never a prerequisite, never in the Gemischte Übung.
+ * The pack's own Einführung (design/exercise-types.md § G), T3 on: the circuit's tools, after the
+ * app's shared T1 and T2. Listed above the families; never a prerequisite, never in the Gemischte
+ * Übung.
  */
-export const INTRODUCTION: WorksheetGenerator[] = [FIRST_STEPS, TYPING_LESSON, MARKING, WORKING, DRAWING];
+export const INTRODUCTION: WorksheetGenerator[] = [MARKING, WORKING, DRAWING];
 
-/** Every lesson a link can open: the Einführung and the families. */
+/** Every lesson of the pack: its own Einführung and the families (the app puts T1 and T2 first). */
 export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];
 
 /**

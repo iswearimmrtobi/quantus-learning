@@ -2,18 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { EXAMS } from '../../content/electrical/exams/index';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 import { drawStation } from '../worksheet/draw';
+import { circuitOf } from '@sdk/model';
 import type { Station } from '../worksheet/model';
-import { LESSONS } from '../../content/electrical/subject';
+import { ELECTRICAL } from '../../content/electrical/subject';
+import { lessonsOf } from '../subjects';
 import { KINDS } from './index';
 
 /** Every station of every lesson and exam, a replacement too. */
 function allStations(): Station[] {
   const sheets = [
-    ...LESSONS.flatMap((lesson) => lesson.given.map((variant) => makeSheet(lesson, '1', variant.id))),
+    ...lessonsOf(ELECTRICAL).flatMap((lesson) => lesson.given.map((variant) => makeSheet(lesson, '1', variant.id))),
     ...EXAMS.flatMap((exam) => makeExam(exam, '1').parts.map((part) => part.worksheet)),
   ];
   return sheets
-    .flatMap((sheet) => [...sheet.parts.flatMap((p) => p.stations), ...sheet.further, drawStation(sheet)])
+    .flatMap((sheet) => [...sheet.parts.flatMap((p) => p.stations), ...sheet.further, ...(circuitOf(sheet) ? [drawStation(sheet)] : [])])
     .flatMap((s) => [s, ...(s.instead ? [s.instead] : [])]);
 }
 

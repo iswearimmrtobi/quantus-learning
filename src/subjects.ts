@@ -2,14 +2,18 @@ import { createContext, useContext } from 'react';
 import type { LevelText, Subject } from '@sdk/subject';
 import type { Level } from './settings';
 import type { WorksheetGenerator } from './worksheet/model';
+import { SHARED_INTRODUCTION } from './einfuehrung';
 
 export type { LevelText, Subject };
 
 /** The text of `level` in `subject`. */
 export const levelText = (subject: Subject, level: Level): LevelText => subject.levels[level - 1];
 
+/** A subject's Einführung: the app's shared T1 and T2 first, then the pack's own. */
+export const introductionOf = (subject: Subject): WorksheetGenerator[] => [...SHARED_INTRODUCTION, ...subject.introduction];
+
 /** A subject's lessons: its Einführung, then its task families. */
-export const lessonsOf = (subject: Subject): WorksheetGenerator[] => [...subject.introduction, ...subject.worksheets];
+export const lessonsOf = (subject: Subject): WorksheetGenerator[] => [...introductionOf(subject), ...subject.worksheets];
 
 /** What stands for a subject while no pack gives one: no lessons, the levels by number. */
 export const NO_SUBJECT: Subject = {

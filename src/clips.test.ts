@@ -3,7 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CLIPS, clipUrl } from './clips';
 import { clipsOf } from './kinds/index';
-import { LESSONS } from '../content/electrical/subject';
+import { ELECTRICAL } from '../content/electrical/subject';
+import { lessonsOf } from './subjects';
+
+const LESSONS = lessonsOf(ELECTRICAL);
 
 describe('the clips "Zeig mir, wie"', () => {
   it('are recorded for every language and theme', () => {

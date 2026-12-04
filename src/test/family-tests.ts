@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeSheet } from '../worksheet/sheet';
-import { text } from '@sdk/text';
+import { LANGUAGES, text } from '@sdk/text';
 import { languagesOf, type Subject } from '@sdk/subject';
 import type { Lesson } from '@sdk/model';
 import { plainValue } from '../kinds/core/numbers';
@@ -22,6 +22,7 @@ import { namesOf, type Station, type ValueCheck, type Worksheet, type WorksheetF
 import { layOut, slotsOf, viewOf } from '../worksheet/state';
 import { fingerprint } from '../worksheet/fingerprint';
 import { lessonsOf } from '../subjects';
+import { SHARED_INTRODUCTION } from '../einfuehrung';
 import { loadEngineForTests } from './engine';
 import { expectLanguages, textsIn } from './languages';
 
@@ -300,6 +301,15 @@ export function sheetChecks(worksheet: Worksheet) {
     }
   });
 
+  it.skipIf(!!figure)('works out every value asked without a figure, from the values the task writes', async () => {
+    const context: Context = { elements: [], solution: null };
+    for (const station of stations) {
+      if (station.check.type !== 'value') continue;
+      const value = await expectedOf(station.check, context);
+      expect(Number.isFinite(Number(value?.value)), station.id).toBe(true);
+    }
+  });
+
   it('works with the circuit as it asks: a circuit to build has one that does, offered instead off a desktop', async () => {
     for (const station of stations) {
       const { check } = station;
@@ -364,7 +374,11 @@ export interface FamilyExtra {
  */
 export function familyTests(generator: WorksheetGenerator, extra: FamilyExtra = {}) {
   const seeds = extra.seeds ?? SEEDS;
+  // A lesson of the app's shared Einführung is in both languages, its fingerprints the app's.
+  const shared = SHARED_INTRODUCTION.includes(generator);
   const subject = SUBJECTS.find((s) => lessonsOf(s).includes(generator));
+  const languages = shared ? LANGUAGES : subject && languagesOf(subject, generator);
+  const prints = shared ? join(dirname(fileURLToPath(import.meta.url)), '../einfuehrung/fingerprints.json') : subject && join(CONTENT, subject.id, 'fingerprints.json');
   const scenarios = (generator as Partial<Lesson<{ id: string }>>).scenarios ?? [];
 
   describe(`${generator.family} ${generator.id}`, () => {
@@ -393,15 +407,13 @@ export function familyTests(generator: WorksheetGenerator, extra: FamilyExtra = 
         for (const seed of seeds) expectAllOnPhone(makeSheet(generator, seed, given));
       });
 
-      it.skipIf(!subject)('writes every text in its languages', () => {
-        const languages = languagesOf(subject!, generator);
-        expectLanguages({ title: generator.title, summary: generator.summary, given: generator.given }, languages, generator.id);
-        for (const seed of seeds) expectLanguages(makeSheet(generator, seed, given), languages, `${generator.id}?seed=${seed}&given=${given}`);
+      it.skipIf(!languages)('writes every text in its languages', () => {
+        expectLanguages({ title: generator.title, summary: generator.summary, given: generator.given }, languages!, generator.id);
+        for (const seed of seeds) expectLanguages(makeSheet(generator, seed, given), languages!, `${generator.id}?seed=${seed}&given=${given}`);
       });
 
-      it.skipIf(!subject)('sets the tasks recorded in its pack\'s fingerprints', () => {
-        const file = join(CONTENT, subject!.id, 'fingerprints.json');
-        const recorded = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>) : {};
+      it.skipIf(!prints)('sets the tasks recorded in its pack\'s fingerprints', () => {
+        const recorded = existsSync(prints!) ? (JSON.parse(readFileSync(prints!, 'utf8')) as Record<string, string>) : {};
         for (const seed of SEEDS) {
           const key = `lesson/${generator.id}?seed=${seed}&given=${given}`;
           expect(fingerprint(makeSheet(generator, seed, given)), `${key} changed; accept with \`npm run fingerprints\` if that was meant`).toBe(recorded[key]);
