@@ -2,15 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
- * Where the learner is, as the URL's hash says: `#/lesson/<id>?seed=…&given=…&level=…&aids=…`, or
- * the start page for anything else: of the subject `#/subject/<id>` names, else of the first; with
+ * Where the learner is, as the URL's hash says: `#/<subject>/lesson/<id>?seed=…&given=…&level=…&aids=…`,
+ * or the start page for anything else: of the subject `#/<subject>` names, else of the first; with
  * `/introduction` after it (`#/introduction` for the first), its tab of the Einführung; with
  * `/map-lab`, the Map lab (debug mode: a world of made-up topics, for trying the map generator).
  * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed
  * without it); `level` (1–4) and `aids` (the aids that are on, by name, comma-separated, or
  * `none`) override the settings, so a link can fix them, e.g. for a test.
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
- * `#/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
+ * `#/<subject>/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
  * letter of the part's tab it opens on.
  */
 export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | Task;
@@ -19,23 +19,22 @@ export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | Task
 export type StartTab = 'introduction' | 'map-lab';
 
 /** A worksheet or an exam, as its link gives it. */
-export type Task = { kind: 'lesson' | 'exam'; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
+export type Task = { kind: 'lesson' | 'exam'; subject: string; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
+
+/** The tabs a start page has; no subject may take one of these as its id. */
+export const START_TABS: StartTab[] = ['introduction', 'map-lab'];
+const isTab = (name: string): name is StartTab => (START_TABS as string[]).includes(name);
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
 export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
-  const start = /^(?:\/subject\/([^/]+))?(?:\/(introduction|map-lab))?\/?$/.exec(path);
-  if (start && (start[1] || start[2])) {
-    const route: Route = { kind: 'lessons' };
-    if (start[1]) route.subject = decodeURIComponent(start[1]);
-    if (start[2]) route.tab = start[2] as StartTab;
-    return route;
-  }
-  const match = /^\/(lesson|exam)\/([^/]+)\/?$/.exec(path);
-  if (!match) return { kind: 'lessons' };
+  const names = path.split('/').filter(Boolean).map(decodeURIComponent);
+  if (names.length === 1) return isTab(names[0]) ? { kind: 'lessons', tab: names[0] } : { kind: 'lessons', subject: names[0] };
+  if (names.length === 2 && !isTab(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
+  if (names.length !== 3 || isTab(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'lessons' };
   const params = new URLSearchParams(query);
-  const route: Task = { kind: match[1] as Task['kind'], id: decodeURIComponent(match[2]) };
+  const route: Task = { kind: names[1], subject: names[0], id: names[2] };
   const seed = params.get('seed');
   if (seed) route.seed = seed;
   const given = params.get('given');
@@ -56,7 +55,7 @@ export function parseRoute(hash: string): Route {
 
 export function routeHash(route: Route): string {
   if (route.kind === 'lessons') {
-    const path = `${route.subject ? `/subject/${encodeURIComponent(route.subject)}` : ''}${route.tab ? `/${route.tab}` : ''}`;
+    const path = `${route.subject ? `/${encodeURIComponent(route.subject)}` : ''}${route.tab ? `/${route.tab}` : ''}`;
     return `#${path || '/'}`;
   }
   const params = new URLSearchParams();
@@ -70,7 +69,7 @@ export function routeHash(route: Route): string {
     params.set('aids', on.length ? on.join(',') : 'none');
   }
   const query = params.toString().replace(/%2C/g, ',');
-  return `#/${route.kind}/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
+  return `#/${encodeURIComponent(route.subject)}/${route.kind}/${encodeURIComponent(route.id)}${query ? `?${query}` : ''}`;
 }
 
 /**

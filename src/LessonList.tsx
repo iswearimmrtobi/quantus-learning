@@ -3,13 +3,12 @@ import type { ExamGenerator } from './exam/model';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash, type StartTab } from './route';
-import { SUBJECTS, type Subject } from './subjects';
+import { lessonsOf, SUBJECTS, SubjectContext, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { mapLayout } from './worksheet/map';
 import type { WorksheetGenerator } from './worksheet/model';
 import { learningPath, type Step } from './worksheet/path';
-import { LESSONS } from './worksheets';
 import { PRACTICE_ID } from './worksheets/practice';
 import type { StartView } from './settings';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
@@ -41,14 +40,18 @@ export function LessonList({
   free?: boolean;
   debug?: boolean;
 }) {
-  if (tab === 'introduction') return <IntroductionTab subject={subject} debug={debug} />;
-  if (tab === 'map-lab' && debug) return <MapLab subject={subject} tabs={<SubjectTabs current={subject} tab="map-lab" debug />} />;
   const toggle = game && onView ? <ViewToggle view={view} onView={onView} /> : null;
-  return game && view === 'map' ? (
-    <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} free={free} />
-  ) : (
-    <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} free={free} list={game} debug={debug} />
-  );
+  const page =
+    tab === 'introduction' ? (
+      <IntroductionTab subject={subject} debug={debug} />
+    ) : tab === 'map-lab' && debug ? (
+      <MapLab subject={subject} tabs={<SubjectTabs current={subject} tab="map-lab" debug />} />
+    ) : game && view === 'map' ? (
+      <MapPage key={subject.id} subject={subject} debug={debug} toggle={toggle} free={free} />
+    ) : (
+      <SubjectPage key={subject.id} subject={subject} game={game} toggle={toggle} free={free} list={game} debug={debug} />
+    );
+  return <SubjectContext.Provider value={subject}>{page}</SubjectContext.Provider>;
 }
 
 /** Map or list: how the subject's start page shows its topics. */
@@ -119,7 +122,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
     <ExamCard
       title={local(exam.title)}
       topics={worksheets.filter((w) => exam.families.includes(w.family)).map((w) => ({ family: w.family, title: local(w.title), done: done.has(w.family) }))}
-      href={routeHash({ kind: 'exam', id: exam.id })}
+      href={routeHash({ kind: 'exam', subject: subject.id, id: exam.id })}
       onChooseTopic={chooseTopic}
       onClose={() => setChosenExam(undefined)}
     />
@@ -281,7 +284,7 @@ function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean 
         <ul className="learn-card-grid">
           {introduction.map((lesson) => (
             <li key={lesson.id}>
-              <a href={routeHash({ kind: 'lesson', id: lesson.id })} className={done.has(lesson.family) ? 'learn-card learn-is-done' : 'learn-card'}>
+              <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })} className={done.has(lesson.family) ? 'learn-card learn-is-done' : 'learn-card'}>
                 <span className="learn-label">
                   {lesson.family}
                   {done.has(lesson.family) && (
@@ -437,12 +440,13 @@ function BadgeSign({ badge }: { badge: Badge }) {
 
 /** The learning path, as cards: where to go on, what comes next, what to repeat, and a mixed practice. */
 function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
+  const subject = useSubject();
   const t = useLearnT();
   const local = useLocalized();
   if (!steps.length && !practice.length) return null;
-  const lesson = (id: string) => LESSONS.find((w) => w.id === id)!;
+  const lesson = (id: string) => lessonsOf(subject).find((w) => w.id === id)!;
   const link = (step: Step) =>
-    routeHash(step.kind === 'continue' ? { kind: 'lesson', id: step.lesson, seed: step.seed, given: step.given ?? undefined } : { kind: 'lesson', id: step.lesson });
+    routeHash(step.kind === 'continue' ? { kind: 'lesson', subject: subject.id, id: step.lesson, seed: step.seed, given: step.given ?? undefined } : { kind: 'lesson', subject: subject.id, id: step.lesson });
   const note = (step: Step) =>
     step.kind === 'continue'
       ? t('path.continue.note', { done: String(step.done), total: String(step.total) })
@@ -473,7 +477,7 @@ function Path({ steps, practice }: { steps: Step[]; practice: string[] }) {
         ))}
         {practice.length > 0 && (
           <li>
-            <a href={routeHash({ kind: 'lesson', id: PRACTICE_ID, from: practice })} className="learn-card">
+            <a href={routeHash({ kind: 'lesson', subject: subject.id, id: PRACTICE_ID, from: practice })} className="learn-card">
               <span className="learn-label">{t('path.practice')}</span>
               <span className="learn-card-title">{t('practice')}</span>
               <span className="learn-card-note">{t('practice.note', { families: practice.join(', ') })}</span>
@@ -602,6 +606,7 @@ function TopicList({
   free: boolean;
   stateOf(family: string): TopicState;
 }) {
+  const subject = useSubject();
   const t = useLearnT();
   const local = useLocalized();
   return (
@@ -636,7 +641,7 @@ function TopicList({
             )}
           </>
         );
-        const link = sheet ? routeHash({ kind: 'lesson', id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined }) : routeHash({ kind: 'lesson', id: lesson.id });
+        const link = sheet ? routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined }) : routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id });
         return (
           <li key={lesson.id}>
             {locked ? (
@@ -698,6 +703,7 @@ function TopicCard({
   worksheets: WorksheetGenerator[];
   game: boolean;
 }) {
+  const subject = useSubject();
   const t = useLearnT();
   const local = useLocalized();
   const waiting = waitsFor(lesson.family, done, worksheets);
@@ -725,12 +731,12 @@ function TopicCard({
       {game && <p className="learn-muted">{t(`stars.next.${earned}`, { n: String(cleanOf(record)), of: String(CLEAN_FOR_THREE) })}</p>}
       <div className="learn-topic-actions">
         {sheet && !locked && (
-          <a className="learn-button learn-button-primary" href={routeHash({ kind: 'lesson', id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined })}>
+          <a className="learn-button learn-button-primary" href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id, seed: sheet.seed, given: sheet.given ?? undefined })}>
             {t('topic.continue', { done: String(sheet.done), total: String(sheet.total) })}
           </a>
         )}
         {!locked && (
-          <a className={sheet ? 'learn-button' : 'learn-button learn-button-primary'} href={routeHash({ kind: 'lesson', id: lesson.id })}>
+          <a className={sheet ? 'learn-button' : 'learn-button learn-button-primary'} href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })}>
             {count || sheet ? t('topic.again') : t('topic.start')}
           </a>
         )}
@@ -761,6 +767,7 @@ function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean 
 
 /** The exams: a link each once the families it uses are done; until then their names, and what is missing. */
 function ExamLinks({ exams, worksheets, done }: { exams: ExamGenerator[]; worksheets: WorksheetGenerator[]; done: Set<string> }) {
+  const subject = useSubject();
   const t = useLearnT();
   const local = useLocalized();
   return (
@@ -783,7 +790,7 @@ function ExamLinks({ exams, worksheets, done }: { exams: ExamGenerator[]; worksh
                 {body}
               </span>
             ) : (
-              <a href={routeHash({ kind: 'exam', id: exam.id })} className="learn-card">
+              <a href={routeHash({ kind: 'exam', subject: subject.id, id: exam.id })} className="learn-card">
                 {body}
               </a>
             )}

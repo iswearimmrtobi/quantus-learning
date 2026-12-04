@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { useLearnT } from './texts';
-import { INTRODUCTION } from './worksheets';
+import { SUBJECTS } from './subjects';
 
 /** Raised when the notes change, so everyone sees them once more. */
 export const WELCOME_VERSION = '1';
@@ -49,7 +49,7 @@ export function Welcome({ onClose }: { onClose(): void }) {
         <div className="learn-dialog-actions">
           <a
             className="learn-secondary"
-            href={routeHash({ kind: 'lesson', id: INTRODUCTION[0].id })}
+            href={routeHash({ kind: 'lesson', subject: SUBJECTS[0].id, id: SUBJECTS[0].introduction[0].id })}
             onClick={close}
           >
             {t('welcome.start')}

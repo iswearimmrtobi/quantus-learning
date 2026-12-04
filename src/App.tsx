@@ -6,7 +6,7 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed } from './generate/random';
 import { LessonList } from './LessonList';
-import { subjectOf } from './subjects';
+import { lessonsOf, SUBJECTS, subjectOf, type Subject } from './subjects';
 import { sheetKey, useProgress } from './progress';
 import { familiesDone, nextLesson } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
@@ -17,11 +17,9 @@ import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
-import { LESSONS, WORKSHEETS } from './worksheets';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
 import { useTestRevision } from './testing';
-import { EXAMS } from './exams';
 
 export function App() {
   const [settings, setSettings] = useLearnSettings();
@@ -58,28 +56,32 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const progress = useProgress();
+  /** The subject shown; a lesson or exam of a subject not known shows the start page. */
+  const subject = subjectOf(route.subject);
+  const known = route.kind === 'lessons' || SUBJECTS.some((s) => s.id === route.subject);
+  const lessons = useMemo(() => lessonsOf(subject), [subject]);
   const from = route.kind === 'lesson' && route.id === PRACTICE_ID ? route.from?.join(',') : undefined;
   /** The "Gemischte Übung" from the families its link names. */
   const practiced = useMemo(() => {
     const families = from?.split(',') ?? [];
-    const lessons = WORKSHEETS.filter((w) => families.includes(w.family));
-    return lessons.length ? practice(lessons) : undefined;
-  }, [from]);
+    const drawnFrom = subject.worksheets.filter((w) => families.includes(w.family));
+    return drawnFrom.length ? practice(drawnFrom) : undefined;
+  }, [from, subject]);
   // An unknown lesson shows the list, as any unknown route does.
-  const generator = route.kind !== 'lesson' ? undefined : route.id === PRACTICE_ID ? practiced : LESSONS.find((w) => w.id === route.id);
+  const generator = route.kind !== 'lesson' || !known ? undefined : route.id === PRACTICE_ID ? practiced : lessons.find((w) => w.id === route.id);
   /** The lesson to go on with once this one's sheet is finished. */
-  const followingLesson = generator ? nextLesson(generator.id, LESSONS, progress) : null;
-  const examGenerator = route.kind === 'exam' ? EXAMS.find((e) => e.id === route.id) : undefined;
+  const followingLesson = generator ? nextLesson(generator.id, lessons, progress) : null;
+  const examGenerator = route.kind === 'exam' && known ? subject.exams.find((e) => e.id === route.id) : undefined;
   const seed = route.kind !== 'lessons' ? route.seed : undefined;
   // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
   // without families draws from the ones done, or the first if none is.
   useEffect(() => {
     if (route.kind === 'lessons') return;
     if (route.kind === 'lesson' && route.id === PRACTICE_ID && !route.from?.length) {
-      const done = [...familiesDone(progress, WORKSHEETS)];
-      replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [WORKSHEETS[0].family] });
+      const done = [...familiesDone(progress, subject.worksheets)];
+      replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [subject.worksheets[0].family] });
     } else if ((generator || examGenerator) && !route.seed) replace({ ...route, seed: newSeed() });
-  }, [generator, examGenerator, route, replace, progress]);
+  }, [generator, examGenerator, route, replace, progress, subject]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
   const drawn = useMemo(() => (generator && seed ? sheetOf(generator, seed, chosen ?? undefined) : undefined), [generator, seed, chosen]);
@@ -102,7 +104,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           <span>{t('title')}</span>
         </a>
         <span className="learn-pill learn-beta">{t('beta')}</span>
-        <LessonMenu current={generator?.id} />
+        <LessonMenu subject={subject} current={generator?.id} />
         <span className="learn-spacer" />
         <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
         <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
@@ -130,7 +132,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           )
         ) : !generator || route.kind !== 'lesson' ? (
           <LessonList
-            subject={subjectOf(route.kind === 'lessons' ? route.subject : undefined)}
+            subject={subject}
             tab={route.kind === 'lessons' ? route.tab : undefined}
             game={settings.game}
             view={settings.startView}
@@ -152,7 +154,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             language={settings.language}
             onNew={() => go({ ...route, seed: newSeed() })}
             next={followingLesson?.title ?? null}
-            onNext={() => go(followingLesson ? { kind: 'lesson', id: followingLesson.id } : { kind: 'lessons' })}
+            onNext={() => go(followingLesson ? { kind: 'lesson', subject: subject.id, id: followingLesson.id } : { kind: 'lessons', subject: subject.id })}
             onOverview={() => go({ kind: 'lessons' })}
             progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
             lesson={generator.id}
@@ -203,7 +205,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
 }
 
 /** "Lektionen ▾": the task families, as links; closes when one is chosen. */
-function LessonMenu({ current }: { current?: string }) {
+function LessonMenu({ subject, current }: { subject: Subject; current?: string }) {
   const t = useLearnT();
   const local = useLocalized();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -216,9 +218,9 @@ function LessonMenu({ current }: { current?: string }) {
     <details className="learn-menu" ref={menu}>
       <summary>{t('lessons')}</summary>
       <ul>
-        {LESSONS.map((w) => (
+        {lessonsOf(subject).map((w) => (
           <li key={w.id}>
-            <a href={routeHash({ kind: 'lesson', id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
+            <a href={routeHash({ kind: 'lesson', subject: subject.id, id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
               <span className="learn-family">{w.family}</span> {local(w.title)}
             </a>
           </li>

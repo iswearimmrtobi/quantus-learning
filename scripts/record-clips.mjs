@@ -625,7 +625,7 @@ async function record(browser, base, clip, language, theme, dir) {
   await context.addInitScript(POINTER);
   const page = await context.newPage();
   try {
-    await page.goto(`${base}#/lesson/${clip.lesson}?seed=${SEED}&given=any`);
+    await page.goto(`${base}#/electrical/lesson/${clip.lesson}?seed=${SEED}&given=any`);
     await page.locator('.learn-circuit svg.schematic-canvas').waitFor();
     await page.waitForTimeout(1500);
     // A lesson that opens with a word of welcome: read, and closed.
