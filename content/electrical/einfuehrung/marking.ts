@@ -53,7 +53,10 @@ export function makeMarking(random: Random): Worksheet {
       circuit: circuit.elements,
       frames: [{ ...supply, label: { en: 'Source', de: 'Quelle' } }],
       frameCards: { supply: 'quantities' },
-      caption: { en: 'Choose a tool above the figure to draw on it.', de: 'Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen.' },
+      caption: {
+        en: 'Choose a tool above the figure to draw on it. Tap the label of a frame to see what it stands for.',
+        de: 'Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen. Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
+      },
     },
     parts: [
       {
@@ -72,8 +75,9 @@ export function makeMarking(random: Random): Worksheet {
             cards: ['arrows'],
             onFigure: true,
             caption: { en: 'Drag along a part the way the current flows.', de: 'Zieh entlang eines Bauteils in Stromrichtung.' },
-            // Where marks are first drawn, also how to take them away and to zoom (REMOVING).
-            clips: ['current-arrows', 'erase-zoom'],
+            // Where marks are first drawn, also how to take them away and to zoom (REMOVING); the
+            // first figure of the Einführung, also what a frame's label opens.
+            clips: ['current-arrows', 'erase-zoom', 'frame-card'],
             hints: [
               { text: { en: 'Which way does the current leave the source?', de: 'In welche Richtung verlässt der Strom die Quelle?' } },
               { text: { en: 'Any direction counts, as long as one branch has one current: the sign of the result tells the real one.', de: 'Jede Richtung zählt, solange ein Zweig einen Strom hat: Das Vorzeichen des Ergebnisses zeigt die wirkliche.' }, card: 'arrows' },

@@ -64,7 +64,7 @@ export const CLIPS: Record<string, Clip> = {
       de: 'Einen Kasten um die Bauteile eines Geräts ziehen, auf „Rahmen um Auswahl“ klicken, seinen Namen wählen.',
     },
   },
-  asked: { id: 'asked', caption: { en: 'Only the names, a line each; _ for an index, → out of it.', de: 'Nur die Namen, einen je Zeile; _ beginnt einen Index, → führt wieder heraus.' } },
+  asked: { id: 'asked', caption: { en: 'Only the names, a line each: Enter for the next line.', de: 'Nur die Namen, einen je Zeile: Enter beginnt die nächste Zeile.' } },
   own: { id: 'own', caption: { en: 'Choose a part and a quantity, then type your value and “Check”.', de: 'Ein Bauteil und eine Größe wählen, dann den Wert tippen und auf „Prüfen“ klicken.' } },
   tendency: { id: 'tendency', caption: { en: 'For each quantity ↑, ↓ or =, then “Check”.', de: 'Für jede Größe ↑, ↓ oder = wählen, dann auf „Prüfen“ klicken.' } },
   try: {

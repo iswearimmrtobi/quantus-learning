@@ -34,7 +34,8 @@ const WORDS = {
 };
 
 /**
- * A clip: the lesson and station it is recorded on (the station's place on the sheet, from 0),
+ * A clip: the lesson and station it is recorded on (the station's place on the sheet, from 0; a
+ * family's lesson also with its variant `given` and its `level`),
  * what of the page it shows (`REGIONS`), on what screen (`viewport`), what it starts from (`setup`, not recorded), and the gesture. The values are the ones the lessons draw from the
  * seed `clip`.
  */
@@ -45,7 +46,8 @@ const CLIPS = [
     station: 1,
     region: 'station',
     run: async (page, w) => {
-      await typeInto(page, page.locator('.learn-station.expanded input').first(), '0.2 A');
+      // 2 kg of apples at 2.60 € per kilogram.
+      await typeInto(page, page.locator('.learn-station.expanded input').first(), '5.20 €');
       await check(page, w);
     },
   },
@@ -56,10 +58,10 @@ const CLIPS = [
     region: 'station',
     run: async (page, w) => {
       await focusField(page);
-      for (const [k, line] of ['U=24V', 'R_1', '=100Ohm', 'R_2', '=150Ohm'].entries()) {
+      for (const [k, line] of ['s=45km', 't_1', '=2h', 't_2', '=1h'].entries()) {
         // An index is left with the arrow key; a line ends with Enter.
         await page.keyboard.type(line, { delay: TYPING });
-        if (line.startsWith('R_')) await page.keyboard.press('ArrowRight');
+        if (line.startsWith('t_')) await page.keyboard.press('ArrowRight');
         else if (k < 4) await page.keyboard.press('Enter');
         await page.waitForTimeout(500);
       }
@@ -73,7 +75,7 @@ const CLIPS = [
     region: 'station',
     run: async (page, w) => {
       await focusField(page);
-      for (const keys of ['I=U/', 'R_1', null, '+R_2']) {
+      for (const keys of ['v=s/', 't_1', null, '+t_2']) {
         if (keys) await page.keyboard.type(keys, { delay: TYPING });
         else await page.keyboard.press('ArrowRight');
         await page.waitForTimeout(400);
@@ -239,27 +241,32 @@ const CLIPS = [
     region: 'station',
     run: async (page, w) => {
       await focusField(page);
-      await page.keyboard.type('I', { delay: TYPING });
+      await page.keyboard.type('v', { delay: TYPING });
       await page.waitForTimeout(500);
       await page.keyboard.press('Enter');
       await page.waitForTimeout(500);
-      await page.keyboard.type('U_1', { delay: TYPING });
-      await page.keyboard.press('ArrowRight');
+      await page.keyboard.type('t', { delay: TYPING });
       await page.waitForTimeout(500);
       await check(page, w);
     },
   },
   {
     id: 'own',
-    lesson: 'intro-typing',
-    station: 5,
+    lesson: 'ohm',
+    given: 'ui',
+    level: 1,
+    station: 2,
     region: 'station',
+    // Optional, it is not opened by itself once the stations before it are done.
+    setup: async (page) => {
+      await page.locator('.learn-station').filter({ hasText: /own intermediate result|Eigenes Zwischenergebnis/ }).locator('button, [role=button]').first().click();
+    },
     run: async (page, w) => {
       const station = page.locator('.learn-station.expanded');
-      await choose(page, station.locator('select').nth(0), 'R2');
-      await choose(page, station.locator('select').nth(1), 'voltage');
-      // 24 V on 100 Ω and 150 Ω in series: 14.4 V across R2.
-      await typeInto(page, station.locator('input').first(), '14.4 V');
+      await choose(page, station.locator('select').nth(0), 'R');
+      await choose(page, station.locator('select').nth(1), 'power');
+      // The rear-window heater at 12 V drawing 10.5 A: 126 W.
+      await typeInto(page, station.locator('input').first(), '126 W');
       await check(page, w);
     },
   },
@@ -359,7 +366,9 @@ const CLIPS = [
   },
   {
     id: 'frame-card',
-    lesson: 'intro-first-steps',
+    lesson: 'ohm',
+    given: 'ui',
+    level: 1,
     station: 0,
     region: 'page',
     run: async (page, w) => {
@@ -625,8 +634,10 @@ async function record(browser, base, clip, language, theme, dir) {
   await context.addInitScript(POINTER);
   const page = await context.newPage();
   try {
-    await page.goto(`${base}#/electrical/lesson/${clip.lesson}?seed=${SEED}&given=any`);
-    await page.locator('.learn-circuit svg.schematic-canvas').waitFor();
+    await page.goto(`${base}#/electrical/lesson/${clip.lesson}?seed=${SEED}&given=${clip.given ?? 'any'}${clip.level ? `&level=${clip.level}` : ''}`);
+    await page.locator('.learn-station').first().waitFor();
+    // T1 and T2 have no figure.
+    if (await page.locator('.learn-circuit').count()) await page.locator('.learn-circuit svg.schematic-canvas').waitFor();
     await page.waitForTimeout(1500);
     // A lesson that opens with a word of welcome: read, and closed.
     const welcome = page.locator('.learn-overlay[role=dialog]');
