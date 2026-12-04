@@ -1,7 +1,6 @@
-import { circuitKit } from '@quantus/circuit/kit';
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
-import { loop, parallel, part, series, turnedElements } from '@sdk/circuit';
+import { FRAME_KIT, loop, parallel, part, series, turnedElements } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '@sdk/text';
@@ -193,8 +192,6 @@ export function drawDivider(random: Random, scenario: Scenario, given: string): 
   );
 }
 
-const KIT = circuitKit(['voltageSource', 'resistor', 'wire']);
-
 /** A wire where `element` stands, under the id given. */
 function wireFor(element: EditorElement, id: string): EditorElement {
   const { a, b } = terminals(element);
@@ -344,8 +341,8 @@ export function makeDivider(random: Random, given: string): Worksheet {
   const onLine = (e: EditorElement) =>
     Object.values(terminals(e)).every((p) => p!.x === r1At.x && p!.y >= top && p!.y <= bottom);
   const members = circuit.elements.filter(onLine).map((e) => e.id);
-  const around = frameAround(circuit.elements, members, KIT, '', []);
-  const [laid] = frameLayouts([around], circuit.elements, KIT);
+  const around = frameAround(circuit.elements, members, FRAME_KIT, '', []);
+  const [laid] = frameLayouts([around], circuit.elements, FRAME_KIT);
   const inside = circuit.elements.filter((e) => members.includes(e.id));
   const tendency = scenario.tendency(d);
   const resistorsText = say(

@@ -1,7 +1,6 @@
-import { circuitKit } from '@quantus/circuit/kit';
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameLayouts } from '@quantus/schematic/frames';
-import { loop, part, series, turnedElements, type Circuit, type LaidFrame } from '@sdk/circuit';
+import { FRAME_KIT, loop, part, series, turnedElements, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '@sdk/text';
@@ -168,8 +167,6 @@ function circuitOf(values: Values) {
     part({ id: RL, kind: 'resistor', r: engine(ohms(values.rl)) }, { id: 'load' }),
   );
 }
-
-const KIT = circuitKit(['voltageSource', 'resistor', 'wire']);
 
 /** A battery of 12 V with 50 mΩ inside, feeding 2 Ω, for the cards. */
 const EXAMPLE = circuitOf({ uq: 12, ri: 0.05, rl: 2, i: 0, ukl: 0, ik: 0 }).elements;
@@ -864,7 +861,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
   const circuit = circuitOf(values);
   const battery = circuit.frames.find((f) => f.id === 'battery')!;
   const load = circuit.frames.find((f) => f.id === 'load')!;
-  const [laid] = frameLayouts([{ ...battery, label: '' }], circuit.elements, KIT);
+  const [laid] = frameLayouts([{ ...battery, label: '' }], circuit.elements, FRAME_KIT);
 
   // The sub-tasks as on paper, each under its part.
   const tasks: Localized[] = [

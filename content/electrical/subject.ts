@@ -80,6 +80,7 @@ const BUILDS_ON: Record<string, string[]> = {
 /** Electrical engineering: the official pack, as its tab and start page show it. */
 export const ELECTRICAL = defineSubject({
   id: 'electrical',
+  version: '1.0.0',
   title: { en: 'Electrical engineering', de: 'Elektrotechnik' },
   intro: {
     en: "From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.",

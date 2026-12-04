@@ -9,6 +9,8 @@ import type { Localized } from '@sdk/text';
  */
 export interface Subject {
   id: string;
+  /** The pack's version, raised with every release of its lessons (for its manifest and debug mode). */
+  version: string;
   title: Localized;
   /** A line or two under the title on its start page: what the subject covers. */
   intro: Localized;

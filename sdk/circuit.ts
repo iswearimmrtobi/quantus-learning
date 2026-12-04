@@ -1,5 +1,5 @@
-import { terminals, type EditorElement } from '@quantus/circuit/model';
-import type { FrameTerminal } from '@quantus/schematic/frames';
+import { ends, obstacles, terminals, type EditorElement } from '@quantus/circuit/model';
+import type { FrameKit, FrameTerminal } from '@quantus/schematic/frames';
 import { GRID, rotate, type Point } from '@quantus/schematic/geometry';
 import type { Random } from '@sdk/random';
 import { engine, ohms } from '@sdk/values';
@@ -320,3 +320,9 @@ export function bridged(element: EditorElement): Partial<EditorElement> {
   const { a, b } = terminals(element);
   return { kind: 'wire', r: undefined, x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
 }
+
+/**
+ * What laying out a frame needs to know of the circuit's parts: where they connect and the room
+ * they take, as the Quantus editor's circuit kit has it, without its pictures (no React in a pack).
+ */
+export const FRAME_KIT: FrameKit<EditorElement> = { pins: ends, obstacles: (element) => obstacles([element]) };

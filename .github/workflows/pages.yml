@@ -46,6 +46,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
+      - run: npm run packs
       - if: github.ref == 'refs/heads/master'
         uses: actions/upload-pages-artifact@v3
         with:
