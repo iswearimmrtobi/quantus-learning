@@ -1,5 +1,6 @@
-import { distance, polylineCrossings, type Point } from './geometry';
-import { SPACING, START, type Walk } from './layout';
+import { distance, type Point } from './geometry';
+import { AT_JUNCTION, crossingsOf, spotsOf } from './junctions';
+import { SPACING } from './layout';
 import type { Scene } from './scene';
 import { CELL, COAST, islandHeights } from './styles/islands';
 
@@ -12,39 +13,27 @@ export interface Problem extends Point {
   what: string;
 }
 
-/** A place of the map with its id as walks name it. */
-interface Spot extends Point {
-  id: string;
-  kind: 'topic' | 'exam' | 'start';
-}
-
 /** How near a walk may come to a place it does not go to. */
 const WALK_CLEAR = { topic: SPACING * 0.4, exam: SPACING * 0.5, start: SPACING * 0.3 };
-/** Two walks from or to the same place may meet this near it. */
-const JOIN = 40;
 /** How near the sea, every way, a mountain's foot (28 units wide each side at size 1) may come. */
 const MOUNTAIN_SHORE = 60;
 
 /**
- * What `scene` breaks of the map's rules: walks crossing each other or running past a place they do
+ * What `scene` breaks of the map's rules: walks crossing each other (not at a junction) or running past a place they do
  * not go to, places too close together, islands of two regions grown into one, mountains at the
  * coast. An empty list is a good map.
  */
 export function problems(scene: Scene): Problem[] {
   const { world, walks } = scene;
   const out: Problem[] = [];
-  const spots: Spot[] = [
-    ...world.nodes.map((n) => ({ x: n.x, y: n.y, id: n.family, kind: 'topic' as const })),
-    ...world.exams.map((e) => ({ x: e.x, y: e.y, id: e.id, kind: 'exam' as const })),
-    ...(scene.start ? [{ x: scene.start.x, y: scene.start.y, id: START, kind: 'start' as const }] : []),
-  ];
+  const spots = spotsOf(scene);
   const spotOf = new Map(spots.map((s) => [s.id, s]));
-  const ends = (a: Walk, b: Walk) => [a.from, a.to].filter((id) => id === b.from || id === b.to).flatMap((id) => spotOf.get(id) ?? []);
+  const purposeful = (p: Point) => scene.junctions.some((q) => distance(q, p) < AT_JUNCTION);
 
   for (let i = 0; i < walks.length; i++)
     for (let j = i + 1; j < walks.length; j++)
-      for (const p of polylineCrossings(walks[i].points, walks[j].points, ends(walks[i], walks[j]), JOIN))
-        out.push({ ...p, kind: 'crossing', what: `${walks[i].from}→${walks[i].to} × ${walks[j].from}→${walks[j].to}` });
+      for (const p of crossingsOf(walks[i], walks[j], spotOf))
+        if (!purposeful(p)) out.push({ ...p, kind: 'crossing', what: `${walks[i].from}→${walks[i].to} × ${walks[j].from}→${walks[j].to}` });
 
   for (const walk of walks)
     for (const spot of spots) {

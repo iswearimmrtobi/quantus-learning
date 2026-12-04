@@ -1,10 +1,23 @@
 import { Compass, Mountain, Tree } from './IslandArt';
+import type { Point } from './geometry';
 import type { Prop, TrailScene } from './scene';
 
 const at = (p: Prop, extra = '') => `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${extra}`;
 const deg = (angle = 0) => (angle * 180) / Math.PI;
 
 /** The trail's ground: grass, meadows, fields, ponds and rivers. Roads are drawn by the map. */
+/** A signpost: a post with two boards pointing either way. */
+export function Signpost({ p }: { p: Point }) {
+  return (
+    <g className="learn-w-signpost" transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
+      <ellipse className="learn-w-shadow" cx="1" cy="10" rx="6" ry="2" />
+      <rect className="learn-w-post" x="-1.5" y="-14" width="3" height="24" />
+      <path className="learn-w-sign" d="M-2,-13 L11,-13 L15,-10 L11,-7 L-2,-7 Z" />
+      <path className="learn-w-sign" d="M2,-5 L-11,-5 L-15,-2 L-11,1 L2,1 Z" />
+    </g>
+  );
+}
+
 export function TrailGround({ scene }: { scene: TrailScene }) {
   const { box } = scene;
   return (
@@ -160,12 +173,7 @@ export function TrailProps({ scene, startLabel }: { scene: TrailScene; startLabe
         <Tree key={i} p={p} />
       ))}
       {scene.signs.map((p, i) => (
-        <g key={i} className="learn-w-signpost" transform={at(p)}>
-          <ellipse className="learn-w-shadow" cx="1" cy="10" rx="6" ry="2" />
-          <rect className="learn-w-post" x="-1.5" y="-14" width="3" height="24" />
-          <path className="learn-w-sign" d="M-2,-13 L11,-13 L15,-10 L11,-7 L-2,-7 Z" />
-          <path className="learn-w-sign" d="M2,-5 L-11,-5 L-15,-2 L-11,1 L2,1 Z" />
-        </g>
+        <Signpost key={i} p={p} />
       ))}
       {scene.gate && (
         <g className="learn-w-gate-arch" transform={at(scene.gate)}>

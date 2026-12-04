@@ -1,4 +1,5 @@
 import type { Box, Point } from './geometry';
+import type { Junction } from './junctions';
 import type { Walk, World } from './layout';
 
 /** The world styles: a subject chooses one. */
@@ -20,6 +21,8 @@ export interface SceneBase {
   walks: Walk[];
   /** Where the world begins (a harbour, a gate, a port), if the style has one. */
   start: (Point & { dir: Point }) | null;
+  /** Where walks the layout could not keep apart cross on purpose. */
+  junctions: Junction[];
 }
 
 export interface IslandScene extends SceneBase {

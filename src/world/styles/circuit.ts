@@ -1,6 +1,7 @@
 import { Random } from '../../generate/random';
 import { boxAround, distance, linePath, polylineCrossings, resample, type Point } from '../geometry';
 import { CLEAR, START, type Walk, type World, type WorldShape } from '../layout';
+import { junctions } from '../junctions';
 import { clearance, jitteredGrid, type CircuitScene, type Prop } from '../scene';
 
 export const CIRCUIT_SHAPE: WorldShape = { spine: 'meander', regionGap: 1.6, wobble: 0, octilinear: true };
@@ -136,13 +137,15 @@ export function circuit(layout: World): CircuitScene {
   ];
   const port: Prop | null = start ? { ...start, size: 1, angle: Math.atan2(start.dir.y, start.dir.x) } : null;
 
+  const begin = start ? { x: start.x, y: start.y, dir: start.dir } : null;
   return {
     style: 'circuit',
     world,
     box: { x: box.x - 60, y: box.y - 60, width: box.width + 120, height: box.height + 120 },
     board: box,
     walks,
-    start: start ? { x: start.x, y: start.y, dir: start.dir } : null,
+    start: begin,
+    junctions: junctions({ world, start: begin, walks }),
     packages,
     parts,
     vias,

@@ -2446,6 +2446,13 @@ body {
 .learn-w-flower-2 { fill: #e87aa4; }
 .learn-w-post { fill: var(--learn-w-wood-dark); }
 .learn-w-sign { fill: var(--learn-w-wood); stroke: var(--learn-w-wood-dark); stroke-width: 2; }
+/* Where two roads or paths cross on purpose: a little square. */
+.learn-w-square { fill: var(--learn-w-sand); stroke: var(--learn-w-sand-edge); stroke-width: 2; }
+.learn-w-buoy-ring { fill: none; stroke: var(--learn-w-ripple); stroke-width: 2; }
+.learn-w-buoy-body { fill: #d9452f; stroke: #8f2a1c; stroke-width: 1; }
+.learn-w-buoy-band { fill: #fbf6ea; }
+.learn-w-buoy-light { fill: #ffd25a; }
+.learn-world-trail .learn-w-square { fill: var(--learn-w-road); stroke: var(--learn-w-road-edge); stroke-width: 3; }
 .learn-w-sign-text { font: 700 13px 'Barlow Semi Condensed', system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; fill: #fff8e6; }
 .learn-world-trail .learn-world-view { background: var(--learn-w-ground); }
 /* The trail's villages, farms, fences and animals. */
@@ -2524,6 +2531,7 @@ body {
 .learn-w-pins { stroke: var(--learn-w-pin); stroke-width: 3; fill: none; }
 .learn-w-resistor { fill: #1c1c1c; }
 .learn-w-capacitor { fill: #b08a5a; }
+.learn-w-jumper-band { fill: #e8e4d8; }
 .learn-w-elko { fill: #2a4a8a; }
 .learn-w-elko-mark { fill: #d6dbe4; }
 .learn-w-elko-top { fill: #b9c2cf; }

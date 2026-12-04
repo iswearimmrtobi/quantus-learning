@@ -3,8 +3,9 @@ import { Random } from '../generate/random';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
-import { TrailGround, TrailProps } from './TrailArt';
+import { Signpost, TrailGround, TrailProps } from './TrailArt';
 import { CircuitGround, CircuitProps, Processor } from './CircuitArt';
+import { signOf, type Junction } from './junctions';
 import { route, START } from './layout';
 import type { Scene } from './scene';
 import { WorldView, type ViewHandle } from './WorldView';
@@ -124,6 +125,37 @@ function Fog({ scene, place, castles }: { scene: Scene; place: Map<string, Place
           </g>
         ))}
       </g>
+    </g>
+  );
+}
+
+/**
+ * Where two walks cross on purpose: on a board a 0 Ω jumper carrying one trace over the other;
+ * at sea a buoy; elsewhere a little square with a signpost beside it.
+ */
+function JunctionArt({ j, board }: { j: Junction; board: boolean }) {
+  if (board)
+    return (
+      <g className="learn-w-jumper" transform={`translate(${j.x.toFixed(1)} ${j.y.toFixed(1)}) rotate(${((j.angle * 180) / Math.PI).toFixed(1)})`}>
+        <rect className="learn-w-pad" x="-22" y="-6" width="10" height="12" rx="2" />
+        <rect className="learn-w-pad" x="12" y="-6" width="10" height="12" rx="2" />
+        <rect className="learn-w-resistor" x="-14" y="-7" width="28" height="14" rx="2" />
+        <rect className="learn-w-jumper-band" x="-2" y="-7" width="4" height="14" />
+      </g>
+    );
+  if (j.kind === 1)
+    return (
+      <g className="learn-w-buoy" transform={`translate(${j.x.toFixed(1)} ${j.y.toFixed(1)})`}>
+        <ellipse className="learn-w-buoy-ring" cx="0" cy="6" rx="13" ry="4" />
+        <path className="learn-w-buoy-body" d="M-7,6 L-4,-12 L4,-12 L7,6 Z" />
+        <rect className="learn-w-buoy-band" x="-5.5" y="-5" width="11" height="4" />
+        <circle className="learn-w-buoy-light" cx="0" cy="-15" r="3" />
+      </g>
+    );
+  return (
+    <g className="learn-w-junction">
+      <circle className="learn-w-square" cx={j.x} cy={j.y} r="12" />
+      <Signpost p={signOf(j)} />
     </g>
   );
 }
@@ -284,6 +316,9 @@ export function WorldMap({
                 <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
               ))}
           </g>
+          {scene.junctions.map((j, i) => (
+            <JunctionArt key={i} j={j} board={scene.style === 'circuit'} />
+          ))}
           {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
           {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
           {scene.style === 'circuit' && <CircuitProps scene={scene} />}

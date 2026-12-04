@@ -2,6 +2,7 @@ import { Random } from '../../generate/random';
 import { boxAround, chaikin, contoursOfGrid, distance, linePath, ringArea, smoothCurve, type Box, type Point } from '../geometry';
 import { SPACING, START, type Walk, type World, type WorldShape } from '../layout';
 import { fbm } from '../noise';
+import { junctions, signOf } from '../junctions';
 import { clearance, jitteredGrid, type IslandScene, type Prop } from '../scene';
 
 export const ISLANDS_SHAPE: WorldShape = { spine: 'meander', regionGap: 2.4, wobble: 0.12 };
@@ -144,6 +145,8 @@ export function islands(world: World): IslandScene {
     walks.unshift({ from: START, to: root.family, points: samples, d });
   }
 
+  // Crossings on purpose: a square with a signpost on land, a buoy (kind 1) at sea.
+  const crossroads = junctions({ world, start, walks }).map((j) => ({ ...j, kind: at(j) < COAST ? 1 : 0 }));
   // Where a walk is in the water: short stretches bridged, long ones sailed.
   const bridges: string[] = [];
   const boats: Prop[] = [];
@@ -158,8 +161,12 @@ export function islands(world: World): IslandScene {
         const length = stretch.length * 8;
         if (length <= BRIDGE_MAX) bridges.push(linePath(stretch));
         else {
-          const middle = stretch[Math.floor(stretch.length / 2)];
-          const next = stretch[Math.floor(stretch.length / 2) + 1] ?? middle;
+          // The middle, or the nearest point of the stretch clear of a buoy.
+          const half = Math.floor(stretch.length / 2);
+          const order = stretch.map((_, k) => k).sort((p, q) => Math.abs(p - half) - Math.abs(q - half));
+          const spot = order.find((k) => crossroads.every((j) => distance(j, stretch[k]) > 50)) ?? half;
+          const middle = stretch[spot];
+          const next = stretch[spot + 1] ?? stretch[spot - 1] ?? middle;
           boats.push({ ...middle, size: 1, angle: Math.atan2(next.y - middle.y, next.x - middle.x) });
         }
         from = -1;
@@ -203,10 +210,11 @@ export function islands(world: World): IslandScene {
     if (h > HILL && rocks(p.x / 300, p.y / 300) > -0.05 && near.walk(p) > 40 && near.place(p) > 82 && offLabels(p) && shore(p) > INLAND + 30 * size)
       mountains.push({ ...p, size, kind });
   }
+  const offCrossroads = (p: Point) => crossroads.every((j) => distance(j, p) > 24 && distance(signOf(j), p) > 20);
   const trees: Prop[] = [];
   for (const p of jitteredGrid(box, 22, () => scatter.next())) {
     if (at(p) < GRASS + 0.04 || forest(p.x / 180, p.y / 180) < 0.08) continue;
-    if (near.walk(p) < 22 || near.place(p) < 66 || !offLabels(p) || mountains.some((m) => distance(m, p) < 34 * m.size)) continue;
+    if (near.walk(p) < 22 || near.place(p) < 66 || !offLabels(p) || !offCrossroads(p) || mountains.some((m) => distance(m, p) < 34 * m.size)) continue;
     trees.push({ ...p, size: 0.8 + scatter.next() * 0.45, kind: scatter.int(0, 2) });
   }
   // Drawn from the top down, so nearer ones stand in front.
@@ -222,6 +230,7 @@ export function islands(world: World): IslandScene {
     box,
     walks,
     start,
+    junctions: crossroads,
     shallows: band(SHALLOW, 2000),
     sand: band(COAST, 900),
     grass: band(GRASS, 600),

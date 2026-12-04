@@ -2,6 +2,7 @@ import { Random } from '../../generate/random';
 import { boxAround, chaikin, contours, distance, linePath, smoothCurve, type Point } from '../geometry';
 import { SPACING, type Walk, type World, type WorldShape } from '../layout';
 import { fbm } from '../noise';
+import { junctions, signOf } from '../junctions';
 import { clearance, jitteredGrid, type Prop, type TrailScene } from '../scene';
 
 /** How far mountains keep from rivers and ponds. */
@@ -114,6 +115,8 @@ export function trail(world: World): TrailScene {
     fenced.push(...line);
   }
   const offFences = (p: Point, room: number) => fenced.every((q) => distance(q, p) > room);
+  const crossroads = junctions({ world, start, walks });
+  const offCrossroads = (p: Point, room: number) => crossroads.every((j) => distance(j, p) > room + 12 && distance(signOf(j), p) > room);
   const bushes: Prop[] = [];
   for (const walk of walks)
     for (let i = 4; i < walk.points.length - 4; i += 5) {
@@ -122,7 +125,7 @@ export function trail(world: World): TrailScene {
       const side = roadside.chance(0.5) ? 1 : -1;
       const r = 22 + roadside.next() * 10;
       const p = { x: walk.points[i].x + normal.x * side * r, y: walk.points[i].y + normal.y * side * r };
-      if (near.walk(p) < 16 || near.place(p) < 56 || wet.walk(p) < 22 || !built(p, 22) || !offFences(p, 12) || bushes.some((b) => distance(b, p) < 18)) continue;
+      if (near.walk(p) < 16 || near.place(p) < 56 || wet.walk(p) < 22 || !built(p, 22) || !offFences(p, 12) || !offCrossroads(p, 18) || bushes.some((b) => distance(b, p) < 18)) continue;
       bushes.push({ ...p, size: 0.8 + roadside.next() * 0.4, kind: roadside.int(0, 1) });
     }
   const signs: Prop[] = [];
@@ -136,7 +139,7 @@ export function trail(world: World): TrailScene {
       break;
     }
   }
-  const offBuilt = (p: Point) => built(p, 30) && offFences(p, 14) && bushes.every((b) => distance(b, p) > 14) && signs.every((q) => distance(q, p) > 18);
+  const offBuilt = (p: Point) => built(p, 30) && offFences(p, 14) && bushes.every((b) => distance(b, p) > 14) && signs.every((q) => distance(q, p) > 18) && offCrossroads(p, 18);
 
   // Meadows: lighter patches of grass where the noise is high.
   const meadows = contours((x, y) => meadow(x / 240, y / 240), box, 18, 0.25).map((ring) => linePath(chaikin(ring, 2), true));
@@ -240,6 +243,7 @@ export function trail(world: World): TrailScene {
     box,
     walks,
     start,
+    junctions: crossroads,
     rivers,
     bridges,
     fields,
