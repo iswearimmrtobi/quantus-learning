@@ -17,4 +17,15 @@ describe('subjects', () => {
       expect(new Set(exams).size, subject.id).toBe(exams.length);
     }
   });
+
+  it('name each of the four levels and what it asks, in English and German', () => {
+    for (const subject of SUBJECTS) {
+      expect(subject.levels, subject.id).toHaveLength(4);
+      for (const level of subject.levels)
+        for (const text of [level.name, level.meaning]) {
+          expect(text.en?.trim(), subject.id).toBeTruthy();
+          expect(text.de?.trim(), subject.id).toBeTruthy();
+        }
+    }
+  });
 });

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { LEVELS } from './settings';
 import { useLearnT, useLocalized } from './texts';
-import { SUBJECTS } from './subjects';
+import { levelText, SUBJECTS, useSubject } from './subjects';
 
 /**
  * "How it works", from the header: the Einführung, the levels (with the settings' own texts),
@@ -12,6 +12,7 @@ import { SUBJECTS } from './subjects';
 export function Help({ onClose, onAbout }: { onClose(): void; onAbout(): void }) {
   const t = useLearnT();
   const local = useLocalized();
+  const subject = useSubject();
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus(), []);
 
@@ -38,7 +39,7 @@ export function Help({ onClose, onAbout }: { onClose(): void; onAbout(): void })
           <ul>
             {LEVELS.map((level) => (
               <li key={level}>
-                <strong>{t(`level.${level}`)}</strong>: {t(`level.${level}.hint`)}
+                <strong>{local(levelText(subject, level).name)}</strong>: {local(levelText(subject, level).meaning)}
               </li>
             ))}
           </ul>

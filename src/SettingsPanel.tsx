@@ -2,11 +2,11 @@ import { LANGUAGE_NAMES, LANGUAGES } from '@quantus/i18n';
 import { SYSTEM_THEME } from '@quantus/theme';
 import { useRef, useState } from 'react';
 import { exportText, importText, loadProgress, saveProgress } from './progress';
-import { AIDS_OFF, AIDS_ON, aidsOf, LEVELS, type Aids, type LearnSettings } from './settings';
-import { useLearnT } from './texts';
+import { AIDS_OFF, AIDS_ON, aidsOf, LEVELS, type LearnSettings } from './settings';
+import { levelText, useSubject } from './subjects';
+import { useLearnT, useLocalized } from './texts';
 
 const THEMES = ['dark', 'light', 'black', 'paper', 'contrast-dark', 'contrast-light'];
-const AIDS: (keyof Aids)[] = ['junctions', 'currentArrows', 'voltageArrows', 'loops', 'working'];
 
 interface Props {
   settings: LearnSettings;
@@ -18,6 +18,9 @@ interface Props {
 
 export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props) {
   const t = useLearnT();
+  const local = useLocalized();
+  /** The levels and aids are the subject's shown. */
+  const subject = useSubject();
   const set = (patch: Partial<LearnSettings>) => onChange({ ...settings, ...patch });
   return (
     <aside className="learn-settings" aria-label={t('settings')}>
@@ -53,30 +56,32 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose }: Props)
           <label key={level} className="learn-level">
             <input type="radio" name="learn-level" checked={settings.level === level} onChange={() => set({ level, custom: null })} />
             <span>
-              {t(`level.${level}`)}
-              <small className="learn-muted">{t(`level.${level}.hint`)}</small>
+              {local(levelText(subject, level).name)}
+              <small className="learn-muted">{local(levelText(subject, level).meaning)}</small>
             </span>
           </label>
         ))}
-        <details className="learn-custom" open={settings.custom !== null || undefined}>
-          <summary>{t('aids.custom')}</summary>
-          <p className="learn-muted">
-            {t('aids')}: {t('aids.hint')}
-          </p>
-          {AIDS.map((aid) => (
-            <label key={aid} className="learn-check">
-              <input type="checkbox" checked={aidsOf(settings)[aid]} onChange={(e) => set({ custom: { ...aidsOf(settings), [aid]: e.target.checked } })} />
-              {t(`aids.${aid}`)}
-            </label>
-          ))}
-          <div className="learn-row">
-            <button onClick={() => set({ custom: AIDS_ON })}>{t('aids.all')}</button>
-            <button onClick={() => set({ custom: AIDS_OFF })}>{t('aids.none')}</button>
-            <button disabled={settings.custom === null} onClick={() => set({ custom: null })}>
-              {t('aids.level')}
-            </button>
-          </div>
-        </details>
+        {subject.aids && (
+          <details className="learn-custom" open={settings.custom !== null || undefined}>
+            <summary>{t('aids.custom')}</summary>
+            <p className="learn-muted">
+              {t('aids')}: {t('aids.hint')}
+            </p>
+            {subject.aids.map((aid) => (
+              <label key={aid} className="learn-check">
+                <input type="checkbox" checked={aidsOf(settings)[aid]} onChange={(e) => set({ custom: { ...aidsOf(settings), [aid]: e.target.checked } })} />
+                {t(`aids.${aid}`)}
+              </label>
+            ))}
+            <div className="learn-row">
+              <button onClick={() => set({ custom: AIDS_ON })}>{t('aids.all')}</button>
+              <button onClick={() => set({ custom: AIDS_OFF })}>{t('aids.none')}</button>
+              <button disabled={settings.custom === null} onClick={() => set({ custom: null })}>
+                {t('aids.level')}
+              </button>
+            </div>
+          </details>
+        )}
       </fieldset>
       <fieldset>
         <legend>{t('game')}</legend>

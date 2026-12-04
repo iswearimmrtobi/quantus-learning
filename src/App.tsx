@@ -6,7 +6,7 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed } from './generate/random';
 import { LessonList } from './LessonList';
-import { lessonsOf, SUBJECTS, subjectOf, type Subject } from './subjects';
+import { lessonsOf, SUBJECTS, SubjectContext, subjectOf, type Subject } from './subjects';
 import { sheetKey, useProgress } from './progress';
 import { familiesDone, nextLesson } from './worksheet/families';
 import { practice, PRACTICE_ID } from './worksheets/practice';
@@ -97,110 +97,113 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const view = useMemo(() => ({ level, aids }), [level, aids]);
 
   return (
-    <div className="learn-app">
-      <header className="learn-topbar">
-        <a className="learn-home" href="#/">
-          <img className="learn-logo" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="28" height="28" />
-          <span>{t('title')}</span>
-        </a>
-        <span className="learn-pill learn-beta">{t('beta')}</span>
-        <LessonMenu subject={subject} current={generator?.id} />
-        <span className="learn-spacer" />
-        <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
-        <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
-        <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
-      </header>
-      <main className="learn-main">
-        {route.kind === 'exam' && examGenerator ? (
-          exam && ready ? (
-            <ExamView
-              key={`${examGenerator.id}|${seed}|${testRevision}`}
-              exam={exam}
-              examId={examGenerator.id}
-              seed={seed!}
+    // The subject shown names the levels and the aids, in the settings and wherever else.
+    <SubjectContext.Provider value={subject}>
+      <div className="learn-app">
+        <header className="learn-topbar">
+          <a className="learn-home" href="#/">
+            <img className="learn-logo" src={`${import.meta.env.BASE_URL}icon.svg`} alt="" width="28" height="28" />
+            <span>{t('title')}</span>
+          </a>
+          <span className="learn-pill learn-beta">{t('beta')}</span>
+          <LessonMenu subject={subject} current={generator?.id} />
+          <span className="learn-spacer" />
+          <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
+          <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
+          <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
+        </header>
+        <main className="learn-main">
+          {route.kind === 'exam' && examGenerator ? (
+            exam && ready ? (
+              <ExamView
+                key={`${examGenerator.id}|${seed}|${testRevision}`}
+                exam={exam}
+                examId={examGenerator.id}
+                seed={seed!}
+                view={view}
+                debug={settings.debug}
+                language={settings.language}
+                onNew={() => go({ ...route, seed: newSeed() })}
+                // Practice is the learner's own level; exam mode the exam level with its aids.
+                onExamMode={(exam) => go({ ...route, level: exam ? 4 : undefined, aids: undefined })}
+                onPart={(letter) => replace({ ...route, part: letter })}
+                route={{ ...route, seed: seed! }}
+              />
+            ) : (
+              <p className="learn-muted learn-loading">{t('loading')}</p>
+            )
+          ) : !generator || route.kind !== 'lesson' ? (
+            <LessonList
+              subject={subject}
+              tab={route.kind === 'lessons' ? route.tab : undefined}
+              game={settings.game}
+              view={settings.startView}
+              onView={(startView) => onSettings({ ...settings, startView })}
+              free={settings.freeOrder}
+              debug={settings.debug}
+            />
+          ) : worksheet && ready ? (
+            <WorksheetView
+              // A new seed is a new task: the worksheet starts afresh.
+              key={`${sheetKey(generator.id, seed!, chosen, route.from)}|${testRevision}`}
+              worksheet={worksheet}
+              variants={generator.given}
+              given={chosen}
+              drawnGiven={drawn!.given}
+              onGiven={(given) => go({ ...route, given: given ?? undefined })}
               view={view}
               debug={settings.debug}
               language={settings.language}
               onNew={() => go({ ...route, seed: newSeed() })}
-              // Practice is the learner's own level; exam mode the exam level with its aids.
-              onExamMode={(exam) => go({ ...route, level: exam ? 4 : undefined, aids: undefined })}
-              onPart={(letter) => replace({ ...route, part: letter })}
-              route={{ ...route, seed: seed! }}
+              next={followingLesson?.title ?? null}
+              onNext={() => go(followingLesson ? { kind: 'lesson', subject: subject.id, id: followingLesson.id } : { kind: 'lessons', subject: subject.id })}
+              onOverview={() => go({ kind: 'lessons' })}
+              progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
+              lesson={generator.id}
+              seed={seed!}
+              // The variant drawn is named, so the link gives it even if the drawing changes.
+              route={{ ...route, seed: seed!, given: chosen ?? drawn!.given }}
             />
           ) : (
             <p className="learn-muted learn-loading">{t('loading')}</p>
-          )
-        ) : !generator || route.kind !== 'lesson' ? (
-          <LessonList
-            subject={subject}
-            tab={route.kind === 'lessons' ? route.tab : undefined}
-            game={settings.game}
-            view={settings.startView}
-            onView={(startView) => onSettings({ ...settings, startView })}
-            free={settings.freeOrder}
-            debug={settings.debug}
-          />
-        ) : worksheet && ready ? (
-          <WorksheetView
-            // A new seed is a new task: the worksheet starts afresh.
-            key={`${sheetKey(generator.id, seed!, chosen, route.from)}|${testRevision}`}
-            worksheet={worksheet}
-            variants={generator.given}
-            given={chosen}
-            drawnGiven={drawn!.given}
-            onGiven={(given) => go({ ...route, given: given ?? undefined })}
-            view={view}
-            debug={settings.debug}
-            language={settings.language}
-            onNew={() => go({ ...route, seed: newSeed() })}
-            next={followingLesson?.title ?? null}
-            onNext={() => go(followingLesson ? { kind: 'lesson', subject: subject.id, id: followingLesson.id } : { kind: 'lessons', subject: subject.id })}
-            onOverview={() => go({ kind: 'lessons' })}
-            progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
-            lesson={generator.id}
-            seed={seed!}
-            // The variant drawn is named, so the link gives it even if the drawing changes.
-            route={{ ...route, seed: seed!, given: chosen ?? drawn!.given }}
-          />
-        ) : (
-          <p className="learn-muted learn-loading">{t('loading')}</p>
-        )}
-        {settingsOpen && (
-          <SettingsPanel
-            settings={settings}
-            aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
-            onChange={onSettings}
-            onClose={() => setSettingsOpen(false)}
+          )}
+          {settingsOpen && (
+            <SettingsPanel
+              settings={settings}
+              aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
+              onChange={onSettings}
+              onClose={() => setSettingsOpen(false)}
+            />
+          )}
+        </main>
+        <footer className="learn-footer">
+          © Tobias Schmidt · {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
+          <a href="https://quantus.tobifrosch.dev" target="_blank" rel="noreferrer">
+            Quantus
+          </a>
+          {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
+          {' · '}
+          <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
+            {t('footer.licenses')}
+          </a>
+          {' · '}
+          <button className="learn-link" onClick={() => setPrivacyOpen(true)}>
+            {t('footer.privacy')}
+          </button>
+        </footer>
+        {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
+        {privacyOpen && <Privacy onClose={() => setPrivacyOpen(false)} />}
+        {helpOpen && (
+          <Help
+            onClose={() => setHelpOpen(false)}
+            onAbout={() => {
+              setHelpOpen(false);
+              setWelcomeOpen(true);
+            }}
           />
         )}
-      </main>
-      <footer className="learn-footer">
-        © Tobias Schmidt · {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
-        <a href="https://quantus.tobifrosch.dev" target="_blank" rel="noreferrer">
-          Quantus
-        </a>
-        {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
-        {' · '}
-        <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
-          {t('footer.licenses')}
-        </a>
-        {' · '}
-        <button className="learn-link" onClick={() => setPrivacyOpen(true)}>
-          {t('footer.privacy')}
-        </button>
-      </footer>
-      {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
-      {privacyOpen && <Privacy onClose={() => setPrivacyOpen(false)} />}
-      {helpOpen && (
-        <Help
-          onClose={() => setHelpOpen(false)}
-          onAbout={() => {
-            setHelpOpen(false);
-            setWelcomeOpen(true);
-          }}
-        />
-      )}
-    </div>
+      </div>
+    </SubjectContext.Provider>
   );
 }
 
