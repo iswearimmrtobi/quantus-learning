@@ -41,7 +41,7 @@ export async function learnerOf(context: Context): Promise<LearnerResult | null>
 }
 
 /** A8: the terms of the rule a station asks the signs of, in the learner's marks. */
-export function ruleOf(wanted: Check & { type: 'signs' }, learner: LearnerResult | null | undefined) {
+export function ruleOf(wanted: Check<'signs'>, learner: LearnerResult | null | undefined) {
   if (!learner) return null;
   const rule = wanted.rule === 'loop' ? learner.loops[wanted.index] : learner.junctions.filter((j) => !j.dropped)[wanted.index];
   return rule && rule.terms.length ? rule : null;
@@ -260,7 +260,7 @@ export async function fieldProblem(elements: EditorElement[]): Promise<DrawProbl
 }
 
 /** A27: the circuit drawn compared with the worksheet's by Quantus, then its frames and names judged. */
-export async function checkDrawing(wanted: Check & { type: 'draw' }, drawn: DrawnCircuit): Promise<Verdict> {
+export async function checkDrawing(wanted: Check<'draw'>, drawn: DrawnCircuit): Promise<Verdict> {
   try {
     const problem = await fieldProblem(drawn.elements);
     if (problem) return { kind: 'drawing', problem };
@@ -325,7 +325,7 @@ export async function checkGiven(items: TypedValue[], typed: string[]): Promise<
  * A7: how each quantity asked for changes, by its id: both circuits solved and compared by
  * magnitude. A part taken out carries nothing. Null while either has no solution.
  */
-export async function tendencies(wanted: Check & { type: 'tendency' }, context: Context): Promise<Record<string, Tendency> | null> {
+export async function tendencies(wanted: Check<'tendency'>, context: Context): Promise<Record<string, Tendency> | null> {
   const after = await solveChanged(context.elements, wanted.changes);
   if (!context.solution || !after) return null;
   const found: Record<string, Tendency> = {};
@@ -458,7 +458,7 @@ export async function meets(requirement: Requirement, solution: Kirchhoff): Prom
  * A15: the circuit built, solved by Quantus: right if it keeps the parts the task gave and meets
  * every requirement; else the part lost, why it has no solution, or the requirements not met.
  */
-export async function checkBuild(wanted: Check & { type: 'build' }, built: EditorElement[]): Promise<Verdict> {
+export async function checkBuild(wanted: Check<'build'>, built: EditorElement[]): Promise<Verdict> {
   const lost = givenChanged(wanted.start, built);
   if (lost) return { kind: 'given', part: lost };
   let solution: Kirchhoff;
@@ -484,7 +484,7 @@ const cellOf = (key: string) => {
 };
 
 /** A12: every cell checked as a value with its unit; a value of another cell is named. */
-export async function checkTable(wanted: Check & { type: 'table' }, answer: Record<string, string>, context: Context): Promise<Verdict> {
+export async function checkTable(wanted: Check<'table'>, answer: Record<string, string>, context: Context): Promise<Verdict> {
   const keys = tableKeys(wanted);
   const cells = keys.map(cellOf);
   const found: Record<string, Verdict> = {};
@@ -575,7 +575,7 @@ export async function faultFits(part: string, readings: Reading[], elements: Edi
 }
 
 /** A9: the equation typed, checked by the engine against the rules in the learner's marks. */
-export async function checkEquation(wanted: Check & { type: 'equation' }, typed: string, context: Context): Promise<Verdict> {
+export async function checkEquation(wanted: Check<'equation'>, typed: string, context: Context): Promise<Verdict> {
   const learner = wanted.rules?.length ? await learnerOf(context) : null;
   const request = equationRequest(wanted, typed, learner, context.drawing, context.elements, context.solution, context.aliases);
   if (!request) return { kind: 'waiting' };

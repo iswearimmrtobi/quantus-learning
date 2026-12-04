@@ -146,9 +146,9 @@ describe('tendency (A7)', () => {
     { id: 'I3', symbol: 'I_3', part: 'R3', quantity: 'current' as const },
     { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' as const },
   ];
-  const doubled: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', set: { r: '2k\\Omega' } }], quantities };
-  const removed: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', remove: true }], quantities };
-  const louder: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R2', set: { r: '1000\\Omega' } }], quantities };
+  const doubled: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R3', set: { r: '2k\\Omega' } }], quantities };
+  const removed: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R3', remove: true }], quantities };
+  const louder: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R2', set: { r: '1000\\Omega' } }], quantities };
 
   it('solves both circuits and compares each quantity', async () => {
     const solution = await solveChanged(elements, []);
@@ -182,7 +182,7 @@ describe('variation (A22)', () => {
 describe('the stations that work with the circuit', () => {
   const twelve = part({ id: 'V1', kind: 'voltageSource', u: '12V' });
   const requirement = { part: 'RL', quantity: 'voltage' as const, min: '4.9\\,\\mathrm{V}', max: '5.1\\,\\mathrm{V}', text: { en: '5 V at RL' } };
-  const build = (elements: EditorElement[]): Check & { type: 'build' } => ({ type: 'build', start: elements.filter((e) => e.id === 'V1' || e.id === 'RL'), palette: ['resistor', 'wire'], requirements: [requirement], example: [] });
+  const build = (elements: EditorElement[]): Check<'build'> => ({ type: 'build', start: elements.filter((e) => e.id === 'V1' || e.id === 'RL'), palette: ['resistor', 'wire'], requirements: [requirement], example: [] });
 
   it('A15: takes any circuit that meets the requirements', async () => {
     const divider = loop(twelve, series([part({ id: 'RL', kind: 'resistor', r: '5\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '7\\Omega' })])).elements;

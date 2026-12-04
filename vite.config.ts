@@ -75,6 +75,7 @@ export default defineConfig({
     alias: {
       '@quantus': here('./quantus/desktop/src'),
       '@quantus-root': here('./quantus'),
+      '@sdk': here('./sdk'),
       '@tauri-apps/api/core': here('./src/engine/tauri-core.ts'),
       '@tauri-apps/api/event': here('./src/engine/tauri-stubs.ts'),
       '@tauri-apps/plugin-clipboard-manager': here('./src/engine/tauri-stubs.ts'),

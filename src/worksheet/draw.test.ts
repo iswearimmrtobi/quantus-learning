@@ -10,7 +10,7 @@ import type { Check, Station } from './model';
 beforeAll(loadEngineForTests);
 
 const worksheet = makeSheet(REAL_SOURCE, '1', 'source');
-const wanted = drawStation(worksheet).check as Check & { type: 'draw' };
+const wanted = drawStation(worksheet).check as Check<'draw'>;
 
 /** The reference circuit moved elsewhere on the grid, its parts renamed by `names`, its frames labelled in German. */
 function copied(names: Record<string, string>): DrawnCircuit {
@@ -68,7 +68,7 @@ describe('A27 checkDrawing', () => {
 
 describe('A27 with parts the text gives no value for', () => {
   const sheet = makeSheet(REAL_SOURCE, '1', 'terminal');
-  const check = drawStation(sheet).check as Check & { type: 'draw' };
+  const check = drawStation(sheet).check as Check<'draw'>;
 
   it('takes them drawn without a value', async () => {
     expect(sheet.open).toEqual(['Ri', 'RL']);

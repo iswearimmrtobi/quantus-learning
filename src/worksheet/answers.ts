@@ -109,7 +109,7 @@ export function ready(check: Check, answer: Answer): boolean {
  * A21: the component chosen meets the requirement, and with `best` is the best of those that do;
  * else why not.
  */
-export function checkComponent(check: Check & { type: 'component' }, chosen: string): Verdict {
+export function checkComponent(check: Check<'component'>, chosen: string): Verdict {
   const option = check.options.find((o) => o.id === chosen);
   if (!option) return { kind: 'wrong' };
   // A rating that meets the need to the last digit meets it.
@@ -125,7 +125,7 @@ export function checkComponent(check: Check & { type: 'component' }, chosen: str
 }
 
 /** A21: the option the check wants: the best of those that meet the requirement, or the first that does. */
-export function rightComponent(check: Check & { type: 'component' }) {
+export function rightComponent(check: Check<'component'>) {
   return check.options.find((o) => checkComponent(check, o.id).kind === 'right') ?? null;
 }
 
@@ -133,7 +133,7 @@ export function rightComponent(check: Check & { type: 'component' }) {
  * A23: the steps in order, where a pair in `free` may stand either way round: right, or the steps
  * not in their place, by id. A step is out of place if one that belongs before it stands after it.
  */
-export function checkOrder(check: Check & { type: 'order' }, answer: string[]): Verdict {
+export function checkOrder(check: Check<'order'>, answer: string[]): Verdict {
   const free = (a: string, b: string) => (check.free ?? []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
   const place = new Map(answer.map((id, k) => [id, k]));
   const wrong = new Set<string>();
@@ -166,7 +166,7 @@ export function sketchWrong(ys: number[], curve: number[], tolerance: number, sp
 }
 
 /** A12: the cells of a table, `part:quantity`, row by row. */
-export const tableKeys = (check: Check & { type: 'table' }) => check.rows.flatMap((row) => check.quantities.map((q) => `${row.part}:${q}`));
+export const tableKeys = (check: Check<'table'>) => check.rows.flatMap((row) => check.quantities.map((q) => `${row.part}:${q}`));
 
 /** A13: the two sums asked. */
 export const BALANCE = ['generated', 'consumed'] as const;
