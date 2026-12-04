@@ -2577,7 +2577,7 @@ body {
   to { stroke-dashoffset: -24; }
 }
 .learn-world-circuit .learn-w-cloud { fill: light-dark(#0d1f17, #000000); opacity: 0.55; }
-.learn-world-circuit .learn-w-fog-sheet { fill: light-dark(#14271e, #000000); }
+.learn-world-circuit .learn-world-fog { color: light-dark(#14271e, #000000); }
 .learn-world-circuit .learn-w-cloud.learn-is-clear { opacity: 0; }
 .learn-world-circuit .learn-world-marker.learn-is-done .learn-world-pin {
   box-shadow: 0 0 16px 3px color-mix(in srgb, var(--learn-green) 70%, transparent);
@@ -2601,7 +2601,7 @@ body {
 
 /* The exams' castles: a click on one opens its exam; the fog over a locked one lets it through. */
 .learn-w-castle, .learn-w-cpu { cursor: pointer; }
-.learn-w-fog { pointer-events: none; }
+.learn-world-over { pointer-events: none; }
 .learn-w-wall { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
 .learn-w-keep { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
 .learn-w-gate { fill: var(--learn-w-wood-dark); }
@@ -2617,9 +2617,11 @@ body {
 }
 
 /* The fog of war: a sheet over all the learner has not got to, grained, cleared softly around what
-   is reached; denser clouds drift over the topics waiting, gone once they are open. */
-.learn-w-fog-sheet {
-  fill: var(--learn-w-fog);
+   is reached (a bitmap in its colour, drawn by fog.ts); denser clouds drift over the topics
+   waiting, gone once they are open. */
+.learn-world-fog {
+  position: absolute;
+  color: var(--learn-w-fog);
   pointer-events: none;
 }
 .learn-w-clouds {

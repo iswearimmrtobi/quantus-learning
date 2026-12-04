@@ -77,8 +77,9 @@ describe('the start page', () => {
 
   it('covers the map with fog, cleared around what is reached', () => {
     show({ view: 'map', onView() {} });
-    expect(host.querySelector('.learn-w-fog-sheet')).not.toBeNull();
-    expect(host.querySelectorAll('.learn-w-hole').length).toBeGreaterThan(0);
+    expect(host.querySelector('canvas.learn-world-fog')).not.toBeNull();
+    expect(host.querySelectorAll('.learn-w-cloud.learn-is-clear').length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('.learn-w-cloud:not(.learn-is-clear)').length).toBeGreaterThan(0);
   });
 
   it('shows only the list without the game parts, and no toggle', () => {

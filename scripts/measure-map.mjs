@@ -20,7 +20,7 @@ const BROWSERS = { firefox, chromium };
 
 /** CSS that switches one suspect off, to see what it costs. */
 const PROBES = {
-  'no fog': '.learn-w-fog { display: none !important; }',
+  'no fog': '.learn-w-fog, .learn-world-fog { display: none !important; }',
   'no animation': '.learn-world-art, .learn-world-art * { animation: none !important; }',
   'no blur': '.learn-w-clouds, .learn-w-flow, .learn-w-led-green, .learn-w-cpu-crown { filter: none !important; }',
   'no art': '.learn-world-art > :not(.learn-w-fog) { display: none !important; }',
@@ -91,7 +91,7 @@ async function open(browser, base, c, css) {
   });
   const page = await context.newPage();
   await page.goto(`${base}${c.url}`);
-  await page.locator('.learn-world-art').waitFor();
+  await page.locator('.learn-world-art').first().waitFor();
   if (c.lab) {
     // The biggest world, the same each time: every slider to its end, then half the topics done.
     await page.locator('.learn-maplab-seed input').fill('measure');
