@@ -63,6 +63,8 @@ Engine features (equation checking, learner-chosen loops, component frames, …)
 ## Planning docs
 
 - `PLAN.md`: the roadmap as checklists; tick items off as they are done.
+- `PLATFORM.md`: the move to a multi-subject platform (content packs, station-kind registry,
+  authoring tools, self-hosting), as checklists. That work happens on the branch `platform`.
 - `design/exercise-types.md`: station kinds (A…), task families (B…), exam tasks, devices.
 - `design/layout.md`: the worksheet page layout.
 - `example.html` (local only, not in the repo) is the reference worksheet the plan refers to.

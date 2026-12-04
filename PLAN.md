@@ -5,7 +5,8 @@ repo) shows the kind of exercise; this app goes beyond it: every circuit is a re
 every number and equation is checked by the Quantus engine, and tasks are generated, not written out.
 
 The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A28,
-task families B1–B22); the page is [design/layout.md](design/layout.md).
+task families B1–B22); the page is [design/layout.md](design/layout.md). The move to several
+subjects, content packs and self-hosting is planned in [PLATFORM.md](PLATFORM.md).
 
 Engine features (checking equations, learner-chosen loops, comparing circuits, …) go into
 `quantus-core` in the Quantus repo first; this repo adds only UI and storage.
