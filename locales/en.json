@@ -199,6 +199,7 @@
     "check.term.extra": "${term}$ does not belong in this equation.",
     "check.term.missing": "A term is missing: ${term}$.",
     "check.symbols": "The circuit has no {list}: use the names the figure shows.",
+    "check.notSolvedFor": "That holds, but it is not solved for ${symbol}$ yet: ${symbol}$ alone on one side.",
     "check.noEquation": "That is no equation yet: write both sides, with “=” between them.",
     "check.notReduced": "More than one resistance is left: keep combining.",
     "check.notFault": "A fault there would not give these readings: a broken part, a bridged one or a source the wrong way round there would each give different readings.",

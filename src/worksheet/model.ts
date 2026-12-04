@@ -188,6 +188,8 @@ export type Verdict =
   | { kind: 'symbols'; symbols: string[] }
   /** A9: an expression typed, not an equation. */
   | { kind: 'noEquation' }
+  /** A9: an equation that holds, but not solved for the symbol asked (LaTeX). */
+  | { kind: 'notSolvedFor'; symbol: string }
   /** A15: the requirements not met, as the task says them, or a part the task gave taken away or changed. */
   | { kind: 'build'; unmet: Localized[] }
   | { kind: 'given'; part: string }

@@ -264,8 +264,10 @@ export interface CheckTypes {
    * arrows and loops (`rules`), or one of `expected` (LaTeX), whatever its order, sides, factor or
    * the quantity it is solved for. `definitions` (symbol → expression) and `values` (symbol →
    * number in SI units) let other forms count, as the engine's `check_equation` takes them.
+   * `solvedFor` (a symbol, LaTeX): right only solved for it, that symbol alone on one side; the
+   * first of `expected` solved for it is the right answer shown.
    */
-  equation: { rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string> };
+  equation: { rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string>; solvedFor?: string };
 }
 
 /** The type of a check: a station kind of the registry. */

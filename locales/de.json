@@ -199,6 +199,7 @@
     "check.term.extra": "${term}$ gehört nicht in diese Gleichung.",
     "check.term.missing": "Ein Glied fehlt: ${term}$.",
     "check.symbols": "Die Schaltung hat kein {list}: Nimm die Namen, die das Schaltbild zeigt.",
+    "check.notSolvedFor": "Das stimmt, ist aber noch nicht nach ${symbol}$ umgestellt: ${symbol}$ allein auf einer Seite.",
     "check.noEquation": "Das ist noch keine Gleichung: Schreibe beide Seiten, mit „=“ dazwischen.",
     "check.notReduced": "Es ist noch mehr als ein Widerstand übrig: Fasse weiter zusammen.",
     "check.notFault": "Ein Fehler dort ergäbe nicht diese Messwerte: Ein unterbrochenes oder überbrücktes Bauteil oder eine verpolte Quelle an dieser Stelle ergäbe jeweils andere Messwerte.",

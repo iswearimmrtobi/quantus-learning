@@ -91,6 +91,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t(`reduce.${verdict.error}`);
     case 'symbols':
       return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
+    case 'notSolvedFor':
+      return t('check.notSolvedFor', { symbol: verdict.symbol });
     case 'build':
       return t('build.unmet', { list: verdict.unmet.map(local).join(' ') });
     case 'given':
