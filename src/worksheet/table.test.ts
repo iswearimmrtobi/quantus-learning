@@ -4,7 +4,7 @@ import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { balancesOf, checkStation, type Context } from '../check';
 import { ladder, part, series } from '@sdk/circuit';
 import { loadEngineForTests } from '../test/engine';
-import { ready } from '../kinds';
+import { ready } from '../kinds/index';
 
 beforeAll(loadEngineForTests);
 

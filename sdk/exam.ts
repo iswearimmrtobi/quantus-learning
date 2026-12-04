@@ -1,6 +1,6 @@
-import type { Random } from './random';
-import type { Localized } from './text';
-import { circuitOf, type Station, type Worksheet } from './model';
+import type { Random } from '@sdk/random';
+import type { Localized } from '@sdk/text';
+import { circuitOf, type Station, type Worksheet } from '@sdk/model';
 
 /**
  * An exam task (design/exercise-types.md § E): one scenario from real life, told once, and its

@@ -1,7 +1,7 @@
 import { offeredOn, type Device } from '../device';
 import { drawStation, DRAW_ID } from './draw';
 import { circuitOf } from '../figures/circuit/figure';
-import { kindOf } from '../kinds';
+import { kindOf } from '../kinds/index';
 import { levelAids, type Aids, type Level } from '../settings';
 import type { Answer, Station, Verdict, Worksheet } from './model';
 

@@ -9,7 +9,7 @@ import { LessonList } from './LessonList';
 import { lessonsOf, SUBJECTS, SubjectContext, subjectOf, type Subject } from './subjects';
 import { sheetKey, useProgress } from './progress';
 import { familiesDone, nextLesson } from './worksheet/families';
-import { practice, PRACTICE_ID } from './worksheets/practice';
+import { practice, PRACTICE_ID } from './practice';
 import { routeHash, useRoute } from './route';
 import { Help } from './Help';
 import { Privacy } from './Privacy';

@@ -1,11 +1,11 @@
-import { BALANCE_KIND, EQUATION, TABLE, VALUES } from './kinds';
+import { BALANCE_KIND, EQUATION, TABLE, VALUES } from './kinds/index';
 
 /**
  * Checking answers: a station's by its kind (src/kinds), and the helpers the kinds share, for the
  * pages and the tests.
  */
 export type { Context } from './kinds/context';
-export { checkStation, rightAnswer, solutionValue } from './kinds';
+export { checkStation, rightAnswer, solutionValue } from './kinds/index';
 export { euros, leadingNumber, normalized, rounded, typedValue } from './kinds/core/numbers';
 export { checkGiven } from './kinds/core/given';
 export { curveAt } from './kinds/core/sketch';

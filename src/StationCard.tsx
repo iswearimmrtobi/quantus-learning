@@ -9,7 +9,7 @@ import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
 import { changesOf } from './worksheet/answers';
-import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds';
+import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
 import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 import { ClipPlayer } from './ClipPlayer';

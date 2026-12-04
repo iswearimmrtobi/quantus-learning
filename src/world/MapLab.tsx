@@ -6,7 +6,7 @@ import { problems } from './check';
 import { ExamCard } from './ExamCard';
 import { depthOrder, fakeWorld } from './fake';
 import { WORLD_STYLES, type WorldStyle } from './scene';
-import { makeScene } from './styles';
+import { makeScene } from './styles/index';
 import { WorldMap, type Place } from './WorldMap';
 
 /**

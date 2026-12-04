@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { loadEngineForTests } from '../src/test/engine';
-import { Random } from './random';
-import { amperes, drawUntil, E12, E24, engine, isNice, num, ohms, resistor, seriesValues, stepped, tex, volts, watts, type Amount } from './values';
+import { Random } from '@sdk/random';
+import { amperes, drawUntil, E12, E24, engine, isNice, num, ohms, resistor, seriesValues, stepped, tex, volts, watts, type Amount } from '@sdk/values';
 
 describe('E series', () => {
   it('has 12 and 24 values per decade', () => {

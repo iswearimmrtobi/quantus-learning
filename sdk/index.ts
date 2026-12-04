@@ -2,9 +2,9 @@
  * The authoring SDK: what a content pack writes its lessons with. Bundled into each pack
  * (`npm run packs`), so a pack brings the version it was written against.
  */
-import type { ExamGenerator } from './exam';
-import type { WorksheetGenerator } from './model';
-import type { Subject } from './subject';
+import type { ExamGenerator } from '@sdk/exam';
+import type { WorksheetGenerator } from '@sdk/model';
+import type { Subject } from '@sdk/subject';
 
 /**
  * The version of the data a pack hands the app (subjects, worksheets, stations, checks). Raised
@@ -21,10 +21,10 @@ export const defineGenerator = (generator: WorksheetGenerator): WorksheetGenerat
 /** An exam task drawn anew for every seed. */
 export const defineExam = (exam: ExamGenerator): ExamGenerator => exam;
 
-export type * from './subject';
-export type * from './model';
-export type * from './exam';
-export type * from './text';
-export { fixed, namesOf, circuitOf } from './model';
-export { examPart, examSheet, askedOnly } from './exam';
-export { Random } from './random';
+export type * from '@sdk/subject';
+export type * from '@sdk/model';
+export type * from '@sdk/exam';
+export type * from '@sdk/text';
+export { fixed, namesOf, circuitOf } from '@sdk/model';
+export { examPart, examSheet, askedOnly } from '@sdk/exam';
+export { Random } from '@sdk/random';

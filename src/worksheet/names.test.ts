@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FRESH } from './state';
 import { Random } from '@sdk/random';
-import { makeRealSource } from '../worksheets/real-source';
+import { makeRealSource } from '../../content/electrical/real-source/generator';
 import { aliases, learnerNames, partNames, withNames } from './names';
 
 describe('the learner\'s names', () => {

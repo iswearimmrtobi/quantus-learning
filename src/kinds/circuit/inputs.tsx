@@ -7,7 +7,7 @@ import { DrawEditor } from '../../DrawEditor';
 import { ReduceInput as Reduce } from '../../ReduceInput';
 import { Rich } from '../../Rich';
 import { useLearnT, useLocalized } from '../../texts';
-import { PLACEHOLDER } from '../../worksheets/common';
+import { PLACEHOLDER } from '@sdk/values';
 import type { DrawnCircuit } from '../../worksheet/draw';
 import type { Tendency } from '../../worksheet/model';
 import type { Reduction } from '../../worksheet/reduce';

@@ -1,5 +1,5 @@
 import type { Point } from '@quantus/schematic/geometry';
-import { kindOf } from '../kinds';
+import { kindOf } from '../kinds/index';
 import { pointKey } from './draw';
 import type { Station, Worksheet } from './model';
 

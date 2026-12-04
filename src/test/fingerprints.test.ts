@@ -2,10 +2,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { EXAMS } from '../exams';
+import { EXAMS } from '../../content/electrical/exams/index';
 import { fingerprint } from '../worksheet/fingerprint';
 import { makeExam, makeSheet } from '../worksheet/sheet';
-import { LESSONS } from '../worksheets';
+import { LESSONS } from '../../content/electrical/subject';
 
 /**
  * The tasks the seeds give, as fingerprints, kept in fingerprints.json: a lesson or exam whose task

@@ -1,4 +1,3 @@
-import { BUILDS_ON } from './families';
 
 /** A family on the map: its row (how deep it builds on others) and its place across, 0…1. */
 export interface MapNode {
@@ -25,7 +24,7 @@ const SWEEPS = 4;
  * families it is joined to in the row above and below, so lines stay short and seldom cross; a
  * tie keeps the catalogue's order.
  */
-export function mapLayout(families: string[], buildsOn: Record<string, string[]> = BUILDS_ON): MapLayout {
+export function mapLayout(families: string[], buildsOn: Record<string, string[]>): MapLayout {
   const known = new Set(families);
   const before = (family: string) => (buildsOn[family] ?? []).filter((b) => known.has(b) && b !== family);
   const depth = new Map<string, number>();

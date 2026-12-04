@@ -5,13 +5,13 @@ import { resetSheets, solvedState, wrongState } from './testing';
 import { drawStation, type DrawnCircuit } from './worksheet/draw';
 import { withRightModels } from './worksheet/answers';
 import { FRESH } from './worksheet/state';
-import { LINE } from './worksheets/line';
+import { LINE } from '../content/electrical/line/generator';
 import { checkStation, rightAnswer, type Context } from './check';
 import { loadEngineForTests } from './test/engine';
 import { EMPTY_DRAWING } from './worksheet/drawing';
 import { layOut, slotsOf, viewOf } from './worksheet/state';
-import { WORKSHEETS } from './worksheets';
-import { drawnAndSolved } from './worksheets/family-tests';
+import { WORKSHEETS } from '../content/electrical/subject';
+import { drawnAndSolved } from './test/family-tests';
 
 const local = (text: { en: string }) => text.en;
 

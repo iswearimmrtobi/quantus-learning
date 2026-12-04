@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
 import { checkDrawing } from '../check';
 import { loadEngineForTests } from '../test/engine';
-import { REAL_SOURCE } from '../worksheets/real-source';
+import { REAL_SOURCE } from '../../content/electrical/real-source/generator';
 import { drawnFrames, drawStation, partSymbol, type DrawnCircuit } from './draw';
 import { renamedStation, renameParts } from './rename';
 import type { Check, Station } from './model';

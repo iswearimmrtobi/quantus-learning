@@ -1,4 +1,4 @@
-import type { Random } from './random';
+import type { Random } from '@sdk/random';
 
 /** The E12 series: the resistor values of each decade one buys most often. */
 export const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
@@ -108,3 +108,6 @@ export function tex(amount: Amount, language: string): string {
 
 /** A plain number as a text shows it: `2{,}5` in German. */
 export const num = (x: number, language: string) => (language === 'de' ? String(significant(x, 6)).replace('.', '{,}') : String(significant(x, 6)));
+
+/** Example answers for an empty value input, by quantity. */
+export const PLACEHOLDER = { current: '2.5A', voltage: '12V', power: '10W', resistance: '4.7Ohm' };

@@ -1,6 +1,6 @@
 import { makeExam } from '../worksheet/sheet';
 import { describe, expect, it } from 'vitest';
-import { MOTORHOME } from '../exams/motorhome';
+import { MOTORHOME } from '../../content/electrical/exams/motorhome';
 import { ends } from '@quantus/circuit/model';
 import { onPath, wirePoints } from '@quantus/schematic/geometry';
 import { DRAW_ID, drawStation, type DrawnCircuit } from '../worksheet/draw';

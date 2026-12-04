@@ -9,11 +9,11 @@ import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { mapLayout } from './worksheet/map';
 import type { WorksheetGenerator } from './worksheet/model';
 import { learningPath, type Step } from './worksheet/path';
-import { PRACTICE_ID } from './worksheets/practice';
+import { PRACTICE_ID } from './practice';
 import type { StartView } from './settings';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
 import { worldInput } from './world/seed';
-import { makeScene } from './world/styles';
+import { makeScene } from './world/styles/index';
 import { MapLab } from './world/MapLab';
 import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
@@ -91,8 +91,8 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
   const progress = useProgress();
   const { introduction, worksheets, exams } = subject;
   const done = familiesDone(progress, worksheets);
-  const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets]);
-  const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets).length ? 'waiting' : 'open');
+  const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets], subject.buildsOn);
+  const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
   const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
   const [style, setStyle] = useState<WorldStyle>(subject.world);
@@ -193,8 +193,8 @@ function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Su
   const { introduction, worksheets, exams } = subject;
   const done = familiesDone(progress, worksheets);
   // While no family is done, the path goes through the Einführung first.
-  const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets]);
-  const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets).length ? 'waiting' : 'open');
+  const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets], subject.buildsOn);
+  const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
   const first = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const [chosen, setChosen] = useState<string | undefined>(
     () => worksheets.find((w) => w.id === first)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family,
@@ -224,6 +224,7 @@ function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Su
             ) : (
               <TopicMap
                 worksheets={worksheets}
+                buildsOn={subject.buildsOn}
                 progress={progress}
                 done={done}
                 game={game}
@@ -508,8 +509,10 @@ function TopicMap({
   stateOf,
   chosen,
   onChoose,
+  buildsOn,
 }: {
   worksheets: WorksheetGenerator[];
+  buildsOn: Record<string, string[]>;
   progress: Progress;
   done: Set<string>;
   game: boolean;
@@ -519,7 +522,7 @@ function TopicMap({
 }) {
   const t = useLearnT();
   const local = useLocalized();
-  const layout = useMemo(() => mapLayout(worksheets.map((w) => w.family)), [worksheets]);
+  const layout = useMemo(() => mapLayout(worksheets.map((w) => w.family), buildsOn), [worksheets, buildsOn]);
   const byFamily = new Map(worksheets.map((w) => [w.family, w]));
   const node = new Map(layout.nodes.map((n) => [n.family, n]));
   const widest = Math.max(1, ...Array.from({ length: layout.rows }, (_, r) => layout.nodes.filter((n) => n.row === r).length));
@@ -613,7 +616,7 @@ function TopicList({
     <ul className="learn-card-grid learn-topic-list">
       {worksheets.map((lesson) => {
         const state = stateOf(lesson.family);
-        const waiting = waitsFor(lesson.family, done, worksheets);
+        const waiting = waitsFor(lesson.family, done, worksheets, subject.buildsOn);
         const locked = !free && waiting.length > 0;
         const sheet = unfinished(progress, lesson.id);
         const earned = stars(progress.lessons[lesson.id]);
@@ -706,7 +709,7 @@ function TopicCard({
   const subject = useSubject();
   const t = useLearnT();
   const local = useLocalized();
-  const waiting = waitsFor(lesson.family, done, worksheets);
+  const waiting = waitsFor(lesson.family, done, worksheets, subject.buildsOn);
   const record = progress.lessons[lesson.id];
   const sheet = unfinished(progress, lesson.id);
   const count = record?.finished ?? 0;

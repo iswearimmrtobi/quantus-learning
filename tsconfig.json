@@ -20,6 +20,7 @@
       "@quantus/*": ["quantus/desktop/src/*"],
       "@quantus-root/*": ["quantus/*"],
       "@sdk/*": ["sdk/*"],
+      "@app/*": ["src/*"],
       "@tauri-apps/api/core": ["src/engine/tauri-core.ts"],
       "@tauri-apps/api/event": ["src/engine/tauri-stubs.ts"],
       "@tauri-apps/plugin-clipboard-manager": ["src/engine/tauri-stubs.ts"],

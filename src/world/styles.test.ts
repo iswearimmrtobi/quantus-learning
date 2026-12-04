@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ELECTRICAL } from '../subjects';
-import { BUILDS_ON } from '../worksheet/families';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { distance } from './geometry';
 import { SPACING, START } from './layout';
 import { fakeWorld } from './fake';
 import { clearance, WORLD_STYLES, type PlotScene, type SchematicScene } from './scene';
 import { worldInput } from './seed';
-import { makeScene } from './styles';
+import { makeScene } from './styles/index';
 import { PLOT_CLEAR } from './styles/plot';
 import { NOTE_CLEAR } from './styles/schematic';
 
@@ -22,7 +21,7 @@ describe.each(WORLD_STYLES)('the %s style', (style) => {
 
   it('has a way for every family built on, and one from the start to the first', () => {
     for (const family of input.families)
-      for (const before of (BUILDS_ON[family] ?? []).filter((b) => input.families.includes(b))) {
+      for (const before of (ELECTRICAL.buildsOn[family] ?? []).filter((b) => input.families.includes(b))) {
         const walk = scene.walks.find((w) => w.from === before && w.to === family);
         expect(walk, `${before} → ${family}`).toBeDefined();
         const [from, to] = [scene.world.nodes.find((n) => n.family === before)!, scene.world.nodes.find((n) => n.family === family)!];

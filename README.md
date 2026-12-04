@@ -131,11 +131,11 @@ Quantus's circuit editor and components run unchanged.
 | `quantus/` | Quantus as a git submodule (branch `dev`), used as it is |
 | `engine/` | Wraps `quantus-core` for WebAssembly: `invoke(command, args)` with the desktop app's command names |
 | `src/engine/` | The stand-ins for the Tauri imports |
-| `src/worksheet/` | The model of worksheets and stations; locks, hints, devices and the record |
-| `src/worksheets/` | One generator per topic, drawing scenario, values and circuit from the seed |
-| `src/generate/` | Seeded random numbers, E-series values, networks laid out on the grid |
-| `src/check.ts` | Checking every kind of station, with the diagnoses |
-| `src/exam/`, `src/exams/` | Exam tasks: parts, carried results, points |
+| `sdk/` | What lessons are written with: the worksheet and exam model, seeded random numbers, E-series values, networks laid out on the grid |
+| `content/electrical/` | The Elektrotechnik pack: one generator per topic, drawing scenario, values and circuit from the seed; its Einführung and exams |
+| `src/worksheet/` | Locks, hints, devices and the record of worksheets |
+| `src/check.ts`, `src/kinds/` | Checking every kind of station, with the diagnoses |
+| `src/exam/` | Exam tasks: carried results, points |
 | `locales/` | The app's English and German texts |
 
 </details>

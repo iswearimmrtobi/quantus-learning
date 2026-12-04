@@ -5,8 +5,8 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
-import type { WorksheetFrame } from './model';
-import type { Localized } from './text';
+import type { WorksheetFrame } from '@sdk/model';
+import type { Localized } from '@sdk/text';
 
 /** A circuit as drawn: its parts and the frames around them (A27). */
 export interface DrawnCircuit {

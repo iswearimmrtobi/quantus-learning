@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMS } from '../exams';
+import { EXAMS } from '../../content/electrical/exams/index';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 import { drawStation } from '../worksheet/draw';
 import type { Station } from '../worksheet/model';
-import { LESSONS } from '../worksheets';
-import { KINDS } from '.';
+import { LESSONS } from '../../content/electrical/subject';
+import { KINDS } from './index';
 
 /** Every station of every lesson and exam, a replacement too. */
 function allStations(): Station[] {

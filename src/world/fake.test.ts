@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { depthOrder, fakeWorld } from './fake';
 import { WORLD_STYLES } from './scene';
-import { makeScene } from './styles';
+import { makeScene } from './styles/index';
 
 const options = { seed: 'abc', topics: 13, exams: 2, milestones: 2 };
 

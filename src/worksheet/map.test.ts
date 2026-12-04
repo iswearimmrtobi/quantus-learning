@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WORKSHEETS } from '../worksheets';
+import { ELECTRICAL, WORKSHEETS } from '../../content/electrical/subject';
 import { crossings, mapLayout } from './map';
 
 describe('mapLayout', () => {
@@ -28,7 +28,7 @@ describe('mapLayout', () => {
   });
 
   it('maps every family of the catalogue, each below those it builds on, across 0…1', () => {
-    const layout = mapLayout(WORKSHEETS.map((w) => w.family));
+    const layout = mapLayout(WORKSHEETS.map((w) => w.family), ELECTRICAL.buildsOn);
     expect(layout.nodes.map((n) => n.family).sort()).toEqual(WORKSHEETS.map((w) => w.family).sort());
     const node = new Map(layout.nodes.map((n) => [n.family, n]));
     for (const [from, to] of layout.edges) expect(node.get(from)!.row, `${from} → ${to}`).toBeLessThan(node.get(to)!.row);

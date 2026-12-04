@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS, recordSheet, type Progress, type Shown } from '../progress';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { learningPath } from './path';
 import { FRESH, type StationState } from './state';
 
@@ -22,36 +23,36 @@ const work = (progress: Progress, lesson: string, time: number, states: Record<s
 
 describe('learning path', () => {
   it('starts with the first family', () => {
-    expect(learningPath(EMPTY_PROGRESS, lessons)).toEqual([{ kind: 'next', lesson: 'ohm' }]);
+    expect(learningPath(EMPTY_PROGRESS, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'ohm' }]);
   });
 
   it('takes up the worksheet left unfinished, not offering its family again', () => {
     const progress = work(EMPTY_PROGRESS, 'ohm', 1, { a: solved });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'continue', lesson: 'ohm', seed: '1', given: null, done: 1, total: 2 }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'continue', lesson: 'ohm', seed: '1', given: null, done: 1, total: 2 }]);
   });
 
   it('goes on to the next family offered once one is done', () => {
     let progress = work(EMPTY_PROGRESS, 'ohm', 1, { a: solved, b: solved });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'next', lesson: 'series' }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'series' }]);
     progress = work(progress, 'series', 2, { a: solved, b: solved });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'next', lesson: 'parallel' }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'parallel' }]);
     progress = work(progress, 'parallel', 3, { a: solved, b: solved });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'next', lesson: 'mixed-networks' }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'mixed-networks' }]);
   });
 
   it('brings a family with stations missed back later, not at once', () => {
     let progress = work(EMPTY_PROGRESS, 'ohm', 1, { a: solved, b: shownSolution });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'next', lesson: 'series' }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'series' }]);
     progress = work(progress, 'series', 2, { a: solved });
-    expect(learningPath(progress, lessons)).toContainEqual({ kind: 'repeat', lesson: 'ohm', missed: ['A7'] });
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toContainEqual({ kind: 'repeat', lesson: 'ohm', missed: ['A7'] });
     // Repeated without a miss, it is done with.
     progress = work(progress, 'ohm', 3, { a: solved, b: solved });
     progress = work(progress, 'series', 4, { a: solved });
-    expect(learningPath(progress, lessons).filter((step) => step.kind === 'repeat')).toEqual([]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn).filter((step) => step.kind === 'repeat')).toEqual([]);
   });
 
   it('leaves out lessons that no longer exist', () => {
     const progress = work(EMPTY_PROGRESS, 'gone', 1, { a: solved });
-    expect(learningPath(progress, lessons)).toEqual([{ kind: 'next', lesson: 'ohm' }]);
+    expect(learningPath(progress, lessons, ELECTRICAL.buildsOn)).toEqual([{ kind: 'next', lesson: 'ohm' }]);
   });
 });

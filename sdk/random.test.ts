@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newSeed, Random } from './random';
+import { newSeed, Random } from '@sdk/random';
 
 const draws = (seed: string, n = 20) => {
   const random = new Random(seed);

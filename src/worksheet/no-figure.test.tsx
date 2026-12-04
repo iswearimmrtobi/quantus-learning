@@ -2,7 +2,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { checkStation, rightAnswer, type Context } from '../check';
-import { emptyAnswer, ready } from '../kinds';
+import { emptyAnswer, ready } from '../kinds/index';
 import { LEVELS } from '../settings';
 import { loadEngineForTests } from '../test/engine';
 import { WorksheetView } from '../WorksheetView';

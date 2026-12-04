@@ -1,9 +1,9 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Check, DrawnCircuit, Named, Plot } from './checks';
-import type { Random } from './random';
-import type { Device, Level, Spotlight } from './subject';
-import type { Localized } from './text';
+import type { Check, DrawnCircuit, Named, Plot } from '@sdk/checks';
+import type { Random } from '@sdk/random';
+import type { Device, Level, Spotlight } from '@sdk/subject';
+import type { Localized } from '@sdk/text';
 
 /**
  * A worksheet (design/layout.md): one task family's scenario, perhaps on a figure, its parts a),
@@ -131,7 +131,7 @@ export type StationKind =
   | 'A27'
   | 'A28';
 
-export type * from './checks';
+export type * from '@sdk/checks';
 
 /** The names a quantity may take, the figure's first. */
 export const namesOf = (named: Named) => named.names ?? [named.symbol];

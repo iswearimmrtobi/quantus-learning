@@ -3,7 +3,7 @@ import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import type { Carried } from '../../exam/carried';
-import { onFigure } from '../../kinds';
+import { onFigure } from '../../kinds/index';
 import { changed } from '../../kinds/circuit/solve';
 import type { Context } from '../../kinds/context';
 import type { Localized } from '../../texts';

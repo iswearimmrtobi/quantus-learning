@@ -42,13 +42,16 @@ and `vite build`.
   Tauri imports to empty stubs in `src/engine/tauri-stubs.ts`. Quantus frontend modules are
   imported as `@quantus/…` (= `quantus/desktop/src`), repo files as `@quantus-root/…`. React,
   KaTeX and MathLive are deduped so the submodule never brings a second copy.
-- `src/` is the learning app only: worksheets (`src/worksheet/`: the model of worksheets and
-  stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: one
-  `WorksheetGenerator` per task family, `make(random, given)` drawing scenario, values and circuit
-  from the URL's seed and the "Gegeben" variant, with its `*.test.ts` checking a sample of seeds
-  against the engine), the generator core (`src/generate/`:
-  seeded `Random`, E-series and battery values written exactly for Quantus, series/parallel
-  networks laid out as a framed loop on the grid), answer checking
+- `sdk/` is the authoring SDK, bundled into each content pack: the model of worksheets, stations,
+  exams and subjects, seeded `Random`, E-series and battery values written exactly for Quantus,
+  series/parallel networks laid out as a framed loop on the grid, and the data-format version.
+- `content/<subject>/` is a content pack: `subject.ts` (its default export), one folder per task
+  family with a `WorksheetGenerator` (`make(random, given)` drawing scenario, values and circuit
+  from the URL's seed and the "Gegeben" variant) and its `*.test.ts` checking a sample of seeds
+  against the engine, `einfuehrung/` and `exams/`. Content imports only `@sdk/…` and `@quantus/…`;
+  its tests may reach into the app as `@app/…`. The app imports content only through the loader.
+- `src/` is the learning app: worksheets (`src/worksheet/`: the pure logic of locks, devices,
+  hints and the Protokoll), answer checking
   (`src/check.ts`: every station kind; a value by the engine's `answer / expected`, a dimensionless
   ≈1 is right, else a diagnosis; tendencies and variations by solving the changed circuit; choices
   in `src/worksheet/answers.ts`), settings in local storage (`src/settings.ts`: language, theme, and

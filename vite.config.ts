@@ -76,6 +76,8 @@ export default defineConfig({
       '@quantus': here('./quantus/desktop/src'),
       '@quantus-root': here('./quantus'),
       '@sdk': here('./sdk'),
+      // Only the tests of content/ reach into the app.
+      '@app': here('./src'),
       '@tauri-apps/api/core': here('./src/engine/tauri-core.ts'),
       '@tauri-apps/api/event': here('./src/engine/tauri-stubs.ts'),
       '@tauri-apps/plugin-clipboard-manager': here('./src/engine/tauri-stubs.ts'),

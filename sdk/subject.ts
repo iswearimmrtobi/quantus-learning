@@ -1,6 +1,6 @@
-import type { ExamGenerator } from './exam';
-import type { WorksheetGenerator } from './model';
-import type { Localized } from './text';
+import type { ExamGenerator } from '@sdk/exam';
+import type { WorksheetGenerator } from '@sdk/model';
+import type { Localized } from '@sdk/text';
 
 /**
  * A subject: a start page of its own under a tab, with its Einführung, its task families (mapped

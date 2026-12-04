@@ -1,8 +1,8 @@
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import { GRID, rotate, type Point } from '@quantus/schematic/geometry';
-import type { Random } from './random';
-import { engine, ohms } from './values';
+import type { Random } from '@sdk/random';
+import { engine, ohms } from '@sdk/values';
 
 /**
  * A two-terminal part of a generated circuit: its id, kind and values, placed by the layout.
