@@ -1,7 +1,8 @@
 import { offeredOn, type Device } from '../device';
 import { drawStation, DRAW_ID } from './draw';
+import { kindOf } from '../kinds';
 import { levelAids, type Aids, type Level } from '../settings';
-import { namesOf, type Answer, type Station, type Verdict, type Worksheet } from './model';
+import type { Answer, Station, Verdict, Worksheet } from './model';
 
 /** Where the learner is with a station. */
 export interface StationState {
@@ -50,52 +51,19 @@ export interface View {
   aids: Aids;
 }
 
-/** The first level a station kind is asked on: Gesucht from 2, drawing the circuit from 3. */
-const FROM_LEVEL: Partial<Record<Station['kind'], Level>> = { A28: 2, A27: 3 };
-
-const TYPED_GIVEN = {
-  en: 'Write down what the text gives, a line each, such as $U = 12\\,\\mathrm{V}$.',
-  de: 'Schreibe auf, was der Text gibt, eine Zeile je Wert, etwa $U = 12\\,\\mathrm{V}$.',
-};
-
 /**
- * A station as the level and the aids leave it, or null when nothing is left to ask. What the
- * editor draws by itself is not asked for: drawing arrows (A2) asks only for the kind of arrow the
- * editor does not draw; marking junctions (A3) and drawing loops (A4) go when the editor draws
- * them. "What is given?" (A5) is chips on level 1 and typed above; "What is asked?" (A28) and
- * drawing the circuit (A27) come only from the levels that have them; where the learner draws
- * it, the drawing answers the model choices (A1), and every other station waits for it. On the
- * exam level nothing is locked.
+ * A station as the level and the aids leave it, or null when nothing is left to ask: a kind comes
+ * from its first level on (Gesucht from 2, drawing the circuit from 3), and its kind says what the
+ * level and the aids change (src/kinds). Where the learner draws the circuit, every other station
+ * waits for it. On the exam level nothing is locked.
  */
 export function forLevel(written: Station, view: View | undefined, drawing = (view?.level ?? 0) >= 3): Station | null {
   if (!view) return written;
-  const { level, aids } = view;
-  const from = FROM_LEVEL[written.kind];
-  if (from && level < from) return null;
-  if (drawing && written.check.type === 'model') return null;
+  const { level } = view;
+  const kind = kindOf(written.check.type);
+  if (kind.fromLevel && level < kind.fromLevel) return null;
   const station = level === 4 ? unlocked(written) : drawing && written.kind !== 'A27' ? afterDrawing(written) : written;
-  const check = station.check;
-  switch (check.type) {
-    case 'arrows': {
-      const currents = check.currents && !aids.currentArrows;
-      const voltages = check.voltages && !aids.voltageArrows;
-      return currents || voltages ? { ...station, check: { ...check, currents, voltages } } : null;
-    }
-    case 'junctions':
-      return aids.junctions ? null : station;
-    case 'loops':
-      return aids.loops ? null : station;
-    case 'assign': {
-      if (level < 2) return station;
-      const items = check.items.map((item) => {
-        const named = check.symbols.find((s) => s.id === item.answers[0])!;
-        return { id: named.id, value: item.value, names: namesOf(named) };
-      });
-      return { ...station, question: TYPED_GIVEN, placeholder: 'U = 12\\,\\mathrm{V}', check: { type: 'given', items } };
-    }
-    default:
-      return station;
-  }
+  return kind.forLevel ? kind.forLevel(station, station.check, { view, drawing }) : station;
 }
 
 const afterDrawing = (station: Station): Station => ({ ...station, after: [...(station.after ?? []), DRAW_ID] });
@@ -133,7 +101,7 @@ export function layOut(worksheet: Worksheet, device: Device, view?: View): Layou
 export const slotsOf = (layout: Layout): Slot[] => [...layout.parts.flatMap((part) => part.slots), ...layout.further];
 
 /** Optional: A11, the learner's own intermediate result. It counts for nothing and is never the station to work on. */
-export const optional = (station: Station | null) => station?.check.type === 'own';
+export const optional = (station: Station | null) => !!station && !!kindOf(station.check.type).optional;
 
 /** The stations that count: shown, and not optional. */
 export const counted = (slots: Slot[]): Slot[] => slots.filter((slot) => slot.station && !optional(slot.station));
@@ -187,4 +155,4 @@ export function current(slots: Slot[], states: Record<string, StationState>): Sl
 }
 
 /** The circuits drawn or built, kept as a draft until checked; other answers stay with their card. */
-export const keepsDraft = (check: { type: string }) => check.type === 'draw' || check.type === 'build';
+export const keepsDraft = (check: Station['check']) => !!kindOf(check.type).keepsDraft;

@@ -1,7 +1,8 @@
 import { makeSheet } from './worksheet/sheet';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CLIPS, clipsOf, clipUrl } from './clips';
+import { CLIPS, clipUrl } from './clips';
+import { clipsOf } from './kinds';
 import { LESSONS } from './worksheets';
 
 describe('the clips "Zeig mir, wie"', () => {

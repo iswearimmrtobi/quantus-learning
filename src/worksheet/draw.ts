@@ -2,7 +2,7 @@ import { GRID, isIdealWire, type EditorElement, type EditorKind } from '@quantus
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
-import type { Change, Check, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
+import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
  * A27 "Draw the circuit from the text" (levels 3 and 4): the learner draws the worksheet's circuit
@@ -229,60 +229,6 @@ export function filledDrawing(drawn: EditorElement[], check: { circuit: EditorEl
     if (!check.open?.includes(reference.id) || !blank(element)) return element;
     return { ...element, ...Object.fromEntries(VALUES.flatMap((key) => (reference[key] ? [[key, reference[key]]] : []))) };
   });
-}
-
-/** `station` with every part its check, slider and replacement refer to named by `to`. */
-export function renamedStation(station: Station, to: (id: string) => string, at: (p: Point) => Point = (p) => p): Station {
-  const changes = (list: Change[] | undefined) => list?.map((c) => ({ ...c, part: to(c.part) }));
-  const elements = (list: EditorElement[]) => list.map((e) => ({ ...e, id: to(e.id) }));
-  const check = ((): Check => {
-    const c = station.check;
-    switch (c.type) {
-      case 'value':
-        return {
-          ...c,
-          ...(c.part !== undefined ? { part: to(c.part) } : {}),
-          ...(c.between !== undefined ? { between: to(c.between) } : {}),
-          ...(c.source !== undefined ? { network: c.network.map(to), at: [at(c.at[0]), at(c.at[1])] } : {}),
-          ...(c.changes ? { changes: changes(c.changes) } : {}),
-        } as Check;
-      case 'tendency':
-        return { ...c, changes: changes(c.changes)!, quantities: c.quantities.map((q) => ({ ...q, part: to(q.part) })) };
-      case 'table':
-        return { ...c, rows: c.rows.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'reduce':
-        return { ...c, source: to(c.source) };
-      case 'fault':
-        return { ...c, part: to(c.part), readings: c.readings.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'build':
-        return { ...c, start: elements(c.start), example: elements(c.example), requirements: c.requirements.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'arrows':
-        return c.given ? { ...c, given: c.given.map((g) => ({ ...g, id: to(g.id) })) } : c;
-      default:
-        return c;
-    }
-  })();
-  return {
-    ...station,
-    check,
-    ...(station.slider ? { slider: { ...station.slider, part: to(station.slider.part), ...(station.slider.also ? { also: station.slider.also.map(to) } : {}) } } : {}),
-    ...(station.instead ? { instead: renamedStation(station.instead, to, at) } : {}),
-  };
-}
-
-/**
- * The worksheet with its parts renamed as `parts` says (its id → the learner's, from A27's verdict)
- * and the points its checks name moved as `points` says (by `pointKey`): every check refers to the
- * learner's parts, so the sheet goes on in their drawing.
- */
-export function renameParts(worksheet: Worksheet, parts: Record<string, string>, points: Record<string, Point> = {}): Worksheet {
-  const to = (id: string) => parts[id] ?? id;
-  const at = (p: Point) => points[pointKey(p)] ?? p;
-  return {
-    ...worksheet,
-    parts: worksheet.parts.map((part) => ({ ...part, stations: part.stations.map((s) => renamedStation(s, to, at)) })),
-    further: worksheet.further.map((s) => renamedStation(s, to, at)),
-  };
 }
 
 /**

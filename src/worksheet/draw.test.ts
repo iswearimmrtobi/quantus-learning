@@ -4,7 +4,8 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { checkDrawing } from '../check';
 import { loadEngineForTests } from '../test/engine';
 import { REAL_SOURCE } from '../worksheets/real-source';
-import { drawnFrames, drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
+import { drawnFrames, drawStation, partSymbol, type DrawnCircuit } from './draw';
+import { renamedStation, renameParts } from './rename';
 import type { Check, Station } from './model';
 
 beforeAll(loadEngineForTests);

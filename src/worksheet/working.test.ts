@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
-import { checkComponent, checkOrder, emptyAnswer, givenChanged, ready, rightComponent, sketchWrong } from './answers';
+import { checkComponent, checkOrder, givenChanged, rightComponent, sketchWrong } from './answers';
+import { emptyAnswer, ready } from '../kinds';
 import type { Check } from './model';
 
 const fuse: Check<'component'> = {

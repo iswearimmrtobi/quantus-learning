@@ -151,10 +151,6 @@ export interface Slider {
   start: number;
 }
 
-/** The stations that are answered on the figure. */
-export const ON_FIGURE = ['arrows', 'junctions', 'loops', 'fault'] as const;
-export const onFigure = (check: Check): check is Extract<Check, { type: (typeof ON_FIGURE)[number] }> => (ON_FIGURE as readonly string[]).includes(check.type);
-
 /**
  * What a check says. `swapped`: the value of another station's quantity; `explained`: wrong
  * options chosen, with why (and `missing`: a right one was not chosen); `some`: these items (by
