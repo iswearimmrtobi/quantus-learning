@@ -177,25 +177,25 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 5: A shorter authoring surface
 
-- [ ] **Text helpers** in `sdk/text.ts`: `both`, `value`, `Say`, `capital`. The local copies are
+- [x] **Text helpers** in `sdk/text.ts`: `both`, `value`, `Say`, `capital`. The local copies are
   deleted.
-- [ ] **Builders** in `sdk/`:
+- [x] **Builders** in `sdk/`:
   - `hints(prompt, hint, approach)`
   - `valueStation` (A10, with the solution defaulting to the approach)
   - `tendencyStation`, `milliamperes`
   - one `givenStation`
   - `wireFor`, `modelChoice`
-- [ ] **`defineGenerator({ id, family, title, summary, languages, given, scenarios, make })`**
+- [x] **`defineGenerator({ id, family, title, summary, languages, given, scenarios, make })`**
   fills the worksheet's id, family and title.
-- [ ] **Scenarios into data files.**
+- [x] **Scenarios into data files.**
   - Every family's `scenarios.ts` uses `scenarios()` with readable names, unit comments and the
     `{ nominative, accusative, at }` name forms.
   - The logic inside scenarios (series, divider, wheatstone, thevenin, energy) moves into the
     generator, keyed by scenario id.
   - The exams keep their `'motorhome'` entries.
-- [ ] **`familyTests(generator, extra?)`**: one call runs the seed sweep, engine solve, given
+- [x] **`familyTests(generator, extra?)`**: one call runs the seed sweep, engine solve, given
   values stated, levels, phone, languages and fingerprints.
-- [ ] **Fingerprints** are unchanged.
+- [x] **Fingerprints** are unchanged.
 
 ## Step 6: Shared Einführung
 
