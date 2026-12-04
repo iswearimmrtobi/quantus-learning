@@ -408,6 +408,13 @@
     "sketch.label": "Deine Skizze: Ziehe jeden Punkt dahin, wo die Kurve verläuft",
     "order.up": "Nach oben",
     "order.down": "Nach unten",
-    "explore.caption": "Die Schaltung mit dem Wert des Schiebereglers und ihren Werten; das Bauteil, das er einstellt, ist markiert."
+    "explore.caption": "Die Schaltung mit dem Wert des Schiebereglers und ihren Werten; das Bauteil, das er einstellt, ist markiert.",
+    "packs.problem.title": "Ein Fach konnte nicht geladen werden",
+    "packs.problem.config": "Die Liste der Fächer ließ sich nicht lesen: {detail}",
+    "packs.problem.manifest": "{url}: Sein Manifest ließ sich nicht lesen ({detail}).",
+    "packs.problem.import": "{url}: Das Paket ließ sich nicht laden ({detail}).",
+    "packs.problem.format": "{name} ({url}) ist für eine andere Version dieser App gemacht: Datenformat {format}, diese App liest {app}. Aktualisiere das Paket oder die App.",
+    "packs.problem.mismatch": "{name} ({url}) liefert das Fach „{subject}“, nicht das, das sein Manifest nennt.",
+    "packs.override": "Testwerkzeuge: {subject} aus {by} ersetzt das aus {url}."
   }
 }

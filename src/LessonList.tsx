@@ -3,12 +3,13 @@ import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash, type StartTab } from './route';
-import { lessonsOf, SUBJECTS, SubjectContext, useSubject, type Subject } from './subjects';
+import { lessonsOf, SubjectContext, useSubject, useSubjects, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { mapLayout } from './worksheet/map';
 import type { WorksheetGenerator } from './worksheet/model';
 import { learningPath, type Step } from './worksheet/path';
+import { PackProblems } from './packs/PackProblems';
 import { PRACTICE_ID } from './practice';
 import type { StartView } from './settings';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
@@ -314,30 +315,34 @@ function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject;
   const t = useLearnT();
   const local = useLocalized();
   const progress = useProgress();
-  const first = current === SUBJECTS[0];
+  const subjects = useSubjects();
+  const first = current === subjects[0];
   const introDone = familiesDone(progress, current.introduction).size;
   return (
-    <div className="learn-subjects">
-      {current.introduction.length > 0 && (
-        <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
-          {t('introduction')}
-          <span className="learn-tab-count">
-            {introDone}/{current.introduction.length}
-          </span>
-        </a>
-      )}
-      {SUBJECTS.map((subject, i) => (
-        <a key={subject.id} href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })} aria-current={subject === current && !tab ? 'page' : undefined}>
-          {local(subject.title)}
-        </a>
-      ))}
-      {debug && (
-        <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
-          {t('maplab')}
-        </a>
-      )}
-      {extra && <span className="learn-subjects-extra">{extra}</span>}
-    </div>
+    <>
+      <div className="learn-subjects">
+        {current.introduction.length > 0 && (
+          <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
+            {t('introduction')}
+            <span className="learn-tab-count">
+              {introDone}/{current.introduction.length}
+            </span>
+          </a>
+        )}
+        {subjects.map((subject, i) => (
+          <a key={subject.id} href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })} aria-current={subject === current && !tab ? 'page' : undefined}>
+            {local(subject.title)}
+          </a>
+        ))}
+        {debug && (
+          <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
+            {t('maplab')}
+          </a>
+        )}
+        {extra && <span className="learn-subjects-extra">{extra}</span>}
+      </div>
+      <PackProblems debug={debug} />
+    </>
   );
 }
 

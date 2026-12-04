@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { LEVELS } from './settings';
 import { useLearnT, useLocalized } from './texts';
-import { levelText, SUBJECTS, useSubject } from './subjects';
+import { levelText, useSubject } from './subjects';
 
 /**
  * "How it works", from the header: the Einführung, the levels (with the settings' own texts),
@@ -24,9 +24,9 @@ export function Help({ onClose, onAbout }: { onClose(): void; onAbout(): void })
           <h3>{t('introduction')}</h3>
           <p>{t('help.introduction')}</p>
           <ul>
-            {SUBJECTS[0].introduction.map((lesson) => (
+            {subject.introduction.map((lesson) => (
               <li key={lesson.id}>
-                <a href={routeHash({ kind: 'lesson', subject: SUBJECTS[0].id, id: lesson.id })} onClick={onClose}>
+                <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })} onClick={onClose}>
                   {lesson.family} {local(lesson.title)}
                 </a>
               </li>

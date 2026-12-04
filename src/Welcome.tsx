@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { useLearnT } from './texts';
-import { SUBJECTS } from './subjects';
+import { useSubjects } from './subjects';
 
 /** Raised when the notes change, so everyone sees them once more. */
 export const WELCOME_VERSION = '1';
@@ -14,6 +14,7 @@ const QUANTUS_URL = 'https://github.com/iswearimmrtobi/quantus';
 /** Shown on the first visit and from "About": no guarantee, the Quantus project, the use of AI. */
 export function Welcome({ onClose }: { onClose(): void }) {
   const t = useLearnT();
+  const first = useSubjects()[0];
   const button = useRef<HTMLButtonElement>(null);
   useEffect(() => button.current?.focus(), []);
 
@@ -47,13 +48,15 @@ export function Welcome({ onClose }: { onClose(): void }) {
           <p>{t('welcome.ai')}</p>
         </section>
         <div className="learn-dialog-actions">
-          <a
-            className="learn-secondary"
-            href={routeHash({ kind: 'lesson', subject: SUBJECTS[0].id, id: SUBJECTS[0].introduction[0].id })}
-            onClick={close}
-          >
-            {t('welcome.start')}
-          </a>
+          {first?.introduction.length ? (
+            <a
+              className="learn-secondary"
+              href={routeHash({ kind: 'lesson', subject: first.id, id: first.introduction[0].id })}
+              onClick={close}
+            >
+              {t('welcome.start')}
+            </a>
+          ) : null}
           <button ref={button} className="learn-primary" onClick={close}>
             {t('welcome.ok')}
           </button>

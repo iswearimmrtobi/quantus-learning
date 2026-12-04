@@ -408,6 +408,13 @@
     "sketch.label": "Your sketch: drag each point to where the curve goes",
     "order.up": "Move up",
     "order.down": "Move down",
-    "explore.caption": "The circuit with the slider’s value, and its values; the part it sets is marked."
+    "explore.caption": "The circuit with the slider’s value, and its values; the part it sets is marked.",
+    "packs.problem.title": "A subject could not be loaded",
+    "packs.problem.config": "The list of subjects could not be read: {detail}",
+    "packs.problem.manifest": "{url}: its manifest could not be read ({detail}).",
+    "packs.problem.import": "{url}: the pack could not be loaded ({detail}).",
+    "packs.problem.format": "{name} ({url}) was made for another version of this app: data format {format}, this app reads {app}. Update the pack or the app.",
+    "packs.problem.mismatch": "{name} ({url}) gives the subject \"{subject}\", not the one its manifest names.",
+    "packs.override": "Test tools: {subject} from {by} replaces the one from {url}."
   }
 }

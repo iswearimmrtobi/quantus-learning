@@ -1,3 +1,4 @@
+import { SubjectsContext } from '../subjects';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -15,7 +16,11 @@ afterEach(() => host?.remove());
 function show(props: Partial<Parameters<typeof LessonList>[0]>) {
   host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
-  act(() => root.render(<LessonList subject={ELECTRICAL} game {...props} />));
+  act(() => root.render(
+      <SubjectsContext.Provider value={[ELECTRICAL]}>
+        <LessonList subject={ELECTRICAL} game {...props} />
+      </SubjectsContext.Provider>,
+    ));
   return root;
 }
 

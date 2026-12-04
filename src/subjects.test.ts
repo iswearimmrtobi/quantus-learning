@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { START_TABS } from './route';
-import { lessonsOf, SUBJECTS } from './subjects';
+import { lessonsOf } from './subjects';
+import { ELECTRICAL } from '../content/electrical/subject';
+
+const SUBJECTS = [ELECTRICAL];
 
 describe('subjects', () => {
   it('have ids of their own, none of them a tab of the start page', () => {

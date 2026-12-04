@@ -3215,3 +3215,18 @@ body {
     animation: none;
   }
 }
+
+/* A content pack that could not be loaded (src/packs): a card under the tabs, in copper. */
+.learn-pack-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+.learn-app .learn-card.learn-pack-problem {
+  border-left: 3px solid var(--learn-copper);
+}
+.learn-pack-override {
+  margin: 0;
+  font-size: 0.85rem;
+}
