@@ -78,6 +78,8 @@ export interface Given extends Named {
   value: string | Localized;
   /** The words around it in the text. */
   note?: Localized;
+  /** An amount of money, or a price per unit. */
+  currency?: boolean;
 }
 
 /**
@@ -94,7 +96,7 @@ export function givenStation(
     ...given.map(({ id, symbol, names }) => ({ id, symbol, ...(names ? { names } : {}) })),
     ...(o.decoys ?? []).filter((d) => !letters.has(d.symbol)),
   ];
-  const items: GivenValue[] = given.map((g) => ({ value: g.value, ...(g.note ? { note: g.note } : {}), answers: [g.id] }));
+  const items: GivenValue[] = given.map((g) => ({ value: g.value, ...(g.note ? { note: g.note } : {}), answers: [g.id], ...(g.currency ? { currency: true } : {}) }));
   return {
     id: 'given',
     kind: 'A5',

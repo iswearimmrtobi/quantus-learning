@@ -27,9 +27,21 @@ export const normalized = (answer: string) =>
     .replace(/(\d),(\d)/g, '$1{,}$2')
     .replace(/(\d)[eE]([+-]?\d+)/g, '$1\\cdot 10^{$2}');
 
-/** An amount of money as a plain number of euros: `12,50 €` as `12,50`, `35 ct` as `\frac{35}{100}`. */
+/**
+ * An amount of money as a plain number of euros: `12,50 €` as `12,50`, `35 ct` as `\frac{35}{100}`;
+ * a price per unit as the euros per unit, `0,09 €/min` and `0{,}09\,\frac{\text{€}}{\mathrm{min}}`
+ * as `0,09`. Quantus knows no currency.
+ */
 export function euros(answer: string): string {
-  const match = /^\s*(.*?)\s*(€|eur|euros?|ct|cents?)?\s*$/i.exec(answer);
+  const sign = '(€|eur|euros?|ct|cents?)';
+  const plain = answer
+    .replace(/\\euro\b/g, '€')
+    .replace(/\\(?:text|mathrm)\{\s*([^{}]*?)\s*\}/g, '$1')
+    // Per unit: the unit after the sign goes.
+    .replace(new RegExp(`\\\\[dt]?frac\\{\\s*${sign}\\s*\\}\\{(?:[^{}]|\\{[^{}]*\\})*\\}`, 'i'), '$1')
+    .replace(new RegExp(`${sign}\\s*(?:/|\\bper\\b|\\bpro\\b|\\bje\\b).*$`, 'i'), '$1')
+    .replace(/\\[,;: ]|~/g, ' ');
+  const match = /^\s*(.*?)\s*(€|eur|euros?|ct|cents?)?\s*$/i.exec(plain);
   if (!match) return answer;
   const [, amount, unit = ''] = match;
   return /^(ct|cents?)$/i.test(unit) ? `\\frac{${amount}}{100}` : amount;

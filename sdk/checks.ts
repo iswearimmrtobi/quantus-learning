@@ -138,6 +138,8 @@ export interface TypedValue {
   id: string;
   value: string | Localized;
   names: string[];
+  /** An amount of money, or a price per unit: typed with €, ct, a unit after it, or none. */
+  currency?: boolean;
 }
 
 /**
@@ -148,6 +150,8 @@ export interface GivenValue {
   value: string | Localized;
   note?: Localized;
   answers: string[];
+  /** An amount of money in euros, or a price per unit (`0{,}09\,\tfrac{\text{€}}{\mathrm{min}}`): Quantus knows no currency. */
+  currency?: boolean;
 }
 
 /** An axis of a graph: the quantity's symbol and unit (LaTeX), and the range shown. */

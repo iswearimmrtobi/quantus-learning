@@ -3,7 +3,7 @@ import { CLIPS } from '../../clips';
 import { filled, judgeGiven, letterOf, plainName, splitLine, type SplitLine } from '../../worksheet/lines';
 import type { TypedValue, Verdict } from '../../worksheet/model';
 import type { StationKindDef } from '../registry';
-import { localValue, normalized, plainValue } from './numbers';
+import { euros, localValue, normalized, plainValue } from './numbers';
 
 /**
  * A5 typed: each line's value (right of `=`) matched to a value of the text by the engine, in any
@@ -15,16 +15,19 @@ export async function checkGiven(items: TypedValue[], typed: string[]): Promise<
     let split = splitLine(line);
     const values: number[] = [];
     if (split) {
-      const value = normalized(split.value);
-      try {
-        await api.evaluate(value);
+      // An amount of money is compared as a plain number of euros, as Quantus knows no currency.
+      const forms = { plain: normalized(split.value), money: normalized(euros(split.value)) };
+      const readable = async (value: string) => !!(await api.evaluate(value).catch(() => null));
+      const read = { plain: await readable(forms.plain), money: items.some((i) => i.currency) && (await readable(forms.money)) };
+      if (!read.plain && !read.money) split = null;
+      else
         for (let i = 0; i < items.length; i++) {
-          const ratio = await api.evaluate(`\\frac{${value}}{${plainValue(items[i].value)}}`);
-          if (ratio.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= 1e-6) values.push(i);
+          const form = items[i].currency ? 'money' : 'plain';
+          if (!read[form]) continue;
+          const wanted = items[i].currency ? normalized(euros(plainValue(items[i].value))) : plainValue(items[i].value);
+          const ratio = await api.evaluate(`\\frac{${forms[form]}}{${wanted}}`).catch(() => null);
+          if (ratio?.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= 1e-6) values.push(i);
         }
-      } catch {
-        split = null;
-      }
     }
     lines.push({ k, split, values });
   }

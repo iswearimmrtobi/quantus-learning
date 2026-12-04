@@ -23,7 +23,7 @@ export const assignKind: StationKindDef<'assign', Record<string, string>> = {
     if (view.level < 2) return station;
     const items = wanted.items.map((item) => {
       const named = wanted.symbols.find((s) => s.id === item.answers[0])!;
-      return { id: named.id, value: item.value, names: namesOf(named) };
+      return { id: named.id, value: item.value, names: namesOf(named), ...(item.currency ? { currency: true } : {}) };
     });
     return { ...station, question: TYPED_GIVEN, placeholder: 'U = 12\\,\\mathrm{V}', check: { type: 'given', items } };
   },
