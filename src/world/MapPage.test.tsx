@@ -55,6 +55,12 @@ describe('the start page', () => {
     expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
   });
 
+  it('opens an exam card when the castle itself is clicked, not only its name', () => {
+    show({ view: 'map', onView() {} });
+    act(() => host.querySelector('.learn-w-castle')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    expect(host.querySelector('.learn-world-card .learn-exam-card')).not.toBeNull();
+  });
+
   it('shows the list view as cards linking to the worksheets', () => {
     show({ view: 'list', onView() {} });
     expect(host.querySelector('.learn-world')).toBeNull();

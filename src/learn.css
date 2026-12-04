@@ -2599,7 +2599,9 @@ body {
   opacity: 1;
 }
 
-/* The exams' castles. */
+/* The exams' castles: a click on one opens its exam; the fog over a locked one lets it through. */
+.learn-w-castle, .learn-w-cpu { cursor: pointer; }
+.learn-w-fog { pointer-events: none; }
 .learn-w-wall { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
 .learn-w-keep { fill: var(--learn-w-wall); stroke: var(--learn-w-wall-dark); stroke-width: 1.5; }
 .learn-w-gate { fill: var(--learn-w-wood-dark); }

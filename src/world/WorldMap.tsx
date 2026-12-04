@@ -161,9 +161,9 @@ function JunctionArt({ j, board }: { j: Junction; board: boolean }) {
 }
 
 /** A castle for an exam: flags out once it is open, a gate shut before. */
-function CastleArt({ p, open }: { p: Point; open: boolean }) {
+function CastleArt({ p, open, onClick }: { p: Point; open: boolean; onClick(event: React.MouseEvent): void }) {
   return (
-    <g className={open ? 'learn-w-castle learn-is-open' : 'learn-w-castle'} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}>
+    <g className={open ? 'learn-w-castle learn-is-open' : 'learn-w-castle'} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`} onClick={onClick}>
       <ellipse className="learn-w-shadow" cx="0" cy="26" rx="44" ry="8" />
       <path className="learn-w-wall" d="M-34,26 L-34,-6 L-40,-6 L-40,-16 L-34,-16 L-34,-12 L-28,-12 L-28,-16 L-22,-16 L-22,-6 L22,-6 L22,-16 L28,-16 L28,-12 L34,-12 L34,-16 L40,-16 L40,-6 L34,-6 L34,26 Z" />
       <path className="learn-w-keep" d="M-14,-6 L-14,-30 L-18,-30 L-18,-38 L-12,-38 L-12,-34 L-6,-34 L-6,-38 L6,-38 L6,-34 L12,-34 L12,-38 L18,-38 L18,-30 L14,-30 L14,-6 Z" />
@@ -324,7 +324,9 @@ export function WorldMap({
           {scene.style === 'circuit' && <CircuitProps scene={scene} />}
           {world.exams.map((e) => {
             const open = !castles.find((c) => c.id === e.id)?.waiting.length;
-            return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} /> : <CastleArt key={e.id} p={e} open={open} />;
+            // The castle itself opens its exam as its name below does (the button stays what keyboards and readers use).
+            const choose = (event: React.MouseEvent) => (event.stopPropagation(), onChooseExam(chosenExam === e.id ? undefined : e.id));
+            return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} onClick={choose} /> : <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
           })}
           <Fog scene={scene} place={place} castles={castles} />
           {marks.map((p, i) => (

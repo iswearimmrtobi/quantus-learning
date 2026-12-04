@@ -129,9 +129,9 @@ export function CircuitProps({ scene }: { scene: CircuitScene }) {
 }
 
 /** An exam on the board: a processor, its pins lit once it is open. */
-export function Processor({ p, open }: { p: Point; open: boolean }) {
+export function Processor({ p, open, onClick }: { p: Point; open: boolean; onClick?(event: React.MouseEvent): void }) {
   return (
-    <g className={open ? 'learn-w-cpu learn-is-open' : 'learn-w-cpu'} transform={at(p)}>
+    <g className={open ? 'learn-w-cpu learn-is-open' : 'learn-w-cpu'} transform={at(p)} onClick={onClick}>
       <path className="learn-w-pins" d={pins(84, 84, 8, 8)} />
       <rect className="learn-w-chip" x="-42" y="-42" width="84" height="84" rx="6" />
       <rect className="learn-w-cpu-die" x="-22" y="-22" width="44" height="44" rx="3" />
