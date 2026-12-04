@@ -2,41 +2,45 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { EXAMS } from '../../content/electrical/exams/index';
+import type { Subject } from '@sdk/subject';
 import { fingerprint } from '../worksheet/fingerprint';
 import { makeExam, makeSheet } from '../worksheet/sheet';
-import { LESSONS } from '../../content/electrical/subject';
+import { lessonsOf } from '../subjects';
 
 /**
- * The tasks the seeds give, as fingerprints, kept in fingerprints.json: a lesson or exam whose task
- * changes fails here until the change is accepted with `npm run fingerprints`, so no task changes
- * by accident under a link a course already uses. Wording is not part of a fingerprint.
+ * The tasks the seeds give, as fingerprints, kept per pack in content/<subject>/fingerprints.json:
+ * a lesson or exam whose task changes fails here until the change is accepted with
+ * `npm run fingerprints`, so no task changes by accident under a link a course already uses.
+ * Wording is not part of a fingerprint.
  */
-const FILE = join(dirname(fileURLToPath(import.meta.url)), 'fingerprints.json');
+const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
 const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 const UPDATE = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_FINGERPRINTS === '1';
+const SUBJECTS = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
 
-/** Every task the seeds give, by its link: each lesson in each variant, each exam with each part. */
-function current(): Record<string, string> {
+/** Every task the seeds give in `subject`, by its link: each lesson in each variant, each exam with each part. */
+function current(subject: Subject): Record<string, string> {
   const prints: Record<string, string> = {};
-  for (const lesson of LESSONS)
+  for (const lesson of lessonsOf(subject))
     for (const { id: given } of lesson.given) for (const seed of SEEDS) prints[`lesson/${lesson.id}?seed=${seed}&given=${given}`] = fingerprint(makeSheet(lesson, seed, given));
-  for (const exam of EXAMS)
+  for (const exam of subject.exams)
     for (const seed of SEEDS) for (const part of makeExam(exam, seed).parts) prints[`exam/${exam.id}?seed=${seed}&part=${part.letter}`] = fingerprint(part.worksheet);
   return prints;
 }
 
-describe('the tasks the seeds give', () => {
+describe.each(SUBJECTS.map((subject) => [subject.id, subject] as const))('the tasks the seeds give in %s', (id, subject) => {
   it('are the ones recorded', () => {
-    const now = current();
-    if (UPDATE || !existsSync(FILE)) writeFileSync(FILE, `${JSON.stringify(now, Object.keys(now).sort(), 2)}\n`);
-    const recorded = JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, string>;
+    const file = join(CONTENT, id, 'fingerprints.json');
+    const now = current(subject);
+    if (UPDATE || !existsSync(file)) writeFileSync(file, `${JSON.stringify(now, Object.keys(now).sort(), 2)}\n`);
+    const recorded = JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>;
     const changed = Object.keys({ ...recorded, ...now }).filter((key) => recorded[key] !== now[key]);
     expect(changed, 'tasks changed; accept with `npm run fingerprints` if that was meant').toEqual([]);
   });
 });
 
 describe('a fingerprint', () => {
+  const LESSONS = SUBJECTS.flatMap(lessonsOf);
   const sheet = makeSheet(LESSONS.find((l) => l.id === 'ohm') ?? LESSONS[0], '1', LESSONS[0].given[0].id);
 
   it('ignores the wording', () => {

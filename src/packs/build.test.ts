@@ -11,7 +11,7 @@ import { makeExam, makeSheet } from '../worksheet/sheet';
 import { buildPack, packsIn } from '../../scripts/build-packs.mjs';
 
 /** The packs as `npm run packs` builds them: each one draws the tasks its sources draw. */
-const RECORDED = JSON.parse(readFileSync(join(__dirname, '../test/fingerprints.json'), 'utf8')) as Record<string, string>;
+const RECORDED = JSON.parse(readFileSync(join(__dirname, '../../content/electrical/fingerprints.json'), 'utf8')) as Record<string, string>;
 const out = mkdtempSync(join(tmpdir(), 'packs-'));
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
