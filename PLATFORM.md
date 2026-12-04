@@ -199,9 +199,9 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 6: Shared Einführung
 
-- [ ] T1 and T2 move to `src/einfuehrung/` with neutral everyday examples (a price per kilo, a
+- [x] T1 and T2 move to `src/einfuehrung/` with neutral everyday examples (a price per kilo, a
   speed). Every subject lists them first.
-- [ ] Re-record their clips with `npm run clips`. The T3–T5 clips are unchanged.
+- [x] Re-record their clips with `npm run clips`. The T3–T5 clips are unchanged.
 
 ## Step 7: Maths pilot pack (debugOnly)
 
