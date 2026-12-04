@@ -27,6 +27,7 @@ export function tableKind(values: ValueChecker): StationKindDef<'table', Record<
   return {
     type: 'table',
     code: 'A12',
+    group: 'circuit',
     checkTable,
     empty: () => ({}),
     ready: (wanted, cells) => tableKeys(wanted).every((key) => cells[key]?.trim()),

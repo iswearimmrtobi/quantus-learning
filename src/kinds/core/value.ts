@@ -103,6 +103,7 @@ export function valueChecker(sources: ValueSource[]): ValueChecker {
 export const valueKind = (values: ValueChecker): StationKindDef<'value', string> => ({
   type: 'value',
   code: 'A10',
+  group: 'core',
   empty: () => '',
   ready: (_, answer) => typeof answer === 'string' && answer.trim() !== '',
   check: (wanted, answer, context) => values.check(answer, wanted, context),

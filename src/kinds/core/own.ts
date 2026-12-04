@@ -8,6 +8,7 @@ import type { ValueChecker } from './value';
 export const ownKind = (values: ValueChecker): StationKindDef<'own', OwnAnswer> => ({
   type: 'own',
   code: 'A11',
+  group: 'core',
   optional: true,
   empty: () => ({ part: '', quantity: 'current', value: '' }),
   ready: (_, own) => own.part !== '' && own.value.trim() !== '',

@@ -24,6 +24,7 @@ export function balanceKind(values: ValueChecker): StationKindDef<'balance', Rec
   return {
     type: 'balance',
     code: 'A13',
+    group: 'circuit',
     checkBalance,
     empty: () => ({}),
     ready: (_, sums) => BALANCE.every((key) => sums[key]?.trim()),

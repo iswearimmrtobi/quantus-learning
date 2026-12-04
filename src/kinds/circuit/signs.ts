@@ -7,6 +7,7 @@ import { learnerOf, ruleOf } from './solve';
 export const signsKind: StationKindDef<'signs', Record<string, string>> = {
   type: 'signs',
   code: 'A8',
+  group: 'circuit',
   empty: () => ({}),
   ready: (_, signs) => Object.keys(signs).length > 0,
   async check(wanted, signs, context) {

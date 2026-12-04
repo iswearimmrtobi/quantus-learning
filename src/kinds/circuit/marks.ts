@@ -24,6 +24,7 @@ const onFigure = { onFigure: true, empty: () => '', ready: () => true } as const
 export const arrowsKind: StationKindDef<'arrows', Drawing | string> = {
   type: 'arrows',
   code: 'A2',
+  group: 'circuit',
   ...onFigure,
   check: (wanted, _, context) => withMarks(context, (drawing, learner) => checkArrows(wanted, drawing, learner, context.elements)),
   clips: (wanted) => [...(wanted.currents ? [CLIPS['current-arrows']] : []), ...(wanted.voltages ? [CLIPS['voltage-arrows']] : [])],
@@ -39,6 +40,7 @@ export const arrowsKind: StationKindDef<'arrows', Drawing | string> = {
 export const junctionsKind: StationKindDef<'junctions', Drawing | string> = {
   type: 'junctions',
   code: 'A3',
+  group: 'circuit',
   ...onFigure,
   check: (_, __, context) => withMarks(context, (drawing, learner) => checkJunctions(drawing.junctions, learner)),
   clips: () => [CLIPS.junctions],
@@ -49,6 +51,7 @@ export const junctionsKind: StationKindDef<'junctions', Drawing | string> = {
 export const loopsKind: StationKindDef<'loops', Drawing | string> = {
   type: 'loops',
   code: 'A4',
+  group: 'circuit',
   ...onFigure,
   check: (_, __, context) => withMarks(context, (drawing, learner) => checkLoops(drawing.loops, learner)),
   clips: () => [CLIPS.loops],

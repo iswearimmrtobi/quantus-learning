@@ -21,6 +21,11 @@ export interface StationKindDef<T extends CheckType, A extends Answer = Answer> 
   type: T;
   /** Its code in the catalogue; a kind that serves several codes (A10, A14, A22) names the first. */
   code: string;
+  /**
+   * Where it belongs: a core kind (src/kinds/core/) serves every subject; a circuit kind
+   * (src/kinds/circuit/) works with a circuit, mostly the sheet's circuit figure.
+   */
+  group: 'core' | 'circuit';
   /** The first level it is asked on. */
   fromLevel?: Level;
   /** The answer a station starts with: nothing typed or chosen. */

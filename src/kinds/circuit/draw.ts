@@ -73,6 +73,7 @@ export async function checkDrawing(wanted: Check<'draw'>, drawn: DrawnCircuit): 
 export const drawKind: StationKindDef<'draw', DrawnCircuit> = {
   type: 'draw',
   code: 'A27',
+  group: 'circuit',
   fromLevel: 3,
   keepsDraft: true,
   empty: (wanted) => wanted.start ?? { elements: [], frames: [] },

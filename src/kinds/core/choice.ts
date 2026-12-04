@@ -5,6 +5,7 @@ import type { StationKindDef } from '../registry';
 export const choiceKind: StationKindDef<'choice', string[]> = {
   type: 'choice',
   code: 'A6',
+  group: 'core',
   empty: () => [],
   ready: (_, chosen) => chosen.length > 0,
   check: (wanted, chosen) => checkChoice(wanted.options, chosen),

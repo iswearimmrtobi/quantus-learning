@@ -17,6 +17,7 @@
     "fingerprints": "UPDATE_FINGERPRINTS=1 vitest run src/test/fingerprints.test.ts",
     "new-lesson": "node scripts/scaffold.mjs lesson",
     "new-subject": "node scripts/scaffold.mjs subject",
+    "catalogue": "UPDATE_CATALOGUE=1 vitest run src/kinds/catalogue.test.ts",
     "clips": "node scripts/record-clips.mjs",
     "measure": "node scripts/measure-map.mjs"
   },

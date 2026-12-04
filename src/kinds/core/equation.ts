@@ -59,6 +59,7 @@ export function equationKind(rules: EquationRules[]): StationKindDef<'equation',
   return {
     type: 'equation',
     code: 'A9',
+    group: 'core',
     request,
     empty: () => '',
     ready: (_, typed) => typeof typed === 'string' && typed.trim() !== '',

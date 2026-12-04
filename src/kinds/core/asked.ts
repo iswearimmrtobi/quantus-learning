@@ -7,6 +7,7 @@ import { lines } from './given';
 export const askedKind: StationKindDef<'asked', string[]> = {
   type: 'asked',
   code: 'A28',
+  group: 'core',
   fromLevel: 2,
   ...lines,
   check: (wanted, typed) => judgeAsked(wanted.quantities, typed),

@@ -7,6 +7,7 @@ import { equivalentOf } from './solve';
 export const reduceKind: StationKindDef<'reduce', Reduction> = {
   type: 'reduce',
   code: 'A16',
+  group: 'circuit',
   empty: () => ({ steps: [] }),
   ready: (_, reduction) => reduction.steps !== undefined && reduction.steps.length > 0,
   check(wanted, reduction, context) {

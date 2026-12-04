@@ -28,6 +28,7 @@ export async function checkBuild(wanted: Check<'build'>, built: EditorElement[])
 export const buildKind: StationKindDef<'build', EditorElement[]> = {
   type: 'build',
   code: 'A15',
+  group: 'circuit',
   keepsDraft: true,
   empty: (wanted) => wanted.start,
   ready: (_, built) => Array.isArray(built) && built.length > 0,

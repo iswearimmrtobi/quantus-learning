@@ -7,6 +7,7 @@ import { faultFits } from './solve';
 export const faultKind: StationKindDef<'fault', Drawing | string> = {
   type: 'fault',
   code: 'A17',
+  group: 'circuit',
   onFigure: true,
   // The marks on the figure are the answer.
   empty: () => '',

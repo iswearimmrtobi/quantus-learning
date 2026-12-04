@@ -57,6 +57,7 @@ export const lines = {
 export const givenKind: StationKindDef<'given', string[]> = {
   type: 'given',
   code: 'A5',
+  group: 'core',
   ...lines,
   check: (wanted, typed) => checkGiven(wanted.items, typed),
   rightAnswer: (wanted, _, language) => wanted.items.map((item) => `${item.names[0]} = ${localValue(item.value, language)}`),

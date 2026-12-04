@@ -12,6 +12,7 @@ const TYPED_GIVEN = {
 export const assignKind: StationKindDef<'assign', Record<string, string>> = {
   type: 'assign',
   code: 'A5',
+  group: 'core',
   empty: () => ({}),
   ready: (wanted, chosen) => wanted.items.every((_, index) => chosen[index]),
   check: (wanted, chosen) => checkAssign(wanted.items, chosen),

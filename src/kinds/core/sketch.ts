@@ -20,6 +20,7 @@ export async function curveAt(latex: string, xs: number[]): Promise<number[] | n
 export const sketchKind: StationKindDef<'sketch', Record<string, string>> = {
   type: 'sketch',
   code: 'A20',
+  group: 'core',
   empty(wanted) {
     // Every point starts in the middle of the y-axis.
     const middle = String(Number(((wanted.plot.y.min + wanted.plot.y.max) / 2).toPrecision(6)));

@@ -5,6 +5,7 @@ import type { StationKindDef } from '../registry';
 export const modelKind: StationKindDef<'model', string> = {
   type: 'model',
   code: 'A1',
+  group: 'circuit',
   empty: () => '',
   ready: (_, chosen) => typeof chosen === 'string' && chosen.trim() !== '',
   check: (wanted, chosen) => checkModel(wanted.options, chosen),

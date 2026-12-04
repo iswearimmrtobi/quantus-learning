@@ -10,6 +10,7 @@ const ARROWS: Record<Tendency, string> = { up: '\\uparrow', down: '\\downarrow',
 export const tendencyKind: StationKindDef<'tendency', Record<string, string>> = {
   type: 'tendency',
   code: 'A7',
+  group: 'circuit',
   empty: () => ({}),
   ready: (wanted, chosen) => wanted.quantities.every((q) => chosen[q.id]),
   async check(wanted, chosen, context) {

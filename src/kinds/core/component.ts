@@ -6,6 +6,7 @@ import type { StationKindDef } from '../registry';
 export const componentKind: StationKindDef<'component', string> = {
   type: 'component',
   code: 'A21',
+  group: 'core',
   empty: () => '',
   ready: (_, chosen) => typeof chosen === 'string' && chosen !== '',
   check: (wanted, chosen) => checkComponent(wanted, chosen),
