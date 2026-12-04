@@ -144,15 +144,15 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 3: SDK and content packs
 
-- [ ] **`sdk/`.** Move the model types, Random, values, circuit layout, cards types and text
+- [x] **`sdk/`.** Move the model types, Random, values, circuit layout, cards types and text
   helpers here. Define `defineSubject`, `defineGenerator` and `defineExam`, and the data-format
   version constant.
-- [ ] **Move electrical content.** It goes to `content/electrical/` (`subject.ts`, one folder per
+- [x] **Move electrical content.** It goes to `content/electrical/` (`subject.ts`, one folder per
   family, `einfuehrung/` T3–T5, `exams/`, `cards.ts`). The app imports nothing from `content/`
   except through the loader.
-- [ ] **Pack build.** `npm run packs` bundles each `content/<subject>/` with esbuild into
+- [x] **Pack build.** `npm run packs` bundles each `content/<subject>/` with esbuild into
   `dist/packs/<subject>/pack.js` plus `manifest.json`. `npm run build` includes it.
-- [ ] **Loader** (`src/packs/`):
+- [x] **Loader** (`src/packs/`):
   - reads `config.json` and fetches the manifests
   - checks the data-format version
   - dynamically imports `pack.js`
@@ -161,12 +161,12 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
   In `npm run dev` the loader imports `content/*` sources directly (no build, hot reload). Vitest
   imports the sources directly too.
-- [ ] **Progress by subject.** Progress keys (sheets, lessons, families done) are qualified by
+- [x] **Progress by subject.** Progress keys (sheets, lessons, families done) are qualified by
   the subject, so two packs may use the same lesson id.
-- [ ] **`debugOnly`** subjects are shown only with the test tools on.
-- [ ] **Licenses.** Add `LICENSES/CC-BY-4.0.txt` and `content/LICENSE.md`. The README states MIT
+- [x] **`debugOnly`** subjects are shown only with the test tools on.
+- [x] **Licenses.** Add `LICENSES/CC-BY-4.0.txt` and `content/LICENSE.md`. The README states MIT
   outside `content/` and CC BY 4.0 inside.
-- [ ] **Fingerprints** are unchanged.
+- [x] **Fingerprints** are unchanged.
 
 ## Step 4: Lessons in one language
 
