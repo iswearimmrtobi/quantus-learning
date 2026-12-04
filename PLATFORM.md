@@ -205,20 +205,30 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 7: Maths pilot pack (debugOnly)
 
-- [ ] **`content/maths/subject.ts`:**
+- [x] **`content/maths/subject.ts`:**
   - title Mathematik
   - world `plot`
   - milestone "Gleichungen" (M1 + M2)
   - the level texts from Decisions, no aids
-- [ ] **M1 Lineare Gleichungen.** Scenarios: phone tariffs, mixing, travel times, material cost.
+- [x] **M1 Lineare Gleichungen.** Scenarios: phone tariffs, mixing, travel times, material cost.
   - Stations: assign/given → set up (`equation`) → solve (`value`) → check by substituting
     (`choice`).
-  - From level 3 the setup is the learner's own.
-- [ ] **M2 Formeln umstellen.** Scenarios: speed, density, Ohm, power.
+  - From level 3 the setup is the learner's own. Below it the equation is chosen from three
+    (`Station.levels`).
+  - Each scenario is of a kind (`tariff`, `offers`, `mixing`, `meeting`), its text with `{key}`
+    where the values stand; the unknown is always $x$.
+- [x] **M2 Formeln umstellen.** Scenarios: speed, density, Ohm, power.
   - Stations: rearrange (`equation` + `solvedFor`) → insert values (`value`).
-- [ ] **Engine commands** are exposed only if needed (e.g. `solve_for`). Anything quantus-core
-  lacks goes to the Quantus repo first.
-- [ ] **Tests:** both lessons pass `familyTests`. Fix the app or SDK where the pilot didn't fit.
+- [x] **Engine commands** are exposed only if needed (e.g. `solve_for`). Anything quantus-core
+  lacks goes to the Quantus repo first. None were needed: `check_equation` takes an equation in
+  $x$ with the task's numbers, and any rearranged form. Quantus has no currency, so euros are
+  stripped in the app as the value check already did (Gegeben too, prices per unit included).
+- [x] **Tests:** both lessons pass `familyTests`. Fix the app or SDK where the pilot didn't fit:
+  - `Station.levels`: a station asked only on some levels.
+  - Gegeben takes amounts of money and prices per unit (`currency`).
+  - A value answer reads ² and ³ as powers (`240 cm³`, as the solve tools wrote it).
+  - `familyTests` checks that a sheet without a figure can be done on every level with the solve
+    tools' answers.
 
 ## Step 8: Teacher link builder
 
