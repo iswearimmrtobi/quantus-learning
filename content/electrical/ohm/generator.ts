@@ -1,11 +1,10 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
-import { capital, writer, type Language } from '../text';
 
 /**
  * B1 Ohm's law: voltage, current and resistance of one resistive load on one source, and nothing
@@ -117,10 +116,9 @@ function drawValues(random: Random, scenario: Scenario, given: string): Values {
   );
 }
 
-type Say = ReturnType<typeof writer<'u' | 'i' | 'r'>>;
 
 /** What happens, and the two values the task gives. */
-function scenarioText(scenario: Scenario, given: string, say: Say): Both {
+function scenarioText(scenario: Scenario, given: string, say: Say<'u' | 'i' | 'r'>): Both {
   const { en, de } = scenario.names;
   switch (given) {
     case 'ur':
@@ -153,8 +151,7 @@ const NAMED: Record<Quantity, Named> = {
 };
 
 /** A5: the two values the text gives, each to its symbol. */
-function givenStation(given: string, say: Say): Station {
-  const value = (key: 'u' | 'i' | 'r') => say((v) => v[key], (v) => v[key]);
+function givenStation(given: string, say: Say<'u' | 'i' | 'r'>): Station {
   const keys: ('u' | 'i' | 'r')[] = given === 'ui' ? ['u', 'i'] : given === 'ur' ? ['u', 'r'] : ['i', 'r'];
   return {
     id: 'given',
@@ -169,7 +166,7 @@ function givenStation(given: string, say: Say): Station {
         { id: 'r', symbol: 'R' },
         { id: 'p', symbol: 'P' },
       ],
-      items: keys.map((key) => ({ value: value(key), answers: [key] })),
+      items: keys.map((key) => ({ value: say.value(key), answers: [key] })),
     },
     cards: ['quantities'],
     hints: [
@@ -182,7 +179,7 @@ function givenStation(given: string, say: Say): Station {
 }
 
 /** A10: the quantity asked, from the two given, with the hints for the way there. */
-function calculation(asked: Quantity, scenario: Scenario, say: Say): Station {
+function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | 'r'>): Station {
   const { en, de } = scenario.names;
   const ways: Record<Quantity, { title: Both; question: Both; formula: string; solution: Both }> = {
     resistance: {

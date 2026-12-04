@@ -1,12 +1,11 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both } from '@sdk/text';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 import { exploreStation, sliderStep } from '../building';
-import { writer } from '../text';
 
 /**
  * B11 Wheatstone bridge: two voltage dividers side by side on one supply, a sensor in one of them.
@@ -181,7 +180,6 @@ export const bridgeVoltage = (d: Drawn) =>
 /** The value of R2 that balances the bridge: R1 R4 / R3. */
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r1)}\\cdot ${r(d.r4)}}{${r(d.r3)}}`;
 
-const both = (text: string): Both => ({ en: text, de: text });
 
 export function makeWheatstone(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
@@ -326,10 +324,10 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
         task: tasks[0],
         stations: [
           givenStation([
-            { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
-            { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
-            { id: 'R2', symbol: 'R_2', value: say((v) => v.r2, (v) => v.r2) },
-            { id: 'R3', symbol: 'R_3', value: say((v) => v.r3, (v) => v.r3) },
+            { id: 'U', symbol: 'U', value: say.value('u') },
+            { id: 'R1', symbol: 'R_1', value: say.value('r1') },
+            { id: 'R2', symbol: 'R_2', value: say.value('r2') },
+            { id: 'R3', symbol: 'R_3', value: say.value('r3') },
             // As the scenario writes the sensor's value; at balance it is what is asked.
             ...(balance
               ? []

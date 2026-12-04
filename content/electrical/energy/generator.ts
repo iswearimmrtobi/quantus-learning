@@ -1,12 +1,11 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { capital, join, writer, type Both, type Language } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BREAKERS, componentStation } from '../components';
-import { capital, join, writer, type Language } from '../text';
 
 /**
  * B2 Power and energy: what a device draws is its power, $P = U \cdot I$ (and for a heating
@@ -542,15 +541,14 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
 /** A5: the device's voltage, and its current, power or the energy counted, as the text gives them. */
 function givenOf(d: Drawn, given: string): Given[] {
   const say = writer({ u: volts(d.u), p: watts(d.p), i: amperes(d.i) });
-  const value = (key: 'u' | 'p' | 'i') => say((v) => v[key], (v) => v[key]);
   const second: Given =
     given === 'current'
-      ? { id: 'I', symbol: 'I', value: value('i') }
+      ? { id: 'I', symbol: 'I', value: say.value('i') }
       : given === 'meter'
         ? { id: 'W', symbol: 'W', names: ['W', 'E'], value: { en: `${num(d.kwh, 'en')}\\,\\mathrm{kWh}`, de: `${num(d.kwh, 'de')}\\,\\mathrm{kWh}` } }
-        : { id: 'P', symbol: 'P', value: value('p') };
+        : { id: 'P', symbol: 'P', value: say.value('p') };
   const battery: Given[] = d.wh ? [{ id: 'WB', symbol: 'W_B', names: ['W_B', 'W_{\\mathrm{Bat}}', 'E_B'], value: storedText(d.wh) }] : [];
-  return [{ id: 'U', symbol: 'U', value: value('u') }, second, ...battery];
+  return [{ id: 'U', symbol: 'U', value: say.value('u') }, second, ...battery];
 }
 
 /** A28: the device's current or power, a heating element's resistance, the energy where the meter does not give it, and how long a battery lasts. */

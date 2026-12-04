@@ -3,11 +3,10 @@ import { frameLayouts } from '@quantus/schematic/frames';
 import { FRAME_KIT, loop, part, series, turnedElements, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import type { GivenValue, InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
-import { capital, writer, type Language } from '../text';
 
 /**
  * B6 Real sources (the example worksheet): a battery as a source voltage U_q behind an inner
@@ -229,10 +228,9 @@ export const CARDS: InfoCard[] = [
   QUANTITIES,
 ];
 
-type Say = ReturnType<typeof writer<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>>;
 
 /** What happens, and what the task gives as it would be on paper. */
-function scenarioText(scenario: Scenario, given: string, say: Say) {
+function scenarioText(scenario: Scenario, given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>) {
   const { en, de } = scenario.names;
   switch (given) {
     case 'terminal':
@@ -377,25 +375,24 @@ function whyDrop(random: Random, scenario: Scenario): Station {
 }
 
 /** A5: each value from the text to its quantity; which values depends on what is given. */
-function givenStation(given: string, say: Say): Station {
-  const value = (key: 'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik') => say((v) => v[key], (v) => v[key]);
+function givenStation(given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station {
   const items: GivenValue[] =
     given === 'terminal'
       ? [
-          { value: value('uq'), note: { en: 'without a load', de: 'ohne Last' }, answers: ['Uq'] },
-          { value: value('ukl'), note: { en: 'with the load running', de: 'mit laufender Last' }, answers: ['Ukl'] },
-          { value: value('i'), answers: ['I'] },
+          { value: say.value('uq'), note: { en: 'without a load', de: 'ohne Last' }, answers: ['Uq'] },
+          { value: say.value('ukl'), note: { en: 'with the load running', de: 'mit laufender Last' }, answers: ['Ukl'] },
+          { value: say.value('i'), answers: ['I'] },
         ]
       : given === 'short'
         ? [
-            { value: value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
-            { value: value('ik'), note: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, answers: ['Ik'] },
-            { value: value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
+            { value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
+            { value: say.value('ik'), note: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, answers: ['Ik'] },
+            { value: say.value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
           ]
         : [
-            { value: value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
-            { value: value('ri'), note: { en: 'inner resistance', de: 'Innenwiderstand' }, answers: ['Ri'] },
-            { value: value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
+            { value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
+            { value: say.value('ri'), note: { en: 'inner resistance', de: 'Innenwiderstand' }, answers: ['Ri'] },
+            { value: say.value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
           ];
   return {
     id: 'given',
@@ -526,7 +523,7 @@ const ASKED: Record<string, Named[]> = {
 const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, after: [...(first.after ?? []), 'asked'] }, ...rest];
 
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
-function calculations(given: string, scenario: Scenario, say: Say): Station[] {
+function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
   const { en, de } = scenario.names;
   const current = (after: string): Station => ({
     id: 'current',
@@ -665,7 +662,7 @@ function calculations(given: string, scenario: Scenario, say: Say): Station[] {
 }
 
 /** Weiterdenken: short circuit, a cold battery, a second battery, load matching, efficiency. */
-function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say): Station[] {
+function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
   const { en, de } = scenario.names;
   const stations: Station[] = [];
   // Where the datasheet gives the short-circuit current, asking for it again says nothing new.

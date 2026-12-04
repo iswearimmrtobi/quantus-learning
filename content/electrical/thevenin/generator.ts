@@ -4,12 +4,11 @@ import type { Point } from '@quantus/schematic/geometry';
 import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { writer, type Both } from '@sdk/text';
 import { outOfPlace } from '@sdk/checks';
 import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
-import { writer } from '../text';
 
 /**
  * B12 Equivalent source and superposition: whatever sits between two terminals A and B, seen from

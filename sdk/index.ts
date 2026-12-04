@@ -28,5 +28,5 @@ export type * from '@sdk/text';
 export { fixed, namesOf, circuitOf } from '@sdk/model';
 export { examPart, examSheet, askedOnly } from '@sdk/exam';
 export { Random } from '@sdk/random';
-export { LANGUAGES, text } from '@sdk/text';
+export { LANGUAGES, text, both, join, capital, writer, value } from '@sdk/text';
 export { languagesOf } from '@sdk/subject';

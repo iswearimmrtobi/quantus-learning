@@ -4,7 +4,7 @@ import type { Spotlight } from '@sdk/subject';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts, watts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
-import { writer } from '../text';
+import { writer } from '@sdk/text';
 
 /**
  * T1 Erste Schritte: how a worksheet works, on a torch (a battery and a bulb). A choice, a value

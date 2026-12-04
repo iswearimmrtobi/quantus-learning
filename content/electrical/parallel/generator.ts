@@ -1,12 +1,11 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
-import { writer } from '../text';
 
 /**
  * B5 Parallel: devices side by side on one supply, each with the full voltage, their currents
@@ -184,7 +183,6 @@ const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
 
 /** A5: the supply, each known device's power, and the total current where a clamp meter shows it. */
 function givenOf(scenario: Scenario, drawn: Drawn, given: string): Given[] {
-  const both = (f: (language: 'en' | 'de') => string): Both => ({ en: f('en'), de: f('de') });
   const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
   return [
     { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.u), language)) },
@@ -211,7 +209,6 @@ function askedOf(drawn: Drawn, given: string): Named[] {
 
 /** The value stations as the variant asks. */
 function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[] {
-  const both = (text: string): Both => ({ en: text, de: text });
   const sum = (f: (d: Drawn['devices'][number]) => string, list = drawn.devices) => list.map(f).join(' + ');
   if (given === 'total') {
     const last = drawn.devices[drawn.devices.length - 1];

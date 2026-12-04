@@ -2,11 +2,10 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { bridged, loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { writer, type Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, PLACEHOLDER } from '../common';
-import { writer } from '../text';
 
 /**
  * B0 The circuit: before any law, what a circuit is. Current flows only round a closed loop; an
@@ -340,8 +339,8 @@ export function makeCircuit(random: Random, given: string): Worksheet {
         task: { en: 'Name what is given and what is asked, with symbols.', de: 'Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.' },
         stations: [
           givenStation([
-            { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
-            { id: 'I', symbol: 'I', value: say((v) => v.i, (v) => v.i) },
+            { id: 'U', symbol: 'U', value: say.value('u') },
+            { id: 'I', symbol: 'I', value: say.value('i') },
           ]),
           askedStation(
             [

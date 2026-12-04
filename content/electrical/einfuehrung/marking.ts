@@ -3,7 +3,7 @@ import type { Random } from '@sdk/random';
 import { engine, ohms, resistor, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { CARDS } from '../kirchhoff/generator';
-import { writer } from '../text';
+import { writer } from '@sdk/text';
 
 /**
  * T3 Im Schaltbild zeichnen: the tools above the figure, one at a time. Current arrows, then

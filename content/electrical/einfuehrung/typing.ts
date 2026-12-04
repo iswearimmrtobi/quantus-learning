@@ -4,7 +4,7 @@ import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts 
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD, UNITS } from '../cards';
 import { askedStation, givenStation, ownStation, PLACEHOLDER } from '../common';
-import { writer } from '../text';
+import { writer } from '@sdk/text';
 
 /**
  * T2 Formeln eintippen: the typed lines of Gegeben and Gesucht, an index, a fraction, an equation
@@ -34,7 +34,7 @@ export function makeTyping(random: Random): Worksheet {
     series([part({ id: R1, kind: 'resistor', r: engine(ohms(r1)) }), part({ id: R2, kind: 'resistor', r: engine(ohms(r2)) })]),
   );
   const supply = circuit.frames.find((f) => f.id === 'supply')!;
-  const [u0, r1v, r2v] = [say((v) => v.u, (v) => v.u), say((v) => v.r1, (v) => v.r1), say((v) => v.r2, (v) => v.r2)];
+  const [u0, r1v, r2v] = [say.value('u'), say.value('r1'), say.value('r2')];
   return {
     id: 'intro-typing',
     family: 'T2',

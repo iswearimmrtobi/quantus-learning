@@ -3,12 +3,11 @@ import { frameAround, frameLayouts } from '@quantus/schematic/frames';
 import { FRAME_KIT, loop, parallel, part, series, turnedElements } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both } from '@sdk/text';
 import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
-import { writer } from '../text';
 
 /**
  * B8 Voltage and current divider: two resistors in series split the supply voltage; the output is
@@ -237,7 +236,6 @@ function models(random: Random, inside: EditorElement[], frameTerminals: ModelOp
 
 /** The value stations as the variant asks: the output and the current, or the lower resistor. */
 function calculations(d: Divider, given: string): Station[] {
-  const both = (text: string): Both => ({ en: text, de: text });
   const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
   const output: Station = {
     id: 'output',
@@ -398,9 +396,9 @@ export function makeDivider(random: Random, given: string): Worksheet {
         stations: [
           givenStation([
             { id: 'U', symbol: 'U', value: supply },
-            { id: 'R1', symbol: 'R_1', value: say((v) => v.r1, (v) => v.r1) },
-            given === 'output' ? { id: 'U2', symbol: 'U_2', names: ['U_2', 'U_a'], value: say((v) => v.u2, (v) => v.u2) } : { id: 'R2', symbol: 'R_2', value: say((v) => v.r2, (v) => v.r2) },
-            ...(d.rl ? [{ id: 'RL', symbol: 'R_L', value: say((v) => v.rl, (v) => v.rl) }] : []),
+            { id: 'R1', symbol: 'R_1', value: say.value('r1') },
+            given === 'output' ? { id: 'U2', symbol: 'U_2', names: ['U_2', 'U_a'], value: say.value('u2') } : { id: 'R2', symbol: 'R_2', value: say.value('r2') },
+            ...(d.rl ? [{ id: 'RL', symbol: 'R_L', value: say.value('rl') }] : []),
           ]),
           askedStation(
             given === 'output'

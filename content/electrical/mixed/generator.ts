@@ -1,11 +1,10 @@
 import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
-import { writer } from '../text';
 
 /**
  * B7 Mixed networks and equivalent resistance: resistors in series and in parallel, nested, or a
@@ -163,7 +162,6 @@ function circuitOf(drawn: Drawn, given: string) {
   return loop(supply, drawn.net);
 }
 
-const both = (text: string): Both => ({ en: text, de: text });
 
 export function makeMixed(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);

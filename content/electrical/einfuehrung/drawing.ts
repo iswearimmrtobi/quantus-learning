@@ -4,7 +4,7 @@ import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts 
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { PLACEHOLDER } from '../common';
-import { writer } from '../text';
+import { writer } from '@sdk/text';
 
 /**
  * T5 Eine Schaltung zeichnen: the editor of level 3, on a battery feeding a lamp through a series

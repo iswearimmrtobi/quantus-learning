@@ -5,7 +5,7 @@ import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES } from '../cards';
 import { EQUIVALENT } from '../mixed/generator';
 import { PLACEHOLDER } from '../common';
-import { writer } from '../text';
+import { writer } from '@sdk/text';
 
 /**
  * T4 Mit der Schaltung arbeiten: what the learner does with the circuit itself. Reduce it step by

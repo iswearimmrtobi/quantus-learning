@@ -1,12 +1,11 @@
 import { loop, parallel, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from '../components';
-import { writer } from '../text';
 
 /**
  * B22 Fuses and protection: a breaker watches the current and protects the cable; a short circuit
@@ -151,7 +150,6 @@ const RCD_CARD: InfoCard = {
   formula: 'I_{\\Delta} = I_{\\mathrm{hin}} - I_{\\mathrm{zurück}} \\qquad I_{\\Delta n} = 30\\,\\mathrm{mA}',
 };
 
-const both = (text: string): Both => ({ en: text, de: text });
 
 /** A5: the mains voltage, each device's power or current measured, the loop resistance of a short circuit. */
 function givenOf(d: Drawn, given: string, short: boolean): Given[] {
@@ -160,7 +158,7 @@ function givenOf(d: Drawn, given: string, short: boolean): Given[] {
     ...d.devices.map((x) => {
       const say = writer({ p: watts(x.p), i: amperes(x.i) });
       const k = x.symbol.slice(2);
-      return given === 'currents' ? { id: `I${k}`, symbol: `I_${k}`, value: say((v) => v.i, (v) => v.i) } : { id: `P${k}`, symbol: `P_${k}`, value: say((v) => v.p, (v) => v.p) };
+      return given === 'currents' ? { id: `I${k}`, symbol: `I_${k}`, value: say.value('i') } : { id: `P${k}`, symbol: `P_${k}`, value: say.value('p') };
     }),
     ...(short ? [{ id: 'RS', symbol: 'R_S', value: writer({ rs: ohms(d.rs) })((v) => v.rs, (v) => v.rs) }] : []),
   ];
@@ -192,7 +190,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
     d.devices
       .map((x) => {
         const say = writer({ p: watts(x.p), i: amperes(x.i) });
-        const value = given === 'currents' ? say((v) => v.i, (v) => v.i)[language] : say((v) => v.p, (v) => v.p)[language];
+        const value = given === 'currents' ? say.value('i')[language] : say.value('p')[language];
         return `${x.name[language]} $${x.symbol}$ ($${value}$)`;
       })
       .join(', ');

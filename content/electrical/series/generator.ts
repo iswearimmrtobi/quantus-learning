@@ -2,13 +2,12 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { loop, parallel, part, series, type Net } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, writer, type Both, type Say } from '@sdk/text';
 import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '@sdk/model';
 import { buildStation, withoutWires } from '../building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from '../components';
 import { OHM, POWER, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
-import { writer } from '../text';
 
 /**
  * B4 Series: parts one after another on one source, the same current through all. Fairy lights,
@@ -288,7 +287,6 @@ export function drawChain(random: Random, scenario: Scenario, given: string): Ch
   );
 }
 
-type Say = ReturnType<typeof writer<'u' | 'i' | 'um'>>;
 
 /** The values the task gives, as a list: equal resistors once, `R_1 = R_2 = R_3 = 47 Ω`. */
 function knownList(c: Chain, scenario: Scenario, given: string, language: string): string {
@@ -302,7 +300,7 @@ function knownList(c: Chain, scenario: Scenario, given: string, language: string
   return groups.map((g) => `$${g.symbols.join(' = ')} = ${tex(g.link.drop ? volts(g.link.value) : ohms(g.link.value), language)}$`).join(', ');
 }
 
-function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Both {
+function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say<'u' | 'i' | 'um'>): Both {
   const unknown = c.links.filter((l) => scenario.unknown.includes(l.id));
   const [first, last] = [unknown[0].symbol, unknown[unknown.length - 1].symbol];
   // Where every part is unknown (the lamps of a chain), the text says they are equal instead.
@@ -336,8 +334,7 @@ function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Bo
 const voltageOf = (link: Link) => (link.drop ? link.symbol : link.symbol.replace(/^R/, 'U'));
 
 /** A5: the supply (or the voltage measured), the current where given, and each part the text names. */
-function givenOf(scenario: Scenario, c: Chain, given: string, say: Say): Given[] {
-  const value = (key: 'u' | 'i' | 'um') => say((v) => v[key], (v) => v[key]);
+function givenOf(scenario: Scenario, c: Chain, given: string, say: Say<'u' | 'i' | 'um'>): Given[] {
   const measured = c.links.find((l) => l.id === scenario.measured)!;
   const shown = c.links.filter((l) => given !== 'current' || !scenario.unknown.includes(l.id));
   // Where every part is unknown (the lamps of a chain), the text gives none of them.
@@ -349,8 +346,8 @@ function givenOf(scenario: Scenario, c: Chain, given: string, say: Say): Given[]
       }))
     : [];
   return [
-    ...(given === 'voltage' ? [{ id: `U${measured.id}`, symbol: voltageOf(measured), value: value('um') }] : [{ id: 'U', symbol: 'U', value: value('u') }]),
-    ...(given === 'current' ? [{ id: 'I', symbol: 'I', value: value('i') }] : []),
+    ...(given === 'voltage' ? [{ id: `U${measured.id}`, symbol: voltageOf(measured), value: say.value('um') }] : [{ id: 'U', symbol: 'U', value: say.value('u') }]),
+    ...(given === 'current' ? [{ id: 'I', symbol: 'I', value: say.value('i') }] : []),
     ...parts,
   ];
 }
@@ -369,7 +366,6 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
   const measured = c.links.find((l) => l.id === scenario.measured)!;
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
   const sum = resistors.map((l) => l.symbol).join(' + ');
-  const both = (text: string): Both => ({ en: text, de: text });
   const subscript = (l: Link) => l.symbol.replace(/^R_/, '');
   const value = (id: string, title: Both, question: Both, part: string, quantity: Quantity, after: string[], hints: Station['hints'], cards: string[]): Station => ({
     id,
@@ -543,7 +539,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
   const c = drawChain(random, scenario, given);
   const measured = c.links.find((l) => l.id === scenario.measured)!;
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
-  const say: Say = writer({ u: volts(c.u), i: amperes(c.i), um: volts(significant(c.i * measured.value, 12)) });
+  const say: Say<'u' | 'i' | 'um'> = writer({ u: volts(c.u), i: amperes(c.i), um: volts(significant(c.i * measured.value, 12)) });
   const ids = new Set(c.links.map((l) => l.id));
   // The frames around parts, as far as the chain has them; around the whole chain for its own frame.
   const framed = scenario.frames.map((f) => ({ ...f, members: f.members.filter((id) => ids.has(id)) })).filter((f) => f.members.length);
@@ -624,7 +620,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
  * A15: the chain built again with its missing part, so that the current is right; where the task
  * leaves one part open. Not for the fairy lights, whose lamps are all alike.
  */
-function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof drawChain>, links: Net[], elements: EditorElement[], say: Say): Station | null {
+function buildingFor(random: Random, scenario: Scenario, c: ReturnType<typeof drawChain>, links: Net[], elements: EditorElement[], say: Say<'u' | 'i' | 'um'>): Station | null {
   if (scenario.id === 'lights') return null;
   const missing = scenario.unknown[0];
   const link = c.links.find((l) => l.id === missing)!;

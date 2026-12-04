@@ -2,11 +2,10 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { ladder, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Both } from '@sdk/text';
+import { both, capital, writer, type Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
-import { capital, writer } from '../text';
 import { CORE_LABELS, CORES } from '../line/generator';
 
 /**
@@ -203,7 +202,6 @@ function circuitOf(drawn: Drawn) {
   ]);
 }
 
-const both = (text: string): Both => ({ en: text, de: text });
 
 /** The marking stations: junctions, loops, arrows, then the signs of a junction rule and a loop rule. */
 function marking(random: Random): Station[] {
@@ -437,13 +435,12 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
   // The second source in German, by its gender: `sie` for a battery, `es` for a power supply.
   const it = s2.neuter ? { Sie: 'Es', sie: 'es', ihrem: 'seinem', ihren: 'seinen' } : { Sie: 'Sie', sie: 'sie', ihrem: 'ihrem', ihren: 'ihren' };
   // A5: the sources, their internal resistances and the load, the voltage measured; A28: what part c) asks.
-  const value = (key: 'u1' | 'r1' | 'u2' | 'r2' | 'r3' | 'u') => say((v) => v[key], (v) => v[key]);
   const values: Given[] = [
-    { id: 'Uq1', symbol: 'U_{q1}', value: value('u1') },
-    { id: 'R1', symbol: 'R_1', value: value('r1') },
-    ...(terminal ? [] : [{ id: 'Uq2', symbol: 'U_{q2}', value: value('u2') }]),
-    ...(from ? [] : [{ id: 'R2', symbol: 'R_2', value: value('r2') }, { id: 'R3', symbol: 'R_3', value: value('r3') }]),
-    ...(terminal ? [{ id: 'UAB', symbol: 'U_{\\mathrm{AB}}', names: ['U_{\\mathrm{AB}}', 'U_3'], value: value('u') }] : []),
+    { id: 'Uq1', symbol: 'U_{q1}', value: say.value('u1') },
+    { id: 'R1', symbol: 'R_1', value: say.value('r1') },
+    ...(terminal ? [] : [{ id: 'Uq2', symbol: 'U_{q2}', value: say.value('u2') }]),
+    ...(from ? [] : [{ id: 'R2', symbol: 'R_2', value: say.value('r2') }, { id: 'R3', symbol: 'R_3', value: say.value('r3') }]),
+    ...(terminal ? [{ id: 'UAB', symbol: 'U_{\\mathrm{AB}}', names: ['U_{\\mathrm{AB}}', 'U_3'], value: say.value('u') }] : []),
   ];
   const asked: Named[] = terminal
     ? [
