@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { ELECTRICAL } from '../subjects';
 import { BUILDS_ON } from '../worksheet/families';
 import { contours, distance, ringArea, smoothCurve } from './geometry';

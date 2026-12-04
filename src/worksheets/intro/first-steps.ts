@@ -1,7 +1,7 @@
-import { loop, part } from '../../generate/circuit';
-import type { Random } from '../../generate/random';
+import { loop, part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
 import type { Spotlight } from '../../spotlights';
-import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts, watts } from '../../generate/values';
+import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts, watts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '../../worksheet/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { writer } from '../text';

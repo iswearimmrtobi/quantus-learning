@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRESH } from './state';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { makeRealSource } from '../worksheets/real-source';
 import { aliases, learnerNames, partNames, withNames } from './names';
 

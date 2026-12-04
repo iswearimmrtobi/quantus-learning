@@ -2,7 +2,7 @@ import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { expectedOf, solveChanged, tendencies, valueOf } from '../check';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { loadEngineForTests } from '../test/engine';
 import { rightComponent } from '../worksheet/answers';
 import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, energySheet, GIVEN, SCENARIOS } from './energy';

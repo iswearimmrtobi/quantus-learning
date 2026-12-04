@@ -1,4 +1,4 @@
-import type { EditorElement } from '@quantus/circuit/model';
+import { terminals, type EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import { GRID, rotate, type Point } from '@quantus/schematic/geometry';
 import type { Random } from './random';
@@ -313,4 +313,10 @@ export function bridge(feed: Net, arms: Arms, middle: Net | null, spacing: Parti
     { x: right, y: mid },
   ];
   return { elements, frames: frames.map((frame) => framed(frame, elements)), mids };
+}
+
+/** A part replaced by an ideal wire between its terminals. */
+export function bridged(element: EditorElement): Partial<EditorElement> {
+  const { a, b } = terminals(element);
+  return { kind: 'wire', r: undefined, x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
 }

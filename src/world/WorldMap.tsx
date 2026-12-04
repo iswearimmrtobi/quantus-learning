@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';

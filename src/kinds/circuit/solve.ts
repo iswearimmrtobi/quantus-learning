@@ -1,6 +1,7 @@
 import { api, type CircuitValue, type Kirchhoff, type LearnerResult } from '@quantus/api';
-import { GRID, terminals, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
+import { GRID, toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
+import { bridged } from '@sdk/circuit';
 import { toLearnerRequest } from '../../worksheet/drawing';
 import type { Change, Check, Quantity, Reading, Requirement, Tendency } from '../../worksheet/model';
 import type { Context } from '../context';
@@ -26,11 +27,7 @@ export function ruleOf(wanted: Check<'signs'>, learner: LearnerResult | null | u
   return rule && rule.terms.length ? rule : null;
 }
 
-/** A part replaced by an ideal wire between its terminals. */
-export function bridged(element: EditorElement): Partial<EditorElement> {
-  const { a, b } = terminals(element);
-  return { kind: 'wire', r: undefined, x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
-}
+export { bridged };
 
 /** `elements` with `changes` made. */
 export const changed = (elements: EditorElement[], changes: Change[]): EditorElement[] =>

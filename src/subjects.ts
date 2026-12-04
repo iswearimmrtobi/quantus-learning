@@ -1,41 +1,12 @@
 import { createContext, useContext } from 'react';
-import type { ExamGenerator } from './exam/model';
-import type { Milestone } from './game';
-import type { Aids, Level } from './settings';
+import type { LevelText, Subject } from '@sdk/subject';
+import type { Level } from './settings';
 import { EXAMS } from './exams';
-import type { Localized } from './texts';
+import { BUILDS_ON } from './worksheet/families';
 import type { WorksheetGenerator } from './worksheet/model';
-import type { WorldStyle } from './world/scene';
 import { INTRODUCTION, WORKSHEETS } from './worksheets';
 
-/**
- * A subject: a start page of its own under a tab, with its Einführung, its task families (mapped
- * along what builds on what) and its exams. Electrical engineering is the only one so far; digital
- * and maths are to follow.
- */
-export interface Subject {
-  id: string;
-  title: Localized;
-  /** A line or two under the title on its start page: what the subject covers. */
-  intro: Localized;
-  introduction: WorksheetGenerator[];
-  worksheets: WorksheetGenerator[];
-  exams: ExamGenerator[];
-  /** Its own badges, for groups of its families done. */
-  milestones: Milestone[];
-  /** How its world map looks: drawn from a seed of its lessons in this style. */
-  world: WorldStyle;
-  /** What its four levels are called and ask of the learner (1 the most guided, 4 the exam). */
-  levels: [LevelText, LevelText, LevelText, LevelText];
-  /** The aids its figure draws by itself, which the learner may switch off under "Anpassen"; none if not given. */
-  aids?: (keyof Aids)[];
-}
-
-/** A level as a subject names it, and what it asks of the learner. */
-export interface LevelText {
-  name: Localized;
-  meaning: Localized;
-}
+export type { LevelText, Subject };
 
 /** The text of `level` in `subject`. */
 export const levelText = (subject: Subject, level: Level): LevelText => subject.levels[level - 1];
@@ -50,6 +21,7 @@ export const ELECTRICAL: Subject = {
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  buildsOn: BUILDS_ON,
   world: 'islands',
   levels: [
     {

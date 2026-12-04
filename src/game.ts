@@ -1,5 +1,8 @@
 import { cleanOf, type LessonProgress, type Progress } from './progress';
+import type { Milestone } from '@sdk/subject';
 import type { Localized } from './texts';
+
+export type { Milestone };
 import type { Lesson } from './worksheet/families';
 
 /**
@@ -55,14 +58,6 @@ export type Badge = {
   earned: boolean;
 } & ({ id: BadgeId } | { id: string; title: Localized; how: Localized });
 
-/** A subject's own badge: earned when its families are done (those that have a lesson). */
-export interface Milestone {
-  id: string;
-  sign: string;
-  title: Localized;
-  how: Localized;
-  families: string[];
-}
 
 /** What badges are read from: the progress, and the subject's lessons and milestones. */
 interface BadgeContext {

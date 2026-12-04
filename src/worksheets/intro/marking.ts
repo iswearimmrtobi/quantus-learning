@@ -1,6 +1,6 @@
-import { ladder, part, series } from '../../generate/circuit';
-import type { Random } from '../../generate/random';
-import { engine, ohms, resistor, volts } from '../../generate/values';
+import { ladder, part, series } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { engine, ohms, resistor, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '../../worksheet/model';
 import { CARDS } from '../kirchhoff';
 import { writer } from '../text';

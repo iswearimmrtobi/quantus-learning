@@ -2,7 +2,7 @@ import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { checkStation, expectedOf, type Context } from '../check';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { loadEngineForTests } from '../test/engine';
 import { checkOrder } from '../worksheet/answers';
 import type { Point } from '@quantus/schematic/geometry';

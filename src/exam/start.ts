@@ -4,7 +4,7 @@ import { circuitOf } from '../figures/circuit/figure';
 import { DRAW_ID, drawStation, frameLabel, type DrawnCircuit } from '../worksheet/draw';
 import type { WorksheetFrame } from '../worksheet/model';
 import type { StationState } from '../worksheet/state';
-import type { Exam } from './model';
+import type { Exam } from '@sdk/exam';
 
 /**
  * The drawing part `index` of `exam` starts with, where it goes on with the circuit of an earlier

@@ -1,4 +1,4 @@
-import type { Random } from '../../generate/random';
+import type { Random } from '@sdk/random';
 import { distance, linePath, polylineCrossings, resample, type Point } from '../geometry';
 import { CLEAR, type Walk, type World } from '../layout';
 

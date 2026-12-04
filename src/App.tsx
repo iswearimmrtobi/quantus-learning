@@ -4,7 +4,7 @@ import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
-import { newSeed } from './generate/random';
+import { newSeed } from '@sdk/random';
 import { LessonList } from './LessonList';
 import { lessonsOf, SUBJECTS, SubjectContext, subjectOf, type Subject } from './subjects';
 import { sheetKey, useProgress } from './progress';

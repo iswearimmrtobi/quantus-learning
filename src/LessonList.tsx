@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from 'react';
-import type { ExamGenerator } from './exam/model';
+import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash, type StartTab } from './route';

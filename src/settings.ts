@@ -1,24 +1,12 @@
 import { useEffect, useState } from 'react';
 import { SYSTEM_THEME } from '@quantus/theme';
+import type { Aid, Level } from '@sdk/subject';
 
-/**
- * The aids the editor draws by itself. Each one switched off is the learner's to work out:
- * the junctions, the reference directions of the currents and voltages, and the loops.
- */
-export interface Aids {
-  junctions: boolean;
-  currentArrows: boolean;
-  voltageArrows: boolean;
-  loops: boolean;
-  /** The engine's working: the equations, the matrix and its steps. */
-  working: boolean;
-}
+export type { Level };
 
-/**
- * How much the learner does alone (design/exercise-types.md § C): 1 Geführt, 2 Selbst rechnen,
- * 3 Selbst zeichnen, 4 Prüfung.
- */
-export type Level = 1 | 2 | 3 | 4;
+/** The aids the editor draws, each on or off (see `Aid`). */
+export type Aids = Record<Aid, boolean>;
+
 export const LEVELS: Level[] = [1, 2, 3, 4];
 
 export interface LearnSettings {

@@ -1,7 +1,7 @@
 import type { EditorElement } from '@quantus/circuit/model';
-import { loop, parallel, part, series, type Net } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '../generate/values';
+import { loop, parallel, part, series, type Net } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '../worksheet/model';
 import { buildStation, withoutWires } from './building';

@@ -1,6 +1,6 @@
 import { makeSheet } from '../worksheet/sheet';
 import { describe, expect, it } from 'vitest';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import type { Worksheet } from '../worksheet/model';
 import { practice, PRACTICE_STATIONS } from './practice';
 import { WORKSHEETS } from '.';

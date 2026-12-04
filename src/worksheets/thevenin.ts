@@ -1,11 +1,11 @@
 import { terminals } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
-import { loop, parallel, part, series, type Net, type Part } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '../texts';
-import { checkOrder } from '../worksheet/answers';
+import { outOfPlace } from '@sdk/checks';
 import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from './cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from './common';
@@ -292,7 +292,7 @@ function orderStation(random: Random, scenario: Scenario, given: string): Statio
       ];
   const check = { type: 'order' as const, steps, free, start: random.shuffle(steps.map((s) => s.id)) };
   // Shown out of order, so there is something to do.
-  if (checkOrder(check, check.start).kind === 'right') check.start = [...check.start.slice(1), check.start[0]];
+  if (!outOfPlace(check, check.start).length) check.start = [...check.start.slice(1), check.start[0]];
   return {
     id: 'order',
     kind: 'A23',

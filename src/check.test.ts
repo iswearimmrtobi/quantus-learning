@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
 import { fromFile, terminals, type EditorElement } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
-import { loop, part, series } from './generate/circuit';
+import { loop, part, series } from '@sdk/circuit';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
 import { check, checkBuild, checkEquation, checkGiven, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
 import type { Check, ValueCheck } from './worksheet/model';

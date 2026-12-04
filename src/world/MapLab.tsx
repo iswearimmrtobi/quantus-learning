@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { newSeed } from '../generate/random';
+import { newSeed } from '@sdk/random';
 import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
 import { problems } from './check';

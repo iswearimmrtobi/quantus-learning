@@ -1,4 +1,4 @@
-import type { Random } from '../generate/random';
+import type { Random } from '@sdk/random';
 
 /** A smooth noise over the plane: about −1…1, the same at the same point for the same seed. */
 export type Noise = (x: number, y: number) => number;

@@ -1,7 +1,7 @@
 import type { EditorElement } from '@quantus/circuit/model';
-import { ladder, part, series } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import { ladder, part, series } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from './cards';

@@ -87,5 +87,5 @@ export default defineConfig({
   server: { fs: { allow: ['.'] } },
   build: { outDir: 'dist', emptyOutDir: true },
   // The app's tests only; the submodule runs its own.
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+  test: { environment: 'jsdom', include: ['{src,sdk,content}/**/*.test.{ts,tsx}'] },
 });

@@ -1,4 +1,4 @@
-import { tex, type Amount } from '../generate/values';
+import { tex, type Amount } from '@sdk/values';
 import type { Localized } from '../texts';
 
 /** The languages the worksheets are written in. */

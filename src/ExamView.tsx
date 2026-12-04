@@ -4,7 +4,7 @@ import { startDrawing } from './exam/start';
 import { circuitOf } from './figures/circuit/figure';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
-import type { Exam } from './exam/model';
+import type { Exam } from '@sdk/exam';
 import { savedSheet, sheetKey, useProgress } from './progress';
 import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';

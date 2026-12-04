@@ -3,13 +3,31 @@
  * lessons write them. Part of the authoring SDK.
  */
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
-import type { FrameTerminal } from '@quantus/schematic/frames';
+import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
-// Until the model moves here (PLATFORM.md step 3).
-import type { Localized } from '../src/texts';
-import type { ArrowsAsked } from '../src/worksheet/drawing';
-import type { DrawnCircuit } from '../src/worksheet/draw';
-import type { WorksheetFrame } from '../src/worksheet/model';
+import type { WorksheetFrame } from './model';
+import type { Localized } from './text';
+
+/** A circuit as drawn: its parts and the frames around them (A27). */
+export interface DrawnCircuit {
+  elements: EditorElement[];
+  frames: Frame[];
+}
+
+/**
+ * Pfeilsysteme: in the consumer system (Verbraucherzählpfeilsystem) current and voltage arrows
+ * point the same way at a consumer and against each other at a source; in the generator system
+ * (Erzeugerzählpfeilsystem) the other way round.
+ */
+export type ArrowSystem = 'consumer' | 'generator';
+
+/** What A2 asks: current arrows, voltage arrows, both; and the voltages between frame terminals by name. */
+export interface ArrowsAsked {
+  currents: boolean;
+  voltages: boolean;
+  system: ArrowSystem;
+  spans?: string[];
+}
 
 /** A quantity the engine works out for a part of the circuit. */
 export type Quantity = 'current' | 'voltage' | 'power' | 'resistance';
@@ -275,3 +293,20 @@ export type CheckType = keyof CheckTypes;
 
 /** A check of the kind `T`, or of any kind. */
 export type Check<T extends CheckType = CheckType> = { [K in T]: { type: K } & CheckTypes[K] }[T];
+
+/**
+ * A23: the steps of `answer` not in their place, in its order; none if it is right. A step is out
+ * of place if one that belongs before it stands after it, unless the pair is `free`.
+ */
+export function outOfPlace(check: Check<'order'>, answer: string[]): string[] {
+  const free = (a: string, b: string) => (check.free ?? []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
+  const place = new Map(answer.map((id, k) => [id, k]));
+  const wrong = new Set<string>();
+  check.steps.forEach((first, i) =>
+    check.steps.slice(i + 1).forEach((later) => {
+      if (free(first.id, later.id)) return;
+      if ((place.get(first.id) ?? -1) > (place.get(later.id) ?? -1)) wrong.add(later.id).add(first.id);
+    }),
+  );
+  return answer.filter((id) => wrong.has(id));
+}

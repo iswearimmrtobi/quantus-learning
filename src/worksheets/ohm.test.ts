@@ -1,7 +1,7 @@
 import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../check';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { judgeAsked } from '../worksheet/lines';
 import { loadEngineForTests } from '../test/engine';
 import { drawnAndSolved, expectAllOnPhone, expectGivenValuesOfCircuit, magnitude } from './family-tests';

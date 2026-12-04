@@ -1,6 +1,6 @@
-import { loop, parallel, part } from '../../generate/circuit';
-import type { Random } from '../../generate/random';
-import { amperes, engine, ohms, volts } from '../../generate/values';
+import { loop, parallel, part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, engine, ohms, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '../../worksheet/model';
 import { OHM, PARALLEL_CARD, QUANTITIES } from '../cards';
 import { EQUIVALENT } from '../mixed';

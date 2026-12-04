@@ -1,7 +1,7 @@
 import { normalized } from '../check';
 import type { Change } from '../worksheet/model';
 import type { StationState } from '../worksheet/state';
-import type { Exam } from './model';
+import type { Exam } from '@sdk/exam';
 
 /**
  * What a part's circuit takes from earlier parts while the learner's answers there are wrong: the

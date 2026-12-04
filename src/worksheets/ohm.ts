@@ -1,6 +1,6 @@
-import { loop, part } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '../generate/values';
+import { loop, part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, QUANTITIES, UNITS } from './cards';

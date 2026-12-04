@@ -1,4 +1,4 @@
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { BUILDS_ON } from '../worksheet/families';
 import { mapLayout } from '../worksheet/map';
 import { boxAround, distance, lerp, polylineCrossings, segmentDistance, segmentsCross, smoothCurve, type Box, type Point } from './geometry';

@@ -1,4 +1,6 @@
-import type { Localized } from './texts';
+import type { Moment, Place, Spotlight } from '@sdk/subject';
+
+export type { Moment, Place, Spotlight };
 
 /**
  * The places of the page a spotlight can point at, each as the selector that finds it. Kept in one
@@ -30,16 +32,7 @@ export const PLACES = {
   palette: '.learn-figure-host .schematic-palette',
   canvas: '.learn-figure-host svg.schematic-canvas',
   next: '.learn-station.closed.next',
-} as const;
-
-export type Place = keyof typeof PLACES;
-
-/**
- * What the learner did on the station open: took a part from the editor's palette, placed one in
- * its drawing, chose a tool above the figure that one of its spotlights points at, pressed
- * "Prüfen", got it right (or saw the solution).
- */
-export type Moment = 'grabbed' | 'placed' | 'chosen' | 'checked' | 'done';
+} as const satisfies Record<Place, string>;
 
 /** A part taken from the palette of the editor that takes the figure's place, and one in its drawing. */
 export const GRAB = '.learn-figure-host .schematic-palette .palette-item';
@@ -51,18 +44,6 @@ export const MARKS = '.learn-circuit .learn-marks > *';
 /** Whether a tool above the figure that a spotlight points at is the one chosen. */
 export const toolChosen = (spotlights: Spotlight[], root: Document = document) =>
   spotlights.some((s) => s.place.startsWith('tool-') && !!root.querySelector(`${PLACES[s.place]}.chosen`));
-
-/** A part of the page to point at while a station is open, and what to say about it. */
-export interface Spotlight {
-  place: Place;
-  text: Localized;
-  /** Shown only once this happened. */
-  from?: Moment;
-  /** Put away by itself once this happened. */
-  until?: Moment;
-  /** Shown only once the figure has this many of the learner's marks, such as one arrow per branch. */
-  marks?: number;
-}
 
 /**
  * Whether a spotlight is up after what happened and with `marks` of the learner's on the figure: it

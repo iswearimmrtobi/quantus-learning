@@ -3,7 +3,7 @@ import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
 import { circuitOf } from '../figures/circuit/figure';
-import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
+import type { DrawnCircuit, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
  * A27 "Draw the circuit from the text" (levels 3 and 4): the learner draws the worksheet's circuit
@@ -13,10 +13,7 @@ import type { Station, Verdict, Warning, Worksheet, WorksheetFrame } from './mod
  */
 
 /** What the learner drew: the parts and wires, and the frames around them. */
-export interface DrawnCircuit {
-  elements: EditorElement[];
-  frames: Frame[];
-}
+export type { DrawnCircuit };
 
 export const DRAW_ID = 'draw';
 

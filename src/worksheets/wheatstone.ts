@@ -1,6 +1,6 @@
-import { bridge, part } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import { bridge, part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, QUANTITIES, SERIES_CARD } from './cards';

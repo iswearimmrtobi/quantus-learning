@@ -2,7 +2,7 @@ import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { check, curveAt, solveChanged, tendencies, valueOf } from '../check';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { loadEngineForTests } from '../test/engine';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';
 import { balancingValue, bridgeFor, bridgeVoltage, GIVEN, SCENARIOS, SOURCE, WHEATSTONE } from './wheatstone';

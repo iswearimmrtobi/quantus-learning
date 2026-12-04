@@ -1,5 +1,5 @@
-import type { Random } from '../generate/random';
-import { examPart, type ExamGenerator } from '../exam/model';
+import type { Random } from '@sdk/random';
+import { examPart, type ExamGenerator } from '@sdk/exam';
 import * as energy from '../worksheets/energy';
 import * as kirchhoff from '../worksheets/kirchhoff';
 import * as line from '../worksheets/line';

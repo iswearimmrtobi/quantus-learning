@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
-import { loadEngineForTests } from '../test/engine';
+import { loadEngineForTests } from '../src/test/engine';
 import { Random } from './random';
 import { amperes, drawUntil, E12, E24, engine, isNice, num, ohms, resistor, seriesValues, stepped, tex, volts, watts, type Amount } from './values';
 

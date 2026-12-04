@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { balancesOf, checkStation, rounded, valueOf, type Context } from '../check';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { loadEngineForTests } from '../test/engine';
 import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '../worksheet/drawing';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from './family-tests';

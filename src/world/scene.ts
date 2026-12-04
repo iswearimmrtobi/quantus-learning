@@ -2,8 +2,9 @@ import type { Box, Point } from './geometry';
 import type { Junction } from './junctions';
 import type { Walk, World } from './layout';
 
-/** The world styles: a subject chooses one. */
-export type WorldStyle = 'islands' | 'trail' | 'circuit' | 'plot' | 'schematic';
+import type { WorldStyle } from '@sdk/subject';
+
+export type { WorldStyle };
 export const WORLD_STYLES: WorldStyle[] = ['islands', 'trail', 'circuit', 'plot', 'schematic'];
 
 /** A small thing placed on the map: where, how big, and turned how far (radians). */

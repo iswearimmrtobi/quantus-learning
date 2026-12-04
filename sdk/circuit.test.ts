@@ -3,7 +3,7 @@ import { api } from '@quantus/api';
 import { circuitKit } from '@quantus/circuit/kit';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { crossingFrames, frameLayouts } from '@quantus/schematic/frames';
-import { loadEngineForTests } from '../test/engine';
+import { loadEngineForTests } from '../src/test/engine';
 import { loop, network, parallel, part, partsOf, resistance, resistors, series, type Circuit, type Net, type Part } from './circuit';
 import { Random } from './random';
 import { resistor } from './values';

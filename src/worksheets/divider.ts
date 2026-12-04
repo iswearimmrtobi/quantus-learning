@@ -1,9 +1,9 @@
 import { circuitKit } from '@quantus/circuit/kit';
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
-import { loop, parallel, part, series, turnedElements } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '../generate/values';
+import { loop, parallel, part, series, turnedElements } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from './building';

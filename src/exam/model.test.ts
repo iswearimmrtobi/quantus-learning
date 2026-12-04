@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from '../worksheet/model';
-import type { Exam } from './model';
-import { askedOnly, examPart, examSheet } from './model';
+import type { Exam } from '@sdk/exam';
+import { askedOnly, examPart, examSheet } from '@sdk/exam';
 import { startDrawing } from './start';
 import { DRAW_ID } from '../worksheet/draw';
 import { FRESH } from '../worksheet/state';

@@ -1,4 +1,4 @@
-import { loop, parallel, part, series } from '../generate/circuit';
+import { loop, parallel, part, series } from '@sdk/circuit';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { InfoCard } from '../worksheet/model';
 

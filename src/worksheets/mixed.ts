@@ -1,6 +1,6 @@
-import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '../generate/circuit';
-import type { Random } from '../generate/random';
-import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '../generate/values';
+import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '../worksheet/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from './cards';

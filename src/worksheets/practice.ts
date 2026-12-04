@@ -1,4 +1,4 @@
-import type { Random } from '../generate/random';
+import type { Random } from '@sdk/random';
 import type { Station, Worksheet, WorksheetGenerator } from '../worksheet/model';
 
 /** The lesson id of the "Gemischte Übung". */

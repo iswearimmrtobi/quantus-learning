@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { checkStation, faultFits } from '../check';
-import { loop, parallel, part, series } from '../generate/circuit';
+import { loop, parallel, part, series } from '@sdk/circuit';
 import { loadEngineForTests } from '../test/engine';
 import { EMPTY_DRAWING } from './drawing';
 import type { Reading } from './model';

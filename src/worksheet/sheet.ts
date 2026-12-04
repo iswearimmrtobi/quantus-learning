@@ -1,5 +1,5 @@
-import type { Exam, ExamGenerator } from '../exam/model';
-import { Random } from '../generate/random';
+import type { Exam, ExamGenerator } from '@sdk/exam';
+import { Random } from '@sdk/random';
 import type { Worksheet, WorksheetGenerator } from './model';
 
 /**

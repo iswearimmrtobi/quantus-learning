@@ -1,4 +1,4 @@
-import { num } from '../generate/values';
+import { num } from '@sdk/values';
 import type { Localized } from '../texts';
 import type { Hint, Station } from '../worksheet/model';
 

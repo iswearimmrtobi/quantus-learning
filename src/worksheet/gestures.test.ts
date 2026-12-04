@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from '@quantus/circuit/model';
-import { ladder, part, series } from '../generate/circuit';
+import { ladder, part, series } from '@sdk/circuit';
 import { EMPTY_DRAWING, type Drawing } from './drawing';
 import { applyStroke, markAt, marksAlong, withoutMarks, type MarkPlaces, type Tool } from './gestures';
 

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
-import { bridge, loop, parallel, part, series } from '../generate/circuit';
+import { bridge, loop, parallel, part, series } from '@sdk/circuit';
 import { check, checkStation, equivalentOf } from '../check';
 import { loadEngineForTests } from '../test/engine';
 import { isReduced, networkOf, replay, stepLatex, take, type Step } from './reduce';

@@ -1,7 +1,6 @@
-import type { Random } from '../generate/random';
-import type { Localized } from '../texts';
-import { circuitOf } from '../figures/circuit/figure';
-import type { Station, Worksheet } from '../worksheet/model';
+import type { Random } from './random';
+import type { Localized } from './text';
+import { circuitOf, type Station, type Worksheet } from './model';
 
 /**
  * An exam task (design/exercise-types.md § E): one scenario from real life, told once, and its

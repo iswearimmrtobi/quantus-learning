@@ -1,4 +1,5 @@
 import type { EditorElement } from '@quantus/circuit/model';
+import { outOfPlace } from '@sdk/checks';
 import type { Check, ChoiceOption, GivenValue, ModelOption, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
 import { circuitOf } from '../figures/circuit/figure';
@@ -29,19 +30,11 @@ export function rightComponent(check: Check<'component'>) {
 
 /**
  * A23: the steps in order, where a pair in `free` may stand either way round: right, or the steps
- * not in their place, by id. A step is out of place if one that belongs before it stands after it.
+ * not in their place, by id.
  */
 export function checkOrder(check: Check<'order'>, answer: string[]): Verdict {
-  const free = (a: string, b: string) => (check.free ?? []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
-  const place = new Map(answer.map((id, k) => [id, k]));
-  const wrong = new Set<string>();
-  check.steps.forEach((first, i) =>
-    check.steps.slice(i + 1).forEach((later) => {
-      if (free(first.id, later.id)) return;
-      if ((place.get(first.id) ?? -1) > (place.get(later.id) ?? -1)) wrong.add(later.id).add(first.id);
-    }),
-  );
-  return wrong.size ? { kind: 'some', wrong: answer.filter((id) => wrong.has(id)) } : { kind: 'right' };
+  const wrong = outOfPlace(check, answer);
+  return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
 }
 
 /**
