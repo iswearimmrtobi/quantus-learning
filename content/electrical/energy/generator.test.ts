@@ -6,7 +6,8 @@ import { expectedOf, solveChanged, tendencies, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { rightComponent } from '@app/worksheet/answers';
-import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, energySheet, GIVEN, SCENARIOS } from './generator';
+import { costOf, DEVICE, drawEnergy, ENERGY, energyOf, energySheet, GIVEN } from './generator';
+import SCENARIOS from './scenarios';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);

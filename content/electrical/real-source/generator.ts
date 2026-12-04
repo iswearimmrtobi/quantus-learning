@@ -2,12 +2,14 @@ import { frameLayouts } from '@quantus/schematic/frames';
 import { modelChoice, valueStation } from '@sdk/builders';
 import { FRAME_KIT, loop, part, series, wireFor, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
+import { drawn, label } from '@sdk/scenarios';
+import { amperes, drawUntil, engine, isNice, ohms, significant, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { InfoCard, ModelOption, Named, Station, Variant, Sheet } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B6 Real sources (the example worksheet): a battery as a source voltage U_q behind an inner
@@ -15,100 +17,17 @@ import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } fr
  * battery's values, or what a voltmeter shows with and without the load, or its datasheet.
  */
 
-export interface Scenario {
-  id: string;
-  /** The frames' labels: the battery and the load. */
-  source: Both;
-  load: Both;
-  /**
-   * How the text names them, with their article: the battery as subject (`source`) and as object
-   * (`object`), what a voltmeter is put to (`at`); the load as subject and object, and where power
-   * arrives (`toLoad`, "beim Kühlschrank").
-   */
-  names: Record<Language, { source: string; object: string; at: string; load: string; loadObject: string; toLoad: string }>;
-  /** What happens, before any value. */
-  setting: Both;
-  /** Open-circuit voltages it may have, volts: what a full battery of the kind shows. */
-  uq: number[];
-  /** Its inner resistance in ohms, and the current the load draws in amperes: from, to, step. */
-  ri: [number, number, number];
-  current: [number, number, number];
-  /** How a second battery of the kind is added: two in series for more voltage, in parallel for more current. */
-  pair: 'series' | 'parallel';
+/**
+ * How the text names the battery and the load, with their article: the battery as subject and as
+ * object, what a voltmeter is put to; the load as subject and object, and where power arrives
+ * (“beim Kühlschrank”).
+ */
+function namesOf({ source, load }: Scenario): Record<Language, { source: string; object: string; at: string; load: string; loadObject: string; toLoad: string }> {
+  return {
+    en: { source: source.en, object: source.en, at: `at ${source.en}`, load: load.en, loadObject: load.en, toLoad: load.en },
+    de: { source: source.de.nominative, object: source.de.accusative, at: source.de.at, load: load.de.nominative, loadObject: load.de.accusative, toLoad: load.de.at.replace(/^am /, 'beim ').replace(/^an /, 'bei ') },
+  };
 }
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'motorhome',
-    source: { en: 'Leisure battery', de: 'Bordbatterie' },
-    load: { en: 'Roof fan', de: 'Dachlüfter' },
-    names: {
-      en: { source: 'the leisure battery', object: 'the leisure battery', at: 'at the leisure battery', load: 'the roof fan', loadObject: 'the roof fan', toLoad: 'the roof fan' },
-      de: { source: 'die Bordbatterie', object: 'die Bordbatterie', at: 'an der Bordbatterie', load: 'der Dachlüfter', loadObject: 'den Dachlüfter', toLoad: 'beim Dachlüfter' },
-    },
-    setting: { en: 'In a motorhome the roof fan runs off the leisure battery.', de: 'In einem Wohnmobil wird der Dachlüfter von der Bordbatterie versorgt.' },
-    uq: [12.6, 12.7, 12.8],
-    ri: [0.01, 0.05, 0.005],
-    current: [2, 5, 0.5],
-    pair: 'parallel',
-  },
-  {
-    id: 'drill',
-    source: { en: 'Battery pack', de: 'Akku' },
-    load: { en: 'Motor', de: 'Motor' },
-    names: {
-      en: { source: 'the battery pack', object: 'the battery pack', at: 'at the battery pack', load: 'the motor', loadObject: 'the motor', toLoad: 'the motor' },
-      de: { source: 'der Akku', object: 'den Akku', at: 'am Akku', load: 'der Motor', loadObject: 'den Motor', toLoad: 'beim Motor' },
-    },
-    setting: { en: 'A cordless drill drives a long screw into hard wood.', de: 'Ein Akkuschrauber dreht eine lange Schraube in Hartholz.' },
-    uq: [18, 19, 20],
-    ri: [0.05, 0.15, 0.01],
-    current: [8, 20, 1],
-    pair: 'series',
-  },
-  {
-    id: 'car',
-    source: { en: 'Car battery', de: 'Autobatterie' },
-    load: { en: 'Starter', de: 'Anlasser' },
-    names: {
-      en: { source: 'the car battery', object: 'the car battery', at: 'at the car battery', load: 'the starter motor', loadObject: 'the starter motor', toLoad: 'the starter motor' },
-      de: { source: 'die Autobatterie', object: 'die Autobatterie', at: 'an der Autobatterie', load: 'der Anlasser', loadObject: 'den Anlasser', toLoad: 'beim Anlasser' },
-    },
-    setting: { en: 'On a cold morning a car is started.', de: 'An einem kalten Morgen wird ein Auto gestartet.' },
-    uq: [12.4, 12.6, 12.8],
-    ri: [0.005, 0.015, 0.001],
-    current: [100, 250, 10],
-    pair: 'parallel',
-  },
-  {
-    id: 'block',
-    source: { en: '9 V battery', de: '9-V-Block' },
-    load: { en: 'Radio', de: 'Radio' },
-    names: {
-      en: { source: 'the 9 V battery', object: 'the 9 V battery', at: 'at the 9 V battery', load: 'the radio', loadObject: 'the radio', toLoad: 'the radio' },
-      de: { source: 'der 9-V-Block', object: 'den 9-V-Block', at: 'am 9-V-Block', load: 'das Radio', loadObject: 'das Radio', toLoad: 'beim Radio' },
-    },
-    setting: { en: 'A small radio runs off a 9 V battery.', de: 'Ein kleines Radio läuft mit einem 9-V-Block.' },
-    uq: [9, 9.2, 9.4, 9.5],
-    ri: [1, 3, 0.5],
-    current: [0.02, 0.1, 0.01],
-    pair: 'series',
-  },
-  {
-    id: 'ebike',
-    source: { en: 'Battery', de: 'Akku' },
-    load: { en: 'Motor', de: 'Motor' },
-    names: {
-      en: { source: 'the battery', object: 'the battery', at: 'at the battery', load: 'the motor', loadObject: 'the motor', toLoad: 'the motor' },
-      de: { source: 'der Akku', object: 'den Akku', at: 'am Akku', load: 'der Motor', loadObject: 'den Motor', toLoad: 'beim Motor' },
-    },
-    setting: { en: 'An e-bike climbs a steep hill.', de: 'Ein E-Bike fährt einen steilen Berg hinauf.' },
-    uq: [36, 38, 40, 42],
-    ri: [0.1, 0.3, 0.02],
-    current: [5, 15, 1],
-    pair: 'parallel',
-  },
-];
 
 /**
  * What the task gives (Gegeben): the battery's model and the load; what a voltmeter shows without
@@ -139,9 +58,9 @@ export interface Values {
 export function drawValues(random: Random, scenario: Scenario, given: string): Values {
   return drawUntil(
     () => {
-      const uq = random.pick(scenario.uq);
-      const ri = stepped(random, ...scenario.ri);
-      const i = stepped(random, ...scenario.current);
+      const uq = random.pick(scenario.voltages);
+      const ri = drawn(random, scenario.innerResistance);
+      const i = drawn(random, scenario.current);
       const ukl = significant(uq - i * ri, 10);
       return { uq, ri, i, ukl, rl: significant(ukl / i, 10), ik: significant(uq / ri, 10) };
     },
@@ -229,10 +148,9 @@ export const CARDS: InfoCard[] = [
   QUANTITIES,
 ];
 
-
 /** What happens, and what the task gives as it would be on paper. */
 function scenarioText(scenario: Scenario, given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>) {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   switch (given) {
     case 'terminal':
       return say(
@@ -305,7 +223,7 @@ function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Va
 
 /** A6: why the terminal voltage falls under load. */
 function whyDrop(random: Random, scenario: Scenario): Station {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   return {
     id: 'why-drop',
     kind: 'A6',
@@ -426,8 +344,8 @@ function arrowsAndLoop(scenario: Scenario): Station[] {
       kind: 'A2',
       title: { en: 'Reference arrows', de: 'Zählpfeile' },
       question: {
-        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); draw the terminal voltage $\\sym{Ukl} = U_{\\mathrm{AB}}$ from one terminal of the frame “${scenario.source.en}” to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away.`,
-        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; zeichne die Klemmenspannung $\\sym{Ukl} = U_{\\mathrm{AB}}$ von einer Klemme des Rahmens „${scenario.source.de}“ zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg.`,
+        en: `Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); draw the terminal voltage $\\sym{Ukl} = U_{\\mathrm{AB}}$ from one terminal of the frame “${label(scenario.source).en}” to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away.`,
+        de: `Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; zeichne die Klemmenspannung $\\sym{Ukl} = U_{\\mathrm{AB}}$ von einer Klemme des Rahmens „${label(scenario.source).de}“ zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg.`,
       },
       check: { type: 'arrows', currents: true, voltages: true, system: 'consumer', spans: ['U_{\\mathrm{AB}}'] },
       cards: ['arrows'],
@@ -506,7 +424,7 @@ const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, afte
 
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
 function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const current = (after: string): Station => (valueStation({
     id: 'current',
     title: { en: 'Current $\\sym{I}$', de: 'Strom $\\sym{I}$' },
@@ -633,7 +551,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
 
 /** Weiterdenken: short circuit, a cold battery, a second battery, load matching, efficiency. */
 function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const stations: Station[] = [];
   // Where the datasheet gives the short-circuit current, asking for it again says nothing new.
   if (given !== 'short')
@@ -820,7 +738,7 @@ export function makeRealSource(random: Random, given: string, scenario: Scenario
 /** The worksheet of `scenario` with the values `values` drawn for it, as an exam part takes it too. */
 export function realSourceSheet(random: Random, given: string, scenario: Scenario, values: Values): Sheet {
   const say = writer({ uq: volts(values.uq), ri: ohms(values.ri), rl: ohms(values.rl), i: amperes(values.i), ukl: volts(values.ukl), ik: amperes(values.ik) });
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const circuit = circuitOf(values);
   const battery = circuit.frames.find((f) => f.id === 'battery')!;
   const load = circuit.frames.find((f) => f.id === 'load')!;
@@ -853,8 +771,8 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
       kind: 'circuit',
       circuit: circuit.elements.filter((e) => !battery.members.includes(e.id)),
       frames: [
-        { id: 'battery', label: scenario.source, members: [], terminals: [], closed: true, box: laid.rect },
-        { ...(load as LaidFrame), label: scenario.load },
+        { id: 'battery', label: label(scenario.source), members: [], terminals: [], closed: true, box: laid.rect },
+        { ...(load as LaidFrame), label: label(scenario.load) },
       ],
       // What the text gives no value for: worked out from the two readings.
       ...(given === 'terminal' ? { open: ['Ri', 'RL'] } : given === 'short' ? { open: ['Ri'] } : {}),
@@ -873,8 +791,8 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
             kind: 'A1',
             title: { en: 'What is inside the battery?', de: 'Was steckt in der Batterie?' },
             question: {
-              en: `The frame “${scenario.source.en}” is still empty. Which model fits ${en.object} as the task describes it?`,
-              de: `Der Rahmen „${scenario.source.de}“ ist noch leer. Welches Modell passt zum Aufgabentext?`,
+              en: `The frame “${label(scenario.source).en}” is still empty. Which model fits ${en.object} as the task describes it?`,
+              de: `Der Rahmen „${label(scenario.source).de}“ ist noch leer. Welches Modell passt zum Aufgabentext?`,
             },
             check: { type: 'model', frame: 'battery', options: models(random, circuit, battery, values) },
             caption: { en: 'Choose in “What is inside the battery?” what goes into the frame “?”.', de: 'Wähle in „Was steckt in der Batterie?“, was in den Rahmen „?“ gehört.' },

@@ -2,7 +2,8 @@ import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '@sdk/circuit';
 import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
-import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '@sdk/values';
+import { drawn, label } from '@sdk/scenarios';
+import { drawUntil, engine, num, ohms, significant, volts, watts } from '@sdk/values';
 import { both, capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
@@ -10,6 +11,7 @@ import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CROSS_SECTIONS, componentStation } from '../components';
 import { exploreStation } from '../building';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B3 Line resistance and voltage drop: a cable's two cores, out and back, are resistances of their
@@ -24,108 +26,7 @@ export const METALS = {
   copper: { rho: 0.0172, alpha: 0.0039, name: { en: 'copper', de: 'Kupfer' } },
   aluminium: { rho: 0.0282, alpha: 0.0039, name: { en: 'aluminium', de: 'Aluminium' } },
 } as const;
-type Metal = keyof typeof METALS;
-
-export interface Scenario {
-  id: string;
-  setting: Both;
-  source: Both;
-  load: Both;
-  /** The load, and its rating: watts at the supply voltage. */
-  loadName: Record<Language, string>;
-  u: number[];
-  power: [number, number, number];
-  metal: Metal;
-  /** The cable's length in metres, and the cross-sections it may have, mm². */
-  length: [number, number, number];
-  areas: number[];
-  /** The temperature of the cable, °C. */
-  temp: number;
-}
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'reel',
-    setting: { en: 'A fan heater runs in the garden shed on a long extension reel.', de: 'Ein Heizlüfter läuft im Gartenhaus an einer langen Kabeltrommel.' },
-    source: { en: 'Socket', de: 'Steckdose' },
-    load: { en: 'Fan heater', de: 'Heizlüfter' },
-    loadName: { en: 'the fan heater', de: 'der Heizlüfter' },
-    u: [230],
-    power: [1500, 2300, 100],
-    metal: 'copper',
-    length: [25, 50, 5],
-    areas: [1.5],
-    temp: 20,
-  },
-  {
-    id: 'pump',
-    setting: { en: 'A garden pump stands by a pond far from the house, on a cable laid through the lawn.', de: 'Eine Gartenpumpe steht an einem Teich weit vom Haus, an einem Kabel durch den Rasen.' },
-    source: { en: 'Socket', de: 'Steckdose' },
-    load: { en: 'Pump', de: 'Pumpe' },
-    loadName: { en: 'the pump', de: 'die Pumpe' },
-    u: [230],
-    power: [600, 1200, 100],
-    metal: 'copper',
-    length: [40, 80, 10],
-    areas: [1, 1.5],
-    temp: 20,
-  },
-  {
-    id: 'car',
-    setting: { en: 'A tyre compressor runs from the car battery on a cable to the boot.', de: 'Ein Reifenkompressor läuft an der Autobatterie, mit einem Kabel bis in den Kofferraum.' },
-    source: { en: 'Car battery', de: 'Autobatterie' },
-    load: { en: 'Compressor', de: 'Kompressor' },
-    loadName: { en: 'the compressor', de: 'der Kompressor' },
-    u: [12],
-    power: [120, 180, 10],
-    metal: 'copper',
-    length: [3, 6, 0.5],
-    areas: [1.5, 2.5],
-    temp: 20,
-  },
-  {
-    id: 'shed',
-    setting: { en: 'A workshop at the end of a long garden gets its supply through an aluminium cable.', de: 'Eine Werkstatt am Ende eines langen Gartens wird über ein Aluminiumkabel versorgt.' },
-    source: { en: 'House supply', de: 'Hausanschluss' },
-    load: { en: 'Workshop', de: 'Werkstatt' },
-    loadName: { en: 'the workshop', de: 'die Werkstatt' },
-    u: [230],
-    power: [2000, 3600, 200],
-    metal: 'aluminium',
-    length: [100, 200, 20],
-    areas: [16, 25],
-    temp: 20,
-  },
-  {
-    id: 'roof',
-    setting: {
-      en: 'A battery charger runs from a solar system on a cable across a roof, which the sun heats to 60 °C.',
-      de: 'Ein Ladegerät läuft an einer Solaranlage, über ein Kabel auf dem Dach, das die Sonne auf 60 °C aufheizt.',
-    },
-    source: { en: 'Solar system', de: 'Solaranlage' },
-    load: { en: 'Charger', de: 'Ladegerät' },
-    loadName: { en: 'the charger', de: 'das Ladegerät' },
-    u: [24],
-    power: [240, 480, 40],
-    metal: 'copper',
-    length: [10, 20, 2],
-    areas: [4, 6],
-    temp: 60,
-  },
-  {
-    id: 'motorhome',
-    setting: { en: 'In a motorhome the fridge stands at the back, on a cable from the leisure battery at the front.', de: 'In einem Wohnmobil steht der Kühlschrank hinten, an einem Kabel von der Bordbatterie vorne.' },
-    source: { en: 'Leisure battery', de: 'Bordbatterie' },
-    load: { en: 'Fridge', de: 'Kühlschrank' },
-    loadName: { en: 'the fridge', de: 'der Kühlschrank' },
-    u: [12],
-    power: [40, 70, 5],
-    metal: 'copper',
-    length: [3, 6, 0.5],
-    areas: [1.5, 2.5],
-    temp: 20,
-  },
-];
+export type Metal = keyof typeof METALS;
 
 /** What the task gives: the cable's data, or each core's resistance as an ohmmeter shows it. */
 export const GIVEN: Variant[] = [
@@ -159,7 +60,7 @@ export interface Drawn {
   length: number;
   area: number;
   temp: number;
-  metal: Metal;
+  metal: 'copper' | 'aluminium';
   /** The specific resistance at the cable's temperature, Ω·mm²/m. */
   rho: number;
   /** One core's resistance, ohms: as worked out, or as measured (three digits). */
@@ -183,14 +84,14 @@ export const rhoAt = (metal: Metal, temp: number) => significant(METALS[metal].r
 export function drawLine(random: Random, scenario: Scenario, given: string, pins: LinePins = {}): Drawn {
   return drawUntil(
     () => {
-      const nominal = random.pick(scenario.u);
+      const nominal = random.pick(scenario.voltages);
       const u = pins.u ?? nominal;
       const rated = u === nominal ? undefined : nominal;
-      const p = stepped(random, ...scenario.power);
-      const length = stepped(random, ...scenario.length);
-      const area = random.pick(scenario.areas);
+      const p = drawn(random, scenario.power);
+      const length = drawn(random, scenario.length);
+      const area = random.pick(scenario.crossSections);
       // An ohmmeter measures a cable lying in the cool shed: at 20 °C.
-      const temp = given === 'measured' ? 20 : scenario.temp;
+      const temp = given === 'measured' ? 20 : scenario.temperature;
       const rho = rhoAt(scenario.metal, temp);
       const exact = (rho * length) / area;
       const core = given === 'measured' ? significant(exact, 3) : significant(exact, 12);
@@ -396,12 +297,12 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   const say = writer({ u: volts(d.u), p: watts(d.p), n: volts(d.rated ?? d.u) });
   const rated = d.ri
     ? say(
-        (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.n}$. Supply: the ${scenario.source.en.toLowerCase()} from ${from}), $U_q = ${v.u}$, with its inner resistance $R_i$ from ${from}).`,
-        (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.n}$ ausgelegt. Versorgung: ${scenario.source.de} aus ${from}), $U_q = ${v.u}$, mit dem Innenwiderstand $R_i$ aus ${from}).`,
+        (v) => `${capital(scenario.load.en)} is rated $${v.p}$ at $${v.n}$. Supply: the ${scenario.source.en.toLowerCase()} from ${from}), $U_q = ${v.u}$, with its inner resistance $R_i$ from ${from}).`,
+        (v) => `${capital(scenario.load.de.nominative)} ist für $${v.p}$ bei $${v.n}$ ausgelegt. Versorgung: ${scenario.source.de} aus ${from}), $U_q = ${v.u}$, mit dem Innenwiderstand $R_i$ aus ${from}).`,
       )
     : say(
-        (v) => `${capital(scenario.loadName.en)} is rated $${v.p}$ at $${v.u}$; the supply gives $U = ${v.u}$.`,
-        (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
+        (v) => `${capital(scenario.load.en)} is rated $${v.p}$ at $${v.u}$; the supply gives $U = ${v.u}$.`,
+        (v) => `${capital(scenario.load.de.nominative)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
       );
   const measured = given === 'measured';
   // With a real battery, its inner resistance takes its share too.
@@ -465,7 +366,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   const atLoad = valueStation({
     id: 'load-voltage',
     title: { en: 'Voltage at the load', de: 'Spannung an der Last' },
-    question: { en: `What voltage is left across ${scenario.loadName.en}?`, de: `Welche Spannung liegt noch an der Last (${scenario.load.de})?` },
+    question: { en: `What voltage is left across ${scenario.load.en}?`, de: `Welche Spannung liegt noch an der Last (${label(scenario.load).de})?` },
     check: { part: LOAD, quantity: 'voltage' },
     after: ['current'],
     cards: ['line'],
@@ -512,7 +413,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       circuit: circuit.elements,
       frames: [
         { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
-        { ...circuit.frames.find((f) => f.id === 'load')!, label: scenario.load },
+        { ...circuit.frames.find((f) => f.id === 'load')!, label: label(scenario.load) },
         { id: 'out', label: CORE_LABELS.out, members: [CORES[0]], terminals: [], closed: false },
         { id: 'back', label: CORE_LABELS.back, members: [CORES[1]], terminals: [], closed: false },
       ],
@@ -557,7 +458,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
             id: 'longer',
             kind: 'A22',
             title: { en: 'Twice as long', de: 'Doppelt so lang' },
-            question: { en: `The cable is swapped for one twice as long. What voltage is left across ${scenario.loadName.en} now?`, de: `Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung liegt jetzt noch an der Last (${scenario.load.de})?` },
+            question: { en: `The cable is swapped for one twice as long. What voltage is left across ${scenario.load.en} now?`, de: `Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung liegt jetzt noch an der Last (${label(scenario.load).de})?` },
             check: {
               part: LOAD,
               quantity: 'voltage',

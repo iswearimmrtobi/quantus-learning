@@ -1,13 +1,15 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { drawn } from '@sdk/scenarios';
 import { valueStation } from '@sdk/builders';
-import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '@sdk/values';
+import { amperes, drawUntil, engine, isNice, num, significant, volts, watts } from '@sdk/values';
 import { capital, join, writer, type Both, type Language } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, componentStation } from '../components';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B2 Power and energy: what a device draws is its power, $P = U \cdot I$ (and for a heating
@@ -26,171 +28,68 @@ interface Use {
   period: Both;
 }
 
-export interface Scenario {
-  id: string;
-  setting: Both;
-  source: Both;
-  device: Both;
-  /** The load the figure's resistor stands for, as subject and as object. */
-  names: Record<Language, { subject: string; object: string }>;
-  u: number[];
-  /** What it takes: a power in watts, or (for a measured current) a current in amperes; from, to, step. */
-  power: [number, number, number];
-  current: [number, number, number];
-  use(random: Random): Use;
-  /** The price of a kilowatt-hour, euros; from, to, step. */
-  price: [number, number, number];
-  /** The energy is sold (fed into the grid), not bought. */
-  sells?: boolean;
-  /** A21: what is chosen for it, if anything: the breaker of its circuit, or a home battery. */
-  component?: 'breaker' | 'storage';
-  /** It runs from a battery that stores this much, watt-hours (from, to, step): how long it lasts is asked. */
-  battery?: [number, number, number];
-  /**
-   * Its load is a heating element, whose resistance stays when the voltage changes, named here:
-   * its resistance, and what a lower voltage or another resistance does to the power, are asked.
-   */
-  heating?: Both;
-}
-
 const hoursText = (hours: number, language: Language) => `${num(hours, language)}\\,\\mathrm{h}`;
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'kettle',
-    setting: { en: 'A kettle boils water for tea several times a day.', de: 'Ein Wasserkocher kocht mehrmals am Tag Wasser für Tee.' },
-    source: { en: 'Socket', de: 'Steckdose' },
-    device: { en: 'Kettle', de: 'Wasserkocher' },
-    names: { en: { subject: 'the kettle', object: 'the kettle' }, de: { subject: 'der Wasserkocher', object: 'den Wasserkocher' } },
-    u: [230],
-    power: [1800, 3000, 200],
-    current: [8, 13, 0.5],
-    use(random) {
-      const [times, minutes] = [random.int(2, 4), random.int(3, 5)];
-      return {
-        hours: significant((times * minutes * 365) / 60, 12),
-        text: { en: `It runs ${times} times a day for ${minutes} minutes, all year.`, de: `Er läuft ${times}-mal am Tag ${minutes} Minuten lang, das ganze Jahr.` },
-        period: { en: 'a year', de: 'in einem Jahr' },
-      };
-    },
-    price: [0.28, 0.4, 0.01],
-    component: 'breaker',
-    heating: { en: 'the heating element of the kettle', de: 'das Heizelement des Wasserkochers' },
+/** How the text names the load: as subject and as object. */
+const namesOf = ({ name }: Scenario): Record<Language, { subject: string; object: string }> => ({
+  en: { subject: name.en, object: name.en },
+  de: { subject: name.de.nominative, object: name.de.accusative },
+});
+
+/** How long each scenario's device runs, drawn anew: by scenario id. */
+const USES: Record<string, (random: Random) => Use> = {
+  kettle: (random) => {
+    const [times, minutes] = [random.int(2, 4), random.int(3, 5)];
+    return {
+      hours: significant((times * minutes * 365) / 60, 12),
+      text: { en: `It runs ${times} times a day for ${minutes} minutes, all year.`, de: `Er läuft ${times}-mal am Tag ${minutes} Minuten lang, das ganze Jahr.` },
+      period: { en: 'a year', de: 'in einem Jahr' },
+    };
   },
-  {
-    id: 'heater',
-    setting: { en: 'A fan heater warms a cold workshop in winter.', de: 'Ein Heizlüfter wärmt im Winter eine kalte Werkstatt.' },
-    source: { en: 'Socket', de: 'Steckdose' },
-    device: { en: 'Fan heater', de: 'Heizlüfter' },
-    names: { en: { subject: 'the fan heater', object: 'the fan heater' }, de: { subject: 'der Heizlüfter', object: 'den Heizlüfter' } },
-    u: [230],
-    power: [1000, 2000, 500],
-    current: [4, 9, 0.5],
-    use(random) {
-      const [hours, days] = [random.int(2, 4), random.pick([60, 90, 120])];
-      return {
-        hours: hours * days,
-        text: { en: `It runs ${hours} hours a day on ${days} days of winter.`, de: `Er läuft ${hours} Stunden am Tag an ${days} Wintertagen.` },
-        period: { en: 'the winter', de: 'im Winter' },
-      };
-    },
-    price: [0.28, 0.4, 0.01],
-    component: 'breaker',
-    heating: { en: 'the heating element of the fan heater', de: 'das Heizelement des Heizlüfters' },
+  heater: (random) => {
+    const [hours, days] = [random.int(2, 4), random.pick([60, 90, 120])];
+    return {
+      hours: hours * days,
+      text: { en: `It runs ${hours} hours a day on ${days} days of winter.`, de: `Er läuft ${hours} Stunden am Tag an ${days} Wintertagen.` },
+      period: { en: 'the winter', de: 'im Winter' },
+    };
   },
-  {
-    id: 'car',
-    setting: { en: 'An e-car charges overnight from a wallbox on one phase of the mains.', de: 'Ein E-Auto lädt über Nacht an einer Wallbox, an einer Phase des Netzes.' },
-    source: { en: 'Wallbox', de: 'Wallbox' },
-    device: { en: 'E-car', de: 'E-Auto' },
-    names: { en: { subject: 'the car', object: 'the car' }, de: { subject: 'das Auto', object: 'das Auto' } },
-    u: [230],
-    power: [2300, 3680, 230],
-    current: [10, 16, 1],
-    use(random) {
-      const hours = random.int(4, 8);
-      return {
-        hours,
-        text: { en: `One charge takes ${hours} hours.`, de: `Eine Ladung dauert ${hours} Stunden.` },
-        period: { en: 'one charge', de: 'für eine Ladung' },
-      };
-    },
-    price: [0.28, 0.4, 0.01],
-    component: 'breaker',
+  car: (random) => {
+    const hours = random.int(4, 8);
+    return {
+      hours,
+      text: { en: `One charge takes ${hours} hours.`, de: `Eine Ladung dauert ${hours} Stunden.` },
+      period: { en: 'one charge', de: 'für eine Ladung' },
+    };
   },
-  {
-    id: 'standby',
-    setting: {
-      en: 'The television, the sound bar and the games console of a living room wait in standby when they are off.',
-      de: 'Fernseher, Soundbar und Spielkonsole eines Wohnzimmers warten im Standby, wenn sie aus sind.',
-    },
-    source: { en: 'Socket strip', de: 'Steckdosenleiste' },
-    device: { en: 'Standby', de: 'Standby' },
-    names: { en: { subject: 'the standby', object: 'the standby' }, de: { subject: 'der Standby', object: 'den Standby' } },
-    u: [230],
-    power: [2, 15, 0.5],
-    current: [0.01, 0.06, 0.005],
-    use(random) {
-      const hours = random.int(18, 22);
-      return {
-        hours: hours * 365,
-        text: { en: `They are in standby ${hours} hours a day, all year.`, de: `Sie sind ${hours} Stunden am Tag im Standby, das ganze Jahr.` },
-        period: { en: 'a year', de: 'in einem Jahr' },
-      };
-    },
-    price: [0.28, 0.4, 0.01],
+  standby: (random) => {
+    const hours = random.int(18, 22);
+    return {
+      hours: hours * 365,
+      text: { en: `They are in standby ${hours} hours a day, all year.`, de: `Sie sind ${hours} Stunden am Tag im Standby, das ganze Jahr.` },
+      period: { en: 'a year', de: 'in einem Jahr' },
+    };
   },
-  {
-    id: 'solar',
-    setting: {
-      en: 'A solar panel on a balcony feeds the grid through an inverter, which loads it like a resistance.',
-      de: 'Ein Solarmodul auf dem Balkon speist über einen Wechselrichter ins Netz; der belastet es wie ein Widerstand.',
-    },
-    source: { en: 'Solar panel', de: 'Solarmodul' },
-    device: { en: 'Inverter', de: 'Wechselrichter' },
-    names: { en: { subject: 'the inverter', object: 'the inverter' }, de: { subject: 'der Wechselrichter', object: 'den Wechselrichter' } },
-    u: [30, 32, 34, 36, 38, 40],
-    power: [300, 440, 20],
-    current: [8, 12, 0.5],
-    use(random) {
-      const sun = random.int(3, 5);
-      return {
-        hours: sun * 30,
-        text: {
-          en: `In summer it gives as much as ${sun} hours of full sun a day, for a month of 30 days.`,
-          de: `Im Sommer bringt es so viel wie ${sun} Stunden volle Sonne am Tag, einen Monat von 30 Tagen lang.`,
-        },
-        period: { en: 'the month', de: 'im Monat' },
-      };
-    },
-    price: [0.06, 0.09, 0.005],
-    sells: true,
-    component: 'storage',
+  solar: (random) => {
+    const sun = random.int(3, 5);
+    return {
+      hours: sun * 30,
+      text: {
+        en: `In summer it gives as much as ${sun} hours of full sun a day, for a month of 30 days.`,
+        de: `Im Sommer bringt es so viel wie ${sun} Stunden volle Sonne am Tag, einen Monat von 30 Tagen lang.`,
+      },
+      period: { en: 'the month', de: 'im Monat' },
+    };
   },
-  {
-    id: 'motorhome',
-    setting: {
-      en: 'A motorhome stands overnight without shore power: the fridge, the lights and the heating fan run from the leisure battery.',
-      de: 'Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse werden von der Bordbatterie versorgt.',
-    },
-    source: { en: 'Leisure battery', de: 'Bordbatterie' },
-    device: { en: 'On-board loads', de: 'Bordnetz' },
-    names: { en: { subject: 'the on-board supply', object: 'the on-board supply' }, de: { subject: 'das Bordnetz', object: 'das Bordnetz' } },
-    u: [12],
-    power: [60, 120, 5],
-    current: [5, 10, 0.5],
-    use(random) {
-      const hours = random.int(10, 14);
-      return {
-        hours,
-        text: { en: `The night lasts ${hours} hours.`, de: `Die Nacht dauert ${hours} Stunden.` },
-        period: { en: 'one night', de: 'in einer Nacht' },
-      };
-    },
-    price: [0.5, 0.8, 0.05],
-    battery: [1000, 1500, 100],
+  motorhome: (random) => {
+    const hours = random.int(10, 14);
+    return {
+      hours,
+      text: { en: `The night lasts ${hours} hours.`, de: `Die Nacht dauert ${hours} Stunden.` },
+      period: { en: 'one night', de: 'in einer Nacht' },
+    };
   },
-];
+};
 
 /** What the task gives: the rating plate, the voltage and current measured, or a meter's count. */
 export const GIVEN: Variant[] = [
@@ -220,23 +119,23 @@ export interface Drawn {
 export function drawEnergy(random: Random, scenario: Scenario, given: string): Drawn {
   return drawUntil(
     () => {
-      const drawn = drawDevice();
-      return scenario.battery ? { ...drawn, wh: stepped(random, ...scenario.battery) } : drawn;
+      const device = drawDevice();
+      return scenario.battery ? { ...device, wh: drawn(random, scenario.battery) } : device;
     },
     // Some cents at least; an e-car's charge or a heater's winter not more than a few hundred euros.
     (d) => d.kwh * d.price >= 0.5 && d.kwh * d.price < 1000 && (given !== 'meter' || isNice(d.kwh, 2)),
   );
 
   function drawDevice(): Drawn {
-    const u = random.pick(scenario.u);
-    const use = scenario.use(random);
-    const price = stepped(random, ...scenario.price);
+    const u = random.pick(scenario.voltages);
+    const use = USES[scenario.id](random);
+    const price = drawn(random, scenario.price);
     if (given === 'current') {
-      const i = stepped(random, ...scenario.current);
+      const i = drawn(random, scenario.current);
       const p = significant(u * i, 12);
       return { u, p, i, use, price, kwh: significant((p * use.hours) / 1000, 12), exactP: `${u}\\cdot ${i}\\,\\mathrm{W}` };
     }
-    const p = stepped(random, ...scenario.power);
+    const p = drawn(random, scenario.power);
     if (given === 'meter') {
       // A meter shows the energy to two digits; the power is what gives exactly that.
       const kwh = significant((p * use.hours) / 1000, 2);
@@ -302,7 +201,7 @@ const priceText = (price: number, language: Language) => `${num(price, language)
 
 function scenarioText(scenario: Scenario, d: Drawn, given: string): Both {
   const say = writer({ u: volts(d.u), p: watts(d.p), i: amperes(d.i) });
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const known =
     given === 'current'
       ? say((v) => `${capital(en.subject)} gets $${v.u}$ and draws $${v.i}$.`, (v) => `${capital(de.subject)} liegt an $${v.u}$ und nimmt $${v.i}$ auf.`)
@@ -328,7 +227,7 @@ export function makeEnergy(random: Random, given: string, scenario: Scenario): S
 
 /** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
 export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }),
     // By its rating plate; measured or metered, its resistance is open: the text does not give it.
@@ -616,8 +515,8 @@ function componentFor(scenario: Scenario, d: Drawn, after: string): Station | nu
       id: 'rating',
       title: { en: 'The breaker', de: 'Der Leitungsschutzschalter' },
       question: {
-        en: `${capital(scenario.names.en.subject)} gets a circuit of its own. Which breaker is the smallest that holds while it runs?`,
-        de: `${capital(scenario.names.de.subject)} bekommt einen eigenen Stromkreis. Welcher Leitungsschutzschalter ist der kleinste, der hält, während er läuft?`,
+        en: `${capital(scenario.name.en)} gets a circuit of its own. Which breaker is the smallest that holds while it runs?`,
+        de: `${capital(scenario.name.de.nominative)} bekommt einen eigenen Stromkreis. Welcher Leitungsschutzschalter ist der kleinste, der hält, während er läuft?`,
       },
       ratings: BREAKERS,
       need: d.i,

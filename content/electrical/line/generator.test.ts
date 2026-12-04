@@ -10,7 +10,8 @@ import { checkDrawing } from '@app/check';
 import { drawStation, filledDrawing } from '@app/worksheet/draw';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { drawnAndSolved, drawnCopy, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { CORES, coreOhms, drawLine, GIVEN, LINE, LOAD, SCENARIOS, SOURCE } from './generator';
+import { CORES, coreOhms, drawLine, GIVEN, LINE, LOAD, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
