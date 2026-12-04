@@ -116,7 +116,8 @@ const LETTERS: Partial<Record<EditorKind, string[]>> = { resistor: ['R'], voltag
 /** A part's name as a symbol: `Ri` as `R_{i}`, `R1` as `R_{1}`, `R` as it is. */
 export const partSymbol = (id: string) => (id.length > 1 ? `${id[0]}_{${id.slice(1)}}` : id);
 
-const label = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+/** A frame's label as frames are matched by it: trimmed, in lower case, single spaces. */
+export const frameLabel = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /**
  * A27: the drawing judged, once Quantus has compared its circuit with the reference. Then each
@@ -141,8 +142,8 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   for (const frame of check.frames) {
     const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && isPart(e)) ? id : undefined));
     if (!wanted.size) continue;
-    const names = Object.values(frame.label).map(label);
-    const drawnFrame = drawn.frames.find((f) => names.includes(label(f.label)));
+    const names = Object.values(frame.label).map(frameLabel);
+    const drawnFrame = drawn.frames.find((f) => names.includes(frameLabel(f.label)));
     if (!drawnFrame) return { kind: 'drawing', problem: { kind: 'frameMissing', label: frame.label } };
     const got = parts(drawnFrame.members, (id) => mapping[id]);
     if (got.size !== wanted.size || [...wanted].some((id) => !got.has(id))) return { kind: 'drawing', problem: { kind: 'frameMembers', label: frame.label } };
@@ -203,8 +204,8 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
   const learnerFrame = (id: string) => {
     const mine = drawn.frames.find((f) => f.members.includes(id));
     if (!mine) return '-1';
-    const k = check.frames.findIndex((f) => Object.values(f.label).map(label).includes(label(mine.label)));
-    return k < 0 ? `drawn:${label(mine.label)}` : `${k}`;
+    const k = check.frames.findIndex((f) => Object.values(f.label).map(frameLabel).includes(frameLabel(mine.label)));
+    return k < 0 ? `drawn:${frameLabel(mine.label)}` : `${k}`;
   };
   return {
     reference: check.circuit.map((e) => tagged(e, `${classOf(e.id)}|${referenceFrame(e.id)}`)),
@@ -290,8 +291,8 @@ export function renameParts(worksheet: Worksheet, parts: Record<string, string>,
  */
 export function drawnFrames(frames: WorksheetFrame[], drawn: Frame[]): WorksheetFrame[] {
   return frames.map((frame) => {
-    const names = Object.values(frame.label).map(label);
-    const mine = drawn.find((f) => names.includes(label(f.label)));
+    const names = Object.values(frame.label).map(frameLabel);
+    const mine = drawn.find((f) => names.includes(frameLabel(f.label)));
     return mine ? { ...frame, members: mine.members, terminals: mine.terminals, closed: false, box: undefined } : frame;
   });
 }
