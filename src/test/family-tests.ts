@@ -12,14 +12,14 @@ import { Random } from '@sdk/random';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
-import { checkBuild, checkDrawing, checkGiven, curveAt, expectedOf, tendencies, type Context } from '../check';
+import { checkBuild, checkDrawing, checkGiven, checkStation, curveAt, expectedOf, rightAnswer, tendencies, type Context } from '../check';
 import { filledDrawing, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { renameParts } from '../worksheet/rename';
 import { judgeAsked, plainName } from '../worksheet/lines';
 import { figureNames } from '../worksheet/names';
 import { circuitOf } from '@sdk/model';
 import { namesOf, type Station, type ValueCheck, type Worksheet, type WorksheetFrame, type WorksheetGenerator } from '../worksheet/model';
-import { layOut, slotsOf, viewOf } from '../worksheet/state';
+import { layOut, optional, slotsOf, viewOf } from '../worksheet/state';
 import { fingerprint } from '../worksheet/fingerprint';
 import { lessonsOf } from '../subjects';
 import { SHARED_INTRODUCTION } from '../einfuehrung';
@@ -299,6 +299,19 @@ export function sheetChecks(worksheet: Worksheet) {
       }
       if (check.type === 'tendency') expect(await tendencies(check, context), station.id).not.toBeNull();
     }
+  });
+
+  it.skipIf(!!figure)('can be done on every level with the solve tools: each right answer, in each language, checks as right', async () => {
+    const context: Context = { elements: [], solution: null };
+    for (const level of [1, 2, 3, 4] as const)
+      for (const { station } of slotsOf(layOut(worksheet, 'desktop', viewOf(level)))) {
+        if (!station || optional(station)) continue;
+        for (const language of LANGUAGES) {
+          const answer = await rightAnswer(station.check, context, language);
+          expect(answer, `level ${level} ${station.id}`).not.toBeNull();
+          expect(await checkStation(station.check, answer!, context), `level ${level} ${station.id} ${language}: ${JSON.stringify(answer)}`).toMatchObject({ kind: 'right' });
+        }
+      }
   });
 
   it.skipIf(!!figure)('works out every value asked without a figure, from the values the task writes', async () => {
