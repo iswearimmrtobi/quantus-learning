@@ -162,9 +162,11 @@ Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodul
 
 ## 📜 License
 
-Quantus Learning is released under the [MIT license](LICENSE). The licenses of the crates and
-packages it bundles are in [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md), linked from the
-site's footer.
+The app, the engine, the SDK and the tools, everything outside `content/`, are released under the
+[MIT license](LICENSE). The lessons in `content/` (scenarios, texts, hints, info cards, exams) are
+under [CC BY 4.0](LICENSES/CC-BY-4.0.txt): see [`content/LICENSE.md`](content/LICENSE.md). The
+licenses of the crates and packages it bundles are in
+[`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md), linked from the site's footer.
 
 Parts of the code, texts and tasks were written with the help of AI and then reviewed. If something
 looks wrong, it may be: please open an issue.

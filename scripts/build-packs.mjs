@@ -44,6 +44,9 @@ export async function buildPack(content, id, out) {
       outfile: file,
       metafile: true,
       logLevel: 'warning',
+      // The lessons are CC BY 4.0; the SDK bundled with them is MIT (content/LICENSE.md).
+      banner: { js: '/* Lessons: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ — Quantus Learning SDK: MIT. See content/LICENSE.md. */' },
+      legalComments: 'eof',
       alias: { '@sdk': join(root, 'sdk'), '@quantus': join(root, 'quantus/desktop/src') },
       // The paths of the app's tsconfig are not the pack's.
       tsconfigRaw: { compilerOptions: { target: 'es2022', useDefineForClassFields: true } },
