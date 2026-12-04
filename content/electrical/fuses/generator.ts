@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
-import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from '../components';
@@ -171,8 +172,7 @@ function askedOf(scenario: string): Named[] {
   return [{ id: 'I', symbol: 'I' }, ...(scenario === 'short' ? [{ id: 'Ik', symbol: 'I_k', names: ['I_k', 'I_{\\mathrm{KS}}'] }] : [])];
 }
 
-export function makeFuses(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeFuses(random: Random, given: string, scenario: Scenario): Sheet {
   const d = drawDevices(random, scenario, given);
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(MAINS)) }, { id: 'source' });
   // A device by its rating; measured by a clamp meter, its resistance is open: the text does not give it.
@@ -375,9 +375,6 @@ export function makeFuses(random: Random, given: string): Worksheet {
         : { en: 'Calculate the current through the breaker, and say what the breaker protects.', de: 'Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt.' },
   ];
   return {
-    id: 'fuses',
-    family: 'B22',
-    title: { en: 'Fuses and protection', de: 'Sicherungen und Schutz' },
     intro: INTRO,
     scenario: { en: `${scenario.setting.en}${devicesText.en}`, de: `${scenario.setting.de}${devicesText.de}` },
     figure: {
@@ -456,11 +453,12 @@ function rcdChoice(): Station {
   };
 }
 
-export const FUSES: WorksheetGenerator = {
+export const FUSES = defineGenerator({
   id: 'fuses',
   family: 'B22',
   title: { en: 'Fuses and protection', de: 'Sicherungen und Schutz' },
   summary: { en: 'Which fuse protects a cable and its loads, and when it trips.', de: 'Welche Sicherung Leitung und Verbraucher schützt, und wann sie auslöst.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeFuses,
-};
+});

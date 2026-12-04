@@ -4,7 +4,8 @@ import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, capital, writer, type Both } from '@sdk/text';
-import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CORE_LABELS, CORES } from '../line/generator';
@@ -395,8 +396,7 @@ function balance(after: string[]): Station[] {
   ];
 }
 
-export function makeKirchhoff(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeKirchhoff(random: Random, given: string, scenario: Scenario): Sheet {
   return kirchhoffSheet(random, given, scenario, drawValues(random, scenario, given));
 }
 
@@ -406,7 +406,7 @@ export function makeKirchhoff(random: Random, given: string): Worksheet {
  * out in, and the load $R_3$ (with its cable, where it hangs on one) comes from; the text then names
  * them, not their values.
  */
-export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: { source: string; load: string }): Worksheet {
+export function kirchhoffSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn, from?: { source: string; load: string }): Sheet {
   const circuit = circuitOf(drawn);
   const [s1, s2] = scenario.sources;
   const say = writer({ u1: volts(drawn.u1), r1: ohms(drawn.r1), u2: volts(drawn.u2Value), r2: ohms(drawn.r2), r3: ohms(drawn.r3), u: volts(drawn.u) });
@@ -533,9 +533,6 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
     { en: 'Give U, I and P of each resistor, and draw up the power balance.', de: 'Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf.' },
   ];
   return {
-    id: 'kirchhoff-rules',
-    family: 'B10',
-    title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
     intro: INTRO,
     scenario: text,
     figure: {
@@ -636,11 +633,12 @@ export const CARDS: InfoCard[] = [
   OHM,
 ];
 
-export const KIRCHHOFF: WorksheetGenerator = {
+export const KIRCHHOFF = defineGenerator({
   id: 'kirchhoff-rules',
   family: 'B10',
   title: { en: "Kirchhoff's rules", de: 'Kirchhoffsche Regeln' },
   summary: { en: 'Junction and loop rules for networks that no longer reduce to series and parallel.', de: 'Knoten- und Maschenregel für Netze, die sich nicht mehr zusammenfassen lassen.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeKirchhoff,
-};
+});

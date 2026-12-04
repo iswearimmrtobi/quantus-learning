@@ -4,7 +4,8 @@ import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, stepped, volts } from '@sdk/values';
 import { writer, type Both } from '@sdk/text';
-import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { ChoiceOption, InfoCard, Station, Variant, Sheet } from '@sdk/model';
 import { QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO } from '../common';
 
@@ -148,9 +149,8 @@ function closedStation(random: Random, u: string, scenario: Scenario): Station {
   };
 }
 
-export function makeCircuit(random: Random, given: string): Worksheet {
+export function makeCircuit(random: Random, given: string, scenario: Scenario): Sheet {
   void given;
-  const scenario = random.pick(SCENARIOS);
   const { u, i } = drawValues(random, scenario);
   const say = writer({ u: volts(u), i: amperes(i) });
   const U = engine(volts(u));
@@ -310,9 +310,6 @@ export function makeCircuit(random: Random, given: string): Worksheet {
   };
 
   return {
-    id: 'circuit',
-    family: 'B0',
-    title: { en: 'The circuit', de: 'Der Stromkreis' },
     intro: INTRO,
     scenario: say(
       (v) => `${scenario.setting.en} The source gives $${v.u}$; an ammeter in the line reads $${v.i}$. Take the wires as ideal.`,
@@ -406,11 +403,12 @@ export function makeCircuit(random: Random, given: string): Worksheet {
   };
 }
 
-export const CIRCUIT: WorksheetGenerator = {
+export const CIRCUIT = defineGenerator({
   id: 'circuit',
   family: 'B0',
   title: { en: 'The circuit', de: 'Der Stromkreis' },
   summary: { en: 'Closed and open loop, the ideal wire and its one potential, the short circuit.', de: 'Geschlossener und offener Kreis, der ideale Draht und sein Potenzial, der Kurzschluss.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeCircuit,
-};
+});

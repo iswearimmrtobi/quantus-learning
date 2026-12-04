@@ -3,7 +3,6 @@
  * (`npm run packs`), so a pack brings the version it was written against.
  */
 import type { ExamGenerator } from '@sdk/exam';
-import type { WorksheetGenerator } from '@sdk/model';
 import type { Subject } from '@sdk/subject';
 
 /**
@@ -15,9 +14,6 @@ export const DATA_FORMAT = 1;
 /** A pack's subject, as its `subject.ts` exports it by default. */
 export const defineSubject = (subject: Subject): Subject => subject;
 
-/** A lesson: a worksheet drawn anew for every seed. */
-export const defineGenerator = (generator: WorksheetGenerator): WorksheetGenerator => generator;
-
 /** An exam task drawn anew for every seed. */
 export const defineExam = (exam: ExamGenerator): ExamGenerator => exam;
 
@@ -25,7 +21,7 @@ export type * from '@sdk/subject';
 export type * from '@sdk/model';
 export type * from '@sdk/exam';
 export type * from '@sdk/text';
-export { fixed, namesOf, circuitOf } from '@sdk/model';
+export { defineGenerator, fixed, namesOf, circuitOf } from '@sdk/model';
 export { examPart, examSheet, askedOnly } from '@sdk/exam';
 export { Random } from '@sdk/random';
 export { hint, hints, valueStation, tendencyStation, milliamperes, givenStation, modelChoice } from '@sdk/builders';

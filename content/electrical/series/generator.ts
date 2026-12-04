@@ -4,7 +4,8 @@ import { tendencyStation, valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
 import { both, writer, type Both, type Say } from '@sdk/text';
-import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Sheet, WorksheetFrame } from '@sdk/model';
 import { buildStation, withoutWires } from '../building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from '../components';
 import { OHM, POWER, QUANTITIES, SERIES_CARD } from '../cards';
@@ -516,8 +517,7 @@ function breakStation(random: Random, scenario: Scenario): Station {
   };
 }
 
-export function makeSeries(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeSeries(random: Random, given: string, scenario: Scenario): Sheet {
   const c = drawChain(random, scenario, given);
   const measured = c.links.find((l) => l.id === scenario.measured)!;
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
@@ -548,10 +548,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
             de: `Berechnen Sie den Gesamtwiderstand, den Strom und die Spannung an $${measured.symbol}$.`,
           };
 
-  const sheet: Worksheet = {
-    id: 'series',
-    family: 'B4',
-    title: { en: 'Series connection', de: 'Reihenschaltung' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: scenarioText(scenario, c, given, say),
     figure: {
@@ -745,11 +742,12 @@ function componentFor(scenario: Scenario, c: ReturnType<typeof drawChain>): Stat
   }
 }
 
-export const SERIES: WorksheetGenerator = {
+export const SERIES = defineGenerator({
   id: 'series',
   family: 'B4',
   title: { en: 'Series connection', de: 'Reihenschaltung' },
   summary: { en: 'Parts one after another: one current, the voltages add up.', de: 'Bauteile hintereinander: ein Strom, die Spannungen addieren sich.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeSeries,
-};
+});

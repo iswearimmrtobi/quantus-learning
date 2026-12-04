@@ -7,7 +7,8 @@ import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { writer, type Both } from '@sdk/text';
 import { outOfPlace } from '@sdk/checks';
-import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 
@@ -309,8 +310,7 @@ function orderStation(random: Random, scenario: Scenario, given: string): Statio
   };
 }
 
-export function makeThevenin(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeThevenin(random: Random, given: string, scenario: Scenario): Sheet {
   const v = drawValues(random, scenario);
   const { elements, at, network, terminals: ends } = equivalentCircuit(scenario, v);
   const norton = given === 'norton';
@@ -435,10 +435,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
       ? { en: 'Calculate $I_k$ and $R_i$ of the equivalent current source, and the current through the load.', de: 'Berechnen Sie $I_k$ und $R_i$ der Ersatzstromquelle und den Strom durch die Last.' }
       : { en: 'Calculate $U_0$ and $R_i$ of the equivalent voltage source, and the current through the load.', de: 'Berechnen Sie $U_0$ und $R_i$ der Ersatzspannungsquelle und den Strom durch die Last.' },
   ];
-  const sheet: Worksheet = {
-    id: 'thevenin',
-    family: 'B12',
-    title: { en: 'Equivalent source and superposition', de: 'Ersatzquelle und Überlagerung' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${listed('en')}.`, de: `${scenario.setting.de} ${listed('de')}.` },
     figure: {
@@ -502,11 +499,12 @@ export function makeThevenin(random: Random, given: string): Worksheet {
   return sheet;
 }
 
-export const THEVENIN: WorksheetGenerator = {
+export const THEVENIN = defineGenerator({
   id: 'thevenin',
   family: 'B12',
   title: { en: 'Equivalent source and superposition', de: 'Ersatzquelle und Überlagerung' },
   summary: { en: 'Replace a whole network by one source and a resistor, or solve it source by source.', de: 'Ein ganzes Netz durch eine Quelle und einen Widerstand ersetzen, oder es Quelle für Quelle lösen.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeThevenin,
-};
+});

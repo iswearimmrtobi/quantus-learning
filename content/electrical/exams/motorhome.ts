@@ -29,7 +29,7 @@ export const MOTORHOME: ExamGenerator = {
         en: 'Model the leisure battery from the two readings: its inner resistance, and the roof fan’s resistance.',
         de: 'Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Dachlüfters.',
       },
-      realSource.realSourceSheet(random, 'terminal', battery, values),
+      realSource.REAL_SOURCE.sheet(realSource.realSourceSheet(random, 'terminal', battery, values)),
       ['given', 'asked', 'drop', 'inner', 'load-resistance'],
       { asked: ['Ri', 'RL'] },
     );
@@ -43,7 +43,7 @@ export const MOTORHOME: ExamGenerator = {
         en: 'The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage drops across the cable, and how much is left for the fridge?',
         de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?',
       },
-      line.lineSheet(random, 'cable', cable, fridge, 'a'),
+      line.LINE.sheet(line.lineSheet(random, 'cable', cable, fridge, 'a')),
       ['given', 'asked', 'model', 'core', 'current', 'drop', 'load-voltage'],
       {
         carries: [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
@@ -58,7 +58,7 @@ export const MOTORHOME: ExamGenerator = {
     const c = examPart(
       'c',
       { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?' },
-      parallel.parallelSheet(random, 'powers', devices, parallel.drawDevices(random, devices, 'powers')),
+      parallel.PARALLEL.sheet(parallel.parallelSheet(random, 'powers', devices, parallel.drawDevices(random, devices, 'powers'))),
       ['given', 'asked', 'branch-current', 'total-current', 'fuse'],
       { asked: ['I'] },
     );
@@ -68,7 +68,7 @@ export const MOTORHOME: ExamGenerator = {
     const d = examPart(
       'd',
       { en: 'How long does the full battery last the night?', de: 'Wie lange reicht die volle Batterie über Nacht?' },
-      energy.energySheet('power', night, energy.drawEnergy(random, night, 'power')),
+      energy.ENERGY.sheet(energy.energySheet('power', night, energy.drawEnergy(random, night, 'power'))),
       ['given', 'asked', 'current', 'energy', 'lasts'],
       { asked: ['t'] },
     );
@@ -82,7 +82,7 @@ export const MOTORHOME: ExamGenerator = {
         en: 'By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules.',
         de: 'Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln.',
       },
-      kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, { source: 'a', load: 'b' }),
+      kirchhoff.KIRCHHOFF.sheet(kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, { source: 'a', load: 'b' })),
       ['given', 'asked', 'junctions', 'loops', 'arrows', 'load-current', 'source-current', 'charging'],
       {
         carries: [

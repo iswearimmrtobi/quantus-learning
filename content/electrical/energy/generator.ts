@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '@sdk/values';
 import { capital, join, writer, type Both, type Language } from '@sdk/text';
-import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, componentStation } from '../components';
@@ -321,13 +322,12 @@ function scenarioText(scenario: Scenario, d: Drawn, given: string): Both {
   };
 }
 
-export function makeEnergy(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeEnergy(random: Random, given: string, scenario: Scenario): Sheet {
   return energySheet(given, scenario, drawEnergy(random, scenario, given));
 }
 
 /** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
-export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksheet {
+export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet {
   const { en, de } = scenario.names;
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) }, { id: 'source' }),
@@ -480,10 +480,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
         },
     ...(d.wh ? [{ en: 'Calculate how long the full battery lasts.', de: 'Berechnen Sie, wie lange die volle Batterie reicht.' }] : []),
   ];
-  const sheet: Worksheet = {
-    id: 'energy',
-    family: 'B2',
-    title: { en: 'Power and energy', de: 'Leistung und Energie' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: scenarioText(scenario, d, given),
     figure: {
@@ -661,11 +658,12 @@ function componentFor(scenario: Scenario, d: Drawn, after: string): Station | nu
   return null;
 }
 
-export const ENERGY: WorksheetGenerator = {
+export const ENERGY = defineGenerator({
   id: 'energy',
   family: 'B2',
   title: { en: 'Power and energy', de: 'Leistung und Energie' },
   summary: { en: 'The power a device draws, and over time the kilowatt-hours and what they cost.', de: 'Die Leistung eines Geräts, und über die Zeit die Kilowattstunden und ihre Kosten.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeEnergy,
-};
+});

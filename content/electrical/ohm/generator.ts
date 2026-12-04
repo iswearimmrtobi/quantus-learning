@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { milliamperes, tendencyStation, valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
-import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation } from '../common';
 
@@ -209,8 +210,7 @@ function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | '
   });
 }
 
-export function makeOhm(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeOhm(random: Random, given: string, scenario: Scenario): Sheet {
   const values = drawValues(random, scenario, given);
   const say = writer({ u: volts(values.u), i: amperes(values.i), r: ohms(values.r) });
   const { en, de } = scenario.names;
@@ -233,9 +233,6 @@ export function makeOhm(random: Random, given: string): Worksheet {
   const calculations: Station[] = [calculation(asked, scenario, say), ...(asked === 'current' && values.i < 1 ? [milliamperes(DEVICE, [asked === 'current' ? 'current' : 'given'])] : []), ownStation(['given'])];
 
   return {
-    id: 'ohm',
-    family: 'B1',
-    title: { en: "Ohm's law", de: 'Ohmsches Gesetz' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
     figure: {
@@ -309,11 +306,12 @@ export function makeOhm(random: Random, given: string): Worksheet {
   };
 }
 
-export const OHM_LAW: WorksheetGenerator = {
+export const OHM_LAW = defineGenerator({
   id: 'ohm',
   family: 'B1',
   title: { en: "Ohm's law", de: 'Ohmsches Gesetz' },
   summary: { en: 'Voltage, current and resistance of one load, with U = R·I.', de: 'Spannung, Strom und Widerstand einer Last, mit U = R·I.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeOhm,
-};
+});

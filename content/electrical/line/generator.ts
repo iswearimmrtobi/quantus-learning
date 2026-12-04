@@ -4,7 +4,8 @@ import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '@sdk/values';
 import { both, capital, writer, type Both, type Language, type Say } from '@sdk/text';
-import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CROSS_SECTIONS, componentStation } from '../components';
@@ -381,8 +382,7 @@ const askedOf = (measured: boolean, drop: boolean): Named[] => [
 /** The voltage drop across the cable, as an exam part asks it. */
 export const DROP: Named = { id: 'dU', symbol: '\\Delta U', names: ['\\Delta U', 'U_{\\mathrm{Ltg}}', 'U_{\\mathrm{Kabel}}'] };
 
-export function makeLine(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeLine(random: Random, given: string, scenario: Scenario): Sheet {
   return lineSheet(random, given, scenario, drawLine(random, scenario, given));
 }
 
@@ -391,7 +391,7 @@ export function makeLine(random: Random, given: string): Worksheet {
  * `from`: the letter of the exam's part the battery's inner resistance $R_i$ was worked out in,
  * where `d` has one.
  */
-export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn, from?: string): Worksheet {
+export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn, from?: string): Sheet {
   const circuit = lineCircuit(d, given);
   const say = writer({ u: volts(d.u), p: watts(d.p), n: volts(d.rated ?? d.u) });
   const rated = d.ri
@@ -504,10 +504,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       : { en: 'Calculate a core’s resistance, the current and the voltage at the load.', de: 'Berechnen Sie den Widerstand einer Ader, den Strom und die Spannung an der Last.' },
     { en: 'Choose a cable that keeps the drop within 3 %.', de: 'Wählen Sie ein Kabel, das den Spannungsabfall unter 3 % hält.' },
   ];
-  const sheet: Worksheet = {
-    id: 'line',
-    family: 'B3',
-    title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: { en: `${scenario.setting.en} ${rated.en} ${cableText(d, given, 'en')}`, de: `${scenario.setting.de} ${rated.de} ${cableText(d, given, 'de')}` },
     figure: {
@@ -650,11 +647,12 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   return sheet;
 }
 
-export const LINE: WorksheetGenerator = {
+export const LINE = defineGenerator({
   id: 'line',
   family: 'B3',
   title: { en: 'Line resistance and voltage drop', de: 'Leitungswiderstand und Spannungsabfall' },
   summary: { en: 'Why long, thin cables lose voltage, and which cross-section a load needs.', de: 'Warum lange, dünne Leitungen Spannung kosten, und welchen Querschnitt ein Verbraucher braucht.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeLine,
-};
+});

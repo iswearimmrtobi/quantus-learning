@@ -5,7 +5,8 @@ import { FRAME_KIT, loop, parallel, part, series, wireFor } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
-import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { Change, ChoiceOption, ModelOption, Station, Variant, Sheet } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -303,8 +304,7 @@ function calculations(d: Divider, given: string): Station[] {
   return stations;
 }
 
-export function makeDivider(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeDivider(random: Random, given: string, scenario: Scenario): Sheet {
   const d = drawDivider(random, scenario, given);
   const say = writer({ u: volts(d.u), r1: ohms(d.r1), r2: ohms(d.r2), rl: ohms(d.rl ?? 0), u2: volts(outputOf(d)) });
   const upper = part({ id: 'R1', kind: 'resistor', r: engine(ohms(d.r1)) });
@@ -348,10 +348,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
           de: `Berechnen Sie die Ausgangsspannung $U_2$ und den Strom durch $R_1$${d.rl ? ', sowie den Strom durch $R_L$' : ''}.`,
         },
   ];
-  const sheet: Worksheet = {
-    id: 'divider',
-    family: 'B8',
-    title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: {
       en: `${scenario.setting.en} Supply: $U = ${supply.en}$; ${known.en}.`,
@@ -642,11 +639,12 @@ function exploreDivider(d: Divider, after: string[]): Station {
   });
 }
 
-export const DIVIDER: WorksheetGenerator = {
+export const DIVIDER = defineGenerator({
   id: 'divider',
   family: 'B8',
   title: { en: 'Voltage and current divider', de: 'Spannungs- und Stromteiler' },
   summary: { en: 'Split a voltage or a current in the ratio of the resistors.', de: 'Spannung oder Strom im Verhältnis der Widerstände teilen.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeDivider,
-};
+});

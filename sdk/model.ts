@@ -81,6 +81,34 @@ export interface WorksheetGenerator {
   make(random: Random, given: string): Worksheet;
 }
 
+/** A worksheet as a lesson's `make` writes it: its id, family and title are the lesson's. */
+export type Sheet = Omit<Worksheet, 'id' | 'family' | 'title'>;
+
+/** A lesson as `defineGenerator` makes it: a generator that keeps its scenarios. */
+export interface Lesson<S = never> extends WorksheetGenerator {
+  /** The scenarios it draws one of, in order. */
+  scenarios: S[];
+  /** A sheet made by its own functions (as an exam does), with the lesson's id, family and title. */
+  sheet(sheet: Sheet): Worksheet;
+}
+
+/**
+ * A lesson: a worksheet drawn anew for every seed. `make` gets the scenario drawn first from
+ * `scenarios` (none without them) and writes the task; the lesson fills in its id, family and title.
+ */
+export function defineGenerator<S = never>(
+  lesson: Omit<WorksheetGenerator, 'make'> & { scenarios?: S[]; make(random: Random, given: string, scenario: S): Sheet },
+): Lesson<S> {
+  const { make, scenarios = [], ...rest } = lesson;
+  const sheet = (written: Sheet): Worksheet => ({ id: lesson.id, family: lesson.family, title: lesson.title, ...written });
+  return {
+    ...rest,
+    scenarios,
+    sheet,
+    make: (random, given) => sheet(make(random, given, (scenarios.length ? random.pick(scenarios) : undefined) as S)),
+  };
+}
+
 /** A worksheet written out, the same for every seed. */
 export const fixed = (worksheet: Worksheet, summary: Localized, given: Variant[]): WorksheetGenerator => ({
   id: worksheet.id,

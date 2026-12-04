@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FRESH } from './state';
 import { Random } from '@sdk/random';
-import { makeRealSource } from '../../content/electrical/real-source/generator';
+import { REAL_SOURCE } from '../../content/electrical/real-source/generator';
 import { aliases, learnerNames, partNames, withNames } from './names';
 
 describe('the learner\'s names', () => {
@@ -23,7 +23,7 @@ describe('the learner\'s names', () => {
   });
 
   it('name the figure\'s parts whose own values they are', () => {
-    const sheet = makeRealSource(new Random('names'), 'terminal');
+    const sheet = REAL_SOURCE.make(new Random('names'), 'terminal');
     // The inner resistance and the source voltage are parts' own values; the current is no part's.
     expect(partNames(sheet, { Ri: 'R_i', Uq: 'U_0', I: 'I_L' })).toEqual({ Ri: 'R_i', Uq: 'U_0' });
   });

@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { tendencyStation, valueStation } from '@sdk/builders';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
-import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { InfoCard, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 import { exploreStation, sliderStep } from '../building';
@@ -182,8 +183,7 @@ export const bridgeVoltage = (d: Drawn) =>
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r1)}\\cdot ${r(d.r4)}}{${r(d.r3)}}`;
 
 
-export function makeWheatstone(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeWheatstone(random: Random, given: string, scenario: Scenario): Sheet {
   const balance = given === 'balance';
   const drawn = bridgeFor(random, scenario, given);
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(drawn.u)) });
@@ -292,10 +292,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
       : { en: 'Calculate the voltage across $R_3$ and the bridge voltage.', de: 'Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.' },
     { en: 'Say how the bridge reacts when the sensor changes.', de: 'Geben Sie an, wie die Brücke reagiert, wenn sich der Sensor ändert.' },
   ];
-  const sheet: Worksheet = {
-    id: 'wheatstone',
-    family: 'B11',
-    title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
+  const sheet: Sheet = {
     intro: INTRO,
     scenario: text,
     figure: {
@@ -456,12 +453,13 @@ export const BRIDGE: InfoCard = {
   },
 };
 
-export const WHEATSTONE: WorksheetGenerator = {
+export const WHEATSTONE = defineGenerator({
   id: 'wheatstone',
   family: 'B11',
   title: { en: 'Wheatstone bridge', de: 'Wheatstone-Brücke' },
   summary: { en: 'A balanced bridge measures resistance precisely: find the unknown one.', de: 'Eine abgeglichene Brücke misst Widerstände genau: finde den unbekannten.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeWheatstone,
-};
+});
 

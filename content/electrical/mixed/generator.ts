@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
-import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 
@@ -164,8 +165,7 @@ function circuitOf(drawn: Drawn, given: string) {
 }
 
 
-export function makeMixed(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeMixed(random: Random, given: string, scenario: Scenario): Sheet {
   const drawn = drawNetwork(random, scenario, given);
   const circuit = circuitOf(drawn, given);
   const ids = Object.keys(drawn.values).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
@@ -288,9 +288,6 @@ export function makeMixed(random: Random, given: string): Worksheet {
       : { en: 'Calculate the total current, then U, I and P of every resistor.', de: 'Berechnen Sie den Gesamtstrom, dann U, I und P jedes Widerstands.' },
   ];
   return {
-    id: 'mixed',
-    family: 'B7',
-    title: { en: 'Mixed networks', de: 'Gemischte Schaltungen' },
     intro: INTRO,
     scenario: text,
     figure: {
@@ -349,11 +346,12 @@ export const EQUIVALENT: InfoCard = {
   figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '12V' }), series([part({ id: 'R1', kind: 'resistor', r: '100\\Omega' }), parallel([part({ id: 'R2', kind: 'resistor', r: '220\\Omega' }), part({ id: 'R3', kind: 'resistor', r: '470\\Omega' })])])).elements },
 };
 
-export const MIXED: WorksheetGenerator = {
+export const MIXED = defineGenerator({
   id: 'mixed',
   family: 'B7',
   title: { en: 'Mixed networks', de: 'Gemischte Schaltungen' },
   summary: { en: 'Series and parallel together: reduce a network step by step.', de: 'Reihe und parallel gemischt: ein Netz Schritt für Schritt zusammenfassen.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeMixed,
-};
+});

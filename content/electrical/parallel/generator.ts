@@ -3,7 +3,8 @@ import type { Random } from '@sdk/random';
 import { tendencyStation, valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
-import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
@@ -290,13 +291,12 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
   ];
 }
 
-export function makeParallel(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeParallel(random: Random, given: string, scenario: Scenario): Sheet {
   return parallelSheet(random, given, scenario, drawDevices(random, scenario, given));
 }
 
 /** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
-export function parallelSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Worksheet {
+export function parallelSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Sheet {
   const u = scenario.u;
   // A device by its rating; the unknown one is a resistance U²/P, written exactly, that the text does not give.
   const unknown = given === 'total' ? drawn.devices[drawn.devices.length - 1].id : undefined;
@@ -320,9 +320,6 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
       : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },
   ];
   return {
-    id: 'parallel',
-    family: 'B5',
-    title: { en: 'Parallel connection', de: 'Parallelschaltung' },
     intro: INTRO,
     scenario: scenarioText(scenario, drawn, given),
     figure: {
@@ -487,11 +484,12 @@ function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
   });
 }
 
-export const PARALLEL: WorksheetGenerator = {
+export const PARALLEL = defineGenerator({
   id: 'parallel',
   family: 'B5',
   title: { en: 'Parallel connection', de: 'Parallelschaltung' },
   summary: { en: 'Parts side by side: one voltage, the currents add up.', de: 'Bauteile nebeneinander: eine Spannung, die Ströme addieren sich.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeParallel,
-};
+});

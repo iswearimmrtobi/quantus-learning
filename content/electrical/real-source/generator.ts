@@ -4,7 +4,8 @@ import { FRAME_KIT, loop, part, series, wireFor, type Circuit, type LaidFrame } 
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
-import type { InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import { defineGenerator } from '@sdk/model';
+import type { InfoCard, ModelOption, Named, Station, Variant, Sheet } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 
@@ -812,13 +813,12 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
   return stations;
 }
 
-export function makeRealSource(random: Random, given: string): Worksheet {
-  const scenario = random.pick(SCENARIOS);
+export function makeRealSource(random: Random, given: string, scenario: Scenario): Sheet {
   return realSourceSheet(random, given, scenario, drawValues(random, scenario, given));
 }
 
 /** The worksheet of `scenario` with the values `values` drawn for it, as an exam part takes it too. */
-export function realSourceSheet(random: Random, given: string, scenario: Scenario, values: Values): Worksheet {
+export function realSourceSheet(random: Random, given: string, scenario: Scenario, values: Values): Sheet {
   const say = writer({ uq: volts(values.uq), ri: ohms(values.ri), rl: ohms(values.rl), i: amperes(values.i), ukl: volts(values.ukl), ik: amperes(values.ik) });
   const { en, de } = scenario.names;
   const circuit = circuitOf(values);
@@ -846,9 +846,6 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
           },
   ];
   return {
-    id: 'real-source',
-    family: 'B6',
-    title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
     intro: INTRO,
     scenario: scenarioText(scenario, given, say),
     // The battery's parts come with the model chosen in "What is inside the battery?"; until then its frame is a "?".
@@ -908,11 +905,12 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
   };
 }
 
-export const REAL_SOURCE: WorksheetGenerator = {
+export const REAL_SOURCE = defineGenerator({
   id: 'real-source',
   family: 'B6',
   title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
   summary: { en: 'Batteries with an inner resistance: why the voltage drops under load.', de: 'Batterien mit Innenwiderstand: warum die Spannung unter Last sinkt.' },
   given: GIVEN,
+  scenarios: SCENARIOS,
   make: makeRealSource,
-};
+});
