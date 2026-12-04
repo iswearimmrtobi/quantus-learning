@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, ApiError, type Kirchhoff, type LearnerRequest } from '@quantus/api';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { GRID, IDEAL_FIELDS, junctionPoint, SHOWN, toKirchhoffRequest, type EditorElement, type Shown } from '@quantus/circuit/model';
@@ -54,6 +54,8 @@ interface Props {
   draw?: { tool: Tool; onStroke(stroke: { x: number; y: number }[], radius: number): void };
   /** The size of the figure's frame: when it changes, the drawing is fitted to it again. */
   frameSize?: string;
+  /** The names parts are shown under instead of their ids (LaTeX), by id: the learner's. */
+  partNames?: Record<string, string>;
   /** Parts may be moved, changed in their inspector and taken out (Ausprobieren, on a copy). */
   editable?: boolean;
 }
@@ -64,7 +66,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize, editable = false }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize, partNames, editable = false }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -146,6 +148,8 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
     [hover, ownHover, solution, aids.loops, drawing, marked],
   );
 
+  const partName = useCallback((element: EditorElement) => partNames?.[element.id] ?? null, [partNames]);
+
   const flip = (lead: string) => onChange(elements.map((e) => (e.id === lead ? { ...e, reversed: !e.reversed } : e)));
 
   return (
@@ -157,6 +161,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       readOnly={!editable}
       frames={frames}
       onTapFrame={onTapFrame}
+      partName={partName}
       fields={IDEAL_FIELDS}
       // The values at the parts would give the answers away; they show with the working only.
       results={aids.working || values ? solution?.elements : undefined}

@@ -218,6 +218,11 @@ export interface Named {
   symbol: string;
   /** The names it may take when typed, the figure's first (`U_q`, `U_0`); `symbol` alone if not given. */
   names?: string[];
+  /**
+   * The part whose own value it is (a resistor's resistance, a source's voltage), which the figure
+   * then shows under the learner's name; by default the part with the quantity's id, if there is one.
+   */
+  part?: string;
 }
 
 /** The names a quantity may take, the figure's first. */

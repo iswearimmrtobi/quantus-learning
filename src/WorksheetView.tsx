@@ -26,7 +26,7 @@ import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
 import { onFigure, type Variant, type Worksheet } from './worksheet/model';
 import { drawnFrames, DRAW_ID, filledDrawing, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
-import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
+import { aliases, figureNames, learnerNames, partNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { checked, counted, current, FRESH, helpOffered, isDone, layOut, optional, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
@@ -149,6 +149,12 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const aliasKey = JSON.stringify(aliases(figureNames(worksheet), learnerNames(states)));
   const nameAliases = useMemo(() => JSON.parse(aliasKey) as Record<string, string>, [aliasKey]);
   const slots = useMemo(() => slotsOf(layout), [layout]);
+  /** The figure's parts under the learner's names, by the part's id in the figure (theirs once they drew it). */
+  const shownNamesKey = JSON.stringify(
+    Object.fromEntries(Object.entries(partNames(written, learnerNames(states))).map(([part, name]) => [drawnRight?.parts[part] ?? part, name])),
+  );
+  // Kept the same object while no name changes, so the figure's labels stay as they are.
+  const shownNames = useMemo(() => JSON.parse(shownNamesKey) as Record<string, string>, [shownNamesKey]);
   /** From level 3 the figure shows once the learner has drawn the circuit (A27). */
   const toDraw = slots.some((slot) => slot.id === DRAW_ID && slot.station) && !isDone(states[DRAW_ID]);
   /** A27's editor: open from the start while the circuit is still to draw, closed by "Done", opened again from either side. */
@@ -462,6 +468,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               language={language}
               onSolved={solved}
               frameSize={figureSize}
+              partNames={shownNames}
               learner={apart ? undefined : marks.learner}
               drawing={apart ? undefined : marks.drawn}
               wrong={marks.wrong}

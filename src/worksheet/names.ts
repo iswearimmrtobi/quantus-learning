@@ -1,6 +1,7 @@
 import type { StationState } from './state';
-import { plainName } from './lines';
-import type { Worksheet } from './model';
+import { withRightModels } from './answers';
+import { letterOf, plainName } from './lines';
+import type { Named, Worksheet } from './model';
 
 /**
  * The learner's names for quantities (design/exercise-types.md § C Names): a name typed in A5 or
@@ -8,13 +9,36 @@ import type { Worksheet } from './model';
  * of the station that took them, so the sheet's progress keeps them too.
  */
 
+/** The quantities of Gegeben (A5) and Gesucht (A28). */
+const namedOf = (worksheet: Worksheet): Named[] =>
+  [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].flatMap(({ check }) =>
+    check.type === 'assign' ? check.symbols : check.type === 'asked' ? check.quantities : [],
+  );
+
 /** The names the figure gives, by key: the symbols of Gegeben (A5) and Gesucht (A28). */
 export function figureNames(worksheet: Worksheet): Record<string, string> {
   const names: Record<string, string> = {};
-  for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]) {
-    const check = station.check;
-    const named = check.type === 'assign' ? check.symbols : check.type === 'asked' ? check.quantities : [];
-    for (const { id, symbol } of named) names[id] ??= symbol;
+  for (const { id, symbol } of namedOf(worksheet)) names[id] ??= symbol;
+  return names;
+}
+
+/** The letter of a part's own value, by its kind: a resistor's resistance, a source's voltage or current. */
+const OWN: Partial<Record<string, string>> = { resistor: 'R', voltageSource: 'U', currentSource: 'I' };
+
+/**
+ * The names the figure shows its parts under, by the sheet's part id: the learner's name of each
+ * quantity that is a part's own value (`Named.part`, else the part of the quantity's id whose own
+ * value has its letter, a model's part too), such as `R_i` for the inner resistance.
+ */
+export function partNames(worksheet: Worksheet, learner: Record<string, string>): Record<string, string> {
+  const names: Record<string, string> = {};
+  // The parts of the models too, which fill the frames once chosen.
+  const parts = withRightModels(worksheet);
+  for (const named of namedOf(worksheet)) {
+    const name = learner[named.id];
+    if (!name) continue;
+    const part = named.part ?? (parts.some((e) => e.id === named.id && OWN[e.kind] === letterOf(named.symbol)) ? named.id : undefined);
+    if (part) names[part] ??= name;
   }
   return names;
 }
