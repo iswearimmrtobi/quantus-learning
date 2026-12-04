@@ -232,10 +232,14 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 8: Teacher link builder
 
-- [ ] `#/teacher`, linked from the start page footer. The teacher picks a loaded subject → lesson or
+- [x] `#/teacher`, linked from the start page footer. The teacher picks a loaded subject → lesson or
   exam → Gegeben → level → seed (new or own). The page shows a live preview, "copy link" and a QR
   code, built on `teacherLink`.
-- [ ] Add the QR dependency and run `npm run licenses`.
+- [x] Add the QR dependency and run `npm run licenses`.
+  - `uqr` (MIT, no dependencies), drawn as SVG by the page.
+  - A link names the Gegeben variant only when one is chosen: `sheetOf` draws the variant first
+    only when none is named, so naming the drawn one gave another sheet. The worksheet's own
+    teacher link had this bug too.
 
 ## Step 9: Authoring tools, docs, agent skills
 
