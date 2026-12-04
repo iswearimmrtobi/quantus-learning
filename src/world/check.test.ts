@@ -19,3 +19,16 @@ describe.each(WORLD_STYLES)('the %s style keeps the map rules', (style) => {
     expect(bad.length, bad.join(', ')).toBeLessThanOrEqual(SEEDS.length * 0.25);
   });
 });
+
+// Big worlds take a while: a few seeds, every style's scene made once.
+describe('big made-up worlds (40 topics, 4 exams, 2 milestones)', () => {
+  const big = SEEDS.slice(0, 6).map((seed) => fakeWorld({ seed, topics: 40, exams: 4, milestones: 2 }));
+  it.each(['islands', 'trail'] as const)(
+    'have in the %s style no mountain at the sea, and no crossing but at a junction',
+    (style) => {
+      const bad = big.flatMap((input) => problems(makeScene(style, input)).filter((p) => p.kind === 'mountain-at-coast' || p.kind === 'crossing'));
+      expect(bad).toEqual([]);
+    },
+    30_000,
+  );
+});
