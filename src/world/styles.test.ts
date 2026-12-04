@@ -3,9 +3,11 @@ import { ELECTRICAL } from '../subjects';
 import { BUILDS_ON } from '../worksheet/families';
 import { distance } from './geometry';
 import { START } from './layout';
-import { WORLD_STYLES } from './scene';
+import { fakeWorld } from './fake';
+import { clearance, WORLD_STYLES, type PlotScene } from './scene';
 import { worldInput } from './seed';
 import { makeScene } from './styles';
+import { PLOT_CLEAR } from './styles/plot';
 
 describe.each(WORLD_STYLES)('the %s style', (style) => {
   const input = worldInput(ELECTRICAL);
@@ -35,5 +37,32 @@ describe.each(WORLD_STYLES)('the %s style', (style) => {
     for (const n of [...scene.world.nodes, ...scene.world.exams]) expect(inside(n), JSON.stringify(n)).toBe(true);
     for (const w of scene.walks) for (const p of w.points) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
     expect(JSON.stringify(scene)).not.toContain('NaN');
+  });
+});
+
+describe('the plot style', () => {
+  const scenes = [worldInput(ELECTRICAL), ...['p1', 'p2', 'p3'].map((seed) => fakeWorld({ seed, topics: 20, exams: 2, milestones: 2 }))].map(
+    (input) => makeScene('plot', input) as PlotScene,
+  );
+
+  it('has its axes cross at the start, inside the sheet', () => {
+    for (const scene of scenes) {
+      const { axes, paper, start } = scene;
+      expect(axes?.origin).toEqual({ x: start!.x, y: start!.y });
+      expect(axes!.x[0]).toBeGreaterThanOrEqual(paper.x);
+      expect(axes!.x[1]).toBeLessThanOrEqual(paper.x + paper.width);
+    }
+  });
+
+  it('pencils formulas and figures only clear of the walks and the places', () => {
+    for (const scene of scenes) {
+      const places = [...scene.world.nodes, ...scene.world.exams, ...(scene.start ? [scene.start] : [])];
+      const near = clearance(scene.walks, places);
+      expect(scene.formulas.length + scene.figures.length).toBeGreaterThan(0);
+      for (const p of [...scene.formulas, ...scene.figures]) {
+        expect(near.walk(p), JSON.stringify(p)).toBeGreaterThanOrEqual(PLOT_CLEAR.walk);
+        expect(near.place(p), JSON.stringify(p)).toBeGreaterThanOrEqual(PLOT_CLEAR.place);
+      }
+    }
   });
 });

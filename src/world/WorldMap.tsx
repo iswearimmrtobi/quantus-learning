@@ -5,6 +5,7 @@ import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
 import { Signpost, TrailGround, TrailProps } from './TrailArt';
 import { CircuitGround, CircuitProps, Processor } from './CircuitArt';
+import { Intersection, PlotGround, PlotProps, Theorem } from './PlotArt';
 import { drawFog } from './fog';
 import { signOf, type Junction } from './junctions';
 import { route, START } from './layout';
@@ -142,10 +143,11 @@ function Clouds({ scene, place, castles }: { scene: Scene; place: Map<string, Pl
 
 /**
  * Where two walks cross on purpose: on a board a 0 Ω jumper carrying one trace over the other;
- * at sea a buoy; elsewhere a little square with a signpost beside it.
+ * on graph paper an intersection point; at sea a buoy; elsewhere a little square with a signpost beside it.
  */
-function JunctionArt({ j, board }: { j: Junction; board: boolean }) {
-  if (board)
+function JunctionArt({ j, style }: { j: Junction; style: Scene['style'] }) {
+  if (style === 'plot') return <Intersection j={j} />;
+  if (style === 'circuit')
     return (
       <g className="learn-w-jumper" transform={`translate(${j.x.toFixed(1)} ${j.y.toFixed(1)}) rotate(${((j.angle * 180) / Math.PI).toFixed(1)})`}>
         <rect className="learn-w-pad" x="-22" y="-6" width="10" height="12" rx="2" />
@@ -392,6 +394,7 @@ export function WorldMap({
           {scene.style === 'islands' && <IslandGround scene={scene} />}
           {scene.style === 'trail' && <TrailGround scene={scene} />}
           {scene.style === 'circuit' && <CircuitGround scene={scene} label={groupTitle} />}
+          {scene.style === 'plot' && <PlotGround scene={scene} label={groupTitle} />}
           <g className="learn-w-casings">
             {scene.walks.map((w) => (
               <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
@@ -410,16 +413,19 @@ export function WorldMap({
               ))}
           </g>
           {scene.junctions.map((j, i) => (
-            <JunctionArt key={i} j={j} board={scene.style === 'circuit'} />
+            <JunctionArt key={i} j={j} style={scene.style} />
           ))}
           {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
           {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
           {scene.style === 'circuit' && <CircuitProps scene={scene} />}
+          {scene.style === 'plot' && <PlotProps scene={scene} />}
           {world.exams.map((e) => {
             const open = !castles.find((c) => c.id === e.id)?.waiting.length;
             // The castle itself opens its exam as its name below does (the button stays what keyboards and readers use).
             const choose = (event: React.MouseEvent) => (event.stopPropagation(), onChooseExam(chosenExam === e.id ? undefined : e.id));
-            return scene.style === 'circuit' ? <Processor key={e.id} p={e} open={open} onClick={choose} /> : <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
+            if (scene.style === 'circuit') return <Processor key={e.id} p={e} open={open} onClick={choose} />;
+            if (scene.style === 'plot') return <Theorem key={e.id} p={e} open={open} onClick={choose} />;
+            return <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
           })}
         </svg>
         <FogSheet scene={scene} place={place} castles={castles} />

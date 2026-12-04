@@ -3,8 +3,8 @@ import type { Junction } from './junctions';
 import type { Walk, World } from './layout';
 
 /** The world styles: a subject chooses one. */
-export type WorldStyle = 'islands' | 'trail' | 'circuit';
-export const WORLD_STYLES: WorldStyle[] = ['islands', 'trail', 'circuit'];
+export type WorldStyle = 'islands' | 'trail' | 'circuit' | 'plot';
+export const WORLD_STYLES: WorldStyle[] = ['islands', 'trail', 'circuit', 'plot'];
 
 /** A small thing placed on the map: where, how big, and turned how far (radians). */
 export interface Prop extends Point {
@@ -86,7 +86,21 @@ export interface CircuitScene extends SceneBase {
   port: Prop | null;
 }
 
-export type Scene = IslandScene | TrailScene | CircuitScene;
+export interface PlotScene extends SceneBase {
+  style: 'plot';
+  /** The sheet of graph paper. */
+  paper: Box;
+  /** The coordinate axes through the start: how far each reaches, and where its ticks are. */
+  axes: { origin: Point; x: [number, number]; y: [number, number]; ticksX: number[]; ticksY: number[] } | null;
+  /** A set (dashed ellipse) around each milestone's topics, named like M₁. */
+  sets: (Point & { rx: number; ry: number; group: string; name: string })[];
+  /** Formulas pencilled where there is room. */
+  formulas: (Point & { text: string; angle: number })[];
+  /** Small figures: a right triangle (0), a circle with its radius (1), an angle (2), a parabola (3), a tangent (4). */
+  figures: Prop[];
+}
+
+export type Scene = IslandScene | TrailScene | CircuitScene | PlotScene;
 
 /** Places on a grid of `cell` units over `box`, each moved a little at random off its point. */
 export function jitteredGrid(box: Box, cell: number, next: () => number): Point[] {

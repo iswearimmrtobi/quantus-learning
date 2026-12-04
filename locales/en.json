@@ -99,6 +99,7 @@
     "map.start.islands": "Harbour",
     "map.start.trail": "Start",
     "map.start.circuit": "Network port",
+    "map.start.plot": "Origin",
     "map.you": "You are here",
     "map.zoomIn": "Zoom in",
     "map.zoomOut": "Zoom out",

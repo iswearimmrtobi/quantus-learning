@@ -2594,6 +2594,76 @@ body {
   box-shadow: 0 0 16px 3px color-mix(in srgb, var(--learn-green) 70%, transparent);
 }
 
+/* The graph paper: blue squares through the origin, pencil and ink; graphs from topic to topic. */
+:root {
+  --learn-w-paper: light-dark(#fbfaf4, #1c2230);
+  --learn-w-paper-shadow: light-dark(rgb(40 50 70 / 0.18), rgb(0 0 0 / 0.45));
+  --learn-w-square: light-dark(rgb(70 130 200 / 0.16), rgb(120 160 220 / 0.1));
+  --learn-w-square-major: light-dark(rgb(70 130 200 / 0.32), rgb(120 160 220 / 0.22));
+  --learn-w-margin: light-dark(rgb(220 70 70 / 0.5), rgb(230 100 100 / 0.35));
+  --learn-w-pencil: light-dark(#6d7079, #9aa1ad);
+  --learn-w-ink: light-dark(#1f4fa8, #8db8ff);
+  --learn-w-ink-lit: light-dark(#0b6bd6, #b7d4ff);
+}
+.learn-world-plot .learn-world-view { background: light-dark(#e3e6ea, #10141c); }
+.learn-w-sheet { fill: var(--learn-w-paper); }
+.learn-w-sheet-shadow { fill: var(--learn-w-paper-shadow); }
+.learn-w-square-line { fill: none; stroke: var(--learn-w-square); stroke-width: 1; }
+.learn-w-square-major { fill: none; stroke: var(--learn-w-square-major); stroke-width: 1.5; }
+.learn-w-margin { stroke: var(--learn-w-margin); stroke-width: 2; }
+.learn-w-axis { stroke: var(--learn-w-pencil); stroke-width: 2; fill: none; }
+.learn-w-arrowhead { fill: var(--learn-w-pencil); }
+.learn-w-tick { font: 13px 'Barlow Semi Condensed', system-ui, sans-serif; fill: var(--learn-w-pencil); }
+.learn-w-axis-name { font: italic 20px 'Times New Roman', Georgia, serif; fill: var(--learn-w-pencil); }
+.learn-w-set-outline { fill: var(--learn-w-ink); fill-opacity: 0.04; stroke: var(--learn-w-ink); stroke-width: 2; stroke-dasharray: 12 7; opacity: 0.55; }
+.learn-w-set-name { font: italic 600 20px 'Times New Roman', Georgia, serif; fill: var(--learn-w-ink); opacity: 0.8; }
+.learn-w-formula { font: italic 17px 'Times New Roman', Georgia, serif; fill: var(--learn-w-pencil); opacity: 0.75; }
+.learn-w-exponent { font-size: 12px; }
+.learn-w-figure { fill: none; stroke: var(--learn-w-pencil); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.7; }
+.learn-w-figure-faint { opacity: 0.5; }
+.learn-w-figure-dot { fill: var(--learn-w-pencil); stroke: none; }
+.learn-w-figure-name { font: italic 13px 'Times New Roman', Georgia, serif; fill: var(--learn-w-pencil); stroke: none; }
+.learn-w-point-ring { fill: none; stroke: var(--learn-w-pencil); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.6; }
+.learn-w-point-cross { stroke: var(--learn-w-ink); stroke-width: 2.5; stroke-linecap: round; }
+.learn-w-intersection-ring { fill: var(--learn-w-paper); stroke: var(--learn-w-ink); stroke-width: 2; }
+.learn-w-intersection-dot { fill: var(--learn-w-ink); }
+.learn-w-theorem { cursor: pointer; }
+.learn-w-theorem-card { fill: var(--learn-w-paper); stroke: var(--learn-w-pencil); stroke-width: 2; }
+.learn-w-theorem-head { fill: var(--learn-w-pencil); opacity: 0.35; }
+.learn-w-theorem-lines { stroke: var(--learn-w-pencil); stroke-width: 2; stroke-linecap: round; opacity: 0.5; }
+.learn-w-qed { fill: none; stroke: var(--learn-w-pencil); stroke-width: 2; }
+.learn-w-theorem.learn-is-open .learn-w-theorem-card { stroke: var(--learn-w-ink); }
+.learn-w-theorem.learn-is-open .learn-w-theorem-head { fill: var(--learn-w-ink); opacity: 0.8; }
+.learn-w-theorem.learn-is-open .learn-w-qed { fill: var(--learn-w-ink-lit); stroke: var(--learn-w-ink-lit); stroke-width: 6; stroke-opacity: 0.3; }
+.learn-world-plot .learn-w-walk {
+  stroke: var(--learn-w-pencil);
+  stroke-width: 2.5;
+  stroke-dasharray: 8 6;
+  opacity: 0.8;
+}
+.learn-world-plot .learn-w-walk.learn-is-done {
+  stroke: var(--learn-w-ink);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.learn-world-plot .learn-w-flow {
+  display: inline;
+  fill: none;
+  stroke: var(--learn-w-ink-lit);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 60;
+  animation: learn-w-trace 2.4s linear infinite;
+}
+@keyframes learn-w-trace {
+  to { stroke-dashoffset: -60.1; }
+}
+.learn-world-plot .learn-w-cloud { opacity: 0.7; }
+.learn-world-plot .learn-w-cloud-stop { stop-color: light-dark(#eef0f3, #161b25); }
+.learn-world-plot .learn-world-fog { color: light-dark(#e9ecf0, #121722); }
+.learn-world-plot .learn-w-cloud.learn-is-clear { opacity: 0; }
+
 /* The walks: dashed footprints, drawn on once the topic they come from is done. */
 .learn-w-walk {
   fill: none;
@@ -3048,6 +3118,7 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .learn-world-circuit .learn-w-flow,
+  .learn-world-plot .learn-w-flow,
   .learn-w-cloud circle,
   .learn-world-token span,
   .learn-w-castle.learn-is-open .learn-w-banner,
