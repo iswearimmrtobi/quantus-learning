@@ -1,6 +1,6 @@
+import { makeSheet } from './worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadProgress, saveProgress, EMPTY_PROGRESS } from './progress';
-import { Random } from './generate/random';
 import { resetSheets, solvedState, wrongState } from './testing';
 import { drawStation, type DrawnCircuit } from './worksheet/draw';
 import { withRightModels } from './worksheet/answers';
@@ -17,7 +17,7 @@ const local = (text: { en: string }) => text.en;
 
 describe('test tools', () => {
   it('solves A27 with the sheet\'s own circuit and frames, its parts paired with themselves', () => {
-    const worksheet = LINE.make(new Random('t'), 'cable');
+    const worksheet = makeSheet(LINE, 't', 'cable');
     const state = solvedState(drawStation(worksheet), worksheet, FRESH, local);
     expect(state.solved).toBe(true);
     expect(state.verdict).toEqual({ kind: 'right', names: {}, parts: {}, points: {} });

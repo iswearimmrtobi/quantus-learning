@@ -1,13 +1,13 @@
+import { makeExam } from '../worksheet/sheet';
 import { describe, expect, it } from 'vitest';
 import { MOTORHOME } from '../exams/motorhome';
-import { Random } from '../generate/random';
 import { ends } from '@quantus/circuit/model';
 import { onPath, wirePoints } from '@quantus/schematic/geometry';
 import { DRAW_ID, drawStation, type DrawnCircuit } from '../worksheet/draw';
 import { FRESH, type StationState } from '../worksheet/state';
 import { carriedOver, startDrawing } from './start';
 
-const exam = MOTORHOME.make(new Random('start'));
+const exam = makeExam(MOTORHOME, 'start');
 const mine: DrawnCircuit = {
   elements: [{ id: 'U1', kind: 'voltageSource', x: 0, y: 0, rotation: 0, u: '12V' }],
   frames: [{ id: 'F1', label: 'Bordbatterie', members: ['U1'], terminals: [] }],

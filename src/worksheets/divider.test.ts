@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { curveAt, solveChanged, valueOf } from '../check';
 import { Random } from '../generate/random';
@@ -64,5 +65,5 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B8 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(DIVIDER.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(DIVIDER, 'phone', given)));
 });

@@ -1,8 +1,8 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { checkStation, ruleOf, solveChanged, valueOf, type Context } from '../check';
-import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { frameSpan } from '../useFigureMarks';
 import { withRightModels } from '../worksheet/answers';
@@ -28,7 +28,7 @@ const quantityOf = (solution: Kirchhoff, shorted: Kirchhoff, symbol: string) =>
 describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
   it('gives in the text the values of the circuit it solves', async () => {
     for (const seed of SEEDS) {
-      const worksheet = REAL_SOURCE.make(new Random(seed), given);
+      const worksheet = makeSheet(REAL_SOURCE, seed, given);
       const elements = withRightModels(worksheet);
       const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
       const shorted = (await solveChanged(elements, [{ part: 'RL', set: { r: '0\\Omega' } }]))!;
@@ -45,7 +45,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
 
   it('keeps the values in the ranges of a real battery', async () => {
     for (const seed of SEEDS) {
-      const worksheet = REAL_SOURCE.make(new Random(seed), given);
+      const worksheet = makeSheet(REAL_SOURCE, seed, given);
       const solution = await api.solveKirchhoff(toKirchhoffRequest(withRightModels(worksheet)));
       const number = (part: string, quantity: 'voltage' | 'current') => Math.abs(Number(valueOf(solution, part, quantity)!.value));
       // The battery keeps more than 60 % of its voltage under load, and loses some.
@@ -58,7 +58,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
 
   it('takes the engine’s arrows as the learner’s (A2), and their loop rule through the battery and the load (A8)', async () => {
     for (const seed of SEEDS.slice(0, 6)) {
-      const worksheet = REAL_SOURCE.make(new Random(seed), given);
+      const worksheet = makeSheet(REAL_SOURCE, seed, given);
       const elements = withRightModels(worksheet);
       const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
       const model = worksheet.parts[0].stations.find((s) => s.id === 'model')!;
@@ -81,10 +81,10 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B6 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(REAL_SOURCE.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(REAL_SOURCE, 'phone', given)));
 
   it('draws different tasks from different seeds', () => {
-    const tasks = new Set(SEEDS.map((seed) => JSON.stringify(REAL_SOURCE.make(new Random(seed), given).scenario)));
+    const tasks = new Set(SEEDS.map((seed) => JSON.stringify(makeSheet(REAL_SOURCE, seed, given).scenario)));
     expect(tasks.size).toBeGreaterThan(SEEDS.length / 2);
   });
 });

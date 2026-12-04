@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../check';
 import { Random } from '../generate/random';
@@ -24,7 +25,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B0 given %s', (given) => {
 
   it('shows a closed loop as the circuit that works, an open one and a shorted load as the ones that do not', () => {
     for (const seed of SEEDS) {
-      const worksheet = CIRCUIT.make(new Random(seed), given);
+      const worksheet = makeSheet(CIRCUIT, seed, given);
       const closed = worksheet.parts.flatMap((p) => p.stations).find((s) => s.id === 'closed')!;
       if (closed.check.type !== 'choice') throw new Error('No choice "closed".');
       const picture = (id: string) => closed.check.type === 'choice' && closed.check.options.find((o) => o.id === id)!.picture!;
@@ -37,14 +38,14 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B0 given %s', (given) => {
   });
 
   it('asks nothing of Ohm’s law, power or energy', () => {
-    const worksheet = CIRCUIT.make(new Random('b0'), given);
+    const worksheet = makeSheet(CIRCUIT, 'b0', given);
     for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]) {
       if (station.check.type === 'value') expect(['voltage', 'current'], station.id).toContain(station.check.quantity);
       expect(station.cards ?? [], station.id).not.toContain('ohm');
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(CIRCUIT.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(CIRCUIT, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

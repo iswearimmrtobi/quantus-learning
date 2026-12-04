@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
@@ -87,11 +88,11 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B10 given %s', (given) => {
   });
 
   it('draws different tasks from different seeds', () => {
-    const tasks = new Set(SEEDS.map((seed) => KIRCHHOFF.make(new Random(seed), given).scenario.en));
+    const tasks = new Set(SEEDS.map((seed) => makeSheet(KIRCHHOFF, seed, given).scenario.en));
     expect(tasks.size).toBeGreaterThan(SEEDS.length / 2);
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(KIRCHHOFF.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(KIRCHHOFF, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

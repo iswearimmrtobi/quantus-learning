@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { expectedOf, solveChanged, valueOf } from '../check';
@@ -73,7 +74,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B3 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(LINE.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(LINE, 'phone', given)));
 });
 
 it('A27: a core of material, length and cross-section is drawn as a resistor, with a rounded value or none, and framed', async () => {

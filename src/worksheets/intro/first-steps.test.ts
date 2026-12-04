@@ -1,6 +1,6 @@
+import { makeSheet } from '../../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../../check';
-import { Random } from '../../generate/random';
 import { loadEngineForTests } from '../../test/engine';
 import { learningPath } from '../../worksheet/path';
 import { EMPTY_PROGRESS } from '../../progress';
@@ -23,9 +23,9 @@ describe('T1 First steps', () => {
     }
   });
 
-  it('shows at level 1, whatever the setting', () => expect(FIRST_STEPS.make(new Random('x'), 'any').level).toBe(1));
+  it('shows at level 1, whatever the setting', () => expect(makeSheet(FIRST_STEPS, 'x', 'any').level).toBe(1));
 
-  it('loses no station on a phone', () => expectAllOnPhone(FIRST_STEPS.make(new Random('phone'), 'any')));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(FIRST_STEPS, 'phone', 'any')));
 
   it('is what the path suggests first while nothing is done, and not once a family is', () => {
     expect(learningPath(EMPTY_PROGRESS, LESSONS)[0]).toEqual({ kind: 'next', lesson: FIRST_STEPS.id });

@@ -1,9 +1,10 @@
+import { makeExam, sheetOf } from './worksheet/sheet';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
-import { newSeed, Random } from './generate/random';
+import { newSeed } from './generate/random';
 import { LessonList } from './LessonList';
 import { subjectOf } from './subjects';
 import { sheetKey, useProgress } from './progress';
@@ -81,15 +82,10 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   }, [generator, examGenerator, route, replace, progress]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
-  const drawn = useMemo(() => {
-    if (!generator || !seed) return undefined;
-    const random = new Random(seed);
-    const given = random.pick(generator.given).id;
-    return { given, worksheet: generator.make(random, chosen ?? given) };
-  }, [generator, seed, chosen]);
+  const drawn = useMemo(() => (generator && seed ? sheetOf(generator, seed, chosen ?? undefined) : undefined), [generator, seed, chosen]);
   const worksheet = drawn?.worksheet;
   /** The exam drawn from the seed. */
-  const exam = useMemo(() => (examGenerator && seed ? examGenerator.make(new Random(seed)) : undefined), [examGenerator, seed]);
+  const exam = useMemo(() => (examGenerator && seed ? makeExam(examGenerator, seed) : undefined), [examGenerator, seed]);
   // A link that fixes the level brings its aids, not the learner's own.
   const fixed: { level?: Level; aids?: Aids } = route.kind !== 'lessons' ? route : {};
   // A lesson of the Einführung has its own level; a link that fixes one still wins.

@@ -1,11 +1,11 @@
+import { makeSheet } from '../../worksheet/sheet';
 import { describe, expect, it } from 'vitest';
-import { Random } from '../../generate/random';
 import { DRAW_ID } from '../../worksheet/draw';
 import { layOut, slotsOf, viewOf } from '../../worksheet/state';
 import { INTRODUCTION } from '..';
 
 describe.each(INTRODUCTION.map((l) => [l.id, l] as const))('%s spotlights', (_, lesson) => {
-  const worksheet = lesson.make(new Random('spots'), lesson.given[0].id);
+  const worksheet = makeSheet(lesson, 'spots', lesson.given[0].id);
   const ids = slotsOf(layOut(worksheet, 'desktop', viewOf(worksheet.level!))).map((slot) => slot.id);
 
   it('light up stations the sheet shows, each with something to say in both languages', () => {

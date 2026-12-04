@@ -1,9 +1,9 @@
+import { makeExam } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { check, rounded, valueOf, type Context } from '../check';
 import { carriedChanges } from '../exam/carried';
-import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { withRightModels } from '../worksheet/answers';
 import type { ValueCheck, Worksheet } from '../worksheet/model';
@@ -29,7 +29,7 @@ const valueCheck = (worksheet: Worksheet, id: string) => station(worksheet, id).
 
 describe('Wohnmobil', () => {
   it('has the parts a) to e), from the families it names', () => {
-    const exam = MOTORHOME.make(new Random('1'));
+    const exam = makeExam(MOTORHOME, '1');
     expect(exam.parts.map((p) => p.letter)).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(exam.parts.map((p) => p.worksheet.family)).toEqual(MOTORHOME.families);
     expect(examWaitsFor(MOTORHOME.families, new Set(), WORKSHEETS)).toEqual(MOTORHOME.families);
@@ -37,7 +37,7 @@ describe('Wohnmobil', () => {
 
   it('asks in each part’s Gesucht only what its task asks', () => {
     for (const seed of SEEDS) {
-      const parts = MOTORHOME.make(new Random(seed)).parts;
+      const parts = makeExam(MOTORHOME, seed).parts;
       const asked = parts.map((p) => {
         const check = station(p.worksheet, 'asked').check;
         return check.type === 'asked' ? check.quantities.map((q) => q.id) : [];
@@ -48,7 +48,7 @@ describe('Wohnmobil', () => {
 
   it('has b) ask the drop across both cores of the cable', async () => {
     for (const seed of SEEDS) {
-      const b = MOTORHOME.make(new Random(seed)).parts[1].worksheet;
+      const b = makeExam(MOTORHOME, seed).parts[1].worksheet;
       const { elements, solution } = await solve(b);
       const context: Context = { elements, solution, others: [], aliases: {}, carried: null };
       const core = valueOf(solution, CORES[0], 'voltage')!;
@@ -59,12 +59,12 @@ describe('Wohnmobil', () => {
   });
 
   it('draws the same exam from the same seed', () => {
-    expect(MOTORHOME.make(new Random('same'))).toEqual(MOTORHOME.make(new Random('same')));
+    expect(makeExam(MOTORHOME, 'same')).toEqual(makeExam(MOTORHOME, 'same'));
   });
 
   it('carries the battery of a) into b) and e), and the fridge and its cable of b) into e), as they are', async () => {
     for (const seed of SEEDS) {
-      const [a, b, , , e] = MOTORHOME.make(new Random(seed)).parts.map((p) => p.worksheet);
+      const [a, b, , , e] = makeExam(MOTORHOME, seed).parts.map((p) => p.worksheet);
       const [sa, sb, se] = [await solve(a), await solve(b), await solve(e)];
       const resistance = async (s: typeof sa, part: string) => (await api.evaluate(valueOf(s.solution, part, 'resistance')!.result!)).value;
       expect(await resistance(sb, 'Ri'), seed).toBe(await resistance(sa, 'Ri'));
@@ -78,7 +78,7 @@ describe('Wohnmobil', () => {
 
   it('has e) mark the junctions, loops and arrows before the currents, the fridge’s branch with its cable', async () => {
     for (const seed of SEEDS) {
-      const e = MOTORHOME.make(new Random(seed)).parts[4].worksheet;
+      const e = makeExam(MOTORHOME, seed).parts[4].worksheet;
       const ids = e.parts.flatMap((p) => p.stations).map((s) => s.id);
       expect(ids.slice(0, 5), seed).toEqual(['given', 'asked', 'junctions', 'loops', 'arrows']);
       const { solution } = await solve(e);
@@ -90,7 +90,7 @@ describe('Wohnmobil', () => {
 
   it('takes a later result worked out from the learner’s own wrong one of a) (Folgefehler)', async () => {
     for (const seed of SEEDS.slice(0, 4)) {
-      const exam = MOTORHOME.make(new Random(seed));
+      const exam = makeExam(MOTORHOME, seed);
       const [a, b, , , e] = exam.parts.map((p) => p.worksheet);
       const { solution } = await solve(a);
       // The learner gets R_i and R_L of a) 20 % too large.
@@ -120,7 +120,7 @@ describe('Wohnmobil', () => {
 
   it('names in b) and e) the part the carried values come from, and gives no value for them', () => {
     for (const seed of SEEDS) {
-      const [, b, , , e] = MOTORHOME.make(new Random(seed)).parts;
+      const [, b, , , e] = makeExam(MOTORHOME, seed).parts;
       expect(b.worksheet.scenario.de, seed).toContain('$R_i$ aus a)');
       expect(e.worksheet.scenario.de, seed).toContain('$R_2$ aus a)');
       expect(e.worksheet.scenario.de, seed).toContain('$R_3$ aus b)');

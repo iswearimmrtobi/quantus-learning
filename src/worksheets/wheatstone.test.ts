@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { check, curveAt, solveChanged, tendencies, valueOf } from '../check';
@@ -89,7 +90,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B11 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(WHEATSTONE.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(WHEATSTONE, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

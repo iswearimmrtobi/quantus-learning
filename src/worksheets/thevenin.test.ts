@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { checkStation, expectedOf, type Context } from '../check';
@@ -85,7 +86,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B12 given %s', (given) => {
 
   it('orders the method as written, and starts out of order', () => {
     for (const seed of SEEDS) {
-      const order = THEVENIN.make(new Random(seed), given).parts.flatMap((p) => p.stations).find((s) => s.id === 'order')!;
+      const order = makeSheet(THEVENIN, seed, given).parts.flatMap((p) => p.stations).find((s) => s.id === 'order')!;
       if (order.check.type !== 'order') throw new Error('No A23 station.');
       expect(checkOrder(order.check, order.check.steps.map((s) => s.id))).toEqual({ kind: 'right' });
       expect(checkOrder(order.check, order.check.start).kind).not.toBe('right');
@@ -93,12 +94,12 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B12 given %s', (given) => {
   });
 
   it('names A and B on the network’s frame', () => {
-    const worksheet = THEVENIN.make(new Random('frame'), given);
+    const worksheet = makeSheet(THEVENIN, 'frame', given);
     expect(worksheet.frames[0].terminals.map((t) => t.name)).toEqual(['A', 'B']);
     expect(worksheet.frames[0].members).not.toContain('RL');
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(THEVENIN.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(THEVENIN, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

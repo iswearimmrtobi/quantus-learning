@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '../check';
 import { Random } from '../generate/random';
@@ -32,7 +33,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
 
   it('asks the one of U, I, R the text does not give, and nothing of power or energy', () => {
     for (const seed of SEEDS) {
-      const worksheet = OHM_LAW.make(new Random(seed), given);
+      const worksheet = makeSheet(OHM_LAW, seed, given);
       const stations = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
       const asked = stations.find((s) => s.id === 'asked')!.check;
       if (asked.type !== 'asked') throw new Error('No A28 station "asked".');
@@ -49,7 +50,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(OHM_LAW.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(OHM_LAW, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

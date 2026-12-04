@@ -1,7 +1,7 @@
+import { makeSheet } from '../worksheet/sheet';
 import { expect } from 'vitest';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
-import { Random } from '../generate/random';
 import { withRightModels } from '../worksheet/answers';
 import { checkDrawing, checkGiven, expectedOf } from '../check';
 import { filledDrawing, renameParts, VALUES, type DrawnCircuit } from '../worksheet/draw';
@@ -13,7 +13,7 @@ import { layOut, slotsOf, viewOf } from '../worksheet/state';
 
 /** The worksheet a seed draws in a variant, with its circuit as solved once every model is right. */
 export async function drawnAndSolved(generator: WorksheetGenerator, seed: string, given: string) {
-  const worksheet = generator.make(new Random(seed), given);
+  const worksheet = makeSheet(generator, seed, given);
   const elements = withRightModels(worksheet);
   const solution = await api.solveKirchhoff(toKirchhoffRequest(elements));
   expect(solution.error, seed).toBeFalsy();

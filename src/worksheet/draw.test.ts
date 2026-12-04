@@ -1,7 +1,7 @@
+import { makeSheet } from './sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
 import { checkDrawing } from '../check';
-import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import { REAL_SOURCE } from '../worksheets/real-source';
 import { drawnFrames, drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
@@ -9,7 +9,7 @@ import type { Check, Station } from './model';
 
 beforeAll(loadEngineForTests);
 
-const worksheet = REAL_SOURCE.make(new Random('1'), 'source');
+const worksheet = makeSheet(REAL_SOURCE, '1', 'source');
 const wanted = drawStation(worksheet).check as Check & { type: 'draw' };
 
 /** The reference circuit moved elsewhere on the grid, its parts renamed by `names`, its frames labelled in German. */
@@ -67,7 +67,7 @@ describe('A27 checkDrawing', () => {
 });
 
 describe('A27 with parts the text gives no value for', () => {
-  const sheet = REAL_SOURCE.make(new Random('1'), 'terminal');
+  const sheet = makeSheet(REAL_SOURCE, '1', 'terminal');
   const check = drawStation(sheet).check as Check & { type: 'draw' };
 
   it('takes them drawn without a value', async () => {

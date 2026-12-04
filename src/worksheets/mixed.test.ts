@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { changed, check, equivalentOf, valueOf } from '../check';
 import { Random } from '../generate/random';
@@ -60,7 +61,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B7 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(MIXED.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(MIXED, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

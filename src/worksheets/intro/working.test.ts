@@ -1,6 +1,6 @@
+import { makeSheet } from '../../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { faultFits } from '../../check';
-import { Random } from '../../generate/random';
 import { loadEngineForTests } from '../../test/engine';
 import { withRightModels } from '../../worksheet/answers';
 import { drawnAndSolved, expectAllOnPhone } from '../family-tests';
@@ -17,7 +17,7 @@ describe('T4 Working with the circuit', () => {
 
   it('has one lamp only whose failure gives the reading', async () => {
     for (const seed of SEEDS) {
-      const worksheet = WORKING.make(new Random(seed), 'any');
+      const worksheet = makeSheet(WORKING, seed, 'any');
       const station = worksheet.parts[1].stations[0];
       if (station.check.type !== 'fault') throw new Error('No A17 station.');
       const elements = withRightModels(worksheet);
@@ -25,5 +25,5 @@ describe('T4 Working with the circuit', () => {
     }
   });
 
-  it('keeps every station on a phone', () => expectAllOnPhone(WORKING.make(new Random('phone'), 'any')));
+  it('keeps every station on a phone', () => expectAllOnPhone(makeSheet(WORKING, 'phone', 'any')));
 });

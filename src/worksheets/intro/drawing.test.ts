@@ -1,5 +1,5 @@
+import { makeSheet } from '../../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { Random } from '../../generate/random';
 import { loadEngineForTests } from '../../test/engine';
 import { layOut, slotsOf, viewOf } from '../../worksheet/state';
 import { drawnAndSolved, expectLevelsRight } from '../family-tests';
@@ -18,7 +18,7 @@ describe('T5 Drawing a circuit', () => {
   });
 
   it('starts with the drawing at its level 3 on a desktop, and gives the figure on a phone', () => {
-    const worksheet = DRAWING.make(new Random('x'), 'any');
+    const worksheet = makeSheet(DRAWING, 'x', 'any');
     const view = viewOf(worksheet.level!);
     expect(slotsOf(layOut(worksheet, 'desktop', view))[0].station?.kind).toBe('A27');
     expect(slotsOf(layOut(worksheet, 'phone', view)).map((slot) => slot.station?.kind)).toEqual([undefined, 'A10', 'A10']);

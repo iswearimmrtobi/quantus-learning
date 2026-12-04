@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api, type CircuitValue } from '@quantus/api';
 import { valueOf } from '../check';
@@ -66,7 +67,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
   });
 
   it('builds the chain again where one part is open, on a desktop; chooses it elsewhere', () => {
-    const sheets = SEEDS.map((seed) => SERIES.make(new Random(seed), given));
+    const sheets = SEEDS.map((seed) => makeSheet(SERIES, seed, given));
     const built = sheets.filter((w) => w.parts.some((p) => p.stations.some((s) => s.id === 'build')));
     expect(built.length).toBeGreaterThan(0);
     for (const worksheet of built) {
@@ -76,7 +77,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
     }
   });
 
-  it('loses no station on a phone', () => expectAllOnPhone(SERIES.make(new Random('phone'), given)));
+  it('loses no station on a phone', () => expectAllOnPhone(makeSheet(SERIES, 'phone', given)));
 });
 
 it('draws every scenario from some seed', () => {

@@ -1,8 +1,8 @@
+import { makeExam, makeSheet } from '../worksheet/sheet';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { checkBuild, curveAt, expectedOf, tendencies, type Context } from '../check';
-import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
 import type { Localized } from '../texts';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
@@ -45,8 +45,8 @@ const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 
 /** Every worksheet drawn from the seeds, in every variant of what is given, and every part of every exam. */
 const DRAWN = [
-  ...LESSONS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, g.make(new Random(seed), v.id)] as const))),
-  ...EXAMS.flatMap((e) => SEEDS.flatMap((seed) => e.make(new Random(seed)).parts.map((p) => [`exam ${e.id} ?seed=${seed} ${p.letter})`, p.worksheet] as const))),
+  ...LESSONS.flatMap((g) => g.given.flatMap((v) => SEEDS.map((seed) => [`${g.id} ?seed=${seed}&given=${v.id}`, makeSheet(g, seed, v.id)] as const))),
+  ...EXAMS.flatMap((e) => SEEDS.flatMap((seed) => makeExam(e, seed).parts.map((p) => [`exam ${e.id} ?seed=${seed} ${p.letter})`, p.worksheet] as const))),
 ];
 
 describe.each(DRAWN)('%s', (_, worksheet) => {
@@ -242,7 +242,7 @@ it('lists the Einführung in its order, T1 first, with ids of its own', () => {
 describe.each(LESSONS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator) => {
   it('draws the same task from the same seed', () => {
     for (const { id } of generator.given)
-      for (const seed of SEEDS) expect(JSON.stringify(generator.make(new Random(seed), id)), seed).toBe(JSON.stringify(generator.make(new Random(seed), id)));
+      for (const seed of SEEDS) expect(JSON.stringify(makeSheet(generator, seed, id)), seed).toBe(JSON.stringify(makeSheet(generator, seed, id)));
   });
 
   it('names every variant of what is given in English and German, each once', () => {

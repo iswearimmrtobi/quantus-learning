@@ -1,3 +1,4 @@
+import { makeSheet } from '../worksheet/sheet';
 import { describe, expect, it } from 'vitest';
 import { Random } from '../generate/random';
 import type { Worksheet } from '../worksheet/model';
@@ -20,7 +21,7 @@ describe('Gemischte Übung', () => {
   describe.each(WORKSHEETS.map((w) => [w.family, w] as const))('from %s', (_, lesson) => {
     it('keeps a few stations, what they build on, and the models of the figure', () => {
       for (const seed of SEEDS) {
-        const full = lesson.make(new Random(seed), lesson.given[0].id);
+        const full = makeSheet(lesson, seed, lesson.given[0].id);
         const sheet = practice([lesson]).make(new Random(seed), 'any');
         const kept = stationsOf(sheet);
         const ids = kept.map((s) => s.id);
