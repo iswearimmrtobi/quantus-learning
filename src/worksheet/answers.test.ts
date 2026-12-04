@@ -85,6 +85,14 @@ describe('concept question (A6)', () => {
 });
 
 describe('answerFor', () => {
+  it('starts a drawing from the draft kept, else from the drawing it goes on from', () => {
+    const start = { elements: [{ id: 'U1', kind: 'voltageSource' as const, x: 0, y: 0, rotation: 0 }], frames: [] };
+    const draft = { elements: [...start.elements, { id: 'R1', kind: 'resistor' as const, x: 60, y: 0, rotation: 0 }], frames: [] };
+    const check = { type: 'draw' as const, circuit: [], frames: [], palette: [], start };
+    expect(answerFor(check, null)).toBe(start);
+    expect(answerFor(check, draft)).toBe(draft);
+  });
+
   it('keeps a saved answer of the kind the check takes, else starts empty', () => {
     const typed = { type: 'given' as const, items: [] };
     expect(answerFor(typed, ['U = 1V'])).toEqual(['U = 1V']);

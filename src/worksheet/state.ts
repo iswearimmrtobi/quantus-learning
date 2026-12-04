@@ -16,6 +16,11 @@ export interface StationState {
   solutionShown: boolean;
   /** The warnings the right answer carried; none if not there (saved before warnings). */
   warnings?: number;
+  /**
+   * A circuit drawn or built (A27, A15) but not checked yet: kept with the sheet, so it is there
+   * again when the learner comes back, as from another part of an exam.
+   */
+  draft?: Answer;
 }
 
 export const FRESH: StationState = { tries: 0, hints: 0, answer: null, verdict: null, solved: false, solutionShown: false };
@@ -159,12 +164,15 @@ export function statusOf(slot: Slot, slots: Slot[], states: Record<string, Stati
 export const solutionOffered = (state: StationState) => state.hints >= 3 || state.tries >= 3;
 
 /** The state after `answer` was checked. */
+/** `state` with `answer` checked as `verdict`; a draft goes, the answer checked stands in its place. */
 export function checked(state: StationState, answer: Answer, verdict: Verdict): StationState {
   // What could not be read, or not yet be checked, is no try.
   const wrong = verdict.kind !== 'right' && verdict.kind !== 'unreadable' && verdict.kind !== 'waiting';
   const right = verdict.kind === 'right' && !state.solved;
+  // The answer checked is the one kept now.
+  const { draft: _draft, ...rest } = state;
   return {
-    ...state,
+    ...rest,
     answer,
     verdict,
     tries: state.tries + (wrong ? 1 : 0),
@@ -177,3 +185,6 @@ export function checked(state: StationState, answer: Answer, verdict: Verdict): 
 export function current(slots: Slot[], states: Record<string, StationState>): Slot | undefined {
   return slots.find((slot) => !optional(slot.station) && statusOf(slot, slots, states) === 'open');
 }
+
+/** The circuits drawn or built, kept as a draft until checked; other answers stay with their card. */
+export const keepsDraft = (check: { type: string }) => check.type === 'draw' || check.type === 'build';

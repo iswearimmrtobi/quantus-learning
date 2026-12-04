@@ -159,6 +159,13 @@ describe('tries and hints', () => {
     expect(state).toMatchObject({ tries: 2, solved: true, answer: '2V' });
   });
 
+  it('keeps a circuit drawn as a draft until it is checked', () => {
+    const drawn = { elements: [], frames: [] };
+    const state = checked({ ...FRESH, draft: drawn }, drawn, { kind: 'wrong' });
+    expect(state.draft).toBeUndefined();
+    expect(state.answer).toBe(drawn);
+  });
+
   it('keeps the warnings a right answer carried', () => {
     const state = checked(FRESH, ['U_0 = 12V'], { kind: 'right', warnings: [{ kind: 'otherName', name: 'U_0', usual: 'U_q' }] });
     expect(state).toMatchObject({ solved: true, warnings: 1 });

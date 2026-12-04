@@ -306,6 +306,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       next={openId !== slot.id && current(slots, states)?.id === slot.id}
       onToggle={() => setUnfolded(openId === slot.id ? null : slot.id)}
       editor={slot.id === DRAW_ID ? { open: drawOpen && toDraw, onOpen: setDrawOpen } : undefined}
+      // Kept with the sheet, without what a step of the learner resets (`update`): the figure stays as it is.
+      onDraft={(draft) => setStates((all) => ({ ...all, [slot.id]: { ...(all[slot.id] ?? FRESH), draft } }))}
       onChecked={(answer, verdict) => {
         update(slot.id, (state) => checked(state, answer, verdict));
         // Right, the station stays open to show its feedback; the next one is marked until the learner opens it.

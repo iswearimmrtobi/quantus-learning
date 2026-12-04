@@ -10,7 +10,7 @@ import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
 import { answerFor, changesOf, ready } from './worksheet/answers';
 import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
-import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
+import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 import { clipsOf } from './clips';
 import { ClipPlayer } from './ClipPlayer';
 
@@ -49,6 +49,8 @@ interface Props {
   onToggle(): void;
   /** A27: its editor open or closed, kept by the sheet. */
   editor?: { open: boolean; onOpen(open: boolean): void };
+  /** A circuit drawn or built changed, before it is checked: the sheet keeps it (`StationState.draft`). */
+  onDraft?(answer: Answer): void;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -131,7 +133,7 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
  * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
  * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, next, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, next, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor, onDraft }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
@@ -142,7 +144,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
     if (open && !wasOpen.current) card.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     wasOpen.current = open;
   }, [open]);
-  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.answer) : '');
+  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.draft ?? state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);
@@ -258,6 +260,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           onAnswer={(next) => {
             setAnswer(next);
             setShown(null);
+            if (keepsDraft(station.check)) onDraft?.(next);
           }}
           disabled={locked || done}
           context={context}
