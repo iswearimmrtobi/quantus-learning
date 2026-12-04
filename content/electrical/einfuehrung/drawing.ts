@@ -1,9 +1,9 @@
 import { loop, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
-import { PLACEHOLDER } from '../common';
 import { writer } from '@sdk/text';
 
 /**
@@ -70,16 +70,14 @@ export function makeDrawing(random: Random): Worksheet {
           de: 'Sobald die Zeichnung stimmt, geht das Arbeitsblatt in ihr weiter, mit deinen Namen.',
         },
         stations: [
-          {
+          valueStation({
             id: 'voltage',
-            kind: 'A10',
             title: { en: 'Voltage at the series resistor', de: 'Spannung am Vorwiderstand' },
             question: { en: 'What voltage is there across the series resistor?', de: 'Welche Spannung liegt am Vorwiderstand?' },
-            check: { type: 'value', part: RESISTOR, quantity: 'voltage' },
-            placeholder: PLACEHOLDER.voltage,
+            check: { part: RESISTOR, quantity: 'voltage' },
             cards: ['ohm'],
             hints: [
-              { text: { en: 'What do you know about the series resistor?', de: 'Was weißt du über den Vorwiderstand?' } },
+              { en: 'What do you know about the series resistor?', de: 'Was weißt du über den Vorwiderstand?' },
               { text: { en: 'Its resistance, and the current through it: the same everywhere in series.', de: 'Seinen Widerstand, und den Strom durch ihn: In Reihe überall derselbe.' }, card: 'series' },
               { text: { en: '$U = R \\cdot I$', de: '$U = R \\cdot I$' }, card: 'ohm' },
             ],
@@ -87,23 +85,21 @@ export function makeDrawing(random: Random): Worksheet {
               (v) => `$U = ${v.r1} \\cdot ${v.i}$`,
               (v) => `$U = ${v.r1} \\cdot ${v.i}$`,
             ),
-          },
-          {
+          }),
+          valueStation({
             id: 'lamp',
-            kind: 'A10',
             title: { en: 'Resistance of the lamp', de: 'Widerstand der Lampe' },
             question: { en: 'What resistance does the lamp have?', de: 'Welchen Widerstand hat die Lampe?' },
-            check: { type: 'value', part: LAMP, quantity: 'resistance' },
-            placeholder: PLACEHOLDER.resistance,
+            check: { part: LAMP, quantity: 'resistance' },
             after: ['voltage'],
             cards: ['series'],
             hints: [
-              { text: { en: 'What voltage is left for the lamp?', de: 'Welche Spannung bleibt für die Lampe?' } },
+              { en: 'What voltage is left for the lamp?', de: 'Welche Spannung bleibt für die Lampe?' },
               { text: { en: 'The battery’s voltage less the drop at the series resistor.', de: 'Die Spannung der Batterie minus den Abfall am Vorwiderstand.' }, card: 'series' },
               { text: { en: 'Then $R = \\frac{U}{I}$ at the lamp.', de: 'Dann $R = \\frac{U}{I}$ an der Lampe.' }, card: 'ohm' },
             ],
             solution: { en: 'The lamp’s voltage divided by the current.', de: 'Die Spannung der Lampe geteilt durch den Strom.' },
-          },
+          }),
         ],
       },
     ],

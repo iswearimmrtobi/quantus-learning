@@ -1,5 +1,6 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import type { Spotlight } from '@sdk/subject';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts, watts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
@@ -111,29 +112,28 @@ export function makeFirstSteps(random: Random): Worksheet {
         title: { en: 'b) Values with units', de: 'b) Werte mit Einheit' },
         task: { en: 'Calculate the current through the bulb.', de: 'Berechne den Strom durch die Glühlampe.' },
         stations: [
-          {
+          valueStation({
             id: 'current',
-            kind: 'A10',
             title: { en: 'Current $I$', de: 'Strom $I$' },
             question: {
               en: 'What current flows through the bulb? Type the number and its unit, such as 0.25 A.\nStuck? “Tip 1 of 3” opens the help one stage at a time.',
               de: 'Welcher Strom fließt durch die Glühlampe? Tippe die Zahl mit ihrer Einheit, etwa 0,25 A. Komma oder Punkt, beides geht.\nKommst du nicht weiter? „Tipp 1 von 3“ öffnet die Hilfe Stufe für Stufe.',
             },
-            check: { type: 'value', part: LAMP, quantity: 'current' },
+            check: { part: LAMP, quantity: 'current' },
             placeholder: '0.25A',
             after: ['source'],
             cards: ['ohm'],
             hints: [
               { text: { en: 'Which law links voltage, current and resistance?', de: 'Welches Gesetz verbindet Spannung, Strom und Widerstand?' }, card: 'ohm' },
               { text: { en: "Ohm's law: $U = R \\cdot I$, solved for $I$.", de: 'Das ohmsche Gesetz: $U = R \\cdot I$, nach $I$ umgestellt.' }, card: 'ohm' },
-              { text: { en: '$I = \\frac{U}{R}$', de: '$I = \\frac{U}{R}$' } },
+              { en: '$I = \\frac{U}{R}$', de: '$I = \\frac{U}{R}$' },
             ],
             solution: say(
               (v) => `$I = \\frac{U}{R} = \\frac{${v.u}}{${v.r}}$`,
               (v) => `$I = \\frac{U}{R} = \\frac{${v.u}}{${v.r}}$`,
             ),
-          },
-          {
+          }),
+          valueStation({
             id: 'milliamperes',
             kind: 'A14',
             title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
@@ -141,17 +141,17 @@ export function makeFirstSteps(random: Random): Worksheet {
               en: 'Give the same current in milliamperes.\nPrefixes such as m and k work everywhere: 0.25 A and 250 mA are the same answer. Here mA is asked for.',
               de: 'Gib denselben Strom in Milliampere an.\nVorsätze wie m und k gehen überall: 0,25 A und 250 mA sind dieselbe Antwort. Hier ist mA gefragt.',
             },
-            check: { type: 'value', part: LAMP, quantity: 'current', unit: 'mA' },
+            check: { part: LAMP, quantity: 'current', unit: 'mA' },
             placeholder: '250mA',
             after: ['current'],
             cards: ['units'],
             hints: [
-              { text: { en: 'What does the “m” in mA stand for?', de: 'Wofür steht das „m“ in mA?' } },
+              { en: 'What does the “m” in mA stand for?', de: 'Wofür steht das „m“ in mA?' },
               { text: { en: 'Milli is a thousandth: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.', de: 'Milli ist ein Tausendstel: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.' }, card: 'units' },
-              { text: { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' } },
+              { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' },
             ],
             solution: { en: 'Multiply the value in amperes by 1000.', de: 'Multipliziere den Wert in Ampere mit 1000.' },
-          },
+          }),
         ],
       },
       {
@@ -186,7 +186,7 @@ export function makeFirstSteps(random: Random): Worksheet {
       },
     ],
     further: [
-      {
+      valueStation({
         id: 'power',
         kind: 'A22',
         title: { en: 'The power of the bulb', de: 'Die Leistung der Glühlampe' },
@@ -194,20 +194,20 @@ export function makeFirstSteps(random: Random): Worksheet {
           en: 'Weiterdenken comes last: a question that goes one step further. What power does the bulb take?\nDone? “New task” gives the same task with other values.',
           de: 'Weiterdenken kommt zum Schluss: eine Frage, die einen Schritt weiter geht. Welche Leistung nimmt die Glühlampe auf?\nFertig? „Neue Aufgabe“ gibt dieselbe Aufgabe mit anderen Werten.',
         },
-        check: { type: 'value', part: LAMP, quantity: 'power' },
+        check: { part: LAMP, quantity: 'power' },
         placeholder: '1W',
         after: ['current'],
         cards: ['power'],
         hints: [
           { text: { en: 'What links power, voltage and current?', de: 'Was verbindet Leistung, Spannung und Strom?' }, card: 'power' },
           { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
-          { text: { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' } },
+          { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' },
         ],
         solution: say(
           (v) => `$P = U \\cdot I = ${v.u} \\cdot ${v.i}$`,
           (v) => `$P = U \\cdot I = ${v.u} \\cdot ${v.i}$`,
         ),
-      },
+      }),
     ],
     cards: [QUANTITIES, OHM, POWER, UNITS],
     level: 1,

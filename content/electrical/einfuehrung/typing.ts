@@ -1,9 +1,10 @@
 import { loop, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD, UNITS } from '../cards';
-import { askedStation, givenStation, ownStation, PLACEHOLDER } from '../common';
+import { askedStation, givenStation, ownStation } from '../common';
 import { writer } from '@sdk/text';
 
 /**
@@ -105,44 +106,40 @@ export function makeTyping(random: Random): Worksheet {
             ],
             solution: { en: '$I = \\frac{U}{R_1 + R_2}$', de: '$I = \\frac{U}{R_1 + R_2}$' },
           },
-          {
+          valueStation({
             id: 'current',
-            kind: 'A10',
             title: { en: 'Current $I$', de: 'Strom $I$' },
             question: { en: 'What current flows?', de: 'Welcher Strom fließt?' },
-            check: { type: 'value', part: R1, quantity: 'current' },
-            placeholder: PLACEHOLDER.current,
+            check: { part: R1, quantity: 'current' },
             after: ['equation'],
             cards: ['ohm'],
             hints: [
-              { text: { en: 'Put the values into your formula.', de: 'Setze die Werte in deine Formel ein.' } },
+              { en: 'Put the values into your formula.', de: 'Setze die Werte in deine Formel ein.' },
               { text: { en: 'Add the resistances first.', de: 'Addiere zuerst die Widerstände.' }, card: 'series' },
-              { text: { en: '$I = \\frac{U}{R_1 + R_2}$', de: '$I = \\frac{U}{R_1 + R_2}$' } },
+              { en: '$I = \\frac{U}{R_1 + R_2}$', de: '$I = \\frac{U}{R_1 + R_2}$' },
             ],
             solution: say(
               (v) => `$I = \\frac{${v.u}}{${v.r1} + ${v.r2}}$`,
               (v) => `$I = \\frac{${v.u}}{${v.r1} + ${v.r2}}$`,
             ),
-          },
-          {
+          }),
+          valueStation({
             id: 'voltage',
-            kind: 'A10',
             title: { en: 'Voltage $U_1$', de: 'Spannung $U_1$' },
             question: { en: 'What voltage is there across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' },
-            check: { type: 'value', part: R1, quantity: 'voltage' },
-            placeholder: PLACEHOLDER.voltage,
+            check: { part: R1, quantity: 'voltage' },
             after: ['current'],
             cards: ['ohm'],
             hints: [
-              { text: { en: 'The current through $R_1$ is known now.', de: 'Der Strom durch $R_1$ ist jetzt bekannt.' } },
+              { en: 'The current through $R_1$ is known now.', de: 'Der Strom durch $R_1$ ist jetzt bekannt.' },
               { text: { en: "Ohm's law at $R_1$ alone.", de: 'Das ohmsche Gesetz an $R_1$ allein.' }, card: 'ohm' },
-              { text: { en: '$U_1 = R_1 \\cdot I$', de: '$U_1 = R_1 \\cdot I$' } },
+              { en: '$U_1 = R_1 \\cdot I$', de: '$U_1 = R_1 \\cdot I$' },
             ],
             solution: say(
               (v) => `$U_1 = ${v.r1} \\cdot ${v.i}$`,
               (v) => `$U_1 = ${v.r1} \\cdot ${v.i}$`,
             ),
-          },
+          }),
           {
             ...ownStation(['given']),
             question: {

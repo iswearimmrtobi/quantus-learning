@@ -1,5 +1,6 @@
 import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
@@ -213,56 +214,49 @@ export function makeMixed(random: Random, given: string): Worksheet {
     solution: { en: 'Reduced, the network is:', de: 'Zusammengefasst ist das Netzwerk:' },
   };
 
-  const equivalent: Station = {
+  const equivalent = valueStation({
     id: 'equivalent',
-    kind: 'A10',
     title: { en: 'Equivalent resistance', de: 'Ersatzwiderstand' },
     question: { en: 'What resistance does the supply see?', de: 'Welchen Widerstand sieht die Versorgung?' },
-    check: { type: 'value', between: SOURCE },
+    check: { between: SOURCE },
     placeholder: PLACEHOLDER.resistance,
     after: ['reduce'],
     cards: ['equivalent'],
     hints: [
-      { text: { en: 'Go through your steps again, now with numbers.', de: 'Geh deine Schritte noch einmal durch, jetzt mit Zahlen.' } },
+      { en: 'Go through your steps again, now with numbers.', de: 'Geh deine Schritte noch einmal durch, jetzt mit Zahlen.' },
       { text: { en: 'In series the resistances add up; in parallel their reciprocals do.', de: 'In Reihe addieren sich die Widerstände, parallel ihre Kehrwerte.' }, card: 'equivalent' },
-      { text: both('$R_{12} = R_1 + R_2$, $\\quad R_{12} = \\frac{R_1 R_2}{R_1 + R_2}$') },
+      both('$R_{12} = R_1 + R_2$, $\\quad R_{12} = \\frac{R_1 R_2}{R_1 + R_2}$'),
     ],
     solution: { en: 'Step by step:', de: 'Schritt für Schritt:' },
-  };
+  });
 
   const supplyStation: Station = current
-    ? {
+    ? valueStation({
         id: 'supply',
-        kind: 'A10',
         title: { en: 'Voltage across the supply', de: 'Spannung an der Versorgung' },
         question: { en: 'What voltage must the lab supply be set to, to drive that current?', de: 'Welche Spannung stellt das Labornetzteil ein, um diesen Strom zu treiben?' },
-        check: { type: 'value', part: SOURCE, quantity: 'voltage' },
-        placeholder: PLACEHOLDER.voltage,
+        check: { part: SOURCE, quantity: 'voltage' },
         after: ['equivalent'],
         cards: ['ohm'],
         hints: [
-          { text: { en: 'For the supply the network is one resistance.', de: 'Für die Versorgung ist das Netzwerk ein einziger Widerstand.' } },
+          { en: 'For the supply the network is one resistance.', de: 'Für die Versorgung ist das Netzwerk ein einziger Widerstand.' },
           { text: { en: "Ohm's law for the whole network.", de: 'Das ohmsche Gesetz für das ganze Netzwerk.' }, card: 'ohm' },
-          { text: both('$U = R_{\\mathrm{ges}} \\cdot I$') },
+          both('$U = R_{\\mathrm{ges}} \\cdot I$'),
         ],
-        solution: both('$U = R_{\\mathrm{ges}} \\cdot I$'),
-      }
-    : {
+      })
+    : valueStation({
         id: 'supply',
-        kind: 'A10',
         title: { en: 'Total current', de: 'Gesamtstrom' },
         question: { en: 'What current does the supply deliver?', de: 'Welchen Strom liefert die Versorgung?' },
-        check: { type: 'value', part: SOURCE, quantity: 'current' },
-        placeholder: PLACEHOLDER.current,
+        check: { part: SOURCE, quantity: 'current' },
         after: ['equivalent'],
         cards: ['ohm'],
         hints: [
-          { text: { en: 'For the supply the network is one resistance.', de: 'Für die Versorgung ist das Netzwerk ein einziger Widerstand.' } },
+          { en: 'For the supply the network is one resistance.', de: 'Für die Versorgung ist das Netzwerk ein einziger Widerstand.' },
           { text: { en: "Ohm's law for the whole network.", de: 'Das ohmsche Gesetz für das ganze Netzwerk.' }, card: 'ohm' },
-          { text: both('$I = \\frac{U}{R_{\\mathrm{ges}}}$') },
+          both('$I = \\frac{U}{R_{\\mathrm{ges}}}$'),
         ],
-        solution: both('$I = \\frac{U}{R_{\\mathrm{ges}}}$'),
-      };
+      });
 
   const table: Station = {
     id: 'table',
@@ -310,7 +304,7 @@ export function makeMixed(random: Random, given: string): Worksheet {
       { title: { en: 'b) Currents and voltages', de: 'b) Ströme und Spannungen' }, task: tasks[1], stations: [supplyStation, table, ownStation(['supply'])] },
     ],
     further: [
-      {
+      valueStation({
         id: 'broken',
         kind: 'A22',
         title: { en: `$R_{${broken.slice(1)}}$ breaks`, de: `$R_{${broken.slice(1)}}$ geht kaputt` },
@@ -318,17 +312,17 @@ export function makeMixed(random: Random, given: string): Worksheet {
           en: `$R_{${broken.slice(1)}}$ breaks and no longer conducts. What resistance does the supply see now?`,
           de: `$R_{${broken.slice(1)}}$ geht kaputt und leitet nicht mehr. Welchen Widerstand sieht die Versorgung jetzt?`,
         },
-        check: { type: 'value', between: SOURCE, changes: [{ part: broken, remove: true }] },
+        check: { between: SOURCE, changes: [{ part: broken, remove: true }] },
         placeholder: PLACEHOLDER.resistance,
         after: ['equivalent'],
         cards: ['equivalent'],
         hints: [
-          { text: { en: 'What is left of the network once that path is gone?', de: 'Was bleibt vom Netzwerk, wenn dieser Weg fehlt?' } },
+          { en: 'What is left of the network once that path is gone?', de: 'Was bleibt vom Netzwerk, wenn dieser Weg fehlt?' },
           { text: { en: 'Leave the broken resistor out and reduce again.', de: 'Lass den kaputten Widerstand weg und fasse neu zusammen.' }, card: 'equivalent' },
-          { text: { en: 'With one path fewer the resistance can only rise.', de: 'Mit einem Weg weniger kann der Widerstand nur steigen.' } },
+          { en: 'With one path fewer the resistance can only rise.', de: 'Mit einem Weg weniger kann der Widerstand nur steigen.' },
         ],
         solution: { en: 'Reduced without it:', de: 'Ohne ihn zusammengefasst:' },
-      },
+      }),
     ],
     cards: [EQUIVALENT, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
   };

@@ -1,10 +1,11 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { milliamperes, tendencyStation, valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, UNITS } from '../cards';
-import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation } from '../common';
 
 /**
  * B1 Ohm's law: voltage, current and resistance of one resistive load on one source, and nothing
@@ -150,32 +151,22 @@ const NAMED: Record<Quantity, Named> = {
   resistance: { id: 'r', symbol: 'R' },
 };
 
-/** A5: the two values the text gives, each to its symbol. */
-function givenStation(given: string, say: Say<'u' | 'i' | 'r'>): Station {
+/** A5: the two values the text gives, each to its symbol; U, I, R and P offered. */
+function given_(given: string, say: Say<'u' | 'i' | 'r'>): Station {
   const keys: ('u' | 'i' | 'r')[] = given === 'ui' ? ['u', 'i'] : given === 'ur' ? ['u', 'r'] : ['i', 'r'];
-  return {
-    id: 'given',
-    kind: 'A5',
-    title: { en: 'What is given?', de: 'Was ist gegeben?' },
-    question: { en: 'Which quantity does each value from the text stand for?', de: 'Für welche Größe steht jeder Wert aus dem Text?' },
-    check: {
-      type: 'assign',
-      symbols: [
-        { id: 'u', symbol: 'U' },
-        { id: 'i', symbol: 'I' },
-        { id: 'r', symbol: 'R' },
-        { id: 'p', symbol: 'P' },
+  const symbols = [...Object.values(NAMED), { id: 'p', symbol: 'P' }];
+  return givenStation(
+    keys.map((key) => ({ ...symbols.find((s) => s.id === key)!, value: say.value(key) })),
+    'quantities',
+    {
+      symbols,
+      hints: [
+        { en: 'Look at the unit of each value.', de: 'Sieh dir die Einheit jedes Werts an.' },
+        { text: { en: 'Volts are a voltage, amperes a current, ohms a resistance.', de: 'Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand.' }, card: 'quantities' },
+        { text: { en: 'A prefix such as m or k does not change the quantity: mA is still a current.', de: 'Ein Vorsatz wie m oder k ändert die Größe nicht: mA ist immer noch ein Strom.' }, card: 'units' },
       ],
-      items: keys.map((key) => ({ value: say.value(key), answers: [key] })),
     },
-    cards: ['quantities'],
-    hints: [
-      { text: { en: 'Look at the unit of each value.', de: 'Sieh dir die Einheit jedes Werts an.' } },
-      { text: { en: 'Volts are a voltage, amperes a current, ohms a resistance.', de: 'Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand.' }, card: 'quantities' },
-      { text: { en: 'A prefix such as m or k does not change the quantity: mA is still a current.', de: 'Ein Vorsatz wie m oder k ändert die Größe nicht: mA ist immer noch ein Strom.' }, card: 'units' },
-    ],
-    solution: { en: 'Each value goes to its quantity:', de: 'Jeder Wert gehört zu seiner Größe:' },
-  };
+  );
 }
 
 /** A10: the quantity asked, from the two given, with the hints for the way there. */
@@ -202,42 +193,20 @@ function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | '
     },
   };
   const way = ways[asked];
-  return {
+  return valueStation({
     id: asked,
-    kind: 'A10',
     title: way.title,
     question: way.question,
-    check: { type: 'value', part: DEVICE, quantity: asked },
-    placeholder: PLACEHOLDER[asked],
+    check: { part: DEVICE, quantity: asked },
     after: ['given', 'asked'],
     cards: ['ohm'],
     hints: [
       { text: { en: 'Which law links voltage, current and resistance?', de: 'Welches Gesetz verbindet Spannung, Strom und Widerstand?' }, card: 'ohm' },
       { text: { en: "Ohm's law, solved for what is asked.", de: 'Das ohmsche Gesetz, nach der gesuchten Größe umgestellt.' }, card: 'ohm' },
-      { text: { en: `$${way.formula}$`, de: `$${way.formula}$` } },
+      { en: `$${way.formula}$`, de: `$${way.formula}$` },
     ],
     solution: way.solution,
-  };
-}
-
-/** A14: the current worked out, in milliamperes. */
-function milliamperes(asked: Quantity): Station {
-  return {
-    id: 'milliamperes',
-    kind: 'A14',
-    title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
-    question: { en: 'Give the current in milliamperes.', de: 'Gib den Strom in Milliampere an.' },
-    check: { type: 'value', part: DEVICE, quantity: 'current', unit: 'mA' },
-    placeholder: '250mA',
-    after: [asked === 'current' ? 'current' : 'given'],
-    cards: ['units'],
-    hints: [
-      { text: { en: 'What does the “m” in mA stand for?', de: 'Wofür steht das „m“ in mA?' } },
-      { text: { en: 'Milli is a thousandth: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.', de: 'Milli ist ein Tausendstel: $1\\,\\mathrm{A} = 1000\\,\\mathrm{mA}$.' }, card: 'units' },
-      { text: { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' } },
-    ],
-    solution: { en: 'Multiply the value in amperes by 1000.', de: 'Multipliziere den Wert in Ampere mit 1000.' },
-  };
+  });
 }
 
 export function makeOhm(random: Random, given: string): Worksheet {
@@ -261,7 +230,7 @@ export function makeOhm(random: Random, given: string): Worksheet {
     { en: `Calculate ${names[asked].en}.`, de: `Berechnen Sie ${names[asked].de}.` },
   ];
   // A current worked out below an ampere is asked in milliamperes too; one the text gives is written so already.
-  const calculations: Station[] = [calculation(asked, scenario, say), ...(asked === 'current' && values.i < 1 ? [milliamperes(asked)] : []), ownStation(['given'])];
+  const calculations: Station[] = [calculation(asked, scenario, say), ...(asked === 'current' && values.i < 1 ? [milliamperes(DEVICE, [asked === 'current' ? 'current' : 'given'])] : []), ownStation(['given'])];
 
   return {
     id: 'ohm',
@@ -285,43 +254,39 @@ export function makeOhm(random: Random, given: string): Worksheet {
       {
         title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },
         task: tasks[0],
-        stations: [givenStation(given, say), askedStation([NAMED[asked]], ['given'])],
+        stations: [given_(given, say), askedStation([NAMED[asked]], ['given'])],
       },
       { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: calculations },
       {
         title: { en: 'c) Less voltage', de: 'c) Weniger Spannung' },
         stations: [
-          {
+          tendencyStation(random, {
             id: 'lower',
-            kind: 'A7',
             title: { en: 'If the voltage falls', de: 'Wenn die Spannung sinkt' },
             question: writer({ lower: volts(lower) })(
               (v) => `The voltage ${en.at} falls to $${v.lower}$. Does each quantity rise, fall or stay?`,
               (v) => `Die Spannung ${de.at} sinkt auf $${v.lower}$. Steigt, sinkt oder bleibt jede Größe?`,
             ),
-            check: {
-              type: 'tendency',
-              changes: [{ part: SOURCE, set: { u: engine(volts(lower)) } }],
-              quantities: random.shuffle([
+            changes: [{ part: SOURCE, set: { u: engine(volts(lower)) } }],
+            quantities: [
                 { id: 'I', symbol: 'I', part: DEVICE, quantity: 'current' },
                 { id: 'R', symbol: 'R', part: DEVICE, quantity: 'resistance' },
-              ]),
-            },
+              ],
             after: [asked],
             cards: ['ohm'],
             caption: { en: 'Think through what the lower voltage changes at the load.', de: 'Überlege, was die kleinere Spannung an der Last ändert.' },
             hints: [
               { text: { en: 'Which of the two belongs to the load itself, whatever voltage it gets?', de: 'Welche der beiden Größen gehört zur Last selbst, egal welche Spannung sie bekommt?' }, card: 'quantities' },
               { text: { en: 'The resistance of a heating wire or a resistor stays; with less voltage, less current flows.', de: 'Der Widerstand eines Heizdrahts oder Widerstands bleibt; mit weniger Spannung fließt weniger Strom.' }, card: 'ohm' },
-              { text: { en: '$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: the numerator is smaller.', de: '$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: Der Zähler wird kleiner.' } },
+              { en: '$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: the numerator is smaller.', de: '$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: Der Zähler wird kleiner.' },
             ],
             solution: { en: '$\\sym{r}$ stays, and $\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$ falls in the same ratio as the voltage.', de: '$\\sym{r}$ bleibt, und $\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$ sinkt im selben Verhältnis wie die Spannung.' },
-          },
+          }),
         ],
       },
     ],
     further: [
-      {
+      valueStation({
         id: 'double',
         kind: 'A22',
         title: { en: 'Twice the resistance', de: 'Doppelter Widerstand' },
@@ -329,17 +294,16 @@ export function makeOhm(random: Random, given: string): Worksheet {
           en: 'At the same voltage, the load is swapped for one with twice the resistance. What current flows now?',
           de: 'Bei derselben Spannung wird die Last gegen eine mit doppeltem Widerstand getauscht. Welcher Strom fließt jetzt?',
         },
-        check: { type: 'value', part: DEVICE, quantity: 'current', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}` } }] },
-        placeholder: PLACEHOLDER.current,
+        check: { part: DEVICE, quantity: 'current', changes: [{ part: DEVICE, set: { r: `2\\cdot ${values.exactR}` } }] },
         after: [asked],
         cards: ['ohm'],
         hints: [
-          { text: { en: 'What stays the same, and what doubles?', de: 'Was bleibt gleich, und was verdoppelt sich?' } },
+          { en: 'What stays the same, and what doubles?', de: 'Was bleibt gleich, und was verdoppelt sich?' },
           { text: { en: 'The voltage stays; the resistance doubles.', de: 'Die Spannung bleibt; der Widerstand verdoppelt sich.' }, card: 'ohm' },
-          { text: { en: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: half the current.', de: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: der halbe Strom.' } },
+          { en: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: half the current.', de: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: der halbe Strom.' },
         ],
         solution: { en: 'Half the current: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$.', de: 'Der halbe Strom: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$.' },
-      },
+      }),
     ],
     cards: [QUANTITIES, OHM, UNITS],
   };

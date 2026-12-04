@@ -1,10 +1,11 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '@sdk/values';
 import { capital, join, writer, type Both, type Language } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
-import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, componentStation } from '../components';
 
 /**
@@ -346,28 +347,23 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
 
   const first: Station =
     given === 'power'
-      ? {
+      ? valueStation({
           id: 'current',
-          kind: 'A10',
           title: { en: 'Current $I$', de: 'Strom $I$' },
           question: { en: `What current flows through ${en.object}?`, de: `Welcher Strom fließt durch ${de.object}?` },
-          check: { type: 'value', part: DEVICE, quantity: 'current' },
-          placeholder: PLACEHOLDER.current,
+          check: { part: DEVICE, quantity: 'current' },
           cards: ['power'],
           hints: [
             { text: { en: 'What links power, voltage and current?', de: 'Was verbindet Leistung, Spannung und Strom?' }, card: 'power' },
             { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
-            { text: { en: '$I = \\frac{P}{U}$', de: '$I = \\frac{P}{U}$' } },
+            { en: '$I = \\frac{P}{U}$', de: '$I = \\frac{P}{U}$' },
           ],
-          solution: { en: '$I = \\frac{P}{U}$', de: '$I = \\frac{P}{U}$' },
-        }
-      : {
+        })
+      : valueStation({
           id: 'power',
-          kind: 'A10',
           title: { en: 'Power $P$', de: 'Leistung $P$' },
           question: { en: `What power does ${en.subject} draw?`, de: `Welche Leistung nimmt ${de.subject} auf?` },
-          check: { type: 'value', part: DEVICE, quantity: 'power' },
-          placeholder: PLACEHOLDER.power,
+          check: { part: DEVICE, quantity: 'power' },
           cards: given === 'meter' ? ['energy'] : ['power'],
           hints:
             given === 'meter'
@@ -382,98 +378,93 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
                   { text: { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' } },
                 ],
           solution: given === 'meter' ? { en: '$P = \\frac{W}{t}$', de: '$P = \\frac{W}{t}$' } : { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' },
-        };
+        });
 
   // The resistance of a heating element, from what is given and the power; not for a load that only acts like one.
   const exactR = `\\frac{(${engine(volts(d.u))})^2}{${d.exactP}}`;
   const heating = scenario.heating;
   const resistance: Station | null = heating
-    ? {
+    ? valueStation({
         id: 'resistance',
-        kind: 'A10',
         title: { en: 'Resistance $R$', de: 'Widerstand $R$' },
         question: { en: `What resistance does ${heating.en} have?`, de: `Welchen Widerstand hat ${heating.de}?` },
-        check: { type: 'value', part: DEVICE, quantity: 'resistance' },
-        placeholder: PLACEHOLDER.resistance,
+        check: { part: DEVICE, quantity: 'resistance' },
         after: [first.id],
         cards: ['power'],
         hints: [
-          { text: { en: 'Which two of voltage, current and power do you know now?', de: 'Welche zwei von Spannung, Strom und Leistung kennst du jetzt?' } },
+          { en: 'Which two of voltage, current and power do you know now?', de: 'Welche zwei von Spannung, Strom und Leistung kennst du jetzt?' },
           { text: { en: "Ohm's law with the current, or the power with the voltage squared.", de: 'Das ohmsche Gesetz mit dem Strom, oder die Leistung mit der Spannung im Quadrat.' }, card: 'power' },
-          { text: { en: '$R = \\frac{U}{I} = \\frac{U^2}{P}$', de: '$R = \\frac{U}{I} = \\frac{U^2}{P}$' } },
+          { en: '$R = \\frac{U}{I} = \\frac{U^2}{P}$', de: '$R = \\frac{U}{I} = \\frac{U^2}{P}$' },
         ],
         solution: { en: '$R = \\frac{U^2}{P}$', de: '$R = \\frac{U^2}{P}$' },
-      }
+      })
     : null;
 
-  const energy: Station = {
+  const energy = valueStation({
     id: 'energy',
-    kind: 'A10',
     title: { en: 'Energy $W$', de: 'Energie $W$' },
     question: { en: `How much energy is converted in ${period.en}? Give it in kilowatt-hours.`, de: `Wie viel Energie wird ${period.de} umgesetzt? Gib sie in Kilowattstunden an.` },
-    check: { type: 'value', expected: energyOf(d), unit: 'kWh' },
+    check: { expected: energyOf(d), unit: 'kWh' },
     placeholder: '12kWh',
     after: [first.id],
     cards: ['energy'],
     hints: [
-      { text: { en: 'How long does it run in all?', de: 'Wie lange läuft das Gerät insgesamt?' } },
+      { en: 'How long does it run in all?', de: 'Wie lange läuft das Gerät insgesamt?' },
       { text: { en: `$t = ${hours.en}$; energy is power times time.`, de: `$t = ${hours.de}$; Energie ist Leistung mal Zeit.` }, card: 'energy' },
-      { text: { en: '$W = P \\cdot t$; watts times hours, then divided by 1000 for kWh.', de: '$W = P \\cdot t$; Watt mal Stunden, dann durch 1000 für kWh.' } },
+      { en: '$W = P \\cdot t$; watts times hours, then divided by 1000 for kWh.', de: '$W = P \\cdot t$; Watt mal Stunden, dann durch 1000 für kWh.' },
     ],
     solution: { en: `$W = P \\cdot ${hours.en}$`, de: `$W = P \\cdot ${hours.de}$` },
-  };
-  const joules: Station = {
+  });
+  const joules = valueStation({
     id: 'joules',
     kind: 'A14',
     title: { en: 'In megajoules', de: 'In Megajoule' },
     question: { en: 'Physics measures energy in joules. Give the energy in megajoules.', de: 'Die Physik misst Energie in Joule. Gib die Energie in Megajoule an.' },
-    check: { type: 'value', expected: energyOf(d), unit: 'MJ' },
+    check: { expected: energyOf(d), unit: 'MJ' },
     placeholder: '43MJ',
     after: [given === 'meter' ? first.id : 'energy'],
     cards: ['energy', 'units'],
     hints: [
-      { text: { en: 'How many joules is one watt-hour?', de: 'Wie viele Joule sind eine Wattstunde?' } },
+      { en: 'How many joules is one watt-hour?', de: 'Wie viele Joule sind eine Wattstunde?' },
       { text: { en: 'A joule is a watt for a second; an hour has 3600 seconds.', de: 'Ein Joule ist ein Watt eine Sekunde lang; eine Stunde hat 3600 Sekunden.' }, card: 'units' },
       { text: { en: '$1\\,\\mathrm{kWh} = 3.6\\,\\mathrm{MJ}$', de: '$1\\,\\mathrm{kWh} = 3{,}6\\,\\mathrm{MJ}$' }, card: 'energy' },
     ],
     solution: { en: 'kWh times 3.6 gives MJ.', de: 'kWh mal 3,6 ergibt MJ.' },
-  };
-  const cost: Station = {
+  });
+  const cost = valueStation({
     id: 'cost',
-    kind: 'A10',
     title: sells ? { en: 'What it earns', de: 'Was es bringt' } : { en: 'What it costs', de: 'Was es kostet' },
     question: {
       en: `How much does the energy of ${period.en} ${moneyWord.en}, in euros?`,
       de: `Wie viel ${sells ? 'bringt' : 'kostet'} die Energie ${period.de}, in Euro?`,
     },
-    check: { type: 'value', expected: costOf(d), currency: true },
+    check: { expected: costOf(d), currency: true },
     placeholder: '12.50 €',
     after: [given === 'meter' ? first.id : 'energy'],
     cards: ['cost'],
     hints: [
-      { text: { en: 'What is one kilowatt-hour worth?', de: 'Was ist eine Kilowattstunde wert?' } },
+      { en: 'What is one kilowatt-hour worth?', de: 'Was ist eine Kilowattstunde wert?' },
       { text: { en: 'The price is per kWh: count the kWh.', de: 'Der Preis gilt je kWh: Zähle die kWh.' }, card: 'cost' },
-      { text: { en: 'Energy in kWh times the price.', de: 'Energie in kWh mal den Preis.' } },
+      { en: 'Energy in kWh times the price.', de: 'Energie in kWh mal den Preis.' },
     ],
     solution: { en: 'Energy in kWh times the price per kWh.', de: 'Energie in kWh mal den Preis je kWh.' },
-  };
+  });
 
-  const lasts: Station = {
+  const lasts = valueStation({
     id: 'lasts',
-    kind: 'A10',
     title: { en: 'How long the battery lasts', de: 'Wie lange die Batterie reicht' },
     question: { en: `How many hours can the full battery run ${en.object}?`, de: `Wie viele Stunden kann die volle Batterie ${de.object} versorgen?` },
-    check: { type: 'value', expected: lastsOf(d) },
+    check: { expected: lastsOf(d) },
     placeholder: '10h',
     after: [first.id],
     cards: ['energy'],
     hints: [
-      { text: { en: 'How much energy does the full battery hold?', de: 'Wie viel Energie steckt in der vollen Batterie?' } },
+      { en: 'How much energy does the full battery hold?', de: 'Wie viel Energie steckt in der vollen Batterie?' },
       { text: { en: 'It gives its energy away at the power the loads draw.', de: 'Sie gibt ihre Energie mit der Leistung ab, die die Verbraucher aufnehmen.' }, card: 'energy' },
-      { text: { en: '$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$.', de: '$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$.' } },
+      { en: '$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$.', de: '$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$.' },
     ],
     solution: { en: '$t = \\frac{W_B}{P}$', de: '$t = \\frac{W_B}{P}$' },
-  };
+  });
 
   // The sub-tasks as on paper, each under its part.
   const tasks: Both[] = [
@@ -511,24 +502,24 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
       { title: { en: 'b) Energy and cost', de: 'b) Energie und Kosten' }, task: join(...tasks.slice(1)), stations: [...(given === 'meter' ? [] : [energy]), joules, cost, ...(d.wh ? [lasts] : [])] },
     ],
     further: [
-      {
+      valueStation({
         id: 'price',
         kind: 'A22',
         title: { en: 'Another price', de: 'Ein anderer Preis' },
         question: sells
           ? { en: `The tariff rises by 2 ct per kWh. How much more does ${period.en} earn, in euros?`, de: `Die Vergütung steigt um 2 ct je kWh. Wie viel mehr bringt die Energie ${period.de}, in Euro?` }
           : { en: `The price rises by 5 ct per kWh. How much more does ${period.en} cost, in euros?`, de: `Der Preis steigt um 5 ct je kWh. Wie viel mehr kostet die Energie ${period.de}, in Euro?` },
-        check: { type: 'value', expected: `${energyOf(d)}\\cdot\\frac{${sells ? 0.02 : 0.05}}{1\\,\\mathrm{kWh}}`, currency: true },
+        check: { expected: `${energyOf(d)}\\cdot\\frac{${sells ? 0.02 : 0.05}}{1\\,\\mathrm{kWh}}`, currency: true },
         placeholder: '1.20 €',
         after: ['cost'],
         cards: ['cost'],
         hints: [
-          { text: { en: 'Does the energy change?', de: 'Ändert sich die Energie?' } },
+          { en: 'Does the energy change?', de: 'Ändert sich die Energie?' },
           { text: { en: 'No: only each kWh is worth more.', de: 'Nein: Nur jede kWh ist mehr wert.' }, card: 'cost' },
-          { text: { en: 'The kWh times the difference in price.', de: 'Die kWh mal den Preisunterschied.' } },
+          { en: 'The kWh times the difference in price.', de: 'Die kWh mal den Preisunterschied.' },
         ],
         solution: { en: 'Energy in kWh times the rise in price.', de: 'Energie in kWh mal die Preiserhöhung.' },
-      },
+      }),
       ...(resistance ? heatingFurther(d, exactR, en.object, de.object) : []),
     ],
     cards: [ENERGY_CARD, COST_CARD, POWER, UNITS, OHM, QUANTITIES],
@@ -599,7 +590,7 @@ function heatingFurther(d: Drawn, exactR: string, en: string, de: string): Stati
       ],
       solution: { en: '$R$ stays, $I$ falls by a tenth, $P$ by about a fifth: $0{.}9^2 = 0{.}81$.', de: '$R$ bleibt, $I$ sinkt um ein Zehntel, $P$ um etwa ein Fünftel: $0{,}9^2 = 0{,}81$.' },
     },
-    {
+    valueStation({
       id: 'double',
       kind: 'A22',
       title: { en: 'Twice the resistance', de: 'Doppelter Widerstand' },
@@ -607,17 +598,16 @@ function heatingFurther(d: Drawn, exactR: string, en: string, de: string): Stati
         en: `A heating element of twice the resistance goes into ${en}, at the same voltage. What power does it draw?`,
         de: `In ${de} kommt ein Heizelement mit doppeltem Widerstand, an derselben Spannung. Welche Leistung nimmt es auf?`,
       },
-      check: { type: 'value', part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { ...asResistor, r: `2\\cdot ${exactR}` } }] },
-      placeholder: PLACEHOLDER.power,
+      check: { part: DEVICE, quantity: 'power', changes: [{ part: DEVICE, set: { ...asResistor, r: `2\\cdot ${exactR}` } }] },
       after: ['resistance'],
       cards: ['power'],
       hints: [
-        { text: { en: 'At the same voltage, what does twice the resistance do to the current?', de: 'Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?' } },
+        { en: 'At the same voltage, what does twice the resistance do to the current?', de: 'Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?' },
         { text: { en: 'Half the current flows, at the same voltage.', de: 'Es fließt der halbe Strom, bei gleicher Spannung.' }, card: 'ohm' },
         { text: { en: '$P = \\frac{U^2}{R}$: twice $R$ gives half the power.', de: '$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung.' }, card: 'power' },
       ],
       solution: { en: 'Half the power: $P = \\frac{U^2}{2R}$.', de: 'Die halbe Leistung: $P = \\frac{U^2}{2R}$.' },
-    },
+    }),
   ];
 }
 

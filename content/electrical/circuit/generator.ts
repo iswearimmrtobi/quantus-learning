@@ -1,11 +1,12 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { bridged, loop, parallel, part } from '@sdk/circuit';
+import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, stepped, volts } from '@sdk/values';
 import { writer, type Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { QUANTITIES } from '../cards';
-import { askedStation, CAPTION, givenStation, INTRO, PLACEHOLDER } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO } from '../common';
 
 /**
  * B0 The circuit: before any law, what a circuit is. Current flows only round a closed loop; an
@@ -193,38 +194,34 @@ export function makeCircuit(random: Random, given: string): Worksheet {
     solution: { en: '$0\\,\\mathrm{V}$: both ends of an ideal wire are at the same potential.', de: '$0\\,\\mathrm{V}$: Beide Enden eines idealen Drahts haben dasselbe Potenzial.' },
   };
 
-  const lampVoltage: Station = {
+  const lampVoltage = valueStation({
     id: 'voltage',
-    kind: 'A10',
     title: { en: 'Voltage at the load $U_L$', de: 'Spannung an der Last $U_L$' },
     question: { en: `What voltage lies across the ${load.en}?`, de: `Welche Spannung liegt an der Last (${load.de})?` },
-    check: { type: 'value', part: DEVICE, quantity: 'voltage' },
-    placeholder: PLACEHOLDER.voltage,
+    check: { part: DEVICE, quantity: 'voltage' },
     after: ['wire'],
     cards: ['circuit'],
     hints: [
-      { text: { en: 'Which points are joined to which pole of the source, by wire alone?', de: 'Welche Punkte sind allein durch Draht mit welchem Pol der Quelle verbunden?' } },
+      { en: 'Which points are joined to which pole of the source, by wire alone?', de: 'Welche Punkte sind allein durch Draht mit welchem Pol der Quelle verbunden?' },
       { text: { en: 'Each end of the load is at the potential of one pole: the wires take nothing away.', de: 'Jedes Ende der Last hat das Potenzial eines Pols: Die Drähte nehmen nichts weg.' }, card: 'circuit' },
-      { text: { en: 'So the load gets the whole voltage of the source.', de: 'Also bekommt die Last die ganze Spannung der Quelle.' } },
+      { en: 'So the load gets the whole voltage of the source.', de: 'Also bekommt die Last die ganze Spannung der Quelle.' },
     ],
     solution: { en: '$U_L = U$: the wires take no voltage.', de: '$U_L = U$: An den Drähten fällt keine Spannung ab.' },
-  };
+  });
 
-  const sourceCurrent: Station = {
+  const sourceCurrent = valueStation({
     id: 'current',
-    kind: 'A10',
     title: { en: 'Current through the source $I_Q$', de: 'Strom durch die Quelle $I_Q$' },
     question: { en: 'What current flows through the source itself?', de: 'Welcher Strom fließt durch die Quelle selbst?' },
-    check: { type: 'value', part: SOURCE, quantity: 'current' },
-    placeholder: PLACEHOLDER.current,
+    check: { part: SOURCE, quantity: 'current' },
     cards: ['circuit'],
     hints: [
-      { text: { en: 'Where could the current turn off on its way round?', de: 'Wohin könnte der Strom auf seinem Weg im Kreis abbiegen?' } },
+      { en: 'Where could the current turn off on its way round?', de: 'Wohin könnte der Strom auf seinem Weg im Kreis abbiegen?' },
       { text: { en: 'Nowhere: the loop has no branch, so the same current flows through every part.', de: 'Nirgendwohin: Der Kreis hat keinen Abzweig, also fließt durch jedes Teil derselbe Strom.' }, card: 'circuit' },
-      { text: { en: 'The current measured in the line.', de: 'Der Strom, der in der Leitung gemessen wurde.' } },
+      { en: 'The current measured in the line.', de: 'Der Strom, der in der Leitung gemessen wurde.' },
     ],
     solution: { en: '$I_Q = I$: in a loop without branches the current is the same everywhere.', de: '$I_Q = I$: In einem Kreis ohne Abzweig ist der Strom überall gleich.' },
-  };
+  });
 
   const open: Station = {
     id: 'open',

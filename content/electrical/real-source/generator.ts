@@ -1,12 +1,12 @@
-import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameLayouts } from '@quantus/schematic/frames';
-import { FRAME_KIT, loop, part, series, turnedElements, type Circuit, type LaidFrame } from '@sdk/circuit';
+import { modelChoice, valueStation } from '@sdk/builders';
+import { FRAME_KIT, loop, part, series, wireFor, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
-import type { GivenValue, InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
+import type { InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
-import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 
 /**
  * B6 Real sources (the example worksheet): a battery as a source voltage U_q behind an inner
@@ -255,12 +255,6 @@ function scenarioText(scenario: Scenario, given: string, say: Say<'uq' | 'ri' | 
   }
 }
 
-/** A wire where `element` stands, from its first terminal to its second, under the id given. */
-function wireFor(element: EditorElement, id: string): EditorElement {
-  const { a, b } = terminals(element);
-  return { id, kind: 'wire', x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
-}
-
 /**
  * A1: the battery's model and three that do not fit, each put where the frame stands: the
  * source voltage alone (the inner resistance a wire), a current source, the inner resistance alone.
@@ -268,22 +262,17 @@ function wireFor(element: EditorElement, id: string): EditorElement {
 function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Values): ModelOption[] {
   const inside = circuit.elements.filter((e) => battery.members.includes(e.id));
   const [uq, ri] = [inside.find((e) => e.id === UQ)!, inside.find((e) => e.id === RI)!];
-  /** The battery with some parts swapped, and its terminals on the parts now there. */
-  const swapped = (swaps: [EditorElement, EditorElement][]) => ({
-    elements: inside.map((e) => swaps.find(([from]) => from.id === e.id)?.[1] ?? e),
-    terminals: battery.terminals.map((t) => ({ ...t, part: swaps.find(([from]) => from.id === t.part)?.[1].id ?? t.part })),
-  });
-  const options: ModelOption[] = [
+  // The battery stands in the figure; its picture lies across, so it is not drawn too narrow.
+  return modelChoice(random, inside, battery.terminals, [
     {
       id: 'real',
       label: { en: 'Source voltage $\\sym{Uq}$ with the inner resistance $\\sym{Ri}$ in series', de: 'Quellenspannung $\\sym{Uq}$ mit dem Innenwiderstand $\\sym{Ri}$ in Reihe' },
-      ...swapped([]),
       right: true,
     },
     {
       id: 'ideal',
       label: { en: 'Ideal voltage source $\\sym{Uq}$', de: 'Ideale Spannungsquelle $\\sym{Uq}$' },
-      ...swapped([[ri, wireFor(ri, 'Wi')]]),
+      swaps: [[ri, wireFor(ri, 'Wi')]],
       why: {
         en: 'An ideal source would keep its voltage whatever the current. A real battery’s terminal voltage falls when current flows.',
         de: 'Eine ideale Quelle hielte ihre Spannung bei jedem Strom. Bei einer realen Batterie sinkt die Klemmenspannung, wenn Strom fließt.',
@@ -292,10 +281,10 @@ function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Va
     {
       id: 'current',
       label: { en: 'Ideal current source', de: 'Ideale Stromquelle' },
-      ...swapped([
+      swaps: [
         [uq, { ...uq, id: 'Iq', kind: 'currentSource', u: undefined, i: engine(amperes(values.i)) }],
         [ri, wireFor(ri, 'Wi')],
-      ]),
+      ],
       why: {
         en: 'A battery holds roughly its voltage, not its current: a smaller load draws more current from it.',
         de: 'Eine Batterie hält ungefähr ihre Spannung, nicht ihren Strom: Eine kleinere Last zieht mehr Strom aus ihr.',
@@ -304,15 +293,13 @@ function models(random: Random, circuit: Circuit, battery: LaidFrame, values: Va
     {
       id: 'resistor',
       label: { en: 'The inner resistance $\\sym{Ri}$ alone', de: 'Der Innenwiderstand $\\sym{Ri}$ allein' },
-      ...swapped([[uq, wireFor(uq, 'Wq')]]),
+      swaps: [[uq, wireFor(uq, 'Wq')]],
       why: {
         en: 'A resistor alone drives no current; the battery needs a source voltage.',
         de: 'Ein Widerstand allein treibt keinen Strom; die Batterie braucht eine Quellenspannung.',
       },
     },
-  ];
-  // The battery stands in the figure; its picture lies across, so it is not drawn too narrow.
-  return random.shuffle(options.map((o) => ({ ...o, picture: turnedElements(o.elements, 3) })));
+  ], 3);
 }
 
 /** A6: why the terminal voltage falls under load. */
@@ -375,45 +362,40 @@ function whyDrop(random: Random, scenario: Scenario): Station {
 }
 
 /** A5: each value from the text to its quantity; which values depends on what is given. */
-function givenStation(given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station {
-  const items: GivenValue[] =
+/** The quantities offered on Gegeben: the battery's, the load's and the currents. */
+const SYMBOLS: Named[] = [
+  { id: 'Uq', symbol: 'U_q', names: ['U_q', 'U_0'] },
+  { id: 'Ri', symbol: 'R_i', names: ['R_i'] },
+  { id: 'RL', symbol: 'R_L', names: ['R_L', 'R_a'] },
+  { id: 'I', symbol: 'I', names: ['I'] },
+  { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}', names: ['U_{\\mathrm{Kl}}', 'U_K'] },
+  { id: 'Ik', symbol: 'I_k', names: ['I_k'] },
+];
+
+function given_(given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station {
+  const symbol = (id: string) => SYMBOLS.find((s) => s.id === id)!;
+  const items: Given[] =
     given === 'terminal'
       ? [
-          { value: say.value('uq'), note: { en: 'without a load', de: 'ohne Last' }, answers: ['Uq'] },
-          { value: say.value('ukl'), note: { en: 'with the load running', de: 'mit laufender Last' }, answers: ['Ukl'] },
-          { value: say.value('i'), answers: ['I'] },
+          { ...symbol('Uq'), value: say.value('uq'), note: { en: 'without a load', de: 'ohne Last' } },
+          { ...symbol('Ukl'), value: say.value('ukl'), note: { en: 'with the load running', de: 'mit laufender Last' } },
+          { ...symbol('I'), value: say.value('i') },
         ]
       : given === 'short'
         ? [
-            { value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
-            { value: say.value('ik'), note: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, answers: ['Ik'] },
-            { value: say.value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
+            { ...symbol('Uq'), value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' } },
+            { ...symbol('Ik'), value: say.value('ik'), note: { en: 'short-circuit current', de: 'Kurzschlussstrom' } },
+            { ...symbol('RL'), value: say.value('rl'), note: { en: 'of the load', de: 'der Last' } },
           ]
         : [
-            { value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, answers: ['Uq'] },
-            { value: say.value('ri'), note: { en: 'inner resistance', de: 'Innenwiderstand' }, answers: ['Ri'] },
-            { value: say.value('rl'), note: { en: 'of the load', de: 'der Last' }, answers: ['RL'] },
+            { ...symbol('Uq'), value: say.value('uq'), note: { en: 'open-circuit voltage', de: 'Leerlaufspannung' } },
+            { ...symbol('Ri'), value: say.value('ri'), note: { en: 'inner resistance', de: 'Innenwiderstand' } },
+            { ...symbol('RL'), value: say.value('rl'), note: { en: 'of the load', de: 'der Last' } },
           ];
-  return {
-    id: 'given',
-    kind: 'A5',
-    title: { en: 'What is given?', de: 'Was ist gegeben?' },
-    question: { en: 'Which quantity does each value from the text stand for?', de: 'Für welche Größe steht jeder Wert aus dem Text?' },
-    check: {
-      type: 'assign',
-      symbols: [
-        { id: 'Uq', symbol: 'U_q', names: ['U_q', 'U_0'] },
-        { id: 'Ri', symbol: 'R_i', names: ['R_i'] },
-        { id: 'RL', symbol: 'R_L', names: ['R_L', 'R_a'] },
-        { id: 'I', symbol: 'I', names: ['I'] },
-        { id: 'Ukl', symbol: 'U_{\\mathrm{Kl}}', names: ['U_{\\mathrm{Kl}}', 'U_K'] },
-        { id: 'Ik', symbol: 'I_k', names: ['I_k'] },
-      ],
-      items,
-    },
-    cards: ['real-source'],
+  return givenStation(items, 'real-source', {
+    symbols: SYMBOLS,
     hints: [
-      { text: { en: 'Look at the unit of each value, and at the words around it in the text.', de: 'Sieh dir die Einheit jedes Werts an, und die Worte um ihn herum im Text.' } },
+      { en: 'Look at the unit of each value, and at the words around it in the text.', de: 'Sieh dir die Einheit jedes Werts an, und die Worte um ihn herum im Text.' },
       {
         text: {
           en: 'Without a load no current flows through $\\sym{Ri}$: a voltmeter then shows $\\sym{Uq}$ itself. With the load it shows the terminal voltage $\\sym{Ukl}$.',
@@ -429,8 +411,7 @@ function givenStation(given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' |
         card: 'open-short',
       },
     ],
-    solution: { en: 'Each value goes to its quantity:', de: 'Jeder Wert gehört zu seiner Größe:' },
-  };
+  });
 }
 
 /**
@@ -525,53 +506,47 @@ const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, afte
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
 function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
   const { en, de } = scenario.names;
-  const current = (after: string): Station => ({
+  const current = (after: string): Station => (valueStation({
     id: 'current',
-    kind: 'A10',
     title: { en: 'Current $\\sym{I}$', de: 'Strom $\\sym{I}$' },
     question: { en: `What current flows through ${en.loadObject}?`, de: `Welcher Strom fließt durch ${de.loadObject}?` },
-    check: { type: 'value', part: RL, quantity: 'current' },
-    placeholder: PLACEHOLDER.current,
+    check: { part: RL, quantity: 'current' },
     onFigure: true,
     after: [after],
     cards: ['real-source'],
     caption: { en: 'Follow the current from the battery through the load and back.', de: 'Folge dem Strom von der Batterie durch die Last und zurück.' },
     hints: [
-      { text: { en: 'Which resistances does the current pass on its way round?', de: 'Durch welche Widerstände muss der Strom auf seinem Weg?' } },
+      { en: 'Which resistances does the current pass on its way round?', de: 'Durch welche Widerstände muss der Strom auf seinem Weg?' },
       { text: { en: '$\\sym{Ri}$ and $\\sym{RL}$ lie in series: their resistances add up.', de: '$\\sym{Ri}$ und $\\sym{RL}$ liegen in Reihe: Ihre Widerstände addieren sich.' }, card: 'real-source' },
-      { text: { en: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$' } },
+      { en: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\sym{I} = \\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}$' },
     ],
     solution: say(
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
     ),
-  });
-  const terminal: Station = {
+  }));
+  const terminal = valueStation({
     id: 'terminal-voltage',
-    kind: 'A10',
     title: { en: 'Terminal voltage $\\sym{Ukl}$', de: 'Klemmenspannung $\\sym{Ukl}$' },
     question: { en: 'What voltage is there between the terminals A and B?', de: 'Welche Spannung liegt zwischen den Klemmen A und B?' },
-    check: { type: 'value', part: RL, quantity: 'voltage' },
-    placeholder: PLACEHOLDER.voltage,
+    check: { part: RL, quantity: 'voltage' },
     after: ['current'],
     cards: ['real-source'],
     hints: [
-      { text: { en: 'The terminal voltage is what is left of $\\sym{Uq}$ behind $\\sym{Ri}$.', de: 'Die Klemmenspannung ist, was von $\\sym{Uq}$ hinter $\\sym{Ri}$ übrig bleibt.' } },
+      { en: 'The terminal voltage is what is left of $\\sym{Uq}$ behind $\\sym{Ri}$.', de: 'Die Klemmenspannung ist, was von $\\sym{Uq}$ hinter $\\sym{Ri}$ übrig bleibt.' },
       { text: { en: 'It is also the voltage across the load.', de: 'Sie liegt auch an der Last.' }, card: 'real-source' },
-      { text: { en: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$', de: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$' } },
+      { en: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$', de: '$\\sym{Ukl} = \\sym{Uq} - \\sym{Ri} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}$' },
     ],
     solution: say(
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, or $\\sym{RL} \\cdot \\sym{I}$.`,
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, oder $\\sym{RL} \\cdot \\sym{I}$.`,
     ),
-  };
-  const inner = (after: string, fromShort: boolean): Station => ({
+  });
+  const inner = (after: string, fromShort: boolean): Station => (valueStation({
     id: 'inner',
-    kind: 'A10',
     title: { en: 'Inner resistance $\\sym{Ri}$', de: 'Innenwiderstand $\\sym{Ri}$' },
     question: { en: `What inner resistance does ${en.object} have?`, de: 'Welchen Innenwiderstand hat die Quelle?' },
-    check: { type: 'value', part: RI, quantity: 'resistance' },
-    placeholder: PLACEHOLDER.resistance,
+    check: { part: RI, quantity: 'resistance' },
     after: [after],
     cards: [fromShort ? 'open-short' : 'ohm'],
     hints: fromShort
@@ -594,70 +569,64 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
         ),
-  });
+  }));
 
   if (given === 'terminal')
     return [
-      {
+      valueStation({
         id: 'drop',
-        kind: 'A10',
         title: { en: 'Voltage across $\\sym{Ri}$', de: 'Spannung an $\\sym{Ri}$' },
         question: { en: 'How much voltage drops inside the battery, across $\\sym{Ri}$?', de: 'Wie viel Spannung fällt in der Batterie an $\\sym{Ri}$ ab?' },
-        check: { type: 'value', part: RI, quantity: 'voltage' },
-        placeholder: PLACEHOLDER.voltage,
+        check: { part: RI, quantity: 'voltage' },
         after: ['loop-signs'],
         cards: ['real-source'],
         hints: [
-          { text: { en: 'Compare the two readings of the voltmeter.', de: 'Vergleiche die beiden Anzeigen des Voltmeters.' } },
+          { en: 'Compare the two readings of the voltmeter.', de: 'Vergleiche die beiden Anzeigen des Voltmeters.' },
           { text: { en: 'What the terminals lose under load drops across $\\sym{Ri}$.', de: 'Was die Klemmen unter Last verlieren, fällt an $\\sym{Ri}$ ab.' }, card: 'real-source' },
-          { text: { en: '$U_i = \\sym{Uq} - \\sym{Ukl}$', de: '$U_i = \\sym{Uq} - \\sym{Ukl}$' } },
+          { en: '$U_i = \\sym{Uq} - \\sym{Ukl}$', de: '$U_i = \\sym{Uq} - \\sym{Ukl}$' },
         ],
         solution: say(
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
         ),
-      },
+      }),
       inner('drop', false),
-      {
+      valueStation({
         id: 'load-resistance',
-        kind: 'A10',
         title: { en: 'Load resistance $\\sym{RL}$', de: 'Lastwiderstand $\\sym{RL}$' },
         question: { en: `What resistance does ${en.load} have?`, de: `Welchen Widerstand hat ${de.load}?` },
-        check: { type: 'value', part: RL, quantity: 'resistance' },
-        placeholder: PLACEHOLDER.resistance,
+        check: { part: RL, quantity: 'resistance' },
         after: ['loop-signs'],
         cards: ['ohm'],
         hints: [
-          { text: { en: 'What voltage is across the load?', de: 'Welche Spannung liegt an der Last?' } },
+          { en: 'What voltage is across the load?', de: 'Welche Spannung liegt an der Last?' },
           { text: { en: 'The terminal voltage, with the current $\\sym{I}$ through it.', de: 'Die Klemmenspannung; durch die Last fließt der Strom $\\sym{I}$.' }, card: 'ohm' },
-          { text: { en: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$', de: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$' } },
+          { en: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$', de: '$\\sym{RL} = \\frac{\\sym{Ukl}}{\\sym{I}}$' },
         ],
         solution: say(
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
         ),
-      },
+      }),
     ];
   if (given === 'short') return [inner('loop-signs', true), current('inner'), terminal];
   return [
     current('loop-signs'),
     terminal,
-    {
+    valueStation({
       id: 'power-load',
-      kind: 'A10',
       title: { en: 'Power of the load $\\sym{PL}$', de: 'Leistung der Last $\\sym{PL}$' },
       question: { en: `What power does ${en.load} draw?`, de: `Welche Leistung nimmt ${de.load} auf?` },
-      check: { type: 'value', part: RL, quantity: 'power' },
-      placeholder: PLACEHOLDER.power,
+      check: { part: RL, quantity: 'power' },
       after: ['terminal-voltage'],
       cards: ['power'],
       hints: [
         { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
-        { text: { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' } },
-        { text: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' } },
+        { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' },
+        { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' },
       ],
       solution: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$' },
-    },
+    }),
   ];
 }
 
@@ -667,7 +636,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
   const stations: Station[] = [];
   // Where the datasheet gives the short-circuit current, asking for it again says nothing new.
   if (given !== 'short')
-    stations.push({
+    stations.push(valueStation({
       id: 'short-circuit',
       kind: 'A22',
       title: { en: 'Short circuit', de: 'Kurzschluss' },
@@ -675,20 +644,19 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
         en: 'A spanner slips and joins the terminals A and B. What current flows now?',
         de: 'Ein Schraubenschlüssel rutscht ab und verbindet die Klemmen A und B. Welcher Strom fließt jetzt?',
       },
-      check: { type: 'value', part: RI, quantity: 'current', changes: [{ part: RL, set: { r: '0\\Omega' } }] },
-      placeholder: PLACEHOLDER.current,
+      check: { part: RI, quantity: 'current', changes: [{ part: RL, set: { r: '0\\Omega' } }] },
       after: ['model'],
       cards: ['open-short'],
       hints: [
-        { text: { en: 'What is left of the circuit when A and B are joined?', de: 'Was bleibt von der Schaltung, wenn A und B verbunden sind?' } },
+        { en: 'What is left of the circuit when A and B are joined?', de: 'Was bleibt von der Schaltung, wenn A und B verbunden sind?' },
         { text: { en: 'Only $\\sym{Ri}$ limits the current.', de: 'Nur $\\sym{Ri}$ begrenzt den Strom.' }, card: 'open-short' },
-        { text: { en: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$', de: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$' } },
+        { en: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$', de: '$\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$' },
       ],
       solution: {
         en: 'Only $\\sym{Ri}$ limits it: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, many times the current with the load.',
         de: 'Nur $\\sym{Ri}$ begrenzt ihn: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, ein Vielfaches des Stroms mit Last.',
       },
-    });
+    }));
   stations.push({
     id: 'cold',
     kind: 'A22',
@@ -719,7 +687,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     },
   });
   const inSeries = scenario.pair === 'series';
-  stations.push({
+  stations.push(valueStation({
     id: 'pair',
     kind: 'A22',
     title: { en: 'A second battery', de: 'Eine zweite Batterie' },
@@ -733,7 +701,6 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
           de: `Eine zweite, gleiche Batterie wird zur ersten parallel geschaltet. Welcher Strom fließt jetzt durch ${de.loadObject}?`,
         },
     check: {
-      type: 'value',
       part: RL,
       quantity: 'current',
       // Two equal batteries act as one: in series twice the voltage and the inner resistance, in parallel half the inner resistance.
@@ -744,7 +711,6 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
           ]
         : [{ part: RI, set: { r: engine(ohms(values.ri / 2)) } }],
     },
-    placeholder: PLACEHOLDER.current,
     after: ['model'],
     cards: ['real-source'],
     hints: inSeries
@@ -770,7 +736,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
           (v) => `The same voltage behind half the inner resistance: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; a little more than before.`,
           (v) => `Dieselbe Spannung hinter halbem Innenwiderstand: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; etwas mehr als vorher.`,
         ),
-  });
+  }));
   stations.push({
     id: 'matching',
     kind: 'A6',
@@ -821,7 +787,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     },
   });
   const plain = (x: number) => String(significant(x, 10));
-  stations.push({
+  stations.push(valueStation({
     id: 'efficiency',
     kind: 'A22',
     title: { en: 'Efficiency', de: 'Wirkungsgrad' },
@@ -829,20 +795,20 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
       en: `What share of the power the battery converts reaches ${en.toLoad}? Give the efficiency $\\eta$ in percent.`,
       de: `Welcher Anteil der Leistung, die die Batterie umsetzt, kommt ${de.toLoad} an? Gib den Wirkungsgrad $\\eta$ in Prozent an.`,
     },
-    check: { type: 'value', expected: `\\frac{${plain(values.rl)}}{${plain(values.ri)}+${plain(values.rl)}}\\cdot 100\\,\\%` },
+    check: { expected: `\\frac{${plain(values.rl)}}{${plain(values.ri)}+${plain(values.rl)}}\\cdot 100\\,\\%` },
     placeholder: '50%',
     after: ['model'],
     cards: ['power'],
     hints: [
-      { text: { en: 'What power does the battery convert, and what power does the load absorb?', de: 'Welche Leistung setzt die Batterie um, welche nimmt die Last auf?' } },
+      { en: 'What power does the battery convert, and what power does the load absorb?', de: 'Welche Leistung setzt die Batterie um, welche nimmt die Last auf?' },
       { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'power' },
-      { text: { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$' } },
+      { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$' },
     ],
     solution: say(
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
     ),
-  });
+  }));
   return stations;
 }
 
@@ -903,7 +869,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
         title: { en: 'a) Equivalent circuit', de: 'a) Ersatzschaltbild' },
         task: tasks[0],
         stations: [
-          givenStation(given, say),
+          given_(given, say),
           askedStation(ASKED[given] ?? ASKED.source, ['given']),
           {
             id: 'model',

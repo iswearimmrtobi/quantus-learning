@@ -1,11 +1,12 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { ladder, part, series } from '@sdk/circuit';
+import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, capital, writer, type Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
-import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import { askedStation, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CORE_LABELS, CORES } from '../line/generator';
 
 /**
@@ -456,80 +457,70 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
 
   const calculations: Station[] = terminal
     ? [
-        {
+        valueStation({
           id: 'source-voltage',
-          kind: 'A10',
           title: { en: 'Source voltage $U_{q2}$', de: 'Quellenspannung $U_{q2}$' },
           question: { en: `What source voltage does the ${s2.name.en} have?`, de: `Welche Quellenspannung hat ${the(s2)}?` },
-          check: { type: 'value', part: 'V2', quantity: 'voltage' },
-          placeholder: PLACEHOLDER.voltage,
+          check: { part: 'V2', quantity: 'voltage' },
           after: ['loop-signs'],
           cards: ['loop', 'junction'],
           hints: [
-            { text: { en: 'With $U_{\\mathrm{AB}}$ known, what do you know of each branch?', de: 'Mit $U_{\\mathrm{AB}}$ bekannt: Was weißt du über jeden Zweig?' } },
+            { en: 'With $U_{\\mathrm{AB}}$ known, what do you know of each branch?', de: 'Mit $U_{\\mathrm{AB}}$ bekannt: Was weißt du über jeden Zweig?' },
             { text: { en: 'The load current is $\\frac{U_{\\mathrm{AB}}}{R_3}$, the first source’s from its own loop.', de: 'Der Laststrom ist $\\frac{U_{\\mathrm{AB}}}{R_3}$, der der ersten Quelle folgt aus ihrer eigenen Masche.' }, card: 'loop' },
-            { text: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$, $I_2 = I_3 - I_1$, $U_{q2} = U_{\\mathrm{AB}} + R_2 I_2$') },
+            both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$, $I_2 = I_3 - I_1$, $U_{q2} = U_{\\mathrm{AB}} + R_2 I_2$'),
           ],
           solution: both('$U_{q2} = U_{\\mathrm{AB}} + R_2 \\left(\\frac{U_{\\mathrm{AB}}}{R_3} - \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}\\right)$'),
-        },
-        {
+        }),
+        valueStation({
           id: 'source-current',
-          kind: 'A10',
           title: { en: 'Current of the first source', de: 'Strom der ersten Quelle' },
           question: { en: `What current flows through the ${s1.name.en}?`, de: `Welcher Strom fließt durch ${the(s1)}?` },
-          check: { type: 'value', part: 'R1', quantity: 'current' },
-          placeholder: PLACEHOLDER.current,
+          check: { part: 'R1', quantity: 'current' },
           after: ['loop-signs'],
           cards: ['loop'],
           hints: [
-            { text: { en: 'What voltage is across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' } },
+            { en: 'What voltage is across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' },
             { text: { en: 'The loop through the first source and the load: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$.', de: 'Die Masche durch die erste Quelle und den Verbraucher: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$.' }, card: 'loop' },
             { text: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$'), card: 'ohm' },
           ],
           solution: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$'),
-        },
+        }),
       ]
     : [
-        {
+        valueStation({
           id: 'load-current',
-          kind: 'A10',
           title: { en: 'Current through the load', de: 'Strom durch den Verbraucher' },
           question: { en: `What current flows through the ${scenario.load.name.en} $R_3$?`, de: `Welcher Strom fließt durch den Verbraucher (${scenario.load.name.de}) $R_3$?` },
-          check: { type: 'value', part: 'R3', quantity: 'current' },
-          placeholder: PLACEHOLDER.current,
+          check: { part: 'R3', quantity: 'current' },
           after: ['loop-signs'],
           cards: ['loop', 'junction'],
           hints: [
-            { text: { en: 'Three unknown currents: how many equations do you need?', de: 'Drei unbekannte Ströme: Wie viele Gleichungen brauchst du?' } },
+            { en: 'Three unknown currents: how many equations do you need?', de: 'Drei unbekannte Ströme: Wie viele Gleichungen brauchst du?' },
             { text: { en: 'One junction rule and two loop rules; put Ohm’s law into the loop rules.', de: 'Eine Knotenregel und zwei Maschenregeln; setze das ohmsche Gesetz in die Maschenregeln ein.' }, card: 'loop' },
             {
-              text: {
                 en: 'Or with the voltage across the load: $\\frac{U_{q1} - U}{R_1} + \\frac{U_{q2} - U}{R_2} = \\frac{U}{R_3}$.',
                 de: 'Oder mit der Spannung am Verbraucher: $\\frac{U_{q1} - U}{R_1} + \\frac{U_{q2} - U}{R_2} = \\frac{U}{R_3}$.',
               },
-            },
           ],
           solution: {
             en: '$I_3 = \\frac{U}{R_3}$ with $U = \\frac{U_{q1}/R_1 + U_{q2}/R_2}{1/R_1 + 1/R_2 + 1/R_3}$',
             de: '$I_3 = \\frac{U}{R_3}$ mit $U = \\frac{U_{q1}/R_1 + U_{q2}/R_2}{1/R_1 + 1/R_2 + 1/R_3}$',
           },
-        },
-        {
+        }),
+        valueStation({
           id: 'source-current',
-          kind: 'A10',
           title: { en: 'Current of the second source', de: 'Strom der zweiten Quelle' },
           question: { en: `What current flows through the ${s2.name.en}?`, de: `Welcher Strom fließt durch ${the(s2)}?` },
-          check: { type: 'value', part: 'R2', quantity: 'current' },
-          placeholder: PLACEHOLDER.current,
+          check: { part: 'R2', quantity: 'current' },
           after: ['load-current'],
           cards: ['loop'],
           hints: [
-            { text: { en: 'You know the voltage across the load now.', de: 'Die Spannung am Verbraucher kennst du jetzt.' } },
+            { en: 'You know the voltage across the load now.', de: 'Die Spannung am Verbraucher kennst du jetzt.' },
             { text: { en: 'The loop through the second source and the load gives the voltage across $R_2$.', de: 'Die Masche durch die zweite Quelle und den Verbraucher liefert die Spannung an $R_2$.' }, card: 'loop' },
             { text: both('$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$'), card: 'ohm' },
           ],
           solution: both('$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$'),
-        },
+        }),
       ];
 
   // The sub-tasks as on paper, each under its part.

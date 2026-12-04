@@ -1,5 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { loop, parallel, part, series, type Net } from '@sdk/circuit';
+import { tendencyStation, valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
 import { both, writer, type Both, type Say } from '@sdk/text';
@@ -367,27 +368,15 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
   const sum = resistors.map((l) => l.symbol).join(' + ');
   const subscript = (l: Link) => l.symbol.replace(/^R_/, '');
-  const value = (id: string, title: Both, question: Both, part: string, quantity: Quantity, after: string[], hints: Station['hints'], cards: string[]): Station => ({
-    id,
-    kind: 'A10',
-    title,
-    question,
-    check: { type: 'value', part, quantity },
-    placeholder: PLACEHOLDER[quantity],
-    after,
-    cards,
-    hints,
-    solution: hints[2].text,
-  });
   const current = (after: string[]): Station =>
-    value(
-      'current',
-      { en: 'Current $I$', de: 'Strom $I$' },
-      { en: 'What current flows through the series circuit?', de: 'Welcher Strom fließt durch die Reihenschaltung?' },
-      measured.id,
-      'current',
+    valueStation({
+      id: 'current',
+      title: { en: 'Current $I$', de: 'Strom $I$' },
+      question: { en: 'What current flows through the series circuit?', de: 'Welcher Strom fließt durch die Reihenschaltung?' },
+      check: { part: measured.id, quantity: 'current' },
       after,
-      given === 'voltage'
+      cards: ['series'],
+      hints: given === 'voltage'
         ? [
             { text: { en: `You know the voltage across $${measured.symbol}$ and its resistance.`, de: `Du kennst die Spannung an $${measured.symbol}$ und seinen Widerstand.` } },
             { text: { en: 'In series that is the current through every part.', de: 'In Reihe ist das der Strom durch jedes Bauteil.' }, card: 'series' },
@@ -400,8 +389,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
               : { text: { en: 'The total resistance stands against the supply voltage.', de: 'Der Gesamtwiderstand steht der Versorgungsspannung gegenüber.' }, card: 'series' },
             { text: both(drops.length ? `$I = \\frac{U - U_F}{${sum}}$` : `$I = \\frac{U}{${sum}}$`), card: 'ohm' },
           ],
-      ['series'],
-    );
+    });
 
   if (given === 'current') {
     const others = c.links.filter((l) => !scenario.unknown.includes(l.id));
@@ -409,90 +397,84 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
     const count = c.links.filter((l) => scenario.unknown.includes(l.id)).length;
     const voltage = `U_{${subscript(unknown)}}`;
     return [
-      value(
-        'voltage',
-        { en: `Voltage across $${unknown.symbol}$`, de: `Spannung an $${unknown.symbol}$` },
-        { en: `What voltage is across $${unknown.symbol}$?`, de: `Welche Spannung liegt an $${unknown.symbol}$?` },
-        unknown.id,
-        'voltage',
-        [],
-        [
+      valueStation({
+        id: 'voltage',
+        title: { en: `Voltage across $${unknown.symbol}$`, de: `Spannung an $${unknown.symbol}$` },
+        question: { en: `What voltage is across $${unknown.symbol}$?`, de: `Welche Spannung liegt an $${unknown.symbol}$?` },
+        check: { part: unknown.id, quantity: 'voltage' },
+        after: [],
+        cards: ['series'],
+        hints: [
           { text: { en: 'How much of the supply voltage drops across the other parts?', de: 'Wie viel der Versorgungsspannung fällt an den anderen Bauteilen ab?' } },
           { text: { en: 'In series the voltages add up to $U$.', de: 'In Reihe ergeben die Spannungen zusammen $U$.' }, card: 'series' },
           { text: both(others.length ? `$${voltage} = U - ${rest}$` : `$${voltage} = \\frac{U}{${count}}$`) },
         ],
-        ['series'],
-      ),
-      value(
-        'resistance',
-        { en: `Resistance $${unknown.symbol}$`, de: `Widerstand $${unknown.symbol}$` },
-        { en: `What resistance does $${unknown.symbol}$ have?`, de: `Welchen Widerstand hat $${unknown.symbol}$?` },
-        unknown.id,
-        'resistance',
-        ['voltage'],
-        [
+      }),
+      valueStation({
+        id: 'resistance',
+        title: { en: `Resistance $${unknown.symbol}$`, de: `Widerstand $${unknown.symbol}$` },
+        question: { en: `What resistance does $${unknown.symbol}$ have?`, de: `Welchen Widerstand hat $${unknown.symbol}$?` },
+        check: { part: unknown.id, quantity: 'resistance' },
+        after: ['voltage'],
+        cards: ['ohm'],
+        hints: [
           { text: { en: 'You know the voltage across it and the current through it.', de: 'Du kennst die Spannung daran und den Strom hindurch.' } },
           { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
           { text: both(`$${unknown.symbol} = \\frac{${voltage}}{I}$`) },
         ],
-        ['ohm'],
-      ),
+      }),
     ];
   }
   if (given === 'voltage')
     return [
       current([]),
-      value(
-        'supply',
-        { en: 'Supply voltage $U$', de: 'Versorgungsspannung $U$' },
-        { en: 'What voltage does the supply deliver?', de: 'Welche Spannung liefert die Versorgung?' },
-        SOURCE,
-        'voltage',
-        ['current'],
-        [
+      valueStation({
+        id: 'supply',
+        title: { en: 'Supply voltage $U$', de: 'Versorgungsspannung $U$' },
+        question: { en: 'What voltage does the supply deliver?', de: 'Welche Spannung liefert die Versorgung?' },
+        check: { part: SOURCE, quantity: 'voltage' },
+        after: ['current'],
+        cards: ['series'],
+        hints: [
           { text: { en: 'How much voltage drops across all the parts together?', de: 'Wie viel Spannung fällt an allen Bauteilen zusammen ab?' } },
           { text: { en: 'In series the voltages add up to the supply voltage.', de: 'In Reihe ergeben die Spannungen zusammen die Versorgungsspannung.' }, card: 'series' },
           { text: both(`$U = I \\cdot (${sum})${drops.length ? ' + U_F' : ''}$`) },
         ],
-        ['series'],
-      ),
+      }),
     ];
   const total: Station[] = drops.length
     ? []
     : [
-        {
+        valueStation({
           id: 'total',
-          kind: 'A10',
           title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
           question: { en: 'What resistance does the supply see?', de: 'Welchen Widerstand sieht die Versorgung?' },
-          check: { type: 'value', expected: resistors.map((l) => `(${c.exact[l.id]})`).join(' + ') },
+          check: { expected: resistors.map((l) => `(${c.exact[l.id]})`).join(' + ') },
           placeholder: PLACEHOLDER.resistance,
           cards: ['series'],
           hints: [
             { text: { en: 'How do resistances in series combine?', de: 'Wie fassen sich Widerstände in Reihe zusammen?' }, card: 'series' },
-            { text: { en: 'They add up.', de: 'Sie addieren sich.' } },
-            { text: both(`$R_{\\mathrm{ges}} = ${sum}$`) },
+            { en: 'They add up.', de: 'Sie addieren sich.' },
+            both(`$R_{\\mathrm{ges}} = ${sum}$`),
           ],
-          solution: both(`$R_{\\mathrm{ges}} = ${sum}$`),
-        },
+        }),
       ];
   return [
     ...total,
     current(total.length ? ['total'] : []),
-    value(
-      'voltage',
-      { en: `Voltage across $${measured.symbol}$`, de: `Spannung an $${measured.symbol}$` },
-      { en: `What voltage is across $${measured.symbol}$?`, de: `Welche Spannung liegt an $${measured.symbol}$?` },
-      measured.id,
-      'voltage',
-      ['current'],
-      [
+    valueStation({
+      id: 'voltage',
+      title: { en: `Voltage across $${measured.symbol}$`, de: `Spannung an $${measured.symbol}$` },
+      question: { en: `What voltage is across $${measured.symbol}$?`, de: `Welche Spannung liegt an $${measured.symbol}$?` },
+      check: { part: measured.id, quantity: 'voltage' },
+      after: ['current'],
+      cards: ['ohm'],
+      hints: [
         { text: { en: 'You know the current through it and its resistance.', de: 'Du kennst den Strom hindurch und seinen Widerstand.' } },
         { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
         { text: both(`$U_{${subscript(measured)}} = ${measured.symbol} \\cdot I$`) },
       ],
-      ['ohm'],
-    ),
+    }),
   ];
 }
 
@@ -590,17 +572,15 @@ export function makeSeries(random: Random, given: string): Worksheet {
       {
         title: { en: 'b) A change', de: 'b) Eine Änderung' },
         stations: [
-          {
-            id: 'tendency',
-            kind: 'A7',
-            title: { en: 'What changes?', de: 'Was ändert sich?' },
+          tendencyStation(random, {
             question: tendency.question,
-            check: { type: 'tendency', changes: tendency.changes, quantities: random.shuffle(tendency.quantities) },
+            changes: tendency.changes,
+            quantities: tendency.quantities,
             cards: ['series'],
             caption: { en: 'Think through what the change does to the series circuit, starting from the supply.', de: 'Überlege, was die Änderung mit der Reihenschaltung macht, von der Versorgung aus.' },
             hints: tendency.hints,
             solution: tendency.solution,
-          },
+          }),
         ],
       },
     ],

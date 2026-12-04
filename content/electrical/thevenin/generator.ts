@@ -1,5 +1,6 @@
 import { terminals } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
+import { valueStation } from '@sdk/builders';
 import type { Point } from '@quantus/schematic/geometry';
 import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
@@ -385,22 +386,19 @@ export function makeThevenin(random: Random, given: string): Worksheet {
     ],
     solution: { en: `$R_i = ${scenario.formulas.resistance}$`, de: `$R_i = ${scenario.formulas.resistance}$` },
   };
-  const load: Station = {
+  const load = valueStation({
     id: 'load',
-    kind: 'A10',
     title: { en: 'Current through the load', de: 'Strom durch die Last' },
     question: { en: 'The load is back on A and B. What current flows through it?', de: 'Die Last hängt wieder an A und B. Welcher Strom fließt durch sie?' },
-    check: { type: 'value', part: LOAD, quantity: 'current' },
-    placeholder: PLACEHOLDER.current,
+    check: { part: LOAD, quantity: 'current' },
     after: ['source', 'resistance'],
     cards: [norton ? 'norton' : 'thevenin'],
     hints: [
       { text: { en: 'Replace the network by its equivalent source.', de: 'Ersetze das Netz durch seine Ersatzquelle.' }, card: norton ? 'norton' : 'thevenin' },
-      { text: norton ? { en: '$I_k$ splits between $R_i$ and $R_L$.', de: '$I_k$ teilt sich auf $R_i$ und $R_L$ auf.' } : { en: '$U_0$ drives the current through $R_i$ and $R_L$ in series.', de: '$U_0$ treibt den Strom durch $R_i$ und $R_L$ in Reihe.' } },
-      { text: norton ? { en: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$', de: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$' } : { en: '$I_L = \\frac{U_0}{R_i + R_L}$', de: '$I_L = \\frac{U_0}{R_i + R_L}$' } },
+      norton ? { en: '$I_k$ splits between $R_i$ and $R_L$.', de: '$I_k$ teilt sich auf $R_i$ und $R_L$ auf.' } : { en: '$U_0$ drives the current through $R_i$ and $R_L$ in series.', de: '$U_0$ treibt den Strom durch $R_i$ und $R_L$ in Reihe.' },
+      norton ? { en: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$', de: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$' } : { en: '$I_L = \\frac{U_0}{R_i + R_L}$', de: '$I_L = \\frac{U_0}{R_i + R_L}$' },
     ],
-    solution: norton ? { en: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$', de: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$' } : { en: '$I_L = \\frac{U_0}{R_i + R_L}$', de: '$I_L = \\frac{U_0}{R_i + R_L}$' },
-  };
+  });
   // Superposition: each supply's share alone, the other replaced by a wire.
   const shares: Station[] = scenario.second
     ? (['U1', 'U2'] as const).map((id, k) => {
@@ -480,7 +478,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
       { title: { en: 'c) The method', de: 'c) Das Verfahren' }, stations: [orderStation(random, scenario, given)] },
     ],
     further: [
-      {
+      valueStation({
         id: 'other-load',
         kind: 'A22',
         title: { en: 'Another load', de: 'Eine andere Last' },
@@ -488,17 +486,16 @@ export function makeThevenin(random: Random, given: string): Worksheet {
           (w) => `The load is swapped for one of $${w.r}$. Which current flows through it now?`,
           (w) => `Die Last wird gegen eine mit $${w.r}$ getauscht. Welcher Strom fließt jetzt durch sie?`,
         ),
-        check: { type: 'value', part: LOAD, quantity: 'current', changes: [{ part: LOAD, set: { r: engine(ohms(otherLoad)) } }] },
-        placeholder: PLACEHOLDER.current,
+        check: { part: LOAD, quantity: 'current', changes: [{ part: LOAD, set: { r: engine(ohms(otherLoad)) } }] },
         after: ['load'],
         cards: ['thevenin'],
         hints: [
-          { text: { en: 'Does the equivalent source change when the load does?', de: 'Ändert sich die Ersatzquelle, wenn sich die Last ändert?' } },
+          { en: 'Does the equivalent source change when the load does?', de: 'Ändert sich die Ersatzquelle, wenn sich die Last ändert?' },
           { text: { en: 'No: $U_0$ and $R_i$ belong to the network. Only $R_L$ is new.', de: 'Nein: $U_0$ und $R_i$ gehören zum Netz. Nur $R_L$ ist neu.' }, card: 'thevenin' },
-          { text: { en: '$I_L = \\frac{U_0}{R_i + R_L}$ with the new $R_L$.', de: '$I_L = \\frac{U_0}{R_i + R_L}$ mit dem neuen $R_L$.' } },
+          { en: '$I_L = \\frac{U_0}{R_i + R_L}$ with the new $R_L$.', de: '$I_L = \\frac{U_0}{R_i + R_L}$ mit dem neuen $R_L$.' },
         ],
         solution: { en: '$I_L = \\frac{U_0}{R_i + R_L}$, the equivalent source as before.', de: '$I_L = \\frac{U_0}{R_i + R_L}$, mit der Ersatzquelle wie vorher.' },
-      },
+      }),
     ],
     cards: [THEVENIN_CARD, NORTON_CARD, SUPERPOSITION_CARD, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
   };

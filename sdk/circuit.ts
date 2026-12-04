@@ -326,3 +326,9 @@ export function bridged(element: EditorElement): Partial<EditorElement> {
  * they take, as the Quantus editor's circuit kit has it, without its pictures (no React in a pack).
  */
 export const FRAME_KIT: FrameKit<EditorElement> = { pins: ends, obstacles: (element) => obstacles([element]) };
+
+/** A wire where `element` stands, from its first terminal to its second, under the id given. */
+export function wireFor(element: EditorElement, id: string): EditorElement {
+  const { a, b } = terminals(element);
+  return { id, kind: 'wire', x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
+}

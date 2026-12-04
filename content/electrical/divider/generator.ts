@@ -1,6 +1,7 @@
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
-import { FRAME_KIT, loop, parallel, part, series, turnedElements } from '@sdk/circuit';
+import { modelChoice, tendencyStation, valueStation } from '@sdk/builders';
+import { FRAME_KIT, loop, parallel, part, series, wireFor } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
@@ -191,31 +192,19 @@ export function drawDivider(random: Random, scenario: Scenario, given: string): 
   );
 }
 
-/** A wire where `element` stands, under the id given. */
-function wireFor(element: EditorElement, id: string): EditorElement {
-  const { a, b } = terminals(element);
-  return { id, kind: 'wire', x: a!.x, y: a!.y, x2: b!.x, y2: b!.y, rotation: 0 };
-}
-
 /** A1: the divider, and two that do not divide: one resistor alone, a wire in place of the other. */
 function models(random: Random, inside: EditorElement[], frameTerminals: ModelOption['terminals'], loaded: boolean): ModelOption[] {
   const [r1, r2] = [inside.find((e) => e.id === 'R1')!, inside.find((e) => e.id === 'R2')!];
-  const swapped = (from: EditorElement, to: EditorElement) => ({
-    elements: inside.map((e) => (e.id === from.id ? to : e)),
-    terminals: frameTerminals?.map((t) => ({ ...t, part: t.part === from.id ? to.id : t.part })),
-  });
-  const options: ModelOption[] = [
+  return modelChoice(random, inside, frameTerminals, [
     {
       id: 'divider',
       label: { en: '$R_1$ and $R_2$ in series, the output across $R_2$', de: '$R_1$ und $R_2$ in Reihe, abgegriffen an $R_2$' },
-      elements: inside,
-      terminals: frameTerminals,
       right: true,
     },
     {
       id: 'lower-only',
       label: { en: '$R_2$ alone', de: '$R_2$ allein' },
-      ...swapped(r1, wireFor(r1, 'W1x')),
+      swaps: [[r1, wireFor(r1, 'W1x')]],
       why: {
         en: `Then the output is joined straight to the supply: it always shows the full supply voltage${loaded ? '' : ', whatever $R_2$ is'}. Nothing divides it.`,
         de: `Dann hängt der Ausgang direkt an der Versorgung: Er zeigt immer die volle Versorgungsspannung${loaded ? '' : ', egal wie groß $R_2$ ist'}. Nichts teilt sie.`,
@@ -224,68 +213,61 @@ function models(random: Random, inside: EditorElement[], frameTerminals: ModelOp
     {
       id: 'upper-only',
       label: { en: '$R_1$ alone, a wire in place of $R_2$', de: '$R_1$ allein, ein Draht statt $R_2$' },
-      ...swapped(r2, wireFor(r2, 'W2x')),
+      swaps: [[r2, wireFor(r2, 'W2x')]],
       why: {
         en: 'A wire has no voltage across it: the output would always show $0\\,\\mathrm{V}$.',
         de: 'An einem Draht liegt keine Spannung: Der Ausgang zeigte immer $0\\,\\mathrm{V}$.',
       },
     },
-  ];
-  return random.shuffle(options.map((o) => ({ ...o, picture: turnedElements(o.elements, 3) })));
+  ], 3);
 }
 
 /** The value stations as the variant asks: the output and the current, or the lower resistor. */
 function calculations(d: Divider, given: string): Station[] {
   const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
-  const output: Station = {
+  const output = valueStation({
     id: 'output',
-    kind: 'A10',
     title: { en: 'Output voltage $U_2$', de: 'Ausgangsspannung $U_2$' },
     question: { en: 'What voltage is across $R_2$?', de: 'Welche Spannung liegt an $R_2$?' },
-    check: { type: 'value', part: 'R2', quantity: 'voltage' },
-    placeholder: PLACEHOLDER.voltage,
+    check: { part: 'R2', quantity: 'voltage' },
     after: ['model'],
     onFigure: true,
     cards: ['divider'],
     caption: { en: 'Follow the supply voltage down through $R_1$ and $R_2$.', de: 'Verfolge die Versorgungsspannung abwärts durch $R_1$ und $R_2$.' },
     hints: [
-      { text: { en: 'How do two resistors in series share a voltage?', de: 'Wie teilen sich zwei Widerstände in Reihe eine Spannung?' } },
+      { en: 'How do two resistors in series share a voltage?', de: 'Wie teilen sich zwei Widerstände in Reihe eine Spannung?' },
       {
         text: d.rl
           ? { en: 'In the ratio of their resistances; below, $R_2$ and $R_L$ in parallel act as one.', de: 'Im Verhältnis ihrer Widerstände; unten wirken $R_2$ und $R_L$ parallel wie einer.' }
           : { en: 'In the ratio of their resistances.', de: 'Im Verhältnis ihrer Widerstände.' },
         card: d.rl ? 'loaded-divider' : 'divider',
       },
-      { text: both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`) },
+      both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`),
     ],
-    solution: both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`),
-  };
-  const current: Station = {
+  });
+  const current = valueStation({
     id: 'current',
-    kind: 'A10',
     title: { en: 'Current through $R_1$', de: 'Strom durch $R_1$' },
     question: { en: 'What current flows through $R_1$?', de: 'Welcher Strom fließt durch $R_1$?' },
-    check: { type: 'value', part: 'R1', quantity: 'current' },
+    check: { part: 'R1', quantity: 'current' },
     placeholder: '2.5mA',
     after: [given === 'output' ? 'model' : 'output'],
     cards: ['ohm'],
     hints: [
-      { text: { en: 'What voltage is across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' } },
+      { en: 'What voltage is across $R_1$?', de: 'Welche Spannung liegt an $R_1$?' },
       { text: { en: 'What does not drop across the output: $U_1 = U - U_2$.', de: 'Was nicht am Ausgang abfällt: $U_1 = U - U_2$.' }, card: 'series' },
       { text: both('$I_1 = \\frac{U - U_2}{R_1}$'), card: 'ohm' },
     ],
     solution: both('$I_1 = \\frac{U - U_2}{R_1}$'),
-  };
+  });
   if (given === 'output')
     return [
       current,
-      {
+      valueStation({
         id: 'lower',
-        kind: 'A10',
         title: { en: 'Lower resistor $R_2$', de: 'Unterer Widerstand $R_2$' },
         question: { en: 'What resistance must $R_2$ have?', de: 'Welchen Widerstand muss $R_2$ haben?' },
-        check: { type: 'value', part: 'R2', quantity: 'resistance' },
-        placeholder: PLACEHOLDER.resistance,
+        check: { part: 'R2', quantity: 'resistance' },
         after: ['current'],
         cards: ['divider'],
         hints: d.rl
@@ -300,26 +282,24 @@ function calculations(d: Divider, given: string): Station[] {
               { text: both('$R_2 = \\frac{U_2}{I_1}$') },
             ],
         solution: both(d.rl ? '$R_2 = \\frac{U_2}{I_1 - \\frac{U_2}{R_L}}$' : '$R_2 = \\frac{U_2}{I_1}$'),
-      },
+      }),
     ];
   const stations = [output, current];
   if (d.rl)
-    stations.push({
+    stations.push(valueStation({
       id: 'load-current',
-      kind: 'A10',
       title: { en: 'Current through $R_L$', de: 'Strom durch $R_L$' },
       question: { en: 'What share of the current goes through the device $R_L$?', de: 'Welcher Teil des Stroms fließt durch das Gerät $R_L$?' },
-      check: { type: 'value', part: 'RL', quantity: 'current' },
+      check: { part: 'RL', quantity: 'current' },
       placeholder: '2.5mA',
       after: ['output'],
       cards: ['loaded-divider'],
       hints: [
-        { text: { en: 'What voltage is across $R_L$?', de: 'Welche Spannung liegt an $R_L$?' } },
+        { en: 'What voltage is across $R_L$?', de: 'Welche Spannung liegt an $R_L$?' },
         { text: { en: 'The output voltage, as across $R_2$.', de: 'Die Ausgangsspannung, wie an $R_2$.' }, card: 'loaded-divider' },
-        { text: both('$I_L = \\frac{U_2}{R_L}$') },
+        both('$I_L = \\frac{U_2}{R_L}$'),
       ],
-      solution: both('$I_L = \\frac{U_2}{R_L}$'),
-    });
+    }));
   return stations;
 }
 
@@ -430,34 +410,28 @@ export function makeDivider(random: Random, given: string): Worksheet {
       {
         title: { en: 'c) A change', de: 'c) Eine Änderung' },
         stations: [
-          {
-            id: 'tendency',
-            kind: 'A7',
-            title: { en: 'What changes?', de: 'Was ändert sich?' },
+          tendencyStation(random, {
             question: tendency.question,
-            check: {
-              type: 'tendency',
-              changes: tendency.changes,
-              quantities: random.shuffle([
+            changes: tendency.changes,
+            quantities: [
                 { id: 'I', symbol: 'I_1', part: 'R1', quantity: 'current' as const },
                 { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' as const },
                 { id: 'U2', symbol: 'U_2', part: 'R2', quantity: 'voltage' as const },
-              ]),
-            },
+              ],
             after: ['model'],
             cards: ['divider'],
             hints: [
-              { text: { en: 'What happens to the total resistance, and so to the current?', de: 'Was passiert mit dem Gesamtwiderstand, und damit mit dem Strom?' } },
+              { en: 'What happens to the total resistance, and so to the current?', de: 'Was passiert mit dem Gesamtwiderstand, und damit mit dem Strom?' },
               { text: tendency.hint, card: 'divider' },
-              { text: { en: '$U_1 + U_2 = U$: what one gains, the other loses.', de: '$U_1 + U_2 = U$: Was der eine gewinnt, verliert der andere.' } },
+              { en: '$U_1 + U_2 = U$: what one gains, the other loses.', de: '$U_1 + U_2 = U$: Was der eine gewinnt, verliert der andere.' },
             ],
             solution: tendency.solution,
-          },
+          }),
         ],
       },
     ],
     further: [
-      {
+      valueStation({
         id: 'supply',
         kind: 'A22',
         title: { en: 'A higher supply', de: 'Eine höhere Versorgung' },
@@ -465,17 +439,16 @@ export function makeDivider(random: Random, given: string): Worksheet {
           (v) => `The supply is raised to $${v.u}$. Which voltage lies across $R_2$ now?`,
           (v) => `Die Versorgung wird auf $${v.u}$ erhöht. Welche Spannung liegt jetzt an $R_2$?`,
         ),
-        check: { type: 'value', part: 'R2', quantity: 'voltage', changes: [{ part: SOURCE, set: { u: engine(volts(significant(d.u * 1.5, 12))) } }] },
-        placeholder: PLACEHOLDER.voltage,
+        check: { part: 'R2', quantity: 'voltage', changes: [{ part: SOURCE, set: { u: engine(volts(significant(d.u * 1.5, 12))) } }] },
         after: ['model'],
         cards: ['divider'],
         hints: [
-          { text: { en: 'Does the ratio of the divider change?', de: 'Ändert sich das Verhältnis des Teilers?' } },
+          { en: 'Does the ratio of the divider change?', de: 'Ändert sich das Verhältnis des Teilers?' },
           { text: { en: 'No: the resistors stay, so the output keeps its share of the supply.', de: 'Nein: Die Widerstände bleiben, also behält der Ausgang seinen Anteil an der Versorgung.' }, card: 'divider' },
-          { text: { en: 'One and a half times the supply, one and a half times the output.', de: 'Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.' } },
+          { en: 'One and a half times the supply, one and a half times the output.', de: 'Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.' },
         ],
         solution: { en: 'The output grows in proportion: $1.5 \\cdot U_2$.', de: 'Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$.' },
-      },
+      }),
     ],
     cards: [
       QUANTITIES,

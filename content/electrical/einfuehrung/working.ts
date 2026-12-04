@@ -1,5 +1,6 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { tendencyStation, valueStation } from '@sdk/builders';
 import { amperes, engine, ohms, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES } from '../cards';
@@ -136,37 +137,32 @@ export function makeWorking(random: Random): Worksheet {
             ],
             solution: { en: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$ with the new $R_3$.', de: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$ mit dem neuen $R_3$.' },
           },
-          {
-            id: 'tendency',
-            kind: 'A7',
+          tendencyStation(random, {
             title: { en: 'If $R_1$ fails', de: 'Wenn $R_1$ ausfällt' },
             question: {
               en: 'Lamp $R_1$ fails. For each quantity, choose whether it rises (↑), falls (↓) or stays (=).',
               de: 'Die Lampe $R_1$ fällt aus. Wähle für jede Größe, ob sie steigt (↑), sinkt (↓) oder bleibt (=).',
             },
-            check: {
-              type: 'tendency',
-              changes: [{ part: 'R1', remove: true }],
-              quantities: random.shuffle([
+            changes: [{ part: 'R1', remove: true }],
+            quantities: [
                 { id: 'I', symbol: 'I', part: SOURCE, quantity: 'current' as const },
                 { id: 'U2', symbol: 'U_2', part: 'R2', quantity: 'voltage' as const },
                 { id: 'I2', symbol: 'I_2', part: 'R2', quantity: 'current' as const },
-              ]),
-            },
+              ],
             after: ['reduce'],
             cards: ['parallel'],
             hints: [
-              { text: { en: 'What voltage does $R_2$ have, with or without $R_1$?', de: 'Welche Spannung hat $R_2$, mit oder ohne $R_1$?' } },
+              { en: 'What voltage does $R_2$ have, with or without $R_1$?', de: 'Welche Spannung hat $R_2$, mit oder ohne $R_1$?' },
               { text: { en: 'The full supply voltage either way: so its current stays too.', de: 'So oder so die volle Versorgungsspannung: Also bleibt auch sein Strom.' }, card: 'parallel' },
-              { text: { en: 'The supply’s current is the sum: one lamp less, less current.', de: 'Der Strom der Versorgung ist die Summe: eine Lampe weniger, weniger Strom.' } },
+              { en: 'The supply’s current is the sum: one lamp less, less current.', de: 'Der Strom der Versorgung ist die Summe: eine Lampe weniger, weniger Strom.' },
             ],
             solution: { en: '$U_2$ and $I_2$ stay; the total current $I$ falls by the current of $R_1$.', de: '$U_2$ und $I_2$ bleiben; der Gesamtstrom $I$ sinkt um den Strom von $R_1$.' },
-          },
+          }),
         ],
       },
     ],
     further: [
-      {
+      valueStation({
         id: 'try',
         kind: 'A22',
         title: { en: 'Try it out', de: 'Ausprobieren' },
@@ -174,18 +170,16 @@ export function makeWorking(random: Random): Worksheet {
           (v) => `Now the switch “Try it out” above the figure works: double-click $R_2$ and give it $${v.double}$, and the values at the parts follow. What current does the supply give then? “Reset” brings the task’s circuit back.`,
           (v) => `Jetzt geht der Schalter „Ausprobieren“ über dem Bild: Doppelklick auf $R_2$, gib ihm $${v.double}$, und die Werte an den Bauteilen folgen. Welchen Strom liefert die Versorgung dann? „Zurücksetzen“ holt die Schaltung der Aufgabe zurück.`,
         ),
-        check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: 'R2', set: { r: engine(ohms(2 * r2)) } }] },
-        placeholder: PLACEHOLDER.current,
+        check: { part: SOURCE, quantity: 'current', changes: [{ part: 'R2', set: { r: engine(ohms(2 * r2)) } }] },
         after: ['tendency'],
         clips: ['try'],
         cards: ['parallel'],
         hints: [
-          { text: { en: 'Read it off at the supply, once $R_2$ is changed on the copy.', de: 'Lies ihn an der Versorgung ab, sobald $R_2$ auf der Kopie geändert ist.' } },
+          { en: 'Read it off at the supply, once $R_2$ is changed on the copy.', de: 'Lies ihn an der Versorgung ab, sobald $R_2$ auf der Kopie geändert ist.' },
           { text: { en: 'Twice the resistance: half the current through $R_2$.', de: 'Doppelter Widerstand: halber Strom durch $R_2$.' }, card: 'ohm' },
-          { text: { en: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$', de: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$' } },
+          { en: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$', de: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$' },
         ],
-        solution: { en: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$', de: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$' },
-      },
+      }),
     ],
     cards: [QUANTITIES, OHM, PARALLEL_CARD, EQUIVALENT],
     level: 2,

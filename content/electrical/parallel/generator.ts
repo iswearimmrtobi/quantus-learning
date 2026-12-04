@@ -1,5 +1,6 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { tendencyStation, valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
@@ -214,88 +215,78 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
     const last = drawn.devices[drawn.devices.length - 1];
     const k = last.symbol.slice(2);
     return [
-      {
+      valueStation({
         id: 'unknown-current',
-        kind: 'A10',
         title: { en: `Current through $${last.symbol}$`, de: `Strom durch $${last.symbol}$` },
         question: { en: `What current does the unknown device $${last.symbol}$ draw?`, de: `Welchen Strom zieht das unbekannte Gerät $${last.symbol}$?` },
-        check: { type: 'value', part: last.id, quantity: 'current' },
-        placeholder: PLACEHOLDER.current,
+        check: { part: last.id, quantity: 'current' },
         cards: ['parallel'],
         hints: [
           { text: { en: 'What currents do the known devices draw?', de: 'Welche Ströme ziehen die bekannten Geräte?' }, card: 'power' },
           { text: { en: 'Each draws $I_k = \\frac{P_k}{U}$; together with the unknown one they make the total.', de: 'Jedes zieht $I_k = \\frac{P_k}{U}$; zusammen mit dem unbekannten ergeben sie den Gesamtstrom.' }, card: 'parallel' },
-          { text: both(`$I_{${k}} = I - ${sum((d) => `I_{${d.symbol.slice(2)}}`, drawn.devices.slice(0, -1))}$`) },
+          both(`$I_{${k}} = I - ${sum((d) => `I_{${d.symbol.slice(2)}}`, drawn.devices.slice(0, -1))}$`),
         ],
         solution: both(`$I_{${k}} = I - ${sum((d) => `\\frac{P_{${d.symbol.slice(2)}}}{U}`, drawn.devices.slice(0, -1))}$`),
-      },
-      {
+      }),
+      valueStation({
         id: 'unknown-power',
-        kind: 'A10',
         title: { en: `Power of $${last.symbol}$`, de: `Leistung von $${last.symbol}$` },
         question: { en: 'What power does the unknown device draw?', de: 'Welche Leistung nimmt das unbekannte Gerät auf?' },
-        check: { type: 'value', part: last.id, quantity: 'power' },
-        placeholder: PLACEHOLDER.power,
+        check: { part: last.id, quantity: 'power' },
         after: ['unknown-current'],
         cards: ['power'],
         hints: [
-          { text: { en: 'What voltage is across the unknown device?', de: 'Welche Spannung liegt am unbekannten Gerät?' } },
+          { en: 'What voltage is across the unknown device?', de: 'Welche Spannung liegt am unbekannten Gerät?' },
           { text: { en: 'In parallel, the full supply voltage.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung.' }, card: 'parallel' },
           { text: both(`$P_{${k}} = U \\cdot I_{${k}}$`), card: 'power' },
         ],
         solution: both(`$P_{${k}} = U \\cdot I_{${k}}$`),
-      },
+      }),
     ];
   }
   const first = drawn.devices[0];
   return [
-    {
+    valueStation({
       id: 'branch-current',
-      kind: 'A10',
       title: { en: `Current through $${first.symbol}$`, de: `Strom durch $${first.symbol}$` },
       question: { en: `What current does the ${first.name.en} draw?`, de: `Welchen Strom zieht das Gerät „${first.name.de}“?` },
-      check: { type: 'value', part: first.id, quantity: 'current' },
-      placeholder: PLACEHOLDER.current,
+      check: { part: first.id, quantity: 'current' },
       cards: ['parallel'],
       hints: [
-        { text: { en: 'What voltage is across it?', de: 'Welche Spannung liegt an ihm?' } },
+        { en: 'What voltage is across it?', de: 'Welche Spannung liegt an ihm?' },
         { text: { en: 'In parallel, the full supply voltage; its power is on the rating plate.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung; seine Leistung steht auf dem Typenschild.' }, card: 'parallel' },
         { text: both(`$I_1 = \\frac{P_1}{U}$`), card: 'power' },
       ],
       solution: both(`$I_1 = \\frac{P_1}{U}$`),
-    },
-    {
+    }),
+    valueStation({
       id: 'total-current',
-      kind: 'A10',
       title: { en: 'Total current $I$', de: 'Gesamtstrom $I$' },
       question: { en: 'What current flows in the supply line, with every device on?', de: 'Welcher Strom fließt in der Zuleitung, wenn alle Geräte laufen?' },
-      check: { type: 'value', part: SOURCE, quantity: 'current' },
-      placeholder: PLACEHOLDER.current,
+      check: { part: SOURCE, quantity: 'current' },
       after: ['branch-current'],
       cards: ['parallel'],
       hints: [
-        { text: { en: 'What happens to the branch currents where they meet?', de: 'Was passiert mit den Zweigströmen, wo sie zusammenkommen?' } },
+        { en: 'What happens to the branch currents where they meet?', de: 'Was passiert mit den Zweigströmen, wo sie zusammenkommen?' },
         { text: { en: 'They add up; or add up the powers first.', de: 'Sie addieren sich; oder addiere zuerst die Leistungen.' }, card: 'parallel' },
-        { text: both(`$I = ${sum((d) => `I_{${d.symbol.slice(2)}}`)} = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`) },
+        both(`$I = ${sum((d) => `I_{${d.symbol.slice(2)}}`)} = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
       ],
       solution: both(`$I = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
-    },
-    {
+    }),
+    valueStation({
       id: 'total-resistance',
-      kind: 'A10',
       title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
       question: { en: 'What resistance do all the devices together present to the supply?', de: 'Welchen Widerstand bilden alle Geräte zusammen für die Versorgung?' },
-      check: { type: 'value', expected: `\\frac{(${engine(volts(scenario.u))})^2}{${drawn.devices.map((d) => `(${engine(watts(d.p))})`).join(' + ')}}` },
+      check: { expected: `\\frac{(${engine(volts(scenario.u))})^2}{${drawn.devices.map((d) => `(${engine(watts(d.p))})`).join(' + ')}}` },
       placeholder: PLACEHOLDER.resistance,
       after: ['total-current'],
       cards: ['parallel'],
       hints: [
-        { text: { en: 'You know the supply voltage and the total current.', de: 'Du kennst die Versorgungsspannung und den Gesamtstrom.' } },
+        { en: 'You know the supply voltage and the total current.', de: 'Du kennst die Versorgungsspannung und den Gesamtstrom.' },
         { text: { en: "Ohm's law for the whole: the total resistance is smaller than any branch's.", de: 'Das ohmsche Gesetz fürs Ganze: Der Gesamtwiderstand ist kleiner als der Widerstand jedes Zweigs.' }, card: 'ohm' },
-        { text: both('$R_{\\mathrm{ges}} = \\frac{U}{I}$') },
+        both('$R_{\\mathrm{ges}} = \\frac{U}{I}$'),
       ],
-      solution: both('$R_{\\mathrm{ges}} = \\frac{U}{I}$'),
-    },
+    }),
   ];
 }
 
@@ -354,35 +345,31 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
       {
         title: { en: 'b) Switched off', de: 'b) Ausgeschaltet' },
         stations: [
-          {
+          tendencyStation(random, {
             id: 'switched-off',
-            kind: 'A7',
             title: { en: 'One device off', de: 'Ein Gerät aus' },
             question: {
               en: `$${off.symbol}$ is switched off. Does each quantity rise, fall or stay?`,
               de: `$${off.symbol}$ wird ausgeschaltet. Steigt, sinkt oder bleibt jede Größe?`,
             },
-            check: {
-              type: 'tendency',
-              changes: [{ part: off.id, remove: true }],
-              quantities: random.shuffle([
+            changes: [{ part: off.id, remove: true }],
+            quantities: [
                 { id: 'I', symbol: 'I', part: SOURCE, quantity: 'current' as const },
                 { id: 'I1', symbol: `I_${other.symbol.slice(2)}`, part: other.id, quantity: 'current' as const },
                 { id: 'U1', symbol: `U_${other.symbol.slice(2)}`, part: other.id, quantity: 'voltage' as const },
-              ]),
-            },
+              ],
             cards: ['parallel'],
             caption: { en: 'Think through which branches the switch touches.', de: 'Überlege, welche Zweige der Schalter berührt.' },
             hints: [
-              { text: { en: 'What does the other device still have across it?', de: 'Was liegt am anderen Gerät noch an?' } },
+              { en: 'What does the other device still have across it?', de: 'Was liegt am anderen Gerät noch an?' },
               { text: { en: 'The full supply voltage, as before: its current does not change.', de: 'Die volle Versorgungsspannung, wie vorher: Sein Strom ändert sich nicht.' }, card: 'parallel' },
-              { text: { en: 'The total is the sum of the branches: one branch fewer, less current.', de: 'Der Gesamtstrom ist die Summe der Zweige: ein Zweig weniger, weniger Strom.' } },
+              { en: 'The total is the sum of the branches: one branch fewer, less current.', de: 'Der Gesamtstrom ist die Summe der Zweige: ein Zweig weniger, weniger Strom.' },
             ],
             solution: {
               en: 'The other devices keep their voltage and current; only the total current falls.',
               de: 'Die anderen Geräte behalten Spannung und Strom; nur der Gesamtstrom sinkt.',
             },
-          },
+          }),
         ],
       },
       { title: { en: 'c) Choosing the fuse', de: 'c) Die Sicherung wählen' }, stations: [fuseChoice(scenario, drawn, given)] },

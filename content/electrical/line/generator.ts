@@ -1,11 +1,12 @@
 import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '@sdk/circuit';
+import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '@sdk/values';
 import { both, capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
-import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CROSS_SECTIONS, componentStation } from '../components';
 import { exploreStation } from '../building';
 
@@ -408,12 +409,11 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
   const loadFormula = d.ri ? 'U_L = U_q - (R_i + 2R) \\cdot I' : 'U_L = U - 2R \\cdot I';
   const rhoText = (language: Language) => `${num(d.rho, language)}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}`;
 
-  const coreStation: Station = {
+  const coreStation = valueStation({
     id: 'core',
-    kind: 'A10',
     title: { en: 'Resistance of one core', de: 'Widerstand einer Ader' },
     question: { en: 'What resistance does one core of the cable have?', de: 'Welchen Widerstand hat eine Ader des Kabels?' },
-    check: { type: 'value', part: CORES[0], quantity: 'resistance' },
+    check: { part: CORES[0], quantity: 'resistance' },
     placeholder: '0.5Ohm',
     after: ['model'],
     cards: ['line', ...(d.temp !== 20 ? ['temperature'] : [])],
@@ -422,21 +422,19 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       d.temp !== 20
         ? { text: { en: 'Its metal, length and cross-section; and it is warm, which raises $\\rho$.', de: 'Von Metall, Länge und Querschnitt; und das Kabel ist warm, was $\\rho$ erhöht.' }, card: 'temperature' }
         : { text: { en: 'Its metal, length and cross-section.', de: 'Von Metall, Länge und Querschnitt.' }, card: 'line' },
-      { text: { en: `$R = \\frac{\\rho \\cdot l}{A}$ with $\\rho = ${rhoText('en')}$`, de: `$R = \\frac{\\rho \\cdot l}{A}$ mit $\\rho = ${rhoText('de')}$` } },
+      { en: `$R = \\frac{\\rho \\cdot l}{A}$ with $\\rho = ${rhoText('en')}$`, de: `$R = \\frac{\\rho \\cdot l}{A}$ mit $\\rho = ${rhoText('de')}$` },
     ],
     solution: { en: '$R = \\frac{\\rho \\cdot l}{A}$, for one core of length $l$.', de: '$R = \\frac{\\rho \\cdot l}{A}$, für eine Ader der Länge $l$.' },
-  };
-  const current: Station = {
+  });
+  const current = valueStation({
     id: 'current',
-    kind: 'A10',
     title: { en: 'Current $I$', de: 'Strom $I$' },
     question: { en: 'What current flows through the cable?', de: 'Welcher Strom fließt durch das Kabel?' },
-    check: { type: 'value', part: LOAD, quantity: 'current' },
-    placeholder: PLACEHOLDER.current,
+    check: { part: LOAD, quantity: 'current' },
     after: [measured ? 'model' : 'core'],
     cards: ['series', 'ohm'],
     hints: [
-      { text: { en: 'What does the current pass on its way?', de: 'Was durchfließt der Strom auf seinem Weg?' } },
+      { en: 'What does the current pass on its way?', de: 'Was durchfließt der Strom auf seinem Weg?' },
       d.ri
         ? {
             text: {
@@ -449,59 +447,53 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { text: both(currentFormula), card: 'ohm' },
     ],
     solution: both(currentFormula),
-  };
+  });
   /** The drop across the whole cable, both cores: as an exam part asks it. */
-  const drop: Station = {
+  const drop = valueStation({
     id: 'drop',
-    kind: 'A10',
     title: { en: 'Voltage drop across the cable', de: 'Spannungsabfall am Kabel' },
     question: { en: 'How much voltage drops across the cable, both cores together?', de: 'Wie viel Spannung fällt am Kabel ab, an beiden Adern zusammen?' },
-    check: { type: 'value', part: CORES[0], quantity: 'voltage', times: 2 },
-    placeholder: PLACEHOLDER.voltage,
+    check: { part: CORES[0], quantity: 'voltage', times: 2 },
     after: ['current'],
     cards: ['line'],
     hints: [
-      { text: { en: 'What does each core take of the voltage?', de: 'Wie viel Spannung nimmt jede Ader?' } },
+      { en: 'What does each core take of the voltage?', de: 'Wie viel Spannung nimmt jede Ader?' },
       { text: { en: 'Each core is a resistor $R$ with the current $I$ through it: $R \\cdot I$; there are two.', de: 'Jede Ader ist ein Widerstand $R$, durch den $I$ fließt: $R \\cdot I$; es sind zwei.' }, card: 'line' },
-      { text: both('$\\Delta U = 2R \\cdot I$') },
+      both('$\\Delta U = 2R \\cdot I$'),
     ],
-    solution: both('$\\Delta U = 2R \\cdot I$'),
-  };
-  const atLoad: Station = {
+  });
+  const atLoad = valueStation({
     id: 'load-voltage',
-    kind: 'A10',
     title: { en: 'Voltage at the load', de: 'Spannung an der Last' },
     question: { en: `What voltage is left across ${scenario.loadName.en}?`, de: `Welche Spannung liegt noch an der Last (${scenario.load.de})?` },
-    check: { type: 'value', part: LOAD, quantity: 'voltage' },
-    placeholder: PLACEHOLDER.voltage,
+    check: { part: LOAD, quantity: 'voltage' },
     after: ['current'],
     cards: ['line'],
     hints: [
-      { text: { en: 'How much of the supply voltage drops across the two cores?', de: 'Wie viel der Versorgungsspannung fällt an den beiden Adern ab?' } },
+      { en: 'How much of the supply voltage drops across the two cores?', de: 'Wie viel der Versorgungsspannung fällt an den beiden Adern ab?' },
       d.ri
         ? { text: { en: 'The drop $\\Delta U = 2R \\cdot I$, and $R_i \\cdot I$ inside the battery.', de: 'Der Spannungsabfall $\\Delta U = 2R \\cdot I$, dazu $R_i \\cdot I$ in der Batterie.' }, card: 'line' }
         : { text: { en: 'The drop $\\Delta U = 2R \\cdot I$.', de: 'Der Spannungsabfall $\\Delta U = 2R \\cdot I$.' }, card: 'line' },
-      { text: both(`$${loadFormula}$, or $R_L \\cdot I$.`) },
+      both(`$${loadFormula}$, or $R_L \\cdot I$.`),
     ],
     solution: both(`$${loadFormula} = R_L \\cdot I$`),
-  };
+  });
   const rho20 = METALS[d.metal].rho;
-  const length: Station = {
+  const length = valueStation({
     id: 'length',
-    kind: 'A10',
     title: { en: 'How long is the cable?', de: 'Wie lang ist das Kabel?' },
     question: { en: 'The label with the cable’s length is gone. How long is it?', de: 'Das Etikett mit der Kabellänge ist weg. Wie lang ist es?' },
-    check: { type: 'value', expected: `\\frac{${engine(ohms(d.core))}\\cdot ${d.area}\\,\\mathrm{mm^2}}{${rho20}\\,\\Omega\\cdot\\mathrm{mm^2}/\\mathrm{m}}`, tolerance: 0.01 },
+    check: { expected: `\\frac{${engine(ohms(d.core))}\\cdot ${d.area}\\,\\mathrm{mm^2}}{${rho20}\\,\\Omega\\cdot\\mathrm{mm^2}/\\mathrm{m}}`, tolerance: 0.01 },
     placeholder: '25m',
     after: ['model'],
     cards: ['line'],
     hints: [
       { text: { en: 'Which formula links a core’s resistance to its length?', de: 'Welche Formel verbindet den Widerstand einer Ader mit ihrer Länge?' }, card: 'line' },
-      { text: { en: `$R = \\frac{\\rho \\cdot l}{A}$, with $\\rho = ${num(rho20, 'en')}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$.`, de: `$R = \\frac{\\rho \\cdot l}{A}$, mit $\\rho = ${num(rho20, 'de')}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$.` } },
-      { text: { en: 'Solved for $l$: $l = \\frac{R \\cdot A}{\\rho}$.', de: 'Nach $l$ umgestellt: $l = \\frac{R \\cdot A}{\\rho}$.' } },
+      { en: `$R = \\frac{\\rho \\cdot l}{A}$, with $\\rho = ${num(rho20, 'en')}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$.`, de: `$R = \\frac{\\rho \\cdot l}{A}$, mit $\\rho = ${num(rho20, 'de')}\\,\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}$.` },
+      { en: 'Solved for $l$: $l = \\frac{R \\cdot A}{\\rho}$.', de: 'Nach $l$ umgestellt: $l = \\frac{R \\cdot A}{\\rho}$.' },
     ],
     solution: { en: '$l = \\frac{R \\cdot A}{\\rho}$', de: '$l = \\frac{R \\cdot A}{\\rho}$' },
-  };
+  });
 
   const coreRho = rhoAt(d.metal, d.temp);
   // The sub-tasks as on paper, each under its part.
@@ -548,43 +540,41 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
     ],
     further: [
       d.temp !== 20
-        ? {
+        ? valueStation({
             id: 'cold',
             kind: 'A22',
             title: { en: 'A cold night', de: 'Eine kalte Nacht' },
             question: { en: 'At night the cable cools to −10 °C. What resistance does one core have now?', de: 'Nachts kühlt das Kabel auf −10 °C ab. Welchen Widerstand hat eine Ader jetzt?' },
-            check: { type: 'value', part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { r: coreOhms(rhoAt(d.metal, -10), d.length, d.area) } })) },
+            check: { part: CORES[0], quantity: 'resistance', changes: CORES.map((id) => ({ part: id, set: { r: coreOhms(rhoAt(d.metal, -10), d.length, d.area) } })) },
             placeholder: '0.5Ohm',
             after: ['core'],
             cards: ['temperature'],
             hints: [
-              { text: { en: 'Does a metal conduct better or worse when it is cold?', de: 'Leitet ein Metall kalt besser oder schlechter?' } },
+              { en: 'Does a metal conduct better or worse when it is cold?', de: 'Leitet ein Metall kalt besser oder schlechter?' },
               { text: { en: 'Better: its resistance falls by $\\alpha$ per kelvin.', de: 'Besser: Sein Widerstand sinkt um $\\alpha$ je Kelvin.' }, card: 'temperature' },
-              { text: { en: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$', de: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$' } },
+              { en: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$', de: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$' },
             ],
             solution: { en: 'About 12 % less than at 20 °C, and much less than on the hot roof.', de: 'Etwa 12 % weniger als bei 20 °C, und viel weniger als auf dem heißen Dach.' },
-          }
-        : {
+          })
+        : valueStation({
             id: 'longer',
             kind: 'A22',
             title: { en: 'Twice as long', de: 'Doppelt so lang' },
             question: { en: `The cable is swapped for one twice as long. What voltage is left across ${scenario.loadName.en} now?`, de: `Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung liegt jetzt noch an der Last (${scenario.load.de})?` },
             check: {
-              type: 'value',
               part: LOAD,
               quantity: 'voltage',
               changes: CORES.map((id) => ({ part: id, set: { r: measured ? `2\\cdot ${engine(ohms(d.core))}` : coreOhms(d.rho, 2 * d.length, d.area) } })),
             },
-            placeholder: PLACEHOLDER.voltage,
             after: ['load-voltage'],
             cards: ['line'],
             hints: [
-              { text: { en: 'What does twice the length do to each core?', de: 'Was macht die doppelte Länge mit jeder Ader?' } },
+              { en: 'What does twice the length do to each core?', de: 'Was macht die doppelte Länge mit jeder Ader?' },
               { text: { en: 'Twice the resistance: $R = \\frac{\\rho \\cdot l}{A}$.', de: 'Den doppelten Widerstand: $R = \\frac{\\rho \\cdot l}{A}$.' }, card: 'line' },
-              { text: { en: 'Work the current out again, with $4R + R_L$.', de: 'Rechne den Strom neu, mit $4R + R_L$.' } },
+              { en: 'Work the current out again, with $4R + R_L$.', de: 'Rechne den Strom neu, mit $4R + R_L$.' },
             ],
             solution: { en: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$', de: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$' },
-          },
+          }),
     ],
     cards: [LINE_CARD, TEMPERATURE_CARD, SERIES_CARD, OHM, QUANTITIES],
   };

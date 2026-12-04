@@ -1,5 +1,6 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { tendencyStation, valueStation } from '@sdk/builders';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
@@ -214,85 +215,73 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
 
   const calculations: Station[] = balance
     ? [
-        {
+        valueStation({
           id: 'unknown',
-          kind: 'A10',
           title: { en: 'The unknown $R_4$', de: 'Der unbekannte $R_4$' },
           question: {
             en: `The bridge is balanced. What resistance does ${scenario.sensorName.en} $R_4$ have?`,
             de: `Die Brücke ist abgeglichen. Welchen Widerstand hat ${scenario.sensorName.de} $R_4$?`,
           },
-          check: { type: 'value', part: 'R4', quantity: 'resistance' },
-          placeholder: PLACEHOLDER.resistance,
+          check: { part: 'R4', quantity: 'resistance' },
           cards: ['bridge'],
           hints: [
-            { text: { en: 'What does it mean that the meter between the midpoints shows nothing?', de: 'Was bedeutet es, dass das Messgerät zwischen den Mittelpunkten nichts anzeigt?' } },
+            { en: 'What does it mean that the meter between the midpoints shows nothing?', de: 'Was bedeutet es, dass das Messgerät zwischen den Mittelpunkten nichts anzeigt?' },
             { text: { en: 'Both midpoints are at the same potential: both dividers divide in the same ratio.', de: 'Beide Mittelpunkte liegen auf gleichem Potenzial: Beide Teiler teilen im selben Verhältnis.' }, card: 'bridge' },
-            { text: both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, solved for $R_4$.'), },
+            both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, solved for $R_4$.'),
           ],
           solution: both('$R_4 = \\frac{R_2 R_3}{R_1}$'),
-        },
+        }),
       ]
     : [
-        {
+        valueStation({
           id: 'left-middle',
-          kind: 'A10',
           title: { en: 'Voltage across $R_3$', de: 'Spannung an $R_3$' },
           question: { en: 'What voltage is across $R_3$, the lower resistor of the left divider?', de: 'Welche Spannung liegt an $R_3$, dem unteren Widerstand des linken Teilers?' },
-          check: { type: 'value', part: 'R3', quantity: 'voltage' },
-          placeholder: PLACEHOLDER.voltage,
+          check: { part: 'R3', quantity: 'voltage' },
           cards: ['bridge', 'series'],
           hints: [
-            { text: { en: 'The left arm is a voltage divider on its own.', de: 'Der linke Zweig ist für sich ein Spannungsteiler.' } },
+            { en: 'The left arm is a voltage divider on its own.', de: 'Der linke Zweig ist für sich ein Spannungsteiler.' },
             { text: { en: 'Its voltage splits in the ratio of the resistances.', de: 'Seine Spannung teilt sich im Verhältnis der Widerstände.' }, card: 'series' },
-            { text: both('$U_3 = U \\cdot \\frac{R_3}{R_1 + R_3}$') },
+            both('$U_3 = U \\cdot \\frac{R_3}{R_1 + R_3}$'),
           ],
-          solution: both('$U_3 = U \\cdot \\frac{R_3}{R_1 + R_3}$'),
-        },
-        {
+        }),
+        valueStation({
           id: 'bridge-voltage',
-          kind: 'A10',
           title: { en: 'Bridge voltage', de: 'Brückenspannung' },
           question: { en: 'What voltage does a meter between the two midpoints show?', de: 'Welche Spannung zeigt ein Messgerät zwischen den beiden Mittelpunkten?' },
-          check: { type: 'value', expected: bridgeVoltage(drawn), tolerance: 0.01 },
+          check: { expected: bridgeVoltage(drawn), tolerance: 0.01 },
           placeholder: '12mV',
           after: ['left-middle'],
           cards: ['bridge'],
           hints: [
-            { text: { en: 'Work out the right divider the same way.', de: 'Rechne den rechten Teiler genauso.' } },
+            { en: 'Work out the right divider the same way.', de: 'Rechne den rechten Teiler genauso.' },
             { text: { en: 'The meter shows the difference between the two lower voltages.', de: 'Das Messgerät zeigt den Unterschied der beiden unteren Spannungen.' }, card: 'bridge' },
-            { text: both('$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$') },
+            both('$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$'),
           ],
-          solution: both('$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$'),
-        },
+        }),
       ];
 
-  const tendency: Station = {
-    id: 'tendency',
-    kind: 'A7',
+  const tendency: Station = tendencyStation(random, {
     title: { en: 'When the sensor changes', de: 'Wenn sich der Sensor ändert' },
     question: {
       en: `$R_4$ rises as ${scenario.cause.en}. Does each quantity rise, fall or stay?`,
       de: `$R_4$ steigt, wenn ${scenario.cause.de}. Steigt, sinkt oder bleibt jede Größe?`,
     },
-    check: {
-      type: 'tendency',
-      changes: [{ part: 'R4', set: { r: r(drawn.changed) } }],
-      quantities: random.shuffle([
+    changes: [{ part: 'R4', set: { r: r(drawn.changed) } }],
+    quantities: [
         { id: 'U4', symbol: 'U_4', part: 'R4', quantity: 'voltage' as const },
         { id: 'I4', symbol: 'I_4', part: 'R4', quantity: 'current' as const },
         { id: 'U3', symbol: 'U_3', part: 'R3', quantity: 'voltage' as const },
-      ]),
-    },
+      ],
     after: [calculations[0].id],
     cards: ['bridge'],
     hints: [
-      { text: { en: 'Which arm does the sensor sit in, and which arm does not notice it?', de: 'In welchem Zweig sitzt der Sensor, und welcher Zweig merkt nichts davon?' } },
+      { en: 'Which arm does the sensor sit in, and which arm does not notice it?', de: 'In welchem Zweig sitzt der Sensor, und welcher Zweig merkt nichts davon?' },
       { text: { en: 'Each arm has the full supply voltage across it: the left one does not change at all.', de: 'An jedem Zweig liegt die volle Versorgungsspannung: Der linke ändert sich gar nicht.' }, card: 'bridge' },
-      { text: { en: 'In the right arm a larger share of the voltage drops across a larger $R_4$, and less current flows.', de: 'Im rechten Zweig fällt an einem größeren $R_4$ ein größerer Anteil der Spannung ab, und es fließt weniger Strom.' } },
+      { en: 'In the right arm a larger share of the voltage drops across a larger $R_4$, and less current flows.', de: 'Im rechten Zweig fällt an einem größeren $R_4$ ein größerer Anteil der Spannung ab, und es fließt weniger Strom.' },
     ],
     solution: { en: 'The left arm stays as it is; in the right one $U_4$ rises and $I_4$ falls.', de: 'Der linke Zweig bleibt, wie er ist; im rechten steigt $U_4$, und $I_4$ sinkt.' },
-  };
+  });
 
   // A balanced bridge shows no voltage that could sag: it is asked whether the balance holds.
   const sags = random.chance(0.5) && !balance;

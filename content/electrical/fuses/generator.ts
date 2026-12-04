@@ -1,10 +1,11 @@
 import { loop, parallel, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { valueStation } from '@sdk/builders';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
-import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from '../components';
 
 /**
@@ -205,21 +206,18 @@ export function makeFuses(random: Random, given: string): Worksheet {
     de: ` ${given === 'currents' ? 'Eine Stromzange zeigt' : 'Es laufen'}: ${list('de')}, an $230\\,\\mathrm{V}$.${extra.de}`,
   };
 
-  const total: Station = {
+  const total = valueStation({
     id: 'total',
-    kind: 'A10',
     title: { en: 'Current through the breaker', de: 'Strom durch den Schalter' },
     question: { en: 'What current flows through the breaker with every device on?', de: 'Welcher Strom fließt durch den Leitungsschutzschalter, wenn alle Geräte laufen?' },
-    check: { type: 'value', part: SOURCE, quantity: 'current' },
-    placeholder: PLACEHOLDER.current,
+    check: { part: SOURCE, quantity: 'current' },
     cards: ['parallel', 'fuse'],
     hints: [
       { text: { en: 'Where does the breaker sit?', de: 'Wo sitzt der Schalter?' }, card: 'fuse' },
       { text: { en: 'In the line every device’s current flows through: it sees their sum.', de: 'In der Leitung, durch die der Strom jedes Geräts fließt: Er sieht ihre Summe.' }, card: 'parallel' },
-      { text: given === 'currents' ? both('$I = I_1 + I_2 + \\dots$') : both('$I = \\frac{P_1 + P_2 + \\dots}{U}$') },
+      given === 'currents' ? both('$I = I_1 + I_2 + \\dots$') : both('$I = \\frac{P_1 + P_2 + \\dots}{U}$'),
     ],
-    solution: given === 'currents' ? both('$I = I_1 + I_2 + \\dots$') : both('$I = \\frac{P_1 + P_2 + \\dots}{U}$'),
-  };
+  });
 
   const stations: Station[] = [];
   const further: Station[] = [];
@@ -285,22 +283,20 @@ export function makeFuses(random: Random, given: string): Worksheet {
       const lamp = d.devices[0];
       stations.push(
         { ...total, title: { en: 'The lamp’s current', de: 'Der Strom der Lampe' }, question: { en: 'What current flows while the lamp is on and the cord is whole?', de: 'Welcher Strom fließt, solange die Lampe brennt und die Leitung heil ist?' } },
-        {
+        valueStation({
           id: 'short',
-          kind: 'A10',
           title: { en: 'Short-circuit current', de: 'Kurzschlussstrom' },
           question: { en: 'The cores touch: the lamp is bridged. What current flows now, until the breaker trips?', de: 'Die Adern berühren sich: Die Lampe ist überbrückt. Welcher Strom fließt jetzt, bis der Schalter auslöst?' },
-          check: { type: 'value', part: SOURCE, quantity: 'current', changes: [{ part: lamp.id, bridge: true }] },
+          check: { part: SOURCE, quantity: 'current', changes: [{ part: lamp.id, bridge: true }] },
           placeholder: '300A',
           after: ['total'],
           cards: ['fuse'],
           hints: [
-            { text: { en: 'What is left in the loop when the lamp is bridged?', de: 'Was bleibt im Stromkreis, wenn die Lampe überbrückt ist?' } },
+            { en: 'What is left in the loop when the lamp is bridged?', de: 'Was bleibt im Stromkreis, wenn die Lampe überbrückt ist?' },
             { text: { en: 'Only the wiring, $R_S$.', de: 'Nur die Leitungen, $R_S$.' }, card: 'fuse' },
-            { text: both('$I_k = \\frac{U}{R_S}$') },
+            both('$I_k = \\frac{U}{R_S}$'),
           ],
-          solution: both('$I_k = \\frac{U}{R_S}$'),
-        },
+        }),
         {
           id: 'instant',
           kind: 'A6',
@@ -328,21 +324,20 @@ export function makeFuses(random: Random, given: string): Worksheet {
     }
     case 'rcd': {
       stations.push(
-        {
+        valueStation({
           id: 'body',
-          kind: 'A10',
           title: { en: 'Current through a body, roughly', de: 'Strom durch einen Körper, ungefähr' },
           question: { en: 'About how large would the current through a body touching the housing be? An estimate within a factor of 2 counts.', de: 'Wie groß wäre ungefähr der Strom durch einen Körper, der das Gehäuse berührt? Eine Schätzung auf den Faktor 2 genau zählt.' },
-          check: { type: 'value', part: BODY, quantity: 'current', factor: 2 },
+          check: { part: BODY, quantity: 'current', factor: 2 },
           placeholder: '200mA',
           cards: ['rcd', 'ohm'],
           hints: [
-            { text: { en: 'What voltage is across the body’s path?', de: 'Welche Spannung liegt am Weg durch den Körper?' } },
+            { en: 'What voltage is across the body’s path?', de: 'Welche Spannung liegt am Weg durch den Körper?' },
             { text: { en: 'The full mains voltage, from the housing to earth.', de: 'Die volle Netzspannung, vom Gehäuse zur Erde.' }, card: 'rcd' },
-            { text: both('$I_K \\approx \\frac{230\\,\\mathrm{V}}{1\\,\\mathrm{k\\Omega}}$') },
+            both('$I_K \\approx \\frac{230\\,\\mathrm{V}}{1\\,\\mathrm{k\\Omega}}$'),
           ],
           solution: { en: 'About $0.2\\,\\mathrm{A}$: several times what is life-threatening.', de: 'Etwa $0{,}2\\,\\mathrm{A}$: ein Vielfaches dessen, was lebensgefährlich ist.' },
-        },
+        }),
         {
           id: 'what',
           kind: 'A6',
