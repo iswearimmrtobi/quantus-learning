@@ -243,12 +243,12 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 9: Authoring tools, docs, agent skills
 
-- [ ] **Scaffold.** `npm run new-lesson <subject> <id>` creates `generator.ts`, `scenarios.ts` and
+- [x] **Scaffold.** `npm run new-lesson <subject> <id>` creates `generator.ts`, `scenarios.ts` and
   `generator.test.ts`, and registers the lesson. `npm run new-subject <id>` creates a pack
   skeleton.
-- [ ] **Seed gallery** (debug): `#/dev/<subject>/lesson/<id>` shows a grid of seeds × Gegeben ×
+- [x] **Seed gallery** (debug): `#/dev/<subject>/lesson/<id>` shows a grid of seeds × Gegeben ×
   levels, with the solve tools.
-- [ ] **`docs/authoring.md`** covers:
+- [x] **`docs/authoring.md`** covers:
   - packs
   - how a lesson is made
   - the station-kind catalogue (generated from the registry)
@@ -256,14 +256,24 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
   - fingerprints
   - one-language lessons
   - the review checklist
-- [ ] **`CONTRIBUTING.md`:** PRs into `dev`, the CI gates, and CC BY 4.0 for `content/`.
-- [ ] **Skills** in `.claude/skills/`:
+- [x] **`CONTRIBUTING.md`:** PRs into `dev`, the CI gates, and CC BY 4.0 for `content/`.
+- [x] **Skills** in `.claude/skills/`:
   - `create-lesson`: from a description or an old exam PDF to generator, scenarios and tests
   - `create-subject`, `create-exam`
   - `add-scenarios`: for lecturers, from plain words to entries, with tests run
   - `review-lesson`: tests, languages, didactics (missing fundamentals, one topic per lesson)
-- [ ] **Update** `CLAUDE.md` (layout, commands, packs, fingerprints) and
+- [x] **Update** `CLAUDE.md` (layout, commands, packs, fingerprints) and
   `design/exercise-types.md` (family letters, `solvedFor`).
+- [x] Notes from building it:
+  - The SDK has `askedStation` (A28) beside `givenStation`: every family must ask Gegeben and
+    Gesucht, and the template does.
+  - The registry's kinds name their `group` (core or circuit) for the catalogue. The catalogue
+    comes from the registry and `CheckTypes`' comments; `npm run catalogue` regenerates it, and a
+    test fails while it is out of date.
+  - The template's lesson draws two values and asks for their product, without a figure. Scaffolded
+    into maths and into a new subject, both typecheck, build as packs and pass every test.
+  - The gallery shows ✋ for stations the tools cannot answer alone (drawn on the figure, A27, no
+    single right answer), not ✗.
 
 ## Step 10: Self-hosting
 
