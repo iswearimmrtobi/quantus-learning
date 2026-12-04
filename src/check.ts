@@ -583,6 +583,68 @@ export async function checkEquation(wanted: Check & { type: 'equation' }, typed:
   }
 }
 
+/** A value as a learner types it: six significant digits and the unit, `2.5 A`, `4.7 kΩ`. */
+export function typedValue(value: Pick<CircuitValue, 'result' | 'value' | 'unit'> | null): string | null {
+  if (!value?.value) return null;
+  const number = String(Number(Number(value.value).toPrecision(6)));
+  return !value.unit || value.unit === '1' ? number : `${number} ${value.unit}`;
+}
+
+/**
+ * The right answer of a station as the learner would enter it, for the test tools' "solve": the
+ * value typed, the lines of Gegeben and Gesucht, the options and tendencies chosen. Null where the
+ * answer is on the figure (arrows, junctions, loops) or there is no one answer to give.
+ */
+export async function rightAnswer(wanted: Check, context: Context, language: string): Promise<Answer | null> {
+  const local = (value: string | Localized) => (typeof value === 'string' ? value : (value[language] ?? value.en));
+  switch (wanted.type) {
+    case 'value': {
+      const expected = await expectedOf(wanted, context);
+      if (wanted.currency) return rounded(expected, language)?.replace('{,}', ',') ?? null;
+      if (!wanted.unit || !expected?.value) return typedValue(expected);
+      // In the unit the station asks for: kWh, not J.
+      const ratio = await api.evaluate(`\\frac{${expected.result}}{1\\,${normalized(wanted.unit)}}`);
+      return `${Number(Number(ratio.value).toPrecision(6))} ${wanted.unit}`;
+    }
+    case 'model':
+      return wanted.options.find((o) => o.right)?.id ?? null;
+    case 'assign':
+      return Object.fromEntries(wanted.items.map((item, index) => [index, item.answers[0]]));
+    case 'given':
+      return wanted.items.map((item) => `${item.names[0]} = ${local(item.value)}`);
+    case 'asked':
+      return wanted.quantities.map((q) => (q.names ?? [q.symbol])[0]);
+    case 'choice':
+      return wanted.options.filter((o) => o.right).map((o) => o.id);
+    case 'tendency':
+      return (await tendencies(wanted, context)) ?? null;
+    case 'component':
+      return rightComponent(wanted)?.id ?? null;
+    case 'table': {
+      const cells: Record<string, string> = {};
+      for (const row of wanted.rows)
+        for (const quantity of wanted.quantities) cells[`${row.part}:${quantity}`] = typedValue(await expectedOf({ part: row.part, quantity }, context)) ?? '';
+      return cells;
+    }
+    case 'balance': {
+      const way = (await balancesOf(context))?.[0];
+      if (!way) return null;
+      const typed = async (latex: string) => typedValue(await expectedOf({ expected: latex }, context)) ?? '';
+      return { generated: await typed(way.generated), consumed: await typed(way.consumed) };
+    }
+    case 'build':
+      return wanted.example;
+    case 'order':
+      return wanted.steps.map((step) => step.id);
+    case 'equation': {
+      const learner = wanted.rules?.length ? await learnerOf(context) : null;
+      return equationRequest(wanted, '', learner, context.drawing, context.elements, context.solution, context.aliases)?.expected[0] ?? null;
+    }
+    default:
+      return null;
+  }
+}
+
 /** The value the solution of a station names, LaTeX, if it names one. */
 export async function solutionValue(wanted: Check, answer: Answer | null, context: Context, language: string): Promise<string | null> {
   switch (wanted.type) {

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Kirchhoff } from '@quantus/api';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import { changed, expectedOf, type Context } from './check';
+import { changed, checkStation, expectedOf, rightAnswer, type Context } from './check';
 import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
 import { useDevice } from './device';
@@ -24,7 +24,7 @@ import { FigureTools } from './FigureTools';
 import { FigureSlotContext } from './InFigure';
 import { useFigureMarks } from './useFigureMarks';
 import { changesOf, chosenModels, withRightModels } from './worksheet/answers';
-import { onFigure, type Variant, type Worksheet } from './worksheet/model';
+import { onFigure, type Answer, type Variant, type Verdict, type Worksheet } from './worksheet/model';
 import { drawnFrames, DRAW_ID, filledDrawing, referenceFrames, renameParts, type DrawnCircuit } from './worksheet/draw';
 import { aliases, figureNames, learnerNames, partNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
@@ -260,18 +260,33 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   );
   // Test tools: solve the stations queued, one a render; a station on the figure waits for the
   // figure's solution, which a drawing or model solved before it brings.
+  // The right answer is entered as the learner would and checked, so it shows in the station.
   useEffect(() => {
     if (!solving.length) return;
     const [id, ...rest] = solving;
     const station = slots.find((slot) => slot.id === id)?.station;
     if (station && onFigure(station.check) && !solution) return;
-    if (station && !isDone(states[id])) {
-      update(id, (state) => solvedState(station, written, state, localized));
-      if (id === DRAW_ID) setElements(withRightModels(written));
-      if (onFigure(station.check)) marks.showSolution(station);
-    }
-    setSolving(rest);
-    setRevision((r) => r + 1);
+    let current = true;
+    void (async () => {
+      const open = station && !isDone(states[id]) ? station : null;
+      let right: { answer: Answer; verdict: Verdict } | null = null;
+      if (open && id !== DRAW_ID) {
+        const answer = await rightAnswer(open.check, context, language);
+        const verdict = answer === null ? null : await checkStation(open.check, answer, context);
+        if (answer !== null && verdict?.kind === 'right') right = { answer, verdict };
+      }
+      if (!current) return;
+      if (open) {
+        update(id, (state) => solvedState(open, written, state, localized, right));
+        if (id === DRAW_ID) setElements(withRightModels(written));
+        if (onFigure(open.check)) marks.showSolution(open);
+      }
+      setSolving(rest);
+      setRevision((r) => r + 1);
+    })();
+    return () => {
+      current = false;
+    };
   }, [solving, solution, slots, states]); // eslint-disable-line react-hooks/exhaustive-deps
   const solveUpTo = (id: string) => {
     const k = slots.findIndex((slot) => slot.id === id);
