@@ -98,17 +98,17 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 1: Reproducible tasks and subject links
 
-- [ ] **One entry point.** `makeSheet(generator, seed, given?)` is used by `App.tsx`, `ExamView`,
+- [x] **One entry point.** `makeSheet(generator, seed, given?)` is used by `App.tsx`, `ExamView`,
   the exams and every test. The extra `pick(given)` goes; the variant is drawn inside one stream.
-- [ ] **Fingerprints.**
+- [x] **Fingerprints.**
   - `fingerprint(worksheet)` in `src/worksheet/fingerprint.ts`: a stable hash of the task's
     identity.
   - `src/test/fingerprints.test.ts` with a committed `fingerprints.json`, covering every lesson ×
     given × 8 seeds and every exam × 8 seeds.
   - `npm run fingerprints` accepts changes.
-- [ ] **Progress keeps the fingerprint.** `src/progress.ts` stores each sheet's and exam part's
+- [x] **Progress keeps the fingerprint.** `src/progress.ts` stores each sheet's and exam part's
   fingerprint. On a mismatch the sheet is reset with a notice. Bump `PROGRESS_VERSION`.
-- [ ] **Subject links.** `src/route.ts` uses `#/<subject>/lesson|exam/<id>`. `App.tsx` and
+- [x] **Subject links.** `src/route.ts` uses `#/<subject>/lesson|exam/<id>`. `App.tsx` and
   `LessonList.tsx` look lessons and exams up through the subjects. `ShareLink`, `teacherLink` and
   the internal links are updated. Ids must be unique within a subject (tested).
 
@@ -159,6 +159,8 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
   In `npm run dev` the loader imports `content/*` sources directly (no build, hot reload). Vitest
   imports the sources directly too.
+- [ ] **Progress by subject.** Progress keys (sheets, lessons, families done) are qualified by
+  the subject, so two packs may use the same lesson id.
 - [ ] **`debugOnly`** subjects are shown only with the test tools on.
 - [ ] **Licenses.** Add `LICENSES/CC-BY-4.0.txt` and `content/LICENSE.md`. The README states MIT
   outside `content/` and CC BY 4.0 inside.
