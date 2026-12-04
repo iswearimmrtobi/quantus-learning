@@ -26,6 +26,9 @@ export const NO_SUBJECT: Subject = {
   levels: [1, 2, 3, 4].map((n) => ({ name: { en: `Level ${n}`, de: `Stufe ${n}` }, meaning: { en: '', de: '' } })) as unknown as Subject['levels'],
 };
 
+/** The subjects shown: those still being made (`debugOnly`) only with the test tools on. */
+export const shownSubjects = (subjects: Subject[], debug: boolean) => subjects.filter((subject) => debug || !subject.debugOnly);
+
 /** The subject `id` of `subjects`, or the first for none or one not known. */
 export const subjectOf = (subjects: Subject[], id: string | undefined) => subjects.find((subject) => subject.id === id) ?? subjects[0] ?? NO_SUBJECT;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { START_TABS } from './route';
-import { lessonsOf } from './subjects';
+import { lessonsOf, NO_SUBJECT, shownSubjects, subjectOf } from './subjects';
 import { ELECTRICAL } from '../content/electrical/subject';
 
 const SUBJECTS = [ELECTRICAL];
@@ -30,5 +30,16 @@ describe('subjects', () => {
           expect(text.de?.trim(), subject.id).toBeTruthy();
         }
     }
+  });
+});
+
+describe('a subject still being made (debugOnly)', () => {
+  const pilot = { ...NO_SUBJECT, id: 'maths', debugOnly: true };
+  it('is shown only with the test tools on', () => {
+    expect(shownSubjects([ELECTRICAL, pilot], false).map((s) => s.id)).toEqual(['electrical']);
+    expect(shownSubjects([ELECTRICAL, pilot], true).map((s) => s.id)).toEqual(['electrical', 'maths']);
+  });
+  it('opens the start page from a link without them', () => {
+    expect(subjectOf(shownSubjects([ELECTRICAL, pilot], false), 'maths').id).toBe('electrical');
   });
 });

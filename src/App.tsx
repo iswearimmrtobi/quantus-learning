@@ -6,7 +6,7 @@ import { useTheme } from '@quantus/theme';
 import { loadEngine } from './engine/tauri-core';
 import { newSeed } from '@sdk/random';
 import { LessonList } from './LessonList';
-import { lessonsOf, SubjectContext, subjectOf, SubjectsContext, type Subject } from './subjects';
+import { lessonsOf, shownSubjects, SubjectContext, subjectOf, SubjectsContext, type Subject } from './subjects';
 import { startPacks, usePacks } from './packs/store';
 import { sheetKey, useProgress } from './progress';
 import { familiesDone, nextLesson } from './worksheet/families';
@@ -59,7 +59,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   /** The subjects of the content packs, once loaded. */
   const packs = usePacks();
   useEffect(() => void startPacks(), []);
-  const subjects = useMemo(() => packs?.subjects ?? [], [packs]);
+  const subjects = useMemo(() => shownSubjects(packs?.subjects ?? [], settings.debug), [packs, settings.debug]);
   /** The subject shown; a lesson or exam of a subject not known shows the start page. */
   const subject = subjectOf(subjects, route.subject);
   const known = route.kind === 'lessons' || subjects.some((s) => s.id === route.subject);

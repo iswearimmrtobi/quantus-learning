@@ -30,6 +30,8 @@ export interface Subject {
   levels: [LevelText, LevelText, LevelText, LevelText];
   /** The aids its figure draws by itself, which the learner may switch off under "Anpassen"; none if not given. */
   aids?: Aid[];
+  /** Still being made: its tab, and links to it, only with the test tools on. */
+  debugOnly?: boolean;
 }
 
 /** A level as a subject names it, and what it asks of the learner. */
