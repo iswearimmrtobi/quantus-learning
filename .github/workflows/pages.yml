@@ -1,12 +1,13 @@
 name: Pages
 
 # Builds the engine to WebAssembly and the site. A pull request into master is built and tested;
-# merging it publishes the site on GitHub Pages. Nothing runs on dev.
+# merging it publishes the site on GitHub Pages. Pushes to platform and pull requests into dev
+# are built and tested only. Nothing runs on dev itself.
 on:
   pull_request:
-    branches: [master]
+    branches: [master, dev]
   push:
-    branches: [master]
+    branches: [master, platform]
   workflow_dispatch:
 
 permissions:
