@@ -114,31 +114,33 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 2: Station-kind registry, optional figure, levels per subject
 
-- [ ] **Registry.** `src/kinds/registry.ts`: `StationKindDef<C, A>` with `type`, `code` (A…),
-  `fromLevel?`, `empty`, `ready`, `check`, `rightAnswer`, `solutionValue`, `Input`, `clips`,
-  `forLevel?`, `rename?` and `onFigure?`. Every switch listed under Context becomes a lookup.
-  `Check` becomes a map (`interface CheckTypes`) in `sdk/`.
-- [ ] **Core kinds** in `src/kinds/core/`:
+- [x] **Registry.** `src/kinds/registry.ts`: `StationKindDef<C, A>` with `type`, `code` (A…),
+  `fromLevel?`, `empty`, `ready`, `check`, `rightAnswer`, `solutionValue`, `clips`,
+  `forLevel?`, `rename?`, `onFigure?`, `optional?` and `keepsDraft?`. Every switch listed under
+  Context becomes a lookup. The inputs are a map of their own (`src/kinds/inputs.tsx`), so the
+  logic loads in tests without MathLive. `Check` becomes a map (`interface CheckTypes`) in
+  `sdk/checks.ts`.
+- [x] **Core kinds** in `src/kinds/core/`:
   - `value` (`{expected}`), `choice`, `order`, `component`, `sketch`
   - `assign`, `given`, `asked`, `own`
   - `equation` (expected/definitions/values), with a new `solvedFor: symbol` (right only if one
     side is that symbol alone)
-- [ ] **Circuit kinds** in `src/kinds/circuit/`:
+- [x] **Circuit kinds** in `src/kinds/circuit/`:
   - the circuit forms of `value` (part, between, source, changes), through a value-source
     extension point
   - `equation` rules
   - `model`, `draw`, `tendency`, `arrows`, `junctions`, `loops`, `signs`, `table`, `balance`,
     `reduce`, `fault`, `build`
-- [ ] **Optional figure.** `Worksheet.figure?: { kind: 'circuit', circuit, frames, frameCards,
+- [x] **Optional figure.** `Worksheet.figure?: { kind: 'circuit', circuit, frames, frameCards,
   caption, open, drawNote, drawStart }`, implemented in `src/figures/circuit/` (with
   `useFigureMarks` and the circuit context). `WorksheetView` shows the figure column, `FigureTools`
   and "Ausprobieren" only when a figure is present. The A27 injection happens only for circuit
   figures.
-- [ ] **Levels and aids per subject.** `Subject.levels` holds names and meanings per level, and
+- [x] **Levels and aids per subject.** `Subject.levels` holds names and meanings per level, and
   `Subject.aids?`. The settings panel shows the current subject's.
-- [ ] **Exams.** `askedOnly` no longer throws. `Carry.field` becomes a generic value key. The
+- [x] **Exams.** `askedOnly` no longer throws. `Carry.field` becomes a generic value key. The
   drawing hand-over runs only for circuit figures.
-- [ ] **Test:** a worksheet without a figure works on levels 1–4.
+- [x] **Test:** a worksheet without a figure works on levels 1–4.
 
 ## Step 3: SDK and content packs
 
