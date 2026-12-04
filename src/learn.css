@@ -546,6 +546,15 @@ body {
 .learn-taskcard p {
   margin: 0;
 }
+/* A task changed since the learner worked on it: their earlier answers were set aside. */
+.learn-taskcard p.learn-updated {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--learn-copper);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  font-size: 14px;
+}
 /* The sub-tasks a), b), c) under the scenario, the letter hanging in the margin. */
 .learn-subtasks {
   list-style: none;

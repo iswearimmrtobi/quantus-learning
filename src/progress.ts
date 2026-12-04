@@ -5,7 +5,7 @@ import type { StationKind } from './worksheet/model';
 import { isDone, type StationState } from './worksheet/state';
 
 /** Raised when the stored format changes; progress of another version is not read. */
-export const PROGRESS_VERSION = 1;
+export const PROGRESS_VERSION = 2;
 const KEY = 'quantus-learning.progress';
 /** The worksheets kept with their stations; the oldest go first. What a lesson counts stays. */
 export const SHEETS_KEPT = 40;
@@ -18,6 +18,8 @@ export interface SheetProgress {
   /** What draws it, as its link gives them. */
   seed: string;
   given: string | null;
+  /** The task it was worked on (`fingerprint`): a task changed since does not take it up again. */
+  fingerprint?: string;
   states: Record<string, StationState>;
   /** Results checked, and how many were right, for the Protokoll. */
   checks: { checked: number; right: number };
@@ -59,6 +61,16 @@ export const EMPTY_PROGRESS: Progress = { version: PROGRESS_VERSION, sheets: {},
 /** A worksheet's key: the lesson and what draws it, so the same link takes it up again. */
 export const sheetKey = (lesson: string, seed: string, given: string | null, from?: string[]) =>
   [lesson, seed, given ?? '', ...(from?.length ? [from.join(',')] : [])].join('|');
+
+/**
+ * The worksheet kept under `key`, if it was worked on the task `print` is the fingerprint of;
+ * `outdated` when it was worked on a task that has changed since, whose answers no longer fit.
+ */
+export function savedSheet(progress: Progress, key: string, print: string): { sheet?: SheetProgress; outdated: boolean } {
+  const sheet = progress.sheets[key];
+  if (!sheet) return { outdated: false };
+  return sheet.fingerprint === print ? { sheet, outdated: false } : { outdated: true };
+}
 
 /** Missed: its solution seen before it was solved, or solved only after two wrong tries. */
 export const missed = (state: StationState) => (state.solutionShown && !state.solved) || state.tries >= 2;

@@ -4,7 +4,8 @@ import { startDrawing } from './exam/start';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from './exam/model';
-import { sheetKey, useProgress } from './progress';
+import { savedSheet, sheetKey, useProgress } from './progress';
+import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
@@ -50,7 +51,8 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const examMode = view.level === 4;
   const progress = useProgress();
   /** Where the learner is in each part, by index. */
-  const states = exam.parts.map((p) => progress.sheets[partKey(examId, seed, p.letter)]?.states);
+  const prints = useMemo(() => exam.parts.map((p) => fingerprint(p.worksheet)), [exam]);
+  const states = exam.parts.map((p, k) => savedSheet(progress, partKey(examId, seed, p.letter), prints[k]).sheet?.states);
   const device = useDevice();
   /** Each part's stations as shown here. */
   const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);

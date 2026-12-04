@@ -7,7 +7,8 @@ import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
 import { useDevice } from './device';
 import { InfoCards } from './InfoCards';
-import { loadProgress, recordSheet, saveProgress } from './progress';
+import { loadProgress, recordSheet, saveProgress, savedSheet } from './progress';
+import { fingerprint } from './worksheet/fingerprint';
 import { LearnCircuit } from './LearnCircuit';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
@@ -77,7 +78,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const device = useDevice();
   const aids = view.aids;
   /** As far as the learner got before, if this worksheet was worked on. */
-  const [saved] = useState(() => loadProgress().sheets[progressKey]);
+  const [print] = useState(() => fingerprint(written));
+  const [{ sheet: saved, outdated }] = useState(() => savedSheet(loadProgress(), progressKey, print));
   const [elements, setElements] = useState<EditorElement[]>(saved?.elements ?? written.circuit);
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   /** The station whose change the figure shows, once it is done (A7), or whose slider moves it (A19). */
@@ -218,9 +220,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     if (states === first.states && checks === first.checks && marks.own === first.own && ended === first.ended) return;
     // A11 is optional: the sheet is finished without it.
     const shownStations = counted(slots).flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
-    const sheet = { lesson, family: worksheet.family, seed, given, states, checks, drawing: marks.own, elements, started, ...(ended ? { ended } : {}) };
+    const sheet = { lesson, family: worksheet.family, seed, given, fingerprint: print, states, checks, drawing: marks.own, elements, started, ...(ended ? { ended } : {}) };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
-  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, started, ended, progressKey]);
+  }, [states, checks, marks.own, elements, slots, lesson, worksheet.family, seed, given, print, started, ended, progressKey]);
   /** The stations that count, and how many are done; every one done, Weiterdenken too, ends the sheet. */
   const toCount = counted(slots);
   const doneCount = toCount.filter((slot) => isDone(states[slot.id])).length;
@@ -415,6 +417,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 {taskUnfolded ? t('task.fold') : t('task.unfold')}
               </button>
             </div>
+            {outdated && <p className="learn-updated">{t('task.updated')}</p>}
             <p>
               <Rich text={local(worksheet.scenario)} />
             </p>

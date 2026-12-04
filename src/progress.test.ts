@@ -12,6 +12,7 @@ import {
   recordSheet,
   reloadProgress,
   saveProgress,
+  savedSheet,
   sheetKey,
   SHEETS_KEPT,
   type Shown,
@@ -29,6 +30,13 @@ describe('progress', () => {
     const items = new Map<string, string>();
     vi.stubGlobal('localStorage', { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => items.set(k, v) });
     reloadProgress();
+  });
+
+  it('takes a worksheet up again only on the task it was worked on', () => {
+    const progress = recordSheet(EMPTY_PROGRESS, 'k', { ...sheet({ a: { ...FRESH, solved: true } }), fingerprint: 'p1' }, shown, 5);
+    expect(savedSheet(progress, 'k', 'p1')).toMatchObject({ sheet: { fingerprint: 'p1' }, outdated: false });
+    expect(savedSheet(progress, 'k', 'p2')).toEqual({ outdated: true });
+    expect(savedSheet(progress, 'other', 'p1')).toEqual({ outdated: false });
   });
 
   it('counts the stations done', () => {

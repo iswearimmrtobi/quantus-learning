@@ -148,6 +148,7 @@
     "try.done": "Back to the task",
     "try.caption": "Your copy of the circuit, with the values at its parts. Checks are against the task’s circuit.",
     "task.unfold": "Show all",
+    "task.updated": "This task has been updated since you worked on it, so your earlier answers were set aside.",
     "task.fold": "Fold",
     "exam.intro": "A task from real life in several parts; later parts go on with earlier results.",
     "exam.part": "Part {letter})",

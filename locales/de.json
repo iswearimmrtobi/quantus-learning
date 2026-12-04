@@ -148,6 +148,7 @@
     "try.done": "Zurück zur Aufgabe",
     "try.caption": "Deine Kopie der Schaltung, mit den Werten an den Bauteilen. Geprüft wird an der Schaltung der Aufgabe.",
     "task.unfold": "Ganz zeigen",
+    "task.updated": "Diese Aufgabe wurde seit deiner letzten Bearbeitung geändert; deine früheren Antworten wurden deshalb zurückgesetzt.",
     "task.fold": "Einklappen",
     "exam.intro": "Eine Aufgabe aus dem Alltag in mehreren Teilen; spätere Teile rechnen mit früheren Ergebnissen weiter.",
     "exam.part": "Teil {letter})",
