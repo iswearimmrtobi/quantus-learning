@@ -33,7 +33,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 
 | # | Station | The learner … | Checked by | Engine |
 |---|---|---|---|---|
-| A9 | **Write the equation** | types an equation (MathLive), e.g. a mesh rule or a formula solved for R_L | equivalent to one that holds, up to a factor and the order of terms | core: equation equivalence check (shared with the Quantus practice mode idea, feature-ideas §7) |
+| A9 | **Write the equation** | types an equation (MathLive), e.g. a mesh rule or a formula solved for R_L | equivalent to one that holds, up to a factor and the order of terms; with `solvedFor` (rearranging a formula) right only with that symbol alone on one side | now (`check_equation`) |
 | A10 | **Value with unit** | types a number and picks or types a unit, any prefix | ratio to the right value; diagnoses: no unit, wrong quantity, sign (arrows!), ×1000 (prefix), rounded too coarsely, two quantities swapped | now |
 | A11 | **Own intermediate result** | picks any quantity of the circuit and checks the value they got on their own route | any quantity of the solved circuit | now |
 | A12 | **Fill in the table** | fills U, I, P per part (Tabelle) | per cell, with the A10 diagnoses | now |
@@ -71,6 +71,10 @@ is solved; and a line in the Protokoll.
 ---
 
 ## B. Task families
+
+A family's code has the letter of its subject (content pack): **B…** electrical, **M…** maths,
+**D…** digital. **A…** are the station kinds and **T…** the Einführung, the same in every subject.
+A new subject takes a letter no other pack uses (`npm run new-subject`).
 
 Each family has several scenarios (everyday settings with value ranges) and several **variants of
 what is given** (the "Gegeben" choice). Values are drawn so they come out sensibly (E-series
@@ -112,11 +116,22 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 ### Digital
 
+Planned as a pack of its own, the families then renumbered D….
+
 | # | Family | Scenarios | Typical stations | Engine |
 |---|---|---|---|---|
 | B19 | **Gates and truth tables** | alarm system, staircase light (two switches), majority vote | A25, A15 | now |
 | B20 | **Simplifying** | KV maps for a seven-segment segment, a vending machine | A25 | now |
 | B21 | **Number systems** | sensor values in hex, two's complement temperature, float precision | A26 | now |
+
+### Maths (pilot pack, debug only)
+
+No figure: the task card alone. Level 3 has the learner set up the equation themselves.
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| M1 | **Linear equations** | a task in words as one equation in $x$: phone and electricity tariffs, tiles and a fence, mixing coffee and nuts, cyclists and trains meeting | A5, A28, A6 (the equation chosen, below level 3), A9, A10, A6 (the check) | now (`check_equation`) |
+| M2 | **Rearranging formulas** | a formula of three quantities rearranged for the one asked, then the values put in: speed, density, Ohm's law, power | A5, A28, A9 with `solvedFor`, A10 | now |
 
 ### Safety (with care)
 
