@@ -20,6 +20,7 @@ import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
+import { TeacherPage } from './TeacherPage';
 import { useTestRevision } from './testing';
 
 export function App() {
@@ -61,8 +62,10 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   useEffect(() => void startPacks(), []);
   const subjects = useMemo(() => shownSubjects(packs?.subjects ?? [], settings.debug), [packs, settings.debug]);
   /** The subject shown; a lesson or exam of a subject not known shows the start page. */
-  const subject = subjectOf(subjects, route.subject);
-  const known = route.kind === 'lessons' || subjects.some((s) => s.id === route.subject);
+  const subject = subjectOf(subjects, route.kind === 'teacher' ? undefined : route.subject);
+  const known = route.kind === 'lessons' || route.kind === 'teacher' || subjects.some((s) => s.id === route.subject);
+  /** The lesson or exam the link opens, if it opens one. */
+  const task = route.kind === 'lesson' || route.kind === 'exam' ? route : undefined;
   /** The learner's progress in it. */
   const progress = useProgress(subject.id);
   const lessons = useMemo(() => lessonsOf(subject), [subject]);
@@ -78,16 +81,16 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   /** The lesson to go on with once this one's sheet is finished. */
   const followingLesson = generator ? nextLesson(generator.id, lessons, progress) : null;
   const examGenerator = route.kind === 'exam' && known ? subject.exams.find((e) => e.id === route.id) : undefined;
-  const seed = route.kind !== 'lessons' ? route.seed : undefined;
+  const seed = task?.seed;
   // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
   // without families draws from the ones done, or the first if none is.
   useEffect(() => {
-    if (route.kind === 'lessons') return;
-    if (route.kind === 'lesson' && route.id === PRACTICE_ID && !route.from?.length) {
+    if (!task) return;
+    if (task.kind === 'lesson' && task.id === PRACTICE_ID && !task.from?.length) {
       const done = [...familiesDone(progress, subject.worksheets)];
-      replace({ ...route, seed: route.seed ?? newSeed(), from: done.length ? done : [subject.worksheets[0].family] });
-    } else if ((generator || examGenerator) && !route.seed) replace({ ...route, seed: newSeed() });
-  }, [generator, examGenerator, route, replace, progress, subject]);
+      replace({ ...task, seed: task.seed ?? newSeed(), from: done.length ? done : [subject.worksheets[0].family] });
+    } else if ((generator || examGenerator) && !task.seed) replace({ ...task, seed: newSeed() });
+  }, [generator, examGenerator, task, replace, progress, subject]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
   const drawn = useMemo(() => (generator && seed ? sheetOf(generator, seed, chosen ?? undefined) : undefined), [generator, seed, chosen]);
@@ -95,7 +98,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   /** The exam drawn from the seed. */
   const exam = useMemo(() => (examGenerator && seed ? makeExam(examGenerator, seed) : undefined), [examGenerator, seed]);
   // A link that fixes the level brings its aids, not the learner's own.
-  const fixed: { level?: Level; aids?: Aids } = route.kind !== 'lessons' ? route : {};
+  const fixed: { level?: Level; aids?: Aids } = task ?? {};
   // A lesson of the Einführung has its own level; a link that fixes one still wins.
   const own = fixed.level ?? worksheet?.level;
   const level = own ?? settings.level;
@@ -122,6 +125,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           <main className="learn-main">
             {!packs ? (
               <p className="learn-muted learn-loading">{t('loading')}</p>
+            ) : route.kind === 'teacher' ? (
+              <TeacherPage subjects={subjects} level={settings.level} />
             ) : route.kind === 'exam' && examGenerator ? (
               exam && ready ? (
                 <ExamView
@@ -191,6 +196,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               Quantus
             </a>
             {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
+            {' · '}
+            <a href={routeHash({ kind: 'teacher' })}>{t('footer.teacher')}</a>
             {' · '}
             <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
               {t('footer.licenses')}

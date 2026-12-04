@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { START_TABS } from './route';
+import { RESERVED_NAMES } from './route';
 import { lessonsOf, NO_SUBJECT, shownSubjects, subjectOf } from './subjects';
 import { ELECTRICAL } from '../content/electrical/subject';
 
@@ -9,7 +9,7 @@ describe('subjects', () => {
   it('have ids of their own, none of them a tab of the start page', () => {
     const ids = SUBJECTS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const id of ids) expect(START_TABS).not.toContain(id);
+    for (const id of ids) expect(RESERVED_NAMES).not.toContain(id);
   });
 
   it('give each of their lessons and exams an id of its own', () => {
