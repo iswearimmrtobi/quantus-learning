@@ -54,15 +54,16 @@ export interface View {
 
 /**
  * A station as the level and the aids leave it, or null when nothing is left to ask: a kind comes
- * from its first level on (Gesucht from 2, drawing the circuit from 3), and its kind says what the
- * level and the aids change (src/kinds). Where the learner draws the circuit, every other station
- * waits for it. On the exam level nothing is locked.
+ * from its first level on (Gesucht from 2, drawing the circuit from 3), a station only on the
+ * levels it names, and its kind says what the level and the aids change (src/kinds). Where the
+ * learner draws the circuit, every other station waits for it. On the exam level nothing is locked.
  */
 export function forLevel(written: Station, view: View | undefined, drawing = (view?.level ?? 0) >= 3): Station | null {
   if (!view) return written;
   const { level } = view;
   const kind = kindOf(written.check.type);
   if (kind.fromLevel && level < kind.fromLevel) return null;
+  if (written.levels && !written.levels.includes(level)) return null;
   const station = level === 4 ? unlocked(written) : drawing && written.kind !== 'A27' ? afterDrawing(written) : written;
   return kind.forLevel ? kind.forLevel(station, station.check, { view, drawing }) : station;
 }

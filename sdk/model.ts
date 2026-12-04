@@ -212,6 +212,11 @@ export interface Station {
   after?: string[];
   /** The devices it is offered on; all if not given. */
   devices?: Device[];
+  /**
+   * The levels it is asked on; all if not given. Another station may ask the same on the others,
+   * such as an equation chosen below level 3 and set up by the learner from it.
+   */
+  levels?: Level[];
   /** Offered instead where this one is not; without it the station is skipped there. */
   instead?: Station;
   /** What the figure expects while this station is the one to work on. */
