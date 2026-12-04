@@ -23,7 +23,8 @@ const PROBES = {
   'no fog': '.learn-w-fog, .learn-world-fog { display: none !important; }',
   'no animation': '.learn-world-art, .learn-world-art * { animation: none !important; }',
   'no blur': '.learn-w-clouds, .learn-w-flow, .learn-w-led-green, .learn-w-cpu-crown { filter: none !important; }',
-  'no art': '.learn-world-art > :not(.learn-w-fog) { display: none !important; }',
+  'no art': '.learn-world-art:not(.learn-world-over) { display: none !important; }',
+  'no clouds': '.learn-w-clouds { display: none !important; }',
 };
 
 const args = process.argv.slice(2);

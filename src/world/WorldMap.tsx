@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Random } from '../generate/random';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
@@ -111,21 +111,28 @@ function FogSheet({ scene, place, castles }: { scene: Scene; place: Map<string, 
 
 /** Denser clouds drifting over the topics and exams still waiting, gone once they are open. */
 function Clouds({ scene, place, castles }: { scene: Scene; place: Map<string, Place>; castles: Castle[] }) {
+  const id = `cloud${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const { world } = scene;
   const reached = (family: string) => place.get(family)?.state !== 'waiting';
   return (
-    <g className="learn-w-clouds">
+    <g className="learn-w-clouds" fill={`url(#${id})`}>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0.5" className="learn-w-cloud-stop" />
+          <stop offset="1" className="learn-w-cloud-stop" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       {world.nodes.map((n) => (
         <g key={n.family} className={reached(n.family) ? 'learn-w-cloud learn-is-clear' : 'learn-w-cloud'} transform={`translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})`}>
           {puffs(`${world.seed}|fog|${n.family}`).map((c, i) => (
-            <circle key={i} cx={c.x} cy={c.y} r={c.r} />
+            <circle key={i} cx={c.x} cy={c.y} r={c.r * 1.2} />
           ))}
         </g>
       ))}
       {world.exams.map((e) => (
         <g key={e.id} className={castles.find((c) => c.id === e.id)?.waiting.length ? 'learn-w-cloud' : 'learn-w-cloud learn-is-clear'} transform={`translate(${e.x.toFixed(1)} ${e.y.toFixed(1)})`}>
           {puffs(`${world.seed}|fog|${e.id}`).map((c, i) => (
-            <circle key={i} cx={c.x} cy={c.y} r={c.r * 1.1} />
+            <circle key={i} cx={c.x} cy={c.y} r={c.r * 1.3} />
           ))}
         </g>
       ))}
@@ -290,7 +297,89 @@ export function WorldMap({
   const wanted = new Set(chosenCastle?.families ?? []);
   return (
     <div className={`learn-world learn-world-${scene.style}`}>
-      <WorldView ref={view} box={scene.box} start={startAt} label={t('map.label')} inset={inset}>
+      <WorldView
+        ref={view}
+        box={scene.box}
+        start={startAt}
+        label={t('map.label')}
+        inset={inset}
+        marks={
+          <>
+            {scene.start && scene.style !== 'trail' && (
+              <span className="learn-world-start" style={{ left: scene.start.x, top: scene.start.y }}>
+                {t(`map.start.${scene.style}`)}
+              </span>
+            )}
+            {world.exams.map((e) => {
+              const castle = castles.find((c) => c.id === e.id)!;
+              const open = !castle.waiting.length;
+              const text = open ? t('exams.uses', { families: e.families.join(', ') }) : t('exams.locked', { families: castle.waiting.join(', ') });
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  className={open ? 'learn-world-castle' : 'learn-world-castle learn-is-waiting'}
+                  style={{ left: e.x, top: e.y }}
+                  data-x={e.x}
+                  data-y={e.y}
+                  aria-pressed={chosenExam === e.id}
+                  aria-label={`${t('exams.kind')}: ${castle.title}. ${text}`}
+                  onClick={() => onChooseExam(chosenExam === e.id ? undefined : e.id)}
+                >
+                  <span className="learn-world-name">{castle.title}</span>
+                  <span className="learn-world-note">{open ? t('exams.kind') : `🔒 ${castle.waiting.join(', ')}`}</span>
+                </button>
+              );
+            })}
+            {world.nodes.map((n) => {
+              const p = place.get(n.family)!;
+              return (
+                <button
+                  key={n.family}
+                  type="button"
+                  className={`learn-world-marker learn-is-${p.state}${wanted.has(n.family) ? ' learn-is-wanted' : ''}`}
+                  style={{ left: n.x, top: n.y }}
+                  data-x={n.x}
+                  data-y={n.y}
+                  aria-pressed={chosen === n.family}
+                  aria-label={`${n.family} ${p.title}: ${t(`topic.${p.state}`)}`}
+                  onClick={() => onChoose(chosen === n.family ? undefined : n.family)}
+                >
+                  <span className="learn-world-pin">{p.state === 'done' ? '✓' : n.family}</span>
+                  {game && p.stars > 0 && (
+                    <span className="learn-world-stars" aria-hidden="true">
+                      {[1, 2, 3].map((i) => (
+                        <span key={i} className={i <= p.stars ? 'learn-star-on' : undefined}>
+                          ★
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                  <span className="learn-world-name">
+                    {p.state === 'done' && <span className="learn-world-code">{n.family} </span>}
+                    {p.title}
+                  </span>
+                </button>
+              );
+            })}
+            {tokenAt && player && (
+              <div ref={token} className="learn-world-token" style={{ left: tokenAt.x, top: tokenAt.y }} title={t('map.you')} aria-hidden="true">
+                <span />
+              </div>
+            )}
+            {card && chosenNode && (
+              <div className="learn-world-card" style={{ left: chosenNode.x, top: chosenNode.y }}>
+                {card}
+              </div>
+            )}
+            {examCard && chosenCastle && (
+              <div className="learn-world-card" style={{ left: chosenCastle.x, top: chosenCastle.y }}>
+                {examCard}
+              </div>
+            )}
+          </>
+        }
+      >
         <svg
           className="learn-world-art"
           width={scene.box.width}
@@ -347,78 +436,6 @@ export function WorldMap({
             <circle key={i} className="learn-w-problem" cx={p.x} cy={p.y} r="22" />
           ))}
         </svg>
-        {scene.start && scene.style !== 'trail' && (
-          <span className="learn-world-start" style={{ left: scene.start.x, top: scene.start.y }}>
-            {t(`map.start.${scene.style}`)}
-          </span>
-        )}
-        {world.exams.map((e) => {
-          const castle = castles.find((c) => c.id === e.id)!;
-          const open = !castle.waiting.length;
-          const text = open ? t('exams.uses', { families: e.families.join(', ') }) : t('exams.locked', { families: castle.waiting.join(', ') });
-          return (
-            <button
-              key={e.id}
-              type="button"
-              className={open ? 'learn-world-castle' : 'learn-world-castle learn-is-waiting'}
-              style={{ left: e.x, top: e.y }}
-              data-x={e.x}
-              data-y={e.y}
-              aria-pressed={chosenExam === e.id}
-              aria-label={`${t('exams.kind')}: ${castle.title}. ${text}`}
-              onClick={() => onChooseExam(chosenExam === e.id ? undefined : e.id)}
-            >
-              <span className="learn-world-name">{castle.title}</span>
-              <span className="learn-world-note">{open ? t('exams.kind') : `🔒 ${castle.waiting.join(', ')}`}</span>
-            </button>
-          );
-        })}
-        {world.nodes.map((n) => {
-          const p = place.get(n.family)!;
-          return (
-            <button
-              key={n.family}
-              type="button"
-              className={`learn-world-marker learn-is-${p.state}${wanted.has(n.family) ? ' learn-is-wanted' : ''}`}
-              style={{ left: n.x, top: n.y }}
-              data-x={n.x}
-              data-y={n.y}
-              aria-pressed={chosen === n.family}
-              aria-label={`${n.family} ${p.title}: ${t(`topic.${p.state}`)}`}
-              onClick={() => onChoose(chosen === n.family ? undefined : n.family)}
-            >
-              <span className="learn-world-pin">{p.state === 'done' ? '✓' : n.family}</span>
-              {game && p.stars > 0 && (
-                <span className="learn-world-stars" aria-hidden="true">
-                  {[1, 2, 3].map((i) => (
-                    <span key={i} className={i <= p.stars ? 'learn-star-on' : undefined}>
-                      ★
-                    </span>
-                  ))}
-                </span>
-              )}
-              <span className="learn-world-name">
-                {p.state === 'done' && <span className="learn-world-code">{n.family} </span>}
-                {p.title}
-              </span>
-            </button>
-          );
-        })}
-        {tokenAt && player && (
-          <div ref={token} className="learn-world-token" style={{ left: tokenAt.x, top: tokenAt.y }} title={t('map.you')} aria-hidden="true">
-            <span />
-          </div>
-        )}
-        {card && chosenNode && (
-          <div className="learn-world-card" style={{ left: chosenNode.x, top: chosenNode.y }}>
-            {card}
-          </div>
-        )}
-        {examCard && chosenCastle && (
-          <div className="learn-world-card" style={{ left: chosenCastle.x, top: chosenCastle.y }}>
-            {examCard}
-          </div>
-        )}
       </WorldView>
       <div className="learn-world-controls">
         <button type="button" onClick={() => view.current?.zoomBy(1.3)} aria-label={t('map.zoomIn')} title={t('map.zoomIn')}>

@@ -22,8 +22,9 @@ const reduced = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-
  * A view onto a world bigger than the screen: dragged with a finger or the mouse, zoomed with two
  * fingers or the wheel, moved with the arrow keys and + and − when it has the focus. The world
  * (`children`, in world units, `box` around it) is drawn on one layer moved and scaled as a whole,
- * so a move costs no render; the layer's `--z` is the zoom, `--inverse` one over it, for what
- * should keep its size on the screen.
+ * so a move costs no render. Over it, `marks` (also in world units) get `--z`, the zoom,
+ * `--inverse`, one over it, and `--mark`, for what should keep about its size on the screen: set
+ * there only, so a zoom restyles them and not every shape of the world beneath.
  */
 export function WorldView({
   box,
@@ -31,6 +32,7 @@ export function WorldView({
   label,
   inset = 0,
   children,
+  marks,
   ref,
 }: {
   box: Box;
@@ -39,12 +41,14 @@ export function WorldView({
   /** How much of the view's right is covered (by a panel): what is centred is centred in the rest. */
   inset?: number;
   children: ReactNode;
+  marks?: ReactNode;
   ref?: Ref<ViewHandle>;
 }) {
   const covered = useRef(inset);
   covered.current = inset;
   const frame = useRef<HTMLDivElement>(null);
   const layer = useRef<HTMLDivElement>(null);
+  const marksLayer = useRef<HTMLDivElement>(null);
   const view = useRef({ x: 0, y: 0, z: 1, width: 1, height: 1 });
   const glide = useRef(0);
 
@@ -65,16 +69,43 @@ export function WorldView({
     v.x = fit(v.width, box.x, box.width, v.x, OVERSHOOT.x);
     v.y = fit(v.height, box.y, box.height, v.y, OVERSHOOT.y);
   };
+  // While the view moves, the map's animations rest (`learn-is-moving`): each would draw it again.
+  const moving = useRef(false);
+  const rest = useRef(0);
+  const stir = () => {
+    if (!moving.current) {
+      moving.current = true;
+      frame.current?.classList.add('learn-is-moving');
+    }
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => {
+      moving.current = false;
+      frame.current?.classList.remove('learn-is-moving');
+    }, 250);
+  };
+  const shown = useRef({ z: NaN });
   const apply = () => {
+    cancelAnimationFrame(pending.current);
+    pending.current = 0;
     clamp();
     const { x, y, z } = view.current;
     const element = layer.current;
     if (!element) return;
+    stir();
     element.style.transform = `translate(${x}px, ${y}px) scale(${z})`;
-    element.style.setProperty('--z', String(z));
-    element.style.setProperty('--inverse', String(1 / z));
-    // Places keep about their size on the screen: a little smaller zoomed out, a little bigger zoomed in.
-    element.style.setProperty('--mark', String(Math.max(0.72, Math.min(1.3, z ** 0.35)) / z));
+    const marks = marksLayer.current;
+    if (marks && shown.current.z !== z) {
+      shown.current.z = z;
+      marks.style.setProperty('--z', String(z));
+      marks.style.setProperty('--inverse', String(1 / z));
+      // Places keep about their size on the screen: a little smaller zoomed out, a little bigger zoomed in.
+      marks.style.setProperty('--mark', String(Math.max(0.72, Math.min(1.3, z ** 0.35)) / z));
+    }
+  };
+  /** Applies the view at the next frame, once however many wheel or pointer events came before it. */
+  const pending = useRef(0);
+  const schedule = () => {
+    if (!pending.current) pending.current = requestAnimationFrame(apply);
   };
   const target = (p: Point, z: number, offset: Point = { x: 0, y: 0 }) => {
     const { width, height } = view.current;
@@ -108,7 +139,7 @@ export function WorldView({
     v.x = sx - ((sx - v.x) * z) / v.z;
     v.y = sy - ((sy - v.y) * z) / v.z;
     v.z = z;
-    apply();
+    schedule();
   };
 
   const reveal = (p: Point) => {
@@ -145,6 +176,15 @@ export function WorldView({
     // The start only counts at first; later the map moves the view itself.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [box]);
+
+  // Nothing left waiting once the view is gone.
+  useEffect(
+    () => () => {
+      clearTimeout(rest.current);
+      cancelAnimationFrame(pending.current);
+    },
+    [],
+  );
 
   // The wheel zooms about the pointer; it must be able to stop the page from scrolling.
   useEffect(() => {
@@ -192,11 +232,11 @@ export function WorldView({
       v.x += (now.x - was.x) / 2;
       v.y += (now.y - was.y) / 2;
       if (before > 0) zoomAbout(after / before, (now.x + other.x) / 2 - rect.left, (now.y + other.y) / 2 - rect.top);
-      else apply();
+      else schedule();
     } else if (others.length === 0) {
       view.current.x += now.x - was.x;
       view.current.y += now.y - was.y;
-      apply();
+      schedule();
     }
     pointers.current.set(event.pointerId, now);
   };
@@ -244,6 +284,9 @@ export function WorldView({
     >
       <div ref={layer} className="learn-world-layer">
         {children}
+        <div ref={marksLayer} className="learn-world-marks">
+          {marks}
+        </div>
       </div>
     </div>
   );

@@ -2375,6 +2375,12 @@ body {
   position: absolute;
   overflow: visible;
 }
+/* The places, castles, token and cards: what keeps its size as the map zooms. */
+.learn-world-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 
 /* The islands. */
 .learn-w-sea { fill: var(--learn-w-sea); }
@@ -2538,11 +2544,11 @@ body {
 .learn-w-port { fill: #c7ccd2; stroke: #8a9097; stroke-width: 2; }
 .learn-w-port-mouth { fill: #22252a; }
 .learn-w-port-contacts { stroke: #e2b552; stroke-width: 1.6; }
-.learn-w-led-green { fill: #4ee08a; filter: drop-shadow(0 0 3px #4ee08a); }
+.learn-w-led-green { fill: #4ee08a; stroke: #4ee08a; stroke-width: 4; stroke-opacity: 0.3; }
 .learn-w-led-amber { fill: #ffb43a; }
 .learn-w-cpu-die { fill: #3a3f47; }
 .learn-w-cpu-crown { fill: var(--learn-w-pin); opacity: 0.5; }
-.learn-w-cpu.learn-is-open .learn-w-cpu-crown { fill: var(--learn-w-copper-lit); opacity: 1; filter: drop-shadow(0 0 4px var(--learn-w-copper-lit)); }
+.learn-w-cpu.learn-is-open .learn-w-cpu-crown { fill: var(--learn-w-copper-lit); opacity: 1; stroke: var(--learn-w-copper-lit); stroke-width: 5; stroke-opacity: 0.3; stroke-linejoin: round; }
 .learn-w-cpu.learn-is-open .learn-w-pins { stroke: var(--learn-w-copper-lit); }
 .learn-world-circuit .learn-w-casing {
   display: inline;
@@ -2570,13 +2576,13 @@ body {
   stroke-width: 3;
   stroke-linecap: round;
   stroke-dasharray: 2 22;
-  filter: drop-shadow(0 0 3px #ffd27a);
   animation: learn-w-current 1.2s linear infinite;
 }
 @keyframes learn-w-current {
   to { stroke-dashoffset: -24; }
 }
-.learn-world-circuit .learn-w-cloud { fill: light-dark(#0d1f17, #000000); opacity: 0.55; }
+.learn-world-circuit .learn-w-cloud { opacity: 0.55; }
+.learn-world-circuit .learn-w-cloud-stop { stop-color: light-dark(#0d1f17, #000000); }
 .learn-world-circuit .learn-world-fog { color: light-dark(#14271e, #000000); }
 .learn-world-circuit .learn-w-cloud.learn-is-clear { opacity: 0; }
 .learn-world-circuit .learn-world-marker.learn-is-done .learn-world-pin {
@@ -2624,13 +2630,11 @@ body {
   color: var(--learn-w-fog);
   pointer-events: none;
 }
-.learn-w-clouds {
-  filter: blur(5px);
-}
+/* Each puff soft-edged by a gradient: a blur filter over the clouds was redrawn on every frame. */
+.learn-w-cloud-stop { stop-color: var(--learn-w-cloud); }
 .learn-w-cloud {
-  fill: var(--learn-w-cloud);
   opacity: 0.72;
-  transition: opacity 1.4s ease;
+  transition: opacity 1.4s ease, visibility 0s;
 }
 .learn-w-cloud circle {
   animation: learn-w-drift 9s ease-in-out infinite alternate;
@@ -2641,6 +2645,16 @@ body {
 }
 .learn-w-cloud.learn-is-clear {
   opacity: 0;
+  /* Gone once faded, so their drift no longer redraws the map. */
+  visibility: hidden;
+  transition: opacity 1.4s ease, visibility 0s 1.4s;
+}
+/* The map's animations rest while it is dragged or zoomed: each would make it draw again. */
+.learn-is-moving .learn-w-flow,
+.learn-is-moving .learn-w-cloud circle,
+.learn-is-moving .learn-w-banner,
+.learn-is-moving .learn-w-sails {
+  animation-play-state: paused;
 }
 @keyframes learn-w-drift {
   to { transform: translate(10px, -4px); }
