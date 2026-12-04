@@ -57,6 +57,8 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   /** The drawing this part starts with, kept the same object while it stays the same. */
   const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
   const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
+  /** In exam mode the part as on paper: without its info cards. */
+  const sheet = useMemo(() => (examMode ? { ...part.worksheet, cards: [], frameCards: undefined } : part.worksheet), [part, examMode]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
   /** The part just finished, whose dialog is open. */
   const [finished, setFinished] = useState<number | null>(null);
@@ -105,7 +107,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
       <WorksheetView
         // Each part is a worksheet of its own, with its own progress.
         key={part.letter}
-        worksheet={part.worksheet}
+        worksheet={sheet}
         variants={[]}
         given={null}
         drawnGiven=""
