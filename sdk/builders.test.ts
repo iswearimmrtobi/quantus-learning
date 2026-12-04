@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { givenStation, hints, modelChoice, tendencyStation, valueStation } from '@sdk/builders';
+import { askedStation, givenStation, hints, modelChoice, tendencyStation, valueStation } from '@sdk/builders';
 import { Random } from '@sdk/random';
 
 it('writes help as a formula, a text or a text with its card', () => {
@@ -44,4 +44,10 @@ it('swaps parts for a model, its terminals following them', () => {
   const [option] = modelChoice(new Random('x'), [...inside], [{ id: 'a', part: 'R', end: 'a' } as never], [{ id: 'wire', label: { en: 'w' }, swaps: [[inside[0], wire]] }]);
   expect(option.elements).toEqual([wire]);
   expect(option.terminals).toMatchObject([{ part: 'W' }]);
+});
+
+it('asks for the quantities asked, after the stations it names', () => {
+  const station = askedStation([{ id: 'x', symbol: 'x' }], { hints: ['a', 'b', 'c'], after: ['given'] });
+  expect(station).toMatchObject({ id: 'asked', kind: 'A28', check: { type: 'asked', quantities: [{ id: 'x', symbol: 'x' }] }, after: ['given'] });
+  expect(station).not.toHaveProperty('placeholder');
 });

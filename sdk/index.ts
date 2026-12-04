@@ -24,7 +24,7 @@ export type * from '@sdk/text';
 export { defineGenerator, fixed, namesOf, circuitOf } from '@sdk/model';
 export { examPart, examSheet, askedOnly } from '@sdk/exam';
 export { Random } from '@sdk/random';
-export { hint, hints, valueStation, tendencyStation, milliamperes, givenStation, modelChoice } from '@sdk/builders';
+export { hint, hints, valueStation, tendencyStation, milliamperes, givenStation, askedStation, modelChoice } from '@sdk/builders';
 export type { HintText, TendencyQuantity, Given, ModelSpec } from '@sdk/builders';
 export { wireFor } from '@sdk/circuit';
 export { LANGUAGES, text, both, join, capital, writer, value } from '@sdk/text';

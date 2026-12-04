@@ -109,6 +109,31 @@ export function givenStation(
   };
 }
 
+/**
+ * A28 "What is asked?": the symbols of the quantities the task asks for, a line each; asked from
+ * level 2 on. `question` says in words what they are, where the default does not fit.
+ */
+export function askedStation(
+  quantities: Named[],
+  o: { hints: [HintText, HintText, HintText]; after?: string[]; cards?: string[]; question?: Localized; placeholder?: string },
+): Station {
+  return {
+    id: 'asked',
+    kind: 'A28',
+    title: { en: 'What is asked?', de: 'Was ist gesucht?' },
+    question: o.question ?? {
+      en: 'Write down the symbols of the quantities the task asks for, a line each.',
+      de: 'Schreibe die Formelzeichen der Größen auf, nach denen die Aufgabe fragt, eine Zeile je Größe.',
+    },
+    check: { type: 'asked', quantities },
+    ...(o.placeholder ? { placeholder: o.placeholder } : {}),
+    ...(o.after ? { after: o.after } : {}),
+    ...(o.cards ? { cards: o.cards } : {}),
+    hints: hints(...o.hints),
+    solution: { en: 'The quantities asked:', de: 'Die gesuchten Größen:' },
+  };
+}
+
 /** A1: a model to choose for a placeholder frame: its parts with some swapped for others. */
 export interface ModelSpec extends Omit<ModelOption, 'elements' | 'terminals' | 'picture'> {
   /** Parts of the frame's contents, each swapped for another (a wire, another source). */
