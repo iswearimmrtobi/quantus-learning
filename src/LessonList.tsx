@@ -89,7 +89,7 @@ function useMedia(query: string): boolean {
 function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: boolean; toggle: ReactNode; free: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
-  const progress = useProgress();
+  const progress = useProgress(subject.id);
   const { introduction, worksheets, exams } = subject;
   const done = familiesDone(progress, worksheets);
   const steps = learningPath(progress, done.size ? worksheets : [...introduction, ...worksheets], subject.buildsOn);
@@ -190,7 +190,7 @@ function MapPage({ subject, debug, toggle, free }: { subject: Subject; debug: bo
 function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Subject; game: boolean; toggle?: ReactNode; free: boolean; list: boolean; debug: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
-  const progress = useProgress();
+  const progress = useProgress(subject.id);
   const { introduction, worksheets, exams } = subject;
   const done = familiesDone(progress, worksheets);
   // While no family is done, the path goes through the Einführung first.
@@ -271,7 +271,7 @@ function SubjectPage({ subject, game, toggle, free, list, debug }: { subject: Su
 function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
-  const progress = useProgress();
+  const progress = useProgress(subject.id);
   const { introduction } = subject;
   const done = familiesDone(progress, introduction);
   return (
@@ -314,7 +314,7 @@ function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean 
 function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject; tab?: StartTab; extra?: ReactNode; debug?: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
-  const progress = useProgress();
+  const progress = useProgress(current.id);
   const subjects = useSubjects();
   const first = current === subjects[0];
   const introDone = familiesDone(progress, current.introduction).size;
@@ -758,6 +758,7 @@ function TopicCard({
 function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
+  const subject = useSubject();
   const label = t(done ? 'lessons.unmark' : 'lessons.mark', { title: local(lesson.title) });
   return (
     <button
@@ -766,7 +767,7 @@ function MarkDone({ lesson, done }: { lesson: WorksheetGenerator; done: boolean 
       aria-pressed={done}
       aria-label={label}
       title={label}
-      onClick={() => saveProgress(markLesson(loadProgress(), lesson.id, !done))}
+      onClick={() => saveProgress(markLesson(loadProgress(), subject.id, lesson.id, !done))}
     >
       {done ? t('lessons.done') : t('lessons.notDone')}
     </button>

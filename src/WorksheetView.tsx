@@ -24,6 +24,7 @@ import { CircuitFigureView } from './figures/circuit/CircuitFigureView';
 import { useCircuitFigure, useCircuitSheet, withDrawStart } from './figures/circuit/useCircuitFigure';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
+import { useSubject } from './subjects';
 import { checked, counted, current, FRESH, helpOffered, isDone, layOut, optional, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
@@ -70,6 +71,7 @@ interface Props {
 export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
+  const subject = useSubject();
   const device = useDevice();
   const aids = view.aids;
   /** As far as the learner got before, if this worksheet was worked on. */
@@ -147,9 +149,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
     if (states === first.states && checks === first.checks && marks.own === first.own && ended === first.ended) return;
     // A11 is optional: the sheet is finished without it.
     const shownStations = counted(slots).flatMap((slot) => (slot.station ? [{ id: slot.id, kind: slot.station.kind }] : []));
-    const sheet = { lesson, family: worksheet.family, seed, given, fingerprint: print, states, checks, drawing: marks.own, elements: circuit.elements, started, ...(ended ? { ended } : {}) };
+    const sheet = { subject: subject.id, lesson, family: worksheet.family, seed, given, fingerprint: print, states, checks, drawing: marks.own, elements: circuit.elements, started, ...(ended ? { ended } : {}) };
     saveProgress(recordSheet(loadProgress(), progressKey, sheet, shownStations, Date.now()));
-  }, [states, checks, marks.own, circuit.elements, slots, lesson, worksheet.family, seed, given, print, started, ended, progressKey]);
+  }, [states, checks, marks.own, circuit.elements, slots, subject.id, lesson, worksheet.family, seed, given, print, started, ended, progressKey]);
   /** The stations that count, and how many are done; every one done, Weiterdenken too, ends the sheet. */
   const toCount = counted(slots);
   const doneCount = toCount.filter((slot) => isDone(states[slot.id])).length;

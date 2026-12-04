@@ -14,6 +14,7 @@ import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
 import { WorksheetView } from './WorksheetView';
+import { useSubject } from './subjects';
 
 interface Props {
   exam: Exam;
@@ -35,7 +36,7 @@ interface Props {
 }
 
 /** Where a part of an exam keeps its progress. */
-export const partKey = (examId: string, seed: string, letter: string) => sheetKey(`exam:${examId}`, seed, letter);
+export const partKey = (subject: string, examId: string, seed: string, letter: string) => sheetKey(subject, `exam:${examId}`, seed, letter);
 
 /**
  * An exam task (design/exercise-types.md § E): the header, a tab per part, then the part's
@@ -50,10 +51,11 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const part = exam.parts[tab];
   /** Exam mode is the exam level: no hints, no locks, no solution. */
   const examMode = view.level === 4;
-  const progress = useProgress();
+  const subject = useSubject();
+  const progress = useProgress(subject.id);
   /** Where the learner is in each part, by index. */
   const prints = useMemo(() => exam.parts.map((p) => fingerprint(p.worksheet)), [exam]);
-  const states = exam.parts.map((p, k) => savedSheet(progress, partKey(examId, seed, p.letter), prints[k]).sheet?.states);
+  const states = exam.parts.map((p, k) => savedSheet(progress, partKey(subject.id, examId, seed, p.letter), prints[k]).sheet?.states);
   const device = useDevice();
   /** Each part's stations as shown here. */
   const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);
@@ -97,7 +99,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
           {debug && (
-            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(examId, seed, p.letter)))}>
+            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(subject.id, examId, seed, p.letter)))}>
               Test: reset exam
             </button>
           )}
@@ -123,7 +125,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         debug={debug}
         language={language}
         onNew={onNew}
-        progressKey={partKey(examId, seed, part.letter)}
+        progressKey={partKey(subject.id, examId, seed, part.letter)}
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}

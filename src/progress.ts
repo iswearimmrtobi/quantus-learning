@@ -1,17 +1,19 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Drawing } from './worksheet/drawing';
 import type { StationKind } from './worksheet/model';
 import { isDone, type StationState } from './worksheet/state';
 
 /** Raised when the stored format changes; progress of another version is not read. */
-export const PROGRESS_VERSION = 2;
+export const PROGRESS_VERSION = 3;
 const KEY = 'quantus-learning.progress';
 /** The worksheets kept with their stations; the oldest go first. What a lesson counts stays. */
 export const SHEETS_KEPT = 40;
 
 /** A worksheet as far as the learner got: enough to take it up again after a reload. */
 export interface SheetProgress {
+  /** The subject (content pack) of its lesson. */
+  subject: string;
   /** The lesson (worksheet generator) it was drawn from, and its task family. */
   lesson: string;
   family: string;
@@ -52,15 +54,46 @@ export interface Progress {
   version: typeof PROGRESS_VERSION;
   /** By `sheetKey`. */
   sheets: Record<string, SheetProgress>;
-  /** By lesson id. */
+  /** By `lessonKey`: two packs may have a lesson of the same id. */
   lessons: Record<string, LessonProgress>;
 }
 
 export const EMPTY_PROGRESS: Progress = { version: PROGRESS_VERSION, sheets: {}, lessons: {} };
 
-/** A worksheet's key: the lesson and what draws it, so the same link takes it up again. */
-export const sheetKey = (lesson: string, seed: string, given: string | null, from?: string[]) =>
-  [lesson, seed, given ?? '', ...(from?.length ? [from.join(',')] : [])].join('|');
+/** A worksheet's key: the subject, the lesson and what draws it, so the same link takes it up again. */
+export const sheetKey = (subject: string, lesson: string, seed: string, given: string | null, from?: string[]) =>
+  [subject, lesson, seed, given ?? '', ...(from?.length ? [from.join(',')] : [])].join('|');
+
+/** A lesson's key in the progress: its subject and its id. */
+export const lessonKey = (subject: string, lesson: string) => `${subject}/${lesson}`;
+
+/** The subject whose lessons the progress of version 2 holds: the only one there was. */
+const FIRST_SUBJECT = 'electrical';
+
+/**
+ * Progress of version 2, kept before lessons belonged to a subject: everything in it was the
+ * first subject's.
+ */
+function fromVersion2(data: { sheets: Record<string, Omit<SheetProgress, 'subject'>>; lessons: Record<string, LessonProgress> }): Progress {
+  return {
+    version: PROGRESS_VERSION,
+    sheets: Object.fromEntries(Object.entries(data.sheets).map(([key, sheet]) => [`${FIRST_SUBJECT}|${key}`, { ...sheet, subject: FIRST_SUBJECT }])),
+    lessons: Object.fromEntries(Object.entries(data.lessons).map(([id, lesson]) => [lessonKey(FIRST_SUBJECT, id), lesson])),
+  };
+}
+
+/**
+ * The progress of `subject` alone, its lessons by their bare id, as the start page, the path and
+ * the badges read it.
+ */
+export function subjectProgress(progress: Progress, subject: string): Progress {
+  const prefix = lessonKey(subject, '');
+  return {
+    version: PROGRESS_VERSION,
+    sheets: Object.fromEntries(Object.entries(progress.sheets).filter(([, sheet]) => sheet.subject === subject)),
+    lessons: Object.fromEntries(Object.entries(progress.lessons).flatMap(([key, lesson]) => (key.startsWith(prefix) ? [[key.slice(prefix.length), lesson]] : []))),
+  };
+}
 
 /**
  * The worksheet kept under `key`, if it was worked on the task `print` is the fingerprint of;
@@ -79,7 +112,8 @@ export const missed = (state: StationState) => (state.solutionShown && !state.so
 export function parseProgress(text: string | null): Progress | null {
   if (!text) return null;
   try {
-    const data = JSON.parse(text) as Partial<Progress>;
+    const data = JSON.parse(text) as Partial<Progress> | { version: 2; sheets: Record<string, Omit<SheetProgress, 'subject'>>; lessons: Record<string, LessonProgress> };
+    if (data?.version === 2 && typeof data.sheets === 'object' && typeof data.lessons === 'object') return fromVersion2(data);
     if (data?.version !== PROGRESS_VERSION || typeof data.sheets !== 'object' || typeof data.lessons !== 'object') return null;
     return { version: PROGRESS_VERSION, sheets: data.sheets ?? {}, lessons: data.lessons ?? {} };
   } catch {
@@ -111,9 +145,10 @@ export function recordSheet(
   const lessons = { ...progress.lessons };
   const wasFinished = before && before.total > 0 && before.done >= before.total;
   if (shown.length > 0 && done === shown.length && !wasFinished) {
-    const lesson = lessons[sheet.lesson];
+    const key = lessonKey(sheet.subject, sheet.lesson);
+    const lesson = lessons[key];
     const missedNow = shown.filter((s) => missed(sheet.states[s.id])).map((s) => s.kind);
-    lessons[sheet.lesson] = {
+    lessons[key] = {
       finished: (lesson?.finished ?? 0) + 1,
       last: now,
       missed: missedNow,
@@ -123,10 +158,11 @@ export function recordSheet(
   return { ...progress, sheets: newest({ ...progress.sheets, [key]: next }), lessons };
 }
 
-/** `progress` with the lesson `id` marked done or not done by hand. */
-export function markLesson(progress: Progress, id: string, done: boolean): Progress {
-  const lesson = progress.lessons[id] ?? { finished: 0, last: 0, missed: [] };
-  return { ...progress, lessons: { ...progress.lessons, [id]: { ...lesson, marked: done } } };
+/** `progress` with the lesson `id` of `subject` marked done or not done by hand. */
+export function markLesson(progress: Progress, subject: string, id: string, done: boolean): Progress {
+  const key = lessonKey(subject, id);
+  const lesson = progress.lessons[key] ?? { finished: 0, last: 0, missed: [] };
+  return { ...progress, lessons: { ...progress.lessons, [key]: { ...lesson, marked: done } } };
 }
 
 /**
@@ -215,5 +251,8 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** The progress, following every change. */
-export const useProgress = () => useSyncExternalStore(subscribe, loadProgress);
+/** The progress, following every change; of `subject` alone if given (see `subjectProgress`). */
+export function useProgress(subject?: string): Progress {
+  const progress = useSyncExternalStore(subscribe, loadProgress);
+  return useMemo(() => (subject === undefined ? progress : subjectProgress(progress, subject)), [progress, subject]);
+}

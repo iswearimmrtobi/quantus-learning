@@ -56,7 +56,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const progress = useProgress();
   /** The subjects of the content packs, once loaded. */
   const packs = usePacks();
   useEffect(() => void startPacks(), []);
@@ -64,6 +63,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   /** The subject shown; a lesson or exam of a subject not known shows the start page. */
   const subject = subjectOf(subjects, route.subject);
   const known = route.kind === 'lessons' || subjects.some((s) => s.id === route.subject);
+  /** The learner's progress in it. */
+  const progress = useProgress(subject.id);
   const lessons = useMemo(() => lessonsOf(subject), [subject]);
   const from = route.kind === 'lesson' && route.id === PRACTICE_ID ? route.from?.join(',') : undefined;
   /** The "Gemischte Übung" from the families its link names. */
@@ -153,7 +154,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             ) : worksheet && ready ? (
               <WorksheetView
                 // A new seed is a new task: the worksheet starts afresh.
-                key={`${sheetKey(generator.id, seed!, chosen, route.from)}|${testRevision}`}
+                key={`${sheetKey(subject.id, generator.id, seed!, chosen, route.from)}|${testRevision}`}
                 worksheet={worksheet}
                 variants={generator.given}
                 given={chosen}
@@ -166,7 +167,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 next={followingLesson?.title ?? null}
                 onNext={() => go(followingLesson ? { kind: 'lesson', subject: subject.id, id: followingLesson.id } : { kind: 'lessons', subject: subject.id })}
                 onOverview={() => go({ kind: 'lessons' })}
-                progressKey={sheetKey(generator.id, seed!, chosen, route.from)}
+                progressKey={sheetKey(subject.id, generator.id, seed!, chosen, route.from)}
                 lesson={generator.id}
                 seed={seed!}
                 // The variant drawn is named, so the link gives it even if the drawing changes.
