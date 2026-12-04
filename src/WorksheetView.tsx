@@ -8,7 +8,7 @@ import { loadProgress, recordSheet, saveProgress, savedSheet } from './progress'
 import { fingerprint } from './worksheet/fingerprint';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
-import type { Task } from './route';
+import { routeHash, type Task } from './route';
 import { SheetEndDialog } from './SheetEndDialog';
 import { ShareLink } from './ShareLink';
 import { WelcomeDialog } from './WelcomeDialog';
@@ -372,6 +372,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               <button type="button" onClick={() => console.log(`${lesson} ?seed=${seed}`, written)}>
                 Log to console
               </button>
+              {!inExam && !route.from?.length && <a href={routeHash({ kind: 'gallery', subject: subject.id, id: lesson })}>Seed gallery</a>}
             </div>
           )}
           {layout.parts.map((part, index) => part.slots.length > 0 && (

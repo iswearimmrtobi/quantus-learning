@@ -12,8 +12,9 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
  * `#/<subject>/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
  * letter of the part's tab it opens on. `#/teacher` is the teacher's link builder.
+ * `#/dev/<subject>/lesson/<id>` is the seed gallery of a lesson (debug mode).
  */
-export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | { kind: 'teacher' } | Task;
+export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | { kind: 'teacher' } | { kind: 'gallery'; subject: string; id: string } | Task;
 
 /** A tab of the start page besides the subject's own. */
 export type StartTab = 'introduction' | 'map-lab';
@@ -25,8 +26,8 @@ export type Task = { kind: 'lesson' | 'exam'; subject: string; id: string; seed?
 export const START_TABS: StartTab[] = ['introduction', 'map-lab'];
 const isTab = (name: string): name is StartTab => (START_TABS as string[]).includes(name);
 
-/** The page names no subject may take as its id: the start page's tabs and the teacher's page. */
-export const RESERVED_NAMES: string[] = [...START_TABS, 'teacher'];
+/** The page names no subject may take as its id: the start page's tabs, the teacher's page and the authors' (`dev`). */
+export const RESERVED_NAMES: string[] = [...START_TABS, 'teacher', 'dev'];
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -34,6 +35,7 @@ export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
   const names = path.split('/').filter(Boolean).map(decodeURIComponent);
   if (names.length === 1 && names[0] === 'teacher') return { kind: 'teacher' };
+  if (names.length === 4 && names[0] === 'dev' && names[2] === 'lesson') return { kind: 'gallery', subject: names[1], id: names[3] };
   if (names.length === 1) return isTab(names[0]) ? { kind: 'lessons', tab: names[0] } : { kind: 'lessons', subject: names[0] };
   if (names.length === 2 && !isTab(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
   if (names.length !== 3 || isTab(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'lessons' };
@@ -59,6 +61,7 @@ export function parseRoute(hash: string): Route {
 
 export function routeHash(route: Route): string {
   if (route.kind === 'teacher') return '#/teacher';
+  if (route.kind === 'gallery') return `#/dev/${encodeURIComponent(route.subject)}/lesson/${encodeURIComponent(route.id)}`;
   if (route.kind === 'lessons') {
     const path = `${route.subject ? `/${encodeURIComponent(route.subject)}` : ''}${route.tab ? `/${route.tab}` : ''}`;
     return `#${path || '/'}`;

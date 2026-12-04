@@ -17,6 +17,12 @@ describe('routes', () => {
     expect(parseRoute('#/electrical/lesson/x?aids=none')).toEqual({ kind: 'lesson', subject: 'electrical', id: 'x', aids: AIDS_OFF });
   });
 
+  it('reads the seed gallery of a lesson', () => {
+    expect(parseRoute('#/dev/maths/lesson/rearranging')).toEqual({ kind: 'gallery', subject: 'maths', id: 'rearranging' });
+    expect(routeHash({ kind: 'gallery', subject: 'maths', id: 'rearranging' })).toBe('#/dev/maths/lesson/rearranging');
+    expect(parseRoute('#/dev/maths/exam/x')).toEqual({ kind: 'lessons' });
+  });
+
   it('reads a level, and only one of 1–4', () => {
     expect(parseRoute('#/electrical/lesson/x?level=3')).toEqual({ kind: 'lesson', subject: 'electrical', id: 'x', level: 3 });
     expect(parseRoute('#/electrical/lesson/x?level=9')).toEqual({ kind: 'lesson', subject: 'electrical', id: 'x' });

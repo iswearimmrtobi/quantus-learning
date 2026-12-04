@@ -20,6 +20,7 @@ import { useLearnT, useLocalized } from './texts';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
+import { SeedGallery } from './SeedGallery';
 import { TeacherPage } from './TeacherPage';
 import { useTestRevision } from './testing';
 
@@ -80,6 +81,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const generator = route.kind !== 'lesson' || !known ? undefined : route.id === PRACTICE_ID ? practiced : lessons.find((w) => w.id === route.id);
   /** The lesson to go on with once this one's sheet is finished. */
   const followingLesson = generator ? nextLesson(generator.id, lessons, progress) : null;
+  /** The lesson whose seed gallery is shown: in debug mode only. */
+  const galleryLesson = route.kind === 'gallery' && settings.debug && known ? lessons.find((w) => w.id === route.id) : undefined;
   const examGenerator = route.kind === 'exam' && known ? subject.exams.find((e) => e.id === route.id) : undefined;
   const seed = task?.seed;
   // A lesson or exam opened without a seed gets one, so its link gives the same task again; a practice
@@ -125,6 +128,12 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           <main className="learn-main">
             {!packs ? (
               <p className="learn-muted learn-loading">{t('loading')}</p>
+            ) : galleryLesson ? (
+              ready ? (
+                <SeedGallery key={`${subject.id}/${galleryLesson.id}`} subject={subject} lesson={galleryLesson} language={settings.language} />
+              ) : (
+                <p className="learn-muted learn-loading">{t('loading')}</p>
+              )
             ) : route.kind === 'teacher' ? (
               <TeacherPage subjects={subjects} level={settings.level} />
             ) : route.kind === 'exam' && examGenerator ? (
