@@ -30,15 +30,16 @@ export interface ExamPart {
 }
 
 /**
- * A result of an earlier part that a later part's circuit takes: the answer to the value station
- * `station` of part `from` (by index) sets the field `field` of the part `element` here. While that
- * answer is wrong, a result worked out from it counts (Folgefehler).
+ * A result of an earlier part that a later part takes: the answer to the value station `station`
+ * of part `from` (by index) sets the value `field` of `element` here, on a circuit figure the
+ * field (`r`, `u`, `i`) of that part. While that answer is wrong, a result worked out from it
+ * counts (Folgefehler).
  */
 export interface Carry {
   from: number;
   station: string;
   element: string;
-  field: 'r' | 'u' | 'i';
+  field: string;
 }
 
 /**
@@ -62,8 +63,9 @@ export function examSheet(worksheet: Worksheet, keep: string[], task: Localized,
   const all = [...worksheet.parts.flatMap((part) => part.stations), ...worksheet.further];
   const missing = keep.filter((id) => !all.some((s) => s.id === id));
   if (missing.length) throw new Error(`${worksheet.id} has no station ${missing.join(', ')}`);
-  // A model chosen fills a frame of the figure: without it the circuit is not complete.
-  const kept = new Set([...keep, ...all.filter((s) => s.check.type === 'model').map((s) => s.id)]);
+  // A model chosen fills a frame of the circuit figure: without it the circuit is not complete.
+  const models = circuitOf(worksheet) ? all.filter((s) => s.check.type === 'model').map((s) => s.id) : [];
+  const kept = new Set([...keep, ...models]);
   // What a station waits for among those kept: through a station left out, what that one waited for.
   const waits = (ids: string[], seen = new Set<string>()): string[] =>
     ids.flatMap((id) => {
@@ -101,11 +103,11 @@ export function examPart(letter: string, task: Localized, worksheet: Worksheet, 
   return { letter, task, worksheet: figure && open.length ? { ...sheet, figure: { ...figure, open } } : sheet, ...(carries.length ? { carries } : {}), ...(startsFrom !== undefined ? { startsFrom } : {}) };
 }
 
-/** `worksheet` with Gesucht (A28) asking only the quantities `ids`, in its order. */
-function askedOnly(worksheet: Worksheet, ids: string[]): Worksheet {
+/** `worksheet` with Gesucht (A28) asking only the quantities `ids`, in its order; a sheet without Gesucht as it is. */
+export function askedOnly(worksheet: Worksheet, ids: string[]): Worksheet {
   const stations = worksheet.parts.flatMap((p) => p.stations);
   const station = stations.find((s) => s.check.type === 'asked');
-  if (station?.check.type !== 'asked') throw new Error(`${worksheet.id} asks nothing`);
+  if (station?.check.type !== 'asked') return worksheet;
   const missing = ids.filter((id) => !(station.check as { quantities: { id: string }[] }).quantities.some((q) => q.id === id));
   if (missing.length) throw new Error(`${worksheet.id} does not ask ${missing.join(', ')}`);
   const check = { ...station.check, quantities: station.check.quantities.filter((q) => ids.includes(q.id)) };

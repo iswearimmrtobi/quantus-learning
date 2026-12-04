@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from '../worksheet/model';
-import { examPart, examSheet } from './model';
+import type { Exam } from './model';
+import { askedOnly, examPart, examSheet } from './model';
+import { startDrawing } from './start';
+import { DRAW_ID } from '../worksheet/draw';
+import { FRESH } from '../worksheet/state';
 
 const station = (id: string, after?: string[], type: 'value' | 'model' = 'value'): Station => ({
   id,
@@ -65,5 +69,28 @@ describe('examPart', () => {
     const part = examPart('a', { en: '' }, sheet, ['given']);
     expect(part.carries).toBeUndefined();
     expect(part.worksheet.figure!.open).toBeUndefined();
+  });
+});
+
+describe('an exam part without a figure', () => {
+  const { figure: _figure, ...plain } = sheet;
+  const asked: Station = { ...station('asked'), kind: 'A28', check: { type: 'asked', quantities: [{ id: 'U', symbol: 'U' }, { id: 'I', symbol: 'I' }] } };
+
+  it('keeps no model of a circuit it does not have', () => {
+    expect(examSheet(plain, ['given'], { en: '' }).parts[0].stations.map((s) => s.id)).toEqual(['given']);
+  });
+
+  it('asks only the quantities its task asks, and a sheet without Gesucht stays as it is', () => {
+    const withAsked = { ...plain, parts: [{ title: { en: 'a)' }, stations: [asked, station('given')] }] };
+    const only = askedOnly(withAsked, ['I']).parts[0].stations[0].check;
+    expect(only.type === 'asked' && only.quantities.map((q) => q.id)).toEqual(['I']);
+    expect(() => askedOnly(withAsked, ['P'])).toThrow(/P/);
+    expect(askedOnly(plain, ['I'])).toBe(plain);
+    expect(() => examPart('a', { en: '' }, plain, ['given'], { asked: ['I'] })).not.toThrow();
+  });
+
+  it('starts no drawing from an earlier part', () => {
+    const exam: Exam = { id: 'e', title: { en: '' }, scenario: { en: '' }, parts: [examPart('a', { en: '' }, plain, ['given']), { ...examPart('b', { en: '' }, plain, ['given']), startsFrom: 0 }] };
+    expect(startDrawing(exam, 1, [{ [DRAW_ID]: { ...FRESH, answer: { elements: [], frames: [] } } }], 'en')).toBeNull();
   });
 });
