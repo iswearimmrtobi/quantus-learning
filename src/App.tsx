@@ -175,8 +175,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 progressKey={sheetKey(subject.id, generator.id, seed!, chosen, route.from)}
                 lesson={generator.id}
                 seed={seed!}
-                // The variant drawn is named, so the link gives it even if the drawing changes.
-                route={{ ...route, seed: seed!, given: chosen ?? drawn!.given }}
+                // Only a variant chosen is named: one named is not drawn from the seed, which gives another sheet.
+                route={{ ...route, seed: seed!, given: chosen ?? undefined }}
               />
             ) : (
               <p className="learn-muted learn-loading">{t('loading')}</p>
