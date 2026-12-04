@@ -35,6 +35,29 @@ describe('Wohnmobil', () => {
     expect(examWaitsFor(MOTORHOME.families, new Set(), WORKSHEETS)).toEqual(MOTORHOME.families);
   });
 
+  it('asks in each part’s Gesucht only what its task asks', () => {
+    for (const seed of SEEDS) {
+      const parts = MOTORHOME.make(new Random(seed)).parts;
+      const asked = parts.map((p) => {
+        const check = station(p.worksheet, 'asked').check;
+        return check.type === 'asked' ? check.quantities.map((q) => q.id) : [];
+      });
+      expect(asked.slice(0, 4), seed).toEqual([['Ri', 'RL'], ['dU', 'UL'], ['I'], ['t']]);
+    }
+  });
+
+  it('has b) ask the drop across both cores of the cable', async () => {
+    for (const seed of SEEDS) {
+      const b = MOTORHOME.make(new Random(seed)).parts[1].worksheet;
+      const { elements, solution } = await solve(b);
+      const context: Context = { elements, solution, others: [], aliases: {}, carried: null };
+      const core = valueOf(solution, CORES[0], 'voltage')!;
+      const twice = rounded({ ...core, value: String(2 * Math.abs(Number(core.value))) }, 'en')!;
+      expect(await check(twice, valueCheck(b, 'drop'), context), seed).toMatchObject({ kind: 'right' });
+      expect(await check(rounded(core, 'en')!.replace('-', ''), valueCheck(b, 'drop'), context), seed).not.toMatchObject({ kind: 'right' });
+    }
+  });
+
   it('draws the same exam from the same seed', () => {
     expect(MOTORHOME.make(new Random('same'))).toEqual(MOTORHOME.make(new Random('same')));
   });

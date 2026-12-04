@@ -170,6 +170,8 @@ export type ValueCheck = (
   unit?: string;
   /** The value in the circuit after these changes (A22). */
   changes?: Change[];
+  /** With `part`: this many times the part's value, as the drop across both cores of a cable is twice one core's. */
+  times?: number;
   /**
    * An amount of money in euros, `expected` a plain number: the answer may carry €, EUR or Euro,
    * or be given in cents (ct).

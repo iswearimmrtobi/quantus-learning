@@ -78,13 +78,34 @@ export function examSheet(worksheet: Worksheet, keep: string[], task: Localized,
   };
 }
 
+/** How a part goes on from the earlier ones, and what it asks. */
+export interface PartOptions {
+  /** Values of its circuit that are results of earlier parts. */
+  carries?: Carry[];
+  /** The earlier part (by index) whose drawing it goes on from. */
+  startsFrom?: number;
+  /** The quantities its task asks for (by id): Gesucht (A28) lists only these, not every one the family's sheet asks. */
+  asked?: string[];
+}
+
 /**
  * A part of an exam from a family's worksheet: the stations `keep` (see `examSheet`); the parts its
- * carries set are open in A27, as the text gives no value for them. `startsFrom`: the earlier part
- * whose drawing it goes on from.
+ * carries set are open in A27, as the text gives no value for them.
  */
-export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], carries: Carry[] = [], startsFrom?: number): ExamPart {
-  const sheet = examSheet(worksheet, keep, task, { en: `Part ${letter})`, de: `Teil ${letter})` });
+export function examPart(letter: string, task: Localized, worksheet: Worksheet, keep: string[], { carries = [], startsFrom, asked }: PartOptions = {}): ExamPart {
+  const kept = examSheet(worksheet, keep, task, { en: `Part ${letter})`, de: `Teil ${letter})` });
+  const sheet = asked ? askedOnly(kept, asked) : kept;
   const open = [...new Set([...(sheet.open ?? []), ...carries.map((c) => c.element)])];
   return { letter, task, worksheet: open.length ? { ...sheet, open } : sheet, ...(carries.length ? { carries } : {}), ...(startsFrom !== undefined ? { startsFrom } : {}) };
+}
+
+/** `worksheet` with Gesucht (A28) asking only the quantities `ids`, in its order. */
+function askedOnly(worksheet: Worksheet, ids: string[]): Worksheet {
+  const stations = worksheet.parts.flatMap((p) => p.stations);
+  const station = stations.find((s) => s.check.type === 'asked');
+  if (station?.check.type !== 'asked') throw new Error(`${worksheet.id} asks nothing`);
+  const missing = ids.filter((id) => !(station.check as { quantities: { id: string }[] }).quantities.some((q) => q.id === id));
+  if (missing.length) throw new Error(`${worksheet.id} does not ask ${missing.join(', ')}`);
+  const check = { ...station.check, quantities: station.check.quantities.filter((q) => ids.includes(q.id)) };
+  return { ...worksheet, parts: worksheet.parts.map((p) => ({ ...p, stations: p.stations.map((s) => (s === station ? { ...s, check } : s)) })) };
 }

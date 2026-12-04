@@ -31,6 +31,7 @@ export const MOTORHOME: ExamGenerator = {
       },
       realSource.realSourceSheet(random, 'terminal', battery, values),
       ['given', 'asked', 'drop', 'inner', 'load-resistance'],
+      { asked: ['Ri', 'RL'] },
     );
 
     // b) The roof fan is off; the fridge at the back runs on a long cable from the battery of a).
@@ -43,10 +44,13 @@ export const MOTORHOME: ExamGenerator = {
         de: 'Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?',
       },
       line.lineSheet(random, 'cable', cable, fridge, 'a'),
-      ['given', 'asked', 'model', 'core', 'current', 'load-voltage'],
-      [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
-      // The drawing goes on from a): the battery stays, the roof fan goes, the cable and the fridge come.
-      0,
+      ['given', 'asked', 'model', 'core', 'current', 'drop', 'load-voltage'],
+      {
+        carries: [{ from: 0, station: 'inner', element: line.INNER, field: 'r' }],
+        // The drawing goes on from a): the battery stays, the roof fan goes, the cable and the fridge come.
+        startsFrom: 0,
+        asked: [line.DROP.id, 'UL'],
+      },
     );
 
     // c) Every device on board, and the fuse.
@@ -56,6 +60,7 @@ export const MOTORHOME: ExamGenerator = {
       { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?' },
       parallel.parallelSheet(random, 'powers', devices, parallel.drawDevices(random, devices, 'powers')),
       ['given', 'asked', 'branch-current', 'total-current', 'fuse'],
+      { asked: ['I'] },
     );
 
     // d) The night on the battery.
@@ -65,6 +70,7 @@ export const MOTORHOME: ExamGenerator = {
       { en: 'How long does the full battery last the night?', de: 'Wie lange reicht die volle Batterie über Nacht?' },
       energy.energySheet('power', night, energy.drawEnergy(random, night, 'power')),
       ['given', 'asked', 'current', 'energy', 'lasts'],
+      { asked: ['t'] },
     );
 
     // e) The solar panel charges the battery of a) while the fridge of b) runs on its cable.
@@ -78,12 +84,14 @@ export const MOTORHOME: ExamGenerator = {
       },
       kirchhoff.kirchhoffSheet(random, 'sources', solar, drawn, { source: 'a', load: 'b' }),
       ['given', 'asked', 'junctions', 'loops', 'arrows', 'load-current', 'source-current', 'charging'],
-      [
-        { from: 0, station: 'inner', element: 'R2', field: 'r' },
-        ...line.CORES.map((element) => ({ from: 1, station: 'core', element, field: 'r' as const })),
-      ],
-      // The drawing goes on from b): the battery and the fridge on its cable stay, the solar panel comes.
-      1,
+      {
+        carries: [
+          { from: 0, station: 'inner', element: 'R2', field: 'r' },
+          ...line.CORES.map((element) => ({ from: 1, station: 'core', element, field: 'r' as const })),
+        ],
+        // The drawing goes on from b): the battery and the fridge on its cable stay, the solar panel comes.
+        startsFrom: 1,
+      },
     );
 
     return {

@@ -371,12 +371,16 @@ function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p' | '
 }
 
 /** A28: the current and the voltage at the load, with a core's resistance or the cable's length. */
-const askedOf = (measured: boolean): Named[] => [
+const askedOf = (measured: boolean, drop: boolean): Named[] => [
   ...(measured ? [] : [{ id: 'Rc', symbol: 'R_{\\mathrm{Ltg}}', names: ['R_{\\mathrm{Ltg}}', 'R_{\\mathrm{Ader}}'] }]),
   { id: 'I', symbol: 'I' },
+  ...(drop ? [DROP] : []),
   { id: 'UL', symbol: 'U_L' },
   ...(measured ? [{ id: 'l', symbol: 'l' }] : []),
 ];
+
+/** The voltage drop across the cable, as an exam part asks it. */
+export const DROP: Named = { id: 'dU', symbol: '\\Delta U', names: ['\\Delta U', 'U_{\\mathrm{Ltg}}', 'U_{\\mathrm{Kabel}}'] };
 
 export function makeLine(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
@@ -448,6 +452,23 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { text: both(currentFormula), card: 'ohm' },
     ],
     solution: both(currentFormula),
+  };
+  /** The drop across the whole cable, both cores: as an exam part asks it. */
+  const drop: Station = {
+    id: 'drop',
+    kind: 'A10',
+    title: { en: 'Voltage drop across the cable', de: 'Spannungsabfall am Kabel' },
+    question: { en: 'How much voltage drops across the cable, both cores together?', de: 'Wie viel Spannung fällt am Kabel ab, an beiden Adern zusammen?' },
+    check: { type: 'value', part: CORES[0], quantity: 'voltage', times: 2 },
+    placeholder: PLACEHOLDER.voltage,
+    after: ['current'],
+    cards: ['line'],
+    hints: [
+      { text: { en: 'What does each core take of the voltage?', de: 'Wie viel Spannung nimmt jede Ader?' } },
+      { text: { en: 'Each core is a resistor $R$ with the current $I$ through it: $R \\cdot I$; there are two.', de: 'Jede Ader ist ein Widerstand $R$, durch den $I$ fließt: $R \\cdot I$; es sind zwei.' }, card: 'line' },
+      { text: both('$\\Delta U = 2R \\cdot I$') },
+    ],
+    solution: both('$\\Delta U = 2R \\cdot I$'),
   };
   const atLoad: Station = {
     id: 'load-voltage',
@@ -522,8 +543,8 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         },
     caption: CAPTION,
     parts: [
-      { title: { en: 'a) The model', de: 'a) Das Modell' }, task: tasks[0], stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured)), modelStation(random, d)] },
-      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...(measured ? [current, atLoad, length] : [coreStation, current, atLoad]), ownStation(['model'])] },
+      { title: { en: 'a) The model', de: 'a) Das Modell' }, task: tasks[0], stations: [givenStation(givenOf(d, measured, say)), askedStation(askedOf(measured, !!from && !measured)), modelStation(random, d)] },
+      { title: { en: 'b) Calculation', de: 'b) Berechnung' }, task: tasks[1], stations: [...(measured ? [current, atLoad, length] : [coreStation, current, ...(from ? [drop] : []), atLoad]), ownStation(['model'])] },
     ],
     further: [
       d.temp !== 20

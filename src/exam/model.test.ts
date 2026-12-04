@@ -56,7 +56,7 @@ describe('examSheet', () => {
 
 describe('examPart', () => {
   it('opens the parts its carries set', () => {
-    const part = examPart('b', { en: 'Cable.' }, { ...sheet, open: ['R1'] }, ['given'], [{ from: 0, station: 'load', element: 'RL', field: 'r' }]);
+    const part = examPart('b', { en: 'Cable.' }, { ...sheet, open: ['R1'] }, ['given'], { carries: [{ from: 0, station: 'load', element: 'RL', field: 'r' }] });
     expect(part.letter).toBe('b');
     expect(part.worksheet.parts[0].title).toEqual({ en: 'Part b)', de: 'Teil b)' });
     expect(part.worksheet.open).toEqual(['R1', 'RL']);

@@ -113,7 +113,10 @@ export async function expectedOf(wanted: ValueCheck, context: Context): Promise<
   }
   const solution = wanted.changes ? await solveChanged(context.elements, wanted.changes) : context.solution;
   const value = valueOf(solution, wanted.part, wanted.quantity);
-  return value?.result ? value : null;
+  if (!value?.result) return null;
+  if (!wanted.times) return value;
+  const times = wanted.times;
+  return { result: `${times}\\cdot\\left(${value.result}\\right)`, value: value.value && String(Number(value.value) * times), unit: value.unit };
 }
 
 /**
