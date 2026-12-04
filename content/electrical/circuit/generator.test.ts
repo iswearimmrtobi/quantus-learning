@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
-import { CIRCUIT, DEVICE, GIVEN, SCENARIOS, SOURCE } from './generator';
+import { CIRCUIT, DEVICE, GIVEN, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);
@@ -17,9 +18,9 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B0 given %s', (given) => {
       const { solution } = await drawnAndSolved(CIRCUIT, seed, given);
       const u = await magnitude(valueOf(solution, DEVICE, 'voltage'), 'V');
       const i = await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
-      expect(scenario.u, seed).toContain(Math.round(u * 1e9) / 1e9);
-      expect(i, seed).toBeGreaterThanOrEqual(scenario.current[0] - 1e-9);
-      expect(i, seed).toBeLessThanOrEqual(scenario.current[1] + 1e-9);
+      expect(scenario.voltages, seed).toContain(Math.round(u * 1e9) / 1e9);
+      expect(i, seed).toBeGreaterThanOrEqual(scenario.current.from - 1e-9);
+      expect(i, seed).toBeLessThanOrEqual(scenario.current.to + 1e-9);
     }
   });
 

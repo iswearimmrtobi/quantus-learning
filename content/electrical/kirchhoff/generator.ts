@@ -2,12 +2,14 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { ladder, part, series } from '@sdk/circuit';
 import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
-import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
+import { drawn } from '@sdk/scenarios';
+import { amperes, drawUntil, engine, ohms, resistor, significant, volts } from '@sdk/values';
 import { both, capital, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, type Given } from '../common';
+import SCENARIOS, { type Scenario, type Source } from './scenarios';
 import { CORE_LABELS, CORES } from '../line/generator';
 
 /**
@@ -18,85 +20,8 @@ import { CORE_LABELS, CORES } from '../line/generator';
  * the load, or the first source, the load and the voltage measured across it.
  */
 
-interface Range {
-  min: number;
-  max: number;
-}
-
-interface Source {
-  name: Both;
-  /** Its German article, and the pronoun for it: a battery is `die`, a solar panel `das`. */
-  neuter?: boolean;
-  /** Source voltage, volts, in steps of `step`. */
-  u: Range & { step: number };
-  /** Internal resistance, ohms, E12. */
-  r: Range;
-}
-
-export interface Scenario {
-  id: string;
-  setting: Both;
-  sources: [Source, Source];
-  load: { name: Both; r: Range };
-}
-
-const source = (en: string, de: string, u: [number, number, number], r: [number, number], neuter = false): Source => ({
-  name: { en, de },
-  ...(neuter ? { neuter } : {}),
-  u: { min: u[0], max: u[1], step: u[2] },
-  r: { min: r[0], max: r[1] },
-});
-
 /** A source in German with its article, `die Batterie`, `das Solarmodul`. */
 const the = (s: Source) => `${s.neuter ? 'das' : 'die'} ${s.name.de}`;
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'jump-start',
-    setting: {
-      en: 'A car with a flat battery is jump-started: jump leads join its battery to the charged battery of another car. The lights of the flat car are on.',
-      de: 'Ein Auto mit leerer Batterie bekommt Starthilfe: Überbrückungskabel verbinden seine Batterie mit der geladenen Batterie eines anderen Autos. Das Licht des liegengebliebenen Autos ist an.',
-    },
-    sources: [source('charged battery', 'geladene Batterie', [12.6, 12.8, 0.1], [0.01, 0.02]), source('flat battery', 'leere Batterie', [11.6, 12.0, 0.1], [0.022, 0.047])],
-    load: { name: { en: 'lights', de: 'Licht' }, r: { min: 1, max: 2.2 } },
-  },
-  {
-    id: 'solar',
-    setting: {
-      en: 'On an allotment a solar panel charges a battery while a water pump runs from both.',
-      de: 'Im Schrebergarten lädt ein Solarmodul eine Batterie, während eine Wasserpumpe an beiden läuft.',
-    },
-    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7], true), source('battery', 'Batterie', [12.2, 12.8, 0.1], [0.1, 0.33])],
-    load: { name: { en: 'pump', de: 'Pumpe' }, r: { min: 3.3, max: 8.2 } },
-  },
-  {
-    id: 'chargers',
-    setting: {
-      en: 'Two USB power supplies are joined to feed a long LED strip together.',
-      de: 'Zwei USB-Netzteile werden zusammengeschaltet, um gemeinsam eine lange LED-Leiste zu versorgen.',
-    },
-    sources: [source('power supply 1', 'Netzteil 1', [5.0, 5.2, 0.05], [0.15, 0.47], true), source('power supply 2', 'Netzteil 2', [4.85, 5.05, 0.05], [0.22, 0.68], true)],
-    load: { name: { en: 'LED strip', de: 'LED-Leiste' }, r: { min: 2.2, max: 4.7 } },
-  },
-  {
-    id: 'camper',
-    setting: {
-      en: 'In a camper two batteries of different charge are wired in parallel; the fridge runs from them.',
-      de: 'Im Wohnmobil sind zwei unterschiedlich geladene Batterien parallel geschaltet; der Kühlschrank läuft an ihnen.',
-    },
-    sources: [source('battery 1', 'Batterie 1', [12.6, 12.9, 0.1], [0.022, 0.047]), source('battery 2', 'Batterie 2', [12.0, 12.4, 0.1], [0.033, 0.082])],
-    load: { name: { en: 'fridge', de: 'Kühlschrank' }, r: { min: 2.7, max: 4.7 } },
-  },
-  {
-    id: 'motorhome',
-    setting: {
-      en: 'On a motorhome a solar panel on the roof charges the leisure battery while the fridge runs from both.',
-      de: 'Auf einem Wohnmobil lädt ein Solarmodul auf dem Dach die Bordbatterie, während der Kühlschrank an beiden läuft.',
-    },
-    sources: [source('solar panel', 'Solarmodul', [18, 21, 0.5], [2.2, 4.7], true), source('leisure battery', 'Bordbatterie', [12.6, 12.8, 0.1], [0.01, 0.047])],
-    load: { name: { en: 'fridge', de: 'Kühlschrank' }, r: { min: 2.7, max: 4.7 } },
-  },
-];
 
 /** What the task gives: both sources and the load, or the first source, the load and the voltage across it. */
 export const GIVEN: Variant[] = [
@@ -168,10 +93,10 @@ export function drawValues(random: Random, scenario: Scenario, given: string, pi
   const [s1, s2] = scenario.sources;
   return drawUntil(
     () => {
-      const u1 = stepped(random, s1.u.min, s1.u.max, s1.u.step);
-      const drawnU2 = stepped(random, s2.u.min, s2.u.max, s2.u.step);
+      const u1 = drawn(random, s1.voltage);
+      const drawnU2 = drawn(random, s2.voltage);
       let u2Value = pins.u2 ?? drawnU2;
-      const drawnR = [resistor(random, s1.r.min, s1.r.max), resistor(random, s2.r.min, s2.r.max), resistor(random, scenario.load.r.min, scenario.load.r.max)];
+      const drawnR = [resistor(random, s1.resistance.from, s1.resistance.to), resistor(random, s2.resistance.from, s2.resistance.to), resistor(random, scenario.load.resistance.from, scenario.load.resistance.to)];
       const [r1, r2, r3] = [drawnR[0], pins.r2 ?? drawnR[1], pins.r3 ?? drawnR[2]];
       // The load's branch: the load, and the cable's two cores where it hangs on one.
       const branch = r3 + 2 * (pins.cable?.r ?? 0);
@@ -186,7 +111,7 @@ export function drawValues(random: Random, scenario: Scenario, given: string, pi
       return { u1, r1, u2, u2Value, r2, r3, ...exact, u, i1: (u1 - u) / r1, i2: (u2Value - u) / r2, i3: u / branch };
     },
     // Both sources clearly deliver or clearly take current, and the second stays near its range.
-    (d) => d.i3 > 0 && Math.abs(d.i1) > 0.05 * d.i3 && Math.abs(d.i2) > 0.05 * d.i3 && d.u2Value > s2.u.min - 0.5 && d.u2Value < s2.u.max + 0.5,
+    (d) => d.i3 > 0 && Math.abs(d.i1) > 0.05 * d.i3 && Math.abs(d.i2) > 0.05 * d.i3 && d.u2Value > s2.voltage.from - 0.5 && d.u2Value < s2.voltage.to + 0.5,
   );
 }
 
@@ -203,7 +128,6 @@ function circuitOf(drawn: Drawn) {
     series([part({ id: 'V2', kind: 'voltageSource', u: drawn.u2 }), part({ id: 'R2', kind: 'resistor', r: engine(ohms(drawn.r2)) })], { id: 'source2' }),
   ]);
 }
-
 
 /** The marking stations: junctions, loops, arrows, then the signs of a junction rule and a loop rule. */
 function marking(random: Random): Station[] {

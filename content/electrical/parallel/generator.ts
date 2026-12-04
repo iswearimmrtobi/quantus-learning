@@ -8,6 +8,7 @@ import type { Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B5 Parallel: devices side by side on one supply, each with the full voltage, their currents
@@ -15,107 +16,6 @@ import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
  * The task gives every device's power from its rating plate, or the total current measured and
  * every device but one.
  */
-
-interface Device {
-  name: Both;
-  /** Power from the rating plate, watts. */
-  p: number;
-}
-
-export interface Scenario {
-  id: string;
-  setting: Both;
-  source: Both;
-  /** The frame around all the devices. */
-  loads: Both;
-  u: number;
-  /** The fuse's rating, amperes. */
-  fuse: number;
-  devices: Device[];
-}
-
-const device = (en: string, de: string, p: number): Device => ({ name: { en, de }, p });
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'kitchen',
-    setting: { en: 'In a kitchen several devices run on the same circuit of sockets.', de: 'In einer Küche laufen mehrere Geräte am selben Steckdosenkreis.' },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Sockets', de: 'Steckdosen' },
-    u: 230,
-    fuse: 16,
-    devices: [
-      device('kettle', 'Wasserkocher', 2000),
-      device('toaster', 'Toaster', 800),
-      device('coffee machine', 'Kaffeemaschine', 1400),
-      device('radio', 'Radio', 20),
-      device('fridge', 'Kühlschrank', 150),
-      device('mixer', 'Mixer', 500),
-    ],
-  },
-  {
-    id: 'car',
-    setting: { en: 'In a car the lights hang side by side on the on-board supply.', de: 'Im Auto hängen die Lampen nebeneinander am Bordnetz.' },
-    source: { en: 'Car supply', de: 'Bordnetz' },
-    loads: { en: 'Lights', de: 'Beleuchtung' },
-    u: 12,
-    fuse: 15,
-    devices: [
-      device('left headlight', 'Scheinwerfer links', 55),
-      device('right headlight', 'Scheinwerfer rechts', 55),
-      device('left tail light', 'Rücklicht links', 5),
-      device('right tail light', 'Rücklicht rechts', 5),
-      device('fog light', 'Nebelscheinwerfer', 55),
-      device('number plate light', 'Kennzeichenleuchte', 5),
-    ],
-  },
-  {
-    id: 'house',
-    setting: { en: 'The lamps of a flat hang on one lighting circuit.', de: 'Die Lampen einer Wohnung hängen an einem Lichtstromkreis.' },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Lamps', de: 'Lampen' },
-    u: 230,
-    fuse: 10,
-    devices: [
-      device('ceiling lamp', 'Deckenlampe', 100),
-      device('reading lamp', 'Leselampe', 40),
-      device('hall lamp', 'Flurlampe', 60),
-      device('bathroom lamp', 'Badlampe', 75),
-      device('LED strip', 'LED-Streifen', 20),
-    ],
-  },
-  {
-    id: 'workbench',
-    setting: { en: 'At a workbench several tools are plugged into one socket strip.', de: 'An einer Werkbank stecken mehrere Werkzeuge in einer Steckdosenleiste.' },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Socket strip', de: 'Steckdosenleiste' },
-    u: 230,
-    fuse: 16,
-    devices: [
-      device('drill', 'Bohrmaschine', 700),
-      device('angle grinder', 'Winkelschleifer', 1200),
-      device('work lamp', 'Arbeitsleuchte', 60),
-      device('vacuum cleaner', 'Staubsauger', 1000),
-      device('soldering iron', 'Lötkolben', 60),
-    ],
-  },
-  {
-    id: 'motorhome',
-    setting: { en: 'In a motorhome the devices on board hang side by side on the leisure battery.', de: 'In einem Wohnmobil hängen die Geräte an Bord nebeneinander an der Bordbatterie.' },
-    source: { en: 'Leisure battery', de: 'Bordbatterie' },
-    loads: { en: 'On board', de: 'Bordnetz' },
-    u: 12,
-    fuse: 15,
-    devices: [
-      device('fridge', 'Kühlschrank', 60),
-      device('water pump', 'Wasserpumpe', 50),
-      device('interior lights', 'Innenbeleuchtung', 25),
-      device('heating fan', 'Heizungsgebläse', 35),
-      device('television', 'Fernseher', 45),
-      device('phone charger', 'Handy-Ladegerät', 15),
-    ],
-  },
-];
 
 /** What the task gives: every device's power, or the total current and every device but the last. */
 export const GIVEN: Variant[] = [
@@ -128,7 +28,7 @@ export const SOURCE = 'U';
 
 /** The devices on the supply, R1, R2, …: their names and powers; the total current. */
 export interface Drawn {
-  devices: (Device & { id: string; symbol: string })[];
+  devices: { name: Both; p: number; id: string; symbol: string }[];
   /** The total current, amperes. */
   i: number;
 }
@@ -142,13 +42,13 @@ export function drawDevices(random: Random, scenario: Scenario, given: string): 
   return drawUntil(
     () => {
       const chosen = random.shuffle(scenario.devices).slice(0, random.int(2, Math.min(4, scenario.devices.length)));
-      let devices = chosen.map((d, k) => ({ ...d, id: `R${k + 1}`, symbol: `R_${k + 1}` }));
-      let i = significant(devices.reduce((s, d) => s + d.p, 0) / scenario.u, 12);
+      let devices = chosen.map(({ name, power }, k) => ({ name, p: power, id: `R${k + 1}`, symbol: `R_${k + 1}` }));
+      let i = significant(devices.reduce((s, d) => s + d.p, 0) / scenario.voltage, 12);
       if (given === 'total') {
         i = stepped(random, Math.ceil(i * 10) / 10, Math.ceil(i * 10) / 10 + 2, 0.1);
         const known = devices.slice(0, -1).reduce((s, d) => s + d.p, 0);
         devices = devices.map((d, k) =>
-          k === devices.length - 1 ? { ...d, name: { en: 'unknown device', de: 'unbekanntes Gerät' }, p: significant(i * scenario.u - known, 12) } : d,
+          k === devices.length - 1 ? { ...d, name: { en: 'unknown device', de: 'unbekanntes Gerät' }, p: significant(i * scenario.voltage - known, 12) } : d,
         );
       }
       return { devices, i };
@@ -162,7 +62,7 @@ const named = (d: Drawn['devices'][number], language: 'en' | 'de', withPower: bo
   `${d.name[language]} ($${d.symbol}$${withPower ? `, $${tex(watts(d.p), language)}$` : ''})`;
 
 function scenarioText(scenario: Scenario, drawn: Drawn, given: string): Both {
-  const say = writer({ u: volts(scenario.u), i: amperes(drawn.i) });
+  const say = writer({ u: volts(scenario.voltage), i: amperes(drawn.i) });
   const list = (language: 'en' | 'de') => {
     const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
     return known.map((d) => named(d, language, true)).join(', ');
@@ -187,7 +87,7 @@ const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
 function givenOf(scenario: Scenario, drawn: Drawn, given: string): Given[] {
   const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
   return [
-    { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.u), language)) },
+    { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.voltage), language)) },
     ...known.map((d) => ({ id: `P${index(d)}`, symbol: `P_${index(d)}`, value: both((language) => tex(watts(d.p), language)) })),
     ...(given === 'total' ? [{ id: 'I', symbol: 'I', names: ['I', 'I_{\\mathrm{ges}}'], value: both((language) => tex(amperes(drawn.i), language)) }] : []),
   ];
@@ -278,7 +178,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
       id: 'total-resistance',
       title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
       question: { en: 'What resistance do all the devices together present to the supply?', de: 'Welchen Widerstand bilden alle Geräte zusammen für die Versorgung?' },
-      check: { expected: `\\frac{(${engine(volts(scenario.u))})^2}{${drawn.devices.map((d) => `(${engine(watts(d.p))})`).join(' + ')}}` },
+      check: { expected: `\\frac{(${engine(volts(scenario.voltage))})^2}{${drawn.devices.map((d) => `(${engine(watts(d.p))})`).join(' + ')}}` },
       placeholder: PLACEHOLDER.resistance,
       after: ['total-current'],
       cards: ['parallel'],
@@ -297,7 +197,7 @@ export function makeParallel(random: Random, given: string, scenario: Scenario):
 
 /** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
 export function parallelSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Sheet {
-  const u = scenario.u;
+  const u = scenario.voltage;
   // A device by its rating; the unknown one is a resistance U²/P, written exactly, that the text does not give.
   const unknown = given === 'total' ? drawn.devices[drawn.devices.length - 1].id : undefined;
   const branches = drawn.devices.map((d) =>
@@ -459,7 +359,7 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
 function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
   const car = scenario.id === 'car';
   // A vehicle's supply has blade fuses; the mains has circuit breakers.
-  const blade = scenario.u < 50;
+  const blade = scenario.voltage < 50;
   const better = { en: 'It holds, but a smaller one does too, and protects the wiring better.', de: 'Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser.' };
   return componentStation({
     id: 'rating',

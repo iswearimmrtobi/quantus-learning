@@ -5,7 +5,8 @@ import { Random } from '@sdk/random';
 import { judgeAsked } from '@app/worksheet/lines';
 import { loadEngineForTests } from '@app/test/engine';
 import { drawnAndSolved, expectAllOnPhone, expectGivenValuesOfCircuit, magnitude } from '@app/test/family-tests';
-import { DEVICE, GIVEN, OHM_LAW, SCENARIOS, SOURCE } from './generator';
+import { DEVICE, GIVEN, OHM_LAW, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
@@ -26,8 +27,8 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B1 given %s', (given) => {
       const scenario = new Random(seed).pick(SCENARIOS);
       const { solution } = await drawnAndSolved(OHM_LAW, seed, given);
       const i = await magnitude(valueOf(solution, DEVICE, 'current'), 'A');
-      expect(i, seed).toBeGreaterThanOrEqual(scenario.current[0] * 0.999);
-      expect(i, seed).toBeLessThanOrEqual(scenario.current[1] * 1.001);
+      expect(i, seed).toBeGreaterThanOrEqual(scenario.current.from * 0.999);
+      expect(i, seed).toBeLessThanOrEqual(scenario.current.to * 1.001);
     }
   });
 

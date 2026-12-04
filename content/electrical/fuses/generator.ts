@@ -8,6 +8,7 @@ import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet } from '@sd
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from '../components';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B22 Fuses and protection: a breaker watches the current and protects the cable; a short circuit
@@ -16,64 +17,6 @@ import { BREAKERS, CABLE_AMPS, componentStation, ratingLabel } from '../componen
  * its breaker, a device with a faulty housing. Body currents appear only as orders of magnitude;
  * nothing here is about working on live parts.
  */
-
-interface Device {
-  name: Both;
-  p: number;
-}
-
-const device = (en: string, de: string, p: number): Device => ({ name: { en, de }, p });
-
-interface Scenario {
-  id: 'kitchen' | 'short' | 'workshop' | 'rcd';
-  setting: Both;
-  source: Both;
-  loads: Both;
-  devices: Device[];
-  /** How many devices run. */
-  count: [number, number];
-}
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'kitchen',
-    setting: { en: 'In a kitchen several devices run on one circuit, wired in $1.5\\,\\mathrm{mm^2}$ copper and protected by a $16\\,\\mathrm{A}$ breaker.', de: 'In einer Küche laufen mehrere Geräte an einem Stromkreis, verlegt in $1{,}5\\,\\mathrm{mm^2}$ Kupfer und abgesichert mit $16\\,\\mathrm{A}$.' },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Kitchen', de: 'Küche' },
-    devices: [device('toaster', 'Toaster', 800), device('coffee machine', 'Kaffeemaschine', 1200), device('fridge', 'Kühlschrank', 150), device('microwave', 'Mikrowelle', 900), device('radio', 'Radio', 20)],
-    count: [2, 3],
-  },
-  {
-    id: 'short',
-    setting: {
-      en: 'A floor lamp hangs on a long cord; the wiring from the meter to the lamp and back has a loop resistance $R_S$. The cord gets crushed under a cupboard, and its two cores touch.',
-      de: 'Eine Stehlampe hängt an einer langen Leitung; die Leitungen vom Zähler zur Lampe und zurück haben den Schleifenwiderstand $R_S$. Die Leitung wird unter einem Schrank gequetscht, und ihre beiden Adern berühren sich.',
-    },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Lamp', de: 'Lampe' },
-    devices: [device('lamp', 'Lampe', 60), device('lamp', 'Lampe', 100), device('lamp', 'Lampe', 40)],
-    count: [1, 1],
-  },
-  {
-    id: 'workshop',
-    setting: { en: 'A workshop gets a new circuit in $2.5\\,\\mathrm{mm^2}$ copper for its tools.', de: 'Eine Werkstatt bekommt einen neuen Stromkreis in $2{,}5\\,\\mathrm{mm^2}$ Kupfer für ihre Werkzeuge.' },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Workshop', de: 'Werkstatt' },
-    devices: [device('saw', 'Säge', 1800), device('drill', 'Bohrmaschine', 700), device('vacuum cleaner', 'Staubsauger', 1000), device('work lamp', 'Arbeitsleuchte', 60), device('grinder', 'Schleifer', 900)],
-    count: [2, 3],
-  },
-  {
-    id: 'rcd',
-    setting: {
-      en: 'The metal housing of an old washing machine has come in touch with the live core inside. Anyone touching it would close a second path through their body to earth.',
-      de: 'Das Metallgehäuse einer alten Waschmaschine hat innen Kontakt mit dem spannungsführenden Leiter bekommen. Wer es berührt, schlösse einen zweiten Weg durch seinen Körper zur Erde.',
-    },
-    source: { en: 'Mains', de: 'Netz' },
-    loads: { en: 'Washing machine', de: 'Waschmaschine' },
-    devices: [device('washing machine', 'Waschmaschine', 2000), device('washing machine', 'Waschmaschine', 2200), device('washing machine', 'Waschmaschine', 1800)],
-    count: [1, 1],
-  },
-];
 
 /** What the task gives of the devices: their power, or the current a clamp meter shows. */
 export const GIVEN: Variant[] = [
@@ -90,7 +33,7 @@ const MAINS = 230;
 const BODY_OHMS = 1000;
 
 export interface Drawn {
-  devices: (Device & { id: string; symbol: string; i: number })[];
+  devices: { name: Both; p: number; id: string; symbol: string; i: number }[];
   /** The loop resistance, ohms (short circuit only). */
   rs: number;
   /** The total current, amperes. */
@@ -103,10 +46,10 @@ export function drawDevices(random: Random, scenario: Scenario, given: string): 
     () => {
       const n = random.int(...scenario.count);
       const chosen = random.shuffle(scenario.devices).slice(0, n);
-      const devices = chosen.map((d, k) => {
+      const devices = chosen.map(({ name, power }, k) => {
         // A measured current is shown to a tenth of an ampere; the power is what it gives.
-        const i = given === 'currents' ? significant(Math.round((d.p / MAINS) * 10) / 10 || 0.1, 12) : significant(d.p / MAINS, 12);
-        return { ...d, p: given === 'currents' ? significant(i * MAINS, 12) : d.p, i, id: `R${k + 1}`, symbol: `R_${k + 1}` };
+        const i = given === 'currents' ? significant(Math.round((power / MAINS) * 10) / 10 || 0.1, 12) : significant(power / MAINS, 12);
+        return { name, p: given === 'currents' ? significant(i * MAINS, 12) : power, i, id: `R${k + 1}`, symbol: `R_${k + 1}` };
       });
       return { devices, rs: stepped(random, 0.4, 1.2, 0.1), i: significant(devices.reduce((s, d) => s + d.i, 0), 12) };
     },
@@ -151,7 +94,6 @@ const RCD_CARD: InfoCard = {
   ],
   formula: 'I_{\\Delta} = I_{\\mathrm{hin}} - I_{\\mathrm{zurück}} \\qquad I_{\\Delta n} = 30\\,\\mathrm{mA}',
 };
-
 
 /** A5: the mains voltage, each device's power or current measured, the loop resistance of a short circuit. */
 function givenOf(d: Drawn, given: string, short: boolean): Given[] {

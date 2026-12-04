@@ -2,12 +2,14 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { bridged, loop, parallel, part } from '@sdk/circuit';
 import { valueStation } from '@sdk/builders';
 import type { Random } from '@sdk/random';
-import { amperes, drawUntil, engine, isNice, stepped, volts } from '@sdk/values';
-import { writer, type Both } from '@sdk/text';
+import { drawn } from '@sdk/scenarios';
+import { amperes, drawUntil, engine, isNice, volts } from '@sdk/values';
+import { writer } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { ChoiceOption, InfoCard, Station, Variant, Sheet } from '@sdk/model';
 import { QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B0 The circuit: before any law, what a circuit is. Current flows only round a closed loop; an
@@ -16,52 +18,6 @@ import { askedStation, CAPTION, givenStation, INTRO } from '../common';
  * Open and short circuit, and where a meter goes. The task gives the source's voltage and the
  * current measured in the line; what the load gets is asked.
  */
-
-interface Scenario {
-  id: string;
-  setting: Both;
-  source: Both;
-  device: Both;
-  /** Voltages of the source, volts. */
-  u: number[];
-  /** The current measured, amperes: from, to, step. */
-  current: [number, number, number];
-}
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'torch',
-    setting: { en: 'A torch: a battery, a switch, a lamp, and the wires between them.', de: 'Eine Taschenlampe: eine Batterie, ein Schalter, eine Lampe und die Drähte dazwischen.' },
-    source: { en: 'Battery', de: 'Batterie' },
-    device: { en: 'Lamp', de: 'Lampe' },
-    u: [3, 4.5],
-    current: [0.2, 0.5, 0.05],
-  },
-  {
-    id: 'bicycle',
-    setting: { en: 'The rear light of a bicycle hangs on its battery pack by two thin wires.', de: 'Das Rücklicht eines Fahrrads hängt mit zwei dünnen Drähten an seinem Akku.' },
-    source: { en: 'Battery pack', de: 'Akku' },
-    device: { en: 'Rear light', de: 'Rücklicht' },
-    u: [6],
-    current: [0.1, 0.4, 0.05],
-  },
-  {
-    id: 'doorbell',
-    setting: { en: 'A bell transformer feeds the doorbell through a long bell wire and the push button at the door.', de: 'Ein Klingeltrafo speist die Türklingel über einen langen Klingeldraht und den Taster an der Tür.' },
-    source: { en: 'Bell transformer', de: 'Klingeltrafo' },
-    device: { en: 'Doorbell', de: 'Türklingel' },
-    u: [8, 12],
-    current: [0.5, 1, 0.1],
-  },
-  {
-    id: 'railway',
-    setting: { en: 'On a model railway a signal lamp hangs on the transformer by its two wires.', de: 'Auf einer Modelleisenbahn hängt eine Signallampe mit ihren zwei Drähten am Trafo.' },
-    source: { en: 'Transformer', de: 'Trafo' },
-    device: { en: 'Signal lamp', de: 'Signallampe' },
-    u: [12, 16],
-    current: [0.05, 0.1, 0.01],
-  },
-];
 
 /** What the task gives: the source's voltage and the current measured in the line. */
 export const GIVEN: Variant[] = [{ id: 'measured', label: { en: 'Voltage of the source, current in the line', de: 'Spannung der Quelle, Strom in der Leitung' } }];
@@ -97,7 +53,7 @@ export const CIRCUIT_CARD: InfoCard = {
 /** Draws the source's voltage and a current measured to two digits. */
 function drawValues(random: Random, scenario: Scenario) {
   return drawUntil(
-    () => ({ u: random.pick(scenario.u), i: stepped(random, ...scenario.current) }),
+    () => ({ u: random.pick(scenario.voltages), i: drawn(random, scenario.current) }),
     (v) => isNice(v.i, 2),
   );
 }

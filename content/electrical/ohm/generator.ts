@@ -1,12 +1,14 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { milliamperes, tendencyStation, valueStation } from '@sdk/builders';
-import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
+import { drawn, label } from '@sdk/scenarios';
+import { amperes, drawUntil, engine, isNice, ohms, significant, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B1 Ohm's law: voltage, current and resistance of one resistive load on one source, and nothing
@@ -15,76 +17,11 @@ import { askedStation, CAPTION, givenStation, INTRO, ownStation } from '../commo
  * gives two of the three; the third is asked.
  */
 
-interface Scenario {
-  id: string;
-  /** The frames' labels: the source and the load. */
-  source: Both;
-  device: Both;
-  /** How the text names the load, with its article: as subject, as object, and where a voltage is (“across …”, „an …“). */
-  names: Record<Language, { device: string; object: string; at: string }>;
-  setting: Both;
-  /** Voltages it may run at, volts. */
-  u: number[];
-  /** The current it draws, amperes: from, to, step. */
-  current: [number, number, number];
+/** How the text names the load, with its article: as subject, as object, and where a voltage is. */
+function namesOf(scenario: Scenario): Record<Language, { device: string; object: string; at: string }> {
+  const { en, de } = scenario.device;
+  return { en: { device: en, object: en, at: `across ${en}` }, de: { device: de.nominative, object: de.accusative, at: de.at } };
 }
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'cutter',
-    source: { en: 'Power supply', de: 'Netzteil' },
-    device: { en: 'Heating wire', de: 'Heizdraht' },
-    names: { en: { device: 'the heating wire', object: 'the heating wire', at: 'across the heating wire' }, de: { device: 'der Heizdraht', object: 'den Heizdraht', at: 'am Heizdraht' } },
-    setting: { en: 'A hot-wire cutter melts its way through a block of foam.', de: 'Ein Styroporschneider schmilzt sich mit einem heißen Draht durch einen Block Styropor.' },
-    u: [6, 9, 12],
-    current: [1, 4, 0.5],
-  },
-  {
-    id: 'toaster',
-    source: { en: 'Socket', de: 'Steckdose' },
-    device: { en: 'Heating element', de: 'Heizelement' },
-    names: { en: { device: 'the heating element', object: 'the heating element', at: 'across the heating element' }, de: { device: 'das Heizelement', object: 'das Heizelement', at: 'am Heizelement' } },
-    setting: { en: 'A toaster browns two slices of bread with its heating element.', de: 'Ein Toaster bräunt zwei Scheiben Brot mit seinem Heizelement.' },
-    u: [230],
-    current: [2.5, 5.5, 0.1],
-  },
-  {
-    id: 'rear-window',
-    source: { en: 'Car battery', de: 'Autobatterie' },
-    device: { en: 'Rear-window heater', de: 'Heckscheibenheizung' },
-    names: { en: { device: 'the rear-window heater', object: 'the rear-window heater', at: 'across the rear-window heater' }, de: { device: 'die Heckscheibenheizung', object: 'die Heckscheibenheizung', at: 'an der Heckscheibenheizung' } },
-    setting: { en: 'The thin wires of a car’s rear-window heater clear the misted glass.', de: 'Die feinen Drähte der Heckscheibenheizung eines Autos befreien die beschlagene Scheibe.' },
-    u: [12],
-    current: [5, 12, 0.5],
-  },
-  {
-    id: 'blanket',
-    source: { en: 'Socket in the car', de: 'Bordsteckdose' },
-    device: { en: 'Heated blanket', de: 'Heizdecke' },
-    names: { en: { device: 'the heated blanket', object: 'the heated blanket', at: 'across the heated blanket' }, de: { device: 'die Heizdecke', object: 'die Heizdecke', at: 'an der Heizdecke' } },
-    setting: { en: 'A heated blanket keeps a passenger warm on a winter drive.', de: 'Eine Heizdecke hält auf einer Winterfahrt den Beifahrer warm.' },
-    u: [12],
-    current: [2, 5, 0.5],
-  },
-  {
-    id: 'soldering',
-    source: { en: 'Soldering station', de: 'Lötstation' },
-    device: { en: 'Heating element', de: 'Heizelement' },
-    names: { en: { device: 'the heating element', object: 'the heating element', at: 'across the heating element' }, de: { device: 'das Heizelement', object: 'das Heizelement', at: 'am Heizelement' } },
-    setting: { en: 'A soldering iron heats its tip with a heating element fed by its station.', de: 'Ein Lötkolben heizt seine Spitze mit einem Heizelement, das seine Station speist.' },
-    u: [12, 24],
-    current: [1, 3, 0.1],
-  },
-  {
-    id: 'breadboard',
-    source: { en: 'Lab supply', de: 'Labornetzteil' },
-    device: { en: 'Component', de: 'Bauteil' },
-    names: { en: { device: 'the component', object: 'the component', at: 'across the component' }, de: { device: 'das Bauteil', object: 'das Bauteil', at: 'am Bauteil' } },
-    setting: { en: 'On a breadboard a component of unknown kind hangs on a lab supply; it behaves like a resistor.', de: 'Auf einem Steckbrett hängt ein Bauteil an einem Labornetzteil; es verhält sich wie ein Widerstand.' },
-    u: [3, 5, 9, 12],
-    current: [0.002, 0.05, 0.001],
-  },
-];
 
 /** What the task gives: two of voltage, current and resistance; the third is asked. */
 export const GIVEN: Variant[] = [
@@ -110,8 +47,8 @@ interface Values {
 function drawValues(random: Random, scenario: Scenario, given: string): Values {
   return drawUntil(
     () => {
-      const u = random.pick(scenario.u);
-      const i = stepped(random, ...scenario.current);
+      const u = random.pick(scenario.voltages);
+      const i = drawn(random, scenario.current);
       return { u, i, r: significant(u / i, 12), exactR: `\\frac{${u}}{${i}}\\Omega` };
     },
     (v) => (given === 'ui' ? isNice(v.i, 3) : given === 'ur' ? isNice(v.r, 3) : isNice(v.i, 3) && isNice(v.r, 3)),
@@ -121,7 +58,7 @@ function drawValues(random: Random, scenario: Scenario, given: string): Values {
 
 /** What happens, and the two values the task gives. */
 function scenarioText(scenario: Scenario, given: string, say: Say<'u' | 'i' | 'r'>): Both {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   switch (given) {
     case 'ur':
       return say(
@@ -172,7 +109,7 @@ function given_(given: string, say: Say<'u' | 'i' | 'r'>): Station {
 
 /** A10: the quantity asked, from the two given, with the hints for the way there. */
 function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | 'r'>): Station {
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const ways: Record<Quantity, { title: Both; question: Both; formula: string; solution: Both }> = {
     resistance: {
       title: { en: 'Resistance $\\sym{r}$', de: 'Widerstand $\\sym{r}$' },
@@ -213,7 +150,7 @@ function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | '
 export function makeOhm(random: Random, given: string, scenario: Scenario): Sheet {
   const values = drawValues(random, scenario, given);
   const say = writer({ u: volts(values.u), i: amperes(values.i), r: ohms(values.r) });
-  const { en, de } = scenario.names;
+  const { en, de } = namesOf(scenario);
   const asked = ASKED[given] ?? ASKED.ui;
   const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(values.u)) }, { id: 'source' }), part({ id: DEVICE, kind: 'resistor', r: values.exactR }, { id: 'device' }));
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
@@ -242,7 +179,7 @@ export function makeOhm(random: Random, given: string, scenario: Scenario): Shee
       ...(given === 'ui' ? { open: [DEVICE] } : given === 'ir' ? { open: [SOURCE] } : {}),
       frames: [
         { ...source, label: scenario.source },
-        { ...device, label: scenario.device },
+        { ...device, label: label(scenario.device) },
       ],
       frameCards: { source: 'quantities', device: 'ohm' },
       caption: CAPTION,

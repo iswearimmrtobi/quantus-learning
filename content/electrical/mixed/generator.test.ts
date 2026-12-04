@@ -5,7 +5,8 @@ import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { isReduced, networkOf, take, type Network, type Step, type StepKind } from '@app/worksheet/reduce';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { drawNetwork, GIVEN, MIXED, SCENARIOS, SOURCE } from './generator';
+import { drawNetwork, GIVEN, MIXED, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
@@ -52,8 +53,8 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B7 given %s', (given) => {
       const drawn = drawNetwork(random, scenario, given);
       const { worksheet, elements, solution } = await drawnAndSolved(MIXED, seed, given);
       const u = await magnitude(valueOf(solution, SOURCE, 'voltage'), 'V');
-      expect(u, seed).toBeGreaterThanOrEqual(scenario.u[0] / 2 - 1e-9);
-      expect(u, seed).toBeLessThanOrEqual(scenario.u[1] * 1.5 + 1e-9);
+      expect(u, seed).toBeGreaterThanOrEqual(scenario.voltage.from / 2 - 1e-9);
+      expect(u, seed).toBeLessThanOrEqual(scenario.voltage.to * 1.5 + 1e-9);
       const broken = worksheet.further.find((s) => s.id === 'broken')!.check;
       if (broken.type !== 'value' || !broken.changes) throw new Error('No break');
       const after = await equivalentOf(changed(elements, broken.changes), SOURCE);

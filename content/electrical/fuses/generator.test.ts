@@ -5,7 +5,8 @@ import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { rightComponent } from '@app/worksheet/answers';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { BODY, drawDevices, FUSES, GIVEN, LOOP, SCENARIOS, SOURCE } from './generator';
+import { BODY, drawDevices, FUSES, GIVEN, LOOP, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 

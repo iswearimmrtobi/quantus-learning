@@ -21,7 +21,7 @@ export const MOTORHOME: ExamGenerator = {
   families: ['B6', 'B3', 'B5', 'B2', 'B10'],
   make(random: Random) {
     // a) The battery: its open-circuit voltage and inner resistance are what the rest goes on with.
-    const battery = scenario(realSource.SCENARIOS, 'motorhome');
+    const battery = scenario(realSource.REAL_SOURCE.scenarios, 'motorhome');
     const values = realSource.drawValues(random, battery, 'terminal');
     const a = examPart(
       'a',
@@ -35,7 +35,7 @@ export const MOTORHOME: ExamGenerator = {
     );
 
     // b) The roof fan is off; the fridge at the back runs on a long cable from the battery of a).
-    const cable = scenario(line.SCENARIOS, 'motorhome');
+    const cable = scenario(line.LINE.scenarios, 'motorhome');
     const fridge = line.drawLine(random, cable, 'cable', { u: values.uq, ri: values.ri });
     const b = examPart(
       'b',
@@ -54,7 +54,7 @@ export const MOTORHOME: ExamGenerator = {
     );
 
     // c) Every device on board, and the fuse.
-    const devices = scenario(parallel.SCENARIOS, 'motorhome');
+    const devices = scenario(parallel.PARALLEL.scenarios, 'motorhome');
     const c = examPart(
       'c',
       { en: 'Every device on board is on: the total current, and does the fuse hold?', de: 'Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?' },
@@ -64,7 +64,7 @@ export const MOTORHOME: ExamGenerator = {
     );
 
     // d) The night on the battery.
-    const night = scenario(energy.SCENARIOS, 'motorhome');
+    const night = scenario(energy.ENERGY.scenarios, 'motorhome');
     const d = examPart(
       'd',
       { en: 'How long does the full battery last the night?', de: 'Wie lange reicht die volle Batterie über Nacht?' },
@@ -74,7 +74,7 @@ export const MOTORHOME: ExamGenerator = {
     );
 
     // e) The solar panel charges the battery of a) while the fridge of b) runs on its cable.
-    const solar = scenario(kirchhoff.SCENARIOS, 'motorhome');
+    const solar = scenario(kirchhoff.KIRCHHOFF.scenarios, 'motorhome');
     const drawn = kirchhoff.drawValues(random, solar, 'sources', { u2: values.uq, r2: values.ri, r3: fridge.r, r3Exact: line.loadOf(fridge), cable: line.coreOf(fridge) });
     const e = examPart(
       'e',

@@ -8,7 +8,8 @@ import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { EMPTY_DRAWING, engineDrawing, toLearnerRequest } from '@app/worksheet/drawing';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { drawValues, GIVEN, KIRCHHOFF, SCENARIOS } from './generator';
+import { drawValues, GIVEN, KIRCHHOFF } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
@@ -78,11 +79,11 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B10 given %s', (given) => {
       const random = new Random(seed);
       const scenario = random.pick(SCENARIOS);
       const drawn = drawValues(random, scenario, given);
-      const range = scenario.sources[1].u;
+      const range = scenario.sources[1].voltage;
       expect(Math.abs(drawn.i1), seed).toBeGreaterThan(0.05 * drawn.i3);
       expect(Math.abs(drawn.i2), seed).toBeGreaterThan(0.05 * drawn.i3);
-      expect(drawn.u2Value, seed).toBeGreaterThan(range.min - 0.5);
-      expect(drawn.u2Value, seed).toBeLessThan(range.max + 0.5);
+      expect(drawn.u2Value, seed).toBeGreaterThan(range.from - 0.5);
+      expect(drawn.u2Value, seed).toBeLessThan(range.to + 0.5);
       // The load's voltage lies between what the two sources alone would give it.
       expect(drawn.u, seed).toBeLessThan(Math.max(drawn.u1, drawn.u2Value));
     }

@@ -1,12 +1,14 @@
 import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { drawn } from '@sdk/scenarios';
 import { valueStation } from '@sdk/builders';
-import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
+import { amperes, drawUntil, engine, ohms, tex, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
 import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B7 Mixed networks and equivalent resistance: resistors in series and in parallel, nested, or a
@@ -14,73 +16,6 @@ import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, ty
  * step to the one resistance the supply sees, then works out the currents and voltages of every resistor. The task gives the supply's
  * voltage, or the constant current of a lab supply.
  */
-
-/** The shape of a scenario's network. */
-type Shape = 'mixed' | 'ladder';
-
-interface Scenario {
-  id: string;
-  setting: Both;
-  shape: Shape;
-  /** How many resistors, at least and at most; a ladder counts its rungs. */
-  count: [number, number];
-  /** The resistance values to draw from, ohms. */
-  values: number[];
-  /** The supply's voltage, volts, in steps; and the constant current instead, amperes, in steps. */
-  u: [number, number, number];
-  i: [number, number, number];
-}
-
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'speakers',
-    setting: {
-      en: 'Several loudspeakers are wired to one amplifier output, some in series, some in parallel. The amplifier must not see too small a load resistance.',
-      de: 'Mehrere Lautsprecher hängen an einem Verstärkerausgang, manche in Reihe, manche parallel. Der Verstärker darf keinen zu kleinen Lastwiderstand sehen.',
-    },
-    shape: 'mixed',
-    count: [3, 4],
-    values: [4, 8, 16],
-    u: [8, 16, 1],
-    i: [0.5, 2.5, 0.1],
-  },
-  {
-    id: 'seat-heating',
-    setting: {
-      en: 'The heating of a car seat is made of heating wires joined in series and in parallel.',
-      de: 'Die Sitzheizung eines Autos besteht aus Heizdrähten, die in Reihe und parallel geschaltet sind.',
-    },
-    shape: 'mixed',
-    count: [3, 5],
-    values: seriesValues(1, 10, E12),
-    u: [12, 14, 1],
-    i: [1, 6, 0.5],
-  },
-  {
-    id: 'ladder',
-    setting: {
-      en: 'A digital-to-analog converter divides its reference with an R-2R ladder: resistors $R$ along the line, $2R$ to ground.',
-      de: 'Ein Digital-Analog-Umsetzer teilt seine Referenz mit einem R-2R-Netzwerk: Widerstände $R$ entlang der Leitung, $2R$ nach Masse.',
-    },
-    shape: 'ladder',
-    count: [1, 2],
-    values: seriesValues(1000, 10000, E12),
-    u: [2, 5, 0.5],
-    i: [0.0001, 0.001, 0.0001],
-  },
-  {
-    id: 'test-load',
-    setting: {
-      en: 'To test a power supply, load resistors are joined in series and in parallel into one test load.',
-      de: 'Um ein Netzteil zu prüfen, werden Lastwiderstände in Reihe und parallel zu einer Prüflast verschaltet.',
-    },
-    shape: 'mixed',
-    count: [3, 5],
-    values: seriesValues(10, 100, E12),
-    u: [5, 24, 1],
-    i: [0.1, 1, 0.05],
-  },
-];
 
 /** What the task gives: the supply's voltage, or the current a lab supply holds constant. */
 export const GIVEN: Variant[] = [
@@ -131,7 +66,7 @@ export function drawNetwork(random: Random, scenario: Scenario, given: string): 
       let net: Net;
       if (scenario.shape === 'ladder') {
         // R along the line, 2R down each rung, the last rung's 2R as the termination.
-        const r = random.pick(scenario.values);
+        const r = random.pick(scenario.resistances);
         const rungs = random.int(scenario.count[0], scenario.count[1]);
         const ladder = (k: number): Net => {
           const along = next(r);
@@ -142,19 +77,19 @@ export function drawNetwork(random: Random, scenario: Scenario, given: string): 
         net = ladder(1);
       } else {
         const n = random.int(scenario.count[0], scenario.count[1]);
-        const parts = Array.from({ length: n }, () => partsOf(next(random.pick(scenario.values)))[0]);
+        const parts = Array.from({ length: n }, () => partsOf(next(random.pick(scenario.resistances)))[0]);
         net = network(random, parts, 'mixed');
       }
       const total = resistance(net, (p) => values[p.id]);
-      const u = stepped(random, ...scenario.u);
-      const i = stepped(random, ...scenario.i);
+      const u = drawn(random, scenario.voltage);
+      const i = drawn(random, scenario.current);
       const breakable = inParallel(net) ?? '';
       return { values, net, total, u, i, breakable };
     },
     (d) =>
       // A parallel group to break; with the current given, a supply voltage of the scenario's size.
       d.breakable !== '' &&
-      (given !== 'current' || (d.i * d.total >= scenario.u[0] / 2 && d.i * d.total <= scenario.u[1] * 1.5)),
+      (given !== 'current' || (d.i * d.total >= scenario.voltage.from / 2 && d.i * d.total <= scenario.voltage.to * 1.5)),
   );
 }
 
@@ -163,7 +98,6 @@ function circuitOf(drawn: Drawn, given: string) {
   const supply = part(given === 'current' ? { id: SOURCE, kind: 'currentSource', i: engine(amperes(drawn.i)) } : { id: SOURCE, kind: 'voltageSource', u: engine(volts(drawn.u)) });
   return loop(supply, drawn.net);
 }
-
 
 export function makeMixed(random: Random, given: string, scenario: Scenario): Sheet {
   const drawn = drawNetwork(random, scenario, given);
