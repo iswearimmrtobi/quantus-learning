@@ -92,9 +92,9 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 0: Branch and plan
 
-- [ ] `git switch -c platform dev`; commit `PLATFORM.md` (this plan) with one-line pointers in
+- [x] `git switch -c platform dev`; commit `PLATFORM.md` (this plan) with one-line pointers in
   `PLAN.md` and `CLAUDE.md` (Planning docs, and that platform work happens on `platform`).
-- [ ] CI (`pages.yml`) also runs its checks on pushes/PRs of `platform` (no deploy).
+- [x] CI (`pages.yml`) also runs its checks on pushes/PRs of `platform` (no deploy).
 
 ## Step 1: Reproducible tasks and subject links
 
