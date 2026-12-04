@@ -1,0 +1,49 @@
+import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+
+/**
+ * __TITLE__: a content pack made by `npm run new-subject`. Its task families are __LETTER__1,
+ * __LETTER__2, …; `npm run new-lesson __ID__ <id>` adds one (docs/authoring.md, "Packs").
+ */
+
+/** Every worksheet, one per task family, in the order they are learnt. */
+export const WORKSHEETS: WorksheetGenerator[] = [];
+
+export const __CONST__ = defineSubject({
+  id: '__ID__',
+  version: '0.1.0',
+  title: { en: '__TITLE__', de: '__TITLE__' },
+  intro: {
+    en: 'Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.',
+    de: 'Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine.',
+  },
+  introduction: [],
+  worksheets: WORKSHEETS,
+  exams: [],
+  // The families each family builds on, only the nearest: { __LETTER__2: ['__LETTER__1'] }.
+  buildsOn: {},
+  world: 'trail',
+  levels: [
+    {
+      name: { en: '1 Guided', de: '1 Geführt' },
+      meaning: { en: 'You pick what the text gives and are led step by step.', de: 'Du ordnest zu, was der Text angibt, und wirst Schritt für Schritt geführt.' },
+    },
+    {
+      name: { en: '2 Calculate yourself', de: '2 Selbst rechnen' },
+      meaning: { en: 'You write down what is given and asked and do the calculating yourself.', de: 'Du schreibst Gegebenes und Gesuchtes selbst auf und rechnest selbst.' },
+    },
+    {
+      name: { en: '3 Set up yourself', de: '3 Selbst aufstellen' },
+      meaning: { en: 'On top of that you set up the approach yourself.', de: 'Dazu stellst du den Ansatz selbst auf.' },
+    },
+    {
+      name: { en: '4 Exam', de: '4 Prüfung' },
+      meaning: { en: 'Like 3, with no hints, no locks and no solution.', de: 'Wie 3, ohne Hinweise, ohne Sperren und ohne Lösung.' },
+    },
+  ],
+  // Badges for groups of families done: { id, sign, title, how, families: ['__LETTER__1', …] }.
+  milestones: [],
+  // Shown only with the test tools on until it is ready; then remove this line.
+  debugOnly: true,
+});
+
+export default __CONST__;

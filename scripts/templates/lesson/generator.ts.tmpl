@@ -1,0 +1,99 @@
+import { askedStation, givenStation, valueStation } from '@sdk/builders';
+import { defineGenerator, type Sheet, type Variant } from '@sdk/model';
+import type { Random } from '@sdk/random';
+import { drawn } from '@sdk/scenarios';
+import { both, capital, type Language } from '@sdk/text';
+import { num, significant } from '@sdk/values';
+import SCENARIOS, { type Quantity, type Scenario } from './scenarios';
+
+/**
+ * __FAMILY__ __TITLE__: a task in words gives two values; the learner names them (A5) and what is
+ * asked (A28), and works out their product (A10). Made by `npm run new-lesson`: say here what the
+ * lesson teaches, then write its stations (docs/authoring.md, "How a lesson is made").
+ */
+
+/** What the task may give: one variant here; a lesson may offer several (Gegeben). */
+export const GIVEN: Variant[] = [{ id: 'any', label: { en: 'Two values', de: 'Zwei Werte' } }];
+
+/** `template` with each `{key}` as `to` gives it. */
+const fill = (template: string, to: (key: string) => string) => template.replace(/\{(\w+)\}/g, (_, key: string) => to(key));
+
+/** A value with its unit, LaTeX. */
+const written = (value: number, quantity: Quantity, language: Language) => `${num(value, language)}\\,${quantity.unit}`;
+
+export function make__NAME__(random: Random, _given: string, scenario: Scenario): Sheet {
+  const [a, b] = scenario.factors;
+  const { asked } = scenario;
+  const values: Record<string, number> = { [a.key]: drawn(random, a.values), [b.key]: drawn(random, b.values) };
+  const result = significant(values[a.key] * values[b.key], 12);
+  const quantity = (key: string) => [a, b].find((q) => q.key === key)!;
+  /** The product in numbers, with the units. */
+  const product = (l: Language) => `${written(values[a.key], a, l)} \\cdot ${written(values[b.key], b, l)}`;
+
+  return {
+    intro: {
+      en: 'Work it out on paper and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.',
+      de: 'Rechne auf Papier und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
+    },
+    scenario: both((l) => `${fill(scenario.text[l], (key) => `$${written(values[key], quantity(key), l)}$`)} ${scenario.question[l]}`),
+    parts: [
+      {
+        title: { en: 'a) Given and asked', de: 'a) Gegeben und gesucht' },
+        task: { en: 'Name what is given and what is asked, with symbols.', de: 'Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.' },
+        stations: [
+          givenStation(
+            [a, b].map((q) => ({ id: q.key, symbol: q.symbol, value: both((l) => written(values[q.key], q, l)) })),
+            {
+              decoys: [{ id: asked.key, symbol: asked.symbol }],
+              hints: [
+                { en: 'Look at the unit of each value.', de: 'Sieh dir die Einheit jedes Werts an.' },
+                { en: `${capital(a.name.en)} is $${a.symbol}$, ${b.name.en} is $${b.symbol}$.`, de: `${capital(a.name.de)} ist $${a.symbol}$, ${b.name.de} ist $${b.symbol}$.` },
+                { en: `$${asked.symbol}$ is what is asked: no value of the text goes to it.`, de: `$${asked.symbol}$ ist das Gesuchte: Kein Wert aus dem Text gehört dazu.` },
+              ],
+            },
+          ),
+          askedStation([{ id: asked.key, symbol: asked.symbol }], {
+            after: ['given'],
+            hints: [
+              { en: 'Read the question again: what are you to work out?', de: 'Lies die Frage noch einmal: Was sollst du ausrechnen?' },
+              { en: `Asked is ${asked.name.en}.`, de: `Gesucht ist ${asked.name.de}.` },
+              { en: `Here: $${asked.symbol}$.`, de: `Hier: $${asked.symbol}$.` },
+            ],
+          }),
+        ],
+      },
+      {
+        title: { en: `b) ${capital(asked.name.en)}`, de: `b) ${capital(asked.name.de)}` },
+        task: { en: `Calculate $${asked.symbol}$.`, de: `Berechnen Sie $${asked.symbol}$.` },
+        stations: [
+          valueStation({
+            id: 'result',
+            title: { en: `${capital(asked.name.en)} $${asked.symbol}$`, de: `${capital(asked.name.de)} $${asked.symbol}$` },
+            question: scenario.question,
+            check: { expected: product('en') },
+            placeholder: `12 ${asked.typed}`,
+            after: ['given', 'asked'],
+            hints: [
+              { en: `How do ${a.name.en} and ${b.name.en} make ${asked.name.en}?`, de: `Wie ergeben ${a.name.de} und ${b.name.de} ${asked.name.de}?` },
+              { en: 'Multiply the two values, with their units.', de: 'Multipliziere die beiden Werte, mit ihren Einheiten.' },
+              both((l) => `$${asked.symbol} = ${product(l)}$`),
+            ],
+            solution: both((l) => `$${asked.symbol} = ${product(l)} = ${written(result, asked, l)}$`),
+          }),
+        ],
+      },
+    ],
+    further: [],
+    cards: [],
+  };
+}
+
+export const __CONST__ = defineGenerator({
+  id: '__ID__',
+  family: '__FAMILY__',
+  title: { en: '__TITLE__', de: '__TITLE__' },
+  summary: { en: 'Two values from a task in words, and their product.', de: 'Zwei Werte aus einer Textaufgabe und ihr Produkt.' },
+  given: GIVEN,
+  scenarios: SCENARIOS,
+  make: make__NAME__,
+});
