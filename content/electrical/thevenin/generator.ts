@@ -11,6 +11,7 @@ import { defineGenerator } from '@sdk/model';
 import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B12 Equivalent source and superposition: whatever sits between two terminals A and B, seen from
@@ -23,93 +24,18 @@ import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } f
 /** The values of a task: sources in volts or amperes, resistors in ohms, by part id. */
 type Values = Record<string, number>;
 
-interface Scenario {
-  id: string;
-  setting: Both;
-  /** The frame around the network, and the load's. */
-  network: Both;
-  load: Both;
-  draw(random: Random): Values;
-  /** The source on the left: a voltage source U, or a current source Iq. */
-  source: 'voltage' | 'current';
-  /** The parts above A, from the top down, and what lies between A and B besides the load. */
-  upper: string[];
-  /** A second source in the branch between A and B (superposition). */
-  second?: boolean;
-  /** U_0, R_i and I_k in the parts' symbols, LaTeX. */
-  formulas: Record<SourceQuantity, string>;
-  /** The symbol of each part, by id. */
-  symbols: Record<string, string>;
-}
-
 const E = (random: Random, min: number, max: number) => resistor(random, min, max);
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'sensor',
-    setting: {
-      en: 'A temperature sensor $R_2$ sits under a fixed resistor $R_1$; the input of a measuring device $R_L$ reads the voltage across the sensor.',
-      de: 'Ein Temperatursensor $R_2$ sitzt unter einem festen Widerstand $R_1$; der Eingang eines Messgeräts $R_L$ misst die Spannung am Sensor.',
-    },
-    network: { en: 'Sensor circuit', de: 'Sensorschaltung' },
-    load: { en: 'Input', de: 'Eingang' },
-    draw: (random) => ({ U: random.pick([3.3, 5, 10]), R1: E(random, 1000, 22000), R2: E(random, 1000, 47000), RL: E(random, 4700, 100000) }),
-    source: 'voltage',
-    upper: ['R1'],
-    formulas: { voltage: 'U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}', resistance: '\\frac{R_{1} R_{2}}{R_{1} + R_{2}}', current: '\\frac{U}{R_{1}}' },
-    symbols: { U: 'U', R1: 'R_{1}', R2: 'R_{2}', RL: 'R_{L}' },
+/** Each scenario's sources and resistors, drawn: by scenario id. */
+const DRAWS: Record<string, (random: Random) => Values> = {
+  sensor: (random) => ({ U: random.pick([3.3, 5, 10]), R1: E(random, 1000, 22000), R2: E(random, 1000, 47000), RL: E(random, 4700, 100000) }),
+  pad: (random) => ({ U: stepped(random, 4, 12, 1), Ra: random.pick([0.5, 1, 2]), R1: E(random, 2.2, 10), R2: E(random, 4.7, 22), RL: random.pick([4, 8]) }),
+  chargers: (random) => {
+    const u1 = random.pick([12, 13.8, 14.4]);
+    return { U1: u1, U2: random.pick([12, 13.8, 14.4].filter((u) => u !== u1)), R1: random.pick([0.5, 1, 1.5, 2]), R2: random.pick([0.5, 1, 1.5, 2]), RL: stepped(random, 4, 10, 1) };
   },
-  {
-    id: 'pad',
-    setting: {
-      en: 'An amplifier with the output resistance $R_a$ drives a loudspeaker $R_L$ through an attenuator of $R_1$ in series and $R_2$ across the speaker.',
-      de: 'Ein Verstärker mit dem Ausgangswiderstand $R_a$ treibt einen Lautsprecher $R_L$ über einen Abschwächer aus $R_1$ in Reihe und $R_2$ parallel zum Lautsprecher.',
-    },
-    network: { en: 'Amplifier and attenuator', de: 'Verstärker und Abschwächer' },
-    load: { en: 'Speaker', de: 'Lautsprecher' },
-    draw: (random) => ({ U: stepped(random, 4, 12, 1), Ra: random.pick([0.5, 1, 2]), R1: E(random, 2.2, 10), R2: E(random, 4.7, 22), RL: random.pick([4, 8]) }),
-    source: 'voltage',
-    upper: ['Ra', 'R1'],
-    formulas: { voltage: 'U \\cdot \\frac{R_{2}}{R_{a} + R_{1} + R_{2}}', resistance: '\\frac{(R_{a} + R_{1}) R_{2}}{R_{a} + R_{1} + R_{2}}', current: '\\frac{U}{R_{a} + R_{1}}' },
-    symbols: { U: 'U', Ra: 'R_{a}', R1: 'R_{1}', R2: 'R_{2}', RL: 'R_{L}' },
-  },
-  {
-    id: 'chargers',
-    setting: {
-      en: 'In a motorhome the alternator, with $U_1$ through its cable $R_1$, and a charger, with $U_2$ through its cable $R_2$, feed a heated blanket $R_L$ together.',
-      de: 'Im Wohnmobil speisen die Lichtmaschine mit $U_1$ über ihr Kabel $R_1$ und ein Ladegerät mit $U_2$ über sein Kabel $R_2$ gemeinsam eine Heizdecke $R_L$.',
-    },
-    network: { en: 'Alternator and charger', de: 'Lichtmaschine und Ladegerät' },
-    load: { en: 'Heated blanket', de: 'Heizdecke' },
-    draw: (random) => {
-      const u1 = random.pick([12, 13.8, 14.4]);
-      return { U1: u1, U2: random.pick([12, 13.8, 14.4].filter((u) => u !== u1)), R1: random.pick([0.5, 1, 1.5, 2]), R2: random.pick([0.5, 1, 1.5, 2]), RL: stepped(random, 4, 10, 1) };
-    },
-    source: 'voltage',
-    upper: ['R1'],
-    second: true,
-    formulas: {
-      voltage: '\\frac{U_{1} R_{2} + U_{2} R_{1}}{R_{1} + R_{2}}',
-      resistance: '\\frac{R_{1} R_{2}}{R_{1} + R_{2}}',
-      current: '\\frac{U_{1}}{R_{1}} + \\frac{U_{2}}{R_{2}}',
-    },
-    symbols: { U1: 'U_{1}', U2: 'U_{2}', R1: 'R_{1}', R2: 'R_{2}', RL: 'R_{L}' },
-  },
-  {
-    id: 'transmitter',
-    setting: {
-      en: 'A pressure transmitter drives a current $I_q$ down a long cable $R_1$; a measuring resistor $R_2$ turns it into a voltage, which a display $R_L$ reads.',
-      de: 'Ein Drucktransmitter treibt einen Strom $I_q$ durch ein langes Kabel $R_1$; ein Messwiderstand $R_2$ macht daraus eine Spannung, die eine Anzeige $R_L$ anzeigt.',
-    },
-    network: { en: 'Transmitter and cable', de: 'Transmitter und Kabel' },
-    load: { en: 'Display', de: 'Anzeige' },
-    draw: (random) => ({ Iq: stepped(random, 0.004, 0.02, 0.001), R1: random.pick([10, 22, 47, 100]), R2: random.pick([100, 250, 500]), RL: E(random, 1000, 10000) }),
-    source: 'current',
-    upper: ['R1'],
-    formulas: { voltage: 'I_{q} R_{2}', resistance: 'R_{2}', current: 'I_{q}' },
-    symbols: { Iq: 'I_{q}', R1: 'R_{1}', R2: 'R_{2}', RL: 'R_{L}' },
-  },
-];
+  transmitter: (random) => ({ Iq: stepped(random, 0.004, 0.02, 0.001), R1: random.pick([10, 22, 47, 100]), R2: random.pick([100, 250, 500]), RL: E(random, 1000, 10000) }),
+};
 
 /**
  * What the task asks for: the Thévenin source, or the Norton source. The network is given alike
@@ -160,7 +86,7 @@ export function equivalentCircuit(scenario: Scenario, v: Values) {
 /** Draws values whose equivalent source is a sensible one: A positive against B, the load not shorting it. */
 export function drawValues(random: Random, scenario: Scenario): Values {
   return drawUntil(
-    () => scenario.draw(random),
+    () => DRAWS[scenario.id](random),
     (v) => {
       if (scenario.id === 'chargers') return v.U1 !== v.U2;
       return true;

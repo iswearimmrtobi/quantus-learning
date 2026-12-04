@@ -7,7 +7,8 @@ import { amperes, engine, ohms, volts } from '@sdk/values';
 import { loadEngineForTests } from '@app/test/engine';
 import { layOut, slotsOf } from '@app/worksheet/state';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { drawChain, GIVEN, SCENARIOS, SERIES, SOURCE } from './generator';
+import { drawChain, GIVEN, SERIES, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
@@ -42,8 +43,8 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
       const scenario = random.pick(SCENARIOS);
       const { solution } = await drawnAndSolved(SERIES, seed, given);
       const i = await magnitude(valueOf(solution, SOURCE, 'current'), 'A');
-      expect(i, seed).toBeGreaterThanOrEqual(scenario.current[0] * 0.999);
-      expect(i, seed).toBeLessThanOrEqual(scenario.current[1] * 1.001);
+      expect(i, seed).toBeGreaterThanOrEqual(scenario.current.from * 0.999);
+      expect(i, seed).toBeLessThanOrEqual(scenario.current.to * 1.001);
     }
   });
 

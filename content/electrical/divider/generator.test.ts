@@ -3,7 +3,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { curveAt, solveChanged, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
-import { DIVIDER, drawDivider, GIVEN, outputOf, SCENARIOS } from './generator';
+import { DIVIDER, drawDivider, GIVEN, outputOf } from './generator';
+import SCENARIOS from './scenarios';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
 
 beforeAll(loadEngineForTests);

@@ -10,6 +10,7 @@ import { buildStation, withoutWires } from '../building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from '../components';
 import { OHM, POWER, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B4 Series: parts one after another on one source, the same current through all. Fairy lights,
@@ -34,30 +35,6 @@ export interface Chain {
   i: number;
 }
 
-interface Scenario {
-  id: string;
-  setting: Both;
-  /** The supply's frame label. */
-  source: Both;
-  /**
-   * Frames around parts of the chain: label, members by id. A frame around one part goes on the
-   * first, at the top, where its label is clear of the wires.
-   */
-  frames: { id: string; label: Both; members: string[] }[];
-  /** A chain of the kind, drawn from the scenario's ranges, with the current it takes. */
-  draw(random: Random): Chain;
-  /** The current the scenario allows: from, to, and the step a measured current has. */
-  current: [number, number, number];
-  /** The resistors the task leaves unknown when it gives the current (all lamps of a chain are one). */
-  unknown: string[];
-  /** The part whose voltage is measured, or asked for. */
-  measured: string;
-  /** A7: a change to the chain, given its parts' values as Quantus reads them, and what it asks. */
-  tendency(exact: Record<string, string>): Tendency;
-  /** A22: what breaks, as the start of a sentence. */
-  breaks: Both;
-}
-
 interface Tendency {
   question: Both;
   changes: Change[];
@@ -72,172 +49,128 @@ const currentOf = (u: number, links: Link[]) =>
 
 const chain = (u: number, links: Link[]): Chain => ({ u, links, i: currentOf(u, links) });
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'lights',
-    setting: { en: 'A string of fairy lights hangs in a window, its lamps one after another.', de: 'Eine Lichterkette hängt im Fenster, ihre Lämpchen eines hinter dem anderen.' },
-    source: { en: 'Power supply', de: 'Netzteil' },
-    frames: [{ id: 'lights', label: { en: 'Fairy lights', de: 'Lichterkette' }, members: ['R1', 'R2', 'R3', 'R4', 'R5'] }],
-    draw(random) {
-      const n = random.int(3, 5);
-      const r = resistor(random, 10, 100);
-      return chain(random.pick([12, 24]), Array.from({ length: n }, (_, k) => ({ id: `R${k + 1}`, symbol: `R_${k + 1}`, value: r })));
-    },
-    current: [0.05, 1, 0.05],
-    unknown: ['R1', 'R2', 'R3', 'R4', 'R5'],
-    measured: 'R1',
-    tendency: () => ({
-      question: {
-        en: 'The lamp $R_2$ shorts inside and now conducts like a wire. Does each quantity rise, fall or stay?',
-        de: 'Das Lämpchen $R_2$ schließt innen kurz und leitet jetzt wie ein Draht. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
-      quantities: [
-        { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
-        { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
-        { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
-      ],
-      hints: [
-        { text: { en: 'What happens to the total resistance?', de: 'Was passiert mit dem Gesamtwiderstand?' } },
-        { text: { en: 'One lamp less resists: the total falls, and more current flows.', de: 'Ein Lämpchen weniger hemmt: Der Gesamtwiderstand sinkt, und mehr Strom fließt.' }, card: 'series' },
-        { text: { en: 'The other lamps share the whole voltage: each has more across it, $U_1 = R_1 \\cdot I$.', de: 'Die übrigen Lämpchen teilen sich die ganze Spannung: An jedem liegt mehr, $U_1 = R_1 \\cdot I$.' } },
-      ],
-      solution: {
-        en: 'All rise: less total resistance, more current, so more voltage and power at each remaining lamp.',
-        de: 'Alle steigen: weniger Gesamtwiderstand, mehr Strom, also mehr Spannung und Leistung an jedem übrigen Lämpchen.',
-      },
-    }),
-    breaks: { en: 'One lamp burns out', de: 'Ein Lämpchen brennt durch' },
+/** A chain of each scenario's kind, drawn from its ranges, with the current it takes: by scenario id. */
+const DRAWS: Record<string, (random: Random) => Chain> = {
+  lights: (random) => {
+    const n = random.int(3, 5);
+    const r = resistor(random, 10, 100);
+    return chain(random.pick([12, 24]), Array.from({ length: n }, (_, k) => ({ id: `R${k + 1}`, symbol: `R_${k + 1}`, value: r })));
   },
-  {
-    id: 'led',
-    setting: {
-      en: 'An LED on a supply needs a series resistor $R_v$; a fixed voltage $U_F$ drops across the LED itself.',
-      de: 'Eine LED an einem Netzteil braucht einen Vorwiderstand $R_v$; an der LED selbst fällt eine feste Spannung $U_F$ ab.',
-    },
-    source: { en: 'Power supply', de: 'Netzteil' },
-    frames: [{ id: 'led', label: { en: 'LED', de: 'LED' }, members: ['LED'] }],
-    draw(random) {
-      const uf = random.pick([2, 2.1, 3, 3.2]);
-      const rv = resistor(random, 100, 1000);
-      return chain(random.pick([5, 9, 12]), [
-        { id: 'LED', symbol: 'U_F', drop: true, value: uf },
-        { id: 'Rv', symbol: 'R_v', value: rv },
-      ]);
-    },
-    current: [0.005, 0.025, 0.001],
-    unknown: ['Rv'],
-    measured: 'Rv',
-    tendency: (exact) => ({
-      question: {
-        en: 'The series resistor $R_v$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
-        de: 'Der Vorwiderstand $R_v$ wird gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'Rv', set: { r: `2\\cdot ${exact.Rv}` } }],
-      quantities: [
-        { id: 'I', symbol: 'I', part: 'Rv', quantity: 'current' },
-        { id: 'UF', symbol: 'U_F', part: 'LED', quantity: 'voltage' },
-        { id: 'Uv', symbol: 'U_v', part: 'Rv', quantity: 'voltage' },
-      ],
-      hints: [
-        { text: { en: 'Which voltage stays fixed whatever the current?', de: 'Welche Spannung bleibt bei jedem Strom gleich?' } },
-        { text: { en: '$U_F$ drops across the LED; so $R_v$ always has $U - U_F$ across it.', de: 'An der LED fällt $U_F$ ab; also liegt an $R_v$ immer $U - U_F$.' }, card: 'series' },
-        { text: { en: '$I = \\frac{U - U_F}{R_v}$: twice $R_v$, half the current.', de: '$I = \\frac{U - U_F}{R_v}$: doppeltes $R_v$, halber Strom.' } },
-      ],
-      solution: {
-        en: '$U_F$ and $U_v = U - U_F$ stay; the current halves, and the LED gets dimmer.',
-        de: '$U_F$ und $U_v = U - U_F$ bleiben; der Strom halbiert sich, und die LED wird dunkler.',
-      },
-    }),
-    breaks: { en: 'The LED breaks', de: 'Die LED geht kaputt' },
+  led: (random) => {
+    const uf = random.pick([2, 2.1, 3, 3.2]);
+    const rv = resistor(random, 100, 1000);
+    return chain(random.pick([5, 9, 12]), [
+      { id: 'LED', symbol: 'U_F', drop: true, value: uf },
+      { id: 'Rv', symbol: 'R_v', value: rv },
+    ]);
   },
-  {
-    id: 'heater',
-    setting: {
-      en: 'A car seat heater has two heating elements in series; on its low stage both are on.',
-      de: 'Eine Sitzheizung im Auto hat zwei Heizelemente in Reihe; auf der kleinen Stufe sind beide in Betrieb.',
-    },
-    source: { en: 'Car supply', de: 'Bordnetz' },
-    frames: [{ id: 'seat', label: { en: 'Seat heater', de: 'Sitzheizung' }, members: ['R1', 'R2'] }],
-    draw(random) {
-      return chain(random.pick([12, 13.8]), [
-        { id: 'R1', symbol: 'R_1', value: resistor(random, 1, 6.8) },
-        { id: 'R2', symbol: 'R_2', value: resistor(random, 1, 6.8) },
-      ]);
-    },
-    current: [0.5, 8, 0.1],
-    unknown: ['R2'],
-    measured: 'R1',
-    tendency: () => ({
-      question: {
-        en: 'For the high stage, a switch bridges $R_2$. Does each quantity rise, fall or stay?',
-        de: 'Für die große Stufe überbrückt ein Schalter $R_2$. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
-      quantities: [
-        { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
-        { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
-        { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
-      ],
-      hints: [
-        { text: { en: 'What is left for the current to pass through?', de: 'Was muss der Strom jetzt noch durchfließen?' } },
-        { text: { en: 'Only $R_1$: less resistance, more current.', de: 'Nur $R_1$: weniger Widerstand, mehr Strom.' }, card: 'series' },
-        { text: { en: '$R_1$ now has the whole voltage across it: $P_1 = \\frac{U^2}{R_1}$.', de: 'An $R_1$ liegt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$.' }, card: 'power' },
-      ],
-      solution: {
-        en: 'All rise: only $R_1$ is left, with the whole voltage across it; the seat gets warmer.',
-        de: 'Alle steigen: Nur $R_1$ bleibt, mit der ganzen Spannung; der Sitz wird wärmer.',
-      },
-    }),
-    breaks: { en: 'The heating element $R_1$ breaks', de: 'Das Heizelement $R_1$ brennt durch' },
+  heater: (random) => {
+    return chain(random.pick([12, 13.8]), [
+      { id: 'R1', symbol: 'R_1', value: resistor(random, 1, 6.8) },
+      { id: 'R2', symbol: 'R_2', value: resistor(random, 1, 6.8) },
+    ]);
   },
-  {
-    id: 'cable',
-    setting: {
-      en: 'A garden lamp hangs at the end of a long cable; the cable’s two wires together act as a resistance $R_K$.',
-      de: 'Eine Gartenlampe hängt am Ende eines langen Kabels; die beiden Adern des Kabels wirken zusammen wie ein Widerstand $R_K$.',
+  cable: (random) => {
+    const rk = stepped(random, 0.2, 2, 0.1);
+    return chain(random.pick([12, 24]), [
+      { id: 'RL', symbol: 'R_L', value: resistor(random, 4.7, 33) },
+      { id: 'RK', symbol: 'R_K', value: rk },
+    ]);
+  },
+};
+
+/** A7: a change to each scenario's chain, given its parts' values as Quantus reads them, and what it asks: by scenario id. */
+const TENDENCIES: Record<string, (exact: Record<string, string>) => Tendency> = {
+  lights: () => ({
+    question: {
+      en: 'The lamp $R_2$ shorts inside and now conducts like a wire. Does each quantity rise, fall or stay?',
+      de: 'Das Lämpchen $R_2$ schließt innen kurz und leitet jetzt wie ein Draht. Steigt, sinkt oder bleibt jede Größe?',
     },
-    source: { en: 'Power supply', de: 'Netzteil' },
-    frames: [{ id: 'lamp', label: { en: 'Lamp', de: 'Lampe' }, members: ['RL'] }],
-    draw(random) {
-      const rk = stepped(random, 0.2, 2, 0.1);
-      return chain(random.pick([12, 24]), [
-        { id: 'RL', symbol: 'R_L', value: resistor(random, 4.7, 33) },
-        { id: 'RK', symbol: 'R_K', value: rk },
-      ]);
+    changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
+    quantities: [
+      { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
+      { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
+      { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
+    ],
+    hints: [
+      { text: { en: 'What happens to the total resistance?', de: 'Was passiert mit dem Gesamtwiderstand?' } },
+      { text: { en: 'One lamp less resists: the total falls, and more current flows.', de: 'Ein Lämpchen weniger hemmt: Der Gesamtwiderstand sinkt, und mehr Strom fließt.' }, card: 'series' },
+      { text: { en: 'The other lamps share the whole voltage: each has more across it, $U_1 = R_1 \\cdot I$.', de: 'Die übrigen Lämpchen teilen sich die ganze Spannung: An jedem liegt mehr, $U_1 = R_1 \\cdot I$.' } },
+    ],
+    solution: {
+      en: 'All rise: less total resistance, more current, so more voltage and power at each remaining lamp.',
+      de: 'Alle steigen: weniger Gesamtwiderstand, mehr Strom, also mehr Spannung und Leistung an jedem übrigen Lämpchen.',
     },
-    current: [0.3, 5, 0.1],
-    unknown: ['RK'],
-    measured: 'RL',
-    tendency: (exact) => ({
-      question: {
-        en: 'The cable is swapped for one with twice the cross-section: $R_K$ halves. Does each quantity rise, fall or stay?',
-        de: 'Das Kabel wird gegen eines mit doppeltem Querschnitt getauscht: $R_K$ halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'RK', set: { r: `0.5\\cdot ${exact.RK}` } }],
-      quantities: [
-        { id: 'I', symbol: 'I', part: 'RL', quantity: 'current' },
-        { id: 'UL', symbol: 'U_L', part: 'RL', quantity: 'voltage' },
-        { id: 'UK', symbol: 'U_K', part: 'RK', quantity: 'voltage' },
-      ],
-      hints: [
-        { text: { en: 'What does a smaller $R_K$ do to the total resistance?', de: 'Was macht ein kleineres $R_K$ mit dem Gesamtwiderstand?' } },
-        { text: { en: 'The total falls a little: a little more current flows.', de: 'Der Gesamtwiderstand sinkt etwas: Es fließt etwas mehr Strom.' }, card: 'series' },
-        {
-          text: {
-            en: '$U_K = R_K \\cdot I$ drops across the cable: half the resistance at barely more current. The rest is across the lamp.',
-            de: 'Über dem Kabel fällt $U_K = R_K \\cdot I$ ab: halber Widerstand bei kaum mehr Strom. An der Lampe liegt der Rest.',
-          },
+  }),
+  led: (exact) => ({
+    question: {
+      en: 'The series resistor $R_v$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
+      de: 'Der Vorwiderstand $R_v$ wird gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'Rv', set: { r: `2\\cdot ${exact.Rv}` } }],
+    quantities: [
+      { id: 'I', symbol: 'I', part: 'Rv', quantity: 'current' },
+      { id: 'UF', symbol: 'U_F', part: 'LED', quantity: 'voltage' },
+      { id: 'Uv', symbol: 'U_v', part: 'Rv', quantity: 'voltage' },
+    ],
+    hints: [
+      { text: { en: 'Which voltage stays fixed whatever the current?', de: 'Welche Spannung bleibt bei jedem Strom gleich?' } },
+      { text: { en: '$U_F$ drops across the LED; so $R_v$ always has $U - U_F$ across it.', de: 'An der LED fällt $U_F$ ab; also liegt an $R_v$ immer $U - U_F$.' }, card: 'series' },
+      { text: { en: '$I = \\frac{U - U_F}{R_v}$: twice $R_v$, half the current.', de: '$I = \\frac{U - U_F}{R_v}$: doppeltes $R_v$, halber Strom.' } },
+    ],
+    solution: {
+      en: '$U_F$ and $U_v = U - U_F$ stay; the current halves, and the LED gets dimmer.',
+      de: '$U_F$ und $U_v = U - U_F$ bleiben; der Strom halbiert sich, und die LED wird dunkler.',
+    },
+  }),
+  heater: () => ({
+    question: {
+      en: 'For the high stage, a switch bridges $R_2$. Does each quantity rise, fall or stay?',
+      de: 'Für die große Stufe überbrückt ein Schalter $R_2$. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'R2', set: { r: '0\\Omega' } }],
+    quantities: [
+      { id: 'I', symbol: 'I', part: 'R1', quantity: 'current' },
+      { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' },
+      { id: 'P1', symbol: 'P_1', part: 'R1', quantity: 'power' },
+    ],
+    hints: [
+      { text: { en: 'What is left for the current to pass through?', de: 'Was muss der Strom jetzt noch durchfließen?' } },
+      { text: { en: 'Only $R_1$: less resistance, more current.', de: 'Nur $R_1$: weniger Widerstand, mehr Strom.' }, card: 'series' },
+      { text: { en: '$R_1$ now has the whole voltage across it: $P_1 = \\frac{U^2}{R_1}$.', de: 'An $R_1$ liegt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$.' }, card: 'power' },
+    ],
+    solution: {
+      en: 'All rise: only $R_1$ is left, with the whole voltage across it; the seat gets warmer.',
+      de: 'Alle steigen: Nur $R_1$ bleibt, mit der ganzen Spannung; der Sitz wird wärmer.',
+    },
+  }),
+  cable: (exact) => ({
+    question: {
+      en: 'The cable is swapped for one with twice the cross-section: $R_K$ halves. Does each quantity rise, fall or stay?',
+      de: 'Das Kabel wird gegen eines mit doppeltem Querschnitt getauscht: $R_K$ halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'RK', set: { r: `0.5\\cdot ${exact.RK}` } }],
+    quantities: [
+      { id: 'I', symbol: 'I', part: 'RL', quantity: 'current' },
+      { id: 'UL', symbol: 'U_L', part: 'RL', quantity: 'voltage' },
+      { id: 'UK', symbol: 'U_K', part: 'RK', quantity: 'voltage' },
+    ],
+    hints: [
+      { text: { en: 'What does a smaller $R_K$ do to the total resistance?', de: 'Was macht ein kleineres $R_K$ mit dem Gesamtwiderstand?' } },
+      { text: { en: 'The total falls a little: a little more current flows.', de: 'Der Gesamtwiderstand sinkt etwas: Es fließt etwas mehr Strom.' }, card: 'series' },
+      {
+        text: {
+          en: '$U_K = R_K \\cdot I$ drops across the cable: half the resistance at barely more current. The rest is across the lamp.',
+          de: 'Über dem Kabel fällt $U_K = R_K \\cdot I$ ab: halber Widerstand bei kaum mehr Strom. An der Lampe liegt der Rest.',
         },
-      ],
-      solution: {
-        en: 'The current and the lamp’s voltage rise; the voltage drop across the cable falls.',
-        de: 'Der Strom und die Spannung an der Lampe steigen; der Spannungsabfall über dem Kabel sinkt.',
       },
-    }),
-    breaks: { en: 'One wire of the cable breaks', de: 'Eine Ader des Kabels bricht' },
-  },
-];
+    ],
+    solution: {
+      en: 'The current and the lamp’s voltage rise; the voltage drop across the cable falls.',
+      de: 'Der Strom und die Spannung an der Lampe steigen; der Spannungsabfall über dem Kabel sinkt.',
+    },
+  }),
+};
 
 /** What the task gives: the supply voltage and every part; the current and all but the unknown; or one part's voltage. */
 export const GIVEN: Variant[] = [
@@ -255,10 +188,10 @@ export const SOURCE = 'U';
  * worked out from it, exactly.
  */
 export function drawChain(random: Random, scenario: Scenario, given: string): Chain & { exact: Record<string, string>; exactU: string } {
-  const [low, high, step] = scenario.current;
+  const { from: low, to: high, step } = scenario.current;
   return drawUntil(
     () => {
-      const drawn = scenario.draw(random);
+      const drawn = DRAWS[scenario.id](random);
       const exact: Record<string, string> = Object.fromEntries(drawn.links.map((l) => [l.id, engine(l.drop ? volts(l.value) : ohms(l.value))]));
       if (given === 'resistances') return { ...drawn, exact, exactU: engine(volts(drawn.u)) };
       const i = stepped(random, low, high, step);
@@ -288,7 +221,6 @@ export function drawChain(random: Random, scenario: Scenario, given: string): Ch
     },
   );
 }
-
 
 /** The values the task gives, as a list: equal resistors once, `R_1 = R_2 = R_3 = 47 Ω`. */
 function knownList(c: Chain, scenario: Scenario, given: string, language: string): string {
@@ -537,7 +469,7 @@ export function makeSeries(random: Random, given: string, scenario: Scenario): S
     { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
     ...framed.map((f) => ({ ...circuit.frames.find((laid) => laid.id === f.id)!, label: f.label })),
   ];
-  const tendency = scenario.tendency(c.exact);
+  const tendency = TENDENCIES[scenario.id](c.exact);
   const asked: Both =
     given === 'current'
       ? { en: `Calculate the voltage across $${unknown.symbol}$ and its resistance.`, de: `Berechnen Sie die Spannung an $${unknown.symbol}$ und seinen Widerstand.` }

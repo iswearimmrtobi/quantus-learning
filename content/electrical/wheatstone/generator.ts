@@ -1,5 +1,6 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
+import { drawn, label } from '@sdk/scenarios';
 import { tendencyStation, valueStation } from '@sdk/builders';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
@@ -8,6 +9,7 @@ import type { InfoCard, Station, Variant, Sheet } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 import { exploreStation, sliderStep } from '../building';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B11 Wheatstone bridge: two voltage dividers side by side on one supply, a sensor in one of them.
@@ -16,113 +18,64 @@ import { exploreStation, sliderStep } from '../building';
  * be used, gives the reading of $R_2$ at balance and asks for the unknown $R_4$.
  */
 
-interface Scenario {
-  id: string;
-  setting: Both;
-  sensor: Both;
-  /** The sensor as a sentence names it, with its article. */
-  sensorName: Both;
-  /** What changes the sensor, and the word for "rises" in a tendency question. */
-  cause: Both;
-  /** The supply, volts, in steps. */
-  u: [number, number, number];
-  /** The other resistors (R1, R2 adjustable, R3) and the sensor's resistance, drawn together. */
-  draw(random: Random): { fixed: [number, number, number]; sensor: number; changed: number; state: Both };
-}
-
 /** A resistance as the engine and the text write it, to three decimals at most. */
 const exact = (x: number) => Number(x.toFixed(3));
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'strain-gauge',
-    setting: {
-      en: 'A strain gauge is glued to a crane hook. It sits in a bridge with two fixed resistors of its own size and an adjustable $R_2$; a load stretches it, and its resistance rises a little.',
-      de: 'Auf einen Kranhaken ist ein Dehnungsmessstreifen geklebt. Er sitzt mit zwei festen Widerständen seiner Größe und einem einstellbaren $R_2$ in einer Brücke; eine Last dehnt ihn, sein Widerstand steigt ein wenig.',
-    },
-    sensor: { en: 'Strain gauge', de: 'Dehnungsmessstreifen' },
-    sensorName: { en: 'the strain gauge', de: 'der Dehnungsmessstreifen' },
-    cause: { en: 'the load grows', de: 'die Last wächst' },
-    u: [5, 10, 1],
-    draw(random) {
-      const r = random.pick([120, 350, 1000]);
-      // Gauge factor 2, a strain of 0.1 ‰ to 1 ‰.
-      const strain = stepped(random, 0.0001, 0.001, 0.0001);
-      const sensor = exact(r * (1 + 2 * strain));
-      return {
-        fixed: [r, r, r],
-        sensor,
-        changed: exact(r * (1 + 4 * strain)),
-        state: { en: `Under the load its resistance is $R_4 = ${String(sensor)}\\,\\Omega$.`, de: `Unter der Last hat er $R_4 = ${String(sensor).replace('.', '{,}')}\\,\\Omega$.` },
-      };
-    },
+/** The other resistors (R1, R2 adjustable, R3) and the sensor's resistance, drawn together: by scenario id. */
+/** A bridge's other resistors (R1, R2 adjustable, R3), its sensor's resistance, after the change, and what the text says of it. */
+interface Bridge {
+  fixed: [number, number, number];
+  sensor: number;
+  changed: number;
+  state: Both;
+}
+
+const DRAWS: Record<string, (random: Random) => Bridge> = {
+  'strain-gauge': (random) => {
+    const r = random.pick([120, 350, 1000]);
+    // Gauge factor 2, a strain of 0.1 ‰ to 1 ‰.
+    const strain = stepped(random, 0.0001, 0.001, 0.0001);
+    const sensor = exact(r * (1 + 2 * strain));
+    return {
+      fixed: [r, r, r],
+      sensor,
+      changed: exact(r * (1 + 4 * strain)),
+      state: { en: `Under the load its resistance is $R_4 = ${String(sensor)}\\,\\Omega$.`, de: `Unter der Last hat er $R_4 = ${String(sensor).replace('.', '{,}')}\\,\\Omega$.` },
+    };
   },
-  {
-    id: 'pt100',
-    setting: {
-      en: 'A Pt100 platinum sensor measures the water temperature of a heating system. It sits in a bridge with two fixed resistors of $100\\,\\Omega$ and an adjustable $R_2$; its resistance rises by $0.385\\,\\Omega$ per kelvin.',
-      de: 'Ein Platinsensor Pt100 misst die Wassertemperatur einer Heizung. Er sitzt mit zwei festen Widerständen von $100\\,\\Omega$ und einem einstellbaren $R_2$ in einer Brücke; sein Widerstand steigt um $0{,}385\\,\\Omega$ je Kelvin.',
-    },
-    sensor: { en: 'Pt100', de: 'Pt100' },
-    sensorName: { en: 'the Pt100', de: 'der Pt100' },
-    cause: { en: 'the water gets warmer', de: 'das Wasser wärmer wird' },
-    u: [2, 5, 1],
-    draw(random) {
-      const t = random.int(20, 90);
-      const sensor = exact(100 + 0.385 * t);
-      return {
-        fixed: [100, 100, 100],
-        sensor,
-        changed: exact(100 + 0.385 * (t + 10)),
-        state: { en: `At $${t}\\,^\\circ\\mathrm{C}$ it has $R_4 = ${String(sensor)}\\,\\Omega$.`, de: `Bei $${t}\\,^\\circ\\mathrm{C}$ hat er $R_4 = ${String(sensor).replace('.', '{,}')}\\,\\Omega$.` },
-      };
-    },
+  pt100: (random) => {
+    const t = random.int(20, 90);
+    const sensor = exact(100 + 0.385 * t);
+    return {
+      fixed: [100, 100, 100],
+      sensor,
+      changed: exact(100 + 0.385 * (t + 10)),
+      state: { en: `At $${t}\\,^\\circ\\mathrm{C}$ it has $R_4 = ${String(sensor)}\\,\\Omega$.`, de: `Bei $${t}\\,^\\circ\\mathrm{C}$ hat er $R_4 = ${String(sensor).replace('.', '{,}')}\\,\\Omega$.` },
+    };
   },
-  {
-    id: 'ldr',
-    setting: {
-      en: 'A street lamp switches on at dusk: a light-dependent resistor (LDR) sits in a bridge, whose voltage a comparator watches. In the dark the LDR’s resistance rises; the adjustable $R_2$ sets the light level at which it switches.',
-      de: 'Eine Straßenlaterne schaltet in der Dämmerung ein: Ein Fotowiderstand (LDR) sitzt in einer Brücke, deren Spannung ein Komparator überwacht. Im Dunkeln steigt der Widerstand des LDR; mit dem einstellbaren $R_2$ wird die Helligkeit eingestellt, bei der sie schaltet.',
-    },
-    sensor: { en: 'LDR', de: 'LDR' },
-    sensorName: { en: 'the LDR', de: 'der LDR' },
-    cause: { en: 'it gets darker', de: 'es dunkler wird' },
-    u: [5, 12, 1],
-    draw(random) {
-      const fixed = resistor(random, 1000, 10000, E12);
-      const sensor = resistor(random, 1000, 10000, E12);
-      return {
-        fixed: [fixed, fixed, fixed],
-        sensor,
-        changed: sensor * 2,
-        state: writer({ r: ohms(sensor) })((v) => `Right now it has $R_4 = ${v.r}$.`, (v) => `Gerade hat er $R_4 = ${v.r}$.`),
-      };
-    },
+  ldr: (random) => {
+    const fixed = resistor(random, 1000, 10000, E12);
+    const sensor = resistor(random, 1000, 10000, E12);
+    return {
+      fixed: [fixed, fixed, fixed],
+      sensor,
+      changed: sensor * 2,
+      state: writer({ r: ohms(sensor) })((v) => `Right now it has $R_4 = ${v.r}$.`, (v) => `Gerade hat er $R_4 = ${v.r}$.`),
+    };
   },
-  {
-    id: 'test',
-    setting: {
-      en: 'In the lab a resistor is checked in a Wheatstone bridge: two fixed resistors on the left, an adjustable decade resistor and the resistor under test on the right.',
-      de: 'Im Labor wird ein Widerstand in einer Wheatstone-Brücke geprüft: links zwei feste Widerstände, rechts ein einstellbarer Dekadenwiderstand und der Prüfling.',
-    },
-    sensor: { en: 'Resistor under test', de: 'Prüfling' },
-    sensorName: { en: 'the resistor under test', de: 'der Prüfling' },
-    cause: { en: 'it warms up', de: 'er sich erwärmt' },
-    u: [5, 12, 1],
-    draw(random) {
-      const r1 = resistor(random, 100, 1000, E12);
-      const r3 = resistor(random, 100, 1000, E12);
-      const r2 = resistor(random, 100, 1000, E12);
-      const sensor = resistor(random, 100, 1000, E12);
-      return {
-        fixed: [r1, r2, r3],
-        sensor,
-        changed: exact(sensor * 1.1),
-        state: writer({ r: ohms(sensor) })((v) => `The resistor under test is marked $R_4 = ${v.r}$.`, (v) => `Der Prüfling trägt die Aufschrift $R_4 = ${v.r}$.`),
-      };
-    },
+  test: (random) => {
+    const r1 = resistor(random, 100, 1000, E12);
+    const r3 = resistor(random, 100, 1000, E12);
+    const r2 = resistor(random, 100, 1000, E12);
+    const sensor = resistor(random, 100, 1000, E12);
+    return {
+      fixed: [r1, r2, r3],
+      sensor,
+      changed: exact(sensor * 1.1),
+      state: writer({ r: ohms(sensor) })((v) => `The resistor under test is marked $R_4 = ${v.r}$.`, (v) => `Der Prüfling trägt die Aufschrift $R_4 = ${v.r}$.`),
+    };
   },
-];
+};
 
 /** What the task gives: all four resistors (the bridge voltage asked), or the bridge balanced with $R_2$ read off ($R_4$ asked). */
 export const GIVEN: Variant[] = [
@@ -149,8 +102,8 @@ export interface Drawn {
 export function drawBridge(random: Random, scenario: Scenario): Drawn {
   return drawUntil(
     () => {
-      const u = stepped(random, ...scenario.u);
-      const { fixed, sensor, changed, state } = scenario.draw(random);
+      const u = drawn(random, scenario.voltage);
+      const { fixed, sensor, changed, state } = DRAWS[scenario.id](random);
       const [r1, r2, r3] = fixed;
       const ud = u * (r3 / (r1 + r3) - sensor / (r2 + sensor));
       return { u, r1, r2, r3, r4: sensor, changed, state, ud };
@@ -181,7 +134,6 @@ export const bridgeVoltage = (d: Drawn) =>
 
 /** The value of R2 that balances the bridge: R1 R4 / R3. */
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r1)}\\cdot ${r(d.r4)}}{${r(d.r3)}}`;
-
 
 export function makeWheatstone(random: Random, given: string, scenario: Scenario): Sheet {
   const balance = given === 'balance';
@@ -219,8 +171,8 @@ export function makeWheatstone(random: Random, given: string, scenario: Scenario
           id: 'unknown',
           title: { en: 'The unknown $R_4$', de: 'Der unbekannte $R_4$' },
           question: {
-            en: `The bridge is balanced. What resistance does ${scenario.sensorName.en} $R_4$ have?`,
-            de: `Die Brücke ist abgeglichen. Welchen Widerstand hat ${scenario.sensorName.de} $R_4$?`,
+            en: `The bridge is balanced. What resistance does ${scenario.sensor.en} $R_4$ have?`,
+            de: `Die Brücke ist abgeglichen. Welchen Widerstand hat ${scenario.sensor.de.nominative} $R_4$?`,
           },
           check: { part: 'R4', quantity: 'resistance' },
           cards: ['bridge'],
@@ -300,7 +252,7 @@ export function makeWheatstone(random: Random, given: string, scenario: Scenario
       circuit: circuit.elements,
       // At balance the text does not give the sensor's value: drawn, it is left open.
       ...(balance ? { open: ['R4'] } : {}),
-      frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: scenario.sensor }],
+      frames: [{ ...circuit.frames.find((f) => f.id === 'sensor')!, label: label(scenario.sensor) }],
       frameCards: { sensor: 'bridge' },
       caption: { en: 'Two dividers side by side: the bridge voltage lies between their midpoints.', de: 'Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten.' },
     },

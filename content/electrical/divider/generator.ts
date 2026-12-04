@@ -10,6 +10,7 @@ import type { Change, ChoiceOption, ModelOption, Station, Variant, Sheet } from 
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
+import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
  * B8 Voltage and current divider: two resistors in series split the supply voltage; the output is
@@ -26,131 +27,90 @@ export interface Divider {
   rl?: number;
 }
 
-interface Scenario {
-  id: string;
-  setting: Both;
-  /** The divider's frame label. */
-  label: Both;
-  draw(random: Random): Divider;
-  /** Where the output must lie for the scenario to make sense, volts: from, to. */
-  output?: [number, number];
-  /** A7: what changes, as the change to the circuit and the text that tells it. */
-  tendency(d: Divider): { question: Both; changes: Change[]; hint: Both; solution: Both };
+/** A7: a change to the divider, the text that tells it, a hint and the solution. */
+interface Tendency {
+  question: Both;
+  changes: Change[];
+  hint: Both;
+  solution: Both;
 }
 
-export const SCENARIOS: Scenario[] = [
-  {
-    id: 'volume',
-    setting: {
-      en: 'A volume knob is a potentiometer: its wiper splits the track into an upper part $R_1$ and a lower part $R_2$; the output is taken across $R_2$.',
-      de: 'Ein Lautstärkeregler ist ein Potentiometer: Sein Schleifer teilt die Bahn in einen oberen Teil $R_1$ und einen unteren Teil $R_2$; abgegriffen wird an $R_2$.',
-    },
-    label: { en: 'Potentiometer', de: 'Potentiometer' },
-    draw(random) {
-      const total = random.pick([1000, 4700, 10000, 22000, 47000]);
-      const x = stepped(random, 0.2, 0.8, 0.1);
-      return { u: random.pick([3.3, 5]), r1: significant((1 - x) * total, 12), r2: significant(x * total, 12) };
-    },
-    tendency: (d) => ({
-      question: {
-        en: 'The knob is turned up: the wiper moves so that $R_2$ grows by as much as $R_1$ shrinks. Does each quantity rise, fall or stay?',
-        de: 'Der Regler wird aufgedreht: Der Schleifer wandert, sodass $R_2$ um so viel wächst, wie $R_1$ schrumpft. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [
-        { part: 'R1', set: { r: engine(ohms(significant(d.r1 * 0.5, 12))) } },
-        { part: 'R2', set: { r: engine(ohms(significant(d.r2 + d.r1 * 0.5, 12))) } },
-      ],
-      hint: { en: 'The track as a whole stays: the current stays. The larger share of the voltage drops across the lower part.', de: 'Die Bahn als Ganzes bleibt: Der Strom bleibt. Am unteren Teil fällt der größere Anteil der Spannung ab.' },
-      solution: { en: 'The current stays; $U_2$ rises and $U_1$ falls.', de: 'Der Strom bleibt; $U_2$ steigt und $U_1$ sinkt.' },
-    }),
+/** Each scenario's supply and resistors, drawn: by scenario id. */
+const DRAWS: Record<string, (random: Random) => Divider> = {
+  volume: (random) => {
+    const total = random.pick([1000, 4700, 10000, 22000, 47000]);
+    const x = stepped(random, 0.2, 0.8, 0.1);
+    return { u: random.pick([3.3, 5]), r1: significant((1 - x) * total, 12), r2: significant(x * total, 12) };
   },
-  {
-    id: 'ntc',
-    setting: {
-      en: 'A thermometer measures the temperature with an NTC thermistor $R_2$ under a fixed resistor $R_1$; an NTC conducts better the warmer it gets.',
-      de: 'Ein Thermometer misst die Temperatur mit einem Heißleiter (NTC) $R_2$ unter einem festen Widerstand $R_1$; ein NTC leitet umso besser, je wärmer er wird.',
-    },
-    label: { en: 'Sensor', de: 'Sensor' },
-    draw(random) {
-      return { u: random.pick([3.3, 5]), r1: resistor(random, 4700, 22000), r2: resistor(random, 2200, 33000) };
-    },
-    tendency: (d) => ({
-      question: {
-        en: 'It gets warmer, and the NTC’s resistance halves. Does each quantity rise, fall or stay?',
-        de: 'Es wird wärmer, und der Widerstand des NTC halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'R2', set: { r: engine(ohms(significant(d.r2 / 2, 12))) } }],
-      hint: { en: 'A smaller share of the voltage drops across a smaller $R_2$, and it lets more current through.', de: 'An einem kleineren $R_2$ fällt ein kleinerer Teil der Spannung ab, und es lässt mehr Strom durch.' },
-      solution: { en: 'The current rises; $U_2$ falls and $U_1$ rises.', de: 'Der Strom steigt; $U_2$ sinkt und $U_1$ steigt.' },
-    }),
+  ntc: (random) => {
+    return { u: random.pick([3.3, 5]), r1: resistor(random, 4700, 22000), r2: resistor(random, 2200, 33000) };
   },
-  {
-    id: 'ldr',
-    setting: {
-      en: 'A night light switches on in the dark. It senses the light with a photoresistor (LDR) $R_1$ above a fixed resistor $R_2$; an LDR conducts better the brighter it is.',
-      de: 'Ein Nachtlicht schaltet sich im Dunkeln ein. Es misst das Licht mit einem Fotowiderstand (LDR) $R_1$ über einem festen Widerstand $R_2$; ein LDR leitet umso besser, je heller es ist.',
-    },
-    label: { en: 'Sensor', de: 'Sensor' },
-    draw(random) {
-      return { u: 5, r1: resistor(random, 1000, 100000), r2: resistor(random, 4700, 47000) };
-    },
-    tendency: (d) => ({
-      question: {
-        en: 'Dusk falls, and the LDR’s resistance grows to four times. Does each quantity rise, fall or stay?',
-        de: 'Es dämmert, und der Widerstand des LDR wächst auf das Vierfache. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'R1', set: { r: engine(ohms(4 * d.r1)) } }],
-      hint: { en: 'A larger share of the voltage drops across a larger $R_1$, and it lets less current through.', de: 'An einem größeren $R_1$ fällt ein größerer Teil der Spannung ab, und es lässt weniger Strom durch.' },
-      solution: { en: 'The current falls; $U_1$ rises and $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt und $U_2$ sinkt.' },
-    }),
+  ldr: (random) => {
+    return { u: 5, r1: resistor(random, 1000, 100000), r2: resistor(random, 4700, 47000) };
   },
-  {
-    id: 'loaded',
-    setting: {
-      en: 'A divider of $R_1$ and $R_2$ makes a lower voltage from a $12\\,\\mathrm{V}$ supply. A small device $R_L$ is connected across $R_2$, and part of the current flows through it.',
-      de: 'Ein Teiler aus $R_1$ und $R_2$ macht aus einer Versorgung mit $12\\,\\mathrm{V}$ eine kleinere Spannung. Ein kleines Gerät $R_L$ ist an $R_2$ angeschlossen; ein Teil des Stroms fließt durch das Gerät.',
-    },
-    label: { en: 'Divider', de: 'Spannungsteiler' },
-    draw(random) {
-      const r = resistor(random, 1000, 10000);
-      return { u: 12, r1: r, r2: random.pick([r, resistor(random, 1000, 10000)]), rl: resistor(random, 2200, 47000) };
-    },
-    tendency: () => ({
-      question: {
-        en: 'The device $R_L$ is unplugged. Does each quantity rise, fall or stay?',
-        de: 'Das Gerät $R_L$ wird abgesteckt. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'RL', remove: true }],
-      hint: {
-        en: 'Without $R_L$ the lower part is $R_2$ alone, larger than $R_2$ and $R_L$ in parallel.',
-        de: 'Ohne $R_L$ ist der untere Teil $R_2$ allein, größer als $R_2$ und $R_L$ parallel.',
-      },
-      solution: { en: 'The current falls; $U_2$ rises back to the unloaded value, and $U_1$ falls.', de: 'Der Strom sinkt; $U_2$ steigt auf den unbelasteten Wert, und $U_1$ sinkt.' },
-    }),
+  loaded: (random) => {
+    const r = resistor(random, 1000, 10000);
+    return { u: 12, r1: r, r2: random.pick([r, resistor(random, 1000, 10000)]), rl: resistor(random, 2200, 47000) };
   },
-  {
-    id: 'level',
-    setting: {
-      en: 'A $5\\,\\mathrm{V}$ sensor talks to a $3.3\\,\\mathrm{V}$ microcontroller. A divider of $R_1$ and $R_2$ shifts its signal down to a level the input can take.',
-      de: 'Ein Sensor mit $5\\,\\mathrm{V}$ spricht mit einem Mikrocontroller für $3{,}3\\,\\mathrm{V}$. Ein Teiler aus $R_1$ und $R_2$ setzt sein Signal auf einen Pegel herab, den der Eingang verträgt.',
-    },
-    label: { en: 'Level shifter', de: 'Pegelwandler' },
-    draw(random) {
-      return { u: 5, r1: resistor(random, 1000, 4700), r2: resistor(random, 1800, 10000) };
-    },
-    // High enough to read as a 1, no higher than the input takes.
-    output: [2.5, 3.3],
-    tendency: (d) => ({
-      question: {
-        en: 'For a safer margin, $R_1$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
-        de: 'Für mehr Reserve wird $R_1$ gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
-      },
-      changes: [{ part: 'R1', set: { r: engine(ohms(2 * d.r1)) } }],
-      hint: { en: 'A larger share of the $5\\,\\mathrm{V}$ drops across a larger $R_1$.', de: 'An einem größeren $R_1$ fällt ein größerer Teil der $5\\,\\mathrm{V}$ ab.' },
-      solution: { en: 'The current falls; $U_1$ rises and the signal $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt, und das Signal $U_2$ sinkt.' },
-    }),
+  level: (random) => {
+    return { u: 5, r1: resistor(random, 1000, 4700), r2: resistor(random, 1800, 10000) };
   },
-];
+};
+
+/** A7: what changes in each scenario, as the change to the circuit and the text that tells it: by scenario id. */
+const TENDENCIES: Record<string, (d: Divider) => Tendency> = {
+  volume: (d) => ({
+    question: {
+      en: 'The knob is turned up: the wiper moves so that $R_2$ grows by as much as $R_1$ shrinks. Does each quantity rise, fall or stay?',
+      de: 'Der Regler wird aufgedreht: Der Schleifer wandert, sodass $R_2$ um so viel wächst, wie $R_1$ schrumpft. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [
+      { part: 'R1', set: { r: engine(ohms(significant(d.r1 * 0.5, 12))) } },
+      { part: 'R2', set: { r: engine(ohms(significant(d.r2 + d.r1 * 0.5, 12))) } },
+    ],
+    hint: { en: 'The track as a whole stays: the current stays. The larger share of the voltage drops across the lower part.', de: 'Die Bahn als Ganzes bleibt: Der Strom bleibt. Am unteren Teil fällt der größere Anteil der Spannung ab.' },
+    solution: { en: 'The current stays; $U_2$ rises and $U_1$ falls.', de: 'Der Strom bleibt; $U_2$ steigt und $U_1$ sinkt.' },
+  }),
+  ntc: (d) => ({
+    question: {
+      en: 'It gets warmer, and the NTC’s resistance halves. Does each quantity rise, fall or stay?',
+      de: 'Es wird wärmer, und der Widerstand des NTC halbiert sich. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'R2', set: { r: engine(ohms(significant(d.r2 / 2, 12))) } }],
+    hint: { en: 'A smaller share of the voltage drops across a smaller $R_2$, and it lets more current through.', de: 'An einem kleineren $R_2$ fällt ein kleinerer Teil der Spannung ab, und es lässt mehr Strom durch.' },
+    solution: { en: 'The current rises; $U_2$ falls and $U_1$ rises.', de: 'Der Strom steigt; $U_2$ sinkt und $U_1$ steigt.' },
+  }),
+  ldr: (d) => ({
+    question: {
+      en: 'Dusk falls, and the LDR’s resistance grows to four times. Does each quantity rise, fall or stay?',
+      de: 'Es dämmert, und der Widerstand des LDR wächst auf das Vierfache. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'R1', set: { r: engine(ohms(4 * d.r1)) } }],
+    hint: { en: 'A larger share of the voltage drops across a larger $R_1$, and it lets less current through.', de: 'An einem größeren $R_1$ fällt ein größerer Teil der Spannung ab, und es lässt weniger Strom durch.' },
+    solution: { en: 'The current falls; $U_1$ rises and $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt und $U_2$ sinkt.' },
+  }),
+  loaded: () => ({
+    question: {
+      en: 'The device $R_L$ is unplugged. Does each quantity rise, fall or stay?',
+      de: 'Das Gerät $R_L$ wird abgesteckt. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'RL', remove: true }],
+    hint: {
+      en: 'Without $R_L$ the lower part is $R_2$ alone, larger than $R_2$ and $R_L$ in parallel.',
+      de: 'Ohne $R_L$ ist der untere Teil $R_2$ allein, größer als $R_2$ und $R_L$ parallel.',
+    },
+    solution: { en: 'The current falls; $U_2$ rises back to the unloaded value, and $U_1$ falls.', de: 'Der Strom sinkt; $U_2$ steigt auf den unbelasteten Wert, und $U_1$ sinkt.' },
+  }),
+  level: (d) => ({
+    question: {
+      en: 'For a safer margin, $R_1$ is swapped for one twice as large. Does each quantity rise, fall or stay?',
+      de: 'Für mehr Reserve wird $R_1$ gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?',
+    },
+    changes: [{ part: 'R1', set: { r: engine(ohms(2 * d.r1)) } }],
+    hint: { en: 'A larger share of the $5\\,\\mathrm{V}$ drops across a larger $R_1$.', de: 'An einem größeren $R_1$ fällt ein größerer Teil der $5\\,\\mathrm{V}$ ab.' },
+    solution: { en: 'The current falls; $U_1$ rises and the signal $U_2$ falls.', de: 'Der Strom sinkt; $U_1$ steigt, und das Signal $U_2$ sinkt.' },
+  }),
+};
 
 /** What the task gives: both resistors, or the output voltage and the upper resistor. */
 export const GIVEN: Variant[] = [
@@ -173,7 +133,7 @@ export const outputOf = (d: Divider) => significant((d.u * lower(d)) / (d.r1 + l
 export function drawDivider(random: Random, scenario: Scenario, given: string): Divider & { exact: { r2: string } } {
   return drawUntil(
     () => {
-      const d = scenario.draw(random);
+      const d = DRAWS[scenario.id](random);
       if (given !== 'output') return { ...d, exact: { r2: engine(ohms(d.r2)) } };
       // The output is given to a tenth of a volt; the lower resistor is what gives exactly that.
       const u2 = significant(Math.round(outputOf(d) * 10) / 10, 12);
@@ -322,7 +282,7 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
   const around = frameAround(circuit.elements, members, FRAME_KIT, '', []);
   const [laid] = frameLayouts([around], circuit.elements, FRAME_KIT);
   const inside = circuit.elements.filter((e) => members.includes(e.id));
-  const tendency = scenario.tendency(d);
+  const tendency = TENDENCIES[scenario.id](d);
   const resistorsText = say(
     (v) => `$R_1 = ${v.r1}$, $R_2 = ${v.r2}$${d.rl ? `, $R_L = ${v.rl}$` : ''}`,
     (v) => `$R_1 = ${v.r1}$, $R_2 = ${v.r2}$${d.rl ? `, $R_L = ${v.rl}$` : ''}`,

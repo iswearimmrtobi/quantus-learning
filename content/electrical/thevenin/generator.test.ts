@@ -8,7 +8,8 @@ import { checkOrder } from '@app/worksheet/answers';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Station } from '@app/worksheet/model';
 import { drawnAndSolved, expectAllOnPhone } from '@app/test/family-tests';
-import { drawValues, GIVEN, SCENARIOS, THEVENIN } from './generator';
+import { drawValues, GIVEN, THEVENIN } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 

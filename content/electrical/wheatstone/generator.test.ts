@@ -5,7 +5,8 @@ import { check, curveAt, solveChanged, tendencies, valueOf } from '@app/check';
 import { Random } from '@sdk/random';
 import { loadEngineForTests } from '@app/test/engine';
 import { drawnAndSolved, expectAllOnPhone, magnitude } from '@app/test/family-tests';
-import { balancingValue, bridgeFor, bridgeVoltage, GIVEN, SCENARIOS, SOURCE, WHEATSTONE } from './generator';
+import { balancingValue, bridgeFor, bridgeVoltage, GIVEN, SOURCE, WHEATSTONE } from './generator';
+import SCENARIOS from './scenarios';
 
 beforeAll(loadEngineForTests);
 
