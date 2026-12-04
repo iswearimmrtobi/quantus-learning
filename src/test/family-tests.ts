@@ -1,4 +1,6 @@
 import { makeSheet } from '../worksheet/sheet';
+import { text } from '@sdk/text';
+import { plainValue } from '../kinds/core/numbers';
 import { expect } from 'vitest';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
@@ -35,7 +37,7 @@ export async function expectGivenValuesOfCircuit(
   if (station?.check.type !== 'assign') throw new Error('No A5 station "given".');
   for (const item of station.check.items) {
     const value = await quantityOf(item.answers[0], solution, elements);
-    const text = typeof item.value === 'string' ? item.value : item.value.en;
+    const text = plainValue(item.value);
     expect(value?.result, `${text} as ${item.answers[0]}`).toBeTruthy();
     const ratio = await api.evaluate(`\\frac{${text}}{${value!.result}}`);
     expect(Number(ratio.value), `${text} as ${item.answers[0]}`).toBeCloseTo(1, 9);
@@ -61,7 +63,7 @@ async function statedValues(text: string): Promise<string[]> {
  * or a task states (a rating plate as both of its values). Any other part is open, drawn blank.
  */
 export async function expectDrawnValuesStated(worksheet: Worksheet) {
-  const stated = await statedValues([worksheet.scenario.en, ...worksheet.parts.flatMap((part) => (part.task ? [part.task.en] : []))].join(' '));
+  const stated = await statedValues([worksheet.scenario, ...worksheet.parts.flatMap((part) => (part.task ? [part.task] : []))].map((t) => text(t, 'en')).join(' '));
   for (const part of withRightModels(worksheet)) {
     if (worksheet.figure!.open?.includes(part.id)) continue;
     for (const field of DRAWN_FIELDS) {
@@ -107,7 +109,7 @@ export function drawnCopy(circuit: EditorElement[], frames: WorksheetFrame[], re
   const ids = new Map(circuit.map((e) => [e.id, e.kind === 'wire' ? e.id : rename(e.id)]));
   return {
     elements: circuit.map(moved),
-    frames: frames.map((f) => ({ id: f.id, label: f.label.de ?? f.label.en, members: f.members.map((id) => ids.get(id) ?? id), terminals: [] })),
+    frames: frames.map((f) => ({ id: f.id, label: text(f.label, 'de'), members: f.members.map((id) => ids.get(id) ?? id), terminals: [] })),
   };
 }
 
@@ -119,7 +121,7 @@ export async function expectLevelsRight(worksheet: Worksheet) {
   const stations = slotsOf(layOut(worksheet, 'desktop', viewOf(3))).flatMap((slot) => (slot.station ? [slot.station] : []));
   for (const { check } of stations) {
     if (check.type === 'given') {
-      const lines = check.items.map((item) => `${item.names[0]} = ${typeof item.value === 'string' ? item.value : item.value.en}`);
+      const lines = check.items.map((item) => `${item.names[0]} = ${plainValue(item.value)}`);
       expect(await checkGiven(check.items, lines), lines.join('; ')).toMatchObject({ kind: 'right' });
     } else if (check.type === 'asked') {
       expect(judgeAsked(check.quantities, check.quantities.map((q) => `${namesOf(q)[0]} = ?`))).toMatchObject({ kind: 'right' });

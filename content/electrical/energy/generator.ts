@@ -1,7 +1,7 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, num, significant, stepped, volts, watts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -20,16 +20,16 @@ interface Use {
   /** The hours it runs in the period. */
   hours: number;
   /** How the text says it runs. */
-  text: Localized;
+  text: Both;
   /** The period: in English as "in …" ends a question (a year, one charge), in German the whole phrase (in einem Jahr, im Winter). */
-  period: Localized;
+  period: Both;
 }
 
 export interface Scenario {
   id: string;
-  setting: Localized;
-  source: Localized;
-  device: Localized;
+  setting: Both;
+  source: Both;
+  device: Both;
   /** The load the figure's resistor stands for, as subject and as object. */
   names: Record<Language, { subject: string; object: string }>;
   u: number[];
@@ -49,7 +49,7 @@ export interface Scenario {
    * Its load is a heating element, whose resistance stays when the voltage changes, named here:
    * its resistance, and what a lower voltage or another resistance does to the power, are asked.
    */
-  heating?: Localized;
+  heating?: Both;
 }
 
 const hoursText = (hours: number, language: Language) => `${num(hours, language)}\\,\\mathrm{h}`;
@@ -299,7 +299,7 @@ export const lastsOf = (d: Drawn) => `\\frac{${storedText(d.wh!)}}{${d.exactP}}`
 /** A price per kWh as a text writes it: `0{,}35\,€/kWh`. */
 const priceText = (price: number, language: Language) => `${num(price, language)}\\,\\text{€}/\\mathrm{kWh}`;
 
-function scenarioText(scenario: Scenario, d: Drawn, given: string): Localized {
+function scenarioText(scenario: Scenario, d: Drawn, given: string): Both {
   const say = writer({ u: volts(d.u), p: watts(d.p), i: amperes(d.i) });
   const { en, de } = scenario.names;
   const known =
@@ -477,7 +477,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Worksh
   };
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     {
       en: `Calculate the ${given === 'power' ? 'current' : 'power'}${heating ? ' and the resistance of the heating element' : ''}.`,
       de: `Berechnen Sie ${given === 'power' ? 'den Strom' : 'die Leistung'}${heating ? ' und den Widerstand des Heizelements' : ''}.`,

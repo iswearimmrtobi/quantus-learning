@@ -1,4 +1,5 @@
 import { makeSheet } from '@app/worksheet/sheet';
+import { text } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { expectedOf, solveChanged, tendencies, valueOf } from '@app/check';
@@ -41,7 +42,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B2 given %s', (given) => {
       if (!rating || rating.check.type !== 'component') continue;
       const right = rightComponent(rating.check)!;
       const i = await magnitude(valueOf(solution, DEVICE, 'current'), 'A');
-      if (rating.check.options[0].label.en.includes('Wh')) expect(right.value, seed).toBeGreaterThan(0);
+      if (text(rating.check.options[0].label, 'en').includes('Wh')) expect(right.value, seed).toBeGreaterThan(0);
       else expect(right.value, seed).toBeGreaterThanOrEqual(i);
     }
   });

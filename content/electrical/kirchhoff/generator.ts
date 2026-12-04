@@ -2,7 +2,7 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { ladder, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -23,7 +23,7 @@ interface Range {
 }
 
 interface Source {
-  name: Localized;
+  name: Both;
   /** Its German article, and the pronoun for it: a battery is `die`, a solar panel `das`. */
   neuter?: boolean;
   /** Source voltage, volts, in steps of `step`. */
@@ -34,9 +34,9 @@ interface Source {
 
 export interface Scenario {
   id: string;
-  setting: Localized;
+  setting: Both;
   sources: [Source, Source];
-  load: { name: Localized; r: Range };
+  load: { name: Both; r: Range };
 }
 
 const source = (en: string, de: string, u: [number, number, number], r: [number, number], neuter = false): Source => ({
@@ -203,7 +203,7 @@ function circuitOf(drawn: Drawn) {
   ]);
 }
 
-const both = (text: string): Localized => ({ en: text, de: text });
+const both = (text: string): Both => ({ en: text, de: text });
 
 /** The marking stations: junctions, loops, arrows, then the signs of a junction rule and a loop rule. */
 function marking(random: Random): Station[] {
@@ -432,7 +432,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
         (v) => `, the ${s2.name.en} $U_{q2} = ${v.u2}$ and $R_2 = ${v.r2}$; the ${scenario.load.name.en} is $R_3 = ${v.r3}$.`,
         (v) => `, ${the(s2)} $U_{q2} = ${v.u2}$ und $R_2 = ${v.r2}$; der Verbraucher (${scenario.load.name.de}) ist $R_3 = ${v.r3}$.`,
       );
-  const text: Localized = { en: `${scenario.setting.en} ${first.en}${second.en}`, de: `${scenario.setting.de} ${first.de}${second.de}` };
+  const text: Both = { en: `${scenario.setting.en} ${first.en}${second.en}`, de: `${scenario.setting.de} ${first.de}${second.de}` };
   const delivers = drawn.i2 > 0;
   // The second source in German, by its gender: `sie` for a battery, `es` for a power supply.
   const it = s2.neuter ? { Sie: 'Es', sie: 'es', ihrem: 'seinem', ihren: 'seinen' } : { Sie: 'Sie', sie: 'sie', ihrem: 'ihrem', ihren: 'ihren' };
@@ -536,7 +536,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       ];
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Mark the junctions and the loops, and draw the reference arrows.', de: 'Markieren Sie die Knoten und die Maschen, und zeichnen Sie die Zählpfeile ein.' },
     { en: 'Set up the junction and loop rules.', de: 'Stellen Sie die Knoten- und Maschenregeln auf.' },
     terminal
@@ -610,7 +610,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
 }
 
 /** The scenario's name as a frame's label: “Charged battery”. */
-const capitalized = (name: Localized): Localized => ({ en: name.en.charAt(0).toUpperCase() + name.en.slice(1), de: name.de.charAt(0).toUpperCase() + name.de.slice(1) });
+const capitalized = (name: Both): Both => ({ en: name.en.charAt(0).toUpperCase() + name.en.slice(1), de: name.de.charAt(0).toUpperCase() + name.de.slice(1) });
 
 /** A source feeding two resistors in parallel, for the card on the junction rule. */
 const JUNCTION: EditorElement[] = [

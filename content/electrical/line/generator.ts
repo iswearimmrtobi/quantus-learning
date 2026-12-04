@@ -2,7 +2,7 @@ import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawUntil, engine, num, ohms, significant, stepped, volts, watts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -27,9 +27,9 @@ type Metal = keyof typeof METALS;
 
 export interface Scenario {
   id: string;
-  setting: Localized;
-  source: Localized;
-  load: Localized;
+  setting: Both;
+  source: Both;
+  load: Both;
   /** The load, and its rating: watts at the supply voltage. */
   loadName: Record<Language, string>;
   u: number[];
@@ -358,8 +358,8 @@ function modelStation(random: Random, d: Drawn): Station {
 }
 
 /** A5: the supply and the load's rating, the cable's length (unless measured) and cross-section, a core as measured. */
-function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p' | 'n', string>) => string, de: (v: Record<'u' | 'p' | 'n', string>) => string) => Localized): Given[] {
-  const both = (text: (language: Language) => string): Localized => ({ en: text('en'), de: text('de') });
+function givenOf(d: Drawn, measured: boolean, say: (en: (v: Record<'u' | 'p' | 'n', string>) => string, de: (v: Record<'u' | 'p' | 'n', string>) => string) => Both): Given[] {
+  const both = (text: (language: Language) => string): Both => ({ en: text('en'), de: text('de') });
   return [
     d.ri ? { id: 'U', symbol: 'U_q', names: ['U_q', 'U_0', 'U'], value: say((v) => v.u, (v) => v.u) } : { id: 'U', symbol: 'U', value: say((v) => v.u, (v) => v.u) },
     ...(d.rated ? [{ id: 'UN', symbol: 'U_N', value: say((v) => v.n, (v) => v.n) }] : []),
@@ -405,7 +405,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         (v) => `${capital(scenario.loadName.de)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
       );
   const measured = given === 'measured';
-  const both = (text: string): Localized => ({ en: text, de: text });
+  const both = (text: string): Both => ({ en: text, de: text });
   // With a real battery, its inner resistance takes its share too.
   const currentFormula = d.ri ? '$I = \\frac{U_q}{R_i + 2R + R_L}$' : '$I = \\frac{U}{2R + R_L}$';
   const loadFormula = d.ri ? 'U_L = U_q - (R_i + 2R) \\cdot I' : 'U_L = U - 2R \\cdot I';
@@ -508,7 +508,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
 
   const coreRho = rhoAt(d.metal, d.temp);
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Draw the cable’s model.', de: 'Zeichnen Sie das Ersatzschaltbild des Kabels.' },
     measured
       ? { en: 'Calculate the current, the voltage at the load and the cable’s length.', de: 'Berechnen Sie den Strom, die Spannung an der Last und die Länge des Kabels.' }

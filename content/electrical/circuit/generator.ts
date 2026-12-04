@@ -2,7 +2,7 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { bridged, loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, PLACEHOLDER } from '../common';
@@ -18,9 +18,9 @@ import { writer } from '../text';
 
 interface Scenario {
   id: string;
-  setting: Localized;
-  source: Localized;
-  device: Localized;
+  setting: Both;
+  source: Both;
+  device: Both;
   /** Voltages of the source, volts. */
   u: number[];
   /** The current measured, amperes: from, to, step. */

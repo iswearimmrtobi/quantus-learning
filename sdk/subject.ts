@@ -1,6 +1,6 @@
 import type { ExamGenerator } from '@sdk/exam';
 import type { WorksheetGenerator } from '@sdk/model';
-import type { Localized } from '@sdk/text';
+import { LANGUAGES, type Language, type Localized } from '@sdk/text';
 
 /**
  * A subject: a start page of its own under a tab, with its Einführung, its task families (mapped
@@ -12,6 +12,11 @@ export interface Subject {
   /** The pack's version, raised with every release of its lessons (for its manifest and debug mode). */
   version: string;
   title: Localized;
+  /**
+   * The languages its texts are written in, and its lessons' unless one says otherwise; both if
+   * not given. A text is shown in the other language where it lacks the learner's.
+   */
+  languages?: Language[];
   /** A line or two under the title on its start page: what the subject covers. */
   intro: Localized;
   introduction: WorksheetGenerator[];
@@ -33,6 +38,10 @@ export interface Subject {
   /** Still being made: its tab, and links to it, only with the test tools on. */
   debugOnly?: boolean;
 }
+
+/** The languages `lesson` (a lesson or exam of `subject`) is written in: its own, else the subject's, else both. */
+export const languagesOf = (subject: Pick<Subject, 'languages'>, lesson?: { languages?: Language[] }): readonly Language[] =>
+  lesson?.languages ?? subject.languages ?? LANGUAGES;
 
 /** A level as a subject names it, and what it asks of the learner. */
 export interface LevelText {

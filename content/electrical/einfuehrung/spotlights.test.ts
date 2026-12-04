@@ -8,12 +8,10 @@ describe.each(INTRODUCTION.map((l) => [l.id, l] as const))('%s spotlights', (_, 
   const worksheet = makeSheet(lesson, 'spots', lesson.given[0].id);
   const ids = slotsOf(layOut(worksheet, 'desktop', viewOf(worksheet.level!))).map((slot) => slot.id);
 
-  it('light up stations the sheet shows, each with something to say in both languages', () => {
+  it('light up stations the sheet shows', () => {
+    // What they say is in the lesson's languages: src/test/languages.test.ts.
     expect(Object.keys(worksheet.spotlights ?? {}).length).toBeGreaterThan(0);
-    for (const [id, spotlights] of Object.entries(worksheet.spotlights ?? {})) {
-      expect(ids, id).toContain(id);
-      for (const { text } of spotlights) expect(text.en.trim() && text.de?.trim(), id).toBeTruthy();
-    }
+    for (const id of Object.keys(worksheet.spotlights ?? {})) expect(ids, id).toContain(id);
   });
 
   it('point to the next station only once the open one is done', () => {

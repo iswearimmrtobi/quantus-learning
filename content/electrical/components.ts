@@ -1,5 +1,5 @@
 import { num } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { Hint, Station } from '@sdk/model';
 
 /** Real ratings one can buy, in the order of size: what A21 offers to choose from. */
@@ -32,21 +32,21 @@ export function around(ratings: number[], need: number, count = 5): number[] {
 }
 
 /** A rating with its unit as a label, LaTeX, with the decimal comma in German. */
-export const ratingLabel = (value: number, unit: string): Localized => ({ en: `${num(value, 'en')}\\,\\mathrm{${unit}}`, de: `${num(value, 'de')}\\,\\mathrm{${unit}}` });
+export const ratingLabel = (value: number, unit: string): Both => ({ en: `${num(value, 'en')}\\,\\mathrm{${unit}}`, de: `${num(value, 'de')}\\,\\mathrm{${unit}}` });
 
 interface Options {
   id: string;
-  title: Localized;
-  question: Localized;
+  title: Both;
+  question: Both;
   /** The ratings to choose among, and the least one that does: the smallest of those is right. */
   ratings: number[];
   need: number;
   /** The largest that may be taken, if one may be too large. */
   most?: number;
   unit: string;
-  why: { low: Localized; high: Localized; best?: Localized };
+  why: { low: Both; high: Both; best?: Both };
   hints: [Hint, Hint, Hint];
-  solution: Localized;
+  solution: Both;
   cards?: string[];
   after?: string[];
 }

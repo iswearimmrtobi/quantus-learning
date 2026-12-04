@@ -21,15 +21,9 @@ describe('subjects', () => {
     }
   });
 
-  it('name each of the four levels and what it asks, in English and German', () => {
-    for (const subject of SUBJECTS) {
-      expect(subject.levels, subject.id).toHaveLength(4);
-      for (const level of subject.levels)
-        for (const text of [level.name, level.meaning]) {
-          expect(text.en?.trim(), subject.id).toBeTruthy();
-          expect(text.de?.trim(), subject.id).toBeTruthy();
-        }
-    }
+  it('name each of the four levels and what it asks', () => {
+    // In the subject's languages: src/test/languages.test.ts.
+    for (const subject of SUBJECTS) expect(subject.levels, subject.id).toHaveLength(4);
   });
 });
 

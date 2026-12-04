@@ -1,7 +1,7 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -16,17 +16,17 @@ import { writer } from '../text';
  */
 
 interface Device {
-  name: Localized;
+  name: Both;
   /** Power from the rating plate, watts. */
   p: number;
 }
 
 export interface Scenario {
   id: string;
-  setting: Localized;
-  source: Localized;
+  setting: Both;
+  source: Both;
   /** The frame around all the devices. */
-  loads: Localized;
+  loads: Both;
   u: number;
   /** The fuse's rating, amperes. */
   fuse: number;
@@ -160,7 +160,7 @@ export function drawDevices(random: Random, scenario: Scenario, given: string): 
 const named = (d: Drawn['devices'][number], language: 'en' | 'de', withPower: boolean) =>
   `${d.name[language]} ($${d.symbol}$${withPower ? `, $${tex(watts(d.p), language)}$` : ''})`;
 
-function scenarioText(scenario: Scenario, drawn: Drawn, given: string): Localized {
+function scenarioText(scenario: Scenario, drawn: Drawn, given: string): Both {
   const say = writer({ u: volts(scenario.u), i: amperes(drawn.i) });
   const list = (language: 'en' | 'de') => {
     const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
@@ -184,7 +184,7 @@ const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
 
 /** A5: the supply, each known device's power, and the total current where a clamp meter shows it. */
 function givenOf(scenario: Scenario, drawn: Drawn, given: string): Given[] {
-  const both = (f: (language: 'en' | 'de') => string): Localized => ({ en: f('en'), de: f('de') });
+  const both = (f: (language: 'en' | 'de') => string): Both => ({ en: f('en'), de: f('de') });
   const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
   return [
     { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.u), language)) },
@@ -211,7 +211,7 @@ function askedOf(drawn: Drawn, given: string): Named[] {
 
 /** The value stations as the variant asks. */
 function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[] {
-  const both = (text: string): Localized => ({ en: text, de: text });
+  const both = (text: string): Both => ({ en: text, de: text });
   const sum = (f: (d: Drawn['devices'][number]) => string, list = drawn.devices) => list.map(f).join(' + ');
   if (given === 'total') {
     const last = drawn.devices[drawn.devices.length - 1];
@@ -326,7 +326,7 @@ export function parallelSheet(random: Random, given: string, scenario: Scenario,
   const known = writer({ u: volts(u) });
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     given === 'total'
       ? { en: 'Calculate the current and the power of the unknown device.', de: 'Berechnen Sie Strom und Leistung des unbekannten Geräts.' }
       : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },

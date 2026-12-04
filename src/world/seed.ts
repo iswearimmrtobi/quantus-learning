@@ -1,4 +1,5 @@
 import type { Subject } from '../subjects';
+import { text } from '@sdk/text';
 import type { WorldInput } from './layout';
 
 /**
@@ -7,7 +8,7 @@ import type { WorldInput } from './layout';
  * or moved gives another.
  */
 export const worldSeed = (subject: Pick<Subject, 'id' | 'worksheets' | 'exams'>) =>
-  [subject.id, ...subject.worksheets.map((w) => `${w.family}:${w.title.en}`), ...subject.exams.map((e) => `exam:${e.id}`)].join('|');
+  [subject.id, ...subject.worksheets.map((w) => `${w.family}:${text(w.title, 'en')}`), ...subject.exams.map((e) => `exam:${e.id}`)].join('|');
 
 /** What the world of `subject` is made from. */
 export const worldInput = (subject: Pick<Subject, 'id' | 'worksheets' | 'exams' | 'milestones' | 'buildsOn'>): WorldInput => ({

@@ -1,7 +1,7 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -17,11 +17,11 @@ import { capital, writer, type Language } from '../text';
 interface Scenario {
   id: string;
   /** The frames' labels: the source and the load. */
-  source: Localized;
-  device: Localized;
+  source: Both;
+  device: Both;
   /** How the text names the load, with its article: as subject, as object, and where a voltage is (“across …”, „an …“). */
   names: Record<Language, { device: string; object: string; at: string }>;
-  setting: Localized;
+  setting: Both;
   /** Voltages it may run at, volts. */
   u: number[];
   /** The current it draws, amperes: from, to, step. */
@@ -120,7 +120,7 @@ function drawValues(random: Random, scenario: Scenario, given: string): Values {
 type Say = ReturnType<typeof writer<'u' | 'i' | 'r'>>;
 
 /** What happens, and the two values the task gives. */
-function scenarioText(scenario: Scenario, given: string, say: Say): Localized {
+function scenarioText(scenario: Scenario, given: string, say: Say): Both {
   const { en, de } = scenario.names;
   switch (given) {
     case 'ur':
@@ -184,7 +184,7 @@ function givenStation(given: string, say: Say): Station {
 /** A10: the quantity asked, from the two given, with the hints for the way there. */
 function calculation(asked: Quantity, scenario: Scenario, say: Say): Station {
   const { en, de } = scenario.names;
-  const ways: Record<Quantity, { title: Localized; question: Localized; formula: string; solution: Localized }> = {
+  const ways: Record<Quantity, { title: Both; question: Both; formula: string; solution: Both }> = {
     resistance: {
       title: { en: 'Resistance $\\sym{r}$', de: 'Widerstand $\\sym{r}$' },
       question: { en: `What resistance does ${en.device} have?`, de: `Welchen Widerstand hat ${de.device}?` },
@@ -252,14 +252,14 @@ export function makeOhm(random: Random, given: string): Worksheet {
   const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(values.u)) }, { id: 'source' }), part({ id: DEVICE, kind: 'resistor', r: values.exactR }, { id: 'device' }));
   const [source, device] = ['source', 'device'].map((id) => circuit.frames.find((f) => f.id === id)!);
   const lower = significant(values.u * 0.8, 3);
-  const names: Record<Quantity, Localized> = {
+  const names: Record<Quantity, Both> = {
     voltage: { en: `the voltage ${en.at}`, de: `die Spannung ${de.at}` },
     current: { en: `the current through ${en.object}`, de: `den Strom durch ${de.object}` },
     resistance: { en: `the resistance of ${en.object}`, de: 'den Widerstand' },
   };
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Name what is given and what is asked, with symbols.', de: 'Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.' },
     { en: `Calculate ${names[asked].en}.`, de: `Berechnen Sie ${names[asked].de}.` },
   ];

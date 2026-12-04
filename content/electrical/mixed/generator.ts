@@ -1,7 +1,7 @@
 import { loop, network, parallel, part, partsOf, resistance, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, E12, engine, ohms, seriesValues, stepped, tex, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -19,7 +19,7 @@ type Shape = 'mixed' | 'ladder';
 
 interface Scenario {
   id: string;
-  setting: Localized;
+  setting: Both;
   shape: Shape;
   /** How many resistors, at least and at most; a ladder counts its rungs. */
   count: [number, number];
@@ -163,7 +163,7 @@ function circuitOf(drawn: Drawn, given: string) {
   return loop(supply, drawn.net);
 }
 
-const both = (text: string): Localized => ({ en: text, de: text });
+const both = (text: string): Both => ({ en: text, de: text });
 
 export function makeMixed(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
@@ -177,12 +177,12 @@ export function makeMixed(random: Random, given: string): Worksheet {
     (v) => (current ? `A lab supply holds the current at $I = ${v.i}$.` : `The supply gives $U = ${v.u}$.`),
     (v) => (current ? `Ein Labornetzteil hält den Strom konstant auf $I = ${v.i}$.` : `Die Versorgung liefert $U = ${v.u}$.`),
   );
-  const text: Localized = {
+  const text: Both = {
     en: `${scenario.setting.en} The resistors: ${list('en')}. ${supply.en}`,
     de: `${scenario.setting.de} Die Widerstände: ${list('de')}. ${supply.de}`,
   };
   const broken = drawn.breakable;
-  const inBoth = (f: (language: 'en' | 'de') => string): Localized => ({ en: f('en'), de: f('de') });
+  const inBoth = (f: (language: 'en' | 'de') => string): Both => ({ en: f('en'), de: f('de') });
   // A5: each resistor and the supply's voltage or current; A28: the equivalent resistance and what the supply leaves open.
   const values: Given[] = [
     ...ids.map((id) => ({ id, symbol: `R_{${id.slice(1)}}`, value: inBoth((language) => tex(ohms(drawn.values[id]), language)) })),
@@ -289,7 +289,7 @@ export function makeMixed(random: Random, given: string): Worksheet {
   };
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Reduce the network step by step and give its equivalent resistance.', de: 'Fassen Sie das Netzwerk schrittweise zusammen, und geben Sie seinen Ersatzwiderstand an.' },
     current
       ? { en: 'Calculate the supply voltage, then U, I and P of every resistor.', de: 'Berechnen Sie die Versorgungsspannung, dann U, I und P jedes Widerstands.' }

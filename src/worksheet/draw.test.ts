@@ -1,4 +1,5 @@
 import { makeSheet } from './sheet';
+import { text } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
 import { checkDrawing } from '../check';
@@ -26,7 +27,7 @@ function copied(names: Record<string, string>): DrawnCircuit {
   });
   return {
     elements: wanted.circuit.map(moved),
-    frames: wanted.frames.map((f) => ({ id: f.id, label: f.label.de ?? f.label.en, members: f.members.map(rename), terminals: [] })),
+    frames: wanted.frames.map((f) => ({ id: f.id, label: text(f.label, 'de'), members: f.members.map(rename), terminals: [] })),
   };
 }
 

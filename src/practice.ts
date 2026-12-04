@@ -1,4 +1,5 @@
 import type { Random } from '@sdk/random';
+import { text } from '@sdk/text';
 import type { Station, Worksheet, WorksheetGenerator } from './worksheet/model';
 
 /** The lesson id of the "Gemischte Übung". */
@@ -48,7 +49,7 @@ export function practiceSheet(worksheet: Worksheet, random: Random): Worksheet {
   const only = (stations: Station[]) => stations.filter((s) => kept.has(s.id));
   return {
     ...worksheet,
-    title: { en: `Mixed practice: ${worksheet.title.en}`, de: `Gemischte Übung: ${worksheet.title.de ?? worksheet.title.en}` },
+    title: { en: `Mixed practice: ${text(worksheet.title, 'en')}`, de: `Gemischte Übung: ${text(worksheet.title, 'de')}` },
     parts: worksheet.parts.map((part) => ({ ...part, stations: only(part.stations) })).filter((part) => part.stations.length),
     further: only(worksheet.further),
   };

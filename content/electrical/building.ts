@@ -1,13 +1,13 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { ChoiceOption, Hint, Plot, Requirement, Slider, Station, ValueCheck } from '@sdk/model';
 
 /** What the stations that work with the circuit (A15, A19) share across the families. */
 
 interface Build {
   id: string;
-  title: Localized;
-  question: Localized;
+  title: Both;
+  question: Both;
   /** The parts the task gives, placed where the figure has them, without wires. */
   start: EditorElement[];
   palette: EditorKind[];
@@ -15,14 +15,14 @@ interface Build {
   /** A circuit that meets them: the figure's, mostly. */
   example: EditorElement[];
   hints: [Hint, Hint, Hint];
-  solution: Localized;
+  solution: Both;
   cards?: string[];
   after?: string[];
   /**
    * Offered where the editor is not (design/exercise-types.md § F): the circuit that meets the
    * requirements chosen among small pictures (A1).
    */
-  choose: { question: Localized; options: ChoiceOption[] };
+  choose: { question: Both; options: ChoiceOption[] };
 }
 
 /** The parts of a circuit without its wires: what a learner gets to wire up. */
@@ -55,15 +55,15 @@ export function buildStation(o: Build): Station {
 
 interface Explore {
   id: string;
-  title: Localized;
-  question: Localized;
+  title: Both;
+  question: Both;
   slider: Slider;
   plot: Plot;
   /** What is asked once the learner has explored: a value read off. */
   check: ValueCheck;
   placeholder?: string;
   hints: [Hint, Hint, Hint];
-  solution: Localized;
+  solution: Both;
   cards?: string[];
   after?: string[];
 }

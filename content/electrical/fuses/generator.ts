@@ -1,7 +1,7 @@
 import { loop, parallel, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { ChoiceOption, InfoCard, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
@@ -17,7 +17,7 @@ import { writer } from '../text';
  */
 
 interface Device {
-  name: Localized;
+  name: Both;
   p: number;
 }
 
@@ -25,9 +25,9 @@ const device = (en: string, de: string, p: number): Device => ({ name: { en, de 
 
 interface Scenario {
   id: 'kitchen' | 'short' | 'workshop' | 'rcd';
-  setting: Localized;
-  source: Localized;
-  loads: Localized;
+  setting: Both;
+  source: Both;
+  loads: Both;
   devices: Device[];
   /** How many devices run. */
   count: [number, number];
@@ -151,7 +151,7 @@ const RCD_CARD: InfoCard = {
   formula: 'I_{\\Delta} = I_{\\mathrm{hin}} - I_{\\mathrm{zurück}} \\qquad I_{\\Delta n} = 30\\,\\mathrm{mA}',
 };
 
-const both = (text: string): Localized => ({ en: text, de: text });
+const both = (text: string): Both => ({ en: text, de: text });
 
 /** A5: the mains voltage, each device's power or current measured, the loop resistance of a short circuit. */
 function givenOf(d: Drawn, given: string, short: boolean): Given[] {
@@ -374,7 +374,7 @@ export function makeFuses(random: Random, given: string): Worksheet {
   }
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     scenario.id === 'rcd'
       ? { en: 'Estimate the current through a body, and say why an RCD protects.', de: 'Schätzen Sie den Strom durch einen Körper ab, und begründen Sie, warum ein FI-Schalter schützt.' }
       : scenario.id === 'short'

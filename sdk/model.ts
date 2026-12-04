@@ -3,7 +3,7 @@ import type { Frame } from '@quantus/schematic/frames';
 import type { Check, DrawnCircuit, Named, Plot } from '@sdk/checks';
 import type { Random } from '@sdk/random';
 import type { Device, Level, Spotlight } from '@sdk/subject';
-import type { Localized } from '@sdk/text';
+import type { Language, Localized } from '@sdk/text';
 
 /**
  * A worksheet (design/layout.md): one task family's scenario, perhaps on a figure, its parts a),
@@ -74,6 +74,8 @@ export interface WorksheetGenerator {
   title: Localized;
   /** One line on what the lesson teaches, for the start page. */
   summary: Localized;
+  /** The languages its texts are written in, if not its subject's (`Subject.languages`). */
+  languages?: Language[];
   /** The choices for "Gegeben"; one is drawn when none is chosen. */
   given: Variant[];
   make(random: Random, given: string): Worksheet;

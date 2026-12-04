@@ -1,4 +1,5 @@
 import { GRID, isIdealWire, type EditorElement, type EditorKind } from '@quantus/circuit/model';
+import { text } from '@sdk/text';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
@@ -53,8 +54,8 @@ export function drawStation(worksheet: Worksheet): Station {
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${figure.drawNote ? ` ${figure.drawNote.en}` : ''}`,
-      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${figure.drawNote ? ` ${figure.drawNote.de}` : ''}`,
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${figure.drawNote ? ` ${text(figure.drawNote, 'en')}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${figure.drawNote ? ` ${text(figure.drawNote, 'de')}` : ''}`,
     },
     check: {
       type: 'draw',

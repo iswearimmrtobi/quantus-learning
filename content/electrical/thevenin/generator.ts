@@ -4,7 +4,7 @@ import type { Point } from '@quantus/schematic/geometry';
 import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import { outOfPlace } from '@sdk/checks';
 import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
@@ -24,10 +24,10 @@ type Values = Record<string, number>;
 
 interface Scenario {
   id: string;
-  setting: Localized;
+  setting: Both;
   /** The frame around the network, and the load's. */
-  network: Localized;
-  load: Localized;
+  network: Both;
+  load: Both;
   draw(random: Random): Values;
   /** The source on the left: a voltage source U, or a current source Iq. */
   source: 'voltage' | 'current';
@@ -432,7 +432,7 @@ export function makeThevenin(random: Random, given: string): Worksheet {
 
   const otherLoad = significant(v[LOAD] * 2, 12);
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Say what can replace the network, seen from A and B.', de: 'Geben Sie an, was das Netz, von A und B aus gesehen, ersetzen kann.' },
     norton
       ? { en: 'Calculate $I_k$ and $R_i$ of the equivalent current source, and the current through the load.', de: 'Berechnen Sie $I_k$ und $R_i$ der Ersatzstromquelle und den Strom durch die Last.' }

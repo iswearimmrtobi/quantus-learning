@@ -1,8 +1,7 @@
 import { tex, type Amount } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both, Language } from '@sdk/text';
 
-/** The languages the worksheets are written in. */
-export type Language = 'en' | 'de';
+export type { Language };
 
 /** Drawn values as one language writes them in a text, LaTeX. */
 export type Written<K extends string> = Record<K, string>;
@@ -14,14 +13,14 @@ export type Written<K extends string> = Record<K, string>;
 export function writer<K extends string>(values: Record<K, Amount>) {
   const of = (language: Language) => Object.fromEntries(Object.entries<Amount>(values).map(([k, a]) => [k, tex(a, language)])) as Written<K>;
   const [en, de] = [of('en'), of('de')];
-  return (english: (v: Written<K>) => string, german: (v: Written<K>) => string): Localized => ({ en: english(en), de: german(de) });
+  return (english: (v: Written<K>) => string, german: (v: Written<K>) => string): Both => ({ en: english(en), de: german(de) });
 }
 
 /** A drawn value as a text in both languages. */
-export const written = (amount: Amount): Localized => ({ en: tex(amount, 'en'), de: tex(amount, 'de') });
+export const written = (amount: Amount): Both => ({ en: tex(amount, 'en'), de: tex(amount, 'de') });
 
 /** The text with its first letter in capitals, as at the start of a sentence. */
 /** Several texts as one, a sentence after the other. */
-export const join = (...texts: Localized[]): Localized => ({ en: texts.map((t) => t.en).join(' '), de: texts.map((t) => t.de).join(' ') });
+export const join = (...texts: Both[]): Both => ({ en: texts.map((t) => t.en).join(' '), de: texts.map((t) => t.de).join(' ') });
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

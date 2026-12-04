@@ -1,5 +1,6 @@
 import type { CircuitValue } from '@quantus/api';
 import type { Localized } from '../../texts';
+import { text } from '@sdk/text';
 
 /** A value as the engine works it out: a LaTeX result, and the number and unit if known. */
 export type Expected = Pick<CircuitValue, 'result' | 'value' | 'unit'>;
@@ -55,7 +56,7 @@ export function typedValue(value: Expected | null): string | null {
 }
 
 /** A value of the text in `language`, LaTeX. */
-export const localValue = (value: string | Localized, language: string) => (typeof value === 'string' ? value : (value[language] ?? value.en));
+export const localValue = (value: string | Localized, language: string) => (typeof value === 'string' ? value : text(value, language));
 
 /** A value of the text as the engine reads it: the English form, with a decimal point. */
-export const plainValue = (value: string | Localized) => (typeof value === 'string' ? value : value.en);
+export const plainValue = (value: string | Localized) => (typeof value === 'string' ? value : (value.en ?? value.de ?? '').replace(/\{,\}/g, '.'));

@@ -4,7 +4,6 @@ import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { checkBuild, curveAt, expectedOf, tendencies, type Context } from '@app/check';
 import { loadEngineForTests } from '@app/test/engine';
-import type { Localized } from '@app/texts';
 import { checkOrder, rightComponent, withRightModels } from '@app/worksheet/answers';
 import { namesOf, type Station } from '@app/worksheet/model';
 import { plainName } from '@app/worksheet/lines';
@@ -12,29 +11,10 @@ import { figureNames } from '@app/worksheet/names';
 import { ELECTRICAL, INTRODUCTION, LESSONS, WORKSHEETS } from './subject';
 import { EXAMS } from './exams/index';
 import { expectDrawnValuesStated, expectLevelsRight } from '@app/test/family-tests';
+import { textsIn } from '@app/test/languages';
 
 beforeAll(loadEngineForTests);
 
-
-/** The texts of a station's check: its options and why they are wrong. */
-const checkTexts = ({ check }: Station): Localized[] => {
-  switch (check.type) {
-    case 'model':
-      return check.options.flatMap((o) => [o.label, ...(o.why ? [o.why] : [])]);
-    case 'assign':
-      return check.items.flatMap((i) => (i.note ? [i.note] : []));
-    case 'choice':
-      return check.options.flatMap((o) => [o.text, ...(o.why ? [o.why] : [])]);
-    case 'component':
-      return [...check.options.map((o) => o.label), check.why.low, check.why.high, ...(check.why.best ? [check.why.best] : [])];
-    case 'order':
-      return check.steps.map((s) => s.text);
-    case 'build':
-      return check.requirements.map((r) => r.text);
-    default:
-      return [];
-  }
-};
 
 /** Every station, with what replaces it on smaller devices. */
 const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [s, ...(s.instead ? stationsOf([s.instead]) : [])]);
@@ -97,8 +77,7 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
 
   it('writes \\sym{key} only for quantities the sheet names', () => {
     const names = figureNames(worksheet);
-    const texts = stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...checkTexts(s)]);
-    for (const text of texts) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
+    for (const text of textsIn(stations)) for (const value of Object.values(text)) for (const [, key] of value.matchAll(/\\sym\{(\w+)\}/g)) expect(names, value).toHaveProperty(key);
   });
 
   it('draws only values the text gives: every other part is open', async () => {
@@ -202,27 +181,14 @@ describe.each(DRAWN)('%s', (_, worksheet) => {
     }
   });
 
-  it('has every text in English and German', () => {
-    const texts: Localized[] = [
-      worksheet.title,
-      worksheet.intro,
-      worksheet.scenario,
-      worksheet.figure!.caption,
-      ...worksheet.figure!.frames.map((f) => f.label),
-      ...worksheet.parts.flatMap((p) => [p.title, ...(p.task ? [p.task] : [])]),
-      ...stations.flatMap((s) => [s.title, s.question, s.solution, ...s.hints.map((h) => h.text), ...(s.caption ? [s.caption] : []), ...checkTexts(s)]),
-      ...worksheet.cards.flatMap((c) => [c.title, ...c.body]),
-    ];
-    for (const text of texts) {
-      expect(text.en.trim(), JSON.stringify(text)).not.toBe('');
-      expect(text.de?.trim(), JSON.stringify(text)).toBeTruthy();
-    }
+  it('writes LaTeX with its backslashes in every text', () => {
+    // Every text is in the lesson's languages: src/test/languages.test.ts.
+    const prose = textsIn(worksheet).flatMap((t) => Object.values(t));
     // LaTeX that kept its backslashes: no `cdot` for `\\cdot`, no form feed for `\\f`, `$` in pairs.
-    const prose = texts.flatMap((t) => [t.en, t.de ?? '']);
     const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
     for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
     for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg|sym)\b/);
-    for (const text of texts.flatMap((t) => [t.en, t.de ?? ''])) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
+    for (const text of prose) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
   });
 });
 
@@ -244,19 +210,14 @@ describe.each(LESSONS.map((g) => [g.id, g] as const))('%s, drawn', (_, generator
       for (const seed of SEEDS) expect(JSON.stringify(makeSheet(generator, seed, id)), seed).toBe(JSON.stringify(makeSheet(generator, seed, id)));
   });
 
-  it('names every variant of what is given in English and German, each once', () => {
+  it('names every variant of what is given once, in plain text', () => {
     expect(generator.given.length).toBeGreaterThan(0);
     expect(new Set(generator.given.map((v) => v.id)).size).toBe(generator.given.length);
-    for (const { label } of generator.given) expect(label.de?.trim() && label.en.trim()).toBeTruthy();
     // A select shows plain text: no LaTeX in a variant's name.
-    for (const { label } of generator.given) expect(label.en + label.de).not.toContain('$');
+    for (const { label } of generator.given) expect(Object.values(label).join(' ')).not.toContain('$');
   });
 });
 
-it('says in one line, in English and German, what each lesson teaches', () => {
-  for (const lesson of LESSONS) {
-    expect(lesson.summary.en.trim(), lesson.id).not.toBe('');
-    expect(lesson.summary.de?.trim(), lesson.id).toBeTruthy();
-    expect(lesson.summary.en.length, lesson.id).toBeLessThanOrEqual(100);
-  }
+it('says in one line what each lesson teaches', () => {
+  for (const lesson of LESSONS) for (const summary of Object.values(lesson.summary)) expect(summary.length, lesson.id).toBeLessThanOrEqual(100);
 });

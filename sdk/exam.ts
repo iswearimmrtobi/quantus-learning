@@ -1,5 +1,5 @@
 import type { Random } from '@sdk/random';
-import type { Localized } from '@sdk/text';
+import type { Language, Localized } from '@sdk/text';
 import { circuitOf, type Station, type Worksheet } from '@sdk/model';
 
 /**
@@ -48,6 +48,8 @@ export interface Carry {
 export interface ExamGenerator {
   id: string;
   title: Localized;
+  /** The languages its texts are written in, if not its subject's (`Subject.languages`). */
+  languages?: Language[];
   families: string[];
   make(random: Random): Exam;
 }

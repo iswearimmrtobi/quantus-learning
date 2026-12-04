@@ -1,4 +1,5 @@
 import { ends, type EditorElement } from '@quantus/circuit/model';
+import { text } from '@sdk/text';
 import { onPath, wirePoints } from '@quantus/schematic/geometry';
 import { circuitOf } from '../figures/circuit/figure';
 import { DRAW_ID, drawStation, frameLabel, type DrawnCircuit } from '../worksheet/draw';
@@ -32,7 +33,7 @@ function earlierDrawing(exam: Exam, from: number, states: (Record<string, Statio
   if (state?.solutionShown) {
     const { check } = drawStation(exam.parts[from].worksheet);
     if (check.type !== 'draw') return null;
-    return { elements: check.circuit, frames: check.frames.map((f) => ({ ...f, label: f.label[language] ?? f.label.en })) };
+    return { elements: check.circuit, frames: check.frames.map((f) => ({ ...f, label: text(f.label, language) })) };
   }
   return startDrawing(exam, from, states, language);
 }

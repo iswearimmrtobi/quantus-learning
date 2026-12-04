@@ -1,4 +1,4 @@
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import { PLACEHOLDER } from '@sdk/values';
 
 export { PLACEHOLDER };
@@ -6,12 +6,12 @@ import type { GivenValue, Named, Station } from '@sdk/model';
 
 /** What the generated worksheets share: the line under the title, the figure's caption, A11. */
 
-export const INTRO: Localized = {
+export const INTRO: Both = {
   en: 'Work it out yourself and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.',
   de: 'Löse die Aufgabe selbst und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
 };
 
-export const CAPTION: Localized = {
+export const CAPTION: Both = {
   en: 'Tap the label of a frame to see what it stands for.',
   de: 'Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.',
 };
@@ -63,9 +63,9 @@ export const askedStation = (quantities: Named[], after: string[] = []): Station
 
 /** A value the text gives (LaTeX, per language where it has a decimal comma) and its quantity. */
 export interface Given extends Named {
-  value: string | Localized;
+  value: string | Both;
   /** The words around it in the text. */
-  note?: Localized;
+  note?: Both;
 }
 
 /** Quantities offered beside the ones given, so the choice on level 1 is a choice. */

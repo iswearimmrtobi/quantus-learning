@@ -3,7 +3,7 @@ import { frameAround, frameLayouts } from '@quantus/schematic/frames';
 import { FRAME_KIT, loop, parallel, part, series, turnedElements } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { Change, ChoiceOption, ModelOption, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
@@ -27,14 +27,14 @@ export interface Divider {
 
 interface Scenario {
   id: string;
-  setting: Localized;
+  setting: Both;
   /** The divider's frame label. */
-  label: Localized;
+  label: Both;
   draw(random: Random): Divider;
   /** Where the output must lie for the scenario to make sense, volts: from, to. */
   output?: [number, number];
   /** A7: what changes, as the change to the circuit and the text that tells it. */
-  tendency(d: Divider): { question: Localized; changes: Change[]; hint: Localized; solution: Localized };
+  tendency(d: Divider): { question: Both; changes: Change[]; hint: Both; solution: Both };
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -237,7 +237,7 @@ function models(random: Random, inside: EditorElement[], frameTerminals: ModelOp
 
 /** The value stations as the variant asks: the output and the current, or the lower resistor. */
 function calculations(d: Divider, given: string): Station[] {
-  const both = (text: string): Localized => ({ en: text, de: text });
+  const both = (text: string): Both => ({ en: text, de: text });
   const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
   const output: Station = {
     id: 'output',
@@ -361,7 +361,7 @@ export function makeDivider(random: Random, given: string): Worksheet {
 
   const stations = calculations(d, given);
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: 'Draw the divider.', de: 'Zeichnen Sie den Teiler.' },
     given === 'output'
       ? { en: 'Calculate the current through $R_1$ and the resistance $R_2$ must have.', de: 'Berechnen Sie den Strom durch $R_1$ und den nötigen Widerstand $R_2$.' }

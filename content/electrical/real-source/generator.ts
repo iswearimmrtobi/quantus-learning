@@ -3,7 +3,7 @@ import { frameLayouts } from '@quantus/schematic/frames';
 import { FRAME_KIT, loop, part, series, turnedElements, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { GivenValue, InfoCard, ModelOption, Named, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -18,8 +18,8 @@ import { capital, writer, type Language } from '../text';
 export interface Scenario {
   id: string;
   /** The frames' labels: the battery and the load. */
-  source: Localized;
-  load: Localized;
+  source: Both;
+  load: Both;
   /**
    * How the text names them, with their article: the battery as subject (`source`) and as object
    * (`object`), what a voltmeter is put to (`at`); the load as subject and object, and where power
@@ -27,7 +27,7 @@ export interface Scenario {
    */
   names: Record<Language, { source: string; object: string; at: string; load: string; loadObject: string; toLoad: string }>;
   /** What happens, before any value. */
-  setting: Localized;
+  setting: Both;
   /** Open-circuit voltages it may have, volts: what a full battery of the kind shows. */
   uq: number[];
   /** Its inner resistance in ohms, and the current the load draws in amperes: from, to, step. */
@@ -864,7 +864,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
   const [laid] = frameLayouts([{ ...battery, label: '' }], circuit.elements, FRAME_KIT);
 
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     { en: `Sketch an equivalent circuit of ${en.object}.`, de: `Skizzieren Sie ein Ersatzschaltbild für ${de.object}.` },
     { en: 'Draw the reference arrows and set up the loop rule.', de: 'Zeichnen Sie die Zählpfeile ein, und stellen Sie die Maschenregel auf.' },
     given === 'source'

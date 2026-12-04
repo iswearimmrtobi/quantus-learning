@@ -1,4 +1,5 @@
 import { makeSheet } from '@app/worksheet/sheet';
+import { text } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
@@ -65,7 +66,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B10 given %s', (given) => {
       expect((await number('V2', 'voltage')) / drawn.u2Value, seed).toBeCloseTo(1, 6);
       if (given === 'terminal') {
         // The voltmeter's reading in the text is the load's voltage exactly.
-        const reading = worksheet.scenario.en.match(/U_\{\\mathrm\{AB\}\} = ([^$]+)\$/)![1];
+        const reading = text(worksheet.scenario, 'en').match(/U_\{\\mathrm\{AB\}\} = ([^$]+)\$/)![1];
         const ratio = await api.evaluate(`\\frac{${reading}}{${valueOf(solution, 'R3', 'voltage')!.result}}`);
         expect(Math.abs(Number(ratio.value)), seed).toBeCloseTo(1, 9);
       }

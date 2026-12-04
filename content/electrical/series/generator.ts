@@ -2,7 +2,7 @@ import type { EditorElement } from '@quantus/circuit/model';
 import { loop, parallel, part, series, type Net } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Worksheet, WorksheetFrame, WorksheetGenerator } from '@sdk/model';
 import { buildStation, withoutWires } from '../building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from '../components';
@@ -35,14 +35,14 @@ export interface Chain {
 
 interface Scenario {
   id: string;
-  setting: Localized;
+  setting: Both;
   /** The supply's frame label. */
-  source: Localized;
+  source: Both;
   /**
    * Frames around parts of the chain: label, members by id. A frame around one part goes on the
    * first, at the top, where its label is clear of the wires.
    */
-  frames: { id: string; label: Localized; members: string[] }[];
+  frames: { id: string; label: Both; members: string[] }[];
   /** A chain of the kind, drawn from the scenario's ranges, with the current it takes. */
   draw(random: Random): Chain;
   /** The current the scenario allows: from, to, and the step a measured current has. */
@@ -54,15 +54,15 @@ interface Scenario {
   /** A7: a change to the chain, given its parts' values as Quantus reads them, and what it asks. */
   tendency(exact: Record<string, string>): Tendency;
   /** A22: what breaks, as the start of a sentence. */
-  breaks: Localized;
+  breaks: Both;
 }
 
 interface Tendency {
-  question: Localized;
+  question: Both;
   changes: Change[];
   quantities: { id: string; symbol: string; part: string; quantity: Quantity }[];
   hints: Station['hints'];
-  solution: Localized;
+  solution: Both;
 }
 
 /** The current a chain takes from its supply. */
@@ -302,7 +302,7 @@ function knownList(c: Chain, scenario: Scenario, given: string, language: string
   return groups.map((g) => `$${g.symbols.join(' = ')} = ${tex(g.link.drop ? volts(g.link.value) : ohms(g.link.value), language)}$`).join(', ');
 }
 
-function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Localized {
+function scenarioText(scenario: Scenario, c: Chain, given: string, say: Say): Both {
   const unknown = c.links.filter((l) => scenario.unknown.includes(l.id));
   const [first, last] = [unknown[0].symbol, unknown[unknown.length - 1].symbol];
   // Where every part is unknown (the lamps of a chain), the text says they are equal instead.
@@ -369,9 +369,9 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
   const measured = c.links.find((l) => l.id === scenario.measured)!;
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
   const sum = resistors.map((l) => l.symbol).join(' + ');
-  const both = (text: string): Localized => ({ en: text, de: text });
+  const both = (text: string): Both => ({ en: text, de: text });
   const subscript = (l: Link) => l.symbol.replace(/^R_/, '');
-  const value = (id: string, title: Localized, question: Localized, part: string, quantity: Quantity, after: string[], hints: Station['hints'], cards: string[]): Station => ({
+  const value = (id: string, title: Both, question: Both, part: string, quantity: Quantity, after: string[], hints: Station['hints'], cards: string[]): Station => ({
     id,
     kind: 'A10',
     title,
@@ -560,7 +560,7 @@ export function makeSeries(random: Random, given: string): Worksheet {
     ...framed.map((f) => ({ ...circuit.frames.find((laid) => laid.id === f.id)!, label: f.label })),
   ];
   const tendency = scenario.tendency(c.exact);
-  const asked: Localized =
+  const asked: Both =
     given === 'current'
       ? { en: `Calculate the voltage across $${unknown.symbol}$ and its resistance.`, de: `Berechnen Sie die Spannung an $${unknown.symbol}$ und seinen Widerstand.` }
       : given === 'voltage'

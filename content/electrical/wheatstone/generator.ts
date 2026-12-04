@@ -1,7 +1,7 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
-import type { Localized } from '@sdk/text';
+import type { Both } from '@sdk/text';
 import type { InfoCard, Station, Variant, Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -17,16 +17,16 @@ import { writer } from '../text';
 
 interface Scenario {
   id: string;
-  setting: Localized;
-  sensor: Localized;
+  setting: Both;
+  sensor: Both;
   /** The sensor as a sentence names it, with its article. */
-  sensorName: Localized;
+  sensorName: Both;
   /** What changes the sensor, and the word for "rises" in a tendency question. */
-  cause: Localized;
+  cause: Both;
   /** The supply, volts, in steps. */
   u: [number, number, number];
   /** The other resistors (R1, R2 adjustable, R3) and the sensor's resistance, drawn together. */
-  draw(random: Random): { fixed: [number, number, number]; sensor: number; changed: number; state: Localized };
+  draw(random: Random): { fixed: [number, number, number]; sensor: number; changed: number; state: Both };
 }
 
 /** A resistance as the engine and the text write it, to three decimals at most. */
@@ -140,7 +140,7 @@ export interface Drawn {
   r4: number;
   /** The sensor's resistance after the change of the tendency question. */
   changed: number;
-  state: Localized;
+  state: Both;
   /** The bridge voltage, volts, left middle against right middle. */
   ud: number;
 }
@@ -181,7 +181,7 @@ export const bridgeVoltage = (d: Drawn) =>
 /** The value of R2 that balances the bridge: R1 R4 / R3. */
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r1)}\\cdot ${r(d.r4)}}{${r(d.r3)}}`;
 
-const both = (text: string): Localized => ({ en: text, de: text });
+const both = (text: string): Both => ({ en: text, de: text });
 
 export function makeWheatstone(random: Random, given: string): Worksheet {
   const scenario = random.pick(SCENARIOS);
@@ -210,7 +210,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
         (v) => `Die Brücke wird mit $U = ${v.u}$ gespeist; $R_1 = ${v.r1}$, $R_2 = ${v.r2}$, $R_3 = ${v.r3}$.`,
       );
   // At balance the sensor's value is what is asked; the text does not give it.
-  const text: Localized = balance
+  const text: Both = balance
     ? { en: `${scenario.setting.en} ${values.en}`, de: `${scenario.setting.de} ${values.de}` }
     : { en: `${scenario.setting.en} ${values.en} ${drawn.state.en}`, de: `${scenario.setting.de} ${values.de} ${drawn.state.de}` };
 
@@ -299,7 +299,7 @@ export function makeWheatstone(random: Random, given: string): Worksheet {
   // A balanced bridge shows no voltage that could sag: it is asked whether the balance holds.
   const sags = random.chance(0.5) && !balance;
   // The sub-tasks as on paper, each under its part.
-  const tasks: Localized[] = [
+  const tasks: Both[] = [
     balance
       ? { en: 'Determine the resistance $R_4$ from the balanced bridge.', de: 'Bestimmen Sie aus dem Abgleich den Widerstand $R_4$.' }
       : { en: 'Calculate the voltage across $R_3$ and the bridge voltage.', de: 'Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.' },

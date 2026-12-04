@@ -1,4 +1,5 @@
 import { makeSheet } from './worksheet/sheet';
+import { text, type Localized } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadProgress, saveProgress, EMPTY_PROGRESS } from './progress';
 import { resetSheets, solvedState, wrongState } from './testing';
@@ -13,7 +14,7 @@ import { layOut, slotsOf, viewOf } from './worksheet/state';
 import { WORKSHEETS } from '../content/electrical/subject';
 import { drawnAndSolved } from './test/family-tests';
 
-const local = (text: { en: string }) => text.en;
+const local = (localized: Localized) => text(localized, 'en');
 
 describe('test tools', () => {
   it('solves A27 with the sheet\'s own circuit and frames, its parts paired with themselves', () => {
@@ -23,7 +24,7 @@ describe('test tools', () => {
     expect(state.verdict).toEqual({ kind: 'right', names: {}, parts: {}, points: {} });
     const drawn = state.answer as DrawnCircuit;
     expect(drawn.elements).toEqual(withRightModels(worksheet));
-    expect(drawn.frames.map((f) => f.label)).toEqual(worksheet.figure!.frames.map((f) => f.label.en));
+    expect(drawn.frames.map((f) => f.label)).toEqual(worksheet.figure!.frames.map((f) => text(f.label, 'en')));
   });
 
   it('enters a wrong value as a try, and leaves the station open', () => {
