@@ -1,8 +1,9 @@
 import { Random } from '../../generate/random';
-import { boxAround, distance, linePath, polylineCrossings, resample, type Point } from '../geometry';
-import { CLEAR, START, type Walk, type World, type WorldShape } from '../layout';
+import { boxAround, distance, type Point } from '../geometry';
+import { START, type World, type WorldShape } from '../layout';
 import { junctions } from '../junctions';
 import { clearance, jitteredGrid, type CircuitScene, type Prop } from '../scene';
+import { routeWalks } from './route';
 
 export const CIRCUIT_SHAPE: WorldShape = { spine: 'meander', regionGap: 1.6, wobble: 0, octilinear: true };
 
@@ -58,34 +59,9 @@ export function circuit(layout: World): CircuitScene {
   const node = new Map(nodes.map((n) => [n.family, n]));
   const pointOf = (id: string): Point => (id === START ? start! : node.get(id)!);
 
-  // Each trace in the first of its forms (a random one first) that crosses no trace before and
-  // runs past no chip, else the form with the fewest such troubles.
+  // Each trace in the first of its forms that crosses no trace before and runs past no chip.
   const spots: (Point & { id: string })[] = [...nodes.map((n) => ({ ...n, id: n.family })), ...exams, ...(start ? [{ ...start, id: START }] : [])];
-  const walks: Walk[] = [];
-  for (const w of layout.walks) {
-    const [a, b] = [pointOf(w.from), pointOf(w.to)];
-    const first = random.int(0, 2);
-    // Its forms, then (should all of them meet trouble) by way of a point beside the middle.
-    const length = distance(a, b) || 1;
-    const normal = { x: -(b.y - a.y) / length, y: (b.x - a.x) / length };
-    const shapes: Point[][] = Array.from({ length: FORMS }, (_, k) => trace(a, b, (first + k) % FORMS));
-    for (const off of [40, -40, 80, -80, 120, -120]) {
-      const via = snap({ x: (a.x + b.x) / 2 + normal.x * off, y: (a.y + b.y) / 2 + normal.y * off });
-      for (const [f, g] of [[1, 2], [2, 1], [0, 0]]) shapes.push([...trace(a, via, f), ...trace(via, b, g).slice(1)]);
-    }
-    const made = shapes.map((corners) => {
-      const points = resample(corners, 8);
-      const crossings = walks.reduce((sum, v) => {
-        const shared = [v.from, v.to].filter((id) => id === w.from || id === w.to).map((id) => pointOf(id));
-        return sum + polylineCrossings(points, v.points, shared, 40).length;
-      }, 0);
-      const past = spots.filter((p) => p.id !== w.from && p.id !== w.to && points.some((q) => distance(p, q) < CLEAR)).length;
-      return { corners, points, troubles: crossings + past };
-    });
-    // The first with the fewest troubles: the plain forms come first, so a detour only where it helps.
-    const best = made.reduce((low, m) => (m.troubles < low.troubles ? m : low));
-    walks.push({ from: w.from, to: w.to, points: best.points, d: linePath(best.corners) });
-  }
+  const walks = routeWalks(layout, pointOf, spots, { trace, forms: FORMS, firstOf: 2, detours: [[1, 2], [2, 1], [0, 0]], snap }, random);
   const world: World = { ...layout, nodes, exams, start, regions, walks };
 
   // A package around each milestone's chips, named like a part.
