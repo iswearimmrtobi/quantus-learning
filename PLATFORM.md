@@ -289,7 +289,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
   `rebuild` is a script inside the container.
 - [x] **`compose.yaml`:** app + packs, with `./content` mounted and
   `PACK_URLS=/packs/electrical/,/packs/<local>/`.
-- [ ] **CI on `master`:**
+- [x] **CI on `master`:**
   - deploy Pages (app plus `/packs/`)
   - a release with the app zip and the pack zips
   - push both images to GHCR (`latest` + date tag)
