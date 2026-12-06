@@ -10,6 +10,9 @@ beforeAll(() => {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 });
 
+/** An exam's art in any world style: castle, processor, theorem or meter. */
+const EXAM_ART = '.learn-w-castle, .learn-w-cpu, .learn-w-theorem, .learn-w-meter';
+
 let host: HTMLElement;
 afterEach(() => host?.remove());
 
@@ -27,7 +30,7 @@ function show(props: Partial<Parameters<typeof LessonList>[0]>) {
 describe('the start page', () => {
   it('shows the world map in game mode: a button for every topic, a castle for each exam', () => {
     show({});
-    expect(host.querySelector('.learn-world-islands')).not.toBeNull();
+    expect(host.querySelector(`.learn-world-${ELECTRICAL.world}`)).not.toBeNull();
     expect(host.querySelectorAll('button.learn-world-marker')).toHaveLength(ELECTRICAL.worksheets.length);
     expect(host.querySelectorAll('.learn-world-castle')).toHaveLength(ELECTRICAL.exams.length);
   });
@@ -54,7 +57,7 @@ describe('the start page', () => {
 
   it('opens an exam card when the castle itself is clicked, not only its name', () => {
     show({});
-    act(() => host.querySelector('.learn-w-castle')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    act(() => host.querySelector(EXAM_ART)!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(host.querySelector('.learn-world-card .learn-exam-card')).not.toBeNull();
   });
 

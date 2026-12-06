@@ -89,7 +89,7 @@ export const ELECTRICAL = defineSubject({
   worksheets: WORKSHEETS,
   exams: EXAMS,
   buildsOn: BUILDS_ON,
-  world: 'islands',
+  world: 'schematic',
   levels: [
     {
       name: { en: '1 Guided', de: '1 Geführt' },
