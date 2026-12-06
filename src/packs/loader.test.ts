@@ -57,5 +57,8 @@ describe('the pack loader', () => {
     const packs = await loadPacks('https://x.test/config.json', served({ a: { subject: subject('a') } }, ['a'], site));
     expect(packs.site).toEqual({ host: 'Hochschule Musterstadt', privacyContact: 'datenschutz@example.org' });
     expect((await loadPacks('https://x.test/config.json', served({}))).site).toEqual({});
+    const pages = await loadPacks('https://x.test/config.json', served({}, [], { hostedBy: 'github-pages' }));
+    expect(pages.site).toEqual({ hostedBy: 'github-pages' });
+    expect((await loadPacks('https://x.test/config.json', served({}, [], { hostedBy: 'elsewhere' }))).site).toEqual({});
   });
 });

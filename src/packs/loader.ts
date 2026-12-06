@@ -10,7 +10,7 @@ import type { Localized } from '../texts';
 
 /**
  * Who runs this copy of the site, for the privacy notice and the footer. Not given, the notice
- * speaks of GitHub Pages, where the official site is served.
+ * names no one: the official site sets its own in the Pages build (scripts/site-config.mjs).
  */
 export interface Site {
   /** Who is responsible for the site and serves it, e.g. "Hochschule Musterstadt". */
@@ -19,6 +19,8 @@ export interface Site {
   privacyContact?: string;
   /** The URL of the imprint (Impressum). */
   imprint?: string;
+  /** Served by GitHub Pages: the notice then speaks of GitHub as the host. */
+  hostedBy?: 'github-pages';
 }
 
 /** `config.json`: the packs to load, relative to it, in order; and who runs the site. */
@@ -102,6 +104,7 @@ function siteOf(data: Partial<PackConfig>): Site {
     const value = data[key];
     if (typeof value === 'string' && value.trim()) site[key] = value.trim();
   }
+  if (data.hostedBy === 'github-pages') site.hostedBy = 'github-pages';
   return site;
 }
 

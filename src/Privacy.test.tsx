@@ -18,10 +18,18 @@ function show(site?: Site) {
 }
 
 describe('the privacy notice', () => {
-  it('speaks of GitHub Pages when config.json names no host', () => {
+  it('names no one when config.json names no host: a copy never passes for the official site', () => {
     const text = show({});
-    expect(text).toContain('GitHub Pages');
-    expect(host.querySelector('a[href^="mailto:"]')).toBeNull();
+    expect(text).toContain('does not name who runs it');
+    expect(text).not.toMatch(/GitHub|Tobias/);
+    expect(host.querySelector('a')).toBeNull();
+  });
+
+  it('speaks of GitHub Pages for the official site, with its contact', () => {
+    const text = show({ host: 'Tobias Schmidt', privacyContact: 'https://github.com/iswearimmrtobi/quantus-learning', hostedBy: 'github-pages' });
+    expect(text).toContain('Tobias Schmidt is responsible for this site.');
+    expect(text).toContain('Hosting on GitHub Pages');
+    expect(host.querySelector('a[href="https://github.com/iswearimmrtobi/quantus-learning"]')).not.toBeNull();
   });
 
   it('names the host of a copy of the site, and its privacy contact', () => {
