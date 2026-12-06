@@ -71,7 +71,7 @@ CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, type
   their inputs apart in `inputs.tsx`; `src/check.ts` re-exports the checking: a value by the
   engine's `answer / expected`, a dimensionless ≈1 is right, else a diagnosis; tendencies and
   variations by solving the changed circuit), the optional figure (`src/figures/circuit/`), the
-  shared Einführung T1/T2 (`src/einfuehrung/`), routes (`#/<subject>/lesson|exam/<id>`,
+  shared Einführung T1/T2 (`src/einfuehrung/`), routes (`#/` the start page with a card per subject, `#/<subject>` a subject's page, `#/<subject>/lesson|exam/<id>`,
   `#/teacher` the link builder, `#/dev/<subject>/lesson/<id>` the seed gallery in debug mode), settings in local storage (`src/settings.ts`: language, theme, and
   the "aids" the editor draws — whatever is off the learner works out), and the app's own en/de
   texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring theirs from
