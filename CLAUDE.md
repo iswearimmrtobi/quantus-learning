@@ -30,7 +30,14 @@ cargo test --manifest-path engine/Cargo.toml solves_a_one_loop_network   # a sin
 ```
 
 CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, typecheck, `npm test`,
-`vite build` and `npm run packs`.
+`vite build`, `npm run packs` and builds both Docker images; on `master` it also deploys Pages,
+makes a release (app zip, pack zips) and pushes the images to GHCR.
+
+```sh
+docker build -t quantus-learning .                                        # app image (needs the submodule)
+docker build -f packs-server/Dockerfile -t quantus-learning-packs .       # packs image
+docker compose up -d && docker compose exec packs rebuild                 # app + packs from ./content
+```
 
 ## Architecture
 
@@ -76,6 +83,12 @@ CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, type
   the "aids" the editor draws — whatever is off the learner works out), and the app's own en/de
   texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring theirs from
   `quantus/locales`).
+- **Hosting** (`docs/hosting.md`): the build is relative to its page (`base: './'`), so it works
+  at any path. `config.json` lists the packs and names the site's `host`, `privacyContact` and
+  `imprint` (the privacy notice speaks of GitHub Pages without a host). The app image
+  (`Dockerfile`, `docker/`) writes `config.json` from its environment at start and may proxy
+  `/packs/` to the packs container (`packs-server/`), which typechecks, builds and serves mounted
+  `content/` packs, keeping a pack's last good build when a rebuild fails.
 - `__QUANTUS_VERSION__` is read from `quantus/Cargo.toml` at build time for the footer.
 
 Engine features (equation checking, learner-chosen loops, component frames, …) go into

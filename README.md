@@ -113,6 +113,9 @@ cargo test --manifest-path engine/Cargo.toml
 npm run licenses     # THIRD-PARTY-LICENSES.md, after changing dependencies or the submodule
 ```
 
+> 🐳 **Hosting your own copy:** a static zip, a single container, or a compose stack that builds
+> your own lesson packs without a new image. See [`docs/hosting.md`](docs/hosting.md).
+
 > 💡 **Tip:** if `npm run engine` complains about the wasm-bindgen version, the CLI does not match
 > the pin in `engine/Cargo.toml`; install the version it names.
 
@@ -146,7 +149,8 @@ Quantus's circuit editor and components run unchanged.
 <br>
 
 Work happens on `dev`, where nothing runs. A pull request from `dev` into `master` is built and
-tested (engine tests, typecheck, Vitest, build); merging it publishes the site on GitHub Pages.
+tested (engine tests, typecheck, Vitest, build, both Docker images); merging it publishes the site
+on GitHub Pages, makes a release with the app zip and the pack zips, and pushes the images to GHCR.
 
 Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodule commit.
 

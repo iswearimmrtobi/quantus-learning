@@ -293,7 +293,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
   - deploy Pages (app plus `/packs/`)
   - a release with the app zip and the pack zips
   - push both images to GHCR (`latest` + date tag)
-- [ ] **`docs/hosting.md`:** Pages, the static zip, a single container, the compose stack with
+- [x] **`docs/hosting.md`:** Pages, the static zip, a single container, the compose stack with
   local packs, the rebuild command, config variables and the trust note.
 
 ## Step 11: Release
