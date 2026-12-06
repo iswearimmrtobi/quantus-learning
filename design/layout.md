@@ -7,7 +7,7 @@ The Quantus circuit editor is the figure.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────┐
-│ Quantus Learning   Lektionen ▾                                 Einstellungen  ◐ │  thin bar
+│ Quantus Learning   Fächer ▾                                    Einstellungen  ◐ │  thin bar
 ├──────────────────────────────────────────────────────────────────────────────────┤
 │ Reale Spannungsquelle  Löse jeden Schritt …   Gegeben [Zufällig ▾] [Neue Aufgabe] … │
 ├────────────────────────────────────────────────────────┬─────────────────────────┤
@@ -27,8 +27,9 @@ The Quantus circuit editor is the figure.
 ```
 
 - **Full width**: no max width, 20 px at the sides. Under the bar one header row for the
-  worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten". The lesson list is a
-  menu in the bar ("Lektionen").
+  worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten". The subjects are a
+  menu in the bar ("Fächer"), on every page; a subject's lessons are on its page, which starts
+  with its Einführung (open while unfinished, one line once done).
 - **Columns** `minmax(0, 1fr) clamp(380px, 40vw, 510px)`: the stations keep a readable width
   (510 px from a 1280 px window, narrower below), the figure takes the rest. Both fill the window
   under the header; the page itself does not scroll.
@@ -82,10 +83,10 @@ from the points of all subjects and their stars and badges together.
   through fields, forests and rivers, a gate at the start), `circuit` (chips on a board, traces at
   45°, a package per milestone, a network port at the start, current along what is done).
   Electrical engineering is `schematic`, maths `plot`. The debug setting adds a switch to preview the others.
-- **The map fills the page** under the tabs: drag to move, wheel or two fingers to zoom, arrow keys
+- **The map fills the page** under the bar: drag to move, wheel or two fingers to zoom, arrow keys
   and + and − when it has the focus, ⌖ back to the learner. Topics are buttons in catalogue order
   (Tab goes through them, the map follows the focus); they keep about their size as the map zooms.
-- **Over the map**: on the right the path and the progress (level, badges), foldable, folded at
+- **Over the map**: on the right the Einführung (its lessons as a short list), the path and the progress (level, badges), foldable, folded at
   first on a phone; a topic chosen opens its card beside its marker (on a phone, as a sheet at the
   bottom).
 - **Game touches**: clouds over topics and exams that wait for topics not done (their names show

@@ -52,7 +52,7 @@ Findings that shape this:
 | Languages | A lesson declares one or both languages. A missing text falls back to the other language, per text. App UI strings stay en+de |
 | Levels | The same 4 levels everywhere, with names and meanings given by the subject. Station kinds declare their first level. Aids are electrical-only |
 | Einführung | T1 Erste Schritte and T2 Formeln eintippen live in the app, rewritten with neutral everyday examples, and come first in every subject. T3–T5 go in the electrical pack |
-| Maths pilot | A pack flagged `debugOnly` (its tab shows only with the test tools on). M1 Lineare Gleichungen and M2 Formeln umstellen. No figure. World `plot`, one milestone. Levels: 1 guided, 2 compute, 3 set up the equation yourself, 4 exam mode |
+| Maths pilot | A pack flagged `debugOnly` (shown only with the test tools on). M1 Lineare Gleichungen and M2 Formeln umstellen. No figure. World `plot`, one milestone. Levels: 1 guided, 2 compute, 3 set up the equation yourself, 4 exam mode |
 | Contributing | PRs into `dev`, gated by CI, fingerprints and review. `CONTRIBUTING.md` |
 | Licenses | App, engine, SDK and tools stay MIT. `content/**` is CC BY 4.0 |
 | Hosting | GitHub Pages stays (app plus official packs). `base: './'` lets one build work at any path. Build-time and container-start texts: host name, privacy contact, imprint. Release assets are the app zip and the pack zips. GHCR images `quantus-learning` and `quantus-learning-packs`, built from `master` merges. `compose.yaml` and `docs/hosting.md` |
