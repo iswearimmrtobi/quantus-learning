@@ -277,7 +277,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 ## Step 10: Self-hosting
 
-- [ ] **Relative base.** `vite.config.ts` uses `base: './'`. Icons, clips, wasm, fonts and packs
+- [x] **Relative base.** `vite.config.ts` uses `base: './'`. Icons, clips, wasm, fonts and packs
   load relative to the page.
 - [ ] **Configurable texts.** Host name, privacy contact and imprint URL come from `config.json`,
   next to `packs`. `Privacy.tsx` uses them, with the GitHub Pages wording as the default.
