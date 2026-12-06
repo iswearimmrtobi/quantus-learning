@@ -111,40 +111,78 @@ body {
   padding: 24px;
 }
 
-.learn-settings {
-  position: fixed;
-  top: 44px;
-  right: 0;
-  bottom: 0;
-  width: 300px;
-  overflow: auto;
-  padding: 12px 16px;
-  background: var(--learn-paper);
-  border-left: 1px solid var(--learn-line);
-  box-shadow: 0 0 24px color-mix(in srgb, #000 25%, transparent);
-  z-index: 20;
-  display: grid;
-  align-content: start;
-  gap: 14px;
+/* The settings: a dialog with the categories in a sidebar, the chosen one beside them; tabs on top when narrow. */
+.learn-dialog.learn-settings {
+  width: min(760px, 100%);
+  max-width: 760px;
+  box-sizing: border-box;
+  padding: 18px 20px 22px;
 }
 .learn-settings header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 14px;
 }
 .learn-settings h2 {
-  font-size: 1rem;
   margin: 0;
 }
-.learn-settings > label {
+.learn-settings-body {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 20px;
+  min-height: 22rem;
+}
+.learn-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid var(--learn-line);
+}
+.learn-app .learn-settings-nav button {
+  text-align: left;
+  border-color: transparent;
+  background: none;
+  color: var(--learn-muted);
+}
+.learn-app .learn-settings-nav button[aria-current] {
+  background: var(--learn-sheet);
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.learn-settings-pane {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.learn-settings-pane > label {
   display: grid;
   gap: 4px;
 }
 .learn-settings fieldset {
+  margin: 0;
   border: 1px solid var(--learn-line);
   border-radius: var(--learn-radius);
   display: grid;
   gap: 6px;
+}
+@media (max-width: 620px) {
+  .learn-settings-body {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .learn-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 0 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--learn-line);
+  }
+  .learn-app .learn-settings-nav button {
+    white-space: nowrap;
+  }
 }
 .learn-check {
   display: flex;

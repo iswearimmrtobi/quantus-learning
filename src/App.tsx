@@ -124,7 +124,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <span className="learn-spacer" />
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
-            <button onClick={() => setSettingsOpen((open) => !open)}>{t('settings')}</button>
+            <button onClick={() => setSettingsOpen(true)}>{t('settings')}</button>
           </header>
           <main className="learn-main">
             {!packs ? (
@@ -191,14 +191,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             ) : (
               <p className="learn-muted learn-loading">{t('loading')}</p>
             )}
-            {settingsOpen && (
-              <SettingsPanel
-                settings={settings}
-                aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
-                onChange={onSettings}
-                onClose={() => setSettingsOpen(false)}
-              />
-            )}
           </main>
           <footer className="learn-footer">
             {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
@@ -236,6 +228,14 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             )}
           </footer>
           {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
+          {settingsOpen && (
+            <SettingsPanel
+              settings={settings}
+              aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
+              onChange={onSettings}
+              onClose={() => setSettingsOpen(false)}
+            />
+          )}
           {privacyOpen && <Privacy site={packs?.site} onClose={() => setPrivacyOpen(false)} />}
           {helpOpen && (
             <Help
