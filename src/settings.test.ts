@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AIDS_OFF, AIDS_ON, aidsOf, migrate } from './settings';
+import { AIDS_OFF, AIDS_ON, aidsOf, DEFAULTS, migrate } from './settings';
 
 const defaults = { language: 'de', theme: 'system', level: 2 as const, custom: null, game: true, debug: false, freeOrder: true };
 
@@ -20,5 +20,11 @@ describe('levels', () => {
     expect(migrate({ level: 4, custom: null }, defaults)).toMatchObject({ level: 4, custom: null });
     expect(migrate({ startView: 'list' }, defaults)).toEqual(defaults);
     expect(migrate({ level: 7 as never }, defaults).level).toBe(2);
+  });
+});
+
+describe('defaults', () => {
+  it('start with the test tools off', () => {
+    expect(DEFAULTS.debug).toBe(false);
   });
 });

@@ -53,7 +53,7 @@ export function App() {
 function Shell({ ready, settings, onSettings }: { ready: boolean; settings: ReturnType<typeof useLearnSettings>[0]; onSettings(next: typeof settings): void }) {
   const t = useLearnT();
   const [route, go, replace] = useRoute();
-  /** Test tools (dev server only): a reset starts the page afresh. */
+  /** Test tools (debug mode): a reset starts the page afresh. */
   const testRevision = useTestRevision();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());

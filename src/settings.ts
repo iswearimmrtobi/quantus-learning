@@ -36,14 +36,14 @@ const same = (a: Aids, b: Aids) => (Object.keys(a) as (keyof Aids)[]).every((aid
 
 const KEY = 'quantus-learning.settings';
 
-const DEFAULTS: LearnSettings = {
+export const DEFAULTS: LearnSettings = {
   language: navigator.language.startsWith('de') ? 'de' : 'en',
   theme: SYSTEM_THEME,
   // Learners start working on their own: they draw the aids themselves, the app checks.
   level: 2,
   custom: null,
   game: true,
-  debug: import.meta.env.DEV,
+  debug: false,
   freeOrder: true,
 };
 
