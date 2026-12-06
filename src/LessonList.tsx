@@ -3,7 +3,7 @@ import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { routeHash, type StartTab } from './route';
-import { introductionOf, lessonsOf, SubjectContext, useSubject, useSubjects, type Subject } from './subjects';
+import { introductionOf, lessonsOf, SubjectContext, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import type { WorksheetGenerator } from './worksheet/model';
@@ -18,8 +18,8 @@ import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
 
 /**
- * The start page of a subject, or its tab of the Einführung, under the tabs. In game mode the
- * subject's page is its world map; without, the list of its topics.
+ * The start page of a subject: in game mode its world map; without, the list of its topics. In
+ * debug mode `tab` may open the Map lab instead.
  */
 export function LessonList({
   subject,
@@ -36,10 +36,8 @@ export function LessonList({
   debug?: boolean;
 }) {
   const page =
-    tab === 'introduction' ? (
-      <IntroductionTab subject={subject} debug={debug} />
-    ) : tab === 'map-lab' && debug ? (
-      <MapLab subject={subject} tabs={<SubjectTabs current={subject} tab="map-lab" debug />} />
+    tab === 'map-lab' && debug ? (
+      <MapLab subject={subject} />
     ) : game ? (
       <MapPage key={subject.id} subject={subject} debug={debug} free={free} />
     ) : (
@@ -111,7 +109,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
   return (
     <nav className="learn-start learn-start-world" aria-label={t('lessons')}>
       <h1 className="learn-sr-only">{local(subject.title)}</h1>
-      <SubjectTabs current={subject} debug={debug} />
+      <PackProblems debug={debug} />
       <div className="learn-world-stage">
         <WorldMap
           subject={subject.id}
@@ -147,14 +145,17 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
         </aside>
         {narrow && sheet && <div className="learn-world-sheet">{sheet}</div>}
         {debug && (
-          <label className="learn-world-debug">
-            {t('map.style')}{' '}
-            <select value={style} onChange={(e) => setStyle(e.target.value as WorldStyle)}>
-              {WORLD_STYLES.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </label>
+          <div className="learn-world-debug">
+            <label>
+              {t('map.style')}{' '}
+              <select value={style} onChange={(e) => setStyle(e.target.value as WorldStyle)}>
+                {WORLD_STYLES.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>{' '}
+            <MapLabLink subject={subject} />
+          </div>
         )}
       </div>
     </nav>
@@ -178,13 +179,17 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
   const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
   return (
     <nav className="learn-start" aria-label={t('lessons')}>
-      <SubjectTabs current={subject} debug={debug} />
+      <PackProblems debug={debug} />
       <div className="learn-start-grid">
         <div className="learn-start-main">
           <header className="learn-start-lead">
-            {/* The tab above names the subject; the heading is for those who read the page by its headings. */}
-            <h1 className="learn-sr-only">{local(subject.title)}</h1>
+            <h1>{local(subject.title)}</h1>
             <p>{local(subject.intro)}</p>
+            {debug && (
+              <p className="learn-muted">
+                <MapLabLink subject={subject} />
+              </p>
+            )}
           </header>
           <Introduction subject={subject} />
           <section className="learn-start-section learn-start-topics">
@@ -204,46 +209,6 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
           <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
           <ProgressPanel progress={progress} subject={subject} done={done.size} game={false} />
         </aside>
-      </div>
-    </nav>
-  );
-}
-
-/** The Einführung of a subject, a tab of its own: how to work here, one lesson per kind of interaction. */
-function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean }) {
-  const t = useLearnT();
-  const local = useLocalized();
-  const progress = useProgress(subject.id);
-  const introduction = introductionOf(subject);
-  const done = familiesDone(progress, introduction);
-  return (
-    <nav className="learn-start" aria-label={t('introduction')}>
-      <SubjectTabs current={subject} tab="introduction" debug={debug} />
-      <div className="learn-start-scroll">
-        <header className="learn-start-lead">
-          <h1 className="learn-sr-only">{t('introduction')}</h1>
-          <p>{t('introduction.intro')}</p>
-          <Bar done={done.size} total={introduction.length} label={t('introduction.count', { done: String(done.size), total: String(introduction.length) })} />
-        </header>
-        <ul className="learn-card-grid">
-          {introduction.map((lesson) => (
-            <li key={lesson.id}>
-              <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })} className={done.has(lesson.family) ? 'learn-card learn-is-done' : 'learn-card'}>
-                <span className="learn-label">
-                  {lesson.family}
-                  {done.has(lesson.family) && (
-                    <span className="learn-tick" aria-label={t('topic.done')}>
-                      {' '}
-                      ✓
-                    </span>
-                  )}
-                </span>
-                <span className="learn-card-title">{local(lesson.title)}</span>
-                <span className="learn-card-note">{local(lesson.summary)}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
     </nav>
   );
@@ -320,42 +285,10 @@ function Introduction({ subject, compact = false }: { subject: Subject; compact?
   );
 }
 
-/**
- * The tabs above the start page:the Einführung of the subject shown, then every subject, and in
- * debug mode the Map lab. Links, so each has its own address.
- */
-function SubjectTabs({ current, tab, debug = false }: { current: Subject; tab?: StartTab; debug?: boolean }) {
+/** The way to the Map lab (debug mode): a world of made-up topics, for trying the map generator. */
+function MapLabLink({ subject }: { subject: Subject }) {
   const t = useLearnT();
-  const local = useLocalized();
-  const progress = useProgress(current.id);
-  const subjects = useSubjects();
-  const introduction = introductionOf(current);
-  const introDone = familiesDone(progress, introduction).size;
-  return (
-    <>
-      <div className="learn-subjects">
-        {introduction.length > 0 && (
-          <a href={routeHash({ kind: 'lessons', subject: current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
-            {t('introduction')}
-            <span className="learn-tab-count">
-              {introDone}/{introduction.length}
-            </span>
-          </a>
-        )}
-        {subjects.map((subject) => (
-          <a key={subject.id} href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current && !tab ? 'page' : undefined}>
-            {local(subject.title)}
-          </a>
-        ))}
-        {debug && (
-          <a href={routeHash({ kind: 'lessons', subject: current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
-            {t('maplab')}
-          </a>
-        )}
-      </div>
-      <PackProblems debug={debug} />
-    </>
-  );
+  return <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'map-lab' })}>{t('maplab')}</a>;
 }
 
 /** A bar of how much is done, with its line above it: what is counted on the left, how far on the right. */

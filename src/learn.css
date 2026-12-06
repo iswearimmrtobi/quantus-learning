@@ -1850,7 +1850,7 @@ body {
   flex-direction: column;
   padding: 24px 40px 0;
 }
-/* What scrolls under the tabs: the main column, the Einführung. Its padding keeps the scrollbar apart. */
+/* What scrolls: the main column, the site's start page. Its padding keeps the scrollbar apart. */
 .learn-start-main,
 .learn-start-scroll {
   min-height: 0;
@@ -1877,7 +1877,6 @@ body {
 
 /* The subject's Einführung at the top of its page: open while unfinished, one line once done. */
 .learn-introduction {
-  margin-bottom: 24px;
   padding: 12px 16px;
   border: 1px solid var(--learn-line);
   border-radius: var(--learn-radius-lg);
@@ -1914,7 +1913,6 @@ details.learn-introduction > * + * {
   max-width: 320px;
 }
 .learn-introduction.learn-is-compact {
-  margin: 0;
   padding: 12px;
   border: none;
 }
@@ -1932,39 +1930,6 @@ details.learn-introduction > * + * {
 }
 .learn-introduction-list a:hover {
   background: var(--learn-sheet);
-}
-
-/* The tabs: the Einführung, then each subject. */
-.learn-subjects {
-  display: flex;
-  gap: 4px;
-  flex: none;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--learn-line);
-}
-.learn-subjects a {
-  margin-bottom: -1px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--learn-radius) var(--learn-radius) 0 0;
-  color: var(--learn-muted);
-  text-decoration: none;
-}
-.learn-subjects a:hover {
-  color: var(--learn-ink);
-}
-.learn-subjects a[aria-current='page'] {
-  border-color: var(--learn-line);
-  border-bottom-color: var(--learn-paper);
-  background: var(--learn-paper);
-  color: var(--learn-ink);
-  font-weight: 600;
-}
-.learn-tab-count {
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--learn-muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .learn-start-grid {
@@ -2421,24 +2386,18 @@ details.learn-introduction > * + * {
 }
 
 .learn-start-world {
+  padding-top: 0;
   padding-bottom: 0;
 }
-.learn-start-world .learn-subjects {
-  margin-bottom: 12px;
-}
-.learn-subjects {
-  align-items: flex-end;
-}
-/* The stage under the tabs: full width (out of the page's padding) and the rest of the height. */
+/* The stage: full width (out of the page's padding) and the rest of the height. */
 .learn-world-stage {
   position: relative;
   flex: 1;
   min-height: 0;
   margin: 0 -40px;
   overflow: hidden;
-  border-top: 2px solid var(--learn-line);
 }
-/* A shade under the separator, over the map, so the map reads as lying below the tabs. */
+/* A shade under the top bar, over the map, so the map reads as lying below it. */
 .learn-world-stage::before {
   content: '';
   position: absolute;

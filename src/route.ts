@@ -3,8 +3,9 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
  * Where the learner is, as the URL's hash says: `#/<subject>/lesson/<id>?seed=…&given=…&level=…&aids=…`;
- * `#/<subject>` the subject's page, with `/introduction` after it its tab of the Einführung, with
- * `/map-lab` the Map lab (debug mode: a world of made-up topics, for trying the map generator);
+ * `#/<subject>` the subject's page, with `/map-lab` after it the Map lab (debug mode: a world of
+ * made-up topics, for trying the map generator); `/introduction` after it, an old link to the
+ * Einführung's tab, is the subject's page now, which starts with the Einführung;
  * the site's start page, a card per subject, for `#/` and anything else.
  * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed
  * without it); `level` (1–4) and `aids` (the aids that are on, by name, comma-separated, or
@@ -16,18 +17,18 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  */
 export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab } | { kind: 'teacher' } | { kind: 'gallery'; subject: string; id: string } | Task;
 
-/** A tab of the start page besides the subject's own. */
-export type StartTab = 'introduction' | 'map-lab';
+/** A page of a subject besides its own: the Map lab. */
+export type StartTab = 'map-lab';
 
 /** A worksheet or an exam, as its link gives it. */
 export type Task = { kind: 'lesson' | 'exam'; subject: string; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
 
-/** The tabs a start page has; no subject may take one of these as its id. */
-export const START_TABS: StartTab[] = ['introduction', 'map-lab'];
+/** The pages a subject has besides its own; no subject may take one of these as its id. */
+export const START_TABS: StartTab[] = ['map-lab'];
+/** The page names no subject may take as its id: these, `introduction` (old links to its tab), the teacher's page and the authors' (`dev`). */
+export const RESERVED_NAMES: string[] = [...START_TABS, 'introduction', 'teacher', 'dev'];
 const isTab = (name: string): name is StartTab => (START_TABS as string[]).includes(name);
-
-/** The page names no subject may take as its id: the start page's tabs, the teacher's page and the authors' (`dev`). */
-export const RESERVED_NAMES: string[] = [...START_TABS, 'teacher', 'dev'];
+const isReserved = (name: string) => RESERVED_NAMES.includes(name);
 
 const AID_NAMES = Object.keys(AIDS_OFF) as (keyof Aids)[];
 
@@ -36,9 +37,10 @@ export function parseRoute(hash: string): Route {
   const names = path.split('/').filter(Boolean).map(decodeURIComponent);
   if (names.length === 1 && names[0] === 'teacher') return { kind: 'teacher' };
   if (names.length === 4 && names[0] === 'dev' && names[2] === 'lesson') return { kind: 'gallery', subject: names[1], id: names[3] };
-  if (names.length === 1) return isTab(names[0]) ? { kind: 'home' } : { kind: 'lessons', subject: names[0] };
-  if (names.length === 2 && !isTab(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
-  if (names.length !== 3 || isTab(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'home' };
+  if (names.length === 1) return isReserved(names[0]) ? { kind: 'home' } : { kind: 'lessons', subject: names[0] };
+  if (names.length === 2 && !isReserved(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
+  if (names.length === 2 && !isReserved(names[0]) && names[1] === 'introduction') return { kind: 'lessons', subject: names[0] };
+  if (names.length !== 3 || isReserved(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'home' };
   const params = new URLSearchParams(query);
   const route: Task = { kind: names[1], subject: names[0], id: names[2] };
   const seed = params.get('seed');

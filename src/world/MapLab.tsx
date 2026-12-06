@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import { newSeed } from '@sdk/random';
+import { PackProblems } from '../packs/PackProblems';
 import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
 import { problems } from './check';
@@ -14,7 +15,7 @@ import { WorldMap, type Place } from './WorldMap';
  * many topics, exams and milestones it has, how many topics are done and its style set by hand.
  * The topics open nothing; one chosen shows where the generator put it.
  */
-export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode }) {
+export function MapLab({ subject }: { subject: Subject }) {
   const t = useLearnT();
   const [seed, setSeed] = useState(newSeed);
   const [topics, setTopics] = useState(13);
@@ -54,7 +55,7 @@ export function MapLab({ subject, tabs }: { subject: Subject; tabs: ReactNode })
   return (
     <nav className="learn-start learn-start-world" aria-label={t('maplab')}>
       <h1 className="learn-sr-only">{t('maplab')}</h1>
-      {tabs}
+      <PackProblems debug />
       <div className="learn-world-stage">
         <WorldMap
           subject="map-lab"

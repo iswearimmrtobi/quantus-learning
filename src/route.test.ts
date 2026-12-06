@@ -50,9 +50,10 @@ describe('routes', () => {
       expect(parseRoute(hash)).toEqual({ kind: 'home' });
   });
 
-  it('reads a subject and its tabs, and drops links of the old shape', () => {
+  it('reads a subject and its Map lab, and drops links of the old shape', () => {
     expect(parseRoute('#/digital')).toEqual({ kind: 'lessons', subject: 'digital' });
-    expect(parseRoute('#/electrical/introduction')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'introduction' });
+    // The Einführung had a tab of its own; it is the top of the subject's page now.
+    expect(parseRoute('#/electrical/introduction')).toEqual({ kind: 'lessons', subject: 'electrical' });
     expect(parseRoute('#/digital/map-lab')).toEqual({ kind: 'lessons', subject: 'digital', tab: 'map-lab' });
     expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'home' });
     expect(parseRoute('#/teacher')).toEqual({ kind: 'teacher' });
@@ -62,7 +63,6 @@ describe('routes', () => {
     const routes: Route[] = [
       { kind: 'home' },
       { kind: 'lessons', subject: 'digital' },
-      { kind: 'lessons', subject: 'digital', tab: 'introduction' },
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules' },
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules', seed: '7' },
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules', seed: '7', given: 'terminal' },
@@ -76,7 +76,7 @@ describe('routes', () => {
       { kind: 'teacher' },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
-    expect(routeHash(routes[6])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
+    expect(routeHash(routes[5])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
   });
 });
 

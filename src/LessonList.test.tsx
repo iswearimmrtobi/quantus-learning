@@ -40,6 +40,8 @@ describe("the subject's introduction", () => {
     const block = show(false)!;
     expect(block.open).toBe(true);
     for (const lesson of introduction) expect(block.querySelector(`a[href="#/electrical/lesson/${lesson.id}"]`)).not.toBeNull();
+    // No tabs above it: the subjects are in the menu of the top bar.
+    expect(host.querySelector('.learn-subjects')).toBeNull();
   });
 
   it('is folded once every lesson of it is done', () => {

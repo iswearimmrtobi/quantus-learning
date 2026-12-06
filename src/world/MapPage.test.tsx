@@ -93,7 +93,7 @@ describe('the Map lab', () => {
     });
   };
 
-  it('is a tab only in debug mode', () => {
+  it('is linked only in debug mode', () => {
     show({ debug: true });
     expect(host.querySelector('a[href="#/electrical/map-lab"]')).not.toBeNull();
     host.remove();
