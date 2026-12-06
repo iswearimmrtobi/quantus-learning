@@ -244,11 +244,18 @@ body {
   flex-direction: column;
   gap: 14px;
 }
-.learn-teacher-form > label {
+.learn-teacher-form > label,
+.learn-teacher-given {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-weight: 600;
+}
+.learn-teacher-given {
+  margin: 0;
+}
+.learn-teacher-given span {
+  font-weight: normal;
 }
 .learn-teacher-form small {
   font-weight: normal;

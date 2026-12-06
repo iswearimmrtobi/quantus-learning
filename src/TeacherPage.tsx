@@ -116,10 +116,17 @@ export function TeacherPage({ subjects, level: ownLevel }: Props) {
               )}
             </select>
           </label>
-          {lesson && (
+          {/* A lesson with one variant only gives that one: named, not a choice. */}
+          {lesson && lesson.given.length < 2 && (
+            <p className="learn-teacher-given">
+              {t('given')}
+              <span>{lesson.given[0] ? local(lesson.given[0].label) : '–'}</span>
+            </p>
+          )}
+          {lesson && lesson.given.length >= 2 && (
             <label>
               {t('given')}
-              <select value={given} onChange={(e) => setGiven(e.target.value)} disabled={lesson.given.length < 2}>
+              <select value={given} onChange={(e) => setGiven(e.target.value)}>
                 <option value="">{t('given.random')}</option>
                 {lesson.given.map((v) => (
                   <option key={v.id} value={v.id}>

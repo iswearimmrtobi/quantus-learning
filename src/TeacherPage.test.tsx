@@ -66,6 +66,18 @@ describe('the teacher\'s page', () => {
     expect(task()).toMatchObject({ kind: 'lesson', subject: 'maths', id: MATHS.worksheets[0].id });
   });
 
+  it('names the one variant of a lesson that has only one, and offers the variants of one that has several', () => {
+    show();
+    const single = ELECTRICAL.worksheets.find((w) => w.given.length === 1)!;
+    change(select(1), `lesson:${single.id}`);
+    expect(select(2)).toBeUndefined();
+    expect(host.querySelector('.learn-teacher-given span')!.textContent).toBe(single.given[0].label.en);
+    const several = ELECTRICAL.worksheets.find((w) => w.given.length > 2)!;
+    change(select(1), `lesson:${several.id}`);
+    expect(host.querySelector('.learn-teacher-given')).toBeNull();
+    expect([...select(2).options].map((o) => o.value)).toEqual(['', ...several.given.map((v) => v.id)]);
+  });
+
   it('has no link without a seed', () => {
     show();
     change(seedField(), '  ');
