@@ -14,9 +14,9 @@ beforeAll(() => {
 let host: HTMLElement;
 afterEach(() => host?.remove());
 
-function show() {
+function show(debug = false) {
   host = document.body.appendChild(document.createElement('div'));
-  act(() => createRoot(host).render(<TeacherPage subjects={[ELECTRICAL, MATHS]} level={2} />));
+  act(() => createRoot(host).render(<TeacherPage subjects={[ELECTRICAL, MATHS]} level={2} debug={debug} />));
 }
 
 const link = () => host.querySelector<HTMLInputElement>('.learn-share-link')!.value;
@@ -76,6 +76,18 @@ describe('the teacher\'s page', () => {
     change(select(1), `lesson:${several.id}`);
     expect(host.querySelector('.learn-teacher-given')).toBeNull();
     expect([...select(2).options].map((o) => o.value)).toEqual(['', ...several.given.map((v) => v.id)]);
+  });
+
+  it('links a lesson\'s seed gallery with the test tools on, and only then', () => {
+    show();
+    expect(host.querySelector('.learn-teacher-gallery')).toBeNull();
+    host.remove();
+    show(true);
+    const lesson = ELECTRICAL.worksheets[1];
+    change(select(1), `lesson:${lesson.id}`);
+    expect(parseRoute(host.querySelector<HTMLAnchorElement>('.learn-teacher-gallery')!.getAttribute('href')!)).toEqual({ kind: 'gallery', subject: 'electrical', id: lesson.id });
+    change(select(1), `exam:${ELECTRICAL.exams[0].id}`);
+    expect(host.querySelector('.learn-teacher-gallery')).toBeNull();
   });
 
   it('has no link without a seed', () => {

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { encode } from 'uqr';
 import { newSeed } from '@sdk/random';
-import { teacherLink, type Task } from './route';
+import { routeHash, teacherLink, type Task } from './route';
 import type { Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
 import { lessonsOf, type Subject } from './subjects';
@@ -14,6 +14,8 @@ interface Props {
   subjects: Subject[];
   /** The learner's own level, chosen at first. */
   level: Level;
+  /** The test tools are on: a lesson links its seed gallery. */
+  debug?: boolean;
 }
 
 /** A lesson or an exam of the subject, as the task select names it: `lesson:<id>` or `exam:<id>`. */
@@ -29,7 +31,7 @@ const firstTask = (subject: Subject | undefined): Choice | '' => {
  * "Für Lehrkräfte" (`#/teacher`): a teacher picks subject, lesson or exam, what is given, level
  * and seed, sees the task card it gives, and copies its link or shows its QR code.
  */
-export function TeacherPage({ subjects, level: ownLevel }: Props) {
+export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? '');
@@ -147,6 +149,11 @@ export function TeacherPage({ subjects, level: ownLevel }: Props) {
             </span>
             <small className="learn-muted">{t('teacher.seed.hint')}</small>
           </label>
+          {debug && lesson && subject && (
+            <a className="learn-teacher-gallery" href={routeHash({ kind: 'gallery', subject: subject.id, id: lesson.id })}>
+              {t('teacher.gallery')}
+            </a>
+          )}
         </form>
 
         <section className="learn-teacher-result" aria-live="polite">

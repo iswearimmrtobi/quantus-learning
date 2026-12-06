@@ -283,6 +283,7 @@
     "teacher.noSeed": "Mit einem Startwert erscheint hier die Aufgabe.",
     "teacher.open": "Aufgabe öffnen",
     "teacher.qr": "QR-Code des Links",
+    "teacher.gallery": "Startwert-Galerie dieser Lektion (Testwerkzeuge)",
     "station.open": "offen",
     "station.next": "(nächste Station)",
     "station.locked": "gesperrt",

@@ -135,7 +135,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 <p className="learn-muted learn-loading">{t('loading')}</p>
               )
             ) : route.kind === 'teacher' ? (
-              <TeacherPage subjects={subjects} level={settings.level} />
+              <TeacherPage subjects={subjects} level={settings.level} debug={settings.debug} />
             ) : route.kind === 'exam' && examGenerator ? (
               exam && ready ? (
                 <ExamView

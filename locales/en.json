@@ -283,6 +283,7 @@
     "teacher.noSeed": "Enter a seed to see the task.",
     "teacher.open": "Open the task",
     "teacher.qr": "QR code of the link",
+    "teacher.gallery": "Seed gallery of this lesson (test tools)",
     "station.open": "open",
     "station.next": "(next station)",
     "station.locked": "locked",
