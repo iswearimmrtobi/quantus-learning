@@ -139,6 +139,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
           </button>
           {hud && (
             <div className="learn-world-hud-body">
+              <Introduction subject={subject} compact />
               <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
               <ProgressPanel progress={progress} subject={subject} done={done.size} game />
             </div>
@@ -185,6 +186,7 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
             <h1 className="learn-sr-only">{local(subject.title)}</h1>
             <p>{local(subject.intro)}</p>
           </header>
+          <Introduction subject={subject} />
           <section className="learn-start-section learn-start-topics">
             <h2>{t('lessons.topics')}</h2>
             <p className="learn-muted">{t(free ? 'topics.intro' : 'topics.intro.locked')}</p>
@@ -248,7 +250,78 @@ function IntroductionTab({ subject, debug }: { subject: Subject; debug: boolean 
 }
 
 /**
- * The tabs above the start page: the Einführung of the subject shown, then every subject, and in
+ * The subject's Einführung, at the top of its page: open, its lessons as cards, while it is not
+ * finished; folded to one line once it is. `compact` (the map's side panel) lists the lessons as
+ * links instead of cards.
+ */
+function Introduction({ subject, compact = false }: { subject: Subject; compact?: boolean }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const progress = useProgress(subject.id);
+  const introduction = introductionOf(subject);
+  const done = familiesDone(progress, introduction);
+  const complete = done.size === introduction.length;
+  const [open, setOpen] = useState(!complete);
+  if (!introduction.length) return null;
+  const count = t('introduction.count', { done: String(done.size), total: String(introduction.length) });
+  const tick = (lesson: WorksheetGenerator) =>
+    done.has(lesson.family) && (
+      <span className="learn-tick" aria-label={t('topic.done')}>
+        {' '}
+        ✓
+      </span>
+    );
+  const href = (lesson: WorksheetGenerator) => routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id });
+  return (
+    <details
+      className={compact ? 'learn-introduction learn-is-compact' : 'learn-introduction'}
+      open={open}
+      onToggle={(e) => setOpen(e.currentTarget.open)}
+    >
+      <summary>
+        <span className="learn-introduction-title">
+          {t('introduction')}
+          {complete && ' ✓'}
+        </span>
+        <span className="learn-muted">{count}</span>
+      </summary>
+      {!compact && <p className="learn-muted">{t('introduction.intro')}</p>}
+      <span className="learn-bar" role="progressbar" aria-valuemin={0} aria-valuemax={introduction.length} aria-valuenow={done.size} aria-label={count}>
+        <span style={{ width: `${(100 * done.size) / introduction.length}%` }} />
+      </span>
+      {compact ? (
+        <ul className="learn-introduction-list">
+          {introduction.map((lesson) => (
+            <li key={lesson.id}>
+              <a href={href(lesson)} className={done.has(lesson.family) ? 'learn-is-done' : undefined}>
+                <span className="learn-family">{lesson.family}</span> {local(lesson.title)}
+                {tick(lesson)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul className="learn-card-grid">
+          {introduction.map((lesson) => (
+            <li key={lesson.id}>
+              <a href={href(lesson)} className={done.has(lesson.family) ? 'learn-card learn-is-done' : 'learn-card'}>
+                <span className="learn-label">
+                  {lesson.family}
+                  {tick(lesson)}
+                </span>
+                <span className="learn-card-title">{local(lesson.title)}</span>
+                <span className="learn-card-note">{local(lesson.summary)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </details>
+  );
+}
+
+/**
+ * The tabs above the start page:the Einführung of the subject shown, then every subject, and in
  * debug mode the Map lab. Links, so each has its own address.
  */
 function SubjectTabs({ current, tab, debug = false }: { current: Subject; tab?: StartTab; debug?: boolean }) {
