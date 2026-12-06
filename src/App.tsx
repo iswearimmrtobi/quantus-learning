@@ -13,6 +13,7 @@ import { familiesDone, nextLesson } from './worksheet/families';
 import { practice, PRACTICE_ID } from './practice';
 import { routeHash, useRoute } from './route';
 import { Help } from './Help';
+import { HomePage } from './HomePage';
 import { Privacy } from './Privacy';
 import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
@@ -63,8 +64,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   useEffect(() => void startPacks(), []);
   const subjects = useMemo(() => shownSubjects(packs?.subjects ?? [], settings.debug), [packs, settings.debug]);
   /** The subject shown; a lesson or exam of a subject not known shows the start page. */
-  const subject = subjectOf(subjects, route.kind === 'teacher' ? undefined : route.subject);
-  const known = route.kind === 'lessons' || route.kind === 'teacher' || subjects.some((s) => s.id === route.subject);
+  const subject = subjectOf(subjects, route.kind === 'teacher' || route.kind === 'home' ? undefined : route.subject);
+  const known = route.kind === 'home' || route.kind === 'teacher' || subjects.some((s) => s.id === route.subject);
   /** The lesson or exam the link opens, if it opens one. */
   const task = route.kind === 'lesson' || route.kind === 'exam' ? route : undefined;
   /** The learner's progress in it. */
@@ -119,7 +120,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <span>{t('title')}</span>
             </a>
             <span className="learn-pill learn-beta">{t('beta')}</span>
-            <LessonMenu subject={subject} current={generator?.id} />
+            {route.kind !== 'home' && route.kind !== 'teacher' && <LessonMenu subject={subject} current={generator?.id} />}
             <span className="learn-spacer" />
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
@@ -134,6 +135,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               ) : (
                 <p className="learn-muted learn-loading">{t('loading')}</p>
               )
+            ) : route.kind === 'home' || !known ? (
+              <HomePage subjects={subjects} debug={settings.debug} />
             ) : route.kind === 'teacher' ? (
               <TeacherPage subjects={subjects} level={settings.level} debug={settings.debug} />
             ) : route.kind === 'exam' && examGenerator ? (
@@ -180,7 +183,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 onNew={() => go({ ...route, seed: newSeed() })}
                 next={followingLesson?.title ?? null}
                 onNext={() => go(followingLesson ? { kind: 'lesson', subject: subject.id, id: followingLesson.id } : { kind: 'lessons', subject: subject.id })}
-                onOverview={() => go({ kind: 'lessons' })}
+                onOverview={() => go({ kind: 'lessons', subject: subject.id })}
                 progressKey={sheetKey(subject.id, generator.id, seed!, chosen, route.from)}
                 lesson={generator.id}
                 seed={seed!}

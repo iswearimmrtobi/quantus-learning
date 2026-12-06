@@ -3379,3 +3379,12 @@ body {
   background: var(--learn-red-bg);
   font-weight: 600;
 }
+
+/* The site's start page: a card per subject, its progress at the bottom. */
+.learn-home-subjects {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 320px));
+}
+.learn-home-progress {
+  margin-top: auto;
+  padding-top: 8px;
+}

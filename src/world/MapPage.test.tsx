@@ -107,10 +107,10 @@ describe('the Map lab', () => {
 
   it('is a tab only in debug mode', () => {
     show({ view: 'map', onView() {}, debug: true });
-    expect(host.querySelector('a[href="#/map-lab"]')).not.toBeNull();
+    expect(host.querySelector('a[href="#/electrical/map-lab"]')).not.toBeNull();
     host.remove();
     show({ view: 'map', onView() {} });
-    expect(host.querySelector('a[href="#/map-lab"]')).toBeNull();
+    expect(host.querySelector('a[href="#/electrical/map-lab"]')).toBeNull();
     host.remove();
     show({ tab: 'map-lab' });
     expect(host.querySelector('.learn-maplab-panel')).toBeNull();

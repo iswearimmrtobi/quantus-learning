@@ -318,27 +318,26 @@ function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject;
   const local = useLocalized();
   const progress = useProgress(current.id);
   const subjects = useSubjects();
-  const first = current === subjects[0];
   const introduction = introductionOf(current);
   const introDone = familiesDone(progress, introduction).size;
   return (
     <>
       <div className="learn-subjects">
         {introduction.length > 0 && (
-          <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
+          <a href={routeHash({ kind: 'lessons', subject: current.id, tab: 'introduction' })} aria-current={tab === 'introduction' ? 'page' : undefined}>
             {t('introduction')}
             <span className="learn-tab-count">
               {introDone}/{introduction.length}
             </span>
           </a>
         )}
-        {subjects.map((subject, i) => (
-          <a key={subject.id} href={routeHash({ kind: 'lessons', subject: i ? subject.id : undefined })} aria-current={subject === current && !tab ? 'page' : undefined}>
+        {subjects.map((subject) => (
+          <a key={subject.id} href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current && !tab ? 'page' : undefined}>
             {local(subject.title)}
           </a>
         ))}
         {debug && (
-          <a href={routeHash({ kind: 'lessons', subject: first ? undefined : current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
+          <a href={routeHash({ kind: 'lessons', subject: current.id, tab: 'map-lab' })} aria-current={tab === 'map-lab' ? 'page' : undefined}>
             {t('maplab')}
           </a>
         )}
@@ -350,7 +349,7 @@ function SubjectTabs({ current, tab, extra, debug = false }: { current: Subject;
 }
 
 /** A bar of how much is done, with its line above it: what is counted on the left, how far on the right. */
-function Bar({ done, total, label, value, tone }: { done: number; total: number; label: string; value?: string; tone?: 'amber' }) {
+export function Bar({ done, total, label, value, tone }: { done: number; total: number; label: string; value?: string; tone?: 'amber' }) {
   return (
     <div className="learn-stat">
       <div className="learn-stat-line">

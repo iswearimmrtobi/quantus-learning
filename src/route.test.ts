@@ -20,7 +20,7 @@ describe('routes', () => {
   it('reads the seed gallery of a lesson', () => {
     expect(parseRoute('#/dev/maths/lesson/rearranging')).toEqual({ kind: 'gallery', subject: 'maths', id: 'rearranging' });
     expect(routeHash({ kind: 'gallery', subject: 'maths', id: 'rearranging' })).toBe('#/dev/maths/lesson/rearranging');
-    expect(parseRoute('#/dev/maths/exam/x')).toEqual({ kind: 'lessons' });
+    expect(parseRoute('#/dev/maths/exam/x')).toEqual({ kind: 'home' });
   });
 
   it('reads a level, and only one of 1–4', () => {
@@ -45,24 +45,23 @@ describe('routes', () => {
     expect(teacherLink('https://learn.example/', { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5', part: 'b' }, 4)).toBe('https://learn.example/#/electrical/exam/motorhome?seed=5&level=4');
   });
 
-  it('shows the lesson list for anything else', () => {
-    for (const hash of ['', '#', '#/', '#/a/nothing', '#/electrical/lesson/', '#/electrical/lesson/a/b', '#/electrical/exams/a', '#/introduction/lesson/a'])
-      expect(parseRoute(hash)).toEqual({ kind: 'lessons' });
+  it('shows the start page for anything else', () => {
+    for (const hash of ['', '#', '#/', '#/a/nothing', '#/electrical/lesson/', '#/electrical/lesson/a/b', '#/electrical/exams/a', '#/introduction/lesson/a', '#/introduction', '#/map-lab'])
+      expect(parseRoute(hash)).toEqual({ kind: 'home' });
   });
 
   it('reads a subject and its tabs, and drops links of the old shape', () => {
     expect(parseRoute('#/digital')).toEqual({ kind: 'lessons', subject: 'digital' });
-    expect(parseRoute('#/introduction')).toEqual({ kind: 'lessons', tab: 'introduction' });
+    expect(parseRoute('#/electrical/introduction')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'introduction' });
     expect(parseRoute('#/digital/map-lab')).toEqual({ kind: 'lessons', subject: 'digital', tab: 'map-lab' });
-    expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'lessons' });
+    expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'home' });
     expect(parseRoute('#/teacher')).toEqual({ kind: 'teacher' });
   });
 
   it('writes what it reads', () => {
     const routes: Route[] = [
-      { kind: 'lessons' },
+      { kind: 'home' },
       { kind: 'lessons', subject: 'digital' },
-      { kind: 'lessons', tab: 'introduction' },
       { kind: 'lessons', subject: 'digital', tab: 'introduction' },
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules' },
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules', seed: '7' },
@@ -72,13 +71,12 @@ describe('routes', () => {
       { kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules', level: 2, aids: AIDS_OFF },
       { kind: 'lesson', subject: 'electrical', id: 'practice', seed: '7', from: ['B1', 'B4'] },
       { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '7', level: 4 },
-      { kind: 'lessons', tab: 'map-lab' },
       { kind: 'lesson', subject: 'maths', id: 'linear-equations', seed: '1' },
       { kind: 'lessons', subject: 'digital', tab: 'map-lab' },
       { kind: 'teacher' },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
-    expect(routeHash(routes[7])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
+    expect(routeHash(routes[6])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');
   });
 });
 
@@ -97,7 +95,7 @@ describe('useRoute', () => {
     location.hash = '';
     const root = createRoot(document.createElement('div'));
     await act(async () => root.render(createElement(Probe)));
-    expect(seen).toEqual({ kind: 'lessons' });
+    expect(seen).toEqual({ kind: 'home' });
 
     await act(async () => {
       go!({ kind: 'lesson', subject: 'electrical', id: 'kirchhoff-rules', seed: '3' });
@@ -110,7 +108,7 @@ describe('useRoute', () => {
       history.back();
       await hashChange();
     });
-    expect(seen).toEqual({ kind: 'lessons' });
+    expect(seen).toEqual({ kind: 'home' });
 
     await act(async () => {
       history.forward();

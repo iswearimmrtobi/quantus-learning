@@ -2,10 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
- * Where the learner is, as the URL's hash says: `#/<subject>/lesson/<id>?seed=…&given=…&level=…&aids=…`,
- * or the start page for anything else: of the subject `#/<subject>` names, else of the first; with
- * `/introduction` after it (`#/introduction` for the first), its tab of the Einführung; with
- * `/map-lab`, the Map lab (debug mode: a world of made-up topics, for trying the map generator).
+ * Where the learner is, as the URL's hash says: `#/<subject>/lesson/<id>?seed=…&given=…&level=…&aids=…`;
+ * `#/<subject>` the subject's page, with `/introduction` after it its tab of the Einführung, with
+ * `/map-lab` the Map lab (debug mode: a world of made-up topics, for trying the map generator);
+ * the site's start page, a card per subject, for `#/` and anything else.
  * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed
  * without it); `level` (1–4) and `aids` (the aids that are on, by name, comma-separated, or
  * `none`) override the settings, so a link can fix them, e.g. for a test.
@@ -14,7 +14,7 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * letter of the part's tab it opens on. `#/teacher` is the teacher's link builder.
  * `#/dev/<subject>/lesson/<id>` is the seed gallery of a lesson (debug mode).
  */
-export type Route = { kind: 'lessons'; subject?: string; tab?: StartTab } | { kind: 'teacher' } | { kind: 'gallery'; subject: string; id: string } | Task;
+export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab } | { kind: 'teacher' } | { kind: 'gallery'; subject: string; id: string } | Task;
 
 /** A tab of the start page besides the subject's own. */
 export type StartTab = 'introduction' | 'map-lab';
@@ -36,9 +36,9 @@ export function parseRoute(hash: string): Route {
   const names = path.split('/').filter(Boolean).map(decodeURIComponent);
   if (names.length === 1 && names[0] === 'teacher') return { kind: 'teacher' };
   if (names.length === 4 && names[0] === 'dev' && names[2] === 'lesson') return { kind: 'gallery', subject: names[1], id: names[3] };
-  if (names.length === 1) return isTab(names[0]) ? { kind: 'lessons', tab: names[0] } : { kind: 'lessons', subject: names[0] };
+  if (names.length === 1) return isTab(names[0]) ? { kind: 'home' } : { kind: 'lessons', subject: names[0] };
   if (names.length === 2 && !isTab(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
-  if (names.length !== 3 || isTab(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'lessons' };
+  if (names.length !== 3 || isTab(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'home' };
   const params = new URLSearchParams(query);
   const route: Task = { kind: names[1], subject: names[0], id: names[2] };
   const seed = params.get('seed');
@@ -62,10 +62,8 @@ export function parseRoute(hash: string): Route {
 export function routeHash(route: Route): string {
   if (route.kind === 'teacher') return '#/teacher';
   if (route.kind === 'gallery') return `#/dev/${encodeURIComponent(route.subject)}/lesson/${encodeURIComponent(route.id)}`;
-  if (route.kind === 'lessons') {
-    const path = `${route.subject ? `/${encodeURIComponent(route.subject)}` : ''}${route.tab ? `/${route.tab}` : ''}`;
-    return `#${path || '/'}`;
-  }
+  if (route.kind === 'home') return '#/';
+  if (route.kind === 'lessons') return `#/${encodeURIComponent(route.subject)}${route.tab ? `/${route.tab}` : ''}`;
   const params = new URLSearchParams();
   if (route.seed) params.set('seed', route.seed);
   if (route.given) params.set('given', route.given);
