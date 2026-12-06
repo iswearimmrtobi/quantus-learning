@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { useLearnT } from './texts';
@@ -24,44 +25,42 @@ export function Welcome({ onClose }: { onClose(): void }) {
   };
 
   return (
-    <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title" onKeyDown={(e) => e.key === 'Escape' && close()}>
-      <div className="learn-dialog">
-        <h2 id="welcome-title">
-          {t('welcome.title')} <span className="learn-pill learn-beta">{t('beta')}</span>
-        </h2>
-        <p>{t('welcome.intro')}</p>
-        <section>
-          <h3>{t('welcome.correctness.title')}</h3>
-          <p>{t('welcome.correctness')}</p>
-        </section>
-        <section>
-          <h3>{t('welcome.quantus.title')}</h3>
-          <p>
-            {t('welcome.quantus')}{' '}
-            <a href={QUANTUS_URL} target="_blank" rel="noreferrer">
-              {t('welcome.quantus.link')}
-            </a>
-          </p>
-        </section>
-        <section>
-          <h3>{t('welcome.ai.title')}</h3>
-          <p>{t('welcome.ai')}</p>
-        </section>
-        <div className="learn-dialog-actions">
-          {first ? (
-            <a
-              className="learn-secondary"
-              href={routeHash({ kind: 'lesson', subject: first.id, id: introductionOf(first)[0].id })}
-              onClick={close}
-            >
-              {t('welcome.start')}
-            </a>
-          ) : null}
-          <button ref={button} className="learn-primary" onClick={close}>
-            {t('welcome.ok')}
-          </button>
-        </div>
+    <Modal labelledBy="welcome-title" onClose={close}>
+      <h2 id="welcome-title">
+        {t('welcome.title')} <span className="learn-pill learn-beta">{t('beta')}</span>
+      </h2>
+      <p>{t('welcome.intro')}</p>
+      <section>
+        <h3>{t('welcome.correctness.title')}</h3>
+        <p>{t('welcome.correctness')}</p>
+      </section>
+      <section>
+        <h3>{t('welcome.quantus.title')}</h3>
+        <p>
+          {t('welcome.quantus')}{' '}
+          <a href={QUANTUS_URL} target="_blank" rel="noreferrer">
+            {t('welcome.quantus.link')}
+          </a>
+        </p>
+      </section>
+      <section>
+        <h3>{t('welcome.ai.title')}</h3>
+        <p>{t('welcome.ai')}</p>
+      </section>
+      <div className="learn-dialog-actions">
+        {first ? (
+          <a
+            className="learn-secondary"
+            href={routeHash({ kind: 'lesson', subject: first.id, id: introductionOf(first)[0].id })}
+            onClick={close}
+          >
+            {t('welcome.start')}
+          </a>
+        ) : null}
+        <button ref={button} className="learn-primary" onClick={close}>
+          {t('welcome.ok')}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

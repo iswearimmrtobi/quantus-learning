@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useRef } from 'react';
 import { routeHash } from './route';
 import { LEVELS } from './settings';
@@ -17,54 +18,52 @@ export function Help({ onClose, onAbout }: { onClose(): void; onAbout(): void })
   useEffect(() => button.current?.focus(), []);
 
   return (
-    <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="help-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="learn-dialog">
-        <h2 id="help-title">{t('help.title')}</h2>
-        <section>
-          <h3>{t('introduction')}</h3>
-          <p>{t('help.introduction')}</p>
-          <ul>
-            {introductionOf(subject).map((lesson) => (
-              <li key={lesson.id}>
-                <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })} onClick={onClose}>
-                  {lesson.family} {local(lesson.title)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h3>{t('help.levels.title')}</h3>
-          <p>{t('help.levels')}</p>
-          <ul>
-            {LEVELS.map((level) => (
-              <li key={level}>
-                <strong>{local(levelText(subject, level).name)}</strong>: {local(levelText(subject, level).meaning)}
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h3>{t('help.links.title')}</h3>
-          <p>{t('help.links')}</p>
-        </section>
-        <section>
-          <h3>{t('exams')}</h3>
-          <p>{t('help.exams')}</p>
-        </section>
-        <section>
-          <h3>{t('progress')}</h3>
-          <p>{t('help.progress')}</p>
-        </section>
-        <div className="learn-dialog-actions">
-          <button onClick={onAbout}>
-            {t('about')}
-          </button>
-          <button ref={button} className="learn-primary" onClick={onClose}>
-            {t('close')}
-          </button>
-        </div>
+    <Modal labelledBy="help-title" onClose={onClose}>
+      <h2 id="help-title">{t('help.title')}</h2>
+      <section>
+        <h3>{t('introduction')}</h3>
+        <p>{t('help.introduction')}</p>
+        <ul>
+          {introductionOf(subject).map((lesson) => (
+            <li key={lesson.id}>
+              <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })} onClick={onClose}>
+                {lesson.family} {local(lesson.title)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3>{t('help.levels.title')}</h3>
+        <p>{t('help.levels')}</p>
+        <ul>
+          {LEVELS.map((level) => (
+            <li key={level}>
+              <strong>{local(levelText(subject, level).name)}</strong>: {local(levelText(subject, level).meaning)}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h3>{t('help.links.title')}</h3>
+        <p>{t('help.links')}</p>
+      </section>
+      <section>
+        <h3>{t('exams')}</h3>
+        <p>{t('help.exams')}</p>
+      </section>
+      <section>
+        <h3>{t('progress')}</h3>
+        <p>{t('help.progress')}</p>
+      </section>
+      <div className="learn-dialog-actions">
+        <button onClick={onAbout}>
+          {t('about')}
+        </button>
+        <button ref={button} className="learn-primary" onClick={onClose}>
+          {t('close')}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -1,3 +1,4 @@
+import { Modal } from './Modal';
 import { useEffect, useRef } from 'react';
 import type { Site } from './packs/loader';
 import { useLearnT } from './texts';
@@ -25,53 +26,51 @@ export function Privacy({ site = {}, onClose }: { site?: Site; onClose(): void }
   const href = privacyContact && contactHref(privacyContact);
 
   return (
-    <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="privacy-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
-      <div className="learn-dialog">
-        <h2 id="privacy-title">{t('privacy.title')}</h2>
-        <section>
-          <h3>{t('privacy.responsible.title')}</h3>
-          <p>{host ? t('privacy.responsible.host', { host }) : t('privacy.responsible.none')}</p>
-          {privacyContact && (
+    <Modal labelledBy="privacy-title" onClose={onClose}>
+      <h2 id="privacy-title">{t('privacy.title')}</h2>
+      <section>
+        <h3>{t('privacy.responsible.title')}</h3>
+        <p>{host ? t('privacy.responsible.host', { host }) : t('privacy.responsible.none')}</p>
+        {privacyContact && (
+          <p>
+            {t('privacy.contact')}{' '}
+            {href ? (
+              <a href={href} target="_blank" rel="noreferrer">
+                {privacyContact.replace(/^mailto:/i, '')}
+              </a>
+            ) : (
+              privacyContact
+            )}
+          </p>
+        )}
+      </section>
+      <section>
+        {hostedBy === 'github-pages' ? (
+          <>
+            <h3>{t('privacy.hosting.pages.title')}</h3>
             <p>
-              {t('privacy.contact')}{' '}
-              {href ? (
-                <a href={href} target="_blank" rel="noreferrer">
-                  {privacyContact.replace(/^mailto:/i, '')}
-                </a>
-              ) : (
-                privacyContact
-              )}
+              {t('privacy.hosting')}{' '}
+              <a href={GITHUB_PRIVACY_URL} target="_blank" rel="noreferrer">
+                {t('privacy.hosting.link')}
+              </a>
             </p>
-          )}
-        </section>
-        <section>
-          {hostedBy === 'github-pages' ? (
-            <>
-              <h3>{t('privacy.hosting.pages.title')}</h3>
-              <p>
-                {t('privacy.hosting')}{' '}
-                <a href={GITHUB_PRIVACY_URL} target="_blank" rel="noreferrer">
-                  {t('privacy.hosting.link')}
-                </a>
-              </p>
-            </>
-          ) : (
-            <>
-              <h3>{t('privacy.hosting.host.title')}</h3>
-              <p>{host ? t('privacy.hosting.host', { host }) : t('privacy.hosting.none')}</p>
-            </>
-          )}
-        </section>
-        <section>
-          <h3>{t('privacy.browser.title')}</h3>
-          <p>{t('privacy.browser')}</p>
-        </section>
-        <div className="learn-dialog-actions">
-          <button ref={button} className="learn-primary" onClick={onClose}>
-            {t('privacy.close')}
-          </button>
-        </div>
+          </>
+        ) : (
+          <>
+            <h3>{t('privacy.hosting.host.title')}</h3>
+            <p>{host ? t('privacy.hosting.host', { host }) : t('privacy.hosting.none')}</p>
+          </>
+        )}
+      </section>
+      <section>
+        <h3>{t('privacy.browser.title')}</h3>
+        <p>{t('privacy.browser')}</p>
+      </section>
+      <div className="learn-dialog-actions">
+        <button ref={button} className="learn-primary" onClick={onClose}>
+          {t('privacy.close')}
+        </button>
       </div>
-    </div>
+    </Modal>
   );
 }

@@ -193,6 +193,9 @@ body {
   border: 1px solid var(--learn-line);
   line-height: 1.55;
 }
+.learn-dialog:focus {
+  outline: none;
+}
 .learn-dialog h2 {
   margin: 0 0 8px;
   font-size: 1.4rem;
