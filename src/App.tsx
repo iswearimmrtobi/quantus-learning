@@ -18,6 +18,7 @@ import { Privacy } from './Privacy';
 import { SettingsPanel } from './SettingsPanel';
 import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
+import { Onboarding } from './Onboarding';
 import { Welcome, welcomeSeen } from './Welcome';
 import { WorksheetView } from './WorksheetView';
 import { ExamView } from './ExamView';
@@ -56,7 +57,9 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   /** Test tools (debug mode): a reset starts the page afresh. */
   const testRevision = useTestRevision();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [welcomeOpen, setWelcomeOpen] = useState(() => !welcomeSeen());
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
+  /** The first visit's notes and questions, until they were closed once. */
+  const [onboardingOpen, setOnboardingOpen] = useState(() => !welcomeSeen());
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   /** The subjects of the content packs, once loaded. */
@@ -234,8 +237,13 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
               onChange={onSettings}
               onClose={() => setSettingsOpen(false)}
+              onOnboarding={() => {
+                setSettingsOpen(false);
+                setOnboardingOpen(true);
+              }}
             />
           )}
+          {onboardingOpen && <Onboarding settings={settings} onChange={onSettings} onClose={() => setOnboardingOpen(false)} />}
           {privacyOpen && <Privacy site={packs?.site} onClose={() => setPrivacyOpen(false)} />}
           {helpOpen && (
             <Help
