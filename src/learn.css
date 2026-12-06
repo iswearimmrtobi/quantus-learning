@@ -3315,3 +3315,80 @@ body {
   margin-top: auto;
   padding-top: 8px;
 }
+
+/* In game mode: the learner over all subjects above the cards, each card topped by its world. */
+.learn-home-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  max-width: 680px;
+  margin-top: 24px;
+}
+.learn-home-player-level {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+}
+.learn-home-player + .learn-card-grid {
+  margin-top: 16px;
+}
+.learn-home-tally {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.learn-home-tally-sign {
+  color: var(--learn-amber);
+}
+.learn-home-player .learn-home-tally strong {
+  font-size: 1.25rem;
+}
+.learn-home-earned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 4px;
+}
+.learn-app .learn-home-subjects.learn-is-game .learn-card {
+  padding-top: 0;
+  overflow: hidden;
+}
+/* The world in small: across the card's top, out of its padding. */
+.learn-world.learn-home-world {
+  position: relative;
+  display: block;
+  height: 150px;
+  margin: 0 -14px 8px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-home-world .learn-world-view {
+  cursor: inherit;
+}
+.learn-home-world .learn-world-art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.learn-home-dot {
+  stroke-width: 6;
+  stroke: var(--learn-line);
+  fill: var(--learn-paper);
+}
+.learn-home-dot.learn-is-open {
+  stroke: var(--learn-blue);
+}
+.learn-home-dot.learn-is-done {
+  stroke: color-mix(in srgb, var(--learn-green) 70%, black);
+  fill: var(--learn-green);
+}
+.learn-home-dot.learn-is-waiting {
+  opacity: 0.6;
+}
+.learn-app .learn-home-subjects.learn-is-game a.learn-card:hover .learn-home-world {
+  filter: brightness(1.05);
+}
