@@ -18,7 +18,7 @@ services:
       # The packs to load, in order; a later pack with the same subject wins. Add your own folder
       # of ./content here, e.g. packs/electrical/,packs/maths/,packs/digital/
       PACK_URLS: packs/electrical/,packs/maths/
-      # Who runs the site, for the privacy notice and the footer (empty: GitHub Pages' wording).
+      # Who runs the site, for the privacy notice and the footer (empty: no one is named, and the app logs a warning).
       HOST_NAME: ""
       PRIVACY_CONTACT: ""
       IMPRINT_URL: ""

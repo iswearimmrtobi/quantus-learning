@@ -18,9 +18,14 @@ What the site loads is listed in `config.json` next to `index.html`:
 | Key | What it is |
 |---|---|
 | `packs` | The content packs to load, in order, relative to `config.json` (or full URLs). Of two packs with the same subject, the later one wins. |
-| `host` | Who runs and serves the site. The privacy notice names them as responsible and as the host. Left out, it speaks of GitHub Pages, as the official site does: **set it** when you host a copy. |
+| `host` | Who runs and serves the site. The privacy notice names them as responsible and as the host. Left out, the notice says that this copy names no one: **set it** when you host a copy. |
 | `privacyContact` | An e-mail address or URL for privacy questions, shown in the privacy notice. |
-| `imprint` | The URL of your imprint (Impressum), linked in the footer. |
+| `imprint` | The URL of your imprint (Impressum), linked in the footer. Left out, there is no link. |
+| `hostedBy` | `"github-pages"` only when GitHub Pages serves the files: the notice then names GitHub as the host, with its privacy statement. |
+
+A build (`npm run build`, the zips, the images) names no one: only the official site's Pages
+deploy adds its own texts (`scripts/site-config.mjs`, run with `HOST_NAME` and the others set,
+writes them into a built `config.json`).
 
 The privacy notice also says that the site uses no cookies or tracking and loads nothing from other
 servers. That stays true as long as your packs are served from the same server as the app.
@@ -34,7 +39,8 @@ authors you trust, and only list pack URLs you control.
 ## 1. GitHub Pages (the official site)
 
 A merge into `master` publishes the site and the official packs (`.github/workflows/pages.yml`).
-Nothing to configure.
+The Pages step alone sets the official site's texts (`HOST_NAME`, `PRIVACY_CONTACT`,
+`HOSTED_BY=github-pages`). A fork publishing its own Pages site sets its own there.
 
 ## 2. The static zip
 
@@ -69,9 +75,10 @@ starts:
 | Variable | Default | |
 |---|---|---|
 | `PACK_URLS` | the built-in packs | Packs to load, comma-separated, relative to the page or full URLs |
-| `HOST_NAME` | — (GitHub Pages' wording) | `host` |
+| `HOST_NAME` | — (no one named; the container logs a warning) | `host` |
 | `PRIVACY_CONTACT` | — | `privacyContact` |
-| `IMPRINT_URL` | — | `imprint` |
+| `IMPRINT_URL` | — (no link) | `imprint` |
+| `HOSTED_BY` | — | `hostedBy` |
 | `PACKS_UPSTREAM` | — (the built-in packs) | A packs server, e.g. `http://packs:8080`, served at `/packs/` instead of the built-in packs |
 
 Tags: `latest` and one per release (`2026-12-06.42`). To build the image from a checkout:

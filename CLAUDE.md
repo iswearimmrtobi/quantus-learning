@@ -85,7 +85,8 @@ docker compose up -d && docker compose exec packs rebuild                 # app 
   `quantus/locales`).
 - **Hosting** (`docs/hosting.md`): the build is relative to its page (`base: './'`), so it works
   at any path. `config.json` lists the packs and names the site's `host`, `privacyContact` and
-  `imprint` (the privacy notice speaks of GitHub Pages without a host). The app image
+  `imprint`, and `hostedBy: github-pages`. A build names no one (the notice says so); only the
+  Pages deploy adds the official texts (`scripts/site-config.mjs`). The app image
   (`Dockerfile`, `docker/`) writes `config.json` from its environment at start and may proxy
   `/packs/` to the packs container (`packs-server/`), which typechecks, builds and serves mounted
   `content/` packs, keeping a pack's last good build when a rebuild fails.
