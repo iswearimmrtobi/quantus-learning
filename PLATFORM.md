@@ -279,7 +279,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 
 - [x] **Relative base.** `vite.config.ts` uses `base: './'`. Icons, clips, wasm, fonts and packs
   load relative to the page.
-- [ ] **Configurable texts.** Host name, privacy contact and imprint URL come from `config.json`,
+- [x] **Configurable texts.** Host name, privacy contact and imprint URL come from `config.json`,
   next to `packs`. `Privacy.tsx` uses them, with the GitHub Pages wording as the default.
 - [ ] **App image** (`Dockerfile`): nginx with the wasm/webm/woff2 MIME types and the official packs
   built in. An entry script writes `config.json` from `PACK_URLS`, `HOST_NAME`,

@@ -226,9 +226,17 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <button className="learn-link" onClick={() => setPrivacyOpen(true)}>
               {t('footer.privacy')}
             </button>
+            {packs?.site?.imprint && (
+              <>
+                {' · '}
+                <a href={packs.site.imprint} target="_blank" rel="noreferrer">
+                  {t('footer.imprint')}
+                </a>
+              </>
+            )}
           </footer>
           {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
-          {privacyOpen && <Privacy onClose={() => setPrivacyOpen(false)} />}
+          {privacyOpen && <Privacy site={packs?.site} onClose={() => setPrivacyOpen(false)} />}
           {helpOpen && (
             <Help
               onClose={() => setHelpOpen(false)}

@@ -7,10 +7,10 @@ import { loadPacks, type Fetching } from './loader';
 const subject = (id: string, version = '1'): Subject => ({ ...NO_SUBJECT, id, version, title: { en: id } });
 
 /** Packs served from memory: by URL, a manifest and a module, or nothing. */
-function served(packs: Record<string, { subject: Subject; format?: number; manifestFormat?: number }>, list = Object.keys(packs)): Fetching {
+function served(packs: Record<string, { subject: Subject; format?: number; manifestFormat?: number }>, list = Object.keys(packs), more: object = {}): Fetching {
   return {
     json: async (url) => {
-      if (url === 'https://x.test/config.json') return { packs: list };
+      if (url === 'https://x.test/config.json') return { packs: list, ...more };
       const name = Object.keys(packs).find((n) => url === `https://x.test/${n}/manifest.json`);
       if (!name) throw new Error('404');
       const { subject, manifestFormat = DATA_FORMAT } = packs[name];
@@ -50,5 +50,12 @@ describe('the pack loader', () => {
     expect(missing.problems).toEqual([{ kind: 'manifest', url: 'https://x.test/gone/', detail: '404' }]);
     const none = await loadPacks('https://x.test/nothing.json', served({}));
     expect(none.problems[0].kind).toBe('config');
+  });
+
+  it('reads who runs the site from the config, the texts given only', async () => {
+    const site = { host: 'Hochschule Musterstadt', privacyContact: ' datenschutz@example.org ', imprint: '', other: 'x' };
+    const packs = await loadPacks('https://x.test/config.json', served({ a: { subject: subject('a') } }, ['a'], site));
+    expect(packs.site).toEqual({ host: 'Hochschule Musterstadt', privacyContact: 'datenschutz@example.org' });
+    expect((await loadPacks('https://x.test/config.json', served({}))).site).toEqual({});
   });
 });

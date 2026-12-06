@@ -8,8 +8,21 @@ import type { Localized } from '../texts';
  * is refused; of two packs with the same subject, the later in the list wins.
  */
 
-/** `config.json`: the packs to load, relative to it, in order. */
-export interface PackConfig {
+/**
+ * Who runs this copy of the site, for the privacy notice and the footer. Not given, the notice
+ * speaks of GitHub Pages, where the official site is served.
+ */
+export interface Site {
+  /** Who is responsible for the site and serves it, e.g. "Hochschule Musterstadt". */
+  host?: string;
+  /** Where to ask about privacy: an e-mail address or a URL. */
+  privacyContact?: string;
+  /** The URL of the imprint (Impressum). */
+  imprint?: string;
+}
+
+/** `config.json`: the packs to load, relative to it, in order; and who runs the site. */
+export interface PackConfig extends Site {
   packs: string[];
 }
 
@@ -46,6 +59,7 @@ export interface Packs {
   subjects: Subject[];
   problems: PackProblem[];
   overrides: Override[];
+  site?: Site;
 }
 
 /** How the loader reaches the network and the modules: the browser's, or stand-ins in a test. */
@@ -68,15 +82,27 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 /** The packs `config` (a URL) lists, each loaded, with what went wrong. */
 export async function loadPacks(config: string, fetching: Fetching = BROWSER): Promise<Packs> {
   let urls: string[];
+  let site: Site;
   try {
     const data = (await fetching.json(config)) as Partial<PackConfig>;
     if (!Array.isArray(data?.packs)) throw new Error('no list "packs"');
     urls = data.packs.map((url) => new URL(url.endsWith('/') ? url : `${url}/`, config).href);
+    site = siteOf(data);
   } catch (error) {
     return { subjects: [], problems: [{ kind: 'config', detail: `${config}: ${message(error)}` }], overrides: [] };
   }
   const loaded = await Promise.all(urls.map((url) => loadPack(url, fetching)));
-  return combine(loaded.map((result, k) => ({ url: urls[k], ...result })));
+  return { ...combine(loaded.map((result, k) => ({ url: urls[k], ...result }))), site };
+}
+
+/** The texts about the site in `config.json`: those given and not empty. */
+function siteOf(data: Partial<PackConfig>): Site {
+  const site: Site = {};
+  for (const key of ['host', 'privacyContact', 'imprint'] as const) {
+    const value = data[key];
+    if (typeof value === 'string' && value.trim()) site[key] = value.trim();
+  }
+  return site;
 }
 
 /** One pack at `url` (its folder): its subject, or what keeps it out. */
