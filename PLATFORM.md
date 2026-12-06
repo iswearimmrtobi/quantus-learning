@@ -287,7 +287,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 - [x] **Packs image** (`packs-server/Dockerfile`): Node, the SDK and esbuild. A mounted
   `/content/<subject>/` (sources) is built at start into `/srv/packs/<subject>/` and served.
   `rebuild` is a script inside the container.
-- [ ] **`compose.yaml`:** app + packs, with `./content` mounted and
+- [x] **`compose.yaml`:** app + packs, with `./content` mounted and
   `PACK_URLS=/packs/electrical/,/packs/<local>/`.
 - [ ] **CI on `master`:**
   - deploy Pages (app plus `/packs/`)
