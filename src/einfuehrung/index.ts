@@ -1,3 +1,4 @@
+// The Einführung and its clips (public/clips/) are CC BY 4.0, like content/: see content/LICENSE.md.
 import type { WorksheetGenerator } from '@sdk/model';
 import { FIRST_STEPS } from './first-steps';
 import { TYPING_LESSON } from './typing';

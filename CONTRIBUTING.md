@@ -66,12 +66,12 @@ Agents can run the same review with the `review-lesson` skill (`.claude/skills/`
 
 ## Licenses
 
-- **Everything in `content/` is CC BY 4.0** (`content/LICENSE.md`): lessons, scenarios, texts,
-  hints, info cards, exams. By contributing to `content/` you license your contribution under
-  CC BY 4.0. Contribute only what you wrote yourself or may license so. An exercise taken from a
+- **Everything in `content/`, the Einführung (`src/einfuehrung/`) and its clips (`public/clips/`)
+  is CC BY 4.0** (`content/LICENSE.md`): lessons, scenarios, texts, hints, info cards, exams. By
+  contributing there you license your contribution under CC BY 4.0. Contribute only what you wrote yourself or may license so. An exercise taken from a
   textbook or someone else's exam is not, unless its license allows it.
 - **Everything else is MIT** (`LICENSE`): the app, the engine, the SDK (`sdk/`) and the tools. By
-  contributing outside `content/` you license your contribution under MIT.
+  contributing anywhere else you license your contribution under MIT.
 - A new dependency needs a license compatible with MIT. Run `npm run licenses` after changing
   dependencies, and commit `THIRD-PARTY-LICENSES.md`.
 

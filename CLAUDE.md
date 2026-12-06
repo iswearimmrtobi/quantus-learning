@@ -85,7 +85,8 @@ Engine features (equation checking, learner-chosen loops, component frames, …)
 
 - `docs/authoring.md`: how lessons and packs are written, the station-kind catalogue (generated),
   scenarios for lecturers, tests, fingerprints, the review checklist.
-- `CONTRIBUTING.md`: PRs into `dev`, the CI gates, CC BY 4.0 for `content/`, MIT elsewhere.
+- `CONTRIBUTING.md`: PRs into `dev`, the CI gates, CC BY 4.0 for `content/`, the Einführung and its
+  clips, MIT elsewhere.
 - `.claude/skills/`: `create-lesson`, `create-subject`, `create-exam`, `add-scenarios`,
   `review-lesson`.
 
