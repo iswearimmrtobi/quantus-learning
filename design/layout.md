@@ -76,7 +76,7 @@ progress beside them; there is no map then and no toggle between the two.
   from one topic, bridges and boats between them, a harbour at the start), `trail` (roads down
   through fields, forests and rivers, a gate at the start), `circuit` (chips on a board, traces at
   45°, a package per milestone, a network port at the start, current along what is done).
-  Electrical engineering is `islands`. The debug setting adds a switch to preview the others.
+  Electrical engineering is `schematic`, maths `plot`. The debug setting adds a switch to preview the others.
 - **The map fills the page** under the tabs: drag to move, wheel or two fingers to zoom, arrow keys
   and + and − when it has the focus, ⌖ back to the learner. Topics are buttons in catalogue order
   (Tab goes through them, the map follows the focus); they keep about their size as the map zooms.
