@@ -201,13 +201,23 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             )}
           </main>
           <footer className="learn-footer">
-            © Tobias Schmidt · {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
+            {t('title')} <span className="learn-muted">{__LEARNING_VERSION__}</span> · {t('footer.powered')}{' '}
             <a href="https://quantus.tobifrosch.dev" target="_blank" rel="noreferrer">
               Quantus
             </a>
             {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
             {' · '}
             <a href={routeHash({ kind: 'teacher' })}>{t('footer.teacher')}</a>
+            {' · '}
+            {t('footer.code')}{' '}
+            <a href="https://github.com/iswearimmrtobi/quantus-learning/blob/master/LICENSE" target="_blank" rel="noreferrer">
+              MIT
+            </a>
+            {' · '}
+            {t('footer.lessons')}{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+              CC BY 4.0
+            </a>
             {' · '}
             <a href={`${import.meta.env.BASE_URL}licenses/THIRD-PARTY-LICENSES.txt`} target="_blank" rel="noreferrer">
               {t('footer.licenses')}
