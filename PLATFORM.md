@@ -284,7 +284,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
 - [x] **App image** (`Dockerfile`): nginx with the wasm/webm/woff2 MIME types and the official packs
   built in. An entry script writes `config.json` from `PACK_URLS`, `HOST_NAME`,
   `PRIVACY_CONTACT` and `IMPRINT_URL`, and proxies `/packs/` to `PACKS_UPSTREAM` when set.
-- [ ] **Packs image** (`packs-server/Dockerfile`): Node, the SDK and esbuild. A mounted
+- [x] **Packs image** (`packs-server/Dockerfile`): Node, the SDK and esbuild. A mounted
   `/content/<subject>/` (sources) is built at start into `/srv/packs/<subject>/` and served.
   `rebuild` is a script inside the container.
 - [ ] **`compose.yaml`:** app + packs, with `./content` mounted and
