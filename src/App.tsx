@@ -120,7 +120,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <span>{t('title')}</span>
             </a>
             <span className="learn-pill learn-beta">{t('beta')}</span>
-            {route.kind !== 'home' && route.kind !== 'teacher' && <LessonMenu subject={subject} current={generator?.id} />}
+            {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} />}
             <span className="learn-spacer" />
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
@@ -244,8 +244,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   );
 }
 
-/** "Lektionen ▾": the task families, as links; closes when one is chosen. */
-function LessonMenu({ subject, current }: { subject: Subject; current?: string }) {
+/** "Fächer ▾": the subjects, as links to their pages; closes when one is chosen. */
+export function SubjectMenu({ subjects, current }: { subjects: Subject[]; current?: Subject }) {
   const t = useLearnT();
   const local = useLocalized();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -256,12 +256,12 @@ function LessonMenu({ subject, current }: { subject: Subject; current?: string }
   }, []);
   return (
     <details className="learn-menu" ref={menu}>
-      <summary>{t('lessons')}</summary>
+      <summary>{t('home.subjects')}</summary>
       <ul>
-        {lessonsOf(subject).map((w) => (
-          <li key={w.id}>
-            <a href={routeHash({ kind: 'lesson', subject: subject.id, id: w.id })} aria-current={w.id === current ? 'page' : undefined}>
-              <span className="learn-family">{w.family}</span> {local(w.title)}
+        {subjects.map((subject) => (
+          <li key={subject.id}>
+            <a href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current ? 'page' : undefined}>
+              {local(subject.title)}
             </a>
           </li>
         ))}
