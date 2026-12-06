@@ -56,10 +56,6 @@ jobs:
       # The release's name and the images' date tag.
       - id: tag
         run: echo "tag=$(date -u +%Y-%m-%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-      - if: env.PUBLISH == 'true'
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       # The app zip (the site with the official packs, to serve from any static host) and a zip
       # per pack (its folder, to serve next to another copy of the app).
       - if: env.PUBLISH == 'true'
@@ -75,6 +71,17 @@ jobs:
         with:
           name: release
           path: release/
+      # Only the official site names its owner; the zips and the images name no one.
+      - if: env.PUBLISH == 'true'
+        run: node scripts/site-config.mjs dist
+        env:
+          HOST_NAME: Tobias Schmidt
+          PRIVACY_CONTACT: https://github.com/iswearimmrtobi/quantus-learning
+          HOSTED_BY: github-pages
+      - if: env.PUBLISH == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   images:
     runs-on: ubuntu-latest
