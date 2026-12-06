@@ -369,13 +369,13 @@ body {
   border-radius: 2px;
   background: var(--learn-line);
 }
-.learn-onboarding-steps li.learn-done {
+.learn-onboarding-steps li[data-step='done'] {
   background: var(--learn-muted);
 }
-.learn-onboarding-steps li.learn-current {
+.learn-onboarding-steps li[data-step='current'] {
   background: var(--learn-copper);
 }
-.learn-onboarding-import {
+.learn-dialog .learn-onboarding-import {
   margin-top: 16px;
   font-size: 0.9rem;
 }

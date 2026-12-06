@@ -40,7 +40,7 @@ export function Onboarding({ settings, onChange, onClose }: Props) {
     <Modal labelledBy={id === 'info' ? 'welcome-title' : 'onboarding-title'} className="learn-onboarding" onClose={close}>
       <ol className="learn-onboarding-steps" aria-label={t('onboarding.step', { n: String(step + 1), of: String(STEPS.length) })}>
         {STEPS.map((s, k) => (
-          <li key={s} className={k === step ? 'learn-current' : k < step ? 'learn-done' : undefined} />
+          <li key={s} data-step={k === step ? 'current' : k < step ? 'done' : undefined} />
         ))}
       </ol>
       {id === 'info' && (
