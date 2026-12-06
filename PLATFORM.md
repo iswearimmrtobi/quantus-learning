@@ -281,7 +281,7 @@ packs-server/         Dockerfile, build and serve scripts for the packs containe
   load relative to the page.
 - [x] **Configurable texts.** Host name, privacy contact and imprint URL come from `config.json`,
   next to `packs`. `Privacy.tsx` uses them, with the GitHub Pages wording as the default.
-- [ ] **App image** (`Dockerfile`): nginx with the wasm/webm/woff2 MIME types and the official packs
+- [x] **App image** (`Dockerfile`): nginx with the wasm/webm/woff2 MIME types and the official packs
   built in. An entry script writes `config.json` from `PACK_URLS`, `HOST_NAME`,
   `PRIVACY_CONTACT` and `IMPRINT_URL`, and proxies `/packs/` to `PACKS_UPSTREAM` when set.
 - [ ] **Packs image** (`packs-server/Dockerfile`): Node, the SDK and esbuild. A mounted
