@@ -67,6 +67,11 @@ In game mode (the setting "Spielmodus", on by default), a subject's start page i
 with stars, level and badges. With it off, the page is a list of the topics as cards, the path and
 progress beside them; there is no map then and no toggle between the two.
 
+The site's start page (`#/`) has a card per subject with its topics done. In game mode each card is
+topped by its world in small (the subject's style, the walks drawn on from what is done, a dot per
+topic), with its level, stars and badges, and above the cards a strip with the learner's level
+from the points of all subjects and their stars and badges together.
+
 - **Drawn, not made by hand**: the world is generated from a seed of the subject's id, its
   families with their English titles in catalogue order, and its exams (`src/world/seed.ts`). The
   same lessons always give the same world; a lesson added, renamed or moved gives a new one.
