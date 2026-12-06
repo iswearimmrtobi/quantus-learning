@@ -163,8 +163,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 subject={subject}
                 tab={route.kind === 'lessons' ? route.tab : undefined}
                 game={settings.game}
-                view={settings.startView}
-                onView={(startView) => onSettings({ ...settings, startView })}
                 free={settings.freeOrder}
                 debug={settings.debug}
               />

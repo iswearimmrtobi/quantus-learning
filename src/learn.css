@@ -2269,56 +2269,15 @@ body {
   color: var(--learn-amber);
 }
 
-/* The map: nodes placed by row and across, the lines drawn under them. */
-.learn-map {
-  position: relative;
-  margin-top: 8px;
-}
-.learn-map-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.learn-map-line {
-  fill: none;
-  stroke: var(--learn-line);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-}
-.learn-map-line.learn-is-done {
-  stroke: color-mix(in srgb, var(--learn-green) 70%, var(--learn-line));
-  stroke-dasharray: none;
-  stroke-width: 2;
-}
-.learn-app .learn-map-node {
-  position: absolute;
-  transform: translateX(-50%);
-  overflow: hidden;
-  line-height: 1.2;
-  cursor: pointer;
-}
+/* A card's code, with its tick, on the left and anything else on the right. */
 .learn-map-code {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   font-variant-numeric: tabular-nums;
 }
-/* Waiting, a node still covers the lines under it. */
-.learn-app .learn-map-node.learn-is-waiting {
-  background: var(--learn-paper);
-}
-.learn-app .learn-map-node.learn-is-open {
-  border-color: var(--learn-blue);
-}
-.learn-app .learn-map-node[aria-pressed='true'] {
-  border-style: solid;
-  border-color: var(--learn-blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-blue) 35%, transparent);
-}
 
-/* Narrower: one column; the progress under the lead, the topic chosen under the map. */
+/* Narrower: one column; the progress under the lead. */
 @media (max-width: 1100px) {
   /* One column, scrolling as a whole under the tabs. */
   .learn-start-grid {
@@ -2353,37 +2312,17 @@ body {
   .learn-start-topics {
     order: 4;
   }
-  .learn-topic {
-    order: 5;
-    margin-top: -16px;
-  }
   .learn-start-exams {
     order: 6;
   }
 }
-/* A phone: the map as a list by row, without its lines. */
+/* A phone: one card a row. */
 @media (max-width: 600px) {
   .learn-start {
     padding: 16px 16px 0;
   }
   .learn-card-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .learn-map {
-    height: auto !important;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .learn-map-lines {
-    display: none;
-  }
-  .learn-app .learn-map-node {
-    position: static;
-    transform: none;
-    width: auto !important;
-    min-height: 64px;
-    height: auto !important;
   }
 }
 
@@ -2430,14 +2369,6 @@ body {
 }
 .learn-subjects {
   align-items: flex-end;
-}
-.learn-subjects-extra {
-  margin-left: auto;
-  padding-bottom: 6px;
-}
-.learn-app .learn-view-toggle button {
-  padding: 2px 12px;
-  font-size: 0.9rem;
 }
 /* The stage under the tabs: full width (out of the page's padding) and the rest of the height. */
 .learn-world-stage {
@@ -3279,10 +3210,6 @@ body {
 @media (max-width: 600px) {
   .learn-world-stage {
     margin: 0 -16px;
-  }
-  .learn-app .learn-view-toggle button {
-    padding: 2px 8px;
-    font-size: 0.8rem;
   }
 }
 @media (max-width: 720px) {

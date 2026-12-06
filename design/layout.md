@@ -63,10 +63,9 @@ the device are replaced or skipped as in [exercise-types.md § F](exercise-types
 
 ## The start page as a world map
 
-With the game parts on ("Sterne, Level und Abzeichen"), a subject's start page is a world map; a
-toggle at the end of the tabs switches to the list (the topics in rows, the path and progress
-beside them), and the choice is kept in the settings. With the game parts off there is only the
-list.
+In game mode (the setting "Spielmodus", on by default), a subject's start page is the world map,
+with stars, level and badges. With it off, the page is a list of the topics as cards, the path and
+progress beside them; there is no map then and no toggle between the two.
 
 - **Drawn, not made by hand**: the world is generated from a seed of the subject's id, its
   families with their English titles in catalogue order, and its exams (`src/world/seed.ts`). The
