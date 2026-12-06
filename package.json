@@ -3,7 +3,7 @@
   "version": "0.0.1-dev",
   "private": true,
   "description": "Learning electronics with Quantus: lessons and exercises on the Quantus engine, in the browser",
-  "license": "MIT",
+  "license": "MIT AND CC-BY-4.0",
   "type": "module",
   "scripts": {
     "engine": "node scripts/build-engine.mjs",
