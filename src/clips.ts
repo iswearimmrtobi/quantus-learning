@@ -1,5 +1,4 @@
 import type { Localized } from './texts';
-import type { Station } from './worksheet/model';
 
 /**
  * The clips "Zeig mir, wie": a short video of a gesture, recorded on the Einführung by
@@ -65,7 +64,7 @@ export const CLIPS: Record<string, Clip> = {
       de: 'Einen Kasten um die Bauteile eines Geräts ziehen, auf „Rahmen um Auswahl“ klicken, seinen Namen wählen.',
     },
   },
-  asked: { id: 'asked', caption: { en: 'Only the names, a line each; _ for an index, → out of it.', de: 'Nur die Namen, einen je Zeile; _ beginnt einen Index, → führt wieder heraus.' } },
+  asked: { id: 'asked', caption: { en: 'Only the names, a line each: Enter for the next line.', de: 'Nur die Namen, einen je Zeile: Enter beginnt die nächste Zeile.' } },
   own: { id: 'own', caption: { en: 'Choose a part and a quantity, then type your value and “Check”.', de: 'Ein Bauteil und eine Größe wählen, dann den Wert tippen und auf „Prüfen“ klicken.' } },
   tendency: { id: 'tendency', caption: { en: 'For each quantity ↑, ↓ or =, then “Check”.', de: 'Für jede Größe ↑, ↓ oder = wählen, dann auf „Prüfen“ klicken.' } },
   try: {
@@ -87,43 +86,6 @@ export const CLIPS: Record<string, Clip> = {
   signs: { id: 'signs', wide: true, caption: { en: 'Read each arrow in the figure, then + or − for its term.', de: 'Jeden Pfeil im Schaltbild ansehen, dann + oder − für sein Glied wählen.' } },
   'frame-card': { id: 'frame-card', wide: true, caption: { en: 'Tap the label of a frame: its info card opens.', de: 'Auf die Beschriftung eines Rahmens tippen: Seine Infokarte öffnet sich.' } },
 };
-
-/** The clips that show how to answer `station`. */
-export function clipsOf(station: Station): Clip[] {
-  const { check } = station;
-  if (station.clips) return station.clips.map((id) => CLIPS[id]);
-  if (station.slider) return [CLIPS.slider];
-  switch (check.type) {
-    case 'value':
-      return [CLIPS.value];
-    case 'own':
-      return [CLIPS.own];
-    case 'given':
-      return [CLIPS.given];
-    case 'asked':
-      return [CLIPS.asked];
-    case 'equation':
-      return [CLIPS.equation];
-    case 'arrows':
-      return [...(check.currents ? [CLIPS['current-arrows']] : []), ...(check.voltages ? [CLIPS['voltage-arrows']] : [])];
-    case 'junctions':
-      return [CLIPS.junctions];
-    case 'loops':
-      return [CLIPS.loops];
-    case 'reduce':
-      return [CLIPS.reduce];
-    case 'fault':
-      return [CLIPS.fault];
-    case 'tendency':
-      return [CLIPS.tendency];
-    case 'signs':
-      return [CLIPS.signs];
-    case 'draw':
-      return [CLIPS['draw-place'], CLIPS['draw-wire'], CLIPS['draw-inspect'], CLIPS['draw-frame']];
-    default:
-      return [];
-  }
-}
 
 /** The file of a clip in a language and theme (light or dark), under the site's base. */
 export const clipUrl = (clip: Clip, language: string, theme: 'light' | 'dark', base: string) =>

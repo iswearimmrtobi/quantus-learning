@@ -1,5 +1,4 @@
-import { Random } from '../generate/random';
-import { BUILDS_ON } from '../worksheet/families';
+import { Random } from '@sdk/random';
 import { mapLayout } from '../worksheet/map';
 import { boxAround, distance, lerp, polylineCrossings, segmentDistance, segmentsCross, smoothCurve, type Box, type Point } from './geometry';
 
@@ -9,7 +8,7 @@ export const SPACING = 170;
 /** What a world is made from: the subject's families in the catalogue's order, what builds on what, its milestones and exams. */
 export interface WorldInput {
   families: string[];
-  buildsOn?: Record<string, string[]>;
+  buildsOn: Record<string, string[]>;
   /** Families that belong together (the milestones): each becomes a region of its own. */
   groups: { id: string; families: string[] }[];
   exams: { id: string; families: string[] }[];
@@ -96,7 +95,7 @@ const JOIN = 40;
  * between them, the exams and the start. The same input always gives the same world.
  */
 export function worldLayout(input: WorldInput, shape: WorldShape): World {
-  const buildsOn = input.buildsOn ?? BUILDS_ON;
+  const buildsOn = input.buildsOn;
   const { families, seed } = input;
   const random = new Random(`${seed}|layout`);
   const base = mapLayout(families, buildsOn);

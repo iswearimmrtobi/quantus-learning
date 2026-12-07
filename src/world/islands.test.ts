@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ELECTRICAL } from '../subjects';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { worldLayout } from './layout';
 import { worldInput } from './seed';
 import { COAST, islandHeights, islands, ISLANDS_SHAPE } from './styles/islands';

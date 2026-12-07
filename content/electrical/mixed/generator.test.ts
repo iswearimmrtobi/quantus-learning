@@ -1,0 +1,65 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { changed, check, equivalentOf, valueOf } from '@app/check';
+import { Random } from '@sdk/random';
+import { loadEngineForTests } from '@app/test/engine';
+import { isReduced, networkOf, take, type Network, type Step, type StepKind } from '@app/worksheet/reduce';
+import { drawnAndSolved, familyTests, magnitude } from '@app/test/family-tests';
+import { drawNetwork, GIVEN, MIXED, SOURCE } from './generator';
+import SCENARIOS from './scenarios';
+
+beforeAll(loadEngineForTests);
+
+const SEEDS = Array.from({ length: 12 }, (_, k) => `b7-${k}`);
+
+/** Steps that reduce `network` to one resistance, found by trying every step; null if none do. */
+function reduction(network: Network, depth = 0): Step[] | null {
+  if (isReduced(network)) return [];
+  if (depth > 8) return null;
+  const ids = network.resistances.map((r) => r.id);
+  const tries: { kind: StepKind; members: string[] }[] = [];
+  for (let a = 0; a < ids.length; a++)
+    for (let b = a + 1; b < ids.length; b++) {
+      tries.push({ kind: 'series', members: [ids[a], ids[b]] }, { kind: 'parallel', members: [ids[a], ids[b]] });
+      for (let c = b + 1; c < ids.length; c++) tries.push({ kind: 'starToDelta', members: [ids[a], ids[b], ids[c]] });
+    }
+  for (const step of tries) {
+    const next = take(network, step, depth + 1);
+    if (typeof next === 'string') continue;
+    const rest = reduction(next, depth + 1);
+    if (rest) return [step, ...rest];
+  }
+  return null;
+}
+
+describe.each(GIVEN.map((v) => [v.id] as const))('B7 given %s', (given) => {
+  it('draws a network the steps reduce, and the engine sees the resistance drawn', async () => {
+    for (const seed of SEEDS) {
+      const random = new Random(seed);
+      const scenario = random.pick(SCENARIOS);
+      const drawn = drawNetwork(random, scenario, given);
+      const { elements } = await drawnAndSolved(MIXED, seed, given);
+      expect(reduction(networkOf(elements, SOURCE)), `${seed} ${scenario.id}`).not.toBeNull();
+      const equivalent = await equivalentOf(elements, SOURCE);
+      expect(await magnitude(equivalent!.resistance, 'Ω'), seed).toBeCloseTo(drawn.total, 6);
+      expect(await check(`${drawn.total}Ohm`, { between: SOURCE }, { elements, solution: null })).toEqual({ kind: 'right' });
+    }
+  });
+
+  it('asks for a supply of the scenario’s size, and a break that leaves the network joined', async () => {
+    for (const seed of SEEDS) {
+      const random = new Random(seed);
+      const scenario = random.pick(SCENARIOS);
+      const drawn = drawNetwork(random, scenario, given);
+      const { worksheet, elements, solution } = await drawnAndSolved(MIXED, seed, given);
+      const u = await magnitude(valueOf(solution, SOURCE, 'voltage'), 'V');
+      expect(u, seed).toBeGreaterThanOrEqual(scenario.voltage.from / 2 - 1e-9);
+      expect(u, seed).toBeLessThanOrEqual(scenario.voltage.to * 1.5 + 1e-9);
+      const broken = worksheet.further.find((s) => s.id === 'broken')!.check;
+      if (broken.type !== 'value' || !broken.changes) throw new Error('No break');
+      const after = await equivalentOf(changed(elements, broken.changes), SOURCE);
+      expect(await magnitude(after!.resistance, 'Ω'), seed).toBeGreaterThan(drawn.total);
+    }
+  });
+});
+
+familyTests(MIXED);

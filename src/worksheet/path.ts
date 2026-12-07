@@ -20,7 +20,7 @@ export const REPEATS = 2;
  * worksheet had stations missed. A family missed comes back later: once another worksheet was
  * worked on since, not at once.
  */
-export function learningPath(progress: Progress, lessons: Lesson[]): Step[] {
+export function learningPath(progress: Progress, lessons: Lesson[], buildsOn: Record<string, string[]>): Step[] {
   const known = new Set(lessons.map((lesson) => lesson.id));
   const sheets = Object.values(progress.sheets)
     .filter((sheet) => known.has(sheet.lesson))
@@ -31,7 +31,7 @@ export function learningPath(progress: Progress, lessons: Lesson[]): Step[] {
   if (last && !finished(last)) steps.push({ kind: 'continue', lesson: last.lesson, seed: last.seed, given: last.given, done: last.done, total: last.total });
 
   const done = familiesDone(progress, lessons);
-  const next = lessons.find((lesson) => !done.has(lesson.family) && !waitsFor(lesson.family, done, lessons).length && lesson.id !== last?.lesson);
+  const next = lessons.find((lesson) => !done.has(lesson.family) && !waitsFor(lesson.family, done, lessons, buildsOn).length && lesson.id !== last?.lesson);
   if (next) steps.push({ kind: 'next', lesson: next.id });
 
   const repeats = lessons

@@ -1,8 +1,12 @@
+import { makeSheet } from './worksheet/sheet';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CLIPS, clipsOf, clipUrl } from './clips';
-import { Random } from './generate/random';
-import { LESSONS } from './worksheets';
+import { CLIPS, clipUrl } from './clips';
+import { clipsOf } from './kinds/index';
+import { ELECTRICAL } from '../content/electrical/subject';
+import { lessonsOf } from './subjects';
+
+const LESSONS = lessonsOf(ELECTRICAL);
 
 describe('the clips "Zeig mir, wie"', () => {
   it('are recorded for every language and theme', () => {
@@ -25,7 +29,7 @@ describe('the clips "Zeig mir, wie"', () => {
 
   it('show something for every station the Einführung asks, but plain choices (A6, A7, A8) and conversions (A14)', () => {
     for (const lesson of LESSONS.filter((l) => l.family.startsWith('T'))) {
-      const worksheet = lesson.make(new Random('clips'), lesson.given[0].id);
+      const worksheet = makeSheet(lesson, 'clips', lesson.given[0].id);
       for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further])
         if (!['A6', 'A7', 'A8', 'A14'].includes(station.kind) && station.check.type !== 'assign') expect(clipsOf(station).length, `${lesson.id} ${station.id}`).toBeGreaterThan(0);
     }
@@ -33,7 +37,7 @@ describe('the clips "Zeig mir, wie"', () => {
 
   it('a station names only clips there are', () => {
     for (const lesson of LESSONS) {
-      const worksheet = lesson.make(new Random('clips'), lesson.given[0].id);
+      const worksheet = makeSheet(lesson, 'clips', lesson.given[0].id);
       for (const station of [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further])
         for (const id of station.clips ?? []) expect(CLIPS[id], `${lesson.id} ${station.id}: ${id}`).toBeDefined();
     }

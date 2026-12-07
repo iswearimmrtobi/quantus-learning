@@ -9,7 +9,7 @@ import type { Localized } from './texts';
 /**
  * Tools for trying the app out while it is built: solve a station or a whole part at once, enter a
  * wrong value for a later exam part to carry, start a worksheet or an exam afresh with the same
- * values. The pages offer them in debug mode (a setting, on by default in the dev server).
+ * values. The pages offer them in debug mode (a setting, off by default).
  */
 
 let revision = 0;

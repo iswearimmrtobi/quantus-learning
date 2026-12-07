@@ -1,0 +1,395 @@
+import { loop, parallel, part } from '@sdk/circuit';
+import type { Random } from '@sdk/random';
+import { tendencyStation, valueStation } from '@sdk/builders';
+import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
+import { both, writer, type Both } from '@sdk/text';
+import { defineGenerator } from '@sdk/model';
+import type { Named, Station, Variant, Sheet } from '@sdk/model';
+import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
+import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
+import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
+import SCENARIOS, { type Scenario } from './scenarios';
+
+/**
+ * B5 Parallel: devices side by side on one supply, each with the full voltage, their currents
+ * adding up to what the fuse sees. Kitchen sockets, car lights, the lamps of a house, a workbench.
+ * The task gives every device's power from its rating plate, or the total current measured and
+ * every device but one.
+ */
+
+/** What the task gives: every device's power, or the total current and every device but the last. */
+export const GIVEN: Variant[] = [
+  { id: 'powers', label: { en: 'Every device’s power', de: 'Die Leistung jedes Geräts' } },
+  { id: 'total', label: { en: 'Total current, all devices but one', de: 'Gesamtstrom, alle Geräte bis auf eins' } },
+];
+
+/** The id of the supply. */
+export const SOURCE = 'U';
+
+/** The devices on the supply, R1, R2, …: their names and powers; the total current. */
+export interface Drawn {
+  devices: { name: Both; p: number; id: string; symbol: string }[];
+  /** The total current, amperes. */
+  i: number;
+}
+
+/**
+ * Draws two to four devices. With the total current given, the last device is unknown: its power
+ * is what is left of the total, which a meter shows to a tenth of an ampere. The fuse is clearly
+ * held or clearly overloaded, never on the edge.
+ */
+export function drawDevices(random: Random, scenario: Scenario, given: string): Drawn {
+  return drawUntil(
+    () => {
+      const chosen = random.shuffle(scenario.devices).slice(0, random.int(2, Math.min(4, scenario.devices.length)));
+      let devices = chosen.map(({ name, power }, k) => ({ name, p: power, id: `R${k + 1}`, symbol: `R_${k + 1}` }));
+      let i = significant(devices.reduce((s, d) => s + d.p, 0) / scenario.voltage, 12);
+      if (given === 'total') {
+        i = stepped(random, Math.ceil(i * 10) / 10, Math.ceil(i * 10) / 10 + 2, 0.1);
+        const known = devices.slice(0, -1).reduce((s, d) => s + d.p, 0);
+        devices = devices.map((d, k) =>
+          k === devices.length - 1 ? { ...d, name: { en: 'unknown device', de: 'unbekanntes Gerät' }, p: significant(i * scenario.voltage - known, 12) } : d,
+        );
+      }
+      return { devices, i };
+    },
+    (d) => d.devices.every((x) => x.p > 0) && Math.abs(d.i - scenario.fuse) > 0.1 * scenario.fuse && (given !== 'total' || isNice(d.i, 3)),
+  );
+}
+
+/** "kettle ($R_1$, 2000 W)", for the text. */
+const named = (d: Drawn['devices'][number], language: 'en' | 'de', withPower: boolean) =>
+  `${d.name[language]} ($${d.symbol}$${withPower ? `, $${tex(watts(d.p), language)}$` : ''})`;
+
+function scenarioText(scenario: Scenario, drawn: Drawn, given: string): Both {
+  const say = writer({ u: volts(scenario.voltage), i: amperes(drawn.i) });
+  const list = (language: 'en' | 'de') => {
+    const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
+    return known.map((d) => named(d, language, true)).join(', ');
+  };
+  if (given === 'total') {
+    const last = drawn.devices[drawn.devices.length - 1];
+    return say(
+      (v) => `${scenario.setting.en} At $U = ${v.u}$ run: ${list('en')}, and an unknown device $${last.symbol}$. A clamp meter on the supply line shows $${v.i}$.`,
+      (v) => `${scenario.setting.de} An $U = ${v.u}$ laufen: ${list('de')} und ein unbekanntes Gerät $${last.symbol}$. Eine Stromzange an der Zuleitung zeigt $${v.i}$.`,
+    );
+  }
+  return say(
+    (v) => `${scenario.setting.en} At $U = ${v.u}$ run: ${list('en')}.`,
+    (v) => `${scenario.setting.de} An $U = ${v.u}$ laufen: ${list('de')}.`,
+  );
+}
+
+/** The index of a device: `1` of `R_1`. */
+const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
+
+/** A5: the supply, each known device's power, and the total current where a clamp meter shows it. */
+function givenOf(scenario: Scenario, drawn: Drawn, given: string): Given[] {
+  const known = given === 'total' ? drawn.devices.slice(0, -1) : drawn.devices;
+  return [
+    { id: 'U', symbol: 'U', value: both((language) => tex(volts(scenario.voltage), language)) },
+    ...known.map((d) => ({ id: `P${index(d)}`, symbol: `P_${index(d)}`, value: both((language) => tex(watts(d.p), language)) })),
+    ...(given === 'total' ? [{ id: 'I', symbol: 'I', names: ['I', 'I_{\\mathrm{ges}}'], value: both((language) => tex(amperes(drawn.i), language)) }] : []),
+  ];
+}
+
+/** A28: the unknown device's current and power; or each device's current, the total current and resistance. */
+function askedOf(drawn: Drawn, given: string): Named[] {
+  if (given === 'total') {
+    const last = drawn.devices[drawn.devices.length - 1];
+    return [
+      { id: `I${index(last)}`, symbol: `I_${index(last)}` },
+      { id: `P${index(last)}`, symbol: `P_${index(last)}` },
+    ];
+  }
+  return [
+    ...drawn.devices.map((d) => ({ id: `I${index(d)}`, symbol: `I_${index(d)}` })),
+    { id: 'I', symbol: 'I', names: ['I', 'I_{\\mathrm{ges}}'] },
+    { id: 'Rges', symbol: 'R_{\\mathrm{ges}}', names: ['R_{\\mathrm{ges}}', 'R_g'] },
+  ];
+}
+
+/** The value stations as the variant asks. */
+function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[] {
+  const sum = (f: (d: Drawn['devices'][number]) => string, list = drawn.devices) => list.map(f).join(' + ');
+  if (given === 'total') {
+    const last = drawn.devices[drawn.devices.length - 1];
+    const k = last.symbol.slice(2);
+    return [
+      valueStation({
+        id: 'unknown-current',
+        title: { en: `Current through $${last.symbol}$`, de: `Strom durch $${last.symbol}$` },
+        question: { en: `What current does the unknown device $${last.symbol}$ draw?`, de: `Welchen Strom zieht das unbekannte Gerät $${last.symbol}$?` },
+        check: { part: last.id, quantity: 'current' },
+        cards: ['parallel'],
+        hints: [
+          { text: { en: 'What currents do the known devices draw?', de: 'Welche Ströme ziehen die bekannten Geräte?' }, card: 'power' },
+          { text: { en: 'Each draws $I_k = \\frac{P_k}{U}$; together with the unknown one they make the total.', de: 'Jedes zieht $I_k = \\frac{P_k}{U}$; zusammen mit dem unbekannten ergeben sie den Gesamtstrom.' }, card: 'parallel' },
+          both(`$I_{${k}} = I - ${sum((d) => `I_{${d.symbol.slice(2)}}`, drawn.devices.slice(0, -1))}$`),
+        ],
+        solution: both(`$I_{${k}} = I - ${sum((d) => `\\frac{P_{${d.symbol.slice(2)}}}{U}`, drawn.devices.slice(0, -1))}$`),
+      }),
+      valueStation({
+        id: 'unknown-power',
+        title: { en: `Power of $${last.symbol}$`, de: `Leistung von $${last.symbol}$` },
+        question: { en: 'What power does the unknown device draw?', de: 'Welche Leistung nimmt das unbekannte Gerät auf?' },
+        check: { part: last.id, quantity: 'power' },
+        after: ['unknown-current'],
+        cards: ['power'],
+        hints: [
+          { en: 'What voltage is across the unknown device?', de: 'Welche Spannung liegt am unbekannten Gerät?' },
+          { text: { en: 'In parallel, the full supply voltage.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung.' }, card: 'parallel' },
+          { text: both(`$P_{${k}} = U \\cdot I_{${k}}$`), card: 'power' },
+        ],
+        solution: both(`$P_{${k}} = U \\cdot I_{${k}}$`),
+      }),
+    ];
+  }
+  const first = drawn.devices[0];
+  return [
+    valueStation({
+      id: 'branch-current',
+      title: { en: `Current through $${first.symbol}$`, de: `Strom durch $${first.symbol}$` },
+      question: { en: `What current does the ${first.name.en} draw?`, de: `Welchen Strom zieht das Gerät „${first.name.de}“?` },
+      check: { part: first.id, quantity: 'current' },
+      cards: ['parallel'],
+      hints: [
+        { en: 'What voltage is across it?', de: 'Welche Spannung liegt an ihm?' },
+        { text: { en: 'In parallel, the full supply voltage; its power is on the rating plate.', de: 'Parallel liegt an jedem Gerät die volle Versorgungsspannung; seine Leistung steht auf dem Typenschild.' }, card: 'parallel' },
+        { text: both(`$I_1 = \\frac{P_1}{U}$`), card: 'power' },
+      ],
+      solution: both(`$I_1 = \\frac{P_1}{U}$`),
+    }),
+    valueStation({
+      id: 'total-current',
+      title: { en: 'Total current $I$', de: 'Gesamtstrom $I$' },
+      question: { en: 'What current flows in the supply line, with every device on?', de: 'Welcher Strom fließt in der Zuleitung, wenn alle Geräte laufen?' },
+      check: { part: SOURCE, quantity: 'current' },
+      after: ['branch-current'],
+      cards: ['parallel'],
+      hints: [
+        { en: 'What happens to the branch currents where they meet?', de: 'Was passiert mit den Zweigströmen, wo sie zusammenkommen?' },
+        { text: { en: 'They add up; or add up the powers first.', de: 'Sie addieren sich; oder addiere zuerst die Leistungen.' }, card: 'parallel' },
+        both(`$I = ${sum((d) => `I_{${d.symbol.slice(2)}}`)} = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
+      ],
+      solution: both(`$I = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
+    }),
+    valueStation({
+      id: 'total-resistance',
+      title: { en: 'Total resistance $R_{\\mathrm{ges}}$', de: 'Gesamtwiderstand $R_{\\mathrm{ges}}$' },
+      question: { en: 'What resistance do all the devices together present to the supply?', de: 'Welchen Widerstand bilden alle Geräte zusammen für die Versorgung?' },
+      check: { expected: `\\frac{(${engine(volts(scenario.voltage))})^2}{${drawn.devices.map((d) => `(${engine(watts(d.p))})`).join(' + ')}}` },
+      placeholder: PLACEHOLDER.resistance,
+      after: ['total-current'],
+      cards: ['parallel'],
+      hints: [
+        { en: 'You know the supply voltage and the total current.', de: 'Du kennst die Versorgungsspannung und den Gesamtstrom.' },
+        { text: { en: "Ohm's law for the whole: the total resistance is smaller than any branch's.", de: 'Das ohmsche Gesetz fürs Ganze: Der Gesamtwiderstand ist kleiner als der Widerstand jedes Zweigs.' }, card: 'ohm' },
+        both('$R_{\\mathrm{ges}} = \\frac{U}{I}$'),
+      ],
+    }),
+  ];
+}
+
+export function makeParallel(random: Random, given: string, scenario: Scenario): Sheet {
+  return parallelSheet(random, given, scenario, drawDevices(random, scenario, given));
+}
+
+/** The worksheet of `scenario` with the values `drawn` drawn for it, as an exam part takes it too. */
+export function parallelSheet(random: Random, given: string, scenario: Scenario, drawn: Drawn): Sheet {
+  const u = scenario.voltage;
+  // A device by its rating; the unknown one is a resistance U²/P, written exactly, that the text does not give.
+  const unknown = given === 'total' ? drawn.devices[drawn.devices.length - 1].id : undefined;
+  const branches = drawn.devices.map((d) =>
+    part(
+      d.id === unknown
+        ? { id: d.id, kind: 'resistor', r: `\\frac{${significant(u * u, 12)}}{${d.p}}\\Omega` }
+        : { id: d.id, kind: 'resistor', ratedU: engine(volts(u)), ratedP: engine(watts(d.p)) },
+    ),
+  );
+  const circuit = loop(part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(u)) }, { id: 'source' }), parallel(branches, { id: 'loads' }));
+  const [off, other] = [drawn.devices[drawn.devices.length - 1], drawn.devices[0]];
+  const holds = drawn.i < scenario.fuse;
+  const fuse = writer({ fuse: amperes(scenario.fuse), i: amperes(significant(drawn.i, 2)) });
+  const known = writer({ u: volts(u) });
+
+  // The sub-tasks as on paper, each under its part.
+  const tasks: Both[] = [
+    given === 'total'
+      ? { en: 'Calculate the current and the power of the unknown device.', de: 'Berechnen Sie Strom und Leistung des unbekannten Geräts.' }
+      : { en: 'Calculate the current of each device, the total current and the total resistance.', de: 'Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand.' },
+  ];
+  return {
+    intro: INTRO,
+    scenario: scenarioText(scenario, drawn, given),
+    figure: {
+      kind: 'circuit',
+      circuit: circuit.elements,
+      ...(unknown ? { open: [unknown] } : {}),
+      frames: [
+        { ...circuit.frames.find((f) => f.id === 'source')!, label: scenario.source },
+        { ...circuit.frames.find((f) => f.id === 'loads')!, label: scenario.loads },
+      ],
+      frameCards: { source: 'parallel', loads: 'parallel' },
+      caption: CAPTION,
+    },
+    parts: [
+      {
+        title: { en: 'a) Calculation', de: 'a) Berechnung' },
+        task: tasks[0],
+        stations: [givenStation(givenOf(scenario, drawn, given)), askedStation(askedOf(drawn, given)), ...calculations(scenario, drawn, given), ownStation([])],
+      },
+      {
+        title: { en: 'b) Switched off', de: 'b) Ausgeschaltet' },
+        stations: [
+          tendencyStation(random, {
+            id: 'switched-off',
+            title: { en: 'One device off', de: 'Ein Gerät aus' },
+            question: {
+              en: `$${off.symbol}$ is switched off. Does each quantity rise, fall or stay?`,
+              de: `$${off.symbol}$ wird ausgeschaltet. Steigt, sinkt oder bleibt jede Größe?`,
+            },
+            changes: [{ part: off.id, remove: true }],
+            quantities: [
+                { id: 'I', symbol: 'I', part: SOURCE, quantity: 'current' as const },
+                { id: 'I1', symbol: `I_${other.symbol.slice(2)}`, part: other.id, quantity: 'current' as const },
+                { id: 'U1', symbol: `U_${other.symbol.slice(2)}`, part: other.id, quantity: 'voltage' as const },
+              ],
+            cards: ['parallel'],
+            caption: { en: 'Think through which branches the switch touches.', de: 'Überlege, welche Zweige der Schalter berührt.' },
+            hints: [
+              { en: 'What does the other device still have across it?', de: 'Was liegt am anderen Gerät noch an?' },
+              { text: { en: 'The full supply voltage, as before: its current does not change.', de: 'Die volle Versorgungsspannung, wie vorher: Sein Strom ändert sich nicht.' }, card: 'parallel' },
+              { en: 'The total is the sum of the branches: one branch fewer, less current.', de: 'Der Gesamtstrom ist die Summe der Zweige: ein Zweig weniger, weniger Strom.' },
+            ],
+            solution: {
+              en: 'The other devices keep their voltage and current; only the total current falls.',
+              de: 'Die anderen Geräte behalten Spannung und Strom; nur der Gesamtstrom sinkt.',
+            },
+          }),
+        ],
+      },
+      { title: { en: 'c) Choosing the fuse', de: 'c) Die Sicherung wählen' }, stations: [fuseChoice(scenario, drawn, given)] },
+    ],
+    further: [
+      {
+        id: 'fuse',
+        kind: 'A22',
+        title: { en: 'The fuse', de: 'Die Sicherung' },
+        question: fuse(
+          (v) => `The circuit is protected by a fuse of $${v.fuse}$. With every device on, does it hold?`,
+          (v) => `Der Stromkreis ist mit $${v.fuse}$ abgesichert. Hält die Sicherung, wenn alle Geräte laufen?`,
+        ),
+        check: {
+          type: 'choice',
+          options: [
+            {
+              id: 'holds',
+              text: { en: 'It holds.', de: 'Sie hält.' },
+              right: holds,
+              ...(holds
+                ? {}
+                : { why: fuse((v) => `The devices together draw about $${v.i}$, more than $${v.fuse}$.`, (v) => `Die Geräte ziehen zusammen etwa $${v.i}$, mehr als $${v.fuse}$.`) }),
+            },
+            {
+              id: 'trips',
+              text: { en: 'It trips.', de: 'Sie löst aus.' },
+              right: !holds,
+              ...(!holds
+                ? {}
+                : { why: fuse((v) => `The devices together draw only about $${v.i}$, less than $${v.fuse}$.`, (v) => `Die Geräte ziehen zusammen nur etwa $${v.i}$, weniger als $${v.fuse}$.`) }),
+            },
+          ],
+        },
+        after: [given === 'total' ? 'unknown-current' : 'total-current'],
+        cards: ['parallel'],
+        hints: [
+          { text: { en: 'What current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
+          { text: { en: 'It sits in the supply line: the total current of all branches.', de: 'Sie sitzt in der Zuleitung: der Gesamtstrom aller Zweige.' }, card: 'parallel' },
+          {
+            text: known(
+              (v) => `Compare $I = \\frac{P_1 + P_2 + \\dots}{${v.u}}$ with the fuse's rating.`,
+              (v) => `Vergleiche $I = \\frac{P_1 + P_2 + \\dots}{${v.u}}$ mit dem Nennstrom der Sicherung.`,
+            ),
+          },
+        ],
+        solution: fuse(
+          (v) => `The total current is about $${v.i}$; the fuse of $${v.fuse}$ ${holds ? 'holds' : 'trips'}.`,
+          (v) => `Der Gesamtstrom ist etwa $${v.i}$; die Sicherung mit $${v.fuse}$ ${holds ? 'hält' : 'löst aus'}.`,
+        ),
+      },
+      {
+        id: 'break',
+        kind: 'A22',
+        title: { en: 'A broken device', de: 'Ein defektes Gerät' },
+        question: {
+          en: `$${off.symbol}$ breaks inside and no longer conducts. What happens to the other devices?`,
+          de: `$${off.symbol}$ geht innen kaputt und leitet nicht mehr. Was passiert mit den anderen Geräten?`,
+        },
+        check: {
+          type: 'choice',
+          options: random.shuffle([
+            { id: 'carry-on', text: { en: 'They carry on as before.', de: 'Sie laufen weiter wie vorher.' }, right: true },
+            {
+              id: 'all-off',
+              text: { en: 'They all go off.', de: 'Sie gehen alle aus.' },
+              why: { en: 'That is series. In parallel each device has its own path to the supply.', de: 'Das wäre in Reihe. Parallel hat jedes Gerät seinen eigenen Weg zur Versorgung.' },
+            },
+            {
+              id: 'more',
+              text: { en: 'They get its share and draw more current.', de: 'Sie bekommen seinen Anteil und ziehen mehr Strom.' },
+              why: { en: 'Each has the full supply voltage across it, before and after: its current does not change.', de: 'An jedem liegt vorher wie nachher die volle Versorgungsspannung: Sein Strom ändert sich nicht.' },
+            },
+          ]),
+        },
+        cards: ['parallel'],
+        hints: [
+          { text: { en: 'How many paths are there from the supply through the devices?', de: 'Wie viele Wege gibt es von der Versorgung durch die Geräte?' } },
+          { text: { en: 'One per device, each between the same two lines.', de: 'Einen je Gerät, jeder zwischen denselben zwei Leitungen.' }, card: 'parallel' },
+          { text: { en: 'A gap in one path leaves the others as they were.', de: 'Eine Lücke in einem Weg lässt die anderen, wie sie waren.' } },
+        ],
+        solution: { en: 'The others carry on unchanged; only the total current falls.', de: 'Die anderen laufen unverändert weiter; nur der Gesamtstrom sinkt.' },
+      },
+    ],
+    cards: [PARALLEL_CARD, POWER, OHM, QUANTITIES],
+  };
+}
+
+/** A21: the smallest fuse that holds with every device on. */
+function fuseChoice(scenario: Scenario, drawn: Drawn, given: string): Station {
+  const car = scenario.id === 'car';
+  // A vehicle's supply has blade fuses; the mains has circuit breakers.
+  const blade = scenario.voltage < 50;
+  const better = { en: 'It holds, but a smaller one does too, and protects the wiring better.', de: 'Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser.' };
+  return componentStation({
+    id: 'rating',
+    title: { en: 'Which fuse?', de: 'Welche Sicherung?' },
+    question: car
+      ? { en: 'The lights get a blade fuse of their own. Which is the smallest that holds with every light on?', de: 'Die Beleuchtung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Lampen brennen?' }
+      : blade
+        ? { en: 'The devices get a blade fuse of their own. Which is the smallest that holds with every device on?', de: 'Die Geräte bekommen eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Geräte laufen?' }
+        : { en: 'The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?', de: 'Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?' },
+    ratings: blade ? BLADE_FUSES : BREAKERS,
+    need: drawn.i,
+    unit: 'A',
+    why: { low: { en: 'The devices together draw more: it would trip.', de: 'Die Geräte ziehen zusammen mehr: Sie würde auslösen.' }, high: better, best: better },
+    after: [given === 'total' ? 'unknown-current' : 'total-current'],
+    cards: ['parallel'],
+    hints: [
+      { text: { en: 'What current flows through the fuse?', de: 'Welcher Strom fließt durch die Sicherung?' } },
+      { text: { en: 'The total current of all branches.', de: 'Der Gesamtstrom aller Zweige.' }, card: 'parallel' },
+      { text: { en: 'Take the smallest rating that is at least that current.', de: 'Nimm den kleinsten Nennstrom, der mindestens so groß ist.' } },
+    ],
+    solution: { en: 'The smallest rating of at least the total current $I = I_1 + I_2 + \\dots$', de: 'Der kleinste Nennstrom, der mindestens so groß ist wie der Gesamtstrom $I = I_1 + I_2 + \\dots$' },
+  });
+}
+
+export const PARALLEL = defineGenerator({
+  id: 'parallel',
+  family: 'B5',
+  title: { en: 'Parallel connection', de: 'Parallelschaltung' },
+  summary: { en: 'Parts side by side: one voltage, the currents add up.', de: 'Bauteile nebeneinander: eine Spannung, die Ströme addieren sich.' },
+  given: GIVEN,
+  scenarios: SCENARIOS,
+  make: makeParallel,
+});

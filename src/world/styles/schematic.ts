@@ -1,4 +1,4 @@
-import { Random } from '../../generate/random';
+import { Random } from '@sdk/random';
 import { boxAround, distance, type Box, type Point } from '../geometry';
 import { CLEAR, SPACING, START, type Walk, type World, type WorldShape } from '../layout';
 import { junctions } from '../junctions';

@@ -1,4 +1,4 @@
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import type { Box } from './geometry';
 import { fbm } from './noise';
 

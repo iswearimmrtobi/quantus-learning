@@ -14,18 +14,30 @@ cargo install wasm-bindgen-cli --version 0.2.106 --locked   # must match the pin
 npm install
 
 npm run dev          # builds the engine to WASM (npm run engine), then the Vite dev server
-npm run build        # engine + site into dist/
+npm run build        # engine + site + packs into dist/
+npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json) and dist/config.json
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
 npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dependencies or the submodule
 npm run clips        # re-records public/clips/ from the Einführung (Playwright Chromium, ffmpeg with VP9)
 npm test             # Vitest (jsdom); needs the engine built, the tests call it
+npm run fingerprints # accepts changed tasks: rewrites content/<subject>/fingerprints.json (and src/einfuehrung/'s)
+npm run new-lesson <subject> <id>   # scaffolds a lesson (generator, scenarios, test), registered in subject.ts
+npm run new-subject <id>            # scaffolds a pack: content/<id>/subject.ts, debugOnly
+npm run catalogue    # regenerates the station-kind table in docs/authoring.md from the registry
 cargo test --manifest-path engine/Cargo.toml
 cargo test --manifest-path engine/Cargo.toml solves_a_one_loop_network   # a single test
 ```
 
-CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, typecheck, `npm test`
-and `vite build`.
+CI (`.github/workflows/pages.yml`) runs the engine tests, `npm run engine`, typecheck, `npm test`,
+`vite build`, `npm run packs` and builds both Docker images; on `master` it also deploys Pages,
+makes a release (app zip, pack zips) and pushes the images to GHCR.
+
+```sh
+docker build -t quantus-learning .                                        # app image (needs the submodule)
+docker build -f packs-server/Dockerfile -t quantus-learning-packs .       # packs image
+docker compose up -d && docker compose exec packs rebuild                 # app + packs from ./content
+```
 
 ## Architecture
 
@@ -42,28 +54,62 @@ and `vite build`.
   Tauri imports to empty stubs in `src/engine/tauri-stubs.ts`. Quantus frontend modules are
   imported as `@quantus/…` (= `quantus/desktop/src`), repo files as `@quantus-root/…`. React,
   KaTeX and MathLive are deduped so the submodule never brings a second copy.
-- `src/` is the learning app only: worksheets (`src/worksheet/`: the model of worksheets and
-  stations, and the pure logic of locks, devices, hints and the Protokoll; `src/worksheets/`: one
-  `WorksheetGenerator` per task family, `make(random, given)` drawing scenario, values and circuit
-  from the URL's seed and the "Gegeben" variant, with its `*.test.ts` checking a sample of seeds
-  against the engine), the generator core (`src/generate/`:
-  seeded `Random`, E-series and battery values written exactly for Quantus, series/parallel
-  networks laid out as a framed loop on the grid), answer checking
-  (`src/check.ts`: every station kind; a value by the engine's `answer / expected`, a dimensionless
-  ≈1 is right, else a diagnosis; tendencies and variations by solving the changed circuit; choices
-  in `src/worksheet/answers.ts`), settings in local storage (`src/settings.ts`: language, theme, and
+- `sdk/` is the authoring SDK, bundled into each content pack: the model of worksheets, stations,
+  exams and subjects (`defineGenerator`, `defineSubject`, `defineExam`), the checks
+  (`sdk/checks.ts`, one per station kind), station builders (`givenStation`, `askedStation`,
+  `valueStation` …), text helpers, `scenarios()`, seeded `Random`, E-series and battery values
+  written exactly for Quantus, series/parallel networks laid out as a framed loop on the grid, and
+  the data-format version.
+- `content/<subject>/` is a content pack: `subject.ts` (its default export), one folder per task
+  family with a `WorksheetGenerator` (`make(random, given)` drawing scenario, values and circuit
+  from the URL's seed and the "Gegeben" variant) and its `*.test.ts` checking a sample of seeds
+  against the engine, `einfuehrung/` and `exams/`. Content imports only `@sdk/…` and `@quantus/…`;
+  its tests may reach into the app as `@app/…`. The app imports content only through the loader
+  (`src/packs/`: `config.json` lists pack URLs, `npm run dev` imports `content/*` directly).
+  Family codes carry the subject's letter (B electrical, M maths); `debugOnly` packs show only
+  with the test tools on.
+- **Fingerprints**: each pack's `fingerprints.json` records the task (scenario, values, circuit,
+  station ids, kinds and checks; not the wording) every lesson and exam draws for 8 seeds. A changed
+  task fails the tests until accepted with `npm run fingerprints`; a saved sheet that no longer
+  matches is reset with a notice.
+- `src/` is the learning app: worksheets (`src/worksheet/`: the pure logic of locks, devices,
+  hints and the Protokoll), the station kinds (`src/kinds/`: a registry entry per `check.type`,
+  core and circuit, each with how it is empty, ready, checked, solved and changed by the level;
+  their inputs apart in `inputs.tsx`; `src/check.ts` re-exports the checking: a value by the
+  engine's `answer / expected`, a dimensionless ≈1 is right, else a diagnosis; tendencies and
+  variations by solving the changed circuit), the optional figure (`src/figures/circuit/`), the
+  shared Einführung T1/T2 (`src/einfuehrung/`), routes (`#/` the start page with a card per subject, `#/<subject>` a subject's page, `#/<subject>/lesson|exam/<id>`,
+  `#/teacher` the link builder, `#/dev/<subject>/lesson/<id>` the seed gallery in debug mode), settings in local storage (`src/settings.ts`: language, theme, and
   the "aids" the editor draws — whatever is off the learner works out), and the app's own en/de
   texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring theirs from
   `quantus/locales`).
+- **Hosting** (`docs/hosting.md`): the build is relative to its page (`base: './'`), so it works
+  at any path. `config.json` lists the packs and names the site's `host`, `privacyContact` and
+  `imprint`, and `hostedBy: github-pages`. A build names no one (the notice says so); only the
+  Pages deploy adds the official texts (`scripts/site-config.mjs`). The app image
+  (`Dockerfile`, `docker/`) writes `config.json` from its environment at start and may proxy
+  `/packs/` to the packs container (`packs-server/`), which typechecks, builds and serves mounted
+  `content/` packs, keeping a pack's last good build when a rebuild fails.
 - `__QUANTUS_VERSION__` is read from `quantus/Cargo.toml` at build time for the footer.
 
 Engine features (equation checking, learner-chosen loops, component frames, …) go into
 `quantus-core` / the Quantus editor in the Quantus repo first; this repo adds only UI and storage.
 
+## Authoring docs
+
+- `docs/authoring.md`: how lessons and packs are written, the station-kind catalogue (generated),
+  scenarios for lecturers, tests, fingerprints, the review checklist.
+- `CONTRIBUTING.md`: PRs into `dev`, the CI gates, CC BY 4.0 for `content/`, the Einführung and its
+  clips, MIT elsewhere.
+- `.claude/skills/`: `create-lesson`, `create-subject`, `create-exam`, `add-scenarios`,
+  `review-lesson`.
+
 ## Planning docs
 
 - `PLAN.md`: the roadmap as checklists; tick items off as they are done.
-- `design/exercise-types.md`: station kinds (A…), task families (B…), exam tasks, devices.
+- `PLATFORM.md`: the move to a multi-subject platform (content packs, station-kind registry,
+  authoring tools, self-hosting), as checklists. That work happens on the branch `platform`.
+- `design/exercise-types.md`: station kinds (A…), task families (B…, M…), exam tasks, devices.
 - `design/layout.md`: the worksheet page layout.
 - `example.html` (local only, not in the repo) is the reference worksheet the plan refers to.
 

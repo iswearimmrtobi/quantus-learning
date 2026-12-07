@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Random } from '../generate/random';
-import { ELECTRICAL } from '../subjects';
-import { BUILDS_ON } from '../worksheet/families';
+import { Random } from '@sdk/random';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { contours, distance, ringArea, smoothCurve } from './geometry';
 import { route, SPACING, START, worldLayout, type WorldShape } from './layout';
 import { fbm, valueNoise } from './noise';
@@ -65,7 +64,7 @@ describe('worldLayout', () => {
       for (const b of world.nodes) if (a !== b) expect(distance(a, b), `${a.family}–${b.family}`).toBeGreaterThan(SPACING * 0.9);
     }
     for (const family of input.families)
-      for (const before of (BUILDS_ON[family] ?? []).filter((b) => input.families.includes(b)))
+      for (const before of (ELECTRICAL.buildsOn[family] ?? []).filter((b) => input.families.includes(b)))
         expect(world.walks.some((w) => w.from === before && w.to === family), `${before} → ${family}`).toBe(true);
   });
 

@@ -3,7 +3,9 @@ import { GRID, type EditorElement, type Point } from '@quantus/circuit/model';
 import { longestPiece, pointKey, wireSegments } from '@quantus/schematic/geometry';
 import { centreOf } from '@quantus/schematic/loops';
 import type { Face } from '@quantus/schematic/taps';
-import type { Verdict } from './model';
+import type { ArrowsAsked, ArrowSystem, Verdict } from './model';
+
+export type { ArrowsAsked, ArrowSystem };
 
 /**
  * What the learner draws on the figure (A2, A3, A4): current and voltage arrows, voltages between
@@ -164,21 +166,6 @@ export interface Problem {
 }
 
 const verdictOf = (problems: Problem[], wrong: string[]): Verdict => (problems.length ? { kind: 'marks', problems, wrong } : { kind: 'right' });
-
-/**
- * Pfeilsysteme: in the consumer system (Verbraucherzählpfeilsystem) current and voltage arrows
- * point the same way at a consumer and against each other at a source; in the generator system
- * (Erzeugerzählpfeilsystem) the other way round.
- */
-export type ArrowSystem = 'consumer' | 'generator';
-
-/** What A2 asks: current arrows, voltage arrows, both; and the voltages between frame terminals by name. */
-export interface ArrowsAsked {
-  currents: boolean;
-  voltages: boolean;
-  system: ArrowSystem;
-  spans?: string[];
-}
 
 /**
  * The voltage arrows that fit the current arrows in `system`, one per part: `members` are the

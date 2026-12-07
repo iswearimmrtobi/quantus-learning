@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { carriedChanges } from './exam/carried';
 import { startDrawing } from './exam/start';
+import { circuitOf } from './figures/circuit/figure';
 import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
-import type { Exam } from './exam/model';
-import { sheetKey, useProgress } from './progress';
+import type { Exam } from '@sdk/exam';
+import { savedSheet, sheetKey, useProgress } from './progress';
+import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
@@ -12,6 +14,7 @@ import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
 import { WorksheetView } from './WorksheetView';
+import { useSubject } from './subjects';
 
 interface Props {
   exam: Exam;
@@ -33,7 +36,7 @@ interface Props {
 }
 
 /** Where a part of an exam keeps its progress. */
-export const partKey = (examId: string, seed: string, letter: string) => sheetKey(`exam:${examId}`, seed, letter);
+export const partKey = (subject: string, examId: string, seed: string, letter: string) => sheetKey(subject, `exam:${examId}`, seed, letter);
 
 /**
  * An exam task (design/exercise-types.md § E): the header, a tab per part, then the part's
@@ -48,9 +51,11 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const part = exam.parts[tab];
   /** Exam mode is the exam level: no hints, no locks, no solution. */
   const examMode = view.level === 4;
-  const progress = useProgress();
+  const subject = useSubject();
+  const progress = useProgress(subject.id);
   /** Where the learner is in each part, by index. */
-  const states = exam.parts.map((p) => progress.sheets[partKey(examId, seed, p.letter)]?.states);
+  const prints = useMemo(() => exam.parts.map((p) => fingerprint(p.worksheet)), [exam]);
+  const states = exam.parts.map((p, k) => savedSheet(progress, partKey(subject.id, examId, seed, p.letter), prints[k]).sheet?.states);
   const device = useDevice();
   /** Each part's stations as shown here. */
   const slots = useMemo(() => exam.parts.map((p) => slotsOf(layOut(p.worksheet, device, view))), [exam, device, view]);
@@ -58,7 +63,11 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
   const startKey = JSON.stringify(startDrawing(exam, tab, states, language));
   const start = useMemo(() => JSON.parse(startKey) as ReturnType<typeof startDrawing>, [startKey]);
   /** In exam mode the part as on paper: without its info cards. */
-  const sheet = useMemo(() => (examMode ? { ...part.worksheet, cards: [], frameCards: undefined } : part.worksheet), [part, examMode]);
+  const sheet = useMemo(() => {
+    if (!examMode) return part.worksheet;
+    const figure = circuitOf(part.worksheet);
+    return { ...part.worksheet, cards: [], ...(figure ? { figure: { ...figure, frameCards: undefined } } : {}) };
+  }, [part, examMode]);
   const points = exam.parts.map((p, k) => partPoints(p.letter, slots[k], states[k], (slot) => (slot.station ? local(slot.station.title) : '')));
   /** The part just finished, whose dialog is open. */
   const [finished, setFinished] = useState<number | null>(null);
@@ -90,7 +99,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
           {debug && (
-            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(examId, seed, p.letter)))}>
+            <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(subject.id, examId, seed, p.letter)))}>
               Test: reset exam
             </button>
           )}
@@ -116,7 +125,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         debug={debug}
         language={language}
         onNew={onNew}
-        progressKey={partKey(examId, seed, part.letter)}
+        progressKey={partKey(subject.id, examId, seed, part.letter)}
         lesson={`exam:${examId}`}
         seed={seed}
         route={route}

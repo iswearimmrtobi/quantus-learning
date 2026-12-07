@@ -1,4 +1,4 @@
-import { Random } from '../../generate/random';
+import { Random } from '@sdk/random';
 import { boxAround, chaikin, contours, distance, linePath, smoothCurve, type Point } from '../geometry';
 import { SPACING, type Walk, type World, type WorldShape } from '../layout';
 import { fbm } from '../noise';

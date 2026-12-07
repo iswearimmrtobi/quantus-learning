@@ -83,7 +83,7 @@ export function rulesOf(rules: ('junction' | 'loop')[], learner: LearnerResult):
 
 /** The request to check an equation against a station, or null while the learner's rules are not there yet. */
 export function equationRequest(
-  wanted: Check & { type: 'equation' },
+  wanted: Check<'equation'>,
   equation: string,
   learner: LearnerResult | null | undefined,
   drawing: Drawing | undefined,

@@ -111,40 +111,78 @@ body {
   padding: 24px;
 }
 
-.learn-settings {
-  position: fixed;
-  top: 44px;
-  right: 0;
-  bottom: 0;
-  width: 300px;
-  overflow: auto;
-  padding: 12px 16px;
-  background: var(--learn-paper);
-  border-left: 1px solid var(--learn-line);
-  box-shadow: 0 0 24px color-mix(in srgb, #000 25%, transparent);
-  z-index: 20;
-  display: grid;
-  align-content: start;
-  gap: 14px;
+/* The settings: a dialog with the categories in a sidebar, the chosen one beside them; tabs on top when narrow. */
+.learn-dialog.learn-settings {
+  width: min(760px, 100%);
+  max-width: 760px;
+  box-sizing: border-box;
+  padding: 18px 20px 22px;
 }
 .learn-settings header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 14px;
 }
 .learn-settings h2 {
-  font-size: 1rem;
   margin: 0;
 }
-.learn-settings > label {
+.learn-settings-body {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 20px;
+  min-height: 22rem;
+}
+.learn-settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 12px;
+  border-right: 1px solid var(--learn-line);
+}
+.learn-app .learn-settings-nav button {
+  text-align: left;
+  border-color: transparent;
+  background: none;
+  color: var(--learn-muted);
+}
+.learn-app .learn-settings-nav button[aria-current] {
+  background: var(--learn-sheet);
+  color: var(--learn-ink);
+  font-weight: 600;
+}
+.learn-settings-pane {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+.learn-settings-pane > label {
   display: grid;
   gap: 4px;
 }
 .learn-settings fieldset {
+  margin: 0;
   border: 1px solid var(--learn-line);
   border-radius: var(--learn-radius);
   display: grid;
   gap: 6px;
+}
+@media (max-width: 620px) {
+  .learn-settings-body {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .learn-settings-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 0 8px;
+    border-right: none;
+    border-bottom: 1px solid var(--learn-line);
+  }
+  .learn-app .learn-settings-nav button {
+    white-space: nowrap;
+  }
 }
 .learn-check {
   display: flex;
@@ -193,6 +231,9 @@ body {
   border: 1px solid var(--learn-line);
   line-height: 1.55;
 }
+.learn-dialog:focus {
+  outline: none;
+}
 .learn-dialog h2 {
   margin: 0 0 8px;
   font-size: 1.4rem;
@@ -217,6 +258,147 @@ body {
   box-sizing: border-box;
   font-family: ui-monospace, monospace;
   font-size: 0.85rem;
+}
+/* "Für Lehrkräfte": the choices beside the task card, its link and QR code; one column when narrow. */
+.learn-teacher {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+.learn-teacher h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+}
+.learn-teacher-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .learn-teacher-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.learn-teacher-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.learn-teacher-form > label,
+.learn-teacher-given {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+.learn-teacher-given {
+  margin: 0;
+}
+.learn-teacher-given span {
+  font-weight: normal;
+}
+.learn-teacher-form small {
+  font-weight: normal;
+}
+.learn-teacher-form select,
+.learn-teacher-form .learn-row input {
+  min-width: 0;
+  flex: 1;
+}
+.learn-teacher-form .learn-level-choice {
+  margin: 0;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-teacher-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.learn-teacher-result h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.learn-teacher-result .learn-row {
+  align-items: center;
+  gap: 16px;
+}
+.learn-teacher-preview {
+  padding: 14px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius-lg);
+  background: var(--learn-sheet);
+}
+.learn-teacher-preview h3 {
+  margin: 0 0 6px;
+}
+.learn-teacher-preview p {
+  margin: 0 0 8px;
+}
+.learn-teacher-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-teacher-parts li + li {
+  margin-top: 4px;
+}
+.learn-teacher-qr {
+  width: min(240px, 100%);
+  height: auto;
+  border-radius: var(--learn-radius);
+}
+
+/* The first visit: the notes, then a question a page, its choices as cards. */
+.learn-dialog.learn-onboarding {
+  width: min(560px, 100%);
+  box-sizing: border-box;
+}
+.learn-onboarding-steps {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.learn-onboarding-steps li {
+  width: 28px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--learn-line);
+}
+.learn-onboarding-steps li[data-step='done'] {
+  background: var(--learn-muted);
+}
+.learn-onboarding-steps li[data-step='current'] {
+  background: var(--learn-copper);
+}
+.learn-dialog .learn-onboarding-import {
+  margin-top: 16px;
+  font-size: 0.9rem;
+}
+.learn-onboarding-choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.learn-app .learn-onboarding-choice {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--learn-radius);
+}
+.learn-app .learn-onboarding-choice[aria-checked='true'] {
+  border-color: var(--learn-copper);
+  box-shadow: inset 0 0 0 1px var(--learn-copper);
+  background: var(--learn-sheet);
+}
+.learn-dialog-actions .learn-onboarding-back {
+  margin-right: auto;
 }
 .learn-dialog-actions {
   display: flex;
@@ -319,7 +501,7 @@ body {
   letter-spacing: normal;
 }
 
-/* The "Lektionen" menu in the top bar. */
+/* The "Fächer" menu in the top bar. */
 .learn-menu {
   position: relative;
 }
@@ -438,6 +620,13 @@ body {
   grid-template-columns: minmax(0, 1fr) clamp(380px, 40vw, 510px);
   grid-template-rows: minmax(0, 1fr);
 }
+/* Without a figure the task card takes the narrower column, and nothing caps its height. */
+.learn-columns.no-figure {
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+}
+.learn-columns.no-figure .learn-taskcard {
+  max-height: none;
+}
 .learn-left {
   min-height: 0;
   overflow-y: auto;
@@ -545,6 +734,15 @@ body {
 }
 .learn-taskcard p {
   margin: 0;
+}
+/* A task changed since the learner worked on it: their earlier answers were set aside. */
+.learn-taskcard p.learn-updated {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--learn-copper);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  font-size: 14px;
 }
 /* The sub-tasks a), b), c) under the scenario, the letter hanging in the margin. */
 .learn-subtasks {
@@ -812,6 +1010,9 @@ body {
   .learn-columns {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 55fr) minmax(0, 45fr);
+  }
+  .learn-columns.no-figure {
+    grid-template-rows: auto minmax(0, 1fr);
   }
   .learn-left {
     padding: 8px 12px;
@@ -1739,7 +1940,7 @@ body {
   flex-direction: column;
   padding: 24px 40px 0;
 }
-/* What scrolls under the tabs: the main column, the Einführung. Its padding keeps the scrollbar apart. */
+/* What scrolls: the main column, the site's start page. Its padding keeps the scrollbar apart. */
 .learn-start-main,
 .learn-start-scroll {
   min-height: 0;
@@ -1764,37 +1965,61 @@ body {
   max-width: 75ch;
 }
 
-/* The tabs: the Einführung, then each subject. */
-.learn-subjects {
-  display: flex;
-  gap: 4px;
-  flex: none;
-  margin-bottom: 24px;
-  border-bottom: 1px solid var(--learn-line);
-}
-.learn-subjects a {
-  margin-bottom: -1px;
-  padding: 8px 16px;
-  border: 1px solid transparent;
-  border-radius: var(--learn-radius) var(--learn-radius) 0 0;
-  color: var(--learn-muted);
-  text-decoration: none;
-}
-.learn-subjects a:hover {
-  color: var(--learn-ink);
-}
-.learn-subjects a[aria-current='page'] {
-  border-color: var(--learn-line);
-  border-bottom-color: var(--learn-paper);
+/* The subject's Einführung at the top of its page: open while unfinished, one line once done. */
+.learn-introduction {
+  padding: 12px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius-lg);
   background: var(--learn-paper);
-  color: var(--learn-ink);
+}
+.learn-introduction summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+.learn-introduction summary::-webkit-details-marker {
+  display: none;
+}
+.learn-introduction summary::before {
+  content: '▸';
+  color: var(--learn-muted);
+}
+.learn-introduction[open] summary::before {
+  content: '▾';
+}
+.learn-introduction-title {
   font-weight: 600;
 }
-.learn-tab-count {
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--learn-muted);
-  font-variant-numeric: tabular-nums;
+details.learn-introduction > * + * {
+  margin-top: 12px;
+}
+.learn-introduction > p {
+  margin-bottom: 0;
+  max-width: 75ch;
+}
+.learn-introduction > .learn-bar {
+  max-width: 320px;
+}
+.learn-introduction.learn-is-compact {
+  padding: 12px;
+  border: none;
+}
+.learn-introduction-list {
+  display: grid;
+  gap: 2px;
+}
+.learn-introduction-list a {
+  display: flex;
+  align-items: baseline;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+.learn-introduction-list a:hover {
+  background: var(--learn-sheet);
 }
 
 .learn-start-grid {
@@ -2158,56 +2383,15 @@ body {
   color: var(--learn-amber);
 }
 
-/* The map: nodes placed by row and across, the lines drawn under them. */
-.learn-map {
-  position: relative;
-  margin-top: 8px;
-}
-.learn-map-lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.learn-map-line {
-  fill: none;
-  stroke: var(--learn-line);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-}
-.learn-map-line.learn-is-done {
-  stroke: color-mix(in srgb, var(--learn-green) 70%, var(--learn-line));
-  stroke-dasharray: none;
-  stroke-width: 2;
-}
-.learn-app .learn-map-node {
-  position: absolute;
-  transform: translateX(-50%);
-  overflow: hidden;
-  line-height: 1.2;
-  cursor: pointer;
-}
+/* A card's code, with its tick, on the left and anything else on the right. */
 .learn-map-code {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   font-variant-numeric: tabular-nums;
 }
-/* Waiting, a node still covers the lines under it. */
-.learn-app .learn-map-node.learn-is-waiting {
-  background: var(--learn-paper);
-}
-.learn-app .learn-map-node.learn-is-open {
-  border-color: var(--learn-blue);
-}
-.learn-app .learn-map-node[aria-pressed='true'] {
-  border-style: solid;
-  border-color: var(--learn-blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--learn-blue) 35%, transparent);
-}
 
-/* Narrower: one column; the progress under the lead, the topic chosen under the map. */
+/* Narrower: one column; the progress under the lead. */
 @media (max-width: 1100px) {
   /* One column, scrolling as a whole under the tabs. */
   .learn-start-grid {
@@ -2242,37 +2426,17 @@ body {
   .learn-start-topics {
     order: 4;
   }
-  .learn-topic {
-    order: 5;
-    margin-top: -16px;
-  }
   .learn-start-exams {
     order: 6;
   }
 }
-/* A phone: the map as a list by row, without its lines. */
+/* A phone: one card a row. */
 @media (max-width: 600px) {
   .learn-start {
     padding: 16px 16px 0;
   }
   .learn-card-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .learn-map {
-    height: auto !important;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .learn-map-lines {
-    display: none;
-  }
-  .learn-app .learn-map-node {
-    position: static;
-    transform: none;
-    width: auto !important;
-    min-height: 64px;
-    height: auto !important;
   }
 }
 
@@ -2312,32 +2476,18 @@ body {
 }
 
 .learn-start-world {
+  padding-top: 0;
   padding-bottom: 0;
 }
-.learn-start-world .learn-subjects {
-  margin-bottom: 12px;
-}
-.learn-subjects {
-  align-items: flex-end;
-}
-.learn-subjects-extra {
-  margin-left: auto;
-  padding-bottom: 6px;
-}
-.learn-app .learn-view-toggle button {
-  padding: 2px 12px;
-  font-size: 0.9rem;
-}
-/* The stage under the tabs: full width (out of the page's padding) and the rest of the height. */
+/* The stage: full width (out of the page's padding) and the rest of the height. */
 .learn-world-stage {
   position: relative;
   flex: 1;
   min-height: 0;
   margin: 0 -40px;
   overflow: hidden;
-  border-top: 2px solid var(--learn-line);
 }
-/* A shade under the separator, over the map, so the map reads as lying below the tabs. */
+/* A shade under the top bar, over the map, so the map reads as lying below it. */
 .learn-world-stage::before {
   content: '';
   position: absolute;
@@ -3169,10 +3319,6 @@ body {
   .learn-world-stage {
     margin: 0 -16px;
   }
-  .learn-app .learn-view-toggle button {
-    padding: 2px 8px;
-    font-size: 0.8rem;
-  }
 }
 @media (max-width: 720px) {
   .learn-world-hud {
@@ -3195,4 +3341,162 @@ body {
   .learn-w-sails {
     animation: none;
   }
+}
+
+/* A content pack that could not be loaded (src/packs): a card under the tabs, in copper. */
+.learn-pack-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+.learn-app .learn-card.learn-pack-problem {
+  border-left: 3px solid var(--learn-copper);
+}
+.learn-pack-override {
+  margin: 0;
+  font-size: 0.85rem;
+}
+/* The seed gallery (debug mode): a row per seed, a column per variant, a link per level. */
+.learn-gallery {
+  padding: 20px 16px 32px;
+}
+.learn-gallery h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+}
+.learn-gallery form {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0;
+}
+.learn-gallery-scroll {
+  overflow-x: auto;
+}
+.learn-gallery table {
+  border-collapse: collapse;
+}
+.learn-gallery th,
+.learn-gallery td {
+  border: 1px solid var(--learn-line);
+  padding: 8px 10px;
+  vertical-align: top;
+  text-align: left;
+}
+.learn-gallery td {
+  min-width: 18rem;
+  max-width: 28rem;
+  background: var(--learn-sheet);
+}
+.learn-gallery-task {
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+}
+.learn-gallery-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.learn-gallery-levels a {
+  padding: 2px 8px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.learn-gallery-levels a.learn-gallery-right {
+  border-color: var(--learn-green);
+  background: var(--learn-green-bg);
+}
+.learn-gallery-levels a.learn-gallery-wrong {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+  font-weight: 600;
+}
+
+/* The site's start page: a card per subject, its progress at the bottom. */
+.learn-home-subjects {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 320px));
+}
+.learn-home-progress {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* In game mode: the learner over all subjects above the cards, each card topped by its world. */
+.learn-home-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  max-width: 680px;
+  margin-top: 24px;
+}
+.learn-home-player-level {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 260px;
+}
+.learn-home-player + .learn-card-grid {
+  margin-top: 16px;
+}
+.learn-home-tally {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.learn-home-tally-sign {
+  color: var(--learn-amber);
+}
+.learn-home-player .learn-home-tally strong {
+  font-size: 1.25rem;
+}
+.learn-home-earned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 4px;
+}
+.learn-app .learn-home-subjects.learn-is-game .learn-card {
+  padding-top: 0;
+  overflow: hidden;
+}
+/* The world in small: across the card's top, out of its padding. */
+.learn-world.learn-home-world {
+  position: relative;
+  display: block;
+  height: 150px;
+  margin: 0 -14px 8px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-home-world .learn-world-view {
+  cursor: inherit;
+}
+.learn-home-world .learn-world-art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.learn-home-dot {
+  stroke-width: 6;
+  stroke: var(--learn-line);
+  fill: var(--learn-paper);
+}
+.learn-home-dot.learn-is-open {
+  stroke: var(--learn-blue);
+}
+.learn-home-dot.learn-is-done {
+  stroke: color-mix(in srgb, var(--learn-green) 70%, black);
+  fill: var(--learn-green);
+}
+.learn-home-dot.learn-is-waiting {
+  opacity: 0.6;
+}
+.learn-app .learn-home-subjects.learn-is-game a.learn-card:hover .learn-home-world {
+  filter: brightness(1.05);
 }

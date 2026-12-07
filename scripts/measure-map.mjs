@@ -33,8 +33,8 @@ const words = args.filter((a) => !a.startsWith('--') && !BROWSERS[a]);
 const browsers = args.filter((a) => BROWSERS[a]);
 
 const CASES = STYLES.flatMap((style) => [
-  { name: `map ${style}`, url: '#/subject/electrical', style },
-  { name: `lab ${style}`, url: '#/subject/electrical/map-lab', style, lab: true },
+  { name: `map ${style}`, url: '#/electrical', style },
+  { name: `lab ${style}`, url: '#/electrical/map-lab', style, lab: true },
 ]).filter((c) => words.every((w) => c.name.includes(w)));
 
 /** Starts counting frames in the page; `window.__stop()` gives their times. */

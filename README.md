@@ -113,6 +113,9 @@ cargo test --manifest-path engine/Cargo.toml
 npm run licenses     # THIRD-PARTY-LICENSES.md, after changing dependencies or the submodule
 ```
 
+> 🐳 **Hosting your own copy:** a static zip, a single container, or a compose stack that builds
+> your own lesson packs without a new image. See [`docs/hosting.md`](docs/hosting.md).
+
 > 💡 **Tip:** if `npm run engine` complains about the wasm-bindgen version, the CLI does not match
 > the pin in `engine/Cargo.toml`; install the version it names.
 
@@ -131,11 +134,11 @@ Quantus's circuit editor and components run unchanged.
 | `quantus/` | Quantus as a git submodule (branch `dev`), used as it is |
 | `engine/` | Wraps `quantus-core` for WebAssembly: `invoke(command, args)` with the desktop app's command names |
 | `src/engine/` | The stand-ins for the Tauri imports |
-| `src/worksheet/` | The model of worksheets and stations; locks, hints, devices and the record |
-| `src/worksheets/` | One generator per topic, drawing scenario, values and circuit from the seed |
-| `src/generate/` | Seeded random numbers, E-series values, networks laid out on the grid |
-| `src/check.ts` | Checking every kind of station, with the diagnoses |
-| `src/exam/`, `src/exams/` | Exam tasks: parts, carried results, points |
+| `sdk/` | What lessons are written with: the worksheet and exam model, seeded random numbers, E-series values, networks laid out on the grid |
+| `content/electrical/` | The Elektrotechnik pack: one generator per topic, drawing scenario, values and circuit from the seed; its Einführung and exams |
+| `src/worksheet/` | Locks, hints, devices and the record of worksheets |
+| `src/check.ts`, `src/kinds/` | Checking every kind of station, with the diagnoses |
+| `src/exam/` | Exam tasks: carried results, points |
 | `locales/` | The app's English and German texts |
 
 </details>
@@ -146,7 +149,8 @@ Quantus's circuit editor and components run unchanged.
 <br>
 
 Work happens on `dev`, where nothing runs. A pull request from `dev` into `master` is built and
-tested (engine tests, typecheck, Vitest, build); merging it publishes the site on GitHub Pages.
+tested (engine tests, typecheck, Vitest, build, both Docker images); merging it publishes the site
+on GitHub Pages, makes a release with the app zip and the pack zips, and pushes the images to GHCR.
 
 Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodule commit.
 
@@ -162,9 +166,11 @@ Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodul
 
 ## 📜 License
 
-Quantus Learning is released under the [MIT license](LICENSE). The licenses of the crates and
-packages it bundles are in [`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md), linked from the
-site's footer.
+The app, the engine, the SDK and the tools are released under the [MIT license](LICENSE). The
+lessons in `content/` (scenarios, texts, hints, info cards, exams), the Einführung in
+`src/einfuehrung/` and its clips in `public/clips/` are under [CC BY 4.0](LICENSES/CC-BY-4.0.txt): see [`content/LICENSE.md`](content/LICENSE.md). The
+licenses of the crates and packages it bundles are in
+[`THIRD-PARTY-LICENSES.md`](THIRD-PARTY-LICENSES.md), linked from the site's footer.
 
 Parts of the code, texts and tasks were written with the help of AI and then reviewed. If something
 looks wrong, it may be: please open an issue.

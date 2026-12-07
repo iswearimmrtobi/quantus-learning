@@ -1,0 +1,36 @@
+# The site with packs from ./content (docs/hosting.md): the app, and a packs container that builds
+# the mounted packs when it starts and on
+#
+#   docker compose exec packs rebuild [subject…]
+#
+# No image is rebuilt for a new lesson or subject: edit ./content, rebuild, reload the page.
+# The images come from GHCR; `docker compose build` builds them from this checkout instead (with
+# the submodule: git submodule update --init).
+services:
+  app:
+    image: ghcr.io/iswearimmrtobi/quantus-learning:latest
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      # /packs/ comes from the packs container, not the packs built into the app image.
+      PACKS_UPSTREAM: http://packs:8080
+      # The packs to load, in order; a later pack with the same subject wins. Add your own folder
+      # of ./content here, e.g. packs/electrical/,packs/maths/,packs/digital/
+      PACK_URLS: packs/electrical/,packs/maths/
+      # Who runs the site, for the privacy notice and the footer (empty: no one is named, and the app logs a warning).
+      HOST_NAME: ""
+      PRIVACY_CONTACT: ""
+      IMPRINT_URL: ""
+    depends_on:
+      - packs
+    restart: unless-stopped
+
+  packs:
+    image: ghcr.io/iswearimmrtobi/quantus-learning-packs:latest
+    build:
+      context: .
+      dockerfile: packs-server/Dockerfile
+    volumes:
+      - ./content:/content:ro
+    restart: unless-stopped

@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { useLearnT } from '../texts';
 import { pointAlong, polylineLength, type Point } from './geometry';
 import { IslandGround, IslandProps } from './IslandArt';
@@ -187,6 +187,71 @@ function CastleArt({ p, open, onClick }: { p: Point; open: boolean; onClick(even
       <line className="learn-w-pole" x1="0" y1="-38" x2="0" y2="-58" />
       <path className="learn-w-banner" d="M0,-58 L16,-53 L0,-48 Z" />
     </g>
+  );
+}
+
+/**
+ * A world's drawing, without what is interactive over it: its ground in its style, the walks
+ * between its topics (drawn on from those `done`), the junctions, the props and the exams' art.
+ * The map draws it under its markers; the start page draws it small on a subject's card.
+ */
+export function WorldArt({
+  scene,
+  done,
+  castles,
+  groupTitle,
+  onChooseExam,
+}: {
+  scene: Scene;
+  done(family: string): boolean;
+  castles: Castle[];
+  groupTitle(group: string): string;
+  onChooseExam?(event: React.MouseEvent, id: string): void;
+}) {
+  const t = useLearnT();
+  const { world } = scene;
+  return (
+    <>
+      {scene.style === 'islands' && <IslandGround scene={scene} />}
+      {scene.style === 'trail' && <TrailGround scene={scene} />}
+      {scene.style === 'circuit' && <CircuitGround scene={scene} label={groupTitle} />}
+      {scene.style === 'plot' && <PlotGround scene={scene} label={groupTitle} />}
+      {scene.style === 'schematic' && <SchematicGround scene={scene} label={groupTitle} />}
+      <g className="learn-w-casings">
+        {scene.walks.map((w) => (
+          <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
+        ))}
+      </g>
+      <g className="learn-w-walks">
+        {scene.walks.map((w) => (
+          <path key={`${w.from}-${w.to}`} className={w.from === START || done(w.from) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
+        ))}
+      </g>
+      <g className="learn-w-flows">
+        {scene.walks
+          .filter((w) => w.from === START || done(w.from))
+          .map((w) => (
+            <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
+          ))}
+      </g>
+      {scene.junctions.map((j, i) => (
+        <JunctionArt key={i} j={j} style={scene.style} />
+      ))}
+      {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
+      {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
+      {scene.style === 'circuit' && <CircuitProps scene={scene} />}
+      {scene.style === 'plot' && <PlotProps scene={scene} />}
+      {scene.style === 'schematic' && <SchematicProps scene={scene} />}
+      {world.exams.map((e) => {
+        const open = !castles.find((c) => c.id === e.id)?.waiting.length;
+        // The castle itself opens its exam as its name on the map does (the button stays what keyboards and readers use).
+        const choose = (event: React.MouseEvent) => onChooseExam?.(event, e.id);
+        if (scene.style === 'circuit') return <Processor key={e.id} p={e} open={open} onClick={choose} />;
+        if (scene.style === 'plot') return <Theorem key={e.id} p={e} open={open} onClick={choose} />;
+        if (scene.style === 'schematic') return <Meter key={e.id} p={e} id={e.id} open={open} onClick={choose} />;
+        return <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
+      })}
+    </>
   );
 }
 
@@ -393,45 +458,13 @@ export function WorldMap({
           aria-hidden="true"
           onClick={() => (onChoose(undefined), onChooseExam(undefined))}
         >
-          {scene.style === 'islands' && <IslandGround scene={scene} />}
-          {scene.style === 'trail' && <TrailGround scene={scene} />}
-          {scene.style === 'circuit' && <CircuitGround scene={scene} label={groupTitle} />}
-          {scene.style === 'plot' && <PlotGround scene={scene} label={groupTitle} />}
-          {scene.style === 'schematic' && <SchematicGround scene={scene} label={groupTitle} />}
-          <g className="learn-w-casings">
-            {scene.walks.map((w) => (
-              <path key={`${w.from}-${w.to}`} className="learn-w-casing" d={w.d} />
-            ))}
-          </g>
-          <g className="learn-w-walks">
-            {scene.walks.map((w) => (
-              <path key={`${w.from}-${w.to}`} className={w.from === START || done(w.from) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
-            ))}
-          </g>
-          <g className="learn-w-flows">
-            {scene.walks
-              .filter((w) => w.from === START || done(w.from))
-              .map((w) => (
-                <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
-              ))}
-          </g>
-          {scene.junctions.map((j, i) => (
-            <JunctionArt key={i} j={j} style={scene.style} />
-          ))}
-          {scene.style === 'islands' && <IslandProps scene={scene} label={groupTitle} />}
-          {scene.style === 'trail' && <TrailProps scene={scene} startLabel={t('map.start.trail')} />}
-          {scene.style === 'circuit' && <CircuitProps scene={scene} />}
-          {scene.style === 'plot' && <PlotProps scene={scene} />}
-          {scene.style === 'schematic' && <SchematicProps scene={scene} />}
-          {world.exams.map((e) => {
-            const open = !castles.find((c) => c.id === e.id)?.waiting.length;
-            // The castle itself opens its exam as its name below does (the button stays what keyboards and readers use).
-            const choose = (event: React.MouseEvent) => (event.stopPropagation(), onChooseExam(chosenExam === e.id ? undefined : e.id));
-            if (scene.style === 'circuit') return <Processor key={e.id} p={e} open={open} onClick={choose} />;
-            if (scene.style === 'plot') return <Theorem key={e.id} p={e} open={open} onClick={choose} />;
-            if (scene.style === 'schematic') return <Meter key={e.id} p={e} id={e.id} open={open} onClick={choose} />;
-            return <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
-          })}
+          <WorldArt
+            scene={scene}
+            done={done}
+            castles={castles}
+            groupTitle={groupTitle}
+            onChooseExam={(event, id) => (event.stopPropagation(), onChooseExam(chosenExam === id ? undefined : id))}
+          />
         </svg>
         <FogSheet scene={scene} place={place} castles={castles} />
         <svg

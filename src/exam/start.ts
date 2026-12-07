@@ -1,9 +1,11 @@
 import { ends, type EditorElement } from '@quantus/circuit/model';
+import { text } from '@sdk/text';
 import { onPath, wirePoints } from '@quantus/schematic/geometry';
+import { circuitOf } from '../figures/circuit/figure';
 import { DRAW_ID, drawStation, frameLabel, type DrawnCircuit } from '../worksheet/draw';
 import type { WorksheetFrame } from '../worksheet/model';
 import type { StationState } from '../worksheet/state';
-import type { Exam } from './model';
+import type { Exam } from '@sdk/exam';
 
 /**
  * The drawing part `index` of `exam` starts with, where it goes on with the circuit of an earlier
@@ -14,7 +16,8 @@ import type { Exam } from './model';
  */
 export function startDrawing(exam: Exam, index: number, states: (Record<string, StationState> | undefined)[], language: string): DrawnCircuit | null {
   const from = exam.parts[index]?.startsFrom;
-  if (from === undefined) return null;
+  // Only a circuit is drawn, and only from an earlier circuit.
+  if (from === undefined || !circuitOf(exam.parts[index].worksheet) || !circuitOf(exam.parts[from].worksheet)) return null;
   const earlier = earlierDrawing(exam, from, states, language);
   if (!earlier) return null;
   const { check } = drawStation(exam.parts[index].worksheet);
@@ -30,7 +33,7 @@ function earlierDrawing(exam: Exam, from: number, states: (Record<string, Statio
   if (state?.solutionShown) {
     const { check } = drawStation(exam.parts[from].worksheet);
     if (check.type !== 'draw') return null;
-    return { elements: check.circuit, frames: check.frames.map((f) => ({ ...f, label: f.label[language] ?? f.label.en })) };
+    return { elements: check.circuit, frames: check.frames.map((f) => ({ ...f, label: text(f.label, language) })) };
   }
   return startDrawing(exam, from, states, language);
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FRESH, type StationState } from '../worksheet/state';
 import type { Worksheet } from '../worksheet/model';
 import { carriedChanges } from './carried';
-import type { Exam } from './model';
+import type { Exam } from '@sdk/exam';
 
 const sheet = { id: 's', family: 'B6', parts: [], further: [] } as unknown as Worksheet;
 

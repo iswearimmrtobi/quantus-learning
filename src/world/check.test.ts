@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ELECTRICAL } from '../subjects';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { problems } from './check';
 import { fakeWorld } from './fake';
 import { WORLD_STYLES } from './scene';
 import { worldInput } from './seed';
-import { makeScene } from './styles';
+import { makeScene } from './styles/index';
 
 const SEEDS = Array.from({ length: 20 }, (_, k) => `s${k}`);
 
@@ -17,7 +17,7 @@ describe.each(WORLD_STYLES)('the %s style keeps the map rules', (style) => {
   it.each([8, 20])('on most made-up worlds of %i topics', (topics) => {
     const bad = SEEDS.filter((seed) => problems(makeScene(style, fakeWorld({ seed, topics, exams: 2, milestones: 2 }))).length);
     expect(bad.length, bad.join(', ')).toBeLessThanOrEqual(SEEDS.length * 0.25);
-  });
+  }, 30_000);
 });
 
 // Big worlds take a while: a few seeds, every style's scene made once.

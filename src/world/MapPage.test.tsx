@@ -1,13 +1,17 @@
+import { SubjectsContext } from '../subjects';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LessonList } from '../LessonList';
-import { ELECTRICAL } from '../subjects';
+import { ELECTRICAL } from '../../content/electrical/subject';
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
 });
+
+/** An exam's art in any world style: castle, processor, theorem or meter. */
+const EXAM_ART = '.learn-w-castle, .learn-w-cpu, .learn-w-theorem, .learn-w-meter';
 
 let host: HTMLElement;
 afterEach(() => host?.remove());
@@ -15,34 +19,30 @@ afterEach(() => host?.remove());
 function show(props: Partial<Parameters<typeof LessonList>[0]>) {
   host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
-  act(() => root.render(<LessonList subject={ELECTRICAL} game {...props} />));
+  act(() => root.render(
+      <SubjectsContext.Provider value={[ELECTRICAL]}>
+        <LessonList subject={ELECTRICAL} game {...props} />
+      </SubjectsContext.Provider>,
+    ));
   return root;
 }
 
 describe('the start page', () => {
   it('shows the world map in game mode: a button for every topic, a castle for each exam', () => {
-    show({ view: 'map', onView() {} });
-    expect(host.querySelector('.learn-world-islands')).not.toBeNull();
+    show({});
+    expect(host.querySelector(`.learn-world-${ELECTRICAL.world}`)).not.toBeNull();
     expect(host.querySelectorAll('button.learn-world-marker')).toHaveLength(ELECTRICAL.worksheets.length);
     expect(host.querySelectorAll('.learn-world-castle')).toHaveLength(ELECTRICAL.exams.length);
   });
 
-  it('switches to the list with the toggle', () => {
-    const onView = vi.fn();
-    show({ view: 'map', onView });
-    const list = [...host.querySelectorAll<HTMLButtonElement>('.learn-view-toggle button')].find((b) => b.getAttribute('aria-pressed') === 'false')!;
-    act(() => list.click());
-    expect(onView).toHaveBeenCalledWith('list');
-  });
-
   it('opens a topic card when a marker is chosen', () => {
-    show({ view: 'map', onView() {} });
+    show({});
     act(() => host.querySelector<HTMLButtonElement>('button.learn-world-marker')!.click());
     expect(host.querySelector('.learn-world-card .learn-topic')).not.toBeNull();
   });
 
   it('opens an exam card when a castle is chosen, telling what it waits for and marking those topics', () => {
-    show({ view: 'map', onView() {} });
+    show({});
     act(() => host.querySelector<HTMLButtonElement>('button.learn-world-castle.learn-is-waiting')!.click());
     const card = host.querySelector('.learn-world-card .learn-exam-card')!;
     expect(card).not.toBeNull();
@@ -56,37 +56,30 @@ describe('the start page', () => {
   });
 
   it('opens an exam card when the castle itself is clicked, not only its name', () => {
-    show({ view: 'map', onView() {} });
-    act(() => host.querySelector('.learn-w-castle')!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    show({});
+    act(() => host.querySelector(EXAM_ART)!.dispatchEvent(new MouseEvent('click', { bubbles: true })));
     expect(host.querySelector('.learn-world-card .learn-exam-card')).not.toBeNull();
   });
 
-  it('shows the list view as cards linking to the worksheets', () => {
-    show({ view: 'list', onView() {} });
+  it('shows the topics as a list of cards linking to the worksheets without game mode', () => {
+    show({ game: false });
     expect(host.querySelector('.learn-world')).toBeNull();
-    expect(host.querySelector('.learn-map')).toBeNull();
+    expect(host.querySelector('.learn-stars')).toBeNull();
     expect(host.querySelectorAll('.learn-topic-list > li')).toHaveLength(ELECTRICAL.worksheets.length);
   });
 
   it('locks the topics waiting for others unless the order is free', () => {
-    show({ view: 'list', onView() {}, free: false });
+    show({ game: false, free: false });
     const locked = host.querySelectorAll('.learn-topic-list .learn-is-waiting[aria-disabled]').length;
     expect(locked).toBeGreaterThan(0);
     expect(host.querySelectorAll('.learn-topic-list a.learn-card')).toHaveLength(ELECTRICAL.worksheets.length - locked);
   });
 
   it('covers the map with fog, cleared around what is reached', () => {
-    show({ view: 'map', onView() {} });
+    show({});
     expect(host.querySelector('canvas.learn-world-fog')).not.toBeNull();
     expect(host.querySelectorAll('.learn-w-cloud.learn-is-clear').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('.learn-w-cloud:not(.learn-is-clear)').length).toBeGreaterThan(0);
-  });
-
-  it('shows only the list without the game parts, and no toggle', () => {
-    show({ game: false, view: 'map', onView() {} });
-    expect(host.querySelector('.learn-world')).toBeNull();
-    expect(host.querySelector('.learn-view-toggle')).toBeNull();
-    expect(host.querySelector('.learn-map')).not.toBeNull();
   });
 });
 
@@ -100,12 +93,12 @@ describe('the Map lab', () => {
     });
   };
 
-  it('is a tab only in debug mode', () => {
-    show({ view: 'map', onView() {}, debug: true });
-    expect(host.querySelector('a[href="#/map-lab"]')).not.toBeNull();
+  it('is linked only in debug mode', () => {
+    show({ debug: true });
+    expect(host.querySelector('a[href="#/electrical/map-lab"]')).not.toBeNull();
     host.remove();
-    show({ view: 'map', onView() {} });
-    expect(host.querySelector('a[href="#/map-lab"]')).toBeNull();
+    show({});
+    expect(host.querySelector('a[href="#/electrical/map-lab"]')).toBeNull();
     host.remove();
     show({ tab: 'map-lab' });
     expect(host.querySelector('.learn-maplab-panel')).toBeNull();

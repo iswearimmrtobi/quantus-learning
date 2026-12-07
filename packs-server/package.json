@@ -1,0 +1,13 @@
+{
+  "name": "quantus-learning-packs",
+  "version": "0.0.1-dev",
+  "private": true,
+  "description": "The packs container: builds mounted content packs and serves them (see docs/hosting.md)",
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@types/react": "19.3.3",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

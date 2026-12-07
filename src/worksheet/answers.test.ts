@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { answerFor, checkAssign, checkChoice, checkModel, chosenModels, emptyAnswer, ready } from './answers';
+import { checkAssign, checkChoice, checkModel, chosenModels } from './answers';
+import { answerFor, emptyAnswer, ready } from '../kinds/index';
 import type { Check, ModelOption, Station, Worksheet } from './model';
 import { FRESH } from './state';
 

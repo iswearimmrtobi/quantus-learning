@@ -3,7 +3,7 @@ import { api, type LearnerResult } from '@quantus/api';
 import { terminals, toKirchhoffRequest, type Point } from '@quantus/circuit/model';
 import { centreOf } from '@quantus/schematic/loops';
 import { facesOf } from '@quantus/schematic/taps';
-import { ladder, part, series } from '../generate/circuit';
+import { ladder, part, series } from '@sdk/circuit';
 import { loadEngineForTests } from '../test/engine';
 import {
   checkArrows,

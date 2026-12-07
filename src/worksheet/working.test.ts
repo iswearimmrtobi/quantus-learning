@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
-import { checkComponent, checkOrder, emptyAnswer, givenChanged, ready, rightComponent, sketchWrong } from './answers';
+import { checkComponent, checkOrder, givenChanged, rightComponent, sketchWrong } from './answers';
+import { emptyAnswer, ready } from '../kinds/index';
 import type { Check } from './model';
 
-const fuse: Check & { type: 'component' } = {
+const fuse: Check<'component'> = {
   type: 'component',
   options: [10, 13, 16, 20].map((a) => ({ id: `F${a}`, label: { en: `${a}\\,\\mathrm{A}` }, value: a })),
   min: 11.5,
@@ -27,7 +28,7 @@ describe('A21 choose a component', () => {
   });
 });
 
-const steps: Check & { type: 'order' } = {
+const steps: Check<'order'> = {
   type: 'order',
   steps: ['a', 'b', 'c', 'd'].map((id) => ({ id, text: { en: id } })),
   free: [['b', 'c']],

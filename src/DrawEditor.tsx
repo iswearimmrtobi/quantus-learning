@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { CircuitEditor } from '@quantus/circuit/CircuitEditor';
 import { IDEAL_FIELDS, SHOWN, type EditorKind, type Shown } from '@quantus/circuit/model';
-import { DrawLayer } from './DrawLayer';
-import { useFigureMarksContext } from './FigureMarksContext';
-import { FigureTools } from './FigureTools';
+import { DrawLayer } from './figures/circuit/DrawLayer';
+import { useFigureMarksContext } from './figures/circuit/FigureMarksContext';
+import { FigureTools } from './figures/circuit/FigureTools';
 import { InFigure } from './InFigure';
-import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
+import { LearnerMarks, layMarks, marksLabels, marksReserved } from './figures/circuit/LearnerMarks';
 import { useLearnT, useLocalized } from './texts';
 import type { DrawnCircuit } from './worksheet/draw';
 import type { Localized } from './texts';

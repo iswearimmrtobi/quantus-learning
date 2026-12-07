@@ -8,10 +8,10 @@ import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
-import { answerFor, changesOf, ready } from './worksheet/answers';
-import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
+import { changesOf } from './worksheet/answers';
+import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
+import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
-import { clipsOf } from './clips';
 import { ClipPlayer } from './ClipPlayer';
 
 interface Props {
@@ -91,6 +91,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t(`reduce.${verdict.error}`);
     case 'symbols':
       return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
+    case 'notSolvedFor':
+      return t('check.notSolvedFor', { symbol: verdict.symbol });
     case 'build':
       return t('build.unmet', { list: verdict.unmet.map(local).join(' ') });
     case 'given':
@@ -207,7 +209,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
       </section>
     );
   // A quantity of one's own can be checked again and again.
-  const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
+  const done = (status === 'solved' || status === 'shown') && !kindOf(station.check.type).optional;
   const submit = async () => {
     // On the figure, the marks drawn are the answer.
     const given = onFigure(station.check) && context.drawing ? context.drawing : answer;

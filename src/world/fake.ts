@@ -1,4 +1,4 @@
-import { Random } from '../generate/random';
+import { Random } from '@sdk/random';
 import { mapLayout } from '../worksheet/map';
 import type { WorldInput } from './layout';
 

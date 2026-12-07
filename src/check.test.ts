@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Kirchhoff } from '@quantus/api';
 import { fromFile, terminals, type EditorElement } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
-import { loop, part, series } from './generate/circuit';
+import { loop, part, series } from '@sdk/circuit';
 import basicKirchhoff from '@quantus-root/example_circuits/basic_kirchhoff.json';
-import { check, checkBuild, checkEquation, checkGiven, checkStation, curveAt, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
+import { check, checkBuild, checkEquation, checkGiven, checkStation, curveAt, euros, leadingNumber, rounded, solutionValue, solveChanged, tendencies, type Context } from './check';
 import type { Check, ValueCheck } from './worksheet/model';
 import { loadEngineForTests } from './test/engine';
 
@@ -146,9 +146,9 @@ describe('tendency (A7)', () => {
     { id: 'I3', symbol: 'I_3', part: 'R3', quantity: 'current' as const },
     { id: 'U1', symbol: 'U_1', part: 'R1', quantity: 'voltage' as const },
   ];
-  const doubled: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', set: { r: '2k\\Omega' } }], quantities };
-  const removed: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R3', remove: true }], quantities };
-  const louder: Check & { type: 'tendency' } = { type: 'tendency', changes: [{ part: 'R2', set: { r: '1000\\Omega' } }], quantities };
+  const doubled: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R3', set: { r: '2k\\Omega' } }], quantities };
+  const removed: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R3', remove: true }], quantities };
+  const louder: Check<'tendency'> = { type: 'tendency', changes: [{ part: 'R2', set: { r: '1000\\Omega' } }], quantities };
 
   it('solves both circuits and compares each quantity', async () => {
     const solution = await solveChanged(elements, []);
@@ -182,7 +182,7 @@ describe('variation (A22)', () => {
 describe('the stations that work with the circuit', () => {
   const twelve = part({ id: 'V1', kind: 'voltageSource', u: '12V' });
   const requirement = { part: 'RL', quantity: 'voltage' as const, min: '4.9\\,\\mathrm{V}', max: '5.1\\,\\mathrm{V}', text: { en: '5 V at RL' } };
-  const build = (elements: EditorElement[]): Check & { type: 'build' } => ({ type: 'build', start: elements.filter((e) => e.id === 'V1' || e.id === 'RL'), palette: ['resistor', 'wire'], requirements: [requirement], example: [] });
+  const build = (elements: EditorElement[]): Check<'build'> => ({ type: 'build', start: elements.filter((e) => e.id === 'V1' || e.id === 'RL'), palette: ['resistor', 'wire'], requirements: [requirement], example: [] });
 
   it('A15: takes any circuit that meets the requirements', async () => {
     const divider = loop(twelve, series([part({ id: 'RL', kind: 'resistor', r: '5\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '7\\Omega' })])).elements;
@@ -238,6 +238,12 @@ describe('carried results (Folgefehler)', () => {
     const here: Context = { elements: circuit, solution: await solved([]), carried: { changes: [{ part: 'RL', set: { r: '3Ohm' } }], from: ['a'] } };
     expect(await check('3A', { expected: '4\\,\\mathrm{A}' }, here)).toEqual({ kind: 'wrong' });
   });
+
+  it('reads a unit squared or cubed as a keyboard writes it', async () => {
+    const volume: ValueCheck = { expected: '240\\,\\mathrm{cm}^{3}' };
+    for (const answer of ['240 cm³', '240cm^3', '0,24 dm³']) expect(await check(answer, volume, context), answer).toEqual({ kind: 'right' });
+    expect(await check('12 m²', { expected: '12\\,\\mathrm{m}^{2}' }, context)).toEqual({ kind: 'right' });
+  });
 });
 
 describe('money', () => {
@@ -245,6 +251,11 @@ describe('money', () => {
   it('takes euros with or without their sign, and cents', async () => {
     for (const answer of ['12.34', '12,34 €', '12.34€', '12.34 EUR', '1234 ct']) expect(await check(answer, cost, context), answer).toEqual({ kind: 'right' });
     expect(await check('12.00 €', cost, context)).toEqual({ kind: 'wrong' });
+  });
+  it('reads a price per unit as the euros per unit', () => {
+    for (const price of ['0,09 €/min', '0{,}09\\,\\frac{\\text{€}}{\\mathrm{min}}', '0.09\\,\\tfrac{€}{\\mathrm{m}^{2}}', '0,09 € pro Minute', '0.09\\euro'])
+      expect(euros(price).trim(), price).toMatch(/^0(\.|,|\{,\})09$/);
+    expect(euros('9 ct/min')).toBe('\\frac{9}{100}');
   });
   it('names the amount with the euro sign', async () => {
     expect(await solutionValue({ type: 'value', ...cost }, null, context, 'de')).toBe('12{,}34\\,€');
@@ -268,6 +279,21 @@ describe('checkGiven', () => {
       warnings: [{ kind: 'otherName', name: 'U_B', usual: 'U_q' }],
       names: { Uq: 'U_B', I: 'I' },
     });
+  });
+
+  it('takes an amount of money or a price with €, ct, a unit after it, or none', async () => {
+    const money = [
+      { id: 'K', value: { en: '18.45\\,\\text{€}', de: '18{,}45\\,\\text{€}' }, names: ['K'], currency: true },
+      { id: 'p', value: { en: '0.09\\,\\tfrac{\\text{€}}{\\mathrm{min}}', de: '0{,}09\\,\\tfrac{\\text{€}}{\\mathrm{min}}' }, names: ['p'], currency: true },
+      { id: 't', value: '30\\,\\mathrm{min}', names: ['t'] },
+    ];
+    for (const lines of [
+      ['K = 18,45 €', 'p = 0,09 €/min', 't = 30 min'],
+      ['K = 18.45', 'p = 9 ct', 't = 0.5 h'],
+      ['p = 0{,}09\\,\\frac{\\text{€}}{\\mathrm{min}}', 'K = 1845 ct', 't = 30min'],
+    ])
+      expect(await checkGiven(money, lines), lines.join('; ')).toMatchObject({ kind: 'right' });
+    expect(await checkGiven(money, ['K = 18,45 kg', 'p = 0,09 €/min', 't = 30 min'])).not.toMatchObject({ kind: 'right' });
   });
 
   it('says how many values are missing, not which', async () => {

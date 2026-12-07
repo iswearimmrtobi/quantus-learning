@@ -1,27 +1,34 @@
 name: Pages
 
-# Builds the engine to WebAssembly and the site. A pull request into master is built and tested;
-# merging it publishes the site on GitHub Pages. Nothing runs on dev.
+# Builds the engine to WebAssembly, the site, the packs and both Docker images. A pull request
+# into master is built and tested; merging it publishes the site on GitHub Pages (app plus
+# /packs/), makes a release with the app zip and the pack zips, and pushes the images to GHCR
+# (latest and a date tag). Pushes to platform and pull requests into dev are built and tested
+# only. Nothing runs on dev itself.
 on:
   pull_request:
-    branches: [master]
+    branches: [master, dev]
   push:
-    branches: [master]
+    branches: [master, platform]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # One run per pull request or branch; a deploy is never cancelled halfway.
 concurrency:
   group: pages-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # Only the merge into master (or a run started by hand on master) publishes.
+  PUBLISH: ${{ github.ref == 'refs/heads/master' && github.event_name != 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,19 +52,103 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npx vite build
-      - if: github.ref == 'refs/heads/master'
+      - run: npm run packs
+      # The release's name and the images' date tag.
+      - id: tag
+        run: echo "tag=$(date -u +%Y-%m-%d).${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+      # The app zip (the site with the official packs, to serve from any static host) and a zip
+      # per pack (its folder, to serve next to another copy of the app).
+      - if: env.PUBLISH == 'true'
+        run: |
+          mkdir release
+          (cd dist && zip -qr ../release/quantus-learning-${{ steps.tag.outputs.tag }}.zip .)
+          for pack in dist/packs/*/; do
+            id=$(basename "$pack")
+            (cd dist/packs && zip -qr "../../release/pack-$id-${{ steps.tag.outputs.tag }}.zip" "$id")
+          done
+      - if: env.PUBLISH == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: release/
+      # Only the official site names its owner; the zips and the images name no one.
+      - if: env.PUBLISH == 'true'
+        run: node scripts/site-config.mjs dist
+        env:
+          HOST_NAME: Tobias Schmidt
+          PRIVACY_CONTACT: https://github.com/iswearimmrtobi/quantus-learning
+          HOSTED_BY: github-pages
+      - if: env.PUBLISH == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
-  deploy:
-    # Only the merge into master (or a run started by hand on master) publishes.
-    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
-    needs: build
+  images:
     runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: quantus-learning
+            file: Dockerfile
+          - image: quantus-learning-packs
+            file: packs-server/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: docker/setup-buildx-action@v3
+      - if: env.PUBLISH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: name
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.image }}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          push: ${{ env.PUBLISH == 'true' }}
+          tags: |
+            ${{ steps.name.outputs.name }}:latest
+            ${{ steps.name.outputs.name }}:${{ needs.build.outputs.tag }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [build, images]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  release:
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [build, images]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: release
+      - env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          owner=${GITHUB_REPOSITORY_OWNER,,}
+          gh release create "$TAG" release/*.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "The site (app zip, with the official packs) and each pack as a zip. Images: ghcr.io/$owner/quantus-learning:$TAG and ghcr.io/$owner/quantus-learning-packs:$TAG. See docs/hosting.md."

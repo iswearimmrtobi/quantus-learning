@@ -20,9 +20,7 @@ const sheet = (stations: Station[], further: Station[] = []): Worksheet => ({
   title: { en: '' },
   intro: { en: '' },
   scenario: { en: '' },
-  circuit: [],
-  frames: [],
-  caption: { en: '' },
+  figure: { kind: 'circuit', circuit: [], frames: [], caption: { en: '' } },
   parts: [{ title: { en: 'a)' }, stations }],
   further,
   cards: [],
@@ -107,6 +105,17 @@ describe('layOut', () => {
     expect(a.station?.id).toBe('a-phone');
     expect(b.station).toBeNull();
     expect(slotsOf(layOut(sheet([replaced, skipped]), 'tablet'))[1].station?.id).toBe('b');
+  });
+
+  it('asks a station only on the levels it names, and does not wait for one left out', () => {
+    const chosen = station('chosen', { levels: [1, 2] });
+    const typed = station('typed', { levels: [3, 4] });
+    const next = station('next', { after: ['chosen', 'typed'] });
+    for (const level of [1, 2, 3, 4] as const) {
+      const slots = slotsOf(layOut({ ...sheet([chosen, typed, next]), figure: undefined }, 'desktop', viewOf(level)));
+      expect(slots.map((slot) => slot.id), `level ${level}`).toEqual([level < 3 ? 'chosen' : 'typed', 'next']);
+      expect(statusOf(slots[1], slots, { [slots[0].id]: solved }), `level ${level}`).toBe('open');
+    }
   });
 });
 

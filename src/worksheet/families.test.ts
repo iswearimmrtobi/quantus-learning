@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS, type Progress } from '../progress';
-import { WORKSHEETS } from '../worksheets';
-import { BUILDS_ON, examWaitsFor, familiesDone, nextLesson, waitsFor } from './families';
+import { ELECTRICAL, WORKSHEETS } from '../../content/electrical/subject';
+import { examWaitsFor, familiesDone, nextLesson, waitsFor } from './families';
 
+const BUILDS_ON = ELECTRICAL.buildsOn;
 const lessons = WORKSHEETS.map(({ id, family }) => ({ id, family }));
 const finished = (...ids: string[]): Progress => ({
   ...EMPTY_PROGRESS,
@@ -22,16 +23,16 @@ describe('family dependencies', () => {
   });
 
   it('offers a family once the ones it builds on are done', () => {
-    expect(waitsFor('B0', new Set(), lessons)).toEqual([]);
-    expect(waitsFor('B1', new Set(), lessons)).toEqual(['B0']);
-    expect(waitsFor('B4', new Set(['B0']), lessons)).toEqual(['B1']);
-    expect(waitsFor('B7', new Set(['B1', 'B4']), lessons)).toEqual(['B5']);
-    expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons)).toEqual([]);
+    expect(waitsFor('B0', new Set(), lessons, BUILDS_ON)).toEqual([]);
+    expect(waitsFor('B1', new Set(), lessons, BUILDS_ON)).toEqual(['B0']);
+    expect(waitsFor('B4', new Set(['B0']), lessons, BUILDS_ON)).toEqual(['B1']);
+    expect(waitsFor('B7', new Set(['B1', 'B4']), lessons, BUILDS_ON)).toEqual(['B5']);
+    expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons, BUILDS_ON)).toEqual([]);
   });
 
   it('is not held up by a family that has no lesson yet', () => {
-    expect(waitsFor('B9', new Set(), [{ id: 'mixed', family: 'B7' }])).toEqual(['B7']);
-    expect(waitsFor('B9', new Set(), [])).toEqual([]);
+    expect(waitsFor('B9', new Set(), [{ id: 'mixed', family: 'B7' }], BUILDS_ON)).toEqual(['B7']);
+    expect(waitsFor('B9', new Set(), [], BUILDS_ON)).toEqual([]);
   });
 
   it('counts a family done once a worksheet of it is finished', () => {
