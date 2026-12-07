@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from './model';
 import { AIDS_OFF, AIDS_ON } from '../settings';
-import { checked, current, FRESH, helpOffered, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
+import { checked, counted, current, FRESH, helpOffered, layOut, viewOf, slotsOf, solutionOffered, statusOf, waitingFor, type StationState } from './state';
 
 const station = (id: string, more: Partial<Station> = {}): Station => ({
   id,
@@ -20,10 +20,7 @@ const sheet = (stations: Station[], further: Station[] = []): Worksheet => ({
   title: { en: '' },
   intro: { en: '' },
   scenario: { en: '' },
-  tasks: [],
-  circuit: [],
-  frames: [],
-  caption: { en: '' },
+  figure: { kind: 'circuit', circuit: [], frames: [], caption: { en: '' } },
   parts: [{ title: { en: 'a)' }, stations }],
   further,
   cards: [],
@@ -109,6 +106,17 @@ describe('layOut', () => {
     expect(b.station).toBeNull();
     expect(slotsOf(layOut(sheet([replaced, skipped]), 'tablet'))[1].station?.id).toBe('b');
   });
+
+  it('asks a station only on the levels it names, and does not wait for one left out', () => {
+    const chosen = station('chosen', { levels: [1, 2] });
+    const typed = station('typed', { levels: [3, 4] });
+    const next = station('next', { after: ['chosen', 'typed'] });
+    for (const level of [1, 2, 3, 4] as const) {
+      const slots = slotsOf(layOut({ ...sheet([chosen, typed, next]), figure: undefined }, 'desktop', viewOf(level)));
+      expect(slots.map((slot) => slot.id), `level ${level}`).toEqual([level < 3 ? 'chosen' : 'typed', 'next']);
+      expect(statusOf(slots[1], slots, { [slots[0].id]: solved }), `level ${level}`).toBe('open');
+    }
+  });
 });
 
 describe('locks', () => {
@@ -139,6 +147,14 @@ describe('locks', () => {
     expect(current(slots, { a: solved })?.id).toBe('b');
     expect(current(slots, { a: solved, b: solved })).toBeUndefined();
   });
+
+  it('leaves an optional station (A11) out of the count and never makes it the one to work on', () => {
+    const own = station('own', { kind: 'A11', check: { type: 'own' } });
+    const withOwn = slotsOf(layOut(sheet([station('a'), own], [station('f')]), 'desktop'));
+    expect(counted(withOwn).map((slot) => slot.id)).toEqual(['a', 'f']);
+    expect(current(withOwn, { a: solved })?.id).toBe('f');
+    expect(current(withOwn, { a: solved, f: solved })).toBeUndefined();
+  });
 });
 
 describe('tries and hints', () => {
@@ -150,6 +166,13 @@ describe('tries and hints', () => {
     expect(state.solved).toBe(false);
     state = checked(state, '2V', { kind: 'right' });
     expect(state).toMatchObject({ tries: 2, solved: true, answer: '2V' });
+  });
+
+  it('keeps a circuit drawn as a draft until it is checked', () => {
+    const drawn = { elements: [], frames: [] };
+    const state = checked({ ...FRESH, draft: drawn }, drawn, { kind: 'wrong' });
+    expect(state.draft).toBeUndefined();
+    expect(state.answer).toBe(drawn);
   });
 
   it('keeps the warnings a right answer carried', () => {

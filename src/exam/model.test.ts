@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Station, Worksheet } from '../worksheet/model';
-import { examPart, examSheet } from './model';
+import type { Exam } from '@sdk/exam';
+import { askedOnly, examPart, examSheet } from '@sdk/exam';
+import { startDrawing } from './start';
+import { DRAW_ID } from '../worksheet/draw';
+import { FRESH } from '../worksheet/state';
 
 const station = (id: string, after?: string[], type: 'value' | 'model' = 'value'): Station => ({
   id,
@@ -19,13 +23,10 @@ const sheet: Worksheet = {
   title: { en: 'Sheet' },
   intro: { en: '' },
   scenario: { en: 'Story.' },
-  tasks: [{ en: 'Sketch.' }, { en: 'Calculate.' }],
-  circuit: [],
-  frames: [],
-  caption: { en: '' },
+  figure: { kind: 'circuit', circuit: [], frames: [], caption: { en: '' } },
   parts: [
-    { title: { en: 'a)' }, stations: [station('given'), station('model', undefined, 'model'), station('why', ['model'])] },
-    { title: { en: 'b)' }, stations: [station('arrows', ['model']), station('inner', ['arrows', 'given']), station('load', ['inner'])] },
+    { title: { en: 'a)' }, task: { en: 'Sketch.' }, stations: [station('given'), station('model', undefined, 'model'), station('why', ['model'])] },
+    { title: { en: 'b)' }, task: { en: 'Calculate.' }, stations: [station('arrows', ['model']), station('inner', ['arrows', 'given']), station('load', ['inner'])] },
   ],
   further: [station('fuse', ['load'])],
   cards: [],
@@ -35,8 +36,8 @@ describe('examSheet', () => {
   it('keeps the stations named, the models, in order, in one part with the exam’s task', () => {
     const task = { en: 'Model the battery.' };
     const exam = examSheet(sheet, ['inner', 'fuse', 'given'], task);
-    expect(exam.tasks).toEqual([task]);
     expect(exam.parts).toHaveLength(1);
+    expect(exam.parts[0].task).toEqual(task);
     expect(exam.parts[0].title).toEqual(task);
     expect(exam.parts[0].stations.map((s) => s.id)).toEqual(['given', 'model', 'inner', 'fuse']);
     expect(exam.further).toEqual([]);
@@ -57,16 +58,39 @@ describe('examSheet', () => {
 
 describe('examPart', () => {
   it('opens the parts its carries set', () => {
-    const part = examPart('b', { en: 'Cable.' }, { ...sheet, open: ['R1'] }, ['given'], [{ from: 0, station: 'load', element: 'RL', field: 'r' }]);
+    const part = examPart('b', { en: 'Cable.' }, { ...sheet, figure: { ...sheet.figure!, open: ['R1'] } }, ['given'], { carries: [{ from: 0, station: 'load', element: 'RL', field: 'r' }] });
     expect(part.letter).toBe('b');
     expect(part.worksheet.parts[0].title).toEqual({ en: 'Part b)', de: 'Teil b)' });
-    expect(part.worksheet.open).toEqual(['R1', 'RL']);
+    expect(part.worksheet.figure!.open).toEqual(['R1', 'RL']);
     expect(part.carries).toHaveLength(1);
   });
 
   it('carries nothing by default', () => {
     const part = examPart('a', { en: '' }, sheet, ['given']);
     expect(part.carries).toBeUndefined();
-    expect(part.worksheet.open).toBeUndefined();
+    expect(part.worksheet.figure!.open).toBeUndefined();
+  });
+});
+
+describe('an exam part without a figure', () => {
+  const { figure: _figure, ...plain } = sheet;
+  const asked: Station = { ...station('asked'), kind: 'A28', check: { type: 'asked', quantities: [{ id: 'U', symbol: 'U' }, { id: 'I', symbol: 'I' }] } };
+
+  it('keeps no model of a circuit it does not have', () => {
+    expect(examSheet(plain, ['given'], { en: '' }).parts[0].stations.map((s) => s.id)).toEqual(['given']);
+  });
+
+  it('asks only the quantities its task asks, and a sheet without Gesucht stays as it is', () => {
+    const withAsked = { ...plain, parts: [{ title: { en: 'a)' }, stations: [asked, station('given')] }] };
+    const only = askedOnly(withAsked, ['I']).parts[0].stations[0].check;
+    expect(only.type === 'asked' && only.quantities.map((q) => q.id)).toEqual(['I']);
+    expect(() => askedOnly(withAsked, ['P'])).toThrow(/P/);
+    expect(askedOnly(plain, ['I'])).toBe(plain);
+    expect(() => examPart('a', { en: '' }, plain, ['given'], { asked: ['I'] })).not.toThrow();
+  });
+
+  it('starts no drawing from an earlier part', () => {
+    const exam: Exam = { id: 'e', title: { en: '' }, scenario: { en: '' }, parts: [examPart('a', { en: '' }, plain, ['given']), { ...examPart('b', { en: '' }, plain, ['given']), startsFrom: 0 }] };
+    expect(startDrawing(exam, 1, [{ [DRAW_ID]: { ...FRESH, answer: { elements: [], frames: [] } } }], 'en')).toBeNull();
   });
 });

@@ -1,0 +1,56 @@
+import { scenarios, type Range } from '@sdk/scenarios';
+import type { Both } from '@sdk/text';
+
+/**
+ * __FAMILY__ __TITLE__: the situations the task is set in, as data a lecturer can edit. Each gives
+ * two values, drawn from their ranges, and asks for their product. Made by `npm run new-lesson`:
+ * replace these with your own (docs/authoring.md, "Scenarios").
+ */
+
+/** A quantity of the task: its key in the texts, symbol and unit (LaTeX), and how the text names it. */
+export interface Quantity {
+  key: string;
+  symbol: string;
+  unit: string;
+  /** The unit as a learner types it, for the example answer: `m²`, `km`. */
+  typed: string;
+  name: Both;
+}
+
+/** A value the text gives: drawn from `from` to `to` in steps of `step`, in its unit. */
+export interface Factor extends Quantity {
+  values: Range;
+}
+
+export interface Scenario {
+  id: string;
+  /** The task, with `{key}` where a value stands. */
+  text: Both;
+  question: Both;
+  /** The quantity asked: the product of the two factors. */
+  asked: Quantity;
+  factors: [Factor, Factor];
+}
+
+export default scenarios<Scenario>([
+  {
+    id: 'floor',
+    text: { en: 'A room is {a} long and {b} wide. Its floor gets new tiles.', de: 'Ein Raum ist {a} lang und {b} breit. Sein Boden bekommt neue Fliesen.' },
+    question: { en: 'How large is the floor?', de: 'Wie groß ist die Bodenfläche?' },
+    asked: { key: 'A', symbol: 'A', unit: '\\mathrm{m}^{2}', typed: 'm²', name: { en: 'the area', de: 'die Fläche' } },
+    factors: [
+      { key: 'a', symbol: 'a', unit: '\\mathrm{m}', typed: 'm', name: { en: 'the length', de: 'die Länge' }, values: { from: 3, to: 8, step: 0.5 } }, // m
+      { key: 'b', symbol: 'b', unit: '\\mathrm{m}', typed: 'm', name: { en: 'the width', de: 'die Breite' }, values: { from: 2.5, to: 6, step: 0.5 } }, // m
+    ],
+  },
+  {
+    id: 'cyclist',
+    text: { en: 'A cyclist rides for {t} at an average speed of {v}.', de: 'Eine Radfahrerin fährt {t} lang mit einer Durchschnittsgeschwindigkeit von {v}.' },
+    question: { en: 'How far does the cyclist get?', de: 'Wie weit kommt sie?' },
+    asked: { key: 's', symbol: 's', unit: '\\mathrm{km}', typed: 'km', name: { en: 'the distance', de: 'die Strecke' } },
+    factors: [
+      { key: 'v', symbol: 'v', unit: '\\tfrac{\\mathrm{km}}{\\mathrm{h}}', typed: 'km/h', name: { en: 'the speed', de: 'die Geschwindigkeit' }, values: { from: 12, to: 24, step: 1 } }, // km/h
+      { key: 't', symbol: 't', unit: '\\mathrm{h}', typed: 'h', name: { en: 'the time', de: 'die Zeit' }, values: { from: 0.5, to: 3, step: 0.25 } }, // h
+    ],
+  },
+]);

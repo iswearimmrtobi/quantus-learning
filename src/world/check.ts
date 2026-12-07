@@ -1,0 +1,89 @@
+import { distance, type Point } from './geometry';
+import { AT_JUNCTION, crossingsOf, spotsOf } from './junctions';
+import { SPACING } from './layout';
+import type { Scene } from './scene';
+import { CELL, COAST, islandHeights } from './styles/islands';
+
+/** What the map must not have. */
+export type ProblemKind = 'crossing' | 'walk-near-place' | 'too-close' | 'islands-joined' | 'mountain-at-coast';
+
+/** A rule the map breaks, where, and what breaks it. */
+export interface Problem extends Point {
+  kind: ProblemKind;
+  what: string;
+}
+
+/** How near a walk may come to a place it does not go to. */
+const WALK_CLEAR = { topic: SPACING * 0.4, exam: SPACING * 0.5, start: SPACING * 0.3 };
+/** How near the sea, every way, a mountain's foot (28 units wide each side at size 1) may come. */
+const MOUNTAIN_SHORE = 60;
+
+/**
+ * What `scene` breaks of the map's rules: walks crossing each other (not at a junction) or running past a place they do
+ * not go to, places too close together, islands of two regions grown into one, mountains at the
+ * coast. An empty list is a good map.
+ */
+export function problems(scene: Scene): Problem[] {
+  const { world, walks } = scene;
+  const out: Problem[] = [];
+  const spots = spotsOf(scene);
+  const spotOf = new Map(spots.map((s) => [s.id, s]));
+  const purposeful = (p: Point) => scene.junctions.some((q) => distance(q, p) < AT_JUNCTION);
+
+  for (let i = 0; i < walks.length; i++)
+    for (let j = i + 1; j < walks.length; j++)
+      for (const p of crossingsOf(walks[i], walks[j], spotOf))
+        if (!purposeful(p)) out.push({ ...p, kind: 'crossing', what: `${walks[i].from}→${walks[i].to} × ${walks[j].from}→${walks[j].to}` });
+
+  for (const walk of walks)
+    for (const spot of spots) {
+      if (spot.id === walk.from || spot.id === walk.to) continue;
+      const nearest = walk.points.reduce((best, p) => (distance(p, spot) < distance(best, spot) ? p : best));
+      if (distance(nearest, spot) < WALK_CLEAR[spot.kind]) out.push({ ...nearest, kind: 'walk-near-place', what: `${walk.from}→${walk.to} at ${spot.id}` });
+    }
+
+  for (let i = 0; i < spots.length; i++)
+    for (let j = i + 1; j < spots.length; j++) {
+      const [a, b] = [spots[i], spots[j]];
+      const want = a.kind === 'start' || b.kind === 'start' ? SPACING * 0.6 : SPACING * 0.9;
+      if (distance(a, b) < want) out.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, kind: 'too-close', what: `${a.id}–${b.id}` });
+    }
+
+  if (scene.style === 'islands') {
+    const { box, grid, columns, rows, shore } = islandHeights(world);
+    // The land as islands: each grid point above the coast labelled with its island.
+    const island = new Int32Array(columns * rows).fill(-1);
+    let count = 0;
+    for (let k = 0; k < island.length; k++) {
+      if (island[k] >= 0 || grid[k] <= COAST) continue;
+      const stack = [k];
+      island[k] = count;
+      while (stack.length) {
+        const c = stack.pop()!;
+        const [i, j] = [c % columns, Math.floor(c / columns)];
+        for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const [ni, nj] = [i + di, j + dj];
+          if (ni < 0 || nj < 0 || ni >= columns || nj >= rows) continue;
+          const n = nj * columns + ni;
+          if (island[n] < 0 && grid[n] > COAST) {
+            island[n] = count;
+            stack.push(n);
+          }
+        }
+      }
+      count++;
+    }
+    const islandAt = (p: Point) => island[Math.round((p.y - box.y) / CELL) * columns + Math.round((p.x - box.x) / CELL)];
+    const regionOn = new Map<number, number>();
+    for (const n of world.nodes) {
+      const k = islandAt(n);
+      if (k < 0) continue;
+      const other = regionOn.get(k);
+      if (other === undefined) regionOn.set(k, n.region);
+      else if (other !== n.region) out.push({ x: n.x, y: n.y, kind: 'islands-joined', what: `region ${n.region} with ${other} at ${n.family}` });
+    }
+    for (const m of scene.mountains)
+      if (shore(m) < MOUNTAIN_SHORE + 28 * m.size) out.push({ x: m.x, y: m.y, kind: 'mountain-at-coast', what: `${Math.round(m.x)},${Math.round(m.y)}` });
+  }
+  return out;
+}

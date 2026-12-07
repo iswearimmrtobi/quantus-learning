@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Katex } from '@quantus/components/Katex';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from './Graph';
@@ -8,9 +8,11 @@ import { CardLink } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
-import { answerFor, changesOf, ready } from './worksheet/answers';
-import { onFigure, type Answer, type InfoCard, type Verdict } from './worksheet/model';
-import { solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
+import { changesOf } from './worksheet/answers';
+import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
+import type { Answer, InfoCard, Verdict } from './worksheet/model';
+import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
+import { ClipPlayer } from './ClipPlayer';
 
 interface Props {
   slot: Slot;
@@ -21,7 +23,8 @@ interface Props {
   /** The circuit and its solution, which values are checked against. */
   context: Context;
   onChecked(answer: Answer, verdict: Verdict): void;
-  figureId: string;
+  /** The station to work on next while another one is open: drawn in orange until opened. */
+  next?: boolean;
   cards: InfoCard[];
   onOpenCard(id: string): void;
   /** Opens the next hint. */
@@ -41,6 +44,13 @@ interface Props {
   points?: number;
   /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
   test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
+  /** Open with its question and inputs, or closed to its heading line; the switch for it. */
+  open: boolean;
+  onToggle(): void;
+  /** A27: its editor open or closed, kept by the sheet. */
+  editor?: { open: boolean; onOpen(open: boolean): void };
+  /** A circuit drawn or built changed, before it is checked: the sheet keeps it (`StationState.draft`). */
+  onDraft?(answer: Answer): void;
 }
 
 const STAGES = ['hint.prompt', 'hint.hint', 'hint.approach'] as const;
@@ -81,6 +91,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
       return t(`reduce.${verdict.error}`);
     case 'symbols':
       return t('check.symbols', { list: verdict.symbols.map((symbol) => '$' + symbol + '$').join(', ') });
+    case 'notSolvedFor':
+      return t('check.notSolvedFor', { symbol: verdict.symbol });
     case 'build':
       return t('build.unmet', { list: verdict.unmet.map(local).join(' ') });
     case 'given':
@@ -119,14 +131,22 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
 }
 
 /**
- * A station (design/layout.md § Stations): number, title and a badge; the question in muted
- * text, the inputs, one feedback box.
+ * A station (design/layout.md § Stations), one of an accordion: a heading line with its number,
+ * title and status; open, the question in muted text, the inputs, one feedback box. Closed, it
+ * keeps what the learner typed.
  */
-export function StationCard({ slot, status, waitingFor, state, context, onChecked, figureId, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test }: Props) {
+export function StationCard({ slot, status, waitingFor, state, context, onChecked, next, cards, onOpenCard, onHint, onShowSolution, previewing, onPreview, language, explore, working, help, points, test, open, onToggle, editor, onDraft }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const station = slot.station;
-  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.answer) : '');
+  const card = useRef<HTMLElement>(null);
+  // Opened by the worksheet as the learner goes on, it comes into view in the stations' column.
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (open && !wasOpen.current) card.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    wasOpen.current = open;
+  }, [open]);
+  const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.draft ?? state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);
@@ -145,17 +165,51 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
 
   if (!station)
     return (
-      <section className="learn-station skipped">
-        <header>
-          <h3>{slot.number}</h3>
-          <span className="learn-badge">{t('device.notOffered')}</span>
-        </header>
+      <section className="learn-station closed skipped">
+        <h3 className="learn-station-head">
+          <span>
+            <span className="learn-station-number">{slot.number}</span>
+            <span className="learn-station-title" />
+            <span className="learn-badge">{t('device.notOffered')}</span>
+          </span>
+        </h3>
       </section>
     );
 
   const locked = status === 'locked';
+  const lockReason = waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') });
+  /** What the heading line says: the points in an exam, the value given once solved, why it is locked. */
+  const statusText =
+    points !== undefined && !locked
+      ? t('points.short', { earned: String(points), max: String(STATION_POINTS) })
+      : status === 'solved' && station.check.type === 'value' && typeof state.answer === 'string' && state.answer.trim()
+        ? `${state.answer.trim()}  ✓`
+        : next
+          ? t('station.next')
+          : locked && !open
+          ? lockReason
+          : status === 'open' && open
+            ? ''
+            : t(`station.${status}`);
+  const head = (
+    <h3 className="learn-station-head" id={`station-${slot.id}`}>
+      <button type="button" aria-expanded={open} onClick={onToggle}>
+        <span className="learn-station-number">{slot.number}</span>
+        <span className="learn-station-title">
+          <Rich text={local(station.title)} />
+        </span>
+        <span className="learn-badge">{statusText}</span>
+      </button>
+    </h3>
+  );
+  if (!open)
+    return (
+      <section ref={card} className={`learn-station closed ${status}${next ? ' next' : ''}`} aria-labelledby={`station-${slot.id}`}>
+        {head}
+      </section>
+    );
   // A quantity of one's own can be checked again and again.
-  const done = (status === 'solved' || status === 'shown') && station.check.type !== 'own';
+  const done = (status === 'solved' || status === 'shown') && !kindOf(station.check.type).optional;
   const submit = async () => {
     // On the figure, the marks drawn are the answer.
     const given = onFigure(station.check) && context.drawing ? context.drawing : answer;
@@ -167,15 +221,9 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   };
 
   return (
-    <section className={`learn-station ${status}`} aria-labelledby={`station-${slot.id}`}>
-      <header>
-        <h3 id={`station-${slot.id}`}>
-          {slot.number} · <Rich text={local(station.title)} />
-        </h3>
-        <span className="learn-badge">
-          {points !== undefined && status !== 'locked' ? t('points.short', { earned: String(points), max: String(STATION_POINTS) }) : t(`station.${status}`)}
-        </span>
-      </header>
+    <section ref={card} className={`learn-station expanded ${status}`} aria-labelledby={`station-${slot.id}`}>
+      {head}
+      <div className="learn-station-body">
       <p className="learn-question">
         <Rich text={local(station.question)} />
         {station.cards?.map((id) => (
@@ -196,17 +244,10 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               onChange={(e) => explore.onValue(Number(e.target.value))}
             />
           </label>
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
         </div>
       )}
       {!locked && station.plot && <Graph plot={station.plot} label={local(station.title)} marker={station.slider ? explore?.value : undefined} />}
-      {locked && (
-        <p className="learn-lock">
-          {waitingFor.length === 1 ? t('lock.one', { n: String(waitingFor[0]) }) : t('lock.many', { list: waitingFor.join(', ') })}
-        </p>
-      )}
+      {locked && <p className="learn-lock">{lockReason}</p>}
       <form
         className="learn-row"
         onSubmit={(event) => {
@@ -221,6 +262,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           onAnswer={(next) => {
             setAnswer(next);
             setShown(null);
+            if (keepsDraft(station.check)) onDraft?.(next);
           }}
           disabled={locked || done}
           context={context}
@@ -228,15 +270,11 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           verdict={shown}
           onSubmit={() => void submit()}
           working={working}
+          editor={editor}
         />
         <button type="submit" disabled={locked || done}>
           {t('check')}
         </button>
-        {station.onFigure && (
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
-        )}
       </form>
       {shown && (
         <p className={`learn-feedback ${shown.kind === 'right' ? 'right' : shown.kind === 'waiting' ? '' : 'wrong'}`} role="status">
@@ -257,9 +295,6 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           <button type="button" aria-pressed={previewing} onClick={onPreview}>
             {previewing ? t('preview.hide') : t('preview.show')}
           </button>
-          <a className="learn-to-figure" href={`#${figureId}`} onClick={(e) => (e.preventDefault(), document.getElementById(figureId)?.scrollIntoView({ behavior: 'smooth' }))}>
-            {t('toFigure')}
-          </a>
         </div>
       )}
       {!locked && help && (
@@ -271,6 +306,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
             <button type="button" onClick={onShowSolution} disabled={!solutionOffered(state) || state.solutionShown}>
               {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
             </button>
+            <ClipPlayer clips={clipsOf(station)} language={language} />
           </div>
           {(state.hints > 0 || state.solutionShown) && (
             <ul className="learn-hints">
@@ -307,6 +343,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           )}
         </div>
       )}
+      </div>
     </section>
   );
 }

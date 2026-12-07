@@ -4,8 +4,8 @@ import type { Status } from './state';
 export interface ProtocolRow {
   number: number;
   title: string;
-  /** As the badge says, and `started` for an open station with tries or hints. */
-  status: Status | 'started';
+  /** As the badge says, `started` for an open station with tries or hints, `optional` for an optional one not worked on. */
+  status: Status | 'started' | 'optional';
   tries: number;
   hints: number;
   /** Warnings on the right answer. */
@@ -24,9 +24,9 @@ export interface Protocol {
 /** Minutes and seconds, `m:ss`. */
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
-/** A row's status, with "begonnen" for an open station that was worked on. */
-export const rowStatus = (status: Status, tries: number, hints: number): ProtocolRow['status'] =>
-  status === 'open' && (tries > 0 || hints > 0) ? 'started' : status;
+/** A row's status, with "begonnen" for an open station that was worked on, "optional" for an optional one not yet. */
+export const rowStatus = (status: Status, tries: number, hints: number, optional = false): ProtocolRow['status'] =>
+  status === 'open' && (tries > 0 || hints > 0) ? 'started' : optional && (status === 'open' || status === 'locked') ? 'optional' : status;
 
 type Translate = (key: 'protocol.time' | 'protocol.checked' | 'protocol.row' | `protocol.status.${ProtocolRow['status']}`, values?: Record<string, string>) => string;
 

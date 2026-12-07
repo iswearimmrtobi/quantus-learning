@@ -9,7 +9,7 @@ import type { Localized } from './texts';
 /**
  * Tools for trying the app out while it is built: solve a station or a whole part at once, enter a
  * wrong value for a later exam part to carry, start a worksheet or an exam afresh with the same
- * values. The pages offer them in debug mode (a setting, on by default in the dev server).
+ * values. The pages offer them in debug mode (a setting, off by default).
  */
 
 let revision = 0;
@@ -32,12 +32,19 @@ export function resetSheets(keys: string[]) {
 }
 
 /**
- * A station as if the learner had answered it right the first time. A27 gets the sheet's own
- * circuit and frames as the drawing, its parts paired with themselves.
+ * A station as if the learner had answered it right the first time: with `answer` (`rightAnswer`)
+ * and the verdict its check gave, where there is one. A27 gets the sheet's own circuit and frames
+ * as the drawing, its parts paired with themselves.
  */
-export function solvedState(station: Station, worksheet: Worksheet, state: StationState = FRESH, local: (text: Localized) => string): StationState {
-  let answer: Answer | null = state.answer;
-  let verdict: Verdict = { kind: 'right' };
+export function solvedState(
+  station: Station,
+  worksheet: Worksheet,
+  state: StationState = FRESH,
+  local: (text: Localized) => string,
+  right: { answer: Answer; verdict: Verdict } | null = null,
+): StationState {
+  let answer: Answer | null = right?.answer ?? state.answer;
+  let verdict: Verdict = right?.verdict ?? { kind: 'right' };
   if (station.id === DRAW_ID) {
     const drawn: DrawnCircuit = {
       elements: withRightModels(worksheet),

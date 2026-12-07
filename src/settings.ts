@@ -1,24 +1,12 @@
 import { useEffect, useState } from 'react';
 import { SYSTEM_THEME } from '@quantus/theme';
+import type { Aid, Level } from '@sdk/subject';
 
-/**
- * The aids the editor draws by itself. Each one switched off is the learner's to work out:
- * the junctions, the reference directions of the currents and voltages, and the loops.
- */
-export interface Aids {
-  junctions: boolean;
-  currentArrows: boolean;
-  voltageArrows: boolean;
-  loops: boolean;
-  /** The engine's working: the equations, the matrix and its steps. */
-  working: boolean;
-}
+export type { Level };
 
-/**
- * How much the learner does alone (design/exercise-types.md § C): 1 Geführt, 2 Selbst rechnen,
- * 3 Selbst zeichnen, 4 Prüfung.
- */
-export type Level = 1 | 2 | 3 | 4;
+/** The aids the editor draws, each on or off (see `Aid`). */
+export type Aids = Record<Aid, boolean>;
+
 export const LEVELS: Level[] = [1, 2, 3, 4];
 
 export interface LearnSettings {
@@ -27,8 +15,12 @@ export interface LearnSettings {
   level: Level;
   /** The aids set by hand under "Anpassen"; they override the level's. */
   custom: Aids | null;
+  /** Game mode: the start page as a world map with stars, points, level and badges; off, a plain list of the topics. */
+  game: boolean;
   /** The test tools on the pages: solve a station, a sheet or an exam part, reset them. */
   debug: boolean;
+  /** Whether a topic may be started before the topics it builds on are done. */
+  freeOrder: boolean;
 }
 
 export const AIDS_ON: Aids = { junctions: true, currentArrows: true, voltageArrows: true, loops: true, working: true };
@@ -44,16 +36,18 @@ const same = (a: Aids, b: Aids) => (Object.keys(a) as (keyof Aids)[]).every((aid
 
 const KEY = 'quantus-learning.settings';
 
-const DEFAULTS: LearnSettings = {
+export const DEFAULTS: LearnSettings = {
   language: navigator.language.startsWith('de') ? 'de' : 'en',
   theme: SYSTEM_THEME,
   // Learners start working on their own: they draw the aids themselves, the app checks.
   level: 2,
   custom: null,
-  debug: import.meta.env.DEV,
+  game: true,
+  debug: false,
+  freeOrder: true,
 };
 
-type Saved = Partial<LearnSettings> & { aids?: Partial<Aids> };
+type Saved = Partial<LearnSettings> & { aids?: Partial<Aids>; startView?: unknown };
 
 /**
  * The settings as saved, older ones included: those saved before the levels had only `aids`,
@@ -61,7 +55,8 @@ type Saved = Partial<LearnSettings> & { aids?: Partial<Aids> };
  * were off.
  */
 export function migrate(saved: Saved, defaults: LearnSettings = DEFAULTS): LearnSettings {
-  const { aids, ...rest } = saved;
+  // `startView` chose between map and list in game mode; game mode is now always the map.
+  const { aids, startView: _, ...rest } = saved;
   const settings = { ...defaults, ...rest };
   if (!saved.level && aids) {
     const old = { ...AIDS_OFF, ...aids };

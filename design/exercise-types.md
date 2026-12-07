@@ -33,7 +33,7 @@ what `quantus-core` (in the Quantus repo) still needs.
 
 | # | Station | The learner … | Checked by | Engine |
 |---|---|---|---|---|
-| A9 | **Write the equation** | types an equation (MathLive), e.g. a mesh rule or a formula solved for R_L | equivalent to one that holds, up to a factor and the order of terms | core: equation equivalence check (shared with the Quantus practice mode idea, feature-ideas §7) |
+| A9 | **Write the equation** | types an equation (MathLive), e.g. a mesh rule or a formula solved for R_L | equivalent to one that holds, up to a factor and the order of terms; with `solvedFor` (rearranging a formula) right only with that symbol alone on one side | now (`check_equation`) |
 | A10 | **Value with unit** | types a number and picks or types a unit, any prefix | ratio to the right value; diagnoses: no unit, wrong quantity, sign (arrows!), ×1000 (prefix), rounded too coarsely, two quantities swapped | now |
 | A11 | **Own intermediate result** | picks any quantity of the circuit and checks the value they got on their own route | any quantity of the solved circuit | now |
 | A12 | **Fill in the table** | fills U, I, P per part (Tabelle) | per cell, with the A10 diagnoses | now |
@@ -72,6 +72,10 @@ is solved; and a line in the Protokoll.
 
 ## B. Task families
 
+A family's code has the letter of its subject (content pack): **B…** electrical, **M…** maths,
+**D…** digital. **A…** are the station kinds and **T…** the Einführung, the same in every subject.
+A new subject takes a letter no other pack uses (`npm run new-subject`).
+
 Each family has several scenarios (everyday settings with value ranges) and several **variants of
 what is given** (the "Gegeben" choice). Values are drawn so they come out sensibly (E-series
 resistors, real battery voltages) and every result is computed exactly by Quantus.
@@ -80,8 +84,9 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 | # | Family | Scenarios | Typical stations | Engine |
 |---|---|---|---|---|
-| B1 | **Ohm's law and power** | torch, heating wire, toaster, USB charger, phone charger | A5, A7, A10, A14 | now |
-| B2 | **Energy and cost** | kettle, standby devices over a year, e-car charge, solar panel yield | A10, A14, A21 | now |
+| B0 | **The circuit** | closed and open loop, the ideal wire (one potential at both ends, 0 V across it), the whole voltage across the load, one current round the loop, short circuit, where a meter goes; torch, bicycle light, doorbell, model railway | A5, A6, A10, A22 | now |
+| B1 | **Ohm's law** | U, I and R alone, on loads whose resistance stays: heating wire, toaster element, rear-window heater, heated blanket, soldering iron, a resistor | A5, A7, A10, A14 | now |
+| B2 | **Power and energy** | P = U·I and the rating plate, P = U²/R for a heating element; kettle, standby devices over a year, e-car charge, solar panel yield | A7, A10, A14, A21 | now |
 | B3 | **Line resistance and voltage drop** | extension cable on a reel, garden pump at 50 m, car cable, copper vs aluminium; warm vs cold (temperature coefficient) | A1, A10, A19, A21 | now (Quantus materials) |
 
 ### Resistor networks
@@ -111,11 +116,22 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 
 ### Digital
 
+Planned as a pack of its own, the families then renumbered D….
+
 | # | Family | Scenarios | Typical stations | Engine |
 |---|---|---|---|---|
 | B19 | **Gates and truth tables** | alarm system, staircase light (two switches), majority vote | A25, A15 | now |
 | B20 | **Simplifying** | KV maps for a seven-segment segment, a vending machine | A25 | now |
 | B21 | **Number systems** | sensor values in hex, two's complement temperature, float precision | A26 | now |
+
+### Maths (pilot pack, debug only)
+
+No figure: the task card alone. Level 3 has the learner set up the equation themselves.
+
+| # | Family | Scenarios | Typical stations | Engine |
+|---|---|---|---|---|
+| M1 | **Linear equations** | a task in words as one equation in $x$: phone and electricity tariffs, tiles and a fence, mixing coffee and nuts, cyclists and trains meeting | A5, A28, A6 (the equation chosen, below level 3), A9, A10, A6 (the check) | now (`check_equation`) |
+| M2 | **Rearranging formulas** | a formula of three quantities rearranged for the one asked, then the values put in: speed, density, Ohm's law, power | A5, A28, A9 with `solvedFor`, A10 | now |
 
 ### Safety (with care)
 
@@ -155,16 +171,18 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 ## D. Building on each other
 
 Most families build on others; a family is offered (not forced) once the ones it builds on are done.
+Only the nearest are named; what those build on is implied. The lessons are listed in this order:
+B0, B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
 
 ```
-B1 Ohm/power ─┬─ B2 energy and cost
-              ├─ B3 line resistance
-              ├─ B4 series ──┬─ B8 divider ── B11 bridge
-              └─ B5 parallel ┴─ B7 mixed ─┬─ B10 Kirchhoff ── B12 equivalent source
-B4 + B5 ── B6 real sources ───────────────┘
+B0 circuit ── B1 Ohm ─┬─ B2 power and energy
+                      └─ B4 series ─┬─ B3 line resistance
+                                    └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
+                                                    ├─ B8 divider ── B11 bridge
+                                                    ├─ B6 real sources ─┐
+                                                    └─ B7 mixed ────────┴─ B10 Kirchhoff ── B12 equivalent source
 B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
 B4 ── B17 diode/LED ── B18 transistor       B21 numbers ── B19 gates ── B20 simplifying
-B5 ── B22 fuses and protection
 ```
 
 Stations build on each other the same way inside a worksheet (A2 arrows before A8 signs before
@@ -222,6 +240,26 @@ From desktop to phone. A station that needs more room or a finer pointer than th
   the next station unlocks.
 - Families and exam tasks state which stations they lose on a phone; a family that is mostly
   A15 (B16 filters) is listed but marked for larger screens.
+
+## G. Einführung (family T)
+
+Short worksheets that teach how to work here, not the subject: the task is trivial (a price per
+kilo, a speed; a battery and a lamp) so the attention goes to the interaction. T1 and T2 are the
+app's (`src/einfuehrung/`), on everyday examples without a figure, and come first in every subject;
+T3 on are a pack's own. Each station's text says
+exactly what to do, and a short clip shows the gesture where words are not enough. They are real
+worksheets, listed above the families, suggested first while nothing is done, never required.
+
+| # | Lesson | Teaches | Stations |
+|---|---|---|---|
+| T1 | Erste Schritte | the page, stations and locks, a choice, a value with unit and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben (apples by the kilo) | A6, A10, A14 |
+| T2 | Formeln eintippen | Gegeben and Gesucht lines, indices, fractions, an equation, calculating on with an own result (a bike ride's average speed) | A5 typed, A28, A9, A10 |
+| T3 | Im Schaltbild zeichnen | the figure's tools: arrows, voltages, junctions, loops, removing, the eraser, zoom | A2, A3, A4, A8 |
+| T4 | Mit der Schaltung arbeiten | reduce step by step, find the fault, a slider, je–desto, Ausprobieren | A16, A17, A19, A7 |
+| T5 | Eine Schaltung zeichnen | the editor: palette, wires, values, an open part, names, frames (larger screens only) | A27 |
+
+The levels, links with a seed, exam mode and where progress is kept are explained in a help
+section, not a worksheet.
 
 ## Order of building
 

@@ -5,7 +5,8 @@ repo) shows the kind of exercise; this app goes beyond it: every circuit is a re
 every number and equation is checked by the Quantus engine, and tasks are generated, not written out.
 
 The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A28,
-task families B1–B22); the page is [design/layout.md](design/layout.md).
+task families B1–B22); the page is [design/layout.md](design/layout.md). The move to several
+subjects, content packs and self-hosting is planned in [PLATFORM.md](PLATFORM.md).
 
 Engine features (checking equations, learner-chosen loops, comparing circuits, …) go into
 `quantus-core` in the Quantus repo first; this repo adds only UI and storage.
@@ -25,7 +26,10 @@ skipped), generator tests (a sample of seeds all solve, answers in range).
 **Done so far.** M0 skeleton, M1 groundwork, M2 the embedded Quantus editor, M3 the worksheet frame,
 M4 the first station kinds, M5 generated tasks (B1, B4, B5, B6, B8), M6 the learner's arrows,
 junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and networks (A9, A12, A13,
-A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22).
+A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22), M17 the start page: in game mode
+a world map drawn from a seed of the lessons (islands, trail or circuit board per subject,
+design/layout.md § The start page as a world map) with stars, level and badges; without, a list of
+the topics.
 
 ---
 
@@ -150,6 +154,110 @@ parts are which real component.
   - [x] The tools in the A27 editor too, while the circuit is drawn; its marks carry to the figure
   - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
   - [ ] Checked by touch on a real phone
+
+## M15 Worksheet layout: the circuit as the workspace
+
+Done when the figure is always in view at any window size, the page uses the whole width, the
+stations take little room until they are worked on, and drawing happens in the figure, not in a
+dialog ([design/layout.md](design/layout.md)).
+
+- [x] 15.1 Full width: no max width, 20 px at the sides; the stations column 510 px, narrower below
+      a 1280 px window
+- [x] 15.2 The figure always in view: under the header the two columns fill the window, the left
+      one holds the task card, the figure filling the rest and the caption; only the stations scroll
+- [x] 15.3 The parts carry their sub-task text; the task card holds the scenario only
+  - [x] `Part` gets its sub-task text, `Worksheet.tasks` goes; every generator and exam moved over
+  - [x] Shown under each part's heading
+- [x] 15.4 Stations as an accordion: one open at a time, the current one by itself; closed ones a
+      line with number, title and status (the result and ✓ when solved, the reason when locked)
+- [x] 15.5 Editing in place: the A15 build editor and the A27 draw editor in the figure's place,
+      with their heading and "Fertig" above, instead of dialogs (the marks tools were already there)
+  - [x] A slot in the left column: an editor shown there hides the figure, framed in copper and
+        tinted; a dialog where there is no figure
+  - [x] A15 in place
+  - [x] A27 in place
+- [x] 15.6 Phone: the figure pinned on top, the task card folded to one line, the tools in one row
+      above the figure, the stations scrolling below; the "Zum Schaltbild" links go
+- [x] 15.7 Checked in the browser on B6, B10 and the Wohnmobil exam, wide (1440, 1024 × 700) and
+      phone-sized (390); the header in one row, the figure at least 200 px high, the column scrolling
+      on a very short window
+- [ ] 15.8 One editor on the left, its mode following the station: view (read-only, zoom and pan),
+      marks (the tools), build and draw (A15, A27 in its place, 15.5), and trying things out
+  - [x] View: the figure with its zoom controls (−, %, +, Fit, full screen) and wheel zoom; fitted
+        again when its frame changes size or the drawing changes
+  - [x] Checked: marks drawn while zoomed land where they are drawn
+  - [ ] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure
+  - [ ] **(Q)** "Fitted until zoomed": fitted again whenever the drawing or its labels move, until
+        the learner zooms; replaces the fit asked again after 300 ms in `LearnCircuit`
+- [x] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
+  - [x] Values and parts changed, parts taken out, the values at the parts shown; the task untouched
+  - [x] "Zurücksetzen" and leaving it bring the task's circuit back; checks are always against it
+  - [x] Not on the exam level, where it would give the answers away; elsewhere once the parts are
+        solved or with the working on
+
+## M16 Einführung: how to work with Quantus Learning
+
+Done when a newcomer learns every interaction by doing it once, on short worksheets with trivial
+physics (design/exercise-types.md § G), and a short clip shows each gesture that text explains
+badly, in the tutorial and in the first hint of the same station kind everywhere.
+
+The lessons are real worksheets (family T): their stations, checks, hints and progress are the
+ones every family uses, so they stay right as the page changes. They are listed above the
+families, suggested first to a learner with no progress, and never a prerequisite.
+
+- [x] 16.1 The Einführung
+  - [x] `INTRODUCTION` lessons beside `WORKSHEETS`, never in the dependencies or the Gemischte Übung;
+        the generic worksheet tests run on them too
+  - [x] A section "Einführung" above the path in the lesson list and the menu; the path
+        suggests T1 while nothing is done
+  - [x] The Welcome dialog: "Mit der Einführung beginnen"
+- [x] 16.2 T1 Erste Schritte: task card, figure, stations and locks, a choice, a value with unit
+      and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben (A6, A10, A14)
+- [x] 16.3 T2 Formeln eintippen: Gegeben and Gesucht lines, indices, `\frac`, an equation, an own
+      intermediate result (A5 typed, A28, A9, A11)
+- [x] 16.4 T3 Im Schaltbild zeichnen: current and voltage arrows, junctions, loops, their signs,
+      removing and the eraser, zoom and fit (A2, A3, A4, A8)
+- [x] 16.5 T4 Mit der Schaltung arbeiten: reduce, find the fault, a slider, je–desto,
+      Ausprobieren (A16, A17, A19, A7)
+- [x] 16.6 T5 Eine Schaltung zeichnen: palette, wires, values, an open part, names, a frame with
+      its label (A27); on larger screens only
+- [x] 16.7 "Hilfe" in the header: the Einführung, the levels and Anpassen, links with a seed,
+      exam mode and Folgefehler, where progress is kept
+- [ ] 16.8 Clips "Zeig mir, wie"
+  - [x] The player: a station's clips beside its tips, muted loops by language and theme, a
+        line of text beside each, still under reduced motion; every family, not on the exam level
+  - [x] `npm run clips`: a Playwright script records each gesture on a tutorial at a fixed seed
+        to `public/clips/` (VP9 from Chrome's screencast), failing when it no longer solves its
+        station
+  - [x] Value with unit, Gegeben lines, equation, current and voltage arrows, junctions, loops,
+        reduce, fault, slider (1.1 MB)
+  - [ ] Eraser, Ausprobieren, zoom, and drawing a circuit in the A27 editor
+- [x] 16.10 Spotlights: while a station of the Einführung is open, a rectangle around the parts of
+      the page it is about, and an arrow from a short text to each; they follow the page and let
+      clicks through, and each is put away by clicking its text, frame or arrow
+  - [x] The overlay, from places named by key (`check`, `tips`, `tool-current`, `zoom`, …) mapped
+        to the page in one file, so the Quantus editor stays as it is
+  - [x] T1–T5 point at what each station is about
+- [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
+
+## M18 The lessons in a sound order: the circuit first, one topic each
+
+Done when the electrical lessons start from the circuit itself, each practises one topic, they
+build on each other in the order a textbook would, and no sheet teaches something wrong.
+
+- [x] 18.1 B4 seat heater: the fuse holds on the high stage
+- [x] 18.2 B8 level shifter: the output stays at or below 3.3 V
+- [x] 18.3 B11 measures an unknown resistor: R₂ read at balance, R₄ asked
+- [x] 18.4 B11: R₂ is adjustable in every scenario's text, as the stations say
+- [x] 18.5 B12: two chargers feed a resistive load, not a battery as a resistor
+- [x] 18.6 B7: a plain series/parallel network in place of the star–delta bridge
+- [x] 18.7 Part a) always opens with Gegeben and Gesucht (B6, B8); B22's own result in its calculation
+- [x] 18.8 Variants named for what they ask (B12; B11 came with 18.3)
+- [x] 18.9 Order: B3 after B4, B22 after B5 and B3, B8 after B5; BUILDS_ON and the catalogue; parallel after series, only the nearest prerequisites named, so the map has no crossing lines
+- [x] 18.10 B1 only U, I and R, on ohmic loads; power and its rating plate move to B2 "Leistung und Energie"
+- [x] 18.11 B0 "Der Stromkreis": closed and open, the ideal wire, one potential per node, short
+      circuit, where meters go; first on the path, B1 builds on it
+- [ ] 18.12 Star–delta (the five-resistor bridge) as a sheet of its own after B10, with its info card
 
 ## M10 Exam tasks
 

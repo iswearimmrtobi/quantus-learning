@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { api } from '@quantus/api';
 import { toKirchhoffRequest } from '@quantus/circuit/model';
 import { balancesOf, checkStation, type Context } from '../check';
-import { ladder, part, series } from '../generate/circuit';
+import { ladder, part, series } from '@sdk/circuit';
 import { loadEngineForTests } from '../test/engine';
-import { ready } from './answers';
+import { ready } from '../kinds/index';
 
 beforeAll(loadEngineForTests);
 

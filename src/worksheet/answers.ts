@@ -1,115 +1,14 @@
 import type { EditorElement } from '@quantus/circuit/model';
-import type { Answer, Check, ChoiceOption, GivenValue, ModelOption, OwnAnswer, Verdict, Worksheet } from './model';
-import type { DrawnCircuit } from './draw';
+import { outOfPlace } from '@sdk/checks';
+import type { Check, ChoiceOption, GivenValue, ModelOption, Verdict, Worksheet } from './model';
 import type { StationState } from './state';
-
-/** The answer a station starts with: nothing typed or chosen. */
-export function emptyAnswer(check: Check): Answer {
-  switch (check.type) {
-    case 'value':
-    case 'model':
-    case 'equation':
-      return '';
-    case 'given':
-    case 'asked':
-      // One empty line to start.
-      return [''];
-    case 'draw':
-      return check.start ?? { elements: [], frames: [] };
-    case 'own':
-      return { part: '', quantity: 'current', value: '' };
-    case 'assign':
-    case 'tendency':
-    case 'table':
-    case 'balance':
-      return {};
-    case 'choice':
-      return [];
-    case 'reduce':
-      return { steps: [] };
-    case 'signs':
-      return {};
-    case 'sketch': {
-      // Every point starts in the middle of the y-axis.
-      const middle = String(Number(((check.plot.y.min + check.plot.y.max) / 2).toPrecision(6)));
-      return Object.fromEntries(check.xs.map((_, k) => [k, middle]));
-    }
-    case 'component':
-      return '';
-    case 'order':
-      return check.start;
-    case 'build':
-      return check.start;
-    case 'arrows':
-    case 'junctions':
-    case 'loops':
-    case 'fault':
-      // The marks on the figure are the answer.
-      return '';
-  }
-}
-
-/**
- * `saved` if it is an answer of the kind `check` takes, else the empty one: a station asked another
- * way on another level (A5 chips, then typed lines) starts afresh.
- */
-export function answerFor(check: Check, saved: Answer | null | undefined): Answer {
-  const empty = emptyAnswer(check);
-  if (saved === null || saved === undefined) return empty;
-  return typeof saved === typeof empty && Array.isArray(saved) === Array.isArray(empty) ? saved : empty;
-}
-
-/** Whether `answer` is complete enough to be checked. */
-export function ready(check: Check, answer: Answer): boolean {
-  switch (check.type) {
-    case 'value':
-    case 'model':
-    case 'equation':
-      return typeof answer === 'string' && answer.trim() !== '';
-    case 'own': {
-      const own = answer as OwnAnswer;
-      return own.part !== '' && own.value.trim() !== '';
-    }
-    case 'assign':
-      return check.items.every((_, index) => (answer as Record<string, string>)[index]);
-    case 'draw':
-      return (answer as DrawnCircuit).elements?.some((e) => e.kind !== 'wire') ?? false;
-    case 'given':
-    case 'asked':
-      return Array.isArray(answer) && answer.some((line) => typeof line === 'string' && line.trim() !== '');
-    case 'choice':
-      return (answer as string[]).length > 0;
-    case 'tendency':
-      return check.quantities.every((q) => (answer as Record<string, string>)[q.id]);
-    case 'signs':
-      return Object.keys(answer as Record<string, string>).length > 0;
-    case 'reduce':
-      return (answer as { steps?: unknown[] }).steps !== undefined && ((answer as { steps: unknown[] }).steps.length > 0);
-    case 'table':
-      return tableKeys(check).every((key) => (answer as Record<string, string>)[key]?.trim());
-    case 'balance':
-      return BALANCE.every((key) => (answer as Record<string, string>)[key]?.trim());
-    case 'arrows':
-    case 'junctions':
-    case 'loops':
-      return true;
-    case 'fault':
-      return !!(answer as { tapped?: string }).tapped;
-    case 'component':
-      return typeof answer === 'string' && answer !== '';
-    case 'sketch':
-      return check.xs.every((_, k) => (answer as Record<string, string>)[k] !== undefined);
-    case 'order':
-    case 'build':
-      return Array.isArray(answer) && answer.length > 0;
-  }
-}
+import { circuitOf } from '../figures/circuit/figure';
 
 /**
  * A21: the component chosen meets the requirement, and with `best` is the best of those that do;
  * else why not.
  */
-export function checkComponent(check: Check & { type: 'component' }, chosen: string): Verdict {
+export function checkComponent(check: Check<'component'>, chosen: string): Verdict {
   const option = check.options.find((o) => o.id === chosen);
   if (!option) return { kind: 'wrong' };
   // A rating that meets the need to the last digit meets it.
@@ -125,25 +24,17 @@ export function checkComponent(check: Check & { type: 'component' }, chosen: str
 }
 
 /** A21: the option the check wants: the best of those that meet the requirement, or the first that does. */
-export function rightComponent(check: Check & { type: 'component' }) {
+export function rightComponent(check: Check<'component'>) {
   return check.options.find((o) => checkComponent(check, o.id).kind === 'right') ?? null;
 }
 
 /**
  * A23: the steps in order, where a pair in `free` may stand either way round: right, or the steps
- * not in their place, by id. A step is out of place if one that belongs before it stands after it.
+ * not in their place, by id.
  */
-export function checkOrder(check: Check & { type: 'order' }, answer: string[]): Verdict {
-  const free = (a: string, b: string) => (check.free ?? []).some(([p, q]) => (p === a && q === b) || (p === b && q === a));
-  const place = new Map(answer.map((id, k) => [id, k]));
-  const wrong = new Set<string>();
-  check.steps.forEach((first, i) =>
-    check.steps.slice(i + 1).forEach((later) => {
-      if (free(first.id, later.id)) return;
-      if ((place.get(first.id) ?? -1) > (place.get(later.id) ?? -1)) wrong.add(later.id).add(first.id);
-    }),
-  );
-  return wrong.size ? { kind: 'some', wrong: answer.filter((id) => wrong.has(id)) } : { kind: 'right' };
+export function checkOrder(check: Check<'order'>, answer: string[]): Verdict {
+  const wrong = outOfPlace(check, answer);
+  return wrong.length ? { kind: 'some', wrong } : { kind: 'right' };
 }
 
 /**
@@ -166,7 +57,7 @@ export function sketchWrong(ys: number[], curve: number[], tolerance: number, sp
 }
 
 /** A12: the cells of a table, `part:quantity`, row by row. */
-export const tableKeys = (check: Check & { type: 'table' }) => check.rows.flatMap((row) => check.quantities.map((q) => `${row.part}:${q}`));
+export const tableKeys = (check: Check<'table'>) => check.rows.flatMap((row) => check.quantities.map((q) => `${row.part}:${q}`));
 
 /** A13: the two sums asked. */
 export const BALANCE = ['generated', 'consumed'] as const;
@@ -202,9 +93,9 @@ export function chosenModels(worksheet: Worksheet, states: Record<string, Statio
   return chosen;
 }
 
-/** The circuit as the figure shows it once the right model is in every placeholder frame. */
+/** The circuit as the figure shows it once the right model is in every placeholder frame; none without a circuit figure. */
 export const withRightModels = (worksheet: Worksheet) => [
-  ...worksheet.circuit,
+  ...(circuitOf(worksheet)?.circuit ?? []),
   ...[...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further].flatMap((s) => (s.check.type === 'model' ? s.check.options.find((o) => o.right)!.elements : [])),
 ];
 

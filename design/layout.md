@@ -1,72 +1,126 @@
 # Layout
 
-The worksheet layout of example.html, with the Quantus circuit editor as the figure.
-Replaces the current full-screen editor with a text column.
+The worksheet layout: the circuit is the workspace, always in view, with the stations beside it.
+The Quantus circuit editor is the figure.
 
 ## Wide (laptop, ≥ 900 px)
 
 ```
-┌───────────────────────────────────────────────────────────────────────────────┐
-│ Quantus Learning   Lektionen ▾                              Einstellungen  ◐ │  thin bar
-├───────────────────────────────────────────────────────────────────────────────┤
-│ Reale Spannungsquelle                      Gegeben: [Zufällig      ▾]        │
-│ Löse die Aufgabe selbst und prüfe jeden    [Neue Aufgabe]  [Infokarten]     │
-│ Schritt hier. Hilfe gibt es in Stufen …                                      │
-├───────────────────────────────────┬───────────────────────────────────────────┤
-│ ┌ Aufgabe ──────────────────────┐ │ a) Ersatzschaltbild                       │
-│ │ In einem Wohnmobil wird …     │ │ ┌ 1 · Wie sieht die Quelle innen aus? ✓ ┐ │
-│ │ a. Skizzieren Sie …           │ │ │ … four small schematics …             │ │
-│ │ b. Berechnen Sie …            │ │ └───────────────────────────────────────┘ │
-│ │ c. Berechnen Sie …            │ │ ┌ 2 · Pfeile einzeichnen      offen ────┐ │
-│ └───────────────────────────────┘ │ │ Tippe auf ein Bauteil … Infokarte     │ │
-│ ┌ figure: Quantus editor ───────┐ │ │ [Pfeile prüfen]                       │ │
-│ │  ┌ Batterie ┐ A ┌ Kühlschrank┐│ │ └───────────────────────────────────────┘ │
-│ │  │   ?      │   │     R_L    ││ │ …                                         │
-│ │  └──────────┘ B └────────────┘│ │ b) Berechnung am Verbraucher              │
-│ └───────────────────────────────┘ │ ┌ Widerstand des Verbrauchers R_L ──────┐ │
-│ Tippe auf ein Bauteil …  (caption)│ │ R_L = [Zahl] [Einheit ▾] [Prüfen]     │ │
-│        sticky while scrolling     │ │ [Tipp 1 von 3] [Lösung …]             │ │
-│                                   │ └───────────────────────────────────────┘ │
-│                                   │ Weiterdenken …                            │
-│                                   │ Protokoll  (table, copy, new task)        │
-└───────────────────────────────────┴───────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Quantus Learning   Fächer ▾                                    Einstellungen  ◐ │  thin bar
+├──────────────────────────────────────────────────────────────────────────────────┤
+│ Reale Spannungsquelle  Löse jeden Schritt …   Gegeben [Zufällig ▾] [Neue Aufgabe] … │
+├────────────────────────────────────────────────────────┬─────────────────────────┤
+│ ┌ Aufgabe ───────────────────────────────────────────┐ │ a) Ersatzschaltbild     │
+│ │ In einem Wohnmobil wird … (the scenario only)      │ │ Skizzieren Sie …        │
+│ └────────────────────────────────────────────────────┘ │ ① Modell   Uq + Ri  ✓   │
+│ ┌ figure: Quantus editor ────────────────────────────┐ │ b) Zählpfeile …         │
+│ │                                                    │ │ ┌ ② Zählpfeile ───────┐ │
+│ │   ┌ Bordbatterie ┐ A ─────── ┌ Dachlüfter ┐        │ │ │ question, inputs,   │ │
+│ │   │    Uq  Ri    │           │     RL     │        │ │ │ feedback, tips      │ │
+│ │   └──────────────┘ B ─────── └────────────┘        │ │ └─────────────────────┘ │
+│ │            grows with the window                   │ │ ③ Maschenregel  gesperrt│
+│ └────────────────────────────────────────────────────┘ │ c) Berechnung …         │
+│ Tippe auf ein Bauteil …  (caption)                     │ Weiterdenken, Protokoll │
+│                 always in view                         │   scrolls on its own    │
+└────────────────────────────────────────────────────────┴─────────────────────────┘
 ```
 
-- Max width 1320 px, centred; columns about 1 : 1.05, gap 28 px.
-- **Left, sticky**: the task card (scenario text and the sub-tasks a, b, c), the figure, and a
-  caption that says what the figure expects now ("Tippe auf ein Bauteil …", "Wähle in Station 1 …").
-- **Right**: the parts a), b), c) as headings, their stations as cards, then Weiterdenken, then
-  the Protokoll.
-- The lesson list moves out of the header into a menu ("Lektionen"); the page header belongs to
-  the worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten".
+- **Full width**: no max width, 20 px at the sides. Under the bar one header row for the
+  worksheet: title, one-line intro, "Gegeben", "Neue Aufgabe", "Infokarten". The subjects are a
+  menu in the bar ("Fächer"), on every page; a subject's lessons are on its page, which starts
+  with its Einführung (open while unfinished, one line once done).
+- **Columns** `minmax(0, 1fr) clamp(380px, 40vw, 510px)`: the stations keep a readable width
+  (510 px from a 1280 px window, narrower below), the figure takes the rest. Both fill the window
+  under the header; the page itself does not scroll.
+- **Left, always in view**: the task card (the scenario, then every part's sub-task a), b), c) as on paper),
+  the figure filling the rest of the height, and under it a caption that says what the figure
+  expects now ("Tippe auf ein Bauteil …", "Wähle oben einen Pfeil …").
+- **Right, scrolling on its own**: the parts a), b), c), each a heading with its sub-task text,
+  their stations, then Weiterdenken, then the Protokoll.
+- **Editing in place**: a station that works on the figure (arrows, junctions, loops, building or
+  drawing the circuit) turns the figure into the editor: a toolbar above it (the tools, "Fertig"),
+  the figure tinted and framed in copper. The task and the station's question stay in view; there
+  is no dialog.
+- **In an exam** the part tabs sit under the header; the task card holds the part's text with the
+  whole story folded at its foot ("Die ganze Aufgabe, alle Teile"), and the exam's Protokoll follows
+  the stations.
 
 Under everything a thin footer: "Powered by Quantus" and the Quantus version, linking
 quantus.tobifrosch.dev.
 
 ## Narrow (phone, < 900 px)
 
-Stacked: header, task card, figure (not sticky), stations. Stations that work on the figure get a
-"Zum Schaltbild" link that scrolls up to it. Info cards: the navigation becomes a row of buttons.
+The figure pinned at the top (about half the height), the stations scrolling under it:
+
+- The header in two short rows: the title, then the controls in one row that scrolls sideways.
+- Above the figure the task card folded to its first line, "Ganz zeigen" unfolds it.
+- The figure's tools in one row above it; an editor in the figure's place takes most of the height.
+- No footer on a worksheet: the screen is the worksheet's (the footer is on the lesson list).
+- Info cards: the navigation becomes a row of buttons.
 
 On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
 the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
+## The start page as a world map
+
+In game mode (the setting "Spielmodus", on by default), a subject's start page is the world map,
+with stars, level and badges. With it off, the page is a list of the topics as cards, the path and
+progress beside them; there is no map then and no toggle between the two.
+
+The site's start page (`#/`) has a card per subject with its topics done. In game mode each card is
+topped by its world in small (the subject's style, the walks drawn on from what is done, a dot per
+topic), with its level, stars and badges, and above the cards a strip with the learner's level
+from the points of all subjects and their stars and badges together.
+
+- **Drawn, not made by hand**: the world is generated from a seed of the subject's id, its
+  families with their English titles in catalogue order, and its exams (`src/world/seed.ts`). The
+  same lessons always give the same world; a lesson added, renamed or moved gives a new one.
+  What builds on what (`BUILDS_ON`) stays fixed: it decides which topics are joined and their
+  order along the map; the seed decides the land, the places and the shape of the ways.
+- **A style per subject** (`Subject.world`): `islands` (an island per milestone and per group grown
+  from one topic, bridges and boats between them, a harbour at the start), `trail` (roads down
+  through fields, forests and rivers, a gate at the start), `circuit` (chips on a board, traces at
+  45°, a package per milestone, a network port at the start, current along what is done).
+  Electrical engineering is `schematic`, maths `plot`. The debug setting adds a switch to preview the others.
+- **The map fills the page** under the bar: drag to move, wheel or two fingers to zoom, arrow keys
+  and + and − when it has the focus, ⌖ back to the learner. Topics are buttons in catalogue order
+  (Tab goes through them, the map follows the focus); they keep about their size as the map zooms.
+- **Over the map**: on the right the Einführung (its lessons as a short list), the path and the progress (level, badges), foldable, folded at
+  first on a phone; a topic chosen opens its card beside its marker (on a phone, as a sheet at the
+  bottom).
+- **Game touches**: clouds over topics and exams that wait for topics not done (their names show
+  through, they stay open to choose), cleared once they are unlocked; a spark standing on the topic
+  the learner goes on with, walking there along the ways when that changes; exams as castles
+  (processors on the board), shut until their topics are done; ways drawn on once the topic they
+  come from is done. Less motion: no walking, drifting or pulsing.
+
 ## Stations
 
-- Card with number and title, a badge on the right: *offen*, *gesperrt* (with the reason, e.g.
-  "Erst Station 1 lösen."), *gelöst ✓* (green border).
-- The question in muted text, then the inputs, then one feedback box: green when right, red with
-  the diagnosis when not; empty boxes are hidden.
-- Below: "Tipp 1 von 3" (each tip opens the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
+An accordion: one station is open at a time, the current one (the first not solved) by itself;
+a tap on another's heading opens it. A station checked right stays open; the next one is marked
+in orange, *(nächste Station)*, until the learner opens it.
+
+- **Closed**: one line, number, title and status: solved shows its result and ✓ (green number,
+  green border), locked shows the reason ("Erst Station 2 lösen."), else *offen*.
+- **Open**: the question in muted text, then the inputs, then one feedback box: green when right,
+  red with the diagnosis when not; empty boxes are hidden. Below: "Tipp 1 von 3" (each tip opens
+  the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
 - Value inputs: number field, unit select (or typed unit), "Prüfen"; 44 px touch targets.
 
 ## The figure
 
 The Quantus circuit editor, in a worksheet mode:
 
-- No palette, no zoom toolbar, no status bar; fitted to its content, scaled with the column.
+- One editor whose mode follows the station: **view** (read-only, no palette or status bar, its
+  zoom controls and wheel zoom, fitted again when its frame or the drawing changes), **marks**
+  (the tools above it), **build and draw** (A15, A27: the palette, in the figure's place) and
+  **Ausprobieren** (editable on a copy of the circuit, with the values at its parts;
+  "Zurücksetzen" brings the copy back to the task's circuit, "Zurück zur Aufgabe" leaves; the
+  checks are always against the task's circuit). As the values give the answers away, it is
+  offered once the parts are solved or with the working on, never on the exam level.
 - What the learner may do depends on the station: nothing, tap to place arrows/junctions/loops,
-  or (in "Build the circuit") the full editor with its palette, then in a larger view.
+  or (in "Build the circuit") the full editor with its palette, in place in the figure.
 - **Frames with labels** around groups of parts ("Batterie", "Kühlschrank") and the terminals A, B;
   see [Component frames](#component-frames).
 - **Placeholders**: a "?" frame where the learner's choice (station A1) will go.
@@ -139,6 +193,12 @@ station texts ("Infokarte: Maschenregel").
 
 ## Protokoll
 
-At the end of the worksheet: working time, intermediate results checked (and how many right), and
-a table per station: status, wrong tries, tips used. "Protokoll kopieren" (as text for a teacher),
-"Neue Aufgabe".
+At the end of the worksheet, its buttons first: "Abschließen", "Neue Aufgabe", "Protokoll kopieren"
+(as text for a teacher). Then working time, intermediate results checked (and how many right), and
+a table per station: status, wrong tries, tips used. A11 (own intermediate result) is optional: it
+counts neither for finishing nor for stars.
+
+"Abschließen" stops the time and opens the end dialog; so does the last station done (Weiterdenken
+too). The dialog shows the working time and the stations done, and offers: stay, back to the overview, the same task with
+new values, or the next lesson not done yet (the overview once all are). A sheet ended early counts
+for the stars once its stations are done.

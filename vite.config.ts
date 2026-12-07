@@ -67,14 +67,18 @@ const mathliveFonts = (): Plugin => {
 // The Quantus frontend is used from the submodule as it is: its calls to Tauri go to the engine
 // compiled to WebAssembly instead (src/engine), and the desktop-only plugins are never called.
 export default defineConfig({
-  // Served at the root of learn.tobifrosch.dev.
-  base: process.env.BASE_PATH ?? '/',
+  // Relative to the page, so one build works at any path: the root of learn.tobifrosch.dev, a
+  // folder of another server, a container. The routes are in the hash, so the page never moves.
+  base: './',
   plugins: [react(), fontLicences(), thirdPartyLicenses(), mathliveFonts()],
   define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion) },
   resolve: {
     alias: {
       '@quantus': here('./quantus/desktop/src'),
       '@quantus-root': here('./quantus'),
+      '@sdk': here('./sdk'),
+      // Only the tests of content/ reach into the app.
+      '@app': here('./src'),
       '@tauri-apps/api/core': here('./src/engine/tauri-core.ts'),
       '@tauri-apps/api/event': here('./src/engine/tauri-stubs.ts'),
       '@tauri-apps/plugin-clipboard-manager': here('./src/engine/tauri-stubs.ts'),
@@ -86,5 +90,5 @@ export default defineConfig({
   server: { fs: { allow: ['.'] } },
   build: { outDir: 'dist', emptyOutDir: true },
   // The app's tests only; the submodule runs its own.
-  test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'] },
+  test: { environment: 'jsdom', include: ['{src,sdk,content}/**/*.test.{ts,tsx}'] },
 });

@@ -3,10 +3,10 @@ import { api, type Kirchhoff } from '@quantus/api';
 import { terminals, toKirchhoffRequest, type Point } from '@quantus/circuit/model';
 import { facesOf } from '@quantus/schematic/taps';
 import { checkEquation, type Context } from '../check';
-import { ladder, part, series } from '../generate/circuit';
+import { ladder, part, series } from '@sdk/circuit';
 import { loadEngineForTests } from '../test/engine';
 import { cycleLoop, EMPTY_DRAWING, toLearnerRequest, type Drawing } from './drawing';
-import { frameSpan } from '../useFigureMarks';
+import { frameSpan } from '../figures/circuit/useFigureMarks';
 import { rulesOf } from './equations';
 
 beforeAll(loadEngineForTests);

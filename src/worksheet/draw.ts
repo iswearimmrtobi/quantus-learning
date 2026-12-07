@@ -1,8 +1,10 @@
 import { GRID, isIdealWire, type EditorElement, type EditorKind } from '@quantus/circuit/model';
+import { text } from '@sdk/text';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Frame } from '@quantus/schematic/frames';
 import { withRightModels } from './answers';
-import type { Change, Check, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
+import { circuitOf } from '../figures/circuit/figure';
+import type { DrawnCircuit, Station, Verdict, Warning, Worksheet, WorksheetFrame } from './model';
 
 /**
  * A27 "Draw the circuit from the text" (levels 3 and 4): the learner draws the worksheet's circuit
@@ -12,10 +14,7 @@ import type { Change, Check, Station, Verdict, Warning, Worksheet, WorksheetFram
  */
 
 /** What the learner drew: the parts and wires, and the frames around them. */
-export interface DrawnCircuit {
-  elements: EditorElement[];
-  frames: Frame[];
-}
+export type { DrawnCircuit };
 
 export const DRAW_ID = 'draw';
 
@@ -26,7 +25,7 @@ export function referenceFrames(worksheet: Worksheet): WorksheetFrame[] {
       s.check.type === 'model' ? [[s.check.frame, s.check.options.find((o) => o.right)!] as const] : [],
     ),
   );
-  return worksheet.frames.map((frame) => {
+  return (circuitOf(worksheet)?.frames ?? []).map((frame) => {
     const model = models.get(frame.id);
     return model ? { ...frame, members: model.elements.map((e) => e.id), terminals: model.terminals ?? frame.terminals, closed: false, box: undefined } : frame;
   });
@@ -42,19 +41,21 @@ function pointsOf(worksheet: Worksheet): Point[] {
 /** A point as a key of `points` in A27's verdict. */
 export const pointKey = (p: Point) => `${p.x},${p.y}`;
 
-/** The station, first on the sheet: the palette has the kinds of parts the circuit has, and wires. */
+/** The station, first on a sheet with a circuit figure: the palette has the kinds of parts the circuit has, and wires. */
 export function drawStation(worksheet: Worksheet): Station {
+  const figure = circuitOf(worksheet);
+  if (!figure) throw new Error(`${worksheet.id} has no circuit to draw`);
   const circuit = withRightModels(worksheet);
   const palette: EditorKind[] = [...new Set<EditorKind>([...circuit.map((e) => e.kind).filter((k) => k !== 'ground'), 'wire'])];
   // Values the learner would have to work out first are left out of the drawing.
-  const open = Boolean(worksheet.open?.length);
+  const open = Boolean(figure.open?.length);
   return {
     id: DRAW_ID,
     kind: 'A27',
     title: { en: 'Draw the circuit', de: 'Zeichne die Schaltung' },
     question: {
-      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.en}` : ''}`,
-      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${worksheet.drawNote ? ` ${worksheet.drawNote.de}` : ''}`,
+      en: `Draw the circuit the text describes, with the values it gives. Name the parts, and frame the parts of each real component, labelled with its name.${open ? ' A part whose value the text does not give is drawn without one.' : ''}${figure.drawNote ? ` ${text(figure.drawNote, 'en')}` : ''}`,
+      de: `Zeichne die Schaltung, die der Text beschreibt, mit den Werten, die er gibt. Benenne die Bauteile, und rahme die Bauteile jedes echten Geräts ein, beschriftet mit seinem Namen.${open ? ' Ein Bauteil, dessen Wert der Text nicht nennt, zeichnest du ohne Wert.' : ''}${figure.drawNote ? ` ${text(figure.drawNote, 'de')}` : ''}`,
     },
     check: {
       type: 'draw',
@@ -62,9 +63,9 @@ export function drawStation(worksheet: Worksheet): Station {
       frames: referenceFrames(worksheet),
       palette,
       points: pointsOf(worksheet),
-      ...(worksheet.open?.length ? { open: worksheet.open } : {}),
-      ...(worksheet.drawNote ? { note: worksheet.drawNote } : {}),
-      ...(worksheet.drawStart ? { start: worksheet.drawStart } : {}),
+      ...(figure.open?.length ? { open: figure.open } : {}),
+      ...(figure.drawNote ? { note: figure.drawNote } : {}),
+      ...(figure.drawStart ? { start: figure.drawStart } : {}),
     },
     devices: ['desktop'],
     hints: [
@@ -116,7 +117,8 @@ const LETTERS: Partial<Record<EditorKind, string[]>> = { resistor: ['R'], voltag
 /** A part's name as a symbol: `Ri` as `R_{i}`, `R1` as `R_{1}`, `R` as it is. */
 export const partSymbol = (id: string) => (id.length > 1 ? `${id[0]}_{${id.slice(1)}}` : id);
 
-const label = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
+/** A frame's label as frames are matched by it: trimmed, in lower case, single spaces. */
+export const frameLabel = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
 
 /**
  * A27: the drawing judged, once Quantus has compared its circuit with the reference. Then each
@@ -141,8 +143,8 @@ export function judgeDrawing(check: { circuit: EditorElement[]; frames: Workshee
   for (const frame of check.frames) {
     const wanted = parts(frame.members, (id) => (check.circuit.find((e) => e.id === id && isPart(e)) ? id : undefined));
     if (!wanted.size) continue;
-    const names = Object.values(frame.label).map(label);
-    const drawnFrame = drawn.frames.find((f) => names.includes(label(f.label)));
+    const names = Object.values(frame.label).map(frameLabel);
+    const drawnFrame = drawn.frames.find((f) => names.includes(frameLabel(f.label)));
     if (!drawnFrame) return { kind: 'drawing', problem: { kind: 'frameMissing', label: frame.label } };
     const got = parts(drawnFrame.members, (id) => mapping[id]);
     if (got.size !== wanted.size || [...wanted].some((id) => !got.has(id))) return { kind: 'drawing', problem: { kind: 'frameMembers', label: frame.label } };
@@ -179,13 +181,18 @@ const UNIT: Partial<Record<EditorKind, [field: 'r' | 'u' | 'i', unit: string]>> 
  * keeps the frames too, the circuits to compare again, once `mapping` (learner's → reference part)
  * has shown them the same: every resistor and source valued by a tag for its kind, its value (open
  * as one) and its frame, the learner's by the reference part it was paired with and the frame
- * drawn around it, matched by label. No part is open in them.
+ * drawn around it, matched by label. No part is open in them. A given part with the value of an
+ * open one is tagged as open, so the two may swap.
  */
 export function framedCircuits(check: { circuit: EditorElement[]; frames: WorksheetFrame[]; open?: string[] }, drawn: DrawnCircuit, mapping: Record<string, string>) {
+  const valueOf = (e: EditorElement) => `${e.kind}|${JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+  // An open part may be drawn with the value it works out to; where a given part has that value
+  // (a balanced bridge's sensor and its R2), the two may pair either way, as open ones do.
+  const openValues = new Set(check.circuit.filter((e) => check.open?.includes(e.id)).map(valueOf));
   const classOf = (id: string) => {
     const e = check.circuit.find((x) => x.id === id);
     if (!e) return '';
-    return `${e.kind}|${check.open?.includes(id) ? 'open' : JSON.stringify(TAGGED.map((key) => e[key]?.trim() ?? ''))}`;
+    return check.open?.includes(id) || openValues.has(valueOf(e)) ? `${e.kind}|open` : valueOf(e);
   };
   const tags = new Map<string, number>();
   const tagged = (e: EditorElement, key: string): EditorElement => {
@@ -198,8 +205,8 @@ export function framedCircuits(check: { circuit: EditorElement[]; frames: Worksh
   const learnerFrame = (id: string) => {
     const mine = drawn.frames.find((f) => f.members.includes(id));
     if (!mine) return '-1';
-    const k = check.frames.findIndex((f) => Object.values(f.label).map(label).includes(label(mine.label)));
-    return k < 0 ? `drawn:${label(mine.label)}` : `${k}`;
+    const k = check.frames.findIndex((f) => Object.values(f.label).map(frameLabel).includes(frameLabel(mine.label)));
+    return k < 0 ? `drawn:${frameLabel(mine.label)}` : `${k}`;
   };
   return {
     reference: check.circuit.map((e) => tagged(e, `${classOf(e.id)}|${referenceFrame(e.id)}`)),
@@ -225,68 +232,14 @@ export function filledDrawing(drawn: EditorElement[], check: { circuit: EditorEl
   });
 }
 
-/** `station` with every part its check, slider and replacement refer to named by `to`. */
-export function renamedStation(station: Station, to: (id: string) => string, at: (p: Point) => Point = (p) => p): Station {
-  const changes = (list: Change[] | undefined) => list?.map((c) => ({ ...c, part: to(c.part) }));
-  const elements = (list: EditorElement[]) => list.map((e) => ({ ...e, id: to(e.id) }));
-  const check = ((): Check => {
-    const c = station.check;
-    switch (c.type) {
-      case 'value':
-        return {
-          ...c,
-          ...(c.part !== undefined ? { part: to(c.part) } : {}),
-          ...(c.between !== undefined ? { between: to(c.between) } : {}),
-          ...(c.source !== undefined ? { network: c.network.map(to), at: [at(c.at[0]), at(c.at[1])] } : {}),
-          ...(c.changes ? { changes: changes(c.changes) } : {}),
-        } as Check;
-      case 'tendency':
-        return { ...c, changes: changes(c.changes)!, quantities: c.quantities.map((q) => ({ ...q, part: to(q.part) })) };
-      case 'table':
-        return { ...c, rows: c.rows.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'reduce':
-        return { ...c, source: to(c.source) };
-      case 'fault':
-        return { ...c, part: to(c.part), readings: c.readings.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'build':
-        return { ...c, start: elements(c.start), example: elements(c.example), requirements: c.requirements.map((r) => ({ ...r, part: to(r.part) })) };
-      case 'arrows':
-        return c.given ? { ...c, given: c.given.map((g) => ({ ...g, id: to(g.id) })) } : c;
-      default:
-        return c;
-    }
-  })();
-  return {
-    ...station,
-    check,
-    ...(station.slider ? { slider: { ...station.slider, part: to(station.slider.part), ...(station.slider.also ? { also: station.slider.also.map(to) } : {}) } } : {}),
-    ...(station.instead ? { instead: renamedStation(station.instead, to, at) } : {}),
-  };
-}
-
-/**
- * The worksheet with its parts renamed as `parts` says (its id → the learner's, from A27's verdict)
- * and the points its checks name moved as `points` says (by `pointKey`): every check refers to the
- * learner's parts, so the sheet goes on in their drawing.
- */
-export function renameParts(worksheet: Worksheet, parts: Record<string, string>, points: Record<string, Point> = {}): Worksheet {
-  const to = (id: string) => parts[id] ?? id;
-  const at = (p: Point) => points[pointKey(p)] ?? p;
-  return {
-    ...worksheet,
-    parts: worksheet.parts.map((part) => ({ ...part, stations: part.stations.map((s) => renamedStation(s, to, at)) })),
-    further: worksheet.further.map((s) => renamedStation(s, to, at)),
-  };
-}
-
 /**
  * The sheet's frames as the learner drew them: each frame drawn under a label of the sheet's frame
  * (in any language) takes its place, with the learner's members and terminals.
  */
 export function drawnFrames(frames: WorksheetFrame[], drawn: Frame[]): WorksheetFrame[] {
   return frames.map((frame) => {
-    const names = Object.values(frame.label).map(label);
-    const mine = drawn.find((f) => names.includes(label(f.label)));
+    const names = Object.values(frame.label).map(frameLabel);
+    const mine = drawn.find((f) => names.includes(frameLabel(f.label)));
     return mine ? { ...frame, members: mine.members, terminals: mine.terminals, closed: false, box: undefined } : frame;
   });
 }

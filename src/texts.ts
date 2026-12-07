@@ -26,8 +26,9 @@ export function useLearnT() {
     (texts[key] || english.texts[key]).replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
 }
 
-/** A text given in several languages, as the lessons give theirs. */
-export type Localized = Record<string, string> & { en: string };
+import { text, type Localized } from '@sdk/text';
+
+export type { Localized };
 
 /** The names of quantities on the worksheet, the learner's where they gave one, by key. */
 export const NamesContext = createContext<Record<string, string>>({});
@@ -36,5 +37,5 @@ export const NamesContext = createContext<Record<string, string>>({});
 export function useLocalized() {
   const { language } = useT();
   const names = useContext(NamesContext);
-  return (text: Localized) => withNames(text[language] ?? text.en, names);
+  return (localized: Localized) => withNames(text(localized, language), names);
 }

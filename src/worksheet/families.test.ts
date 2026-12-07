@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROGRESS, type Progress } from '../progress';
-import { WORKSHEETS } from '../worksheets';
-import { BUILDS_ON, examWaitsFor, familiesDone, waitsFor } from './families';
+import { ELECTRICAL, WORKSHEETS } from '../../content/electrical/subject';
+import { examWaitsFor, familiesDone, nextLesson, waitsFor } from './families';
 
+const BUILDS_ON = ELECTRICAL.buildsOn;
 const lessons = WORKSHEETS.map(({ id, family }) => ({ id, family }));
 const finished = (...ids: string[]): Progress => ({
   ...EMPTY_PROGRESS,
@@ -10,25 +11,28 @@ const finished = (...ids: string[]): Progress => ({
 });
 
 describe('family dependencies', () => {
-  it('only name families of the catalogue, never one later than itself', () => {
-    const number = (family: string) => Number(family.slice(1));
-    for (const [family, before] of Object.entries(BUILDS_ON)) {
-      for (const b of before) expect(b).toMatch(/^B\d+$/);
-      // B19 builds on B21: numbers come before gates, though the catalogue lists them after.
-      if (family !== 'B19') for (const b of before) expect(number(b)).toBeLessThan(number(family));
-    }
+  it('only name families of the catalogue, and none builds on itself, not even through others', () => {
+    const before = (family: string, seen: string[]): void => {
+      for (const b of BUILDS_ON[family] ?? []) {
+        expect(b).toMatch(/^B\d+$/);
+        expect([...seen, family], `${[...seen, family].join(' → ')} → ${b}`).not.toContain(b);
+        before(b, [...seen, family]);
+      }
+    };
+    for (const family of Object.keys(BUILDS_ON)) before(family, []);
   });
 
   it('offers a family once the ones it builds on are done', () => {
-    expect(waitsFor('B1', new Set(), lessons)).toEqual([]);
-    expect(waitsFor('B4', new Set(), lessons)).toEqual(['B1']);
-    expect(waitsFor('B7', new Set(['B1', 'B4']), lessons)).toEqual(['B5']);
-    expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons)).toEqual([]);
+    expect(waitsFor('B0', new Set(), lessons, BUILDS_ON)).toEqual([]);
+    expect(waitsFor('B1', new Set(), lessons, BUILDS_ON)).toEqual(['B0']);
+    expect(waitsFor('B4', new Set(['B0']), lessons, BUILDS_ON)).toEqual(['B1']);
+    expect(waitsFor('B7', new Set(['B1', 'B4']), lessons, BUILDS_ON)).toEqual(['B5']);
+    expect(waitsFor('B7', new Set(['B1', 'B4', 'B5']), lessons, BUILDS_ON)).toEqual([]);
   });
 
   it('is not held up by a family that has no lesson yet', () => {
-    expect(waitsFor('B9', new Set(), [{ id: 'mixed', family: 'B7' }])).toEqual(['B7']);
-    expect(waitsFor('B9', new Set(), [])).toEqual([]);
+    expect(waitsFor('B9', new Set(), [{ id: 'mixed', family: 'B7' }], BUILDS_ON)).toEqual(['B7']);
+    expect(waitsFor('B9', new Set(), [], BUILDS_ON)).toEqual([]);
   });
 
   it('counts a family done once a worksheet of it is finished', () => {
@@ -54,5 +58,18 @@ describe('exams', () => {
 
   it('are not held up by a family that has no lesson yet', () => {
     expect(examWaitsFor(['B6', 'B17'], new Set(['B6']), lessons)).toEqual([]);
+  });
+});
+
+describe('next lesson', () => {
+  const [a, b, c] = lessons;
+  it('goes on with the first lesson after this one not done yet', () => {
+    expect(nextLesson(a.id, lessons, EMPTY_PROGRESS)?.id).toBe(b.id);
+    expect(nextLesson(a.id, lessons, finished(b.id))?.id).toBe(c.id);
+  });
+  it('goes back to an earlier one when every later one is done, and to none when all are', () => {
+    const last = lessons[lessons.length - 1];
+    expect(nextLesson(last.id, lessons, EMPTY_PROGRESS)?.id).toBe(a.id);
+    expect(nextLesson(last.id, lessons, finished(...lessons.map((l) => l.id)))).toBeNull();
   });
 });

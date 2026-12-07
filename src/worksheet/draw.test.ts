@@ -1,16 +1,18 @@
+import { makeSheet } from './sheet';
+import { text } from '@sdk/text';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { EditorElement } from '@quantus/circuit/model';
 import { checkDrawing } from '../check';
-import { Random } from '../generate/random';
 import { loadEngineForTests } from '../test/engine';
-import { REAL_SOURCE } from '../worksheets/real-source';
-import { drawnFrames, drawStation, partSymbol, renamedStation, renameParts, type DrawnCircuit } from './draw';
+import { REAL_SOURCE } from '../../content/electrical/real-source/generator';
+import { drawnFrames, drawStation, partSymbol, type DrawnCircuit } from './draw';
+import { renamedStation, renameParts } from './rename';
 import type { Check, Station } from './model';
 
 beforeAll(loadEngineForTests);
 
-const worksheet = REAL_SOURCE.make(new Random('1'), 'source');
-const wanted = drawStation(worksheet).check as Check & { type: 'draw' };
+const worksheet = makeSheet(REAL_SOURCE, '1', 'source');
+const wanted = drawStation(worksheet).check as Check<'draw'>;
 
 /** The reference circuit moved elsewhere on the grid, its parts renamed by `names`, its frames labelled in German. */
 function copied(names: Record<string, string>): DrawnCircuit {
@@ -25,7 +27,7 @@ function copied(names: Record<string, string>): DrawnCircuit {
   });
   return {
     elements: wanted.circuit.map(moved),
-    frames: wanted.frames.map((f) => ({ id: f.id, label: f.label.de ?? f.label.en, members: f.members.map(rename), terminals: [] })),
+    frames: wanted.frames.map((f) => ({ id: f.id, label: text(f.label, 'de'), members: f.members.map(rename), terminals: [] })),
   };
 }
 
@@ -67,12 +69,12 @@ describe('A27 checkDrawing', () => {
 });
 
 describe('A27 with parts the text gives no value for', () => {
-  const sheet = REAL_SOURCE.make(new Random('1'), 'terminal');
-  const check = drawStation(sheet).check as Check & { type: 'draw' };
+  const sheet = makeSheet(REAL_SOURCE, '1', 'terminal');
+  const check = drawStation(sheet).check as Check<'draw'>;
 
   it('takes them drawn without a value', async () => {
-    expect(sheet.open).toEqual(['Ri', 'RL']);
-    const elements = check.circuit.map((e) => (sheet.open!.includes(e.id) ? { ...e, r: '' } : e));
+    expect(sheet.figure!.open).toEqual(['Ri', 'RL']);
+    const elements = check.circuit.map((e) => (sheet.figure!.open!.includes(e.id) ? { ...e, r: '' } : e));
     expect(await checkDrawing(check, { elements, frames: check.frames.map((f) => ({ id: f.id, label: f.label.de!, members: f.members, terminals: [] })) })).toMatchObject({ kind: 'right' });
   });
 

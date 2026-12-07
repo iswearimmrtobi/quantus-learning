@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Point } from '@quantus/circuit/model';
-import { ladder, part, series } from '../generate/circuit';
+import { ladder, part, series } from '@sdk/circuit';
 import { EMPTY_DRAWING, type Drawing } from './drawing';
 import { applyStroke, markAt, marksAlong, withoutMarks, type MarkPlaces, type Tool } from './gestures';
 
@@ -86,6 +86,14 @@ describe('loops', () => {
     expect(stroke('loop', [{ x: 100, y: 110 }], both.drawing)!.drawing.loops).toEqual([both.drawing.loops[1]]);
   });
 
+  it('go round several meshes when the circle takes in their middles', () => {
+    const outer = stroke('loop', circle({ x: 200, y: 110 }, 160, true))!;
+    expect(outer.drawing.loops).toHaveLength(1);
+    expect(outer.drawing.loops[0].members.filter((id) => !id.startsWith('W')).sort()).toEqual(['R1', 'R2', 'V1', 'V2']);
+    const mesh = stroke('loop', circle({ x: 100, y: 110 }, 40, false), outer.drawing)!;
+    expect(mesh.drawing.loops).toHaveLength(2);
+  });
+
   it('need a circle, not a line', () => {
     expect(stroke('loop', line({ x: 60, y: 110 }, { x: 140, y: 110 }))).toBeNull();
   });
@@ -113,6 +121,18 @@ describe('erasing', () => {
     expect(markAt(places, { x: 203, y: 2 }, RADIUS, 14)).toBe('junction:200,0');
     expect(markAt(places, { x: 104, y: 112 }, RADIUS, 14)).toBe('loop:R1,R3,V1,W1,W3,W4,W5');
     expect(markAt(places, { x: 300, y: 110 }, RADIUS, 14)).toBeNull();
+  });
+
+  it('finds a loop along its mesh on its line, not in the middle', () => {
+    const outline = [
+      { x: 32, y: 32 },
+      { x: 168, y: 32 },
+      { x: 168, y: 168 },
+      { x: 32, y: 168 },
+    ];
+    const along: MarkPlaces = { ...places, currents: [], voltages: [], loops: [{ key: 'loop:x', at: { x: 100, y: 100 }, shape: { outline } }] };
+    expect(markAt(along, { x: 100, y: 36 }, RADIUS, 14)).toBe('loop:x');
+    expect(markAt(along, { x: 100, y: 100 }, RADIUS, 14)).toBeNull();
   });
 
   it('takes away every mark a stroke passes over', () => {

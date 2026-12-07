@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import type { Device } from '@sdk/subject';
 
 /**
  * What the learner works on (design/exercise-types.md § F). A station that needs more room or a
  * finer pointer than the device has is not offered there.
  */
-export type Device = 'desktop' | 'tablet' | 'phone';
+export type { Device };
 
 const DESKTOP = '(min-width: 900px) and (pointer: fine)';
 const TABLET = '(min-width: 600px)';
