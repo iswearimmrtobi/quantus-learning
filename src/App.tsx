@@ -31,6 +31,9 @@ export function App() {
   const [ready, setReady] = useState(false);
   const i18n = useMemo(() => ({ language: settings.language, t: makeTranslate(settings.language) }), [settings.language]);
   useTheme(settings.theme);
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
 
   // The engine writes its steps and messages in the chosen language.
   useEffect(() => {
