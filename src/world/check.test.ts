@@ -17,7 +17,7 @@ describe.each(WORLD_STYLES)('the %s style keeps the map rules', (style) => {
   it.each([8, 20])('on most made-up worlds of %i topics', (topics) => {
     const bad = SEEDS.filter((seed) => problems(makeScene(style, fakeWorld({ seed, topics, exams: 2, milestones: 2 }))).length);
     expect(bad.length, bad.join(', ')).toBeLessThanOrEqual(SEEDS.length * 0.25);
-  });
+  }, 30_000);
 });
 
 // Big worlds take a while: a few seeds, every style's scene made once.

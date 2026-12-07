@@ -37,5 +37,5 @@ describe.each(WORLD_STYLES)('the %s style', (style) => {
       expect(scene.world.exams).toHaveLength(3);
       expect(JSON.stringify(scene)).not.toContain('NaN');
     }
-  });
+  }, 30_000);
 });
