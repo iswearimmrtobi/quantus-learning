@@ -557,7 +557,8 @@ body {
 .learn-main:has(> .learn-worksheet) {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  /* clip, not hidden: nothing can scroll it, as focus would a hidden box. */
+  overflow: clip;
 }
 .learn-worksheet,
 .learn-exam-part {
@@ -1315,6 +1316,11 @@ body {
   display: flex;
   flex-wrap: wrap;
   width: auto;
+}
+/* The label holds its hidden input, so focusing it scrolls the stations, not the page behind. */
+.learn-options.chips label,
+.learn-options.pictures label {
+  position: relative;
 }
 .learn-options.chips input,
 .learn-options.pictures input {
