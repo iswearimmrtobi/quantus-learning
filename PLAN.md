@@ -300,7 +300,7 @@ on a phone a choice of three circuits.
       canonical, NAND-only or NOR-only; a set of prime implicants, a Quine–McCluskey grouping
       table, the essential prime implicants and a cover given by the learner; the cost as gate
       count and gate inputs
-- [ ] 11.4 Submodule bump; `logic` in `engine/src/lib.rs`; engine tests of a logic scene and the
+- [x] 11.4 Submodule bump; `logic` in `engine/src/lib.rs`; engine tests of a logic scene and the
       new Basis-N cases
 - [ ] 11.5 Station kinds, each with its check in `sdk/checks.ts`, its input, its tests and the
       catalogue regenerated
