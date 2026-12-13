@@ -285,18 +285,18 @@ Tables, KV maps and numbers work on every device; building a gate circuit on des
 on a phone a choice of three circuits.
 
 - [x] 11.0 Quantus at the latest `dev` (d9a5be7), every check of CI passed
-- [ ] 11.1 **(Q)** Basis-N for a first course
-  - [ ] Any base 2–36 for input and output, with the working (repeated division, digit times
+- [x] 11.1 **(Q)** Basis-N for a first course
+  - [x] Any base 2–36 for input and output, with the working (repeated division, digit times
         weight, grouping between 2, 8 and 16)
-  - [ ] Any word width from 1 to 64 bit
-  - [ ] Sign and magnitude (VB) and ones' complement (1K) beside two's complement and unsigned:
+  - [x] Any word width from 1 to 64 bit
+  - [x] Sign and magnitude (VB) and ones' complement (1K) beside two's complement and unsigned:
         reading, writing, both zeros, the range, the steps
-  - [ ] The carry row, carry or borrow out and two's complement overflow as data, for addition
+  - [x] The carry row, carry or borrow out and two's complement overflow as data, for addition
         and subtraction step by step
-  - [ ] Gray code and BCD: encoding, decoding with the steps, pseudo-tetrads as an error
-- [ ] 11.2 **(Q)** Tison's method in the logic mode: consensus rounds with their working, a task
+  - [x] Gray code and BCD: encoding, decoding with the steps, pseudo-tetrads as an error
+- [x] 11.2 **(Q)** Tison's method in the logic mode: consensus rounds with their working, a task
       giving the prime implicants; tested against Quine–McCluskey on every function of 3 inputs
-- [ ] 11.3 **(Q)** The checks the station kinds need, each only if missing: a form that is
+- [x] 11.3 **(Q)** The checks the station kinds need, each only if missing: a form that is
       canonical, NAND-only or NOR-only; a set of prime implicants, a Quine–McCluskey grouping
       table, the essential prime implicants and a cover given by the learner; the cost as gate
       count and gate inputs
