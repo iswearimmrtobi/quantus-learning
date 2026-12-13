@@ -186,7 +186,7 @@ dialog ([design/layout.md](design/layout.md)).
   - [x] View: the figure with its zoom controls (−, %, +, Fit, full screen) and wheel zoom; fitted
         again when its frame changes size or the drawing changes
   - [x] Checked: marks drawn while zoomed land where they are drawn
-  - [ ] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure
+  - [x] **(Q)** Touch: pinch to zoom and two fingers to pan a read-only figure (Quantus 84299476)
   - [ ] **(Q)** "Fitted until zoomed": fitted again whenever the drawing or its labels move, until
         the learner zooms; replaces the fit asked again after 300 ms in `LearnCircuit`
 - [x] 15.9 Ausprobieren: a switch above the figure makes it editable on a copy of the circuit
@@ -321,7 +321,7 @@ Alongside the rest; finished last.
 - [ ] 13.1 Info cards: the card index complete, every card linked from somewhere
 - [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
 - [ ] 13.3 Phone
-  - [ ] The figure pinch-zoomed and panned
+  - [x] The figure pinch-zoomed and panned (with 15.8)
   - [ ] Tapping stations checked on real phones
   - [ ] Decide whether A15 and A27 are offered on tablets
 - [ ] 13.4 Load the engine lazily, split the bundle
