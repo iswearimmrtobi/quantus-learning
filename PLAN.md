@@ -29,7 +29,7 @@ junctions and loops (A2, A3, A4, A8; B10, B6's arrows), M7 equations and network
 A16, A17; B7, B11), M8 progress, M9 working with the circuit (A15, A19–A21, A23; B2, B3, B12, B22), M17 the start page: in game mode
 a world map drawn from a seed of the lessons (islands, trail or circuit board per subject,
 design/layout.md § The start page as a world map) with stars, level and badges; without, a list of
-the topics.
+the topics. M16 the Einführung T1–T5 with spotlights, "Hilfe" and the clips "Zeig mir, wie".
 
 ---
 
@@ -194,51 +194,6 @@ dialog ([design/layout.md](design/layout.md)).
   - [x] "Zurücksetzen" and leaving it bring the task's circuit back; checks are always against it
   - [x] Not on the exam level, where it would give the answers away; elsewhere once the parts are
         solved or with the working on
-
-## M16 Einführung: how to work with Quantus Learning
-
-Done when a newcomer learns every interaction by doing it once, on short worksheets with trivial
-physics (design/exercise-types.md § G), and a short clip shows each gesture that text explains
-badly, in the tutorial and in the first hint of the same station kind everywhere.
-
-The lessons are real worksheets (family T): their stations, checks, hints and progress are the
-ones every family uses, so they stay right as the page changes. They are listed above the
-families, suggested first to a learner with no progress, and never a prerequisite.
-
-- [x] 16.1 The Einführung
-  - [x] `INTRODUCTION` lessons beside `WORKSHEETS`, never in the dependencies or the Gemischte Übung;
-        the generic worksheet tests run on them too
-  - [x] A section "Einführung" above the path in the lesson list and the menu; the path
-        suggests T1 while nothing is done
-  - [x] The Welcome dialog: "Mit der Einführung beginnen"
-- [x] 16.2 T1 Erste Schritte: task card, figure, stations and locks, a choice, a value with unit
-      and prefix, hints and the solution, the Protokoll, Neue Aufgabe and Gegeben (A6, A10, A14)
-- [x] 16.3 T2 Formeln eintippen: Gegeben and Gesucht lines, indices, `\frac`, an equation, an own
-      intermediate result (A5 typed, A28, A9, A11)
-- [x] 16.4 T3 Im Schaltbild zeichnen: current and voltage arrows, junctions, loops, their signs,
-      removing and the eraser, zoom and fit (A2, A3, A4, A8)
-- [x] 16.5 T4 Mit der Schaltung arbeiten: reduce, find the fault, a slider, je–desto,
-      Ausprobieren (A16, A17, A19, A7)
-- [x] 16.6 T5 Eine Schaltung zeichnen: palette, wires, values, an open part, names, a frame with
-      its label (A27); on larger screens only
-- [x] 16.7 "Hilfe" in the header: the Einführung, the levels and Anpassen, links with a seed,
-      exam mode and Folgefehler, where progress is kept
-- [ ] 16.8 Clips "Zeig mir, wie"
-  - [x] The player: a station's clips beside its tips, muted loops by language and theme, a
-        line of text beside each, still under reduced motion; every family, not on the exam level
-  - [x] `npm run clips`: a Playwright script records each gesture on a tutorial at a fixed seed
-        to `public/clips/` (VP9 from Chrome's screencast), failing when it no longer solves its
-        station
-  - [x] Value with unit, Gegeben lines, equation, current and voltage arrows, junctions, loops,
-        reduce, fault, slider (1.1 MB)
-  - [ ] Eraser, Ausprobieren, zoom, and drawing a circuit in the A27 editor
-- [x] 16.10 Spotlights: while a station of the Einführung is open, a rectangle around the parts of
-      the page it is about, and an arrow from a short text to each; they follow the page and let
-      clicks through, and each is put away by clicking its text, frame or arrow
-  - [x] The overlay, from places named by key (`check`, `tips`, `tool-current`, `zoom`, …) mapped
-        to the page in one file, so the Quantus editor stays as it is
-  - [x] T1–T5 point at what each station is about
-- [ ] 16.9 Checked in the browser: T1–T5 at level 1 and 3, wide and phone-sized
 
 ## M18 The lessons in a sound order: the circuit first, one topic each
 
