@@ -48,7 +48,7 @@ Findings that shape this:
 | Changed tasks | Progress stores each sheet's fingerprint. A mismatch drops that sheet's answers, with a notice that the task was updated. Done status stays |
 | Change guard | Fingerprints are committed per pack. A changed task fails the test until it is accepted with `npm run fingerprints` |
 | Fingerprint content | Scenario id, values, circuit, frames, station ids, kinds and checks. Texts, hints, solutions and cards are free to change |
-| Codes | Station kinds A… stay one global catalogue. Families get a subject letter: B… electrical, M… maths, D… digital |
+| Codes | Station kinds A… stay one global catalogue. Families get a subject letter: B… electrical, M… maths, D… the digital pack `digital-intro` (Einführung in die Digitaltechnik; later digital courses take letters of their own) |
 | Languages | A lesson declares one or both languages. A missing text falls back to the other language, per text. App UI strings stay en+de |
 | Levels | The same 4 levels everywhere, with names and meanings given by the subject. Station kinds declare their first level. Aids are electrical-only |
 | Einführung | T1 Erste Schritte and T2 Formeln eintippen live in the app, rewritten with neutral everyday examples, and come first in every subject. T3–T5 go in the electrical pack |
@@ -87,6 +87,7 @@ sdk/                  the authoring SDK: model types, defineGenerator, builders,
                       Random, values, circuit layout; bundled into each pack
 content/electrical/   pack: subject.ts, one folder per family, einfuehrung/ (T3–T5), exams/, cards
 content/maths/        pack: subject.ts, linear-equations/, rearranging/
+content/digital-intro/ pack (planned, PLAN.md M11): Einführung in die Digitaltechnik, D1–D36
 packs-server/         Dockerfile, build and serve scripts for the packs container
 ```
 
