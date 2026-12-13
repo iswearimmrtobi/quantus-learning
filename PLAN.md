@@ -4,8 +4,8 @@ Where Quantus Learning goes. The worksheet "Reale Spannungsquelle" (example.html
 repo) shows the kind of exercise; this app goes beyond it: every circuit is a real Quantus circuit,
 every number and equation is checked by the Quantus engine, and tasks are generated, not written out.
 
-The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A28,
-task families B1–B22); the page is [design/layout.md](design/layout.md). The move to several
+The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A35,
+task families B… and D…); the page is [design/layout.md](design/layout.md). The move to several
 subjects, content packs and self-hosting is planned in [PLATFORM.md](PLATFORM.md).
 
 Engine features (checking equations, learner-chosen loops, comparing circuits, …) go into
@@ -17,7 +17,7 @@ listed in the order they are built. Every step and substep is a checkbox; a subs
 commit, a step is ticked when all its substeps are. **(Q)** marks work in the Quantus repo,
 followed by a submodule bump here.
 
-**Family checklist.** Every task family (B…) is done when these hold; they are written out under
+**Family checklist.** Every task family (B…, D…) is done when these hold; they are written out under
 each family so each can be ticked on its own:
 scenarios (at least 4, with value ranges, en/de), "Gegeben" variants (2–3), the worksheet (parts,
 stations, hints, Weiterdenken), its info cards, the phone check (which stations are replaced or
@@ -269,21 +269,177 @@ story, a tab per part with the part's worksheet, and the exam's Protokoll with t
 - [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
 - [ ] 10.8 Smart Home (after M11)
 
-## M11 Digital
+## M11 Digital: the subject "Einführung in die Digitaltechnik"
 
-Needs M3. Done when B19–B21 are worksheets on the Quantus logic editor and Basis-N.
+Needs M3. A pack of its own, `content/digital-intro/` (families D…, letter D), de and en, the
+logic notation ∧ ∨ ¬; `debugOnly` until it is released. Done when D1–D36, the pack's Einführung
+and its exams are worksheets on the Quantus logic mode and Basis-N. Its scenarios and examples
+are our own: no wording, example or value of any course material is taken over. Variables are
+always listed most significant first (c, b, a; x₃, x₂, x₁), so a row's index is its number.
+Sequential logic, memory, VHDL and the larger combinational circuits follow in M19.
 
-- [ ] 11.1 A25 Logic tasks: truth table, KV map, gate circuit
-- [ ] 11.2 A26 Number systems: bases, two's complement, IEEE 754
-- [ ] 11.3 B21 Number systems
-  - [ ] Scenarios: sensor values in hex, two's complement temperature, float precision
-  - [ ] Worksheet, info cards, phone check, generator tests
-- [ ] 11.4 B19 Gates and truth tables
-  - [ ] Scenarios: alarm system, staircase light, majority vote
-  - [ ] Worksheet, info cards, phone check, generator tests
-- [ ] 11.5 B20 Simplifying
-  - [ ] Scenarios: seven-segment segment, vending machine
-  - [ ] Worksheet, info cards, phone check, generator tests
+Levels: 1 Geführt (choose from options, table or KV map partly filled, hints), 2 Selbst ausfüllen
+(fill the table, draw the KV blocks, convert alone), 3 Selbst entwerfen (from the text alone: set
+up the function, minimise, build the circuit), 4 Prüfung (as 3, without hints, locks or solution).
+Tables, KV maps and numbers work on every device; building a gate circuit on desktop and tablet,
+on a phone a choice of three circuits.
+
+- [x] 11.0 Quantus at the latest `dev` (d9a5be7), every check of CI passed
+- [ ] 11.1 **(Q)** Basis-N for a first course
+  - [ ] Any base 2–36 for input and output, with the working (repeated division, digit times
+        weight, grouping between 2, 8 and 16)
+  - [ ] Any word width from 1 to 64 bit
+  - [ ] Sign and magnitude (VB) and ones' complement (1K) beside two's complement and unsigned:
+        reading, writing, both zeros, the range, the steps
+  - [ ] The carry row, carry or borrow out and two's complement overflow as data, for addition
+        and subtraction step by step
+  - [ ] Gray code and BCD: encoding, decoding with the steps, pseudo-tetrads as an error
+- [ ] 11.2 **(Q)** Tison's method in the logic mode: consensus rounds with their working, a task
+      giving the prime implicants; tested against Quine–McCluskey on every function of 3 inputs
+- [ ] 11.3 **(Q)** The checks the station kinds need, each only if missing: a form that is
+      canonical, NAND-only or NOR-only; a set of prime implicants, a Quine–McCluskey grouping
+      table, the essential prime implicants and a cover given by the learner; the cost as gate
+      count and gate inputs
+- [ ] 11.4 Submodule bump; `logic` in `engine/src/lib.rs`; engine tests of a logic scene and the
+      new Basis-N cases
+- [ ] 11.5 Station kinds, each with its check in `sdk/checks.ts`, its input, its tests and the
+      catalogue regenerated
+  - [ ] A25 Truth table: output cells 0, 1 or –, intermediate columns
+  - [ ] A26 Number in a base: a base, word width and representation; checked by Basis-N
+  - [ ] A29 Fill the KV map
+  - [ ] A30 KV blocks: drawn blocks, a minimal set where asked
+  - [ ] A31 Logic expression: an expression or a list of minterms or maxterms, of a form asked
+        (any, DNF, KNF, canonical, minimal, NAND-only, NOR-only)
+  - [ ] A32 Terms: implicants, prime implicants, essential ones, a cover
+  - [ ] A33 Quine–McCluskey table: the groups, the terms combined, the ticks
+  - [ ] A34 Build the gate circuit: a palette of gates, a limit of gates or levels; a choice on phones
+  - [ ] A35 Bit row: carries, result bits and the flags c and v
+- [ ] 11.6 The logic figure: a gate circuit (read-only, the switches to try), a truth table or a
+      KV map, from the generator's scene
+- [ ] 11.7 SDK: a seeded random function (inputs, ones, don't cares, not constant, a cyclic
+      cover), expressions written in both notations, builders for logic and number stations
+- [ ] 11.8 The pack: `npm run new-subject digital-intro`, `subject.ts` with intro, levels,
+      world `schematic`, milestones and `buildsOn`; Family codes in CLAUDE.md and authoring.md
+- [ ] 11.9 The pack's Einführung, with its clips
+  - [ ] DT1 Wahrheitstabelle ausfüllen
+  - [ ] DT2 KV-Blöcke ziehen
+  - [ ] DT3 Gatter zeichnen (larger screens)
+  - [ ] DT4 Zahlen und Bits eingeben
+- [ ] 11.10 D1 Aussagen und Wahrheitstabellen
+  - [ ] Scenarios: statements of a bike light and a phone charger
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.11 D2 NICHT, UND, ODER
+  - [ ] Scenarios: seat-belt warning, a safe with two keys
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.12 D3 XOR, XNOR, NAND, NOR und Implikation
+  - [ ] Scenarios: staircase light with two switches, coffee machine and its water tank
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.13 D4 Schaltungen lesen und zeichnen
+  - [ ] Scenarios: alarm system, greenhouse vent
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
+  - [ ] Scenarios: random expressions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.15 D6 Wahrheitstabelle eines Ausdrucks
+  - [ ] Scenarios: majority vote, lift door
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.16 D7 Stellenwertsysteme
+  - [ ] Scenarios: a sensor value in hex, a base-5 tally
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.17 D8 Von dezimal in eine Basis B
+  - [ ] Scenarios: colour values, register settings
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.18 D9 Binär, oktal, hexadezimal
+  - [ ] Scenarios: MAC address bytes, file permissions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.19 D10 Binäre Addition
+  - [ ] Scenarios: an 8-bit step counter that wraps
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.20 D11 Binäre Subtraktion
+  - [ ] Scenarios: the stock of a vending machine
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.21 D12 Vorzeichen: VB, 1K, 2K
+  - [ ] Scenarios: temperature sensor, lift floors below ground
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.22 D13 Zweierkomplement-Arithmetik und Überlauf
+  - [ ] Scenarios: a drone's altitude, an 8-bit account balance
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.23 D14 Gray-Code
+  - [ ] Scenarios: the rotary encoder of a volume knob
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.24 D15 BCD-Code
+  - [ ] Scenarios: digital clock digits, a petrol pump display
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.25 D16 Zeilenindex (Dezimaläquivalent)
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.26 D17 Gesetze der Schaltalgebra
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.27 D18 Vereinfachen mit Gesetzen
+  - [ ] Scenarios: random expressions, a too complicated door interlock
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.28 D19 De Morgan und Negation
+  - [ ] Scenarios: random expressions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.29 D20 Nur NAND, nur NOR
+  - [ ] Scenarios: a board with only one chip type left
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.30 D21 Disjunktive Normalform
+  - [ ] Scenarios: random expressions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.31 D22 Kanonische DNF und Minterme
+  - [ ] Scenarios: a car park's "full" sign
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.32 D23 Konjunktive Normalform
+  - [ ] Scenarios: random expressions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.33 D24 Kanonische KNF und Maxterme
+  - [ ] Scenarios: the stop conditions of a machine
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.34 D25 KDNF ↔ KKNF
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.35 D26 Das KV-Diagramm
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.36 D27 Minimale DNF im KV-Diagramm
+  - [ ] Scenarios: a seven-segment segment, a vending machine
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.37 D28 Minimale KNF im KV-Diagramm
+  - [ ] Scenarios: random functions, a greenhouse
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.38 D29 Don't Cares
+  - [ ] Scenarios: BCD digit tests, a traffic light with impossible states
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.39 D30 Implikanten und Primimplikanten
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.40 D31 Quine–McCluskey
+  - [ ] Scenarios: random 4-variable functions with don't cares
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.41 D32 Die Überdeckungstabelle
+  - [ ] Scenarios: random functions, a cyclic one among the seeds
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.42 D33 Das Verfahren nach Tison
+  - [ ] Scenarios: random DNFs
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.43 D34 Kosten und Laufzeit
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.44 D35 Shannon-Entwicklung
+  - [ ] Scenarios: random functions
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.45 D36 Vom Text zur Schaltung
+  - [ ] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
+  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [ ] 11.46 Exams
+  - [ ] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
+  - [ ] Wetterstation: a temperature byte in hex, its two's complement value, an offset added
+  - [ ] Zahlenschloss: a BCD digit with don't cares, the KV map, Quine–McCluskey, the cover
+- [ ] 11.47 Review of the whole subject (`review-lesson`) and a check that no course material
+      was taken over
+- [ ] 11.48 Checked in the browser: every lesson at level 1 and 3, wide and phone-sized
 
 ## M12 Beyond DC resistors
 
@@ -313,6 +469,24 @@ checklist, typed Gegeben and Gesucht and A27 included.
 - [ ] 12.6 Transistor
   - [ ] (Q) Transistor model
   - [ ] B18 Transistor as a switch
+
+## M19 Digital, the rest of the course
+
+After M11; each topic needs Quantus first. Lessons follow the family checklist.
+
+- [ ] 19.1 **(Q)** Blocks in the logic editor: multiplexer, decoder, adders, own subcircuits
+- [ ] 19.2 Combinational circuits: encoder and seven-segment, address decoder, multiplexer and
+      demultiplexer (a multiplexer as Shannon's expansion), comparators, half and full adder,
+      ripple adder, generate and propagate, chains of cells, the shift unit
+- [ ] 19.3 **(Q)** Sequential logic: flip-flops, a clocked simulation, state machines
+- [ ] 19.4 Memory: capacity and binary prefixes, access and cycle time, the hierarchy, kinds of
+      RAM and ROM, DRAM and SRAM cells, rows and columns of an address
+- [ ] 19.5 Flip-flops and registers: RS and D latch, master–slave, parallel and shift registers,
+      counters
+- [ ] 19.6 State machines: Mealy and Moore, from the text to the state table, state assignment,
+      the circuit, built with a ROM
+- [ ] 19.7 **(Q)** VHDL in Quantus (read or written from a circuit); then lessons: entity and
+      architecture, port map, testbench, processes
 
 ## M13 Knowledge, look and reach
 
