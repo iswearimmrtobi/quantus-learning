@@ -334,6 +334,8 @@
     "teacher.classSet.sameGiven": "The same given values for every group",
     "teacher.classSet.hint": "Each group gets its own values from the seed above (seed-A, seed-B …), so neighbours cannot copy results. Printing gives a page per group.",
     "teacher.classSet.copyAll": "Copy all links",
+    "teacher.families": "Topics it draws from",
+    "teacher.families.none": "Choose at least one topic.",
     "teacher.page": "For teachers",
     "results.title": "Results",
     "results.intro": "Paste what your learners sent you: the copied records, a whole mail or chat. Every result code in it is read here, in your browser; nothing is saved or sent. A table per task, a class set in one.",

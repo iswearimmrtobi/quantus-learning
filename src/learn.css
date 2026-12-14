@@ -442,6 +442,17 @@ body {
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+.learn-teacher-families {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+}
 .learn-teacher-class {
   display: flex;
   flex-direction: column;

@@ -334,6 +334,8 @@
     "teacher.classSet.sameGiven": "Dieselbe Vorgabe für alle Gruppen",
     "teacher.classSet.hint": "Jede Gruppe bekommt eigene Werte aus dem Startwert oben (Startwert-A, Startwert-B …), so können Nachbarn keine Ergebnisse abschreiben. Gedruckt gibt es eine Seite je Gruppe.",
     "teacher.classSet.copyAll": "Alle Links kopieren",
+    "teacher.families": "Themen, aus denen sie zieht",
+    "teacher.families.none": "Mindestens ein Thema wählen.",
     "teacher.page": "Für Lehrkräfte",
     "results.title": "Ergebnisse",
     "results.intro": "Füge ein, was deine Lernenden geschickt haben: die kopierten Protokolle, eine ganze Mail oder einen Chat. Jeder Ergebniscode darin wird hier gelesen, in deinem Browser; nichts wird gespeichert oder gesendet. Eine Tabelle je Aufgabe, ein Klassensatz in einer.",

@@ -8,6 +8,7 @@ import { useLearnT, useLocalized } from './texts';
 import { AnswerKeyView } from './teacher/AnswerKeyView';
 import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
 import { QrCode } from './teacher/QrCode';
+import { practice, PRACTICE_ID } from './practice';
 import { classSeeds, MAX_GROUPS } from './teacher/classSet';
 import { drawExam, drawLesson, type Drawn } from './teacher/task';
 import { ResultsPage } from './teacher/ResultsPage';
@@ -32,7 +33,7 @@ interface Group {
   link: string;
 }
 
-/** A lesson or an exam of the subject, as the task select names it: `lesson:<id>` or `exam:<id>`. */
+/** A lesson or an exam of the subject, as the task select names it: `lesson:<id>` or `exam:<id>`; `lesson:practice` the "Gemischte Übung". */
 type Choice = `${'lesson' | 'exam'}:${string}`;
 
 /** The first task family of `subject`, else its first lesson. */
@@ -83,11 +84,17 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
   const [count, setCount] = useState(4);
   const [sameGiven, setSameGiven] = useState(true);
   const [groupIndex, setGroupIndex] = useState(0);
+  /** The families a "Gemischte Übung" draws from; null: all of the subject's. */
+  const [families, setFamilies] = useState<string[] | null>(null);
   /** Copying every link has no field to select if the clipboard refuses: each group's link stays below. */
   const [copiedAll, copyAll] = useCopy(useRef<HTMLInputElement>(null));
 
   const [kind, id] = choice ? (choice.split(/:(.*)/s, 2) as ['lesson' | 'exam', string]) : [undefined, ''];
-  const lesson = kind === 'lesson' && subject ? lessonsOf(subject).find((w) => w.id === id) : undefined;
+  const practising = kind === 'lesson' && id === PRACTICE_ID;
+  /** The families of the subject the practice draws from, in their order. */
+  const from = useMemo(() => (subject ? subject.worksheets.filter((w) => !families || families.includes(w.family)) : []), [subject, families]);
+  const practised = useMemo(() => (practising && from.length ? practice(from) : undefined), [practising, from]);
+  const lesson = practising ? practised : kind === 'lesson' && subject ? lessonsOf(subject).find((w) => w.id === id) : undefined;
   const examGenerator = kind === 'exam' && subject ? subject.exams.find((e) => e.id === id) : undefined;
   const cleanSeed = seed.trim();
 
@@ -103,10 +110,10 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     const fixed = lesson && lesson.given.length >= 2 && classSet && sameGiven && !chosen ? drawLesson(lesson, seeds[0].seed).given : chosen;
     return seeds.map(({ group, seed: own }) => {
       const drawn = lesson ? drawLesson(lesson, own, fixed) : drawExam(examGenerator!, own);
-      const route: Task = { kind, subject: subject.id, id, seed: own, given: lesson ? fixed : undefined };
+      const route: Task = { kind, subject: subject.id, id, seed: own, given: lesson && !practising ? fixed : undefined, from: practising ? from.map((w) => w.family) : undefined };
       return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level) };
     });
-  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level]);
+  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level, practising, from]);
   const shown = groups[Math.min(groupIndex, groups.length - 1)] as Group | undefined;
   const drawn = shown?.drawn;
   const link = shown?.link ?? '';
@@ -117,6 +124,12 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     setSubjectId(next);
     setChoice(firstTask(subjects.find((s) => s.id === next)));
     setGiven('');
+    setFamilies(null);
+  };
+  const toggleFamily = (family: string, on: boolean) => {
+    const all = subject.worksheets.map((w) => w.family);
+    const current = families ?? all;
+    setFamilies(all.filter((f) => (f === family ? on : current.includes(f))));
   };
   const pickTask = (next: Choice) => {
     setChoice(next);
@@ -150,6 +163,11 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
                   ))}
                 </optgroup>
               )}
+              {subject && subject.worksheets.length > 0 && (
+                <optgroup label={t('practice')}>
+                  <option value={`lesson:${PRACTICE_ID}`}>{t('practice')}</option>
+                </optgroup>
+              )}
               {subject && subject.exams.length > 0 && (
                 <optgroup label={t('exams')}>
                   {subject.exams.map((e) => (
@@ -161,8 +179,20 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
               )}
             </select>
           </label>
+          {practising && subject && (
+            <fieldset className="learn-teacher-families">
+              <legend>{t('teacher.families')}</legend>
+              {subject.worksheets.map((w) => (
+                <label key={w.family} className="learn-check">
+                  <input type="checkbox" checked={from.includes(w)} onChange={(e) => toggleFamily(w.family, e.target.checked)} />
+                  {w.family} {local(w.title)}
+                </label>
+              ))}
+              {!from.length && <small className="learn-muted">{t('teacher.families.none')}</small>}
+            </fieldset>
+          )}
           {/* A lesson with one variant only gives that one: named, not a choice. */}
-          {lesson && lesson.given.length < 2 && (
+          {lesson && !practising && lesson.given.length < 2 && (
             <p className="learn-teacher-given">
               {t('given')}
               <span>{lesson.given[0] ? local(lesson.given[0].label) : '–'}</span>
@@ -213,7 +243,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
             )}
             <small className="learn-muted">{t('teacher.classSet.hint')}</small>
           </fieldset>
-          {debug && lesson && subject && (
+          {debug && lesson && !practising && subject && (
             <a className="learn-teacher-gallery" href={routeHash({ kind: 'gallery', subject: subject.id, id: lesson.id })}>
               {t('teacher.gallery')}
             </a>

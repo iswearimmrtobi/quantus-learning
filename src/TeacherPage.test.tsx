@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TeacherPage } from './TeacherPage';
 import { parseRoute, type Task } from './route';
 import { makeExam, sheetOf } from './worksheet/sheet';
+import { practice } from './practice';
 import { ELECTRICAL } from '../content/electrical/subject';
 import { MATHS } from '../content/maths/subject';
 import { loadEngineForTests } from './test/engine';
@@ -179,5 +180,22 @@ describe('the teacher\'s page', () => {
     await until(() => printed);
     expect(printed).toEqual(['Group A', 'Group B', 'Group A', 'Group B']);
     print.mockRestore();
+  });
+
+  it('links a Gemischte Übung from the topics ticked, and previews what it draws', () => {
+    show();
+    change(select(1), 'lesson:practice');
+    const all = ELECTRICAL.worksheets.map((w) => w.family);
+    expect(task()).toMatchObject({ kind: 'lesson', id: 'practice', from: all });
+    expect(task().given).toBeUndefined();
+    const boxes = () => [...host.querySelectorAll<HTMLInputElement>('.learn-teacher-families input')];
+    expect(boxes()).toHaveLength(all.length);
+    act(() => boxes()[0].click());
+    expect(task().from).toEqual(all.slice(1));
+    const drawn = sheetOf(practice(ELECTRICAL.worksheets.slice(1)), task().seed!).worksheet;
+    expect(host.querySelector('.learn-teacher-preview h3')!.textContent).toBe(drawn.title.en);
+    // None ticked: nothing to link.
+    for (const box of boxes()) if (box.checked) act(() => box.click());
+    expect(host.querySelector('.learn-share-link')).toBeNull();
   });
 });
