@@ -388,9 +388,9 @@ on a phone a choice of three circuits.
 - [x] 11.30 D21 Disjunktive Normalform
   - [x] Scenarios: random expressions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.31 D22 Kanonische DNF und Minterme
-  - [ ] Scenarios: a car park's "full" sign
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.31 D22 Kanonische DNF und Minterme
+  - [x] Scenarios: a car park's "full" sign
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.32 D23 Konjunktive Normalform
   - [ ] Scenarios: random expressions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

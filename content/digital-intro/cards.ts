@@ -333,3 +333,19 @@ export const NORMAL_FORMS: InfoCard = {
   ],
   formula: '(c \\lor b) \\land \\lnot a = c \\land \\lnot a \\lor b \\land \\lnot a',
 };
+
+export const MINTERMS: InfoCard = {
+  id: 'minterms',
+  title: { en: 'Minterms and the canonical DNF', de: 'Minterme und die kanonische DNF' },
+  body: [
+    {
+      en: 'A minterm is an AND of all inputs, each plain or negated, that is 1 in exactly one row: in row 5 ($c = 1, b = 0, a = 1$) it is $c \\land \\lnot b \\land a$. An input that is 0 in the row comes negated.',
+      de: 'Ein Minterm ist ein UND aller Eingänge, jeder normal oder negiert, das in genau einer Zeile 1 ist: in Zeile 5 ($c = 1, b = 0, a = 1$) ist es $c \\land \\lnot b \\land a$. Ein Eingang, der in der Zeile 0 ist, kommt negiert.',
+    },
+    {
+      en: 'The canonical DNF (KDNF) is the OR of the minterms of all rows where the function is 1. It is unique, and short to write as the list of those rows: $f = \\sum m(1, 4, 6)$.',
+      de: 'Die kanonische DNF (KDNF) ist das ODER der Minterme aller Zeilen, in denen die Funktion 1 ist. Sie ist eindeutig und kurz als Liste dieser Zeilen geschrieben: $f = \\sum m(1, 4, 6)$.',
+    },
+  ],
+  formula: 'm_5 = c \\land \\lnot b \\land a',
+};
