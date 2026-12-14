@@ -175,7 +175,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <span className="learn-pill learn-beta">{t('beta')}</span>
             {/* Debug mode includes teacher mode: one pill says which is on, and opens where it is turned off. */}
             {(settings.debug || settings.teacher) && <ModePill mode={settings.debug ? 'debug' : 'teacher'} onClick={() => setSettingsOpen('advanced')} />}
-            {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} />}
+            {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} teacher={teacherTools(settings)} />}
             <span className="learn-spacer" />
             {teacherTools(settings) && (
               <a className="learn-teacher-link" href={routeHash({ kind: 'teacher' })} aria-current={route.kind === 'teacher' ? 'page' : undefined}>
@@ -319,7 +319,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
 }
 
 /** "Fächer ▾": the subjects, as links to their pages; closes when one is chosen. */
-export function SubjectMenu({ subjects, current }: { subjects: Subject[]; current?: Subject }) {
+/** The subjects to go to; in teacher mode also the teachers' page, there on a phone instead of in the top bar. */
+export function SubjectMenu({ subjects, current, teacher = false }: { subjects: Subject[]; current?: Subject; teacher?: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -339,6 +340,11 @@ export function SubjectMenu({ subjects, current }: { subjects: Subject[]; curren
             </a>
           </li>
         ))}
+        {teacher && (
+          <li className="learn-menu-teacher">
+            <a href={routeHash({ kind: 'teacher' })}>{t('teacher.page')}</a>
+          </li>
+        )}
       </ul>
     </details>
   );

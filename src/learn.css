@@ -825,6 +825,10 @@ body {
 .learn-teacher-link[aria-current='page'] {
   border-color: var(--learn-ink);
 }
+/* On a phone the teachers' page is in the "Fächer" menu instead (below). */
+.learn-menu-teacher {
+  display: none;
+}
 
 /* The "Fächer" menu in the top bar. */
 .learn-menu {
@@ -1793,8 +1797,9 @@ body {
     gap: 6px;
     padding: 0 8px;
   }
+  /* The name may shrink away; the logo stays whole. */
   .learn-home {
-    min-width: 0;
+    min-width: 28px;
   }
   .learn-home span {
     white-space: nowrap;
@@ -1804,7 +1809,21 @@ body {
   .learn-menu summary {
     white-space: nowrap;
   }
-  /* The mode's pill keeps only its letter. */
+  /* The teachers' page moves into the "Fächer" menu. */
+  .learn-topbar .learn-teacher-link {
+    display: none;
+  }
+  .learn-menu-teacher {
+    display: block;
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid var(--learn-line);
+  }
+  /* The pills narrower, the mode's with only its letter. */
+  .learn-topbar .learn-pill {
+    padding: 1px 5px;
+    letter-spacing: 0.02em;
+  }
   .learn-mode-long {
     display: none;
   }
