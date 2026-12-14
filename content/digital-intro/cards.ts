@@ -301,3 +301,19 @@ export const DE_MORGAN: InfoCard = {
   ],
   formula: '\\overline{c \\land b \\lor \\lnot a} = (\\lnot c \\lor \\lnot b) \\land a',
 };
+
+export const NAND_NOR: InfoCard = {
+  id: 'nand-nor',
+  title: { en: 'NAND only, NOR only', de: 'Nur NAND, nur NOR' },
+  body: [
+    {
+      en: 'NAND alone builds everything: $\\lnot x = \\overline{x \\land x}$. A minimal DNF becomes NAND-only with a double bar drawn in: $x \\land y \\lor z \\land w = \\overline{\\overline{x \\land y} \\land \\overline{z \\land w}}$, two levels of NANDs.',
+      de: 'NAND allein baut alles: $\\lnot x = \\overline{x \\land x}$. Eine minimale DNF wird NAND-only mit einem hineingezogenen Doppelstrich: $x \\land y \\lor z \\land w = \\overline{\\overline{x \\land y} \\land \\overline{z \\land w}}$, zwei Stufen aus NANDs.',
+    },
+    {
+      en: 'NOR is the dual: $\\lnot x = \\overline{x \\lor x}$, and a minimal KNF becomes NOR-only: $(x \\lor y) \\land (z \\lor w) = \\overline{\\overline{x \\lor y} \\lor \\overline{z \\lor w}}$.',
+      de: 'NOR ist das Gegenstück: $\\lnot x = \\overline{x \\lor x}$, und eine minimale KNF wird NOR-only: $(x \\lor y) \\land (z \\lor w) = \\overline{\\overline{x \\lor y} \\lor \\overline{z \\lor w}}$.',
+    },
+  ],
+  formula: 'x \\land y = \\overline{\\overline{x \\land y} \\land \\overline{x \\land y}}',
+};
