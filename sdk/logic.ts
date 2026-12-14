@@ -201,7 +201,7 @@ function tokens(text: string): Token[] {
     else if (ch === '!' || ch === '~') (out.push({ kind: 'not' }), k++);
     else if (ch === '0' || ch === '1') (out.push({ kind: 'const', value: ch === '1' }), k++);
     else {
-      const word = /^[a-zA-Z](?:_\{?\w+\}?)?/.exec(text.slice(k));
+      const word = /^[a-zA-Z](?:_(?:\{\w+\}|\w+))?/.exec(text.slice(k));
       if (!word) throw new Error(`Cannot read ${text.slice(k)}`);
       out.push({ kind: 'var', name: word[0].replace(/[{}]/g, '') });
       k += word[0].length;
