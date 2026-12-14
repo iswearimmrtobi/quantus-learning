@@ -340,9 +340,9 @@ on a phone a choice of three circuits.
 - [x] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
   - [x] Scenarios: random expressions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.15 D6 Wahrheitstabelle eines Ausdrucks
-  - [ ] Scenarios: majority vote, lift door
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.15 D6 Wahrheitstabelle eines Ausdrucks
+  - [x] Scenarios: majority vote, lift door
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.16 D7 Stellenwertsysteme
   - [ ] Scenarios: a sensor value in hex, a base-5 tally
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
