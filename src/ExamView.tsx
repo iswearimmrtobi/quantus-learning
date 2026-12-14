@@ -25,7 +25,9 @@ interface Props {
   examId: string;
   seed: string;
   view: View;
-  /** The test tools shown: solve, reset. */
+  /** Teacher mode: the level fixed in the shared link, and solving a station or a part. */
+  teacher: boolean;
+  /** The test tools shown: reset. */
   debug: boolean;
   language: string;
   /** Draws a new exam. */
@@ -46,7 +48,7 @@ export const partKey = (subject: string, examId: string, seed: string, letter: s
  * worksheet: its own figure and stations, the story with every part's task as on paper folded in
  * its task card, the exam's Protokoll after its stations.
  */
-export function ExamView({ exam, examId, seed, view, debug, language, onNew, onExamMode, onPart, route }: Props) {
+export function ExamView({ exam, examId, seed, view, teacher, debug, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [tab, setTab] = useState(() => Math.max(0, exam.parts.findIndex((p) => p.letter === route.part)));
@@ -122,6 +124,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         drawnGiven=""
         onGiven={() => {}}
         view={view}
+        teacher={teacher}
         debug={debug}
         language={language}
         onNew={onNew}
@@ -172,7 +175,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           }}
         />
       )}
-      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+      {sharing && <ShareLink route={route} level={view.level} teacher={teacher} onClose={() => setSharing(false)} />}
     </div>
   );
 }

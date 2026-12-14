@@ -39,7 +39,9 @@ interface Props {
   onGiven(given: string | null): void;
   /** The level and the aids the editor draws. */
   view: View;
-  /** The test tools shown: solve, solve up to here, reset. */
+  /** Teacher mode: the level fixed in the shared link, and solving a station or the sheet. */
+  teacher: boolean;
+  /** The test tools shown: reset, a new seed, a wrong value, the console. */
   debug: boolean;
   language: string;
   /** Draws a new task: the same worksheet afresh. */
@@ -71,7 +73,7 @@ interface Props {
  * card and the figure on the left always in view, the stations on the right scrolling on their own;
  * on a narrow page the figure on top and the stations under it.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, teacher, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const subject = useSubject();
@@ -439,7 +441,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           onClose={() => setEnding(false)}
         />
       )}
-      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+      {sharing && <ShareLink route={route} level={view.level} teacher={teacher} onClose={() => setSharing(false)} />}
       {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
     </div>
   );

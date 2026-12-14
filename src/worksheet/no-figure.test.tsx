@@ -126,6 +126,7 @@ describe('a worksheet without a figure', () => {
             drawnGiven="any"
             onGiven={() => {}}
             view={viewOf(level)}
+            teacher={false}
             debug={false}
             language="en"
             onNew={() => {}}

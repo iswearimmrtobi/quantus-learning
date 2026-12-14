@@ -191,6 +191,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                   examId={examGenerator.id}
                   seed={seed!}
                   view={view}
+                  teacher={teacherTools(settings)}
                   debug={settings.debug}
                   language={settings.language}
                   onNew={() => go({ ...route, seed: newSeed() })}
@@ -220,6 +221,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 drawnGiven={drawn!.given}
                 onGiven={(given) => go({ ...route, given: given ?? undefined })}
                 view={view}
+                teacher={teacherTools(settings)}
                 debug={settings.debug}
                 language={settings.language}
                 onNew={() => go({ ...route, seed: newSeed() })}

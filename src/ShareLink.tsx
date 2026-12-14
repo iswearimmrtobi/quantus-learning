@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { teacherLink, type Task } from './route';
+import { routeHash, teacherLink, type Task } from './route';
 import { LEVELS, type Level } from './settings';
 import { levelText, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
@@ -9,25 +9,34 @@ interface Props {
   route: Task;
   /** The level the learner works on now, chosen at first. */
   level: Level;
+  /** Teacher mode: the level is chosen and fixed in the link. */
+  teacher: boolean;
   onClose(): void;
 }
 
-/** "Link für Lehrkräfte": the task's link with the level fixed, e.g. 4 for a test. */
-export function ShareLink({ route, level, onClose }: Props) {
+/** The link of the task as it is, a level fixed by the link opened kept: for learning together. */
+export const learnerLink = (base: string, route: Task) => `${base}${routeHash({ ...route, part: undefined })}`;
+
+/**
+ * "Link kopieren": the task's link, to work on it together. In teacher mode "Link für Lehrkräfte",
+ * with the level fixed, e.g. 4 for a test.
+ */
+export function ShareLink({ route, level, teacher, onClose }: Props) {
   const t = useLearnT();
   const subject = useSubject();
   const [choice, setChoice] = useState<Level>(level);
   const field = useRef<HTMLInputElement>(null);
   const [copied, copy] = useCopy(field);
   useEffect(() => field.current?.focus(), []);
-  const link = teacherLink(location.origin + location.pathname, route, choice);
+  const base = location.origin + location.pathname;
+  const link = teacher ? teacherLink(base, route, choice) : learnerLink(base, route);
 
   return (
     <div className="learn-overlay" role="dialog" aria-modal="true" aria-labelledby="share-title" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="learn-dialog learn-share">
-        <h2 id="share-title">{t('share.title')}</h2>
-        <p>{t('share.intro')}</p>
-        <LevelChoice subject={subject} level={choice} onLevel={setChoice} />
+        <h2 id="share-title">{t(teacher ? 'share.teacher' : 'share.title')}</h2>
+        <p>{t(teacher ? 'share.teacher.intro' : 'share.intro')}</p>
+        {teacher && <LevelChoice subject={subject} level={choice} onLevel={setChoice} />}
         <input ref={field} className="learn-share-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t('share.link')} />
         <div className="learn-dialog-actions learn-row">
           <button onClick={onClose}>{t('close')}</button>
