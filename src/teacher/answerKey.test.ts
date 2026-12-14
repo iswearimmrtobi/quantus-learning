@@ -19,7 +19,9 @@ describe('answer key', () => {
       expect(rows.map((row) => row.number)).toEqual(slots.map((slot) => slot.number));
       slots.forEach((slot, k) => {
         if (slot.station!.check.type === 'value') expect(rows[k].value, `${slot.id}`).toBeTruthy();
-        expect(rows[k].byHand).toBe(rows[k].value === null);
+        expect(rows[k].solution).toEqual(slot.station!.solution);
+        const { check } = slot.station!;
+        if (check.type === 'choice') expect(rows[k].items).toEqual(check.options.filter((o) => o.right).map((o) => o.text));
       });
     });
   });

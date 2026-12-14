@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { CircuitPicture } from '@quantus/circuit/picture';
 import { useT } from '@quantus/i18n';
 import { Katex } from '@quantus/components/Katex';
 import { Rich } from '../Rich';
@@ -53,9 +54,25 @@ export function AnswerKeyView({ drawn, level, group, onReady }: Props) {
                   <tr key={row.number}>
                     <td>{row.number}</td>
                     <td>
-                      <Rich text={local(row.title)} />
+                      <b>
+                        <Rich text={local(row.title)} />
+                      </b>
+                      <br />
+                      <Rich text={local(row.solution)} />
+                      {row.example && <CircuitPicture className="learn-teacher-figure" elements={row.example} theme="export" alt={local(row.title)} />}
                     </td>
-                    <td>{row.value ? <Katex latex={row.value} /> : <span className="learn-muted">{t('teacher.key.byHand')}</span>}</td>
+                    <td>
+                      {row.value && <Katex latex={row.value} />}
+                      {row.items && (
+                        <ul className="learn-teacher-items">
+                          {row.items.map((item, k) => (
+                            <li key={k}>
+                              <Rich text={local(item)} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

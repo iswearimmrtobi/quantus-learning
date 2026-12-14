@@ -398,6 +398,13 @@ body {
   width: 2em;
   color: var(--learn-muted);
 }
+.learn-teacher-key td:last-child {
+  width: 30%;
+}
+.learn-teacher-items {
+  margin: 0;
+  padding-left: 1.1em;
+}
 
 /* Printing from the teacher's page: only its pages (src/teacher/PrintSheets.tsx), black on white. */
 .learn-print {
