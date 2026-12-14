@@ -126,6 +126,15 @@ fn works_out_a_logic_scene_and_checks_a_learners_form() {
 }
 
 #[test]
+fn draws_an_expression_as_written() {
+    let scene = json!({ "inputs": ["b", "a"], "outputs": [{ "name": "f", "source": { "kind": "expression", "latex": "\\lnot (b \\land a)" } }] });
+    let task = json!({ "kind": "drawExpression", "output": "f" });
+    let answer = call("logic", json!({ "request": { "scene": scene, "task": task } })).unwrap();
+    let gates: Vec<&Value> = answer["task"]["circuit"]["netlist"]["elements"].as_array().unwrap().iter().filter(|e| e["kind"] == "gate").map(|e| &e["gate"]).collect();
+    assert_eq!(gates, [&json!("and"), &json!("not")]);
+}
+
+#[test]
 fn writes_numbers_in_any_base_and_representation() {
     let write = |value: &str, format: Value| call("base_n_task", json!({ "request": { "task": { "kind": "write", "value": value, "format": format } } }));
     assert_eq!(write("237", json!({ "base": 16 })).unwrap()["digits"], "ED");
