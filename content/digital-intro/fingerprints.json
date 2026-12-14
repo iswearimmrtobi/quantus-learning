@@ -1,4 +1,12 @@
 {
+  "lesson/circuits?seed=1&given=any": "15fb2cb03c28a8",
+  "lesson/circuits?seed=2&given=any": "0bcaae9eacf3e3",
+  "lesson/circuits?seed=3&given=any": "0a84a5ba2c3ea6",
+  "lesson/circuits?seed=a&given=any": "15fb2cb03c28a8",
+  "lesson/circuits?seed=q7x2k1&given=any": "00348b799b844f",
+  "lesson/circuits?seed=seed&given=any": "090cbf963aedc8",
+  "lesson/circuits?seed=test&given=any": "1f509f651a308a",
+  "lesson/circuits?seed=zz&given=any": "1c09f1456f5c0b",
   "lesson/intro-gates?seed=1&given=any": "0eb486eda937cb",
   "lesson/intro-gates?seed=2&given=any": "02afec082a650d",
   "lesson/intro-gates?seed=3&given=any": "169fc0932bd3d5",

@@ -334,9 +334,9 @@ on a phone a choice of three circuits.
 - [x] 11.12 D3 XOR, XNOR, NAND, NOR und Implikation
   - [x] Scenarios: staircase light with two switches, coffee machine and its water tank
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.13 D4 Schaltungen lesen und zeichnen
-  - [ ] Scenarios: alarm system, greenhouse vent
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.13 D4 Schaltungen lesen und zeichnen
+  - [x] Scenarios: alarm system, greenhouse vent
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
   - [ ] Scenarios: random expressions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
