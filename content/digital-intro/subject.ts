@@ -21,6 +21,7 @@ import { GRAY_LESSON } from './gray/generator';
 import { BCD_LESSON } from './bcd/generator';
 import { ROW_INDEX_LESSON } from './row-index/generator';
 import { LAWS_LESSON } from './laws/generator';
+import { SIMPLIFYING } from './simplifying/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -48,6 +49,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   BCD_LESSON,
   ROW_INDEX_LESSON,
   LAWS_LESSON,
+  SIMPLIFYING,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */

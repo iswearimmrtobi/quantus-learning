@@ -376,9 +376,9 @@ on a phone a choice of three circuits.
 - [x] 11.26 D17 Gesetze der Schaltalgebra
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.27 D18 Vereinfachen mit Gesetzen
-  - [ ] Scenarios: random expressions, a too complicated door interlock
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.27 D18 Vereinfachen mit Gesetzen
+  - [x] Scenarios: random expressions, a too complicated door interlock
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.28 D19 De Morgan und Negation
   - [ ] Scenarios: random expressions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
