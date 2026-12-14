@@ -106,14 +106,24 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose, onOnboar
             </>
           )}
           {category === 'advanced' && (
-            <fieldset>
-              <legend>{t('debug')}</legend>
-              <p className="learn-muted">{t('debug.hint')}</p>
-              <label className="learn-check">
-                <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
-                {t('debug.show')}
-              </label>
-            </fieldset>
+            <>
+              <fieldset>
+                <legend>{t('teacherMode')}</legend>
+                <p className="learn-muted">{t('teacherMode.hint')}</p>
+                <label className="learn-check">
+                  <input type="checkbox" checked={settings.teacher} onChange={(e) => set({ teacher: e.target.checked })} />
+                  {t('teacherMode.show')}
+                </label>
+              </fieldset>
+              <fieldset>
+                <legend>{t('debug')}</legend>
+                <p className="learn-muted">{t('debug.hint')}</p>
+                <label className="learn-check">
+                  <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
+                  {t('debug.show')}
+                </label>
+              </fieldset>
+            </>
           )}
         </section>
       </div>
