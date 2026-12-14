@@ -418,9 +418,9 @@ on a phone a choice of three circuits.
 - [x] 11.40 D31 Quine–McCluskey
   - [x] Scenarios: random 4-variable functions with don't cares
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.41 D32 Die Überdeckungstabelle
-  - [ ] Scenarios: random functions, a cyclic one among the seeds
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.41 D32 Die Überdeckungstabelle
+  - [x] Scenarios: random functions, a cyclic one among the seeds
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.42 D33 Das Verfahren nach Tison
   - [ ] Scenarios: random DNFs
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

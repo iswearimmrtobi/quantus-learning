@@ -429,3 +429,19 @@ export const QMC: InfoCard = {
   ],
   formula: '0101 + 0111 \\to 01\\text{-}1',
 };
+
+export const COVER: InfoCard = {
+  id: 'cover',
+  title: { en: 'The cover table', de: 'Die Überdeckungstabelle' },
+  body: [
+    {
+      en: 'One row per prime implicant, one column per 1 of the function (not the don’t cares); a cross where the prime covers the 1. A column with a single cross makes its prime essential: it must be taken.',
+      de: 'Eine Zeile je Primimplikant, eine Spalte je 1 der Funktion (nicht die Don’t Cares); ein Kreuz, wo der Primimplikant die 1 abdeckt. Eine Spalte mit nur einem Kreuz macht ihren Primimplikanten wesentlich: Er muss genommen werden.',
+    },
+    {
+      en: 'Strike the columns the essentials cover, then choose as few (and as short) further primes as cover the rest. If no column has a single cross, the table is cyclic: try one prime and go on from there.',
+      de: 'Streich die Spalten, die die wesentlichen abdecken, dann wähl so wenige (und so kurze) weitere Primimplikanten, wie den Rest abdecken. Hat keine Spalte nur ein Kreuz, ist die Tabelle zyklisch: Probier einen Primimplikanten und mach von dort weiter.',
+    },
+  ],
+  formula: '\\text{cover} = \\text{essentials} + \\text{fewest others}',
+};
