@@ -397,3 +397,19 @@ export const DONT_CARES: InfoCard = {
   ],
   formula: 'f = \\sum m(5, 6, 7, 8, 9) + d(10, \\ldots, 15) = d \\lor c \\land a \\lor c \\land b',
 };
+
+export const IMPLICANTS: InfoCard = {
+  id: 'implicants',
+  title: { en: 'Implicants and prime implicants', de: 'Implikanten und Primimplikanten' },
+  body: [
+    {
+      en: 'An implicant of $f$ is a product that is 1 only where $f$ is 1 (or a don’t care): in the KV map, a block over 1s. A prime implicant is an implicant that cannot be made larger: drop any of its literals and it covers a 0.',
+      de: 'Ein Implikant von $f$ ist ein Produkt, das nur dort 1 ist, wo $f$ 1 ist (oder ein Don’t Care): im KV-Diagramm ein Block über 1en. Ein Primimplikant ist ein Implikant, der sich nicht vergrößern lässt: Lässt man eines seiner Literale weg, deckt er eine 0 ab.',
+    },
+    {
+      en: 'A minimal DNF is made of prime implicants only. Those that alone cover some 1 are essential: they are in every minimal DNF.',
+      de: 'Eine minimale DNF besteht nur aus Primimplikanten. Die, die als einzige eine 1 abdecken, sind wesentlich (essentiell): Sie stehen in jeder minimalen DNF.',
+    },
+  ],
+  formula: 'f = c \\land b \\lor a:\\quad c \\land b \\land a \\text{ implicant},\\ c \\land b \\text{ prime}',
+};

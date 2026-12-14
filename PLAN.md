@@ -412,9 +412,9 @@ on a phone a choice of three circuits.
 - [x] 11.38 D29 Don't Cares
   - [x] Scenarios: BCD digit tests, a traffic light with impossible states
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.39 D30 Implikanten und Primimplikanten
-  - [ ] Scenarios: random functions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.39 D30 Implikanten und Primimplikanten
+  - [x] Scenarios: random functions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.40 D31 Quine–McCluskey
   - [ ] Scenarios: random 4-variable functions with don't cares
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
