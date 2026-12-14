@@ -400,9 +400,9 @@ on a phone a choice of three circuits.
 - [x] 11.34 D25 KDNF ↔ KKNF
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.35 D26 Das KV-Diagramm
-  - [ ] Scenarios: random functions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.35 D26 Das KV-Diagramm
+  - [x] Scenarios: random functions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.36 D27 Minimale DNF im KV-Diagramm
   - [ ] Scenarios: a seven-segment segment, a vending machine
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
