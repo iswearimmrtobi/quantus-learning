@@ -492,11 +492,11 @@ After M11; each topic needs Quantus first. Lessons follow the family checklist.
 
 All in the browser: no accounts, nothing stored beyond local storage.
 
-- [ ] 20.1 Answer key and print
-  - [ ] `answerKey`: each station's solution for a seed and level, as "Lösung ansehen" shows it;
+- [x] 20.1 Answer key and print
+  - [x] `answerKey`: each station's solution for a seed and level, as "Lösung ansehen" shows it;
         exams part by part
-  - [ ] The link builder shows it on request, under the preview
-  - [ ] Printing: the tasks with figure, link and QR code, the answer key on a page of its own
+  - [x] The link builder shows it on request, under the preview
+  - [x] Printing: the tasks with figure, link and QR code, the answer key on a page of its own
 - [ ] 20.2 Class set: N seeds from one (`<seed>-A`, `-B` …), each with link, QR code, task card and
       answer key; one page per group in print; optionally one variant for all
 - [ ] 20.3 Result codes
