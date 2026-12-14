@@ -30,5 +30,21 @@
   "lesson/intro-table?seed=q7x2k1&given=any": "111f48626ae645",
   "lesson/intro-table?seed=seed&given=any": "19afb345388c6e",
   "lesson/intro-table?seed=test&given=any": "111f48626ae645",
-  "lesson/intro-table?seed=zz&given=any": "111f48626ae645"
+  "lesson/intro-table?seed=zz&given=any": "111f48626ae645",
+  "lesson/statements?seed=1&given=three": "119b0379014818",
+  "lesson/statements?seed=1&given=two": "1216f94e20e621",
+  "lesson/statements?seed=2&given=three": "00100ac839a434",
+  "lesson/statements?seed=2&given=two": "0f65718c23cb88",
+  "lesson/statements?seed=3&given=three": "0a3ec894db7d97",
+  "lesson/statements?seed=3&given=two": "0b10bd134007b4",
+  "lesson/statements?seed=a&given=three": "119b0379014818",
+  "lesson/statements?seed=a&given=two": "1fcea453752516",
+  "lesson/statements?seed=q7x2k1&given=three": "1aba2b04dee991",
+  "lesson/statements?seed=q7x2k1&given=two": "101ca35b50d31a",
+  "lesson/statements?seed=seed&given=three": "0017846c2ff4de",
+  "lesson/statements?seed=seed&given=two": "1bcfcbb0900e5f",
+  "lesson/statements?seed=test&given=three": "0a7ee3ec9aa117",
+  "lesson/statements?seed=test&given=two": "1216f94e20e621",
+  "lesson/statements?seed=zz&given=three": "0867de46137dd7",
+  "lesson/statements?seed=zz&given=two": "03471db5f5fb91"
 }

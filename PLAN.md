@@ -325,9 +325,9 @@ on a phone a choice of three circuits.
   - [x] DT2 KV-Blöcke ziehen (T4)
   - [x] DT3 Gatter zeichnen (larger screens) (T5)
   - [x] DT4 Zahlen und Bits eingeben (T6)
-- [ ] 11.10 D1 Aussagen und Wahrheitstabellen
-  - [ ] Scenarios: statements of a bike light and a phone charger
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.10 D1 Aussagen und Wahrheitstabellen
+  - [x] Scenarios: statements of a bike light and a phone charger
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.11 D2 NICHT, UND, ODER
   - [ ] Scenarios: seat-belt warning, a safe with two keys
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

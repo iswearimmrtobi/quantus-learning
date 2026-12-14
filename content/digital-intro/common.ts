@@ -1,6 +1,7 @@
 import type { ChoiceOption, LogicFunction } from '@sdk/checks';
 import { latex, type Expr, type Notation } from '@sdk/logic';
-import type { Variant } from '@sdk/model';
+import type { Station, Variant } from '@sdk/model';
+import { hints, type HintText } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import type { Both } from '@sdk/text';
 
@@ -10,6 +11,12 @@ import type { Both } from '@sdk/text';
 export const VARS2 = ['b', 'a'];
 export const VARS3 = ['c', 'b', 'a'];
 export const VARS4 = ['d', 'c', 'b', 'a'];
+
+/** The word before every task sheet of the pack. */
+export const INTRO: Both = {
+  en: 'Work it out on paper and enter it here, step by step. Help comes in stages: a thought prompt, then a hint, then the approach.',
+  de: 'Arbeite es auf Papier aus und trag es hier ein, Schritt für Schritt. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
+};
 
 /** A text in both languages. */
 export const t = (en: string, de: string): Both => ({ en, de });
@@ -41,3 +48,17 @@ export function options(random: Random, right: Both, wrong: { text: Both; why: B
 
 /** The rows of a table as `0, 3, 5`. */
 export const rowList = (rows: number[]) => rows.join(', ');
+
+/** What a choice station of the pack takes: its right answer, the wrong ones with why, its help. */
+export interface ChoiceSpec extends Omit<Station, 'kind' | 'check' | 'hints' | 'solution'> {
+  right: Both;
+  wrong: { text: Both; why: Both }[];
+  hints: [HintText, HintText, HintText];
+  solution: Both;
+}
+
+/** A6: one right option among wrong ones, in an order drawn from `random`. */
+export function choiceStation(random: Random, o: ChoiceSpec): Station {
+  const { right, wrong, hints: help, ...rest } = o;
+  return { ...rest, kind: 'A6', check: { type: 'choice', options: options(random, right, wrong) }, hints: hints(...help) };
+}
