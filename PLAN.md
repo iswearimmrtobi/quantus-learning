@@ -415,9 +415,9 @@ on a phone a choice of three circuits.
 - [x] 11.39 D30 Implikanten und Primimplikanten
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.40 D31 Quine–McCluskey
-  - [ ] Scenarios: random 4-variable functions with don't cares
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.40 D31 Quine–McCluskey
+  - [x] Scenarios: random 4-variable functions with don't cares
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.41 D32 Die Überdeckungstabelle
   - [ ] Scenarios: random functions, a cyclic one among the seeds
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

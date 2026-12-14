@@ -413,3 +413,19 @@ export const IMPLICANTS: InfoCard = {
   ],
   formula: 'f = c \\land b \\lor a:\\quad c \\land b \\land a \\text{ implicant},\\ c \\land b \\text{ prime}',
 };
+
+export const QMC: InfoCard = {
+  id: 'qmc',
+  title: { en: 'Quine–McCluskey', de: 'Quine–McCluskey' },
+  body: [
+    {
+      en: 'Write each 1 and each don’t care as its row pattern (row 5 of four inputs: $0101$) and group them by their number of 1s. Two patterns of neighbouring groups that differ in one place combine into one with – there; tick both.',
+      de: 'Schreib jede 1 und jedes Don’t Care als Muster seiner Zeile (Zeile 5 bei vier Eingängen: $0101$) und ordne sie nach ihrer Anzahl an 1en in Gruppen. Zwei Muster benachbarter Gruppen, die sich an einer Stelle unterscheiden, werden zu einem mit – dort zusammengefasst; beide werden abgehakt.',
+    },
+    {
+      en: 'Repeat round by round with the new patterns; – must stand in the same places. The patterns never ticked are the prime implicants.',
+      de: 'Wiederhole das Runde für Runde mit den neuen Mustern; – muss an denselben Stellen stehen. Die Muster, die nie abgehakt wurden, sind die Primimplikanten.',
+    },
+  ],
+  formula: '0101 + 0111 \\to 01\\text{-}1',
+};

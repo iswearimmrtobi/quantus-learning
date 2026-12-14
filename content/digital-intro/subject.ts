@@ -34,6 +34,7 @@ import { KV_DNF } from './kv-dnf/generator';
 import { KV_KNF } from './kv-knf/generator';
 import { DONT_CARES_LESSON } from './dont-cares/generator';
 import { IMPLICANTS_LESSON } from './implicants/generator';
+import { QUINE_MCCLUSKEY } from './quine-mccluskey/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -74,6 +75,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   KV_KNF,
   DONT_CARES_LESSON,
   IMPLICANTS_LESSON,
+  QUINE_MCCLUSKEY,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */
