@@ -1347,6 +1347,80 @@ body {
   }
 }
 
+/*
+ * On a phone one scroll, not two panes: the header scrolls away, the task's line and the figure
+ * stay pinned at the top (an editor taller), and the stations scroll under them. A station
+ * brought into view stops under the pinned figure.
+ */
+@media (max-width: 600px) {
+  .learn-main > .learn-worksheet {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    container-type: size;
+  }
+  .learn-worksheet :is(.learn-exam-part, .learn-columns) {
+    flex: none;
+  }
+  .learn-worksheet .learn-columns {
+    display: block;
+    --pinned: 50cqh;
+  }
+  .learn-worksheet .learn-columns:has(.learn-left.editing),
+  .learn-worksheet .learn-columns:has(.learn-circuit.trying) {
+    --pinned: 72cqh;
+  }
+  .learn-columns:not(.no-figure) > .learn-left {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: var(--pinned);
+    overflow: hidden;
+    padding: 6px 12px 8px;
+    gap: 6px;
+    background: var(--learn-paper);
+    border-bottom: 1px solid var(--learn-line);
+  }
+  .learn-left > .learn-circuit .schematic-stage {
+    min-height: 0;
+  }
+  .learn-worksheet .learn-stations {
+    overflow: visible;
+    border-top: none;
+  }
+  .learn-stations * {
+    scroll-margin-top: calc(var(--pinned) + 8px);
+  }
+  /* Folded, the task is one line: its text, then "Ganz zeigen"; no heading. */
+  .learn-columns:not(.no-figure) .learn-taskcard:not(.unfolded) {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 12px;
+  }
+  .learn-columns:not(.no-figure) .learn-taskcard:not(.unfolded) > p {
+    flex: 1;
+    min-width: 0;
+  }
+  .learn-columns:not(.no-figure) .learn-taskcard:not(.unfolded) h2 {
+    display: none;
+  }
+  .learn-left > .learn-circuit .learn-caption {
+    margin: 4px 10px;
+    font-size: 14px;
+  }
+  /* The whole task opens over the figure. */
+  .learn-columns:not(.no-figure) .learn-taskcard.unfolded {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    right: 12px;
+    z-index: 6;
+    max-height: calc(100% - 12px);
+    box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
+  }
+}
+
 /* On a phone the top bar keeps to the width of the screen. */
 @media (max-width: 600px) {
   .learn-topbar {
