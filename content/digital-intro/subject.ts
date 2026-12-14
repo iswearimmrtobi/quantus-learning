@@ -24,6 +24,7 @@ import { LAWS_LESSON } from './laws/generator';
 import { SIMPLIFYING } from './simplifying/generator';
 import { DE_MORGAN_LESSON } from './de-morgan/generator';
 import { NAND_NOR_LESSON } from './nand-nor/generator';
+import { DNF } from './dnf/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -54,6 +55,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   SIMPLIFYING,
   DE_MORGAN_LESSON,
   NAND_NOR_LESSON,
+  DNF,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */

@@ -317,3 +317,19 @@ export const NAND_NOR: InfoCard = {
   ],
   formula: 'x \\land y = \\overline{\\overline{x \\land y} \\land \\overline{x \\land y}}',
 };
+
+export const NORMAL_FORMS: InfoCard = {
+  id: 'normal-forms',
+  title: { en: 'DNF and KNF', de: 'DNF und KNF' },
+  body: [
+    {
+      en: 'A literal is an input or its negation. A DNF (disjunctive normal form) is an OR of ANDs of literals: $c \\land \\lnot b \\lor a$. A KNF (conjunctive normal form) is an AND of ORs of literals: $(c \\lor \\lnot b) \\land a$. A bar stands over single inputs only.',
+      de: 'Ein Literal ist ein Eingang oder seine Negation. Eine DNF (disjunktive Normalform) ist ein ODER von UNDs aus Literalen: $c \\land \\lnot b \\lor a$. Eine KNF (konjunktive Normalform) ist ein UND von ODERs aus Literalen: $(c \\lor \\lnot b) \\land a$. Ein Strich steht nur über einzelnen Eingängen.',
+    },
+    {
+      en: 'Any expression becomes a DNF: draw the bars in (De Morgan), multiply out (distributive law), drop terms with an input and its negation. For a KNF, multiply out the other way: $x \\lor y \\land z = (x \\lor y) \\land (x \\lor z)$.',
+      de: 'Jeder Ausdruck wird zur DNF: Striche hineinziehen (De Morgan), ausmultiplizieren (Distributivgesetz), Terme mit einem Eingang und seiner Negation streichen. Für eine KNF multiplizierst du andersherum aus: $x \\lor y \\land z = (x \\lor y) \\land (x \\lor z)$.',
+    },
+  ],
+  formula: '(c \\lor b) \\land \\lnot a = c \\land \\lnot a \\lor b \\land \\lnot a',
+};
