@@ -57,6 +57,8 @@ describe('routes', () => {
     expect(parseRoute('#/digital/map-lab')).toEqual({ kind: 'lessons', subject: 'digital', tab: 'map-lab' });
     expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'home' });
     expect(parseRoute('#/teacher')).toEqual({ kind: 'teacher' });
+    expect(parseRoute('#/teacher/results')).toEqual({ kind: 'teacher', tab: 'results' });
+    expect(parseRoute('#/teacher/other')).toEqual({ kind: 'home' });
   });
 
   it('writes what it reads', () => {
@@ -74,6 +76,7 @@ describe('routes', () => {
       { kind: 'lesson', subject: 'maths', id: 'linear-equations', seed: '1' },
       { kind: 'lessons', subject: 'digital', tab: 'map-lab' },
       { kind: 'teacher' },
+      { kind: 'teacher', tab: 'results' },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
     expect(routeHash(routes[5])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');

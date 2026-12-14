@@ -12,10 +12,14 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * `none`) override the settings, so a link can fix them, e.g. for a test.
  * `from` names the task families a "Gemischte Übung" draws from, comma-separated. An exam task is
  * `#/<subject>/exam/<id>?seed=…&level=…&part=…`, the same but for the variant and the families; `part` is the
- * letter of the part's tab it opens on. `#/teacher` is the teacher's link builder.
+ * letter of the part's tab it opens on. `#/teacher` is the teacher's link builder, `#/teacher/results`
+ * the results their learners' codes give.
  * `#/dev/<subject>/lesson/<id>` is the seed gallery of a lesson (debug mode).
  */
-export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab } | { kind: 'teacher' } | { kind: 'gallery'; subject: string; id: string } | Task;
+export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab } | { kind: 'teacher'; tab?: TeacherTab } | { kind: 'gallery'; subject: string; id: string } | Task;
+
+/** The teacher's page besides the link builder: the results pasted in. */
+export type TeacherTab = 'results';
 
 /** A page of a subject besides its own: the Map lab. */
 export type StartTab = 'map-lab';
@@ -36,6 +40,7 @@ export function parseRoute(hash: string): Route {
   const [path, query = ''] = hash.replace(/^#/, '').split('?', 2);
   const names = path.split('/').filter(Boolean).map(decodeURIComponent);
   if (names.length === 1 && names[0] === 'teacher') return { kind: 'teacher' };
+  if (names.length === 2 && names[0] === 'teacher' && names[1] === 'results') return { kind: 'teacher', tab: 'results' };
   if (names.length === 4 && names[0] === 'dev' && names[2] === 'lesson') return { kind: 'gallery', subject: names[1], id: names[3] };
   if (names.length === 1) return isReserved(names[0]) ? { kind: 'home' } : { kind: 'lessons', subject: names[0] };
   if (names.length === 2 && !isReserved(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
@@ -62,7 +67,7 @@ export function parseRoute(hash: string): Route {
 }
 
 export function routeHash(route: Route): string {
-  if (route.kind === 'teacher') return '#/teacher';
+  if (route.kind === 'teacher') return route.tab ? `#/teacher/${route.tab}` : '#/teacher';
   if (route.kind === 'gallery') return `#/dev/${encodeURIComponent(route.subject)}/lesson/${encodeURIComponent(route.id)}`;
   if (route.kind === 'home') return '#/';
   if (route.kind === 'lessons') return `#/${encodeURIComponent(route.subject)}${route.tab ? `/${route.tab}` : ''}`;
