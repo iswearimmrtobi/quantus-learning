@@ -477,3 +477,19 @@ export const COST: InfoCard = {
   ],
   formula: 'c \\land b \\lor \\lnot a:\\ 2 + 2 = 4 \\text{ gate inputs, 2 levels}',
 };
+
+export const SHANNON: InfoCard = {
+  id: 'shannon',
+  title: { en: 'Shannon expansion', de: 'Shannon-Entwicklung' },
+  body: [
+    {
+      en: 'Any function can be split at an input $x$: $f = \\lnot x \\land f_{x=0} \\lor x \\land f_{x=1}$. The cofactors $f_{x=0}$ and $f_{x=1}$ are $f$ with $x$ set to 0 and to 1: functions of the other inputs only.',
+      de: 'Jede Funktion lässt sich an einem Eingang $x$ aufteilen: $f = \\lnot x \\land f_{x=0} \\lor x \\land f_{x=1}$. Die Kofaktoren $f_{x=0}$ und $f_{x=1}$ sind $f$ mit $x$ auf 0 und auf 1 gesetzt: Funktionen nur der anderen Eingänge.',
+    },
+    {
+      en: 'In the truth table, $f_{x=0}$ is read from the rows where $x = 0$, in their order; $f_{x=1}$ from the rows where $x = 1$. A 2:1 multiplexer with $x$ as its select input builds exactly this.',
+      de: 'In der Wahrheitstabelle liest man $f_{x=0}$ aus den Zeilen mit $x = 0$ ab, in ihrer Reihenfolge; $f_{x=1}$ aus den Zeilen mit $x = 1$. Ein 2:1-Multiplexer mit $x$ als Auswahleingang baut genau das.',
+    },
+  ],
+  formula: 'f = \\lnot c \\land f_{c=0}(b, a) \\lor c \\land f_{c=1}(b, a)',
+};

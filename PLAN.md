@@ -427,9 +427,9 @@ on a phone a choice of three circuits.
 - [x] 11.43 D34 Kosten und Laufzeit
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.44 D35 Shannon-Entwicklung
-  - [ ] Scenarios: random functions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.44 D35 Shannon-Entwicklung
+  - [x] Scenarios: random functions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.45 D36 Vom Text zur Schaltung
   - [ ] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
