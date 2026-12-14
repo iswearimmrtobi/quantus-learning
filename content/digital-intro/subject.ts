@@ -146,7 +146,7 @@ export const DIGITAL_INTRO = defineSubject({
   worksheets: WORKSHEETS,
   exams: EXAMS,
   buildsOn: BUILDS_ON,
-  world: 'schematic',
+  world: 'circuit',
   levels: [
     {
       name: { en: '1 Guided', de: '1 Geführt' },
