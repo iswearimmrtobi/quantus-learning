@@ -49,9 +49,10 @@ content/<subject>/
   - `milestones` (badges for groups of families) and `world` (the map style)
   - `levels`: what the four levels are called and ask in this subject
   - `aids`: only for a subject with circuit figures
-- **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…`
-  digital. `A…` are the station kinds and `T…` the Einführung; no pack takes those. The app puts
-  its shared T1 and T2 (`src/einfuehrung/`) before every subject's own Einführung.
+- **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…` the
+  digital pack `digital-intro`. `A…` are the station kinds and `T…` the Einführung; no pack takes
+  those. The app puts its shared T1 and T2 (`src/einfuehrung/`) before every subject's own
+  Einführung.
 - **Build**: `npm run packs` bundles each pack into `dist/packs/<subject>/pack.js` with its
   `manifest.json`. In `npm run dev` the app imports `content/*` directly and reloads on every
   edit. The app refuses a pack built for another data format (`DATA_FORMAT` in `sdk/index.ts`).

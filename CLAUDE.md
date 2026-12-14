@@ -66,8 +66,8 @@ docker compose up -d && docker compose exec packs rebuild                 # app 
   against the engine, `einfuehrung/` and `exams/`. Content imports only `@sdk/…` and `@quantus/…`;
   its tests may reach into the app as `@app/…`. The app imports content only through the loader
   (`src/packs/`: `config.json` lists pack URLs, `npm run dev` imports `content/*` directly).
-  Family codes carry the subject's letter (B electrical, M maths); `debugOnly` packs show only
-  with the test tools on.
+  Family codes carry the subject's letter (B electrical, M maths, D the digital pack
+  `digital-intro`); `debugOnly` packs show only with the test tools on.
 - **Fingerprints**: each pack's `fingerprints.json` records the task (scenario, values, circuit,
   station ids, kinds and checks; not the wording) every lesson and exam draws for 8 seeds. A changed
   task fails the tests until accepted with `npm run fingerprints`; a saved sheet that no longer

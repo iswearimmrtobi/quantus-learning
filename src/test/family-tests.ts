@@ -198,7 +198,9 @@ export function sheetChecks(worksheet: Worksheet) {
   });
 
   // The Einführung teaches one thing at a time: Gegeben and Gesucht only where they are its topic.
-  it.skipIf(worksheet.family.startsWith('T'))('asks what is given and what is asked', () => {
+  // A logic or number task (the digital pack) names its variables in the task itself.
+  const logicTask = stations.some((s) => LOGIC_TYPES.includes(s.check.type));
+  it.skipIf(worksheet.family.startsWith('T') || logicTask)('asks what is given and what is asked', () => {
     expect(stations.some((s) => s.check.type === 'assign')).toBe(true);
     expect(stations.some((s) => s.check.type === 'asked')).toBe(true);
   });
@@ -361,6 +363,9 @@ export function sheetChecks(worksheet: Worksheet) {
     for (const text of prose) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
   });
 }
+
+/** The check types of the logic and number kinds (src/kinds/logic/). */
+const LOGIC_TYPES: string[] = ['truthTable', 'number', 'kvFill', 'kvBlocks', 'expression', 'terms', 'qmcTable', 'gates', 'bitRow'];
 
 /** The seeds the fingerprints are recorded for (src/test/fingerprints.test.ts). */
 export const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];

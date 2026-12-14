@@ -1,0 +1,141 @@
+import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+
+/**
+ * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
+ * normal forms, minimising (KV map, Quine–McCluskey, Tison) and a circuit from words.
+ * Its task families are D1, D2, …; `npm run new-lesson digital-intro <id>` adds one. Variables
+ * are listed most significant first (c, b, a), so a row's index is its number.
+ */
+
+/** Every worksheet, one per task family, in the order they are learnt. */
+export const WORKSHEETS: WorksheetGenerator[] = [];
+
+/** The families each family builds on, only the nearest (design/exercise-types.md § D). */
+export const BUILDS_ON: Record<string, string[]> = {
+  D2: ['D1'],
+  D3: ['D2'],
+  D4: ['D3'],
+  D5: ['D3'],
+  D6: ['D5'],
+  D8: ['D7'],
+  D9: ['D8'],
+  D10: ['D9'],
+  D11: ['D10'],
+  D12: ['D9', 'D10'],
+  D13: ['D11', 'D12'],
+  D14: ['D9'],
+  D15: ['D9'],
+  D16: ['D6', 'D7'],
+  D17: ['D6'],
+  D18: ['D17'],
+  D19: ['D17'],
+  D20: ['D4', 'D19'],
+  D21: ['D18'],
+  D22: ['D16', 'D21'],
+  D23: ['D21'],
+  D24: ['D22', 'D23'],
+  D25: ['D24'],
+  D26: ['D22'],
+  D27: ['D26'],
+  D28: ['D24', 'D27'],
+  D29: ['D15', 'D27'],
+  D30: ['D27'],
+  D31: ['D30'],
+  D32: ['D31'],
+  D33: ['D30'],
+  D34: ['D4', 'D27'],
+  D35: ['D22'],
+  D36: ['D20', 'D27', 'D28', 'D34'],
+};
+
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, k) => `D${from + k}`);
+
+export const DIGITAL_INTRO = defineSubject({
+  id: 'digital-intro',
+  version: '0.1.0',
+  title: { en: 'Introduction to digital technology', de: 'Einführung in die Digitaltechnik' },
+  intro: {
+    en: 'Statements and gates, numbers in bits, switching algebra and minimising, up to a gate circuit designed from a description. Every task is drawn anew, and every answer is checked by the Quantus engine.',
+    de: 'Aussagen und Gatter, Zahlen in Bits, Schaltalgebra und Minimieren, bis zur Gatterschaltung, die du aus einer Beschreibung entwirfst. Jede Aufgabe wird neu gezogen, und jede Antwort prüft die Quantus-Engine.',
+  },
+  introduction: [],
+  worksheets: WORKSHEETS,
+  exams: [],
+  buildsOn: BUILDS_ON,
+  world: 'schematic',
+  levels: [
+    {
+      name: { en: '1 Guided', de: '1 Geführt' },
+      meaning: {
+        en: 'You choose from options; tables and KV maps come partly filled, with hints.',
+        de: 'Du wählst aus Vorschlägen; Tabellen und KV-Diagramme sind teils ausgefüllt, mit Hinweisen.',
+      },
+    },
+    {
+      name: { en: '2 Fill in yourself', de: '2 Selbst ausfüllen' },
+      meaning: {
+        en: 'You fill in the tables, draw the KV blocks and convert on your own.',
+        de: 'Du füllst die Tabellen aus, ziehst die KV-Blöcke und rechnest selbst um.',
+      },
+    },
+    {
+      name: { en: '3 Design yourself', de: '3 Selbst entwerfen' },
+      meaning: {
+        en: 'From the text alone: you set up the function, minimise it and build the circuit.',
+        de: 'Nur aus dem Text: Du stellst die Funktion auf, minimierst sie und baust die Schaltung.',
+      },
+    },
+    {
+      name: { en: '4 Exam', de: '4 Prüfung' },
+      meaning: { en: 'Like 3, with no hints, no locks and no solution.', de: 'Wie 3, ohne Hinweise, ohne Sperren und ohne Lösung.' },
+    },
+  ],
+  milestones: [
+    {
+      id: 'gates',
+      sign: '∧',
+      title: { en: 'Statements and gates', de: 'Aussagen und Gatter' },
+      how: { en: 'Finish D1 to D6: from statements to gates, circuits and tables.', de: 'Schließe D1 bis D6 ab: von Aussagen zu Gattern, Schaltungen und Tabellen.' },
+      families: range(1, 6),
+    },
+    {
+      id: 'numbers',
+      sign: '₂',
+      title: { en: 'Numbers in bits', de: 'Zahlen in Bits' },
+      how: { en: 'Finish D7 to D15: bases, adding and subtracting, signs, Gray and BCD.', de: 'Schließe D7 bis D15 ab: Basen, Addieren und Subtrahieren, Vorzeichen, Gray und BCD.' },
+      families: range(7, 15),
+    },
+    {
+      id: 'algebra',
+      sign: '=',
+      title: { en: 'Switching algebra', de: 'Schaltalgebra' },
+      how: { en: 'Finish D16 to D20: row index, laws, simplifying, De Morgan, NAND and NOR.', de: 'Schließe D16 bis D20 ab: Zeilenindex, Gesetze, Vereinfachen, De Morgan, NAND und NOR.' },
+      families: range(16, 20),
+    },
+    {
+      id: 'forms',
+      sign: 'Σ',
+      title: { en: 'Normal forms', de: 'Normalformen' },
+      how: { en: 'Finish D21 to D25: DNF, KNF and their canonical forms.', de: 'Schließe D21 bis D25 ab: DNF, KNF und ihre kanonischen Formen.' },
+      families: range(21, 25),
+    },
+    {
+      id: 'minimising',
+      sign: '▦',
+      title: { en: 'Minimising', de: 'Minimieren' },
+      how: { en: 'Finish D26 to D34: KV maps, don’t cares, prime implicants, Quine–McCluskey, Tison, cost.', de: 'Schließe D26 bis D34 ab: KV-Diagramme, Don’t Cares, Primimplikanten, Quine–McCluskey, Tison, Kosten.' },
+      families: range(26, 34),
+    },
+    {
+      id: 'design',
+      sign: '⚙',
+      title: { en: 'Designing', de: 'Entwerfen' },
+      how: { en: 'Finish D35 and D36: Shannon’s expansion and a circuit from a description.', de: 'Schließe D35 und D36 ab: die Shannon-Entwicklung und eine Schaltung aus einer Beschreibung.' },
+      families: range(35, 36),
+    },
+  ],
+  // Shown only with the test tools on until it is ready (M11 done, reviewed and checked in the browser).
+  debugOnly: true,
+});
+
+export default DIGITAL_INTRO;
