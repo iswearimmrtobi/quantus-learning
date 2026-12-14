@@ -1,4 +1,11 @@
+import { api } from '@quantus/api';
+import { toKirchhoffRequest } from '@quantus/circuit/model';
+import { circuitOf } from '@sdk/model';
+import type { Context } from './kinds/context';
 import { BALANCE_KIND, EQUATION, TABLE, VALUES } from './kinds/index';
+import { withRightModels } from './worksheet/answers';
+import type { Worksheet } from './worksheet/model';
+import type { Slot } from './worksheet/state';
 
 /**
  * Checking answers: a station's by its kind (src/kinds), and the helpers the kinds share, for the
@@ -22,4 +29,15 @@ export const checkEquation = EQUATION.check;
 /** A12: every cell checked as a value with its unit. */
 export const checkTable = TABLE.checkTable;
 /** A13: the power given and taken. */
-export const checkBalance = (answer: Record<string, string>, context: import('./kinds/context').Context) => BALANCE_KIND.checkBalance(answer, context);
+export const checkBalance = (answer: Record<string, string>, context: Context) => BALANCE_KIND.checkBalance(answer, context);
+
+/**
+ * The context a sheet's stations are checked in with every answer right: its circuit with the right
+ * models, solved (none without a figure), and the value stations among `slots` as the others.
+ */
+export async function rightContext(worksheet: Worksheet, slots: Slot[]): Promise<Context> {
+  const elements = circuitOf(worksheet) ? withRightModels(worksheet) : [];
+  const solution = elements.length ? await api.solveKirchhoff(toKirchhoffRequest(elements)) : null;
+  const others = slots.flatMap((slot) => (slot.station?.check.type === 'value' ? [{ title: slot.station.title, check: slot.station.check }] : []));
+  return { elements, solution, others };
+}

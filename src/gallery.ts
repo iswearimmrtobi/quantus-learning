@@ -1,10 +1,6 @@
-import { api } from '@quantus/api';
-import { toKirchhoffRequest } from '@quantus/circuit/model';
-import { circuitOf } from '@sdk/model';
-import { checkStation, rightAnswer, type Context } from './check';
+import { checkStation, rightAnswer, rightContext } from './check';
 import { kindOf } from './kinds';
 import type { Level } from './settings';
-import { withRightModels } from './worksheet/answers';
 import { DRAW_ID } from './worksheet/draw';
 import type { Worksheet } from './worksheet/model';
 import { layOut, optional, slotsOf, viewOf } from './worksheet/state';
@@ -30,18 +26,10 @@ export interface Solved {
   wrong: { id: string; why: string }[];
 }
 
-/** The context the stations are checked in: the circuit with its right models, solved; none without a figure. */
-async function contextOf(worksheet: Worksheet): Promise<Context> {
-  if (!circuitOf(worksheet)) return { elements: [], solution: null };
-  const elements = withRightModels(worksheet);
-  return { elements, solution: await api.solveKirchhoff(toKirchhoffRequest(elements)) };
-}
-
 /** Every station of `worksheet` on `level`, given the right answer the tools find for it, in `language`. */
 export async function solveSheet(worksheet: Worksheet, level: Level, language: string): Promise<Solved> {
-  const context = await contextOf(worksheet);
   const slots = slotsOf(layOut(worksheet, 'desktop', viewOf(level))).filter((slot) => slot.station && !optional(slot.station));
-  context.others = slots.flatMap((slot) => (slot.station!.check.type === 'value' ? [{ title: slot.station!.title, check: slot.station!.check }] : []));
+  const context = await rightContext(worksheet, slots);
   const solved: Solved = { stations: slots.length, right: [], byHand: [], wrong: [] };
   for (const slot of slots) {
     const { check } = slot.station!;
