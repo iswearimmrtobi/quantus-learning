@@ -461,3 +461,19 @@ export const TISON: InfoCard = {
   ],
   formula: 'c \\land b,\\ \\lnot c \\land a \\Rightarrow b \\land a',
 };
+
+export const COST: InfoCard = {
+  id: 'cost',
+  title: { en: 'Cost and delay', de: 'Kosten und Laufzeit' },
+  body: [
+    {
+      en: 'Here the cost of a circuit is its number of gate inputs; the inputs come plain and negated, so NOTs are free. A DNF has one AND per product of two literals or more, with one input per literal, and one OR with one input per product.',
+      de: 'Hier sind die Kosten einer Schaltung ihre Anzahl an Gattereingängen; die Eingänge gibt es normal und negiert, NICHT ist also kostenlos. Eine DNF hat ein UND je Produkt aus zwei oder mehr Literalen, mit einem Eingang je Literal, und ein ODER mit einem Eingang je Produkt.',
+    },
+    {
+      en: 'The delay is the number of gate levels a signal passes on its longest way: a DNF with ANDs and an OR has two. Fewer products and shorter ones lower the cost; the levels stay two.',
+      de: 'Die Laufzeit ist die Anzahl der Gatterstufen, die ein Signal auf seinem längsten Weg durchläuft: Eine DNF mit UNDs und einem ODER hat zwei. Weniger und kürzere Produkte senken die Kosten; es bleiben zwei Stufen.',
+    },
+  ],
+  formula: 'c \\land b \\lor \\lnot a:\\ 2 + 2 = 4 \\text{ gate inputs, 2 levels}',
+};

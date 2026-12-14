@@ -424,9 +424,9 @@ on a phone a choice of three circuits.
 - [x] 11.42 D33 Das Verfahren nach Tison
   - [x] Scenarios: random DNFs
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.43 D34 Kosten und Laufzeit
-  - [ ] Scenarios: random functions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.43 D34 Kosten und Laufzeit
+  - [x] Scenarios: random functions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.44 D35 Shannon-Entwicklung
   - [ ] Scenarios: random functions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
