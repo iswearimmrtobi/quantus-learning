@@ -2,7 +2,6 @@
  * The checks of the stations: what each station kind asks and what it is checked against, as the
  * lessons write them. Part of the authoring SDK.
  */
-import type { LogicElement } from '@quantus/api';
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
@@ -239,9 +238,6 @@ export type ExpressionForm = 'any' | 'dnf' | 'knf' | 'canonicalDnf' | 'canonical
 /** A gate of the palette of A34. */
 export type GateKind = 'and' | 'or' | 'not' | 'nand' | 'nor' | 'xor' | 'xnor';
 
-/** An element of a gate circuit's netlist, as the Quantus logic mode has it. */
-export type LogicNetElement = LogicElement;
-
 export interface CheckTypes {
   /** A10, A14, A22: a value with its unit. */
   value: ValueCheck;
@@ -361,6 +357,13 @@ export interface CheckTypes {
    * pattern (`1-0`) in its group and whether it combined; checked by Quantus round by round.
    */
   qmcTable: { function: LogicFunction };
+  /**
+   * A34: a gate circuit built in the Quantus logic editor with the gates of `palette`, its switches
+   * and its lamp named as the function's inputs and output; right if it is the function, within
+   * `maxGates` gates and `maxLevels` levels. `example` is an expression in the palette's gates
+   * (NAND as `\\uparrow`, NOR as `\\downarrow`), drawn as the solution.
+   */
+  gates: { function: LogicFunction; palette: GateKind[]; maxGates?: number; maxLevels?: number; example: string };
 }
 
 /** The type of a check: a station kind of the registry. */

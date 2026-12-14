@@ -519,6 +519,19 @@
     "logic.qmc.ticked": "Combined",
     "logic.qmc.addLine": "Another term",
     "logic.qmc.addRound": "Next round",
-    "logic.qmc.how": "Write each term as its pattern, most significant variable first: 1, 0, or - where the variable has been combined away."
+    "logic.qmc.how": "Write each term as its pattern, most significant variable first: 1, 0, or - where the variable has been combined away.",
+    "gates.title": "Build the gate circuit",
+    "gates.open": "Open the editor",
+    "gates.count": "{n} gates so far",
+    "gates.palette.allowed": "Gates: {gates}.",
+    "gates.limit.gates": "At most {max} gates.",
+    "gates.limit.levels": "At most {max} levels.",
+    "logic.gates.names": "Name the switches {inputs} and the lamp {output}, as the task does.",
+    "logic.gates.incomplete": "The circuit is not complete yet: every gate input needs a wire, the lamp a signal.",
+    "logic.gates.row": "The lamp is wrong in row {rows}: try the switches there.",
+    "logic.gates.rows": "The lamp is wrong in rows {rows}: try the switches there.",
+    "logic.gates.palette": "The task does not allow {gates} gates.",
+    "logic.gates.tooMany": "It works, but with {n} gates; it takes at most {max}.",
+    "logic.gates.tooDeep": "It works, but with {n} levels; it takes at most {max}."
   }
 }

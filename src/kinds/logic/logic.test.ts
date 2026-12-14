@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { LogicFunction } from '@sdk/checks';
-import { checkStation, rightAnswer } from '../index';
+import { checkStation, emptyAnswer, rightAnswer } from '../index';
 import { loadEngineForTests } from '../../test/engine';
-import type { Check } from '../../worksheet/model';
+import type { Check, LogicDrawing } from '../../worksheet/model';
 
 beforeAll(loadEngineForTests);
 
@@ -116,5 +116,26 @@ describe('A33 Quine–McCluskey table', () => {
     expect(await checkStation(wanted, right.map((l, k) => (k === at ? '0|1|001|0' : l)), context)).toMatchObject({ kind: 'logic', key: 'qmc.ticks', wrong: [String(at)] });
     expect(await checkStation(wanted, right.map((l, k) => (k === at ? '0|2|001|1' : l)), context)).toMatchObject({ kind: 'logic', key: 'qmc.groups' });
     expect(await checkStation(wanted, [...right, '0|1|100|0'], context)).toMatchObject({ kind: 'logic', key: 'qmc.extra' });
+  });
+});
+
+describe('A34 gate circuit', () => {
+  /** b, a: NAND. */
+  const f: LogicFunction = { inputs: ['b', 'a'], values: ['1', '1', '1', '0'] };
+  const wanted: Check<'gates'> = { type: 'gates', function: f, palette: ['nand'], maxGates: 1, example: 'b \\uparrow a' };
+
+  it('takes the example drawn, and starts with the switches and the lamp', async () => {
+    const right = (await rightAnswer(wanted, context, 'en')) as LogicDrawing;
+    expect(right.logic.filter((p) => p.kind === 'gate')).toHaveLength(1);
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+    const empty = emptyAnswer(wanted) as LogicDrawing;
+    expect(empty.logic.map((p) => p.name)).toEqual(['b', 'a', 'f']);
+  });
+
+  it('says where the lamp is wrong, and what the task does not allow', async () => {
+    const and = (await rightAnswer({ ...wanted, palette: ['and'], example: 'b \\land a' }, context, 'en')) as LogicDrawing;
+    expect(await checkStation(wanted, and, context)).toMatchObject({ kind: 'logic', key: 'gates.rows' });
+    const nand = (await rightAnswer({ ...wanted, palette: ['and', 'not'], example: '\\lnot (b \\land a)' }, context, 'en')) as LogicDrawing;
+    expect(await checkStation(wanted, nand, context)).toMatchObject({ kind: 'logic', key: 'gates.palette' });
   });
 });

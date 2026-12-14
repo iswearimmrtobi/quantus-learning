@@ -3640,3 +3640,16 @@ details.learn-introduction > * + * {
 .learn-qmc tr.wrong input {
   border-color: var(--learn-red);
 }
+.learn-gates {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.learn-logic-picture {
+  max-width: 100%;
+  height: auto;
+}
+.learn-logic-picture.empty {
+  display: inline-block;
+  min-height: 2em;
+}

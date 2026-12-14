@@ -519,6 +519,19 @@
     "logic.qmc.ticked": "Zusammengefasst",
     "logic.qmc.addLine": "Weiterer Term",
     "logic.qmc.addRound": "Nächste Runde",
-    "logic.qmc.how": "Schreib jeden Term als Muster, höchstwertige Variable zuerst: 1, 0 oder -, wo die Variable weggefallen ist."
+    "logic.qmc.how": "Schreib jeden Term als Muster, höchstwertige Variable zuerst: 1, 0 oder -, wo die Variable weggefallen ist.",
+    "gates.title": "Gatterschaltung bauen",
+    "gates.open": "Editor öffnen",
+    "gates.count": "{n} Gatter bisher",
+    "gates.palette.allowed": "Gatter: {gates}.",
+    "gates.limit.gates": "Höchstens {max} Gatter.",
+    "gates.limit.levels": "Höchstens {max} Stufen.",
+    "logic.gates.names": "Benenne die Schalter {inputs} und die Lampe {output} wie in der Aufgabe.",
+    "logic.gates.incomplete": "Die Schaltung ist noch nicht vollständig: Jeder Gattereingang braucht eine Leitung, die Lampe ein Signal.",
+    "logic.gates.row": "Die Lampe stimmt in Zeile {rows} nicht: Probier die Schalter dort aus.",
+    "logic.gates.rows": "Die Lampe stimmt in den Zeilen {rows} nicht: Probier die Schalter dort aus.",
+    "logic.gates.palette": "Die Aufgabe erlaubt keine {gates}-Gatter.",
+    "logic.gates.tooMany": "Sie funktioniert, aber mit {n} Gattern; es geht mit höchstens {max}.",
+    "logic.gates.tooDeep": "Sie funktioniert, aber mit {n} Stufen; es geht mit höchstens {max}."
   }
 }

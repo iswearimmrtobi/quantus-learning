@@ -5,7 +5,10 @@ import { MathField } from '@quantus/components/MathField';
 import { depths, KvDiagram, type DrawnBlock } from '@quantus/components/KvMap';
 import { rectPieces } from '@quantus/logic';
 import type { LogicBit, LogicFunction, TableColumn } from '@sdk/checks';
+import { GateEditor } from '../../GateEditor';
+import { LogicPicture } from '../../figures/logic/LogicPicture';
 import { useLearnT } from '../../texts';
+import type { LogicDrawing } from '../../worksheet/model';
 import type { InputProps } from '../registry';
 import { cellKey, columnValues, hasDontCares, nextBit, OUTPUT, outputName, rowBits, rowCount } from './common';
 import { kmapOf, readBlock } from './kv';
@@ -368,6 +371,34 @@ export function QmcTableInput({ check, answer: lines, onAnswer, disabled, verdic
           + {t('logic.qmc.addRound')}
         </button>
       )}
+    </div>
+  );
+}
+
+/** A34: the editor opened in the figure's place; the circuit so far as a small picture. */
+export function GatesInput({ check, answer: drawing, onAnswer, disabled }: InputProps<'gates', LogicDrawing>) {
+  const t = useLearnT();
+  const [open, setOpen] = useState(false);
+  const parts = drawing?.logic ?? [];
+  const gates = parts.filter((p) => p.kind === 'gate').length;
+  const limits = [
+    t('gates.palette.allowed', { gates: check.palette.map((g) => g.toUpperCase()).join(', ') }),
+    check.maxGates !== undefined ? t('gates.limit.gates', { max: String(check.maxGates) }) : '',
+    check.maxLevels !== undefined ? t('gates.limit.levels', { max: String(check.maxLevels) }) : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  return (
+    <div className="learn-gates">
+      <span className="learn-muted">{limits}</span>
+      {gates > 0 && <LogicPicture parts={parts} alt={t('gates.title')} small />}
+      <span>
+        <button type="button" onClick={() => setOpen(true)} disabled={disabled}>
+          {t('gates.open')}
+        </button>{' '}
+        <span className="learn-muted">{t('gates.count', { n: String(gates) })}</span>
+      </span>
+      {open && !disabled && <GateEditor parts={parts} onChange={(logic) => onAnswer({ logic })} palette={['input', 'output', 'wire', ...check.palette]} limits={limits} onClose={() => setOpen(false)} />}
     </div>
   );
 }

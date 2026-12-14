@@ -1,4 +1,5 @@
 import type { EditorElement } from '@quantus/circuit/model';
+import type { LogicPart } from '@quantus/logic/circuit';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Quantity } from '@sdk/checks';
 import type { Localized } from '../texts';
@@ -83,5 +84,10 @@ export interface OwnAnswer {
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
  * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[] | DrawnCircuit;
+/** A34: a gate circuit built in the logic editor. */
+export interface LogicDrawing {
+  logic: LogicPart[];
+}
+
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[] | DrawnCircuit | LogicDrawing;
 

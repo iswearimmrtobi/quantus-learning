@@ -25,6 +25,7 @@ import { tableKind } from './circuit/table';
 import { tendencyKind } from './circuit/tendency';
 import { CIRCUIT_VALUE_SOURCES } from './circuit/values';
 import { expressionKind } from './logic/expression';
+import { gatesKind } from './logic/gates';
 import { kvBlocksKind, kvFillKind } from './logic/kv';
 import { numberKind } from './logic/number';
 import { qmcTableKind } from './logic/qmc';
@@ -69,6 +70,7 @@ export const KINDS: Kinds = {
   expression: expressionKind,
   terms: termsKind,
   qmcTable: qmcTableKind,
+  gates: gatesKind,
 };
 
 /** The kind of a check, taking any check of it. */

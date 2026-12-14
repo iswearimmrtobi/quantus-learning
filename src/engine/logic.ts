@@ -43,6 +43,8 @@ export interface TableTerm {
 
 export type LearnTask =
   | { kind: 'tison'; output: string }
+  | { kind: 'drawExpression'; output: string }
+  | { kind: 'draw'; form: 'nand' | 'nor'; output: string; fromExpression: boolean }
   | { kind: 'checkExpression'; output: string; latex: string; form: ExpressionForm }
   | { kind: 'checkTerms'; output: string; form: 'dnf' | 'knf'; asked: 'implicants' | 'primes' | 'essentials' | 'cover'; terms: string[] }
   | { kind: 'checkTable'; output: string; rounds: TableTerm[][] }
