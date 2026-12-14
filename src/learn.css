@@ -1383,6 +1383,7 @@ body {
 }
 .learn-protocol-text {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--learn-sheet);
   padding: 10px;
   border-radius: var(--learn-radius);
@@ -2246,6 +2247,15 @@ body {
   flex-wrap: wrap;
   gap: 10px;
   margin: 8px 0 4px;
+}
+/* The learner's name for the result code, beside "Copy the Protokoll". */
+.learn-protocol-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.learn-protocol-name input {
+  width: 11em;
 }
 .learn-end .learn-end-time {
   font-size: 1.4rem;

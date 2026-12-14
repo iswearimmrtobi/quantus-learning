@@ -401,6 +401,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           {!inExam && (
             <ProtocolView
               started={started}
+              task={{ kind: 'lesson', subject: route.subject, id: route.id, seed, given: variants.length > 1 ? drawnGiven : undefined, from: route.from, level: view.level, fingerprint: print }}
               ended={ended}
               onNew={onNew}
               onFinish={finish}

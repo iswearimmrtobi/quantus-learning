@@ -6,6 +6,8 @@ import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from '@sdk/exam';
 import { savedSheet, sheetKey, useProgress } from './progress';
+import { resultLink, useLearnerName } from './teacher/learnerResult';
+import { encodeResult, type ResultTask } from './teacher/resultCode';
 import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';
 import type { Task } from './route';
@@ -152,7 +154,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
                 </button>
               </div>
             )}
-            <ExamProtocol title={local(exam.title)} parts={points} />
+            <ExamProtocol title={local(exam.title)} parts={points} task={{ kind: 'exam', subject: subject.id, id: examId, seed, level: view.level, fingerprint: prints.join('+') }} />
           </>
         }
       />
@@ -199,15 +201,20 @@ function PartEndDialog({ letter, next, points, showPoints, onStay, onNext }: { l
   );
 }
 
-/** The exam's Protokoll: the points of each part and the total, copied as text for a teacher. */
-function ExamProtocol({ title, parts }: { title: string; parts: PartPoints[] }) {
+/**
+ * The exam's Protokoll: the points of each part and the total, copied as text for a teacher, with
+ * the exam's link and the result code their results page reads.
+ */
+function ExamProtocol({ title, parts, task }: { title: string; parts: PartPoints[]; task: ResultTask }) {
   const t = useLearnT();
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState<string | null>(null);
+  const [name, setName] = useLearnerName();
   const total = parts.reduce((sum, part) => sum + part.earned, 0);
   const max = parts.reduce((sum, part) => sum + part.max, 0);
   const copy = () => {
-    const text = examProtocolText(title, parts, t);
+    const code = encodeResult({ task, name, parts: parts.map((part) => ({ letter: part.letter, points: part.rows.map((row) => row.points) })) });
+    const text = [...(name.trim() ? [t('protocol.name.line', { name: name.trim() })] : []), examProtocolText(title, parts, t), t('protocol.link', { link: resultLink(task) }), t('protocol.code', { code })].join('\n');
     navigator.clipboard.writeText(text).then(
       () => {
         setCopied(true);
@@ -255,7 +262,11 @@ function ExamProtocol({ title, parts }: { title: string; parts: PartPoints[] }) 
         </table>
       </div>
       <p className="learn-muted">{t('exam.protocol.rule')}</p>
-      <div className="learn-row">
+      <div className="learn-row learn-sheet-end">
+        <label className="learn-protocol-name">
+          {t('protocol.name')}
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" spellCheck={false} title={t('protocol.name.hint')} />
+        </label>
         <button onClick={copy}>{copied ? t('protocol.copied') : t('protocol.copy')}</button>
       </div>
       {fallback && <pre className="learn-protocol-text">{fallback}</pre>}
