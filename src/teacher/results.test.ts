@@ -12,10 +12,12 @@ const lesson = ELECTRICAL.worksheets.find((w) => w.family === 'B1')!;
 
 /** A learner's result on `lesson` with `seed` on level 2, each station as `status` says. */
 function lessonResult(seed: string, name: string, stations: (n: number) => StationResult): Result {
-  const { worksheet } = sheetOf(lesson, seed);
+  // As a class set gives it: one variant for every group.
+  const given = lesson.given[0].id;
+  const { worksheet } = sheetOf(lesson, seed, given);
   const count = slotsOf(layOut(worksheet, 'desktop', viewOf(2))).length;
   return {
-    task: { kind: 'lesson', subject: 'electrical', id: lesson.id, seed, level: 2, fingerprint: fingerprint(worksheet) },
+    task: { kind: 'lesson', subject: 'electrical', id: lesson.id, seed, given, level: 2, fingerprint: fingerprint(worksheet) },
     name,
     seconds: 300,
     stations: Array.from({ length: count }, (_, k) => stations(k)),
@@ -42,6 +44,21 @@ describe('the results page', () => {
     expect(remade.parts!.every((p) => p.max > 0)).toBe(true);
   });
 
+  it('puts results apart that drew another variant', () => {
+    const several = ELECTRICAL.worksheets.find((w) => w.given.length > 1)!;
+    const seeds = ['1', '2', '3', '4', '5', '6', '7', '8'];
+    const drawn = seeds.map((seed) => sheetOf(several, seed).given);
+    const [one, other] = [seeds[0], seeds[drawn.findIndex((g) => g !== drawn[0])]];
+    const results = [one, other].map((seed) => {
+      const { worksheet } = sheetOf(several, seed);
+      const count = slotsOf(layOut(worksheet, 'desktop', viewOf(2))).length;
+      return found({ task: { kind: 'lesson', subject: 'electrical', id: several.id, seed, level: 2 }, stations: Array.from({ length: count }, () => solved) });
+    });
+    const groups = groupResults(results, SUBJECTS);
+    expect(groups).toHaveLength(2);
+    expect(groups.map((g) => g.remade!.variant)).toEqual([drawn[0], drawn[seeds.indexOf(other)]].map((id) => several.given.find((v) => v.id === id)!.label));
+  });
+
   it('puts the groups of a class set in one table, and another level in another', () => {
     const a = found(lessonResult('9a-A', 'Ada', () => solved));
     const b = found(lessonResult('9a-B', 'Bea', () => solved));
@@ -66,7 +83,9 @@ describe('the results page', () => {
     const summaries = stationSummaries(group);
     expect(summaries[1]).toEqual({ solved: 1, shown: 1, tries: 2.5, hints: 2 });
     expect(summaries[0]).toEqual({ solved: 2, shown: 0, tries: 0, hints: 0 });
-    expect(hardest(summaries, 2)).toEqual([1, 2]);
+    // Station 3 took half a try on average: not hard.
+    expect(hardest(summaries, 2)).toEqual([1]);
+    expect(hardest([{ solved: 2, shown: 0, tries: 1, hints: 0.5 }, { solved: 1, shown: 0, tries: 0, hints: 0 }], 2)).toEqual([1, 0]);
   });
 
   it('writes a group as CSV for a spreadsheet', () => {

@@ -357,6 +357,91 @@ body {
 .learn-teacher-actions {
   flex-wrap: wrap;
 }
+/* The teacher's two pages as tabs: links and results. */
+.learn-teacher-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 12px 0 16px;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-teacher-tabs a {
+  padding: 6px 14px;
+  margin-bottom: -1px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius) var(--learn-radius) 0 0;
+  background: var(--learn-sheet);
+  color: inherit;
+  text-decoration: none;
+}
+.learn-teacher-tabs a[aria-current='page'] {
+  background: var(--learn-paper);
+  border-bottom-color: var(--learn-paper);
+  font-weight: 600;
+}
+.learn-teacher-results textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: 13px/1.4 ui-monospace, monospace;
+}
+.learn-results-group {
+  margin-top: 24px;
+}
+.learn-results-group h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+.learn-results-table {
+  border-collapse: collapse;
+}
+.learn-results-table :is(th, td) {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--learn-line);
+  white-space: nowrap;
+}
+.learn-results-table .learn-results-num {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.learn-results-table tfoot :is(th, td) {
+  color: var(--learn-muted);
+}
+.learn-results-table tfoot th {
+  text-align: left;
+}
+.learn-results-table small {
+  color: var(--learn-muted);
+}
+.learn-results-solved {
+  color: var(--learn-green);
+}
+.learn-results-shown,
+.learn-results-started {
+  color: var(--learn-red);
+}
+.learn-results-table .learn-results-hard {
+  background: var(--learn-red-bg);
+  color: var(--learn-red);
+  font-weight: 600;
+}
+.learn-results-edited td:first-child {
+  background: var(--learn-amber-bg);
+}
+.learn-results-flag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: var(--learn-radius);
+  background: var(--learn-amber-bg);
+  color: var(--learn-amber);
+  font-size: 0.8em;
+}
+.learn-results-warn {
+  color: var(--learn-amber);
+}
+.learn-results-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
 .learn-teacher-class {
   display: flex;
   flex-direction: column;

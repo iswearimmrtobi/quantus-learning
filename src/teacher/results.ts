@@ -10,6 +10,13 @@ import type { Found, ResultTask } from './resultCode';
 /** A task of a result as the packs loaded make it again: its title, its stations or parts. */
 export interface Remade {
   title: Localized;
+  /**
+   * What makes its stations what they are besides the lesson and the level: the family a
+   * "Gemischte Übung" drew and the variant drawn. Results that differ in it are in tables apart.
+   */
+  kind: string;
+  /** The variant drawn, where the lesson has several to draw from. */
+  variant?: Localized;
   /** A lesson: each station's title, as the Protokoll lists them; null where it is not shown on a desktop. */
   stations?: (Localized | null)[];
   /** An exam: each part's letter and the points it can give. */
@@ -28,6 +35,7 @@ export function remake(task: ResultTask, subjects: Subject[]): Remade | null {
     const exam = makeExam(generator, task.seed);
     return {
       title: exam.title,
+      kind: '',
       parts: exam.parts.map((part) => ({ letter: part.letter, max: scored(slotsOf(layOut(part.worksheet, 'desktop', view))).length * STATION_POINTS })),
       fingerprint: exam.parts.map((part) => fingerprint(part.worksheet)).join('+'),
     };
@@ -36,8 +44,15 @@ export function remake(task: ResultTask, subjects: Subject[]): Remade | null {
   const drawnFrom = subject.worksheets.filter((w) => families.includes(w.family));
   const generator = task.id === PRACTICE_ID ? (drawnFrom.length ? practice(drawnFrom) : undefined) : lessonsOf(subject).find((w) => w.id === task.id);
   if (!generator) return null;
-  const { worksheet } = sheetOf(generator, task.seed, task.given);
-  return { title: worksheet.title, stations: slotsOf(layOut(worksheet, 'desktop', view)).map((slot) => slot.station?.title ?? null), fingerprint: fingerprint(worksheet) };
+  const { worksheet, given } = sheetOf(generator, task.seed, task.given);
+  const variant = generator.given.length > 1 ? generator.given.find((v) => v.id === given)?.label : undefined;
+  return {
+    title: worksheet.title,
+    kind: `${worksheet.family}/${given}`,
+    ...(variant && { variant }),
+    stations: slotsOf(layOut(worksheet, 'desktop', view)).map((slot) => slot.station?.title ?? null),
+    fingerprint: fingerprint(worksheet),
+  };
 }
 
 /** A learner's row in a group: their result, and whether its task is still the one they worked on. */
@@ -67,23 +82,23 @@ export interface StationSummary {
 }
 
 /**
- * The results found, grouped by task: the same lesson or exam on the same level (a "Gemischte
- * Übung" from the same families) with the same number of stations or parts, whatever the seed, so
+ * The results found, grouped by task: the same lesson or exam on the same level, drawn as the same
+ * family (in a "Gemischte Übung") and variant, with as many stations or parts, whatever the seed, so
  * a class set lands in one table. Groups and rows keep the order they were pasted in.
  */
 export function groupResults(found: Found[], subjects: Subject[]): ResultGroup[] {
   const groups = new Map<string, ResultGroup>();
   for (const item of found) {
     const { task } = item.result;
+    const remade = remake(task, subjects);
     const shape = task.kind === 'lesson' ? `s${item.result.stations?.length ?? 0}` : `p${(item.result.parts ?? []).map((p) => p.points.length).join('.')}`;
-    const key = [task.kind, task.subject, task.id, task.level, (task.from ?? []).join(','), shape].join('|');
+    const key = [task.kind, task.subject, task.id, task.level, (task.from ?? []).join(','), remade?.kind ?? '', shape].join('|');
     let group = groups.get(key);
     if (!group) {
-      group = { key, task, remade: remake(task, subjects), rows: [] };
+      group = { key, task, remade, rows: [] };
       groups.set(key, group);
     }
-    const own = group.remade && task.fingerprint ? (task.seed === group.task.seed && task.given === group.task.given ? group.remade : remake(task, subjects)) : null;
-    group.rows.push({ found: item, changed: !!own && own.fingerprint !== task.fingerprint });
+    group.rows.push({ found: item, changed: !!remade && !!task.fingerprint && remade.fingerprint !== task.fingerprint });
   }
   return [...groups.values()];
 }
@@ -105,12 +120,12 @@ export function stationSummaries(group: ResultGroup): StationSummary[] {
 
 /**
  * The stations the class found hardest, worst first, at most `limit`: fewest solved, then most
- * tries and hints. A station everyone solved at once is never among them.
+ * tries and hints. Only those someone did not solve, or that took a try or a hint each on average.
  */
 export function hardest(summaries: StationSummary[], rows: number, limit = 3): number[] {
   return summaries
     .map((summary, index) => ({ index, summary, help: summary.tries + summary.hints }))
-    .filter(({ summary, help }) => summary.solved < rows || help > 0)
+    .filter(({ summary, help }) => summary.solved < rows || help >= 1)
     .sort((a, b) => a.summary.solved - b.summary.solved || b.help - a.help)
     .slice(0, limit)
     .map(({ index }) => index);

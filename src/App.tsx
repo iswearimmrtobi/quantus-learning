@@ -177,7 +177,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             ) : route.kind === 'home' || !known ? (
               <HomePage subjects={subjects} game={settings.game} debug={settings.debug} />
             ) : route.kind === 'teacher' ? (
-              <TeacherPage subjects={subjects} level={settings.level} debug={settings.debug} />
+              <TeacherPage tab={route.tab} subjects={subjects} level={settings.level} debug={settings.debug} />
             ) : route.kind === 'exam' && examGenerator ? (
               exam && ready ? (
                 <ExamView

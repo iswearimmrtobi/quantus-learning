@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { newSeed } from '@sdk/random';
-import { routeHash, teacherLink, type Task } from './route';
+import { routeHash, teacherLink, type Task, type TeacherTab } from './route';
 import type { Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
 import { lessonsOf, type Subject } from './subjects';
@@ -10,9 +10,12 @@ import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
 import { QrCode } from './teacher/QrCode';
 import { classSeeds, MAX_GROUPS } from './teacher/classSet';
 import { drawExam, drawLesson, type Drawn } from './teacher/task';
+import { ResultsPage } from './teacher/ResultsPage';
 import { TaskCard } from './teacher/TaskCard';
 
 interface Props {
+  /** The page shown: the link builder, or the results. */
+  tab?: TeacherTab;
   /** The subjects shown, the first chosen at first. */
   subjects: Subject[];
   /** The learner's own level, chosen at first. */
@@ -38,12 +41,31 @@ const firstTask = (subject: Subject | undefined): Choice | '' => {
   return first ? `lesson:${first.id}` : '';
 };
 
+/** "Für Lehrkräfte": a tab to build links (`#/teacher`), a tab for the results sent back (`#/teacher/results`). */
+export function TeacherPage({ tab, ...props }: Props) {
+  const t = useLearnT();
+  return (
+    <div className="learn-teacher">
+      <h1>{t('teacher.page')}</h1>
+      <nav className="learn-teacher-tabs" aria-label={t('teacher.page')}>
+        <a href={routeHash({ kind: 'teacher' })} aria-current={tab ? undefined : 'page'}>
+          {t('teacher.title')}
+        </a>
+        <a href={routeHash({ kind: 'teacher', tab: 'results' })} aria-current={tab === 'results' ? 'page' : undefined}>
+          {t('results.title')}
+        </a>
+      </nav>
+      {tab === 'results' ? <ResultsPage subjects={props.subjects} /> : <LinkBuilder {...props} />}
+    </div>
+  );
+}
+
 /**
  * "Für Lehrkräfte" (`#/teacher`): a teacher picks subject, lesson or exam, what is given, level
  * and seed, sees the task card it gives, and copies its link or shows its QR code. A class set
  * gives each group a seed of its own from the one seed, so neighbours have different values.
  */
-export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props) {
+function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, 'tab'>) {
   const t = useLearnT();
   const local = useLocalized();
   const [subjectId, setSubjectId] = useState(subjects[0]?.id ?? '');
@@ -102,8 +124,7 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
   };
 
   return (
-    <div className="learn-teacher">
-      <h1>{t('teacher.title')}</h1>
+    <>
       <p className="learn-muted">{t('teacher.intro')}</p>
       <div className="learn-teacher-grid">
         <form className="learn-teacher-form" onSubmit={(e) => e.preventDefault()}>
@@ -249,6 +270,6 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
         </section>
       </div>
       {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
-    </div>
+    </>
   );
 }
