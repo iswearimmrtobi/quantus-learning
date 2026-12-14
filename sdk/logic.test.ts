@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { columns, writeNumber, wordBits, bitsValue } from '@sdk/bits';
-import { and, canonicalDnf, cyclic, essentials, functionOf, implies, latex, minimalCover, nandForm, minimalForm, not, or, parse, primes, qmcRounds, randomFunction, tableOf, v, xor } from '@sdk/logic';
+import { and, canonicalDnf, cyclic, essentials, functionOf, implies, latex, minimalCover, multipliedOut, nandForm, minimalForm, not, or, parse, primes, qmcRounds, randomFunction, tableOf, v, xor } from '@sdk/logic';
 import { Random } from '@sdk/random';
 
 const [c, b, a] = ['c', 'b', 'a'].map(v);
@@ -37,6 +37,16 @@ describe('reading', () => {
 
   it('reads brackets, bars and indexed names', () => {
     expect(parse('\\overline{x_{1} + x_2} \\cdot \\left( 1 \\right)')).toEqual(and(not(or(v('x_1'), v('x_2'))), { op: 'const', value: true }));
+  });
+});
+
+describe('multiplying out', () => {
+  it('gives a DNF and a KNF of the same function, contradictions dropped', () => {
+    const e = parse('(c \\lor \\lnot b) \\land (b \\lor a) \\land \\overline{c \\land a}');
+    const inputs = ['c', 'b', 'a'];
+    expect(tableOf(multipliedOut(e), inputs)).toEqual(tableOf(e, inputs));
+    expect(tableOf(multipliedOut(e, 'knf'), inputs)).toEqual(tableOf(e, inputs));
+    expect(latex(multipliedOut(parse('(c \\lor b) \\land \\lnot c')))).toBe('b \\land \\lnot c');
   });
 });
 

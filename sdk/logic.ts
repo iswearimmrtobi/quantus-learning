@@ -473,6 +473,37 @@ export function negationsIn(e: Expr): Expr {
   return e.op === 'and' ? and(...of) : e.op === 'or' ? or(...of) : { op: e.op, of };
 }
 
+/**
+ * `e` multiplied out into a DNF (or, dually, a KNF): negations drawn in to the inputs, then the
+ * distributive law, then terms with an input and its negation dropped and repeated literals and
+ * terms taken once. Written as a learner would write it step by step, not minimised.
+ */
+export function multipliedOut(e: Expr, form: 'dnf' | 'knf' = 'dnf'): Expr {
+  type Literal = Expr;
+  const inner = form === 'dnf' ? 'and' : 'or';
+  // The terms of `x`: each a list of literals.
+  const terms = (x: Expr): Literal[][] => {
+    if (x.op === 'var' || x.op === 'const' || (x.op === 'not' && x.of.op === 'var')) return [[x]];
+    if (x.op === inner) return x.of.map(terms).reduce((acc, next) => acc.flatMap((a) => next.map((b) => [...a, ...b])), [[]] as Literal[][]);
+    if (x.op === (form === 'dnf' ? 'or' : 'and')) return x.of.flatMap(terms);
+    throw new Error(`Cannot multiply out ${x.op}.`);
+  };
+  const key = (l: Literal) => latex(l);
+  const seen = new Set<string>();
+  const kept: Expr[] = [];
+  for (const term of terms(negationsIn(e))) {
+    const literals = term.filter((l, k) => term.findIndex((m) => key(m) === key(l)) === k);
+    const names = new Set(literals.map((l) => (l.op === 'not' ? `!${key(l.of)}` : key(l))));
+    if ([...names].some((n) => !n.startsWith('!') && names.has(`!${n}`))) continue;
+    const written = (form === 'dnf' ? and : or)(...literals);
+    if (seen.has(key(written))) continue;
+    seen.add(key(written));
+    kept.push(written);
+  }
+  if (!kept.length) return constant(form === 'knf');
+  return (form === 'dnf' ? or : and)(...kept);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Random functions and expressions.
 
