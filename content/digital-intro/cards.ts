@@ -349,3 +349,19 @@ export const MINTERMS: InfoCard = {
   ],
   formula: 'm_5 = c \\land \\lnot b \\land a',
 };
+
+export const MAXTERMS: InfoCard = {
+  id: 'maxterms',
+  title: { en: 'Maxterms and the canonical KNF', de: 'Maxterme und die kanonische KNF' },
+  body: [
+    {
+      en: 'A maxterm is an OR of all inputs, each plain or negated, that is 0 in exactly one row: in row 5 ($c = 1, b = 0, a = 1$) it is $\\lnot c \\lor b \\lor \\lnot a$. An input that is 1 in the row comes negated, so that every part of the OR is 0.',
+      de: 'Ein Maxterm ist ein ODER aller Eingänge, jeder normal oder negiert, das in genau einer Zeile 0 ist: in Zeile 5 ($c = 1, b = 0, a = 1$) ist es $\\lnot c \\lor b \\lor \\lnot a$. Ein Eingang, der in der Zeile 1 ist, kommt negiert, damit jeder Teil des ODER 0 ist.',
+    },
+    {
+      en: 'The canonical KNF (KKNF) is the AND of the maxterms of all rows where the function is 0: each one switches it off in its row. Short: $f = \\prod M(0, 3, 5)$.',
+      de: 'Die kanonische KNF (KKNF) ist das UND der Maxterme aller Zeilen, in denen die Funktion 0 ist: Jeder schaltet sie in seiner Zeile aus. Kurz: $f = \\prod M(0, 3, 5)$.',
+    },
+  ],
+  formula: 'M_5 = \\lnot c \\lor b \\lor \\lnot a',
+};

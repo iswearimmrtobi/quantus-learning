@@ -394,9 +394,9 @@ on a phone a choice of three circuits.
 - [x] 11.32 D23 Konjunktive Normalform
   - [x] Scenarios: random expressions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.33 D24 Kanonische KNF und Maxterme
-  - [ ] Scenarios: the stop conditions of a machine
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.33 D24 Kanonische KNF und Maxterme
+  - [x] Scenarios: the stop conditions of a machine
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.34 D25 KDNF ↔ KKNF
   - [ ] Scenarios: random functions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
