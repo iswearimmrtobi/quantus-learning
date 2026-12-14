@@ -612,6 +612,29 @@ body {
   align-items: center;
   font-weight: 600;
 }
+/*
+ * "Neue Aufgabe" after the first of the rest (Gegeben, Übung/Prüfung); on a phone the rest is the
+ * "⋯" menu's and "Neue Aufgabe" only its symbol.
+ */
+.learn-more {
+  display: contents;
+}
+.learn-more > * {
+  order: 2;
+}
+.learn-more > :first-child {
+  order: 0;
+}
+.learn-new {
+  order: 1;
+}
+.learn-more-toggle {
+  order: 3;
+}
+.learn-new-icon,
+.learn-more-toggle {
+  display: none;
+}
 /* A variant's label can be long; the select stays within the page and cuts it off. */
 .learn-given select {
   max-width: clamp(10rem, 22vw, 26rem);
@@ -1256,6 +1279,72 @@ body {
  */
 .learn-circuit .schematic-editor.without-palette {
   grid-template-rows: minmax(0, 1fr);
+}
+
+/* On a phone the header keeps to one row: the title cut off, "Neue Aufgabe" as ↻, the rest under "⋯". */
+@media (max-width: 600px) {
+  .learn-sheet-header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 6px 12px;
+  }
+  .learn-sheet-header > div:first-child {
+    flex: 1 1 auto;
+  }
+  .learn-sheet-header h1 {
+    font-size: 20px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .learn-sheet-header .learn-controls {
+    flex: none;
+    position: relative;
+    overflow: visible;
+  }
+  .learn-app .learn-sheet-header :is(.learn-new, .learn-more-toggle) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 44px;
+    padding: 4px 10px;
+    font-size: 20px;
+  }
+  .learn-new-text {
+    display: none;
+  }
+  .learn-new-icon {
+    display: inline;
+  }
+  .learn-more {
+    display: none;
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 30;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: max-content;
+    min-width: 240px;
+    max-width: calc(100vw - 24px);
+    padding: 10px;
+    background: var(--learn-paper);
+    border: 1px solid var(--learn-line);
+    border-radius: var(--learn-radius);
+    box-shadow: 0 8px 24px color-mix(in srgb, #000 20%, transparent);
+  }
+  .learn-more.open {
+    display: flex;
+  }
+  .learn-more .learn-given {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .learn-more .learn-given select {
+    max-width: none;
+  }
 }
 
 /* On a phone the top bar keeps to the width of the screen. */

@@ -10,6 +10,7 @@ import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
+import { SheetControls } from './SheetControls';
 import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
@@ -85,7 +86,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           <h1>{local(exam.title)}</h1>
           <p className="learn-muted">{t('exam.intro')} {t(examMode ? 'exam.exam.note' : 'exam.practice.note')}</p>
         </div>
-        <div className="learn-controls">
+        <SheetControls onNew={onNew}>
           <div className="learn-segmented" role="group" aria-label={t('exam.mode')}>
             <button aria-pressed={!examMode} onClick={() => onExamMode(false)}>
               {t('exam.practice')}
@@ -94,16 +95,13 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
               {t('exam.exam')}
             </button>
           </div>
-          <button className="learn-primary" onClick={onNew}>
-            {t('newTask')}
-          </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
           {debug && (
             <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(subject.id, examId, seed, p.letter)))}>
               Test: reset exam
             </button>
           )}
-        </div>
+        </SheetControls>
       </header>
       <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
         {exam.parts.map((p, k) => (

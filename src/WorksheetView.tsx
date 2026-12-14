@@ -11,6 +11,7 @@ import { Rich } from './Rich';
 import { routeHash, type Task } from './route';
 import { SheetEndDialog } from './SheetEndDialog';
 import { ShareLink } from './ShareLink';
+import { SheetControls } from './SheetControls';
 import { WelcomeDialog } from './WelcomeDialog';
 import { SpotlightOverlay } from './SpotlightOverlay';
 import { StationCard } from './StationCard';
@@ -293,7 +294,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             <h1>{local(worksheet.title)}</h1>
             <p className="learn-muted">{local(worksheet.intro)}</p>
           </div>
-          <div className="learn-controls">
+          <SheetControls onNew={onNew}>
             <label className="learn-given">
               {t('given')}
               <select value={given ?? ''} onChange={(e) => onGiven(e.target.value || null)} disabled={variants.length < 2}>
@@ -308,12 +309,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 ))}
               </select>
             </label>
-            <button className="learn-primary" onClick={onNew}>
-              {t('newTask')}
-            </button>
             {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
             <button onClick={() => setSharing(true)}>{t('share')}</button>
-          </div>
+          </SheetControls>
         </header>
       )}
       <div className={circuit.figure || logicFigure ? 'learn-columns' : 'learn-columns no-figure'}>
