@@ -116,3 +116,6 @@ export function orderStation(random: Random, o: OrderSpec): Station {
   if (!outOfPlace(check, check.start).length) check.start = [...check.start.slice(1), check.start[0]];
   return { ...rest, kind: 'A23', check, hints: hints(...help) };
 }
+
+/** `x`, `y`, `z` of a LaTeX shape replaced by `names` (the inputs drawn), LaTeX commands left alone. */
+export const substitute = (latex: string, names: string[]) => latex.replace(/(?<![\\a-zA-Z])([xyz])(?![a-zA-Z])/g, (_, x: string) => names['xyz'.indexOf(x)]);

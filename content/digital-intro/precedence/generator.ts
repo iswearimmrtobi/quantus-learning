@@ -3,7 +3,7 @@ import { bits, evaluate, functionOf, parse, rowValues } from '@sdk/logic';
 import { defineGenerator, type Sheet } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { OPERATORS, PRECEDENCE } from '../cards';
-import { ANY, choiceStation, INTRO, t, VARS3 } from '../common';
+import { ANY, choiceStation, INTRO, substitute, t, VARS3 } from '../common';
 import SCENARIOS, { type Scenario } from './scenarios';
 
 /**
@@ -12,8 +12,7 @@ import SCENARIOS, { type Scenario } from './scenarios';
  * written with the brackets it needs.
  */
 
-/** `x`, `y`, `z` of a shape replaced by the inputs drawn. */
-const put = (latex: string, names: string[]) => latex.replace(/(?<![\\a-zA-Z])([xyz])(?![a-zA-Z])/g, (_, x: string) => names['xyz'.indexOf(x)]);
+const put = substitute;
 
 /** One input setting, as `c = 1, b = 0, a = 1`. */
 const setting = (row: number) => VARS3.map((x, k) => `${x} = ${bits(row, 3)[k]}`).join(',\\ ');

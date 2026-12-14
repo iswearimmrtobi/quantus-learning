@@ -269,3 +269,19 @@ export const ROW_INDEX: InfoCard = {
   ],
   formula: 'c = 1,\\ b = 0,\\ a = 1:\\ 101_2 = 5',
 };
+
+export const LAWS: InfoCard = {
+  id: 'laws',
+  title: { en: 'Laws of Boolean algebra', de: 'Gesetze der Schaltalgebra' },
+  body: [
+    {
+      en: 'Commutative: $x \\land y = y \\land x$. Associative: $(x \\land y) \\land z = x \\land (y \\land z)$. Distributive: $x \\land (y \\lor z) = (x \\land y) \\lor (x \\land z)$ and $x \\lor (y \\land z) = (x \\lor y) \\land (x \\lor z)$. Each holds with AND and OR swapped.',
+      de: 'Kommutativ: $x \\land y = y \\land x$. Assoziativ: $(x \\land y) \\land z = x \\land (y \\land z)$. Distributiv: $x \\land (y \\lor z) = (x \\land y) \\lor (x \\land z)$ und $x \\lor (y \\land z) = (x \\lor y) \\land (x \\lor z)$. Jedes gilt auch mit UND und ODER vertauscht.',
+    },
+    {
+      en: 'Absorption: $x \\lor (x \\land y) = x$, $x \\land (x \\lor y) = x$. Complement: $x \\land \\lnot x = 0$, $x \\lor \\lnot x = 1$. De Morgan: $\\overline{x \\land y} = \\lnot x \\lor \\lnot y$, $\\overline{x \\lor y} = \\lnot x \\land \\lnot y$.',
+      de: 'Absorption: $x \\lor (x \\land y) = x$, $x \\land (x \\lor y) = x$. Komplement: $x \\land \\lnot x = 0$, $x \\lor \\lnot x = 1$. De Morgan: $\\overline{x \\land y} = \\lnot x \\lor \\lnot y$, $\\overline{x \\lor y} = \\lnot x \\land \\lnot y$.',
+    },
+  ],
+  formula: 'x \\lor (x \\land y) = x',
+};
