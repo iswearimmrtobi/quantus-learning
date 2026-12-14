@@ -403,9 +403,9 @@ on a phone a choice of three circuits.
 - [x] 11.35 D26 Das KV-Diagramm
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.36 D27 Minimale DNF im KV-Diagramm
-  - [ ] Scenarios: a seven-segment segment, a vending machine
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.36 D27 Minimale DNF im KV-Diagramm
+  - [x] Scenarios: a seven-segment segment, a vending machine
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.37 D28 Minimale KNF im KV-Diagramm
   - [ ] Scenarios: random functions, a greenhouse
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

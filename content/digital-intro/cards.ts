@@ -365,3 +365,19 @@ export const MAXTERMS: InfoCard = {
   ],
   formula: 'M_5 = \\lnot c \\lor b \\lor \\lnot a',
 };
+
+export const KV_BLOCKS: InfoCard = {
+  id: 'kv-blocks',
+  title: { en: 'Blocks in the KV map', de: 'Blöcke im KV-Diagramm' },
+  body: [
+    {
+      en: 'A block is a rectangle of 1, 2, 4, 8 … cells, around the edges too. Inside it some inputs change; they drop out. The inputs that stay the same make the block’s product (for a DNF, over 1s) or its sum (for a KNF, over 0s, each input negated where it is 1).',
+      de: 'Ein Block ist ein Rechteck aus 1, 2, 4, 8 … Zellen, auch über die Ränder. In ihm ändern sich manche Eingänge; sie fallen weg. Die Eingänge, die gleich bleiben, bilden das Produkt des Blocks (für eine DNF, über 1en) oder seine Summe (für eine KNF, über 0en, jeder Eingang negiert, wo er 1 ist).',
+    },
+    {
+      en: 'For a minimal form, take blocks as large as possible, and as few as cover all the cells. Blocks may overlap.',
+      de: 'Für eine minimale Form nimm möglichst große Blöcke und so wenige, wie alle Zellen abdecken. Blöcke dürfen sich überlappen.',
+    },
+  ],
+  formula: 'c \\land b \\land a \\lor c \\land b \\land \\lnot a = c \\land b',
+};
