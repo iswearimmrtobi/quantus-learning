@@ -10,7 +10,7 @@ export interface ViewHandle {
   zoomBy(factor: number): void;
 }
 
-const ZOOM_MAX = 2.2;
+export const ZOOM_MAX = 2.2;
 /** How far past the world's edge the middle of the view may go, as a share of the view's width and height. */
 const OVERSHOOT = { x: 0.35, y: 0.2 };
 /** How many pixels a press may move and still be a click, not a drag. */

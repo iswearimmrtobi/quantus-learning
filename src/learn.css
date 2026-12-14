@@ -2540,6 +2540,17 @@ details.learn-introduction > * + * {
   position: absolute;
   overflow: visible;
 }
+/* The world's still art, live or baked into tiles; its colour tells the bake which theme it is in. */
+.learn-world-still {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  color: light-dark(#000, #fff);
+}
+.learn-world-still canvas {
+  position: absolute;
+}
 /* The places, castles, token and cards: what keeps its size as the map zooms. */
 .learn-world-marks {
   position: absolute;
