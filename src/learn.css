@@ -2966,7 +2966,9 @@ details.learn-introduction > * + * {
 .learn-is-moving .learn-w-flow,
 .learn-is-moving .learn-w-cloud circle,
 .learn-is-moving .learn-w-banner,
-.learn-is-moving .learn-w-sails {
+.learn-is-moving .learn-w-sails,
+.learn-is-moving .learn-world-pin,
+.learn-is-moving .learn-world-token span {
   animation-play-state: paused;
 }
 @keyframes learn-w-drift {
