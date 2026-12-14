@@ -89,6 +89,15 @@ export function makeTable(random: Random): Worksheet {
     ],
     further: [],
     cards: [TRUTH_TABLE],
+    spotlights: {
+      table: [
+        { place: 'input', text: { en: 'Tap a cell to step it through 0, 1 and –.', de: 'Tippe eine Zelle an, um sie durch 0, 1 und – zu schalten.' } },
+        { place: 'check', text: { en: 'Every row filled: check it here.', de: 'Jede Zeile ausgefüllt: Prüfe sie hier.' } },
+      ],
+      between: [
+        { place: 'input', text: { en: 'A column between the inputs and the output, filled the same way.', de: 'Eine Spalte zwischen Eingängen und Ausgang, genauso ausgefüllt.' } },
+      ],
+    },
   };
 }
 

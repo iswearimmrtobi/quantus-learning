@@ -97,6 +97,14 @@ export function makeNumbers(random: Random): Worksheet {
     ],
     further: [],
     cards: [BASES],
+    spotlights: {
+      binary: [
+        { place: 'input', text: { en: 'One digit per box, the most significant on the left.', de: 'Eine Ziffer je Feld, die höchstwertige links.' } },
+      ],
+      sum: [
+        { place: 'input', text: { en: 'One bit per box, the carry above.', de: 'Ein Bit je Feld, den Übertrag darüber.' } },
+      ],
+    },
   };
 }
 

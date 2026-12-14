@@ -55,6 +55,11 @@ export function makeGates(random: Random): Worksheet {
     ],
     further: [],
     cards: [GATES],
+    spotlights: {
+      gates: [
+        { place: 'input', text: { en: 'Take a gate from the palette, place it, and wire its inputs and output.', de: 'Nimm ein Gatter aus der Palette, setz es ab und verbinde seine Ein- und Ausgänge.' } },
+      ],
+    },
   };
 }
 

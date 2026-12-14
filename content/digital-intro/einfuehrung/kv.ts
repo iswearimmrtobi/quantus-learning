@@ -76,6 +76,14 @@ export function makeKv(random: Random): Worksheet {
     ],
     further: [],
     cards: [KV_MAP],
+    spotlights: {
+      fill: [
+        { place: 'input', text: { en: 'Tap a cell to step it through 1, 0 and –.', de: 'Tippe eine Zelle an, um sie durch 1, 0 und – zu schalten.' } },
+      ],
+      blocks: [
+        { place: 'input', text: { en: 'Drag over the cells of a block; a click on a block takes it away.', de: 'Zieh über die Zellen eines Blocks; ein Klick auf einen Block nimmt ihn weg.' } },
+      ],
+    },
   };
 }
 
