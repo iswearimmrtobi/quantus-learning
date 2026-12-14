@@ -3605,3 +3605,38 @@ details.learn-introduction > * + * {
 .learn-terms li.wrong math-field {
   border-color: var(--learn-red);
 }
+.learn-qmc {
+  display: grid;
+  gap: 10px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.learn-qmc section {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.learn-qmc section.wrong h4 {
+  color: var(--learn-red);
+}
+.learn-qmc h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.learn-qmc th {
+  font-weight: 400;
+  color: var(--learn-muted);
+  font-size: 13px;
+  text-align: left;
+}
+.learn-qmc input.group {
+  width: 3em;
+}
+.learn-qmc input.pattern {
+  font-family: ui-monospace, monospace;
+  letter-spacing: 0.12em;
+}
+.learn-qmc tr.wrong input {
+  border-color: var(--learn-red);
+}

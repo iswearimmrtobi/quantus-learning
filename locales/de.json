@@ -507,6 +507,18 @@
     "logic.terms.missing.one": "Es fehlt noch ein Term.",
     "logic.terms.uncovered": "Noch nicht abgedeckt: Zeilen {rows}.",
     "logic.terms.add": "Weiterer Term",
-    "logic.terms.remove": "Term {n} entfernen"
+    "logic.terms.remove": "Term {n} entfernen",
+    "logic.qmc.extra": "Runde {round}: {patterns} gehört nicht hinein.",
+    "logic.qmc.missing": "Runde {round}: Es fehlen noch {n} Terme.",
+    "logic.qmc.missing.one": "Runde {round}: Es fehlt noch ein Term.",
+    "logic.qmc.groups": "Runde {round}: {patterns} steht in der falschen Gruppe; die Gruppe ist seine Anzahl an 1en.",
+    "logic.qmc.ticks": "Runde {round}: Prüf die Haken bei {patterns}: Ein Term wird abgehakt, wenn er mit einem anderen zusammengefasst wurde.",
+    "logic.qmc.round": "Runde {round}",
+    "logic.qmc.group": "Gruppe",
+    "logic.qmc.pattern": "Term",
+    "logic.qmc.ticked": "Zusammengefasst",
+    "logic.qmc.addLine": "Weiterer Term",
+    "logic.qmc.addRound": "Nächste Runde",
+    "logic.qmc.how": "Schreib jeden Term als Muster, höchstwertige Variable zuerst: 1, 0 oder -, wo die Variable weggefallen ist."
   }
 }

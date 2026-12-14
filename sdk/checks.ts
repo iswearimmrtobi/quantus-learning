@@ -356,6 +356,11 @@ export interface CheckTypes {
    * essential ones, or a cover of prime implicants; checked by Quantus term by term.
    */
   terms: { function: LogicFunction; form: 'dnf' | 'knf'; asked: 'implicants' | 'primes' | 'essentials' | 'cover' };
+  /**
+   * A33: the Quine–McCluskey table over the 1s and don't cares, round by round: each term's
+   * pattern (`1-0`) in its group and whether it combined; checked by Quantus round by round.
+   */
+  qmcTable: { function: LogicFunction };
 }
 
 /** The type of a check: a station kind of the registry. */

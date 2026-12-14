@@ -9,6 +9,7 @@ import { useLearnT } from '../../texts';
 import type { InputProps } from '../registry';
 import { cellKey, columnValues, hasDontCares, nextBit, OUTPUT, outputName, rowBits, rowCount } from './common';
 import { kmapOf, readBlock } from './kv';
+import { readLine, writeLine, type TableLine } from './qmc';
 
 /** The keys the last check found wrong. */
 const wrongOf = (verdict: InputProps['verdict']) => (verdict?.kind === 'logic' ? verdict.wrong : []);
@@ -294,5 +295,79 @@ export function TermsInput({ answer: terms, onAnswer, disabled, placeholder, ver
         </li>
       )}
     </ol>
+  );
+}
+
+/** A33: the table round by round, each term with its group, its pattern and its tick. */
+export function QmcTableInput({ check, answer: lines, onAnswer, disabled, verdict }: InputProps<'qmcTable', string[]>) {
+  const t = useLearnT();
+  const wrong = wrongOf(verdict);
+  const read = lines.map(readLine);
+  const roundCount = Math.max(1, ...read.map((l) => l.round + 1));
+  const set = (k: number, change: Partial<TableLine>) => onAnswer(lines.map((l, o) => (o === k ? writeLine({ ...read[o], ...change }) : l)));
+  const add = (round: number) => onAnswer([...lines, writeLine({ round, group: '', pattern: '', ticked: false })]);
+  const width = check.function.inputs.length;
+  return (
+    <div className="learn-qmc">
+      <small className="learn-muted">{t('logic.qmc.how')}</small>
+      {Array.from({ length: roundCount }, (_, round) => (
+        <section key={round} className={wrong.includes(`round:${round}`) ? 'wrong' : undefined}>
+          <h4>{t('logic.qmc.round', { round: String(round + 1) })}</h4>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t('logic.qmc.group')}</th>
+                <th scope="col">{t('logic.qmc.pattern')}</th>
+                <th scope="col">✓</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {read.map((line, k) =>
+                line.round !== round ? null : (
+                  <tr key={k} className={wrong.includes(String(k)) ? 'wrong' : undefined}>
+                    <td>
+                      <input className="group" aria-label={t('logic.qmc.group')} inputMode="numeric" value={line.group} disabled={disabled} onChange={(e) => set(k, { group: e.target.value.replace(/\D/g, '') })} />
+                    </td>
+                    <td>
+                      <input
+                        className="pattern"
+                        aria-label={t('logic.qmc.pattern')}
+                        value={line.pattern}
+                        maxLength={width}
+                        size={width + 1}
+                        disabled={disabled}
+                        spellCheck={false}
+                        onChange={(e) => set(k, { pattern: e.target.value.replace(/[–—_]/g, '-').replace(/[^01-]/g, '') })}
+                      />
+                    </td>
+                    <td>
+                      <input type="checkbox" aria-label={t('logic.qmc.ticked')} checked={line.ticked} disabled={disabled} onChange={(e) => set(k, { ticked: e.target.checked })} />
+                    </td>
+                    <td>
+                      {!disabled && (
+                        <button type="button" aria-label={t('logic.terms.remove', { n: line.pattern })} onClick={() => onAnswer(lines.filter((_, o) => o !== k))}>
+                          ✕
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ),
+              )}
+            </tbody>
+          </table>
+          {!disabled && (
+            <button type="button" onClick={() => add(round)}>
+              + {t('logic.qmc.addLine')}
+            </button>
+          )}
+        </section>
+      ))}
+      {!disabled && (
+        <button type="button" onClick={() => add(roundCount)}>
+          + {t('logic.qmc.addRound')}
+        </button>
+      )}
+    </div>
   );
 }

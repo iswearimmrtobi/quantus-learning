@@ -97,3 +97,24 @@ describe('A32 terms', () => {
     expect(await checkStation(wanted, ['b \\land a'], context)).toMatchObject({ kind: 'logic', key: 'terms.notEssential' });
   });
 });
+
+describe('A33 Quine–McCluskey table', () => {
+  /** c, b, a: the minterms 1, 3, 6, 7. */
+  const f: LogicFunction = { inputs: ['c', 'b', 'a'], values: ['0', '1', '0', '1', '0', '0', '1', '1'] };
+  const wanted: Check<'qmcTable'> = { type: 'qmcTable', function: f };
+
+  it('takes the engine table, group, pattern and tick', async () => {
+    const right = (await rightAnswer(wanted, context, 'en')) as string[];
+    expect(right).toContain('0|1|001|1');
+    expect(right).toContain('1|1|0-1|0');
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+  });
+
+  it('names a wrong tick, a wrong group and a term too many', async () => {
+    const right = (await rightAnswer(wanted, context, 'en')) as string[];
+    const at = right.indexOf('0|1|001|1');
+    expect(await checkStation(wanted, right.map((l, k) => (k === at ? '0|1|001|0' : l)), context)).toMatchObject({ kind: 'logic', key: 'qmc.ticks', wrong: [String(at)] });
+    expect(await checkStation(wanted, right.map((l, k) => (k === at ? '0|2|001|1' : l)), context)).toMatchObject({ kind: 'logic', key: 'qmc.groups' });
+    expect(await checkStation(wanted, [...right, '0|1|100|0'], context)).toMatchObject({ kind: 'logic', key: 'qmc.extra' });
+  });
+});

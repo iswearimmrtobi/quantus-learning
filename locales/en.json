@@ -507,6 +507,18 @@
     "logic.terms.missing.one": "One term is still missing.",
     "logic.terms.uncovered": "Not covered yet: rows {rows}.",
     "logic.terms.add": "Another term",
-    "logic.terms.remove": "Remove term {n}"
+    "logic.terms.remove": "Remove term {n}",
+    "logic.qmc.extra": "Round {round}: {patterns} does not belong in it.",
+    "logic.qmc.missing": "Round {round}: {n} terms are still missing.",
+    "logic.qmc.missing.one": "Round {round}: one term is still missing.",
+    "logic.qmc.groups": "Round {round}: {patterns} is in the wrong group; the group is its number of 1s.",
+    "logic.qmc.ticks": "Round {round}: check the ticks of {patterns}: a term is ticked if it was combined with another one.",
+    "logic.qmc.round": "Round {round}",
+    "logic.qmc.group": "Group",
+    "logic.qmc.pattern": "Term",
+    "logic.qmc.ticked": "Combined",
+    "logic.qmc.addLine": "Another term",
+    "logic.qmc.addRound": "Next round",
+    "logic.qmc.how": "Write each term as its pattern, most significant variable first: 1, 0, or - where the variable has been combined away."
   }
 }

@@ -311,7 +311,7 @@ on a phone a choice of three circuits.
   - [x] A31 Logic expression: an expression or a list of minterms or maxterms, of a form asked
         (any, DNF, KNF, canonical, minimal, NAND-only, NOR-only)
   - [x] A32 Terms: implicants, prime implicants, essential ones, a cover
-  - [ ] A33 Quine–McCluskey table: the groups, the terms combined, the ticks
+  - [x] A33 Quine–McCluskey table: the groups, the terms combined, the ticks
   - [ ] A34 Build the gate circuit: a palette of gates, a limit of gates or levels; a choice on phones
   - [ ] A35 Bit row: carries, result bits and the flags c and v
 - [ ] 11.6 The logic figure: a gate circuit (read-only, the switches to try), a truth table or a
