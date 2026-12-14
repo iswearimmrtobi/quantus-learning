@@ -8,7 +8,8 @@ import { useLearnT, useLocalized } from './texts';
 import { AnswerKeyView } from './teacher/AnswerKeyView';
 import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
 import { QrCode } from './teacher/QrCode';
-import { drawExam, drawLesson } from './teacher/task';
+import { classSeeds, MAX_GROUPS } from './teacher/classSet';
+import { drawExam, drawLesson, type Drawn } from './teacher/task';
 import { TaskCard } from './teacher/TaskCard';
 
 interface Props {
@@ -18,6 +19,14 @@ interface Props {
   level: Level;
   /** The test tools are on: a lesson links its seed gallery. */
   debug?: boolean;
+}
+
+/** A task the page links: the only one, or a group's of a class set. */
+interface Group {
+  /** The group's label in a class set, `A`, `B` … */
+  group?: string;
+  drawn: Drawn;
+  link: string;
 }
 
 /** A lesson or an exam of the subject, as the task select names it: `lesson:<id>` or `exam:<id>`. */
@@ -31,7 +40,8 @@ const firstTask = (subject: Subject | undefined): Choice | '' => {
 
 /**
  * "Für Lehrkräfte" (`#/teacher`): a teacher picks subject, lesson or exam, what is given, level
- * and seed, sees the task card it gives, and copies its link or shows its QR code.
+ * and seed, sees the task card it gives, and copies its link or shows its QR code. A class set
+ * gives each group a seed of its own from the one seed, so neighbours have different values.
  */
 export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props) {
   const t = useLearnT();
@@ -47,6 +57,12 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
   const [showKey, setShowKey] = useState(false);
   const [printWhat, setPrintWhat] = useState<PrintWhat>('both');
   const [printing, setPrinting] = useState(false);
+  const [classSet, setClassSet] = useState(false);
+  const [count, setCount] = useState(4);
+  const [sameGiven, setSameGiven] = useState(true);
+  const [groupIndex, setGroupIndex] = useState(0);
+  /** Copying every link has no field to select if the clipboard refuses: each group's link stays below. */
+  const [copiedAll, copyAll] = useCopy(useRef<HTMLInputElement>(null));
 
   const [kind, id] = choice ? (choice.split(/:(.*)/s, 2) as ['lesson' | 'exam', string]) : [undefined, ''];
   const lesson = kind === 'lesson' && subject ? lessonsOf(subject).find((w) => w.id === id) : undefined;
@@ -55,16 +71,25 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
 
   /** The variant chosen; without one, the link leaves it to the seed, which draws it first (`sheetOf`). */
   const chosen = lesson?.given.some((v) => v.id === given) ? given : undefined;
-  /** The task the link gives. */
-  const drawn = useMemo(() => {
-    if (!cleanSeed) return undefined;
-    if (lesson) return drawLesson(lesson, cleanSeed, chosen);
-    if (examGenerator) return drawExam(examGenerator, cleanSeed);
-    return undefined;
-  }, [lesson, examGenerator, cleanSeed, chosen]);
-
-  const route: Task | undefined = subject && kind && drawn ? { kind, subject: subject.id, id, seed: cleanSeed, given: chosen } : undefined;
-  const link = route ? teacherLink(location.origin + location.pathname, route, level) : '';
+  /**
+   * The tasks the page links: the one, or a group's each. A class set where the seed draws the
+   * variant gives every group the one group A draws, unless the teacher lets each seed draw its own.
+   */
+  const groups = useMemo((): Group[] => {
+    if (!cleanSeed || !subject || !kind || (!lesson && !examGenerator)) return [];
+    const seeds = classSet ? classSeeds(cleanSeed, count) : [{ group: undefined, seed: cleanSeed }];
+    const fixed = lesson && lesson.given.length >= 2 && classSet && sameGiven && !chosen ? drawLesson(lesson, seeds[0].seed).given : chosen;
+    return seeds.map(({ group, seed: own }) => {
+      const drawn = lesson ? drawLesson(lesson, own, fixed) : drawExam(examGenerator!, own);
+      const route: Task = { kind, subject: subject.id, id, seed: own, given: lesson ? fixed : undefined };
+      return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level) };
+    });
+  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level]);
+  const shown = groups[Math.min(groupIndex, groups.length - 1)] as Group | undefined;
+  const drawn = shown?.drawn;
+  const link = shown?.link ?? '';
+  /** Every group's link on a line of its own, `A: …`, for a mail or a course page. */
+  const allLinks = groups.map((g) => `${g.group}: ${g.link}`).join('\n');
 
   const pickSubject = (next: string) => {
     setSubjectId(next);
@@ -146,6 +171,27 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
             </span>
             <small className="learn-muted">{t('teacher.seed.hint')}</small>
           </label>
+          <fieldset className="learn-teacher-class">
+            <label className="learn-check">
+              <input type="checkbox" checked={classSet} onChange={(e) => setClassSet(e.target.checked)} />
+              {t('teacher.classSet')}
+            </label>
+            {classSet && (
+              <>
+                <label>
+                  {t('teacher.classSet.count')}
+                  <input type="number" min={2} max={MAX_GROUPS} value={count} onChange={(e) => setCount(Number(e.target.value))} />
+                </label>
+                {lesson && lesson.given.length >= 2 && !chosen && (
+                  <label className="learn-check">
+                    <input type="checkbox" checked={sameGiven} onChange={(e) => setSameGiven(e.target.checked)} />
+                    {t('teacher.classSet.sameGiven')}
+                  </label>
+                )}
+              </>
+            )}
+            <small className="learn-muted">{t('teacher.classSet.hint')}</small>
+          </fieldset>
           {debug && lesson && subject && (
             <a className="learn-teacher-gallery" href={routeHash({ kind: 'gallery', subject: subject.id, id: lesson.id })}>
               {t('teacher.gallery')}
@@ -155,7 +201,19 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
 
         <section className="learn-teacher-result" aria-live="polite">
           <h2>{t('teacher.preview')}</h2>
-          {drawn ? <TaskCard drawn={drawn} lesson={lesson} level={level} /> : <p className="learn-muted">{t('teacher.noSeed')}</p>}
+          {classSet && groups.length > 0 && (
+            <div className="learn-row learn-teacher-groups" role="group" aria-label={t('teacher.classSet')}>
+              {groups.map((g, index) => (
+                <button key={g.group} type="button" aria-pressed={g === shown} onClick={() => setGroupIndex(index)}>
+                  {g.group}
+                </button>
+              ))}
+              <button type="button" onClick={() => void copyAll(allLinks)}>
+                {copiedAll ? t('protocol.copied') : t('teacher.classSet.copyAll')}
+              </button>
+            </div>
+          )}
+          {drawn ? <TaskCard drawn={drawn} lesson={lesson} level={level} group={shown?.group} /> : <p className="learn-muted">{t('teacher.noSeed')}</p>}
           {link && (
             <>
               <input ref={field} className="learn-share-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t('share.link')} />
@@ -185,14 +243,12 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
                   {t('teacher.print')}
                 </button>
               </div>
-              {showKey && <AnswerKeyView drawn={drawn} level={level} />}
+              {showKey && <AnswerKeyView drawn={drawn} level={level} group={shown?.group} />}
             </>
           )}
         </section>
       </div>
-      {printing && drawn && link && (
-        <PrintSheets sheets={[{ drawn, link }]} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />
-      )}
+      {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
     </div>
   );
 }

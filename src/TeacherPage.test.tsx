@@ -145,4 +145,39 @@ describe('the teacher\'s page', () => {
     expect(document.body.classList).not.toContain('learn-printing');
     print.mockRestore();
   });
+
+  it('gives each group of a class set its own seed and link, with the same variant unless each draws its own', () => {
+    show();
+    const lesson = ELECTRICAL.worksheets.find((w) => w.given.length > 2)!;
+    change(select(1), `lesson:${lesson.id}`);
+    change(seedField(), '9a');
+    act(() => host.querySelector<HTMLInputElement>('.learn-teacher-class input[type=checkbox]')!.click());
+    change(host.querySelector<HTMLInputElement>('.learn-teacher-class input[type=number]')!, '3');
+    const chips = () => [...host.querySelectorAll<HTMLButtonElement>('.learn-teacher-groups button[aria-pressed]')];
+    expect(chips().map((b) => b.textContent)).toEqual(['A', 'B', 'C']);
+    expect(task()).toMatchObject({ seed: '9a-A', given: sheetOf(lesson, '9a-A').given });
+    act(() => chips()[2].click());
+    expect(task()).toMatchObject({ seed: '9a-C', given: sheetOf(lesson, '9a-A').given });
+    expect(host.querySelector('.learn-teacher-preview .learn-teacher-group')!.textContent).toBe('Group C');
+    // Each seed draws its own variant: the link leaves it to the seed.
+    const boxes = host.querySelectorAll<HTMLInputElement>('.learn-teacher-class input[type=checkbox]');
+    act(() => boxes[1].click());
+    expect(task().given).toBeUndefined();
+  });
+
+  it('prints a page per group, then their keys', async () => {
+    let printed: string[] | null = null;
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      printed = [...document.querySelectorAll('.learn-print .learn-print-page .learn-teacher-group')].map((g) => g.textContent!);
+    });
+    show();
+    act(() => host.querySelector<HTMLInputElement>('.learn-teacher-class input[type=checkbox]')!.click());
+    change(host.querySelector<HTMLInputElement>('.learn-teacher-class input[type=number]')!, '2');
+    // A lesson with one variant names none in its links.
+    if (ELECTRICAL.worksheets[0].given.length === 1) expect(task().given).toBeUndefined();
+    act(() => button('Print').click());
+    await until(() => printed);
+    expect(printed).toEqual(['Group A', 'Group B', 'Group A', 'Group B']);
+    print.mockRestore();
+  });
 });
