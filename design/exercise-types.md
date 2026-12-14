@@ -268,6 +268,14 @@ its cable: currents with Kirchhoff (B10). a), b) and e) are one circuit that gro
 reel, loaded divider of a sensor), **Fahrrad** (dynamo, LED lights with series resistor, bridge
 for a speed sensor), **Smart Home** (gates for the alarm, number systems of the sensor values).
 
+The digital pack has three: **Wetterstation**: a frosty temperature byte in hex, a) in binary (D9),
+b) its two's complement value (D12), c) a calibration offset added in bits, with the overflow flag
+(D13). **Gewächshaus**: a controller rule in words, a) its table and minimal DNF (D36), b) built
+from NAND chips only (D20), c) its gate inputs (D36). **Zahlenschloss**: the digits of a code from
+a BCD keypad, a) the KV map with the six don't cares (D29), b) the prime implicants by
+Quine–McCluskey (D31), c) the essential ones and a minimal cover (D32). Each part works on the
+value or function of the one before.
+
 - **One circuit that grows**: a part that goes on with an earlier part's circuit starts its
   drawing (A27) from that part's drawing as the learner left it (or its right circuit, once its
   solution was seen); the learner changes what the new part changes. Its marks (arrows, junctions,
