@@ -129,3 +129,15 @@ export const PLACE_VALUES: InfoCard = {
   ],
   formula: '(2F)_{16} = 2 \\cdot 16 + 15 = 47',
 };
+
+export const DIVISION: InfoCard = {
+  id: 'division',
+  title: { en: 'The division method', de: 'Das Divisionsverfahren' },
+  body: [
+    {
+      en: 'To write a decimal number in base $B$, divide it by $B$ again and again, each time the quotient, until it is 0. The remainders are the digits, the first one the rightmost.',
+      de: 'Um eine Dezimalzahl zur Basis $B$ zu schreiben, teilst du sie immer wieder durch $B$, jedes Mal den Quotienten, bis er 0 ist. Die Reste sind die Ziffern, der erste die rechte.',
+    },
+  ],
+  formula: '13 : 2 = 6 \\text{ R } 1,\\ 6 : 2 = 3 \\text{ R } 0,\\ 3 : 2 = 1 \\text{ R } 1,\\ 1 : 2 = 0 \\text{ R } 1 \\Rightarrow (1101)_2',
+};

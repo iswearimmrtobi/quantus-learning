@@ -94,5 +94,13 @@
   "lesson/statements?seed=test&given=three": "0a7ee3ec9aa117",
   "lesson/statements?seed=test&given=two": "1216f94e20e621",
   "lesson/statements?seed=zz&given=three": "0867de46137dd7",
-  "lesson/statements?seed=zz&given=two": "03471db5f5fb91"
+  "lesson/statements?seed=zz&given=two": "03471db5f5fb91",
+  "lesson/to-base?seed=1&given=any": "10134a3671718c",
+  "lesson/to-base?seed=2&given=any": "0dc17098188802",
+  "lesson/to-base?seed=3&given=any": "10fc1b3a29ebc9",
+  "lesson/to-base?seed=a&given=any": "1d10d91b8bbcc9",
+  "lesson/to-base?seed=q7x2k1&given=any": "173fabe53d5081",
+  "lesson/to-base?seed=seed&given=any": "16df11183d69d7",
+  "lesson/to-base?seed=test&given=any": "0574a12d393c44",
+  "lesson/to-base?seed=zz&given=any": "013f6192deae9d"
 }
