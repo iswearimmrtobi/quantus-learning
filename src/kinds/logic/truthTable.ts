@@ -21,6 +21,14 @@ export const truthTableKind: StationKindDef<'truthTable', Record<string, string>
     return cellsVerdict(openCells(check).filter((key) => cells[key] !== right[key]));
   },
   rightAnswer: (check) => rightCells(check),
+  /** Guided (level 1): the output's even rows filled already, unless the lesson gives its own. */
+  forLevel(station, check, { view }) {
+    if (view.level > 1 || check.given) return station;
+    const given = Array.from({ length: 1 << check.function.inputs.length }, (_, row) => row)
+      .filter((row) => row % 2 === 0)
+      .map((row) => cellKey(OUTPUT, row));
+    return { ...station, check: { ...check, given } };
+  },
 };
 
 /** Every cell of the table as it is right. */

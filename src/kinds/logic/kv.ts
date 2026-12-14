@@ -24,6 +24,11 @@ export const kvFillKind: StationKindDef<'kvFill', Record<string, string>> = {
   ready: (check, cells) => openRows(check).every((row) => !!cells[row]),
   check: (check, cells) => cellsVerdict(openRows(check).filter((row) => cells[row] !== check.function.values[row]).map(String)),
   rightAnswer: (check) => Object.fromEntries(check.function.values.map((value, row) => [String(row), value])),
+  /** Guided (level 1): the even rows filled already, unless the lesson gives its own. */
+  forLevel(station, check, { view }) {
+    if (view.level > 1 || check.given) return station;
+    return { ...station, check: { ...check, given: check.function.values.map((_, row) => row).filter((row) => row % 2 === 0) } };
+  },
 };
 
 /** A block drawn, as it is kept: a dragged rectangle or the rows it covers, as JSON. */
