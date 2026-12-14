@@ -17,7 +17,12 @@ const literalsOf = (p: Pattern) => p.replace(/-/g, '').length;
 
 export function makeCost(random: Random): Sheet {
   let f = randomFunction(random, { inputs: VARS3, ones: [3, 5], name: 'f' });
-  for (let attempt = 0; attempt < 200 && (minimalCover(f).length < 2 || !minimalCover(f).some((p) => literalsOf(p) > 1)); attempt++) f = randomFunction(random, { inputs: VARS3, ones: [3, 5], name: 'f' });
+  // Two products or more, one of them an AND, and cheaper than the canonical DNF.
+  const fits = (g: typeof f) => {
+    const cover = minimalCover(g);
+    return cover.length > 1 && cover.some((p) => literalsOf(p) > 1) && gateInputs(cover.map(literalsOf)) < gateInputs(ones(g).map(() => 3));
+  };
+  for (let attempt = 0; attempt < 200 && !fits(f); attempt++) f = randomFunction(random, { inputs: VARS3, ones: [3, 5], name: 'f' });
   const rows = ones(f);
   const canonical = gateInputs(rows.map(() => 3));
   const cover = minimalCover(f);
