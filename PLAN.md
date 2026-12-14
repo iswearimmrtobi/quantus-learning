@@ -433,10 +433,10 @@ on a phone a choice of three circuits.
 - [x] 11.45 D36 Vom Text zur Schaltung
   - [x] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.46 Exams
-  - [ ] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
-  - [ ] Wetterstation: a temperature byte in hex, its two's complement value, an offset added
-  - [ ] Zahlenschloss: a BCD digit with don't cares, the KV map, Quine–McCluskey, the cover
+- [x] 11.46 Exams
+  - [x] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
+  - [x] Wetterstation: a temperature byte in hex, its two's complement value, an offset added
+  - [x] Zahlenschloss: a BCD digit with don't cares, the KV map, Quine–McCluskey, the cover
 - [ ] 11.47 Review of the whole subject (`review-lesson`) and a check that no course material
       was taken over
 - [ ] 11.48 Checked in the browser: every lesson at level 1 and 3, wide and phone-sized
