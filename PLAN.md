@@ -379,9 +379,9 @@ on a phone a choice of three circuits.
 - [x] 11.27 D18 Vereinfachen mit Gesetzen
   - [x] Scenarios: random expressions, a too complicated door interlock
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.28 D19 De Morgan und Negation
-  - [ ] Scenarios: random expressions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.28 D19 De Morgan und Negation
+  - [x] Scenarios: random expressions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.29 D20 Nur NAND, nur NOR
   - [ ] Scenarios: a board with only one chip type left
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

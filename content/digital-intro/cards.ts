@@ -285,3 +285,19 @@ export const LAWS: InfoCard = {
   ],
   formula: 'x \\lor (x \\land y) = x',
 };
+
+export const DE_MORGAN: InfoCard = {
+  id: 'de-morgan',
+  title: { en: 'De Morgan’s laws', de: 'Die Gesetze von De Morgan' },
+  body: [
+    {
+      en: 'A bar over an AND becomes an OR of the bars, a bar over an OR an AND of the bars: $\\overline{x \\land y} = \\lnot x \\lor \\lnot y$, $\\overline{x \\lor y} = \\lnot x \\land \\lnot y$.',
+      de: 'Ein Strich über einem UND wird zu einem ODER der Striche, ein Strich über einem ODER zu einem UND der Striche: $\\overline{x \\land y} = \\lnot x \\lor \\lnot y$, $\\overline{x \\lor y} = \\lnot x \\land \\lnot y$.',
+    },
+    {
+      en: 'To negate a whole expression, draw the bar in step by step: every AND becomes OR, every OR becomes AND, every input is negated, and two bars on one input cancel. Keep the brackets: what was a product becomes a sum in brackets.',
+      de: 'Um einen ganzen Ausdruck zu negieren, ziehst du den Strich Schritt für Schritt hinein: Jedes UND wird ODER, jedes ODER wird UND, jeder Eingang wird negiert, und zwei Striche auf einem Eingang heben sich auf. Behalt die Klammern: Was ein Produkt war, wird eine Summe in Klammern.',
+    },
+  ],
+  formula: '\\overline{c \\land b \\lor \\lnot a} = (\\lnot c \\lor \\lnot b) \\land a',
+};
