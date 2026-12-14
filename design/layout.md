@@ -68,8 +68,8 @@ On a phone (< 600 px) the screen is too short for two panes, so the page is one 
   (about 45 % of the height, an editor about 70 %), the stations scroll under them in the page's
   one scroll. A station brought into view stops under the pinned figure, not behind it.
 - "Ganz zeigen" opens the whole task over the figure, not pushing it down.
-- The figure's controls are small: the tools by their symbol (the chosen one with its name and
-  hint), the zoom −, Fit and + without the percentage.
+- The figure's controls are small: the tools by their symbol (the chosen one with its name too),
+  the zoom −, + and Fit without the percentage, in the drawing's bottom right corner.
 
 The figure can be pinch-zoomed and panned; stations that are not offered on the device are
 replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
