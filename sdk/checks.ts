@@ -2,6 +2,7 @@
  * The checks of the stations: what each station kind asks and what it is checked against, as the
  * lessons write them. Part of the authoring SDK.
  */
+import type { LogicElement } from '@quantus/api';
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Frame, FrameTerminal } from '@quantus/schematic/frames';
 import type { Point } from '@quantus/schematic/geometry';
@@ -203,6 +204,44 @@ export interface MethodStep {
  * in the catalogue (design/exercise-types.md § A). Each entry is one station kind of the registry
  * (src/kinds), which knows how to ask, check and solve it.
  */
+/** A row's value of a logic function: 0, 1 or don't care. */
+export type LogicBit = '0' | '1' | '-';
+
+/**
+ * A logic function as its truth table: the inputs most significant first (c, b, a), so row i is
+ * the number i; `values` holds one value per row. Named `name` (`f` if none).
+ */
+export interface LogicFunction {
+  inputs: string[];
+  name?: string;
+  values: LogicBit[];
+}
+
+/** An intermediate column of a truth table: an expression of the inputs, LaTeX, and its heading. */
+export interface TableColumn {
+  latex: string;
+  heading?: string;
+}
+
+/** How a word's bits stand for a number (Basis-N for a first course). */
+export type Representation = 'unsigned' | 'signMagnitude' | 'onesComplement' | 'twosComplement' | 'gray' | 'bcd';
+
+/** A number's format: base 2–36, word width 1–64 bits (none for any size), representation. */
+export interface NumberFormat {
+  base: number;
+  width?: number;
+  representation: Representation;
+}
+
+/** The form an expression is asked in (A31). */
+export type ExpressionForm = 'any' | 'dnf' | 'knf' | 'canonicalDnf' | 'canonicalKnf' | 'minimalDnf' | 'minimalKnf' | 'nandOnly' | 'norOnly';
+
+/** A gate of the palette of A34. */
+export type GateKind = 'and' | 'or' | 'not' | 'nand' | 'nor' | 'xor' | 'xnor';
+
+/** An element of a gate circuit's netlist, as the Quantus logic mode has it. */
+export type LogicNetElement = LogicElement;
+
 export interface CheckTypes {
   /** A10, A14, A22: a value with its unit. */
   value: ValueCheck;
@@ -290,6 +329,11 @@ export interface CheckTypes {
    * first of `expected` solved for it is the right answer shown.
    */
   equation: { rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string>; solvedFor?: string };
+  /**
+   * A25: the output column of a truth table filled with 0, 1 or – (and the `columns` in between
+   * when asked); the cells of `given` (`column:row`) are filled already. Right cell by cell.
+   */
+  truthTable: { function: LogicFunction; columns?: TableColumn[]; given?: string[] };
 }
 
 /** The type of a check: a station kind of the registry. */

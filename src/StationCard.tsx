@@ -123,6 +123,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
     }
     case 'lines':
       return verdict.problems.map((p) => t(`lines.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
+    case 'logic':
+      return t(`logic.${verdict.key}` as LearnKey, verdict.values);
     case 'marks':
       return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:

@@ -3506,3 +3506,52 @@ details.learn-introduction > * + * {
 .learn-app .learn-home-subjects.learn-is-game a.learn-card:hover .learn-home-world {
   filter: brightness(1.05);
 }
+
+/* The logic kinds (A25, A26, A29–A35): bits tapped through 0, 1, –; tables that scroll on phones. */
+.learn-bit {
+  min-width: 2.2em;
+  min-height: 2.2em;
+  padding: 0 4px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.learn-bit.empty {
+  color: var(--learn-muted);
+}
+.learn-bit.wrong {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-truth-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.learn-truth {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.learn-truth th,
+.learn-truth td {
+  padding: 2px 6px;
+  text-align: center;
+}
+.learn-truth thead th {
+  font-weight: 500;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-truth .index {
+  color: var(--learn-muted);
+  font-weight: 400;
+  font-size: 13px;
+}
+.learn-truth .between,
+.learn-truth .output {
+  border-left: 1px solid var(--learn-line);
+}
+.learn-truth td.given {
+  color: var(--learn-muted);
+}

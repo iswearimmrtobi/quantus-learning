@@ -24,6 +24,7 @@ import { signsKind } from './circuit/signs';
 import { tableKind } from './circuit/table';
 import { tendencyKind } from './circuit/tendency';
 import { CIRCUIT_VALUE_SOURCES } from './circuit/values';
+import { truthTableKind } from './logic/truthTable';
 
 /** Values from the task, or worked out on the circuit figure. */
 export const VALUES = valueChecker([fixedSource, ...CIRCUIT_VALUE_SOURCES]);
@@ -32,7 +33,7 @@ export const EQUATION = equationKind([circuitRules]);
 export const TABLE = tableKind(VALUES);
 export const BALANCE_KIND = balanceKind(VALUES);
 
-/** Every station kind, by the type of its check: the core kinds, then those of the circuit figure. */
+/** Every station kind, by the type of its check: the core kinds, those of the circuit figure, the logic kinds. */
 export const KINDS: Kinds = {
   value: valueKind(VALUES),
   own: ownKind(VALUES),
@@ -56,6 +57,7 @@ export const KINDS: Kinds = {
   reduce: reduceKind,
   fault: faultKind,
   build: buildKind,
+  truthTable: truthTableKind,
 };
 
 /** The kind of a check, taking any check of it. */

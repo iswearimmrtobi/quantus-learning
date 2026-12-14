@@ -23,9 +23,10 @@ export interface StationKindDef<T extends CheckType, A extends Answer = Answer> 
   code: string;
   /**
    * Where it belongs: a core kind (src/kinds/core/) serves every subject; a circuit kind
-   * (src/kinds/circuit/) works with a circuit, mostly the sheet's circuit figure.
+   * (src/kinds/circuit/) works with a circuit, mostly the sheet's circuit figure; a logic kind
+   * (src/kinds/logic/) with a logic function or a number, checked by the logic mode or Basis-N.
    */
-  group: 'core' | 'circuit';
+  group: 'core' | 'circuit' | 'logic';
   /** The first level it is asked on. */
   fromLevel?: Level;
   /** The answer a station starts with: nothing typed or chosen. */

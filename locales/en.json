@@ -458,6 +458,9 @@
     "packs.problem.import": "{url}: the pack could not be loaded ({detail}).",
     "packs.problem.format": "{name} ({url}) was made for another version of this app: data format {format}, this app reads {app}. Update the pack or the app.",
     "packs.problem.mismatch": "{name} ({url}) gives the subject \"{subject}\", not the one its manifest names.",
-    "packs.override": "Test tools: {subject} from {by} replaces the one from {url}."
+    "packs.override": "Test tools: {subject} from {by} replaces the one from {url}.",
+    "logic.cell": "{column}, row {row}",
+    "logic.cells": "{n} cells are not right yet.",
+    "logic.cells.one": "One cell is not right yet."
   }
 }
