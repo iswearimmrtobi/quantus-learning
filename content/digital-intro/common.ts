@@ -18,6 +18,9 @@ export const INTRO: Both = {
   de: 'Arbeite es auf Papier aus und trag es hier ein, Schritt für Schritt. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.',
 };
 
+/** A decimal number with its sign, as a learner types a signed value (Basis-N reads the sign). */
+export const SIGNED_DECIMAL = { base: 10, width: 16, representation: 'twosComplement' } as const;
+
 /** A text in both languages. */
 export const t = (en: string, de: string): Both => ({ en, de });
 

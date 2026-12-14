@@ -189,3 +189,19 @@ export const BINARY_SUBTRACTION: InfoCard = {
   ],
   formula: '1010 - 0011 = 0111',
 };
+
+export const SIGNED: InfoCard = {
+  id: 'signed',
+  title: { en: 'Signed numbers', de: 'Vorzeichenbehaftete Zahlen' },
+  body: [
+    {
+      en: 'Sign and magnitude (VB): the leftmost bit is the sign (1 for minus), the rest the magnitude. Ones’ complement (1K): a negative number is the positive one with every bit turned over. Two’s complement (2K): the ones’ complement plus 1.',
+      de: 'Vorzeichen und Betrag (VB): Das linke Bit ist das Vorzeichen (1 für minus), der Rest der Betrag. Einerkomplement (1K): Eine negative Zahl ist die positive mit jedem Bit umgedreht. Zweierkomplement (2K): das Einerkomplement plus 1.',
+    },
+    {
+      en: 'VB and 1K have two zeros (+0 and −0) and reach from $-(2^{n-1}-1)$ to $2^{n-1}-1$. 2K has one zero and reaches from $-2^{n-1}$ to $2^{n-1}-1$; its leftmost bit is worth $-2^{n-1}$.',
+      de: 'VB und 1K haben zwei Nullen (+0 und −0) und reichen von $-(2^{n-1}-1)$ bis $2^{n-1}-1$. 2K hat eine Null und reicht von $-2^{n-1}$ bis $2^{n-1}-1$; sein linkes Bit ist $-2^{n-1}$ wert.',
+    },
+  ],
+  formula: '-5:\\ \\text{VB } 1101,\\ \\text{1K } 1010,\\ \\text{2K } 1011',
+};
