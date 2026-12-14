@@ -277,11 +277,11 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
       // In exam mode a station shows its points instead of its badge.
       points={inExam?.points && slot.station?.kind !== 'A11' ? stationPoints(states[slot.id]) : undefined}
       test={
-        debug && slot.station
+        (teacher || debug) && slot.station
           ? {
               onSolve: () => setSolving([slot.id]),
               onSolveUpTo: () => solveUpTo(slot.id),
-              onWrong: slot.station.check.type === 'value' ? () => void enterWrong(slot) : undefined,
+              onWrong: debug && slot.station.check.type === 'value' ? () => void enterWrong(slot) : undefined,
             }
           : undefined
       }
@@ -360,12 +360,17 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           <div className="learn-figure-host" ref={setEditorHost} />
         </div>
         <div className="learn-stations">
+          {(teacher || debug) && (
+            <div className="learn-row learn-tools">
+              <span>{t('tools')}</span>
+              <button type="button" onClick={() => setSolving(slots.map((slot) => slot.id))} disabled={solving.length > 0}>
+                {solving.length ? t('tools.solving', { count: String(solving.length) }) : t(inExam ? 'tools.solvePart' : 'tools.solveSheet')}
+              </button>
+            </div>
+          )}
           {debug && (
             <div className="learn-row learn-test">
               <span>Test</span>
-              <button type="button" onClick={() => setSolving(slots.map((slot) => slot.id))} disabled={solving.length > 0}>
-                {solving.length ? `Solving… (${solving.length})` : inExam ? 'Solve part' : 'Solve sheet'}
-              </button>
               <button type="button" onClick={() => resetSheets([progressKey])}>
                 {inExam ? 'Reset part' : 'Reset sheet'}
               </button>

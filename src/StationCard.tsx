@@ -43,6 +43,7 @@ interface Props {
   /** In an exam's exam mode: the points it earned, shown instead of the badge. */
   points?: number;
   /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
+  /** Teacher mode: solve the station, or all up to it; in debug mode also enter a wrong value. */
   test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
   /** Open with its question and inputs, or closed to its heading line; the switch for it. */
   open: boolean;
@@ -334,12 +335,13 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         </>
       )}
       {test && (
-        <div className="learn-row learn-test">
-          <span>Test</span>
-          <button type="button" onClick={test.onSolve}>Solve</button>
-          <button type="button" onClick={test.onSolveUpTo}>Solve up to here</button>
+        <div className="learn-row learn-tools">
+          <span>{t('tools')}</span>
+          <button type="button" onClick={test.onSolve}>{t('tools.solve')}</button>
+          <button type="button" onClick={test.onSolveUpTo}>{t('tools.solveUpTo')}</button>
+          {/* Debug mode only. */}
           {test.onWrong && (
-            <button type="button" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
+            <button type="button" className="learn-test" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
               Wrong value
             </button>
           )}

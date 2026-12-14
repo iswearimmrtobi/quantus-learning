@@ -22,6 +22,8 @@
   --learn-red: light-dark(#c42b2b, #ff7b7b);
   --learn-green-bg: light-dark(#e8f5ec, #15281c);
   --learn-red-bg: light-dark(#fcecec, #301b1b);
+  /* Teacher mode, in the top bar and its tools on a sheet. */
+  --learn-blue-bg: light-dark(#e9f0fd, #18223a);
   --learn-amber: light-dark(#a86200, #f0b452);
   --learn-amber-bg: light-dark(#fdf3e2, #2d2312);
   /* Two radii: controls and small boxes; cards, panels, the figure and dialogs. */
@@ -2280,7 +2282,20 @@ body {
   pointer-events: auto;
 }
 
-/* Test tools, only in the dev server (src/testing.ts). */
+/* Teacher mode's tools on a sheet: solve a station, up to it, or the sheet (src/testing.ts). */
+.learn-tools {
+  border: 1px solid var(--learn-blue);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+  background: var(--learn-blue-bg);
+  color: var(--learn-blue);
+}
+.learn-row.learn-tools {
+  margin-top: 8px;
+}
+
+/* Test tools, in debug mode (src/testing.ts). */
 .learn-test {
   border: 1px dashed var(--learn-muted);
   border-radius: 6px;
