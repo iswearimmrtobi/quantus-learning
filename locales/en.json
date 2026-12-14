@@ -532,6 +532,10 @@
     "logic.gates.rows": "The lamp is wrong in rows {rows}: try the switches there.",
     "logic.gates.palette": "The task does not allow {gates} gates.",
     "logic.gates.tooMany": "It works, but with {n} gates; it takes at most {max}.",
-    "logic.gates.tooDeep": "It works, but with {n} levels; it takes at most {max}."
+    "logic.gates.tooDeep": "It works, but with {n} levels; it takes at most {max}.",
+    "logic.bits.carries": "Carries",
+    "logic.bits.borrows": "Borrows",
+    "logic.bits.carry": "Carry into column {column}",
+    "logic.bits.result": "Result bit {column}"
   }
 }

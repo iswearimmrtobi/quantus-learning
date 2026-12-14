@@ -532,6 +532,10 @@
     "logic.gates.rows": "Die Lampe stimmt in den Zeilen {rows} nicht: Probier die Schalter dort aus.",
     "logic.gates.palette": "Die Aufgabe erlaubt keine {gates}-Gatter.",
     "logic.gates.tooMany": "Sie funktioniert, aber mit {n} Gattern; es geht mit höchstens {max}.",
-    "logic.gates.tooDeep": "Sie funktioniert, aber mit {n} Stufen; es geht mit höchstens {max}."
+    "logic.gates.tooDeep": "Sie funktioniert, aber mit {n} Stufen; es geht mit höchstens {max}.",
+    "logic.bits.carries": "Überträge",
+    "logic.bits.borrows": "Borgen",
+    "logic.bits.carry": "Übertrag in Stelle {column}",
+    "logic.bits.result": "Ergebnisbit {column}"
   }
 }

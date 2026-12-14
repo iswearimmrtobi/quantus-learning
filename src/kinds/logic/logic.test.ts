@@ -139,3 +139,15 @@ describe('A34 gate circuit', () => {
     expect(await checkStation(wanted, nand, context)).toMatchObject({ kind: 'logic', key: 'gates.palette' });
   });
 });
+
+describe('A35 bit row', () => {
+  /** 0110 + 0011 = 1001 in 4-bit two's complement: 6 + 3 overflows, c = 0, v = 1. */
+  const wanted: Check<'bitRow'> = { type: 'bitRow', a: '0110', b: '0011', operation: 'add', width: 4, representation: 'twosComplement', asked: ['carries', 'result', 'flags'] };
+
+  it('takes the carries, bits and flags of Basis-N', async () => {
+    const right = (await rightAnswer(wanted, context, 'en')) as Record<string, string>;
+    expect(right).toMatchObject({ 'result:0': '1', 'result:3': '1', c: '0', v: '1', 'carry:0': '1' });
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(wanted, { ...right, v: '0' }, context)).toMatchObject({ kind: 'logic', wrong: ['v'] });
+  });
+});

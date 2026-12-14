@@ -11,6 +11,7 @@ import { useLearnT } from '../../texts';
 import type { LogicDrawing } from '../../worksheet/model';
 import type { InputProps } from '../registry';
 import { cellKey, columnValues, hasDontCares, nextBit, OUTPUT, outputName, rowBits, rowCount } from './common';
+import { askedCells } from './bitRow';
 import { kmapOf, readBlock } from './kv';
 import { readLine, writeLine, type TableLine } from './qmc';
 
@@ -399,6 +400,65 @@ export function GatesInput({ check, answer: drawing, onAnswer, disabled }: Input
         <span className="learn-muted">{t('gates.count', { n: String(gates) })}</span>
       </span>
       {open && !disabled && <GateEditor parts={parts} onChange={(logic) => onAnswer({ logic })} palette={['input', 'output', 'wire', ...check.palette]} limits={limits} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** A35: the sum or difference written out in columns, the carries above, the flags beside. */
+export function BitRowInput({ check, answer: cells, onAnswer, disabled, verdict }: InputProps<'bitRow', Record<string, string>>) {
+  const t = useLearnT();
+  const wrong = wrongOf(verdict);
+  const asked = new Set(askedCells(check));
+  const width = check.width;
+  const pad = (digits: string) => digits.replace(/\s/g, '').padStart(width, '0').slice(-width);
+  const cell = (key: string, label: string) =>
+    asked.has(key) ? <BitCell value={cells[key] ?? ''} label={label} wrong={wrong.includes(key)} disabled={disabled} dontCares={false} onChange={(v) => onAnswer({ ...cells, [key]: v })} /> : null;
+  const columns = Array.from({ length: width }, (_, k) => k);
+  const subtract = check.operation === 'subtract';
+  return (
+    <div className="learn-truth-scroll">
+      <table className="learn-bitrow">
+        <tbody>
+          {check.asked.includes('carries') && (
+            <tr className="carries">
+              <th scope="row">{t(subtract ? 'logic.bits.borrows' : 'logic.bits.carries')}</th>
+              {columns.map((k) => (
+                <td key={k}>{k < width - 1 ? cell(`carry:${k}`, t('logic.bits.carry', { column: String(width - 1 - k) })) : null}</td>
+              ))}
+            </tr>
+          )}
+          <tr>
+            <th scope="row" />
+            {[...pad(check.a)].map((bit, k) => (
+              <td key={k}>{bit}</td>
+            ))}
+          </tr>
+          <tr className="operand">
+            <th scope="row">{subtract ? '−' : '+'}</th>
+            {[...pad(check.b)].map((bit, k) => (
+              <td key={k}>{bit}</td>
+            ))}
+          </tr>
+          <tr className="result">
+            <th scope="row">=</th>
+            {columns.map((k) => (
+              <td key={k}>{cell(`result:${k}`, t('logic.bits.result', { column: String(width - 1 - k) }))}</td>
+            ))}
+          </tr>
+        </tbody>
+      </table>
+      {check.asked.includes('flags') && (
+        <span className="learn-flags">
+          <label>
+            c {cell('c', 'c')}
+          </label>
+          {asked.has('v') && (
+            <label>
+              v {cell('v', 'v')}
+            </label>
+          )}
+        </span>
+      )}
     </div>
   );
 }

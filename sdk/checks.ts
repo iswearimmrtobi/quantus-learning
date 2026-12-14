@@ -364,6 +364,11 @@ export interface CheckTypes {
    * (NAND as `\\uparrow`, NOR as `\\downarrow`), drawn as the solution.
    */
   gates: { function: LogicFunction; palette: GateKind[]; maxGates?: number; maxLevels?: number; example: string };
+  /**
+   * A35: a row of bits of `a` plus or minus `b` (binary, `width` bits) filled: the carries (borrows)
+   * into the columns, the result, and the flags c and v, as `asked`. Checked by Basis-N.
+   */
+  bitRow: { a: string; b: string; operation: 'add' | 'subtract'; width: number; representation: 'unsigned' | 'twosComplement'; asked: ('carries' | 'result' | 'flags')[] };
 }
 
 /** The type of a check: a station kind of the registry. */

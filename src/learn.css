@@ -3653,3 +3653,40 @@ details.learn-introduction > * + * {
   display: inline-block;
   min-height: 2em;
 }
+.learn-bitrow {
+  border-collapse: collapse;
+  font-family: ui-monospace, monospace;
+}
+.learn-bitrow th {
+  padding-right: 8px;
+  font-family: inherit;
+  font-weight: 400;
+  color: var(--learn-muted);
+  font-size: 13px;
+  text-align: right;
+}
+.learn-bitrow td {
+  min-width: 2.2em;
+  padding: 2px;
+  text-align: center;
+}
+.learn-bitrow tr.operand td,
+.learn-bitrow tr.operand th {
+  border-bottom: 2px solid var(--learn-ink);
+}
+.learn-bitrow tr.carries .learn-bit {
+  min-width: 1.8em;
+  min-height: 1.8em;
+  font-size: 13px;
+}
+.learn-flags {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+}
+.learn-flags label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-style: italic;
+}
