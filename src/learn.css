@@ -357,6 +357,36 @@ body {
 .learn-teacher-actions {
   flex-wrap: wrap;
 }
+.learn-teacher-save input {
+  flex: 1;
+  min-width: 0;
+}
+.learn-teacher-saved {
+  margin-top: 32px;
+}
+.learn-teacher-saved h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+.learn-teacher-saved ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.learn-teacher-saved li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--learn-line);
+}
+.learn-teacher-saved li .learn-row {
+  align-items: center;
+  margin: 0;
+}
+
 /* The teacher's two pages as tabs: links and results. */
 .learn-teacher-tabs {
   display: flex;

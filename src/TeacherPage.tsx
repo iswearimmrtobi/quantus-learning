@@ -13,6 +13,8 @@ import { AidsChoice } from './teacher/AidsChoice';
 import { classSeeds, MAX_GROUPS } from './teacher/classSet';
 import { drawExam, drawLesson, type Drawn } from './teacher/task';
 import { ResultsPage } from './teacher/ResultsPage';
+import { useSavedLinks, type LinkForm } from './teacher/saved';
+import { SavedLinks } from './teacher/SavedLinks';
 import { TaskCard } from './teacher/TaskCard';
 
 interface Props {
@@ -89,6 +91,8 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
   const [groupIndex, setGroupIndex] = useState(0);
   /** The families a "Gemischte Übung" draws from; null: all of the subject's. */
   const [families, setFamilies] = useState<string[] | null>(null);
+  const saved = useSavedLinks();
+  const [saveName, setSaveName] = useState('');
   /** Copying every link has no field to select if the clipboard refuses: each group's link stays below. */
   const [copiedAll, copyAll] = useCopy(useRef<HTMLInputElement>(null));
 
@@ -128,6 +132,31 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     setChoice(firstTask(subjects.find((s) => s.id === next)));
     setGiven('');
     setFamilies(null);
+  };
+  /** The form as it is now, to save with the links. */
+  const form = (): LinkForm => ({ subject: subject.id, choice, given, level, aids, seed: cleanSeed, families, classSet: classSet ? { count, sameGiven } : null });
+  const saveLinks = () => {
+    const name = saveName.trim();
+    if (!name || !drawn) return;
+    saved.save({ name, saved: Date.now(), title: local(drawn.title), links: classSet ? allLinks : link, form: form() });
+    setSaveName('');
+  };
+  /** A saved form filled in again. */
+  const restore = (from: LinkForm) => {
+    setSubjectId(from.subject);
+    setChoice(from.choice as Choice);
+    setGiven(from.given);
+    setLevel(from.level);
+    setAids(from.aids);
+    setSeed(from.seed);
+    setFamilies(from.families);
+    setClassSet(!!from.classSet);
+    if (from.classSet) {
+      setCount(from.classSet.count);
+      setSameGiven(from.classSet.sameGiven);
+    }
+    setGroupIndex(0);
+    window.scrollTo?.({ top: 0 });
   };
   const toggleFamily = (family: string, on: boolean) => {
     const all = subject.worksheets.map((w) => w.family);
@@ -308,11 +337,24 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
                   {t('teacher.print')}
                 </button>
               </div>
+              <form
+                className="learn-row learn-teacher-save"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  saveLinks();
+                }}
+              >
+                <input value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder={t('teacher.save.name')} aria-label={t('teacher.save.name')} maxLength={80} />
+                <button type="submit" disabled={!saveName.trim()}>
+                  {t('teacher.save')}
+                </button>
+              </form>
               {showKey && <AnswerKeyView drawn={drawn} level={level} group={shown?.group} />}
             </>
           )}
         </section>
       </div>
+      <SavedLinks list={saved.list} subjects={subjects.map((x) => x.id)} onLoad={restore} onRemove={saved.remove} />
       {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
     </>
   );

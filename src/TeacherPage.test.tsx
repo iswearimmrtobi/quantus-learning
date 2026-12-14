@@ -214,4 +214,31 @@ describe('the teacher\'s page', () => {
     change(select(1), `exam:${ELECTRICAL.exams[0].id}`);
     expect(host.querySelector('.learn-teacher-aids')).toBeNull();
   });
+
+  it('saves a link under a name, and fills the form in from it again', () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v) });
+    show();
+    const lesson = ELECTRICAL.worksheets.find((w) => w.given.length > 1)!;
+    change(select(1), `lesson:${lesson.id}`);
+    change(seedField(), 'saved-7');
+    act(() => host.querySelectorAll<HTMLInputElement>('.learn-level-choice input')[2].click());
+    const saved = task();
+    change(host.querySelector<HTMLInputElement>('.learn-teacher-save input')!, '10b HA 3');
+    act(() => host.querySelector<HTMLButtonElement>('.learn-teacher-save button')!.click());
+    expect(host.querySelector('.learn-teacher-saved b')!.textContent).toBe('10b HA 3');
+    expect(stored.get('quantus-learning.teacher-links')).toContain('saved-7');
+    // Another task, then the saved one back.
+    change(select(1), `exam:${ELECTRICAL.exams[0].id}`);
+    change(seedField(), 'other');
+    act(() => [...host.querySelectorAll<HTMLButtonElement>('.learn-teacher-saved button')].find((b) => b.textContent === 'Edit')!.click());
+    expect(task()).toEqual(saved);
+    // Still there on the next visit; then deleted.
+    host.remove();
+    show();
+    expect(host.querySelector('.learn-teacher-saved b')!.textContent).toBe('10b HA 3');
+    act(() => host.querySelector<HTMLButtonElement>('.learn-teacher-saved button[aria-label="Delete 10b HA 3"]')!.click());
+    expect(host.querySelector('.learn-teacher-saved')).toBeNull();
+    vi.unstubAllGlobals();
+  });
 });
