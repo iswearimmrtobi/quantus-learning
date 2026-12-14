@@ -141,3 +141,19 @@ export const DIVISION: InfoCard = {
   ],
   formula: '13 : 2 = 6 \\text{ R } 1,\\ 6 : 2 = 3 \\text{ R } 0,\\ 3 : 2 = 1 \\text{ R } 1,\\ 1 : 2 = 0 \\text{ R } 1 \\Rightarrow (1101)_2',
 };
+
+export const GROUPING: InfoCard = {
+  id: 'grouping',
+  title: { en: 'Grouping bits', de: 'Bits gruppieren' },
+  body: [
+    {
+      en: 'Since $16 = 2^4$, one hexadecimal digit is exactly four bits; since $8 = 2^3$, one octal digit is three. Group the bits from the right, fill the last group with zeros in front, and write each group as one digit.',
+      de: 'Weil $16 = 2^4$ ist, ist eine Hexadezimalziffer genau vier Bits; weil $8 = 2^3$ ist, ist eine Oktalziffer drei. Fass die Bits von rechts zusammen, füll die letzte Gruppe vorne mit Nullen auf und schreib jede Gruppe als eine Ziffer.',
+    },
+    {
+      en: 'Back again, each digit becomes its group of four (or three) bits.',
+      de: 'Zurück wird jede Ziffer wieder zu ihrer Gruppe aus vier (oder drei) Bits.',
+    },
+  ],
+  formula: '(1011\\ 0110)_2 = (B6)_{16}, \\quad (10\\ 110\\ 110)_2 = (266)_8',
+};

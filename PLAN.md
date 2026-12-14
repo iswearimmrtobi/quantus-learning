@@ -349,9 +349,9 @@ on a phone a choice of three circuits.
 - [x] 11.17 D8 Von dezimal in eine Basis B
   - [x] Scenarios: colour values, register settings
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.18 D9 Binär, oktal, hexadezimal
-  - [ ] Scenarios: MAC address bytes, file permissions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.18 D9 Binär, oktal, hexadezimal
+  - [x] Scenarios: MAC address bytes, file permissions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.19 D10 Binäre Addition
   - [ ] Scenarios: an 8-bit step counter that wraps
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

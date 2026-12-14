@@ -1,4 +1,12 @@
 {
+  "lesson/bin-oct-hex?seed=1&given=any": "0b2f93e19ce156",
+  "lesson/bin-oct-hex?seed=2&given=any": "17754ac9644526",
+  "lesson/bin-oct-hex?seed=3&given=any": "1351f6913e044e",
+  "lesson/bin-oct-hex?seed=a&given=any": "0c59e6722f12a3",
+  "lesson/bin-oct-hex?seed=q7x2k1&given=any": "119498a9d50ab4",
+  "lesson/bin-oct-hex?seed=seed&given=any": "121943caf095f5",
+  "lesson/bin-oct-hex?seed=test&given=any": "11f97b32d9ac42",
+  "lesson/bin-oct-hex?seed=zz&given=any": "17e1c38f31e5ac",
   "lesson/circuits?seed=1&given=any": "15fb2cb03c28a8",
   "lesson/circuits?seed=2&given=any": "0bcaae9eacf3e3",
   "lesson/circuits?seed=3&given=any": "0a84a5ba2c3ea6",
