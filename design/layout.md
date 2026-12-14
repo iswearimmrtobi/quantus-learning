@@ -59,8 +59,20 @@ The figure pinned at the top (about half the height), the stations scrolling und
 - No footer on a worksheet: the screen is the worksheet's (the footer is on the lesson list).
 - Info cards: the navigation becomes a row of buttons.
 
-On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
-the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
+On a phone (< 600 px) the screen is too short for two panes, so the page is one scroll:
+
+- The header in one row: the title (cut off if it must), "Neue Aufgabe" as an icon, and "⋯", a menu
+  with "Gegeben", "Infokarten" and "Link für Lehrkräfte" (in an exam: Übung/Prüfung and the link).
+  Nothing scrolls sideways.
+- The header scrolls away; the task, folded to its line, and the figure stay pinned at the top
+  (about 45 % of the height, an editor about 70 %), the stations scroll under them in the page's
+  one scroll. A station brought into view stops under the pinned figure, not behind it.
+- "Ganz zeigen" opens the whole task over the figure, not pushing it down.
+- The figure's controls are small: the tools by their symbol (the chosen one with its name and
+  hint), the zoom −, Fit and + without the percentage.
+
+The figure can be pinch-zoomed and panned; stations that are not offered on the device are
+replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
 ## The start page as a world map
 
