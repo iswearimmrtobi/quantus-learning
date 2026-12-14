@@ -302,7 +302,7 @@ on a phone a choice of three circuits.
       count and gate inputs
 - [x] 11.4 Submodule bump; `logic` in `engine/src/lib.rs`; engine tests of a logic scene and the
       new Basis-N cases
-- [ ] 11.5 Station kinds, each with its check in `sdk/checks.ts`, its input, its tests and the
+- [x] 11.5 Station kinds, each with its check in `sdk/checks.ts`, its input, its tests and the
       catalogue regenerated
   - [x] A25 Truth table: output cells 0, 1 or –, intermediate columns
   - [x] A26 Number in a base: a base, word width and representation; checked by Basis-N
