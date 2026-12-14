@@ -30,6 +30,12 @@ writes them into a built `config.json`).
 The privacy notice also says that the site uses no cookies or tracking and loads nothing from other
 servers. That stays true as long as your packs are served from the same server as the app.
 
+The teachers' pages (`#/teacher`: links, answer keys, printing, class sets, and
+`#/teacher/results` for the result codes learners send) need nothing from the server either: they
+work out everything in the browser, and links a teacher saves stay in its local storage. A result
+code names its subject, lesson and seed; the results page lists the stations of tasks from the packs
+your copy loads, and of others only their numbers.
+
 ## Trust
 
 **Packs are code.** A pack is a JavaScript module that runs in the learner's browser with the

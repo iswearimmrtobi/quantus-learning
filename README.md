@@ -101,12 +101,26 @@ set one by one: whatever is off, the learner works out.
 - Stations open one after the other; three tips, then the solution
 - Info cards with the theory, and "Think further" variations at the end
 - A record of the session: working time, tries, tips, warnings, and points in exams
-- **Links for teachers** that give everyone the same task, values and level, for homework or a test
 - Progress stays in the browser and can be saved to and loaded from a file
 - **Game mode**, asked on the first visit with the language and level: the start page becomes a world
   map with stars, points, levels and badges; off, it is a plain list of the topics
 - **Phones and tablets**: on a phone the sheet is one scroll under a pinned figure; on a tablet the
   circuit is built and drawn in the editor, and the figure pans and zooms by touch
+
+### 🧑‍🏫 For teachers
+
+At `#/teacher` (linked as "For teachers" in the footer), all in the browser, with no account:
+
+- **Links** that give everyone the same task, values and level, for homework or a test, with the
+  aids fixed or left to the level, a "Gemischte Übung" from the topics ticked, and a QR code to
+  show full screen in class
+- **An answer key** for the task as the link gives it: each station's solution and value, the right
+  choices, the circuit; printed with the task sheet, its link and QR code
+- **A class set**: a seed per group from one seed (`7b-A`, `7b-B` …), so neighbours have different
+  values; one page per group in print
+- **Results**: the record a learner copies ends in a result code; pasted into `#/teacher/results`,
+  the codes of a class give a table per task, the stations the class found hardest, and a CSV
+- **Saved links**, named, in the browser
 
 ## 🔨 Building
 
