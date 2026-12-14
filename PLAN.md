@@ -430,9 +430,9 @@ on a phone a choice of three circuits.
 - [x] 11.44 D35 Shannon-Entwicklung
   - [x] Scenarios: random functions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.45 D36 Vom Text zur Schaltung
-  - [ ] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.45 D36 Vom Text zur Schaltung
+  - [x] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.46 Exams
   - [ ] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
   - [ ] Wetterstation: a temperature byte in hex, its two's complement value, an offset added

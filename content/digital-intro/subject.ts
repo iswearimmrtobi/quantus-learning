@@ -39,6 +39,7 @@ import { COVER_TABLE } from './cover-table/generator';
 import { TISON_LESSON } from './tison/generator';
 import { COST_LESSON } from './cost/generator';
 import { SHANNON_LESSON } from './shannon/generator';
+import { DESIGN } from './design/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -84,6 +85,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   TISON_LESSON,
   COST_LESSON,
   SHANNON_LESSON,
+  DESIGN,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */
