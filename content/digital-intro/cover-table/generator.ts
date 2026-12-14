@@ -1,5 +1,6 @@
 import { logicStation } from '@sdk/builders';
 import { essentials, minimalCover, ones, primes, randomFunction, termOf, type Pattern } from '@sdk/logic';
+import type { LogicFunction } from '@sdk/checks';
 import { defineGenerator, type Sheet } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import type { Station } from '@sdk/model';
@@ -21,6 +22,12 @@ export function makeCoverTable(random: Random, given: string): Sheet {
   let f = randomFunction(random, { inputs: VARS4, ones: [6, 9], minPrimes: 4, cyclic: cyclicTable, name: 'f' });
   for (let attempt = 0; !cyclicTable && attempt < 100 && (!essentials(f).length || essentials(f).length === minimalCover(f).length); attempt++)
     f = randomFunction(random, { inputs: VARS4, ones: [6, 9], minPrimes: 4, name: 'f' });
+  return coverTableSheet(random, f);
+}
+
+/** The sheet for the function `f` of $d, c, b, a$, its table cyclic or not. */
+export function coverTableSheet(random: Random, f: LogicFunction): Sheet {
+  const cyclicTable = essentials(f).length === 0;
   const all = primes(f);
   const essential = essentials(f);
   const cover = minimalCover(f);

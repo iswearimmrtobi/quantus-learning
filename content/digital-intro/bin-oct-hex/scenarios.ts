@@ -16,6 +16,8 @@ export interface Scenario {
   text: Both;
   /** Shows the word as file permissions, rwx for 1 and - for 0. */
   permissions?: boolean;
+  /** The word's value, if it is not drawn (an exam's). */
+  value?: number;
 }
 
 export default scenarios<Scenario>([

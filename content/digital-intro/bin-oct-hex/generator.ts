@@ -32,7 +32,7 @@ const grouped = (bits: string, size: number) => {
 
 export function makeBinOctHex(random: Random, _given: string, scenario: Scenario): Sheet {
   const { bits } = scenario;
-  const value = random.int(1 << (bits - 3), (1 << bits) - 1);
+  const value = scenario.value ?? random.int(1 << (bits - 3), (1 << bits) - 1);
   const shown = digitsFor(value, scenario.shown, bits);
   const binary = inBase(value, 2, bits);
   const rwx = [...binary].map((b, k) => (b === '1' ? 'rwx'[k % 3] : '-')).join('');

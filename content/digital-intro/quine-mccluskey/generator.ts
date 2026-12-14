@@ -1,5 +1,6 @@
 import { logicStation } from '@sdk/builders';
 import { mintermList, primes, randomFunction, termOf } from '@sdk/logic';
+import type { LogicFunction } from '@sdk/checks';
 import { defineGenerator, type Sheet } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { DONT_CARES, IMPLICANTS, QMC } from '../cards';
@@ -10,7 +11,11 @@ import { ANY, INTRO, math, t, VARS4 } from '../common';
  * and the prime implicants read from the patterns never ticked.
  */
 export function makeQuineMcCluskey(random: Random): Sheet {
-  const f = randomFunction(random, { inputs: VARS4, ones: [5, 7], dontCares: 2, minPrimes: 3, name: 'f' });
+  return quineMcCluskeySheet(randomFunction(random, { inputs: VARS4, ones: [5, 7], dontCares: 2, minPrimes: 3, name: 'f' }));
+}
+
+/** The sheet for the function `f` of $d, c, b, a$. */
+export function quineMcCluskeySheet(f: LogicFunction): Sheet {
   const all = primes(f);
   const listed = all.map((p) => `$${p.replace(/-/g, '\\text{-}')}$ ${math(termOf(p, VARS4))}`).join(', ');
   return {
