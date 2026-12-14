@@ -14,6 +14,7 @@ import { PLACE_VALUES_LESSON } from './place-values/generator';
 import { TO_BASE } from './to-base/generator';
 import { BIN_OCT_HEX } from './bin-oct-hex/generator';
 import { BINARY_ADDITION_LESSON } from './binary-addition/generator';
+import { BINARY_SUBTRACTION_LESSON } from './binary-subtraction/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -34,6 +35,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   TO_BASE,
   BIN_OCT_HEX,
   BINARY_ADDITION_LESSON,
+  BINARY_SUBTRACTION_LESSON,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */

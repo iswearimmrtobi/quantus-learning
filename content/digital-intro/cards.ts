@@ -173,3 +173,19 @@ export const BINARY_ADDITION: InfoCard = {
   ],
   formula: '0111 + 0011 = 1010',
 };
+
+export const BINARY_SUBTRACTION: InfoCard = {
+  id: 'binary-subtraction',
+  title: { en: 'Binary subtraction', de: 'Binäre Subtraktion' },
+  body: [
+    {
+      en: 'Subtract column by column from the right: $1 - 0 = 1$, $1 - 1 = 0$, $0 - 0 = 0$, and $0 - 1$: borrow 1 from the next column, $10 - 1 = 1$. A borrow is taken away in the next column too.',
+      de: 'Subtrahiere Spalte für Spalte von rechts: $1 - 0 = 1$, $1 - 1 = 0$, $0 - 0 = 0$, und $0 - 1$: Leih dir 1 aus der nächsten Spalte, $10 - 1 = 1$. Ein Borger wird in der nächsten Spalte mit abgezogen.',
+    },
+    {
+      en: 'A borrow out of the leftmost column, the flag c, means the result is below 0: an unsigned register wraps round to the top.',
+      de: 'Ein Borger aus der linken Spalte, das Flag c, heißt: Das Ergebnis ist unter 0. Ein vorzeichenloses Register läuft dann oben wieder herein.',
+    },
+  ],
+  formula: '1010 - 0011 = 0111',
+};
