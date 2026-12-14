@@ -509,7 +509,7 @@ All in the browser: no accounts, nothing stored beyond local storage.
   - [x] The aids, as the level's or chosen one by one
   - [x] Links saved with a name, in local storage
   - [x] The QR code full screen, for a projector
-- [ ] 20.5 README and docs/hosting.md: what teachers can do
+- [x] 20.5 README and docs/hosting.md: what teachers can do
 
 ## M13 Knowledge, look and reach
 
