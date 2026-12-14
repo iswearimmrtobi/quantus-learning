@@ -205,3 +205,19 @@ export const SIGNED: InfoCard = {
   ],
   formula: '-5:\\ \\text{VB } 1101,\\ \\text{1K } 1010,\\ \\text{2K } 1011',
 };
+
+export const OVERFLOW: InfoCard = {
+  id: 'overflow',
+  title: { en: 'Two’s complement arithmetic', de: 'Rechnen im Zweierkomplement' },
+  body: [
+    {
+      en: 'Two’s complement words are added bit by bit as unsigned ones; a subtraction $x - y$ is $x$ plus the two’s complement of $y$. The carry out of the word, c, is dropped.',
+      de: 'Wörter im Zweierkomplement werden Bit für Bit addiert wie vorzeichenlose; eine Subtraktion $x - y$ ist $x$ plus das Zweierkomplement von $y$. Der Übertrag aus dem Wort, c, fällt weg.',
+    },
+    {
+      en: 'The result is wrong only when it leaves the range: overflow, the flag v. It happens when two numbers of the same sign give a result of the other sign: the carry into the sign bit differs from the carry out of it.',
+      de: 'Das Ergebnis ist nur falsch, wenn es den Bereich verlässt: Überlauf, das Flag v. Das passiert, wenn zwei Zahlen mit gleichem Vorzeichen ein Ergebnis mit dem anderen Vorzeichen geben: Der Übertrag ins Vorzeichenbit unterscheidet sich vom Übertrag heraus.',
+    },
+  ],
+  formula: '0111 + 0001 = 1000:\\ 7 + 1 \\ne -8,\\ v = 1',
+};
