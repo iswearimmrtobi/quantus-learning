@@ -758,6 +758,29 @@ body {
   background: var(--learn-amber-bg);
   color: var(--learn-amber);
 }
+/* The mode on (teacher or debug), beside "Beta": a button that opens where it is turned off. */
+.learn-topbar .learn-mode {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.learn-topbar .learn-mode-teacher {
+  border: 1px solid var(--learn-blue);
+  background: var(--learn-blue-bg);
+  color: var(--learn-blue);
+}
+/* Dashed, as the test tools on a sheet. */
+.learn-topbar .learn-mode-debug {
+  border: 1px dashed var(--learn-red);
+  background: var(--learn-red-bg);
+  color: var(--learn-red);
+}
+.learn-mode-short {
+  display: none;
+}
 
 .learn-done {
   flex: none;
@@ -1780,6 +1803,13 @@ body {
   }
   .learn-menu summary {
     white-space: nowrap;
+  }
+  /* The mode's pill keeps only its letter. */
+  .learn-mode-long {
+    display: none;
+  }
+  .learn-mode-short {
+    display: inline;
   }
   /* "About" is reached from the help dialog, so the logo keeps its room. */
   .learn-topbar .learn-about {

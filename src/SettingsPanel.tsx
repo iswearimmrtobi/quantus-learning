@@ -14,6 +14,8 @@ export const CATEGORIES = ['general', 'learning', 'game', 'progress', 'advanced'
 export type Category = (typeof CATEGORIES)[number];
 
 interface Props {
+  /** The category shown first. */
+  initial?: Category;
   settings: LearnSettings;
   /** The route sets the aids; the saved ones apply again elsewhere. */
   aidsFixed: boolean;
@@ -24,9 +26,9 @@ interface Props {
 }
 
 /** The settings as a dialog: the categories in a sidebar, the chosen one beside them. */
-export function SettingsPanel({ settings, aidsFixed, onChange, onClose, onOnboarding }: Props) {
+export function SettingsPanel({ initial = 'general', settings, aidsFixed, onChange, onClose, onOnboarding }: Props) {
   const t = useLearnT();
-  const [category, setCategory] = useState<Category>('general');
+  const [category, setCategory] = useState<Category>(initial);
   const set = (patch: Partial<LearnSettings>) => onChange({ ...settings, ...patch });
   return (
     <Modal labelledBy="settings-title" className="learn-settings" onClose={onClose}>

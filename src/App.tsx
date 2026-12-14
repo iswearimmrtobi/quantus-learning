@@ -15,7 +15,7 @@ import { routeHash, useRoute } from './route';
 import { Help } from './Help';
 import { HomePage } from './HomePage';
 import { Privacy } from './Privacy';
-import { SettingsPanel } from './SettingsPanel';
+import { SettingsPanel, type Category } from './SettingsPanel';
 import { aidsOf, levelAids, teacherTools, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Onboarding } from './Onboarding';
@@ -87,12 +87,26 @@ function EngineWaiting() {
   );
 }
 
+/** The mode on, as a pill in the top bar: on a phone only its letter. */
+function ModePill({ mode, onClick }: { mode: 'teacher' | 'debug'; onClick(): void }) {
+  const t = useLearnT();
+  return (
+    <button type="button" className={`learn-pill learn-mode learn-mode-${mode}`} title={t('mode.on', { mode: t(`mode.${mode}`) })} onClick={onClick}>
+      <span className="learn-mode-long">{t(`mode.${mode}`)}</span>
+      <span className="learn-mode-short" aria-hidden="true">
+        {t(`mode.${mode}.short`)}
+      </span>
+    </button>
+  );
+}
+
 function Shell({ ready, settings, onSettings }: { ready: boolean; settings: ReturnType<typeof useLearnSettings>[0]; onSettings(next: typeof settings): void }) {
   const t = useLearnT();
   const [route, go, replace] = useRoute();
   /** Test tools (debug mode): a reset starts the page afresh. */
   const testRevision = useTestRevision();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** The settings open, at the category shown first; false: closed. */
+  const [settingsOpen, setSettingsOpen] = useState<Category | false>(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   /** The first visit's notes and questions, until they were closed once. */
   const [onboardingOpen, setOnboardingOpen] = useState(() => !welcomeSeen());
@@ -159,6 +173,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <span>{t('title')}</span>
             </a>
             <span className="learn-pill learn-beta">{t('beta')}</span>
+            {/* Debug mode includes teacher mode: one pill says which is on, and opens where it is turned off. */}
+            {(settings.debug || settings.teacher) && <ModePill mode={settings.debug ? 'debug' : 'teacher'} onClick={() => setSettingsOpen('advanced')} />}
             {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} />}
             <span className="learn-spacer" />
             {teacherTools(settings) && (
@@ -168,7 +184,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             )}
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
-            <button onClick={() => setSettingsOpen(true)}>{t('settings')}</button>
+            <button onClick={() => setSettingsOpen('general')}>{t('settings')}</button>
           </header>
           <main className="learn-main">
             {!packs ? (
@@ -274,6 +290,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
           {settingsOpen && (
             <SettingsPanel
+              initial={settingsOpen}
               settings={settings}
               aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
               onChange={onSettings}
