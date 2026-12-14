@@ -62,7 +62,7 @@ The figure pinned at the top (about half the height), the stations scrolling und
 On a phone (< 600 px) the screen is too short for two panes, so the page is one scroll:
 
 - The header in one row: the title (cut off if it must), "Neue Aufgabe" as an icon, and "⋯", a menu
-  with "Gegeben", "Infokarten" and "Link für Lehrkräfte" (in an exam: Übung/Prüfung and the link).
+  with "Gegeben", "Infokarten" and "Link kopieren" (in an exam: Übung/Prüfung and the link; the level chosen in teacher mode).
   Nothing scrolls sideways.
 - The header scrolls away; the task, folded to its line, and the figure stay pinned at the top
   (about 45 % of the height, an editor about 70 %), the stations scroll under them in the page's

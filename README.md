@@ -109,7 +109,10 @@ set one by one: whatever is off, the learner works out.
 
 ### 🧑‍🏫 For teachers
 
-At `#/teacher` (linked as "For teachers" in the footer), all in the browser, with no account:
+Turn on **teacher mode** in the settings (Advanced): "For teachers" appears in the top bar, a
+lesson's "Copy link" can fix the level, and every sheet gets buttons that solve a station, the
+stations up to it, or the whole sheet. Learners keep "Copy link" too, without the level, to work on
+a task together. At `#/teacher`, all in the browser, with no account:
 
 - **Links** that give everyone the same task, values and level, for homework or a test, with the
   aids fixed or left to the level, a "Gemischte Übung" from the topics ticked, and a QR code to
