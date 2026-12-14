@@ -16,7 +16,7 @@ import { Help } from './Help';
 import { HomePage } from './HomePage';
 import { Privacy } from './Privacy';
 import { SettingsPanel } from './SettingsPanel';
-import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
+import { aidsOf, levelAids, teacherTools, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Onboarding } from './Onboarding';
 import { Welcome, welcomeSeen } from './Welcome';
@@ -161,6 +161,11 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
             <span className="learn-pill learn-beta">{t('beta')}</span>
             {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} />}
             <span className="learn-spacer" />
+            {teacherTools(settings) && (
+              <a className="learn-teacher-link" href={routeHash({ kind: 'teacher' })} aria-current={route.kind === 'teacher' ? 'page' : undefined}>
+                {t('teacher.page')}
+              </a>
+            )}
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
             <button onClick={() => setSettingsOpen(true)}>{t('settings')}</button>
@@ -237,8 +242,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               Quantus
             </a>
             {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
-            {' · '}
-            <a href={routeHash({ kind: 'teacher' })}>{t('footer.teacher')}</a>
             {' · '}
             {t('footer.code')}{' '}
             <a href="https://github.com/iswearimmrtobi/quantus-learning/blob/master/LICENSE" target="_blank" rel="noreferrer">

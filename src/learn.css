@@ -787,6 +787,20 @@ body {
   letter-spacing: normal;
 }
 
+/* The teachers' page in the top bar, in teacher mode: a link set like the buttons beside it. */
+.learn-teacher-link {
+  padding: 4px 10px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  color: var(--learn-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.learn-teacher-link:hover,
+.learn-teacher-link[aria-current='page'] {
+  border-color: var(--learn-ink);
+}
+
 /* The "Fächer" menu in the top bar. */
 .learn-menu {
   position: relative;
