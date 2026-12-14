@@ -337,9 +337,9 @@ on a phone a choice of three circuits.
 - [x] 11.13 D4 Schaltungen lesen und zeichnen
   - [x] Scenarios: alarm system, greenhouse vent
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
-  - [ ] Scenarios: random expressions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
+  - [x] Scenarios: random expressions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.15 D6 Wahrheitstabelle eines Ausdrucks
   - [ ] Scenarios: majority vote, lift door
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

@@ -8,6 +8,7 @@ import { STATEMENTS } from './statements/generator';
 import { OPERATORS_LESSON } from './operators/generator';
 import { MORE_OPERATORS_LESSON } from './more-operators/generator';
 import { CIRCUITS } from './circuits/generator';
+import { PRECEDENCE_LESSON } from './precedence/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -22,6 +23,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   OPERATORS_LESSON,
   MORE_OPERATORS_LESSON,
   CIRCUITS,
+  PRECEDENCE_LESSON,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */

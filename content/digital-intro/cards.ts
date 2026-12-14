@@ -97,3 +97,19 @@ export const MORE_OPERATORS: InfoCard = {
   ],
   formula: 'b \\oplus a = (b \\land \\lnot a) \\lor (\\lnot b \\land a)',
 };
+
+export const PRECEDENCE: InfoCard = {
+  id: 'precedence',
+  title: { en: 'Precedence', de: 'Vorrangregeln' },
+  body: [
+    {
+      en: 'NOT binds most strongly, then AND, then OR, as times before plus: $\\lnot c \\land b \\lor a$ is $((\\lnot c) \\land b) \\lor a$. Brackets change the order.',
+      de: 'NICHT bindet am stärksten, dann UND, dann ODER, wie Punkt vor Strich: $\\lnot c \\land b \\lor a$ ist $((\\lnot c) \\land b) \\lor a$. Klammern ändern die Reihenfolge.',
+    },
+    {
+      en: 'To evaluate, put in the values and work from the inside out: NOT, then AND, then OR.',
+      de: 'Zum Auswerten setzt du die Werte ein und arbeitest von innen nach außen: NICHT, dann UND, dann ODER.',
+    },
+  ],
+  formula: '\\lnot 1 \\land 1 \\lor 1 = (0 \\land 1) \\lor 1 = 1',
+};
