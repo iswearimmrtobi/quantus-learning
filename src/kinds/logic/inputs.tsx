@@ -262,3 +262,37 @@ export function ExpressionInput({ answer, onAnswer, disabled, placeholder, onSub
     </span>
   );
 }
+
+/** A32: one term per line, typed in a math field; lines added and taken away. */
+export function TermsInput({ answer: terms, onAnswer, disabled, placeholder, verdict }: InputProps<'terms', string[]>) {
+  const t = useLearnT();
+  const wrong = wrongOf(verdict);
+  const lines = terms.length ? terms : [''];
+  return (
+    <ol className="learn-terms">
+      {lines.map((term, k) => (
+        <li key={k} className={wrong.includes(String(k)) ? 'wrong' : undefined}>
+          {disabled ? (
+            <Katex latex={term || '\\ldots'} />
+          ) : (
+            <>
+              <MathField value={term} onChange={(latex) => onAnswer(lines.map((l, o) => (o === k ? latex : l)))} onEnter={() => onAnswer([...lines, ''])} placeholder={k === 0 ? placeholder : undefined} autoFocus={false} />
+              {lines.length > 1 && (
+                <button type="button" aria-label={t('logic.terms.remove', { n: String(k + 1) })} onClick={() => onAnswer(lines.filter((_, o) => o !== k))}>
+                  ✕
+                </button>
+              )}
+            </>
+          )}
+        </li>
+      ))}
+      {!disabled && (
+        <li>
+          <button type="button" onClick={() => onAnswer([...lines, ''])}>
+            + {t('logic.terms.add')}
+          </button>
+        </li>
+      )}
+    </ol>
+  );
+}

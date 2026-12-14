@@ -351,6 +351,11 @@ export interface CheckTypes {
    * checked by Quantus: equal (the rows where not), then the form. `example` is a right one.
    */
   expression: { function: LogicFunction; form: ExpressionForm; example: string };
+  /**
+   * A32: terms listed, products of the DNF (sums of the KNF): implicants, all prime implicants, all
+   * essential ones, or a cover of prime implicants; checked by Quantus term by term.
+   */
+  terms: { function: LogicFunction; form: 'dnf' | 'knf'; asked: 'implicants' | 'primes' | 'essentials' | 'cover' };
 }
 
 /** The type of a check: a station kind of the registry. */

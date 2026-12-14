@@ -27,6 +27,7 @@ import { CIRCUIT_VALUE_SOURCES } from './circuit/values';
 import { expressionKind } from './logic/expression';
 import { kvBlocksKind, kvFillKind } from './logic/kv';
 import { numberKind } from './logic/number';
+import { termsKind } from './logic/terms';
 import { truthTableKind } from './logic/truthTable';
 
 /** Values from the task, or worked out on the circuit figure. */
@@ -65,6 +66,7 @@ export const KINDS: Kinds = {
   kvFill: kvFillKind,
   kvBlocks: kvBlocksKind,
   expression: expressionKind,
+  terms: termsKind,
 };
 
 /** The kind of a check, taking any check of it. */

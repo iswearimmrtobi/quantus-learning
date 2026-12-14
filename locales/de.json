@@ -492,6 +492,21 @@
     "logic.expr.form.minimalKnf": "Das ist die Funktion, aber noch keine minimale KNF: Es geht mit weniger Summen oder weniger Variablen.",
     "logic.expr.form.nandOnly": "Das ist die Funktion, aber nicht nur mit NAND: Schreib jede Verknüpfung als NAND, ein NICHT als NAND eines Eingangs.",
     "logic.expr.form.norOnly": "Das ist die Funktion, aber nicht nur mit NOR: Schreib jede Verknüpfung als NOR, ein NICHT als NOR eines Eingangs.",
-    "logic.expr.keys": "Tippe „and“, „or“, „not“ oder tippe auf ein Zeichen, um es hinten anzufügen."
+    "logic.expr.keys": "Tippe „and“, „or“, „not“ oder tippe auf ein Zeichen, um es hinten anzufügen.",
+    "logic.terms.notTerm": "Zeile {n} ist kein Produkt: Schreib das UND von Variablen und ihren Negationen.",
+    "logic.terms.notTerm.knf": "Zeile {n} ist keine Summe: Schreib das ODER von Variablen und ihren Negationen.",
+    "logic.terms.notImplicant": "Zeile {n} ist kein Implikant: Er ist 1, wo die Funktion 0 ist.",
+    "logic.terms.notImplicant.knf": "Zeile {n} ist kein Implikat: Es ist 0, wo die Funktion 1 ist.",
+    "logic.terms.notPrime": "Zeile {n} ist nicht prim: Eine Variable lässt sich noch weglassen.",
+    "logic.terms.notPrime.knf": "Zeile {n} ist nicht prim: Eine Variable lässt sich noch weglassen.",
+    "logic.terms.notEssential": "Zeile {n} ist nicht wesentlich: Jede 1, die er abdeckt, deckt auch ein anderer Primimplikant ab.",
+    "logic.terms.notEssential.knf": "Zeile {n} ist nicht wesentlich: Jede 0, die es abdeckt, deckt auch ein anderes Primimplikat ab.",
+    "logic.terms.duplicate": "Zeile {n} steht doppelt da.",
+    "logic.terms.duplicate.knf": "Zeile {n} steht doppelt da.",
+    "logic.terms.missing": "Es fehlen noch {n} Terme.",
+    "logic.terms.missing.one": "Es fehlt noch ein Term.",
+    "logic.terms.uncovered": "Noch nicht abgedeckt: Zeilen {rows}.",
+    "logic.terms.add": "Weiterer Term",
+    "logic.terms.remove": "Term {n} entfernen"
   }
 }

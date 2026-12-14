@@ -77,3 +77,23 @@ describe('A31 logic expression', () => {
     expect(await checkStation(wanted, 'c b a \\lor c b \\lnot a \\lor \\lnot c a', context)).toMatchObject({ kind: 'logic', key: 'expr.form.minimalDnf' });
   });
 });
+
+describe('A32 terms', () => {
+  /** c, b, a: the minterms 1, 3, 6, 7; primes c b, ¬c a, b a (b a not essential). */
+  const f: LogicFunction = { inputs: ['c', 'b', 'a'], values: ['0', '1', '0', '1', '0', '0', '1', '1'] };
+
+  it('takes all the prime implicants, and names a missing or wrong one', async () => {
+    const wanted: Check<'terms'> = { type: 'terms', function: f, form: 'dnf', asked: 'primes' };
+    const right = (await rightAnswer(wanted, context, 'en')) as string[];
+    expect(right).toHaveLength(3);
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(wanted, right.slice(1), context)).toMatchObject({ kind: 'logic', key: 'terms.missing.one' });
+    expect(await checkStation(wanted, [...right.slice(1), 'c \\land b \\land a'], context)).toMatchObject({ kind: 'logic', key: 'terms.notPrime', wrong: ['2'] });
+  });
+
+  it('takes only the essential ones when they are asked', async () => {
+    const wanted: Check<'terms'> = { type: 'terms', function: f, form: 'dnf', asked: 'essentials' };
+    expect(await rightAnswer(wanted, context, 'en')).toHaveLength(2);
+    expect(await checkStation(wanted, ['b \\land a'], context)).toMatchObject({ kind: 'logic', key: 'terms.notEssential' });
+  });
+});

@@ -3588,3 +3588,20 @@ details.learn-introduction > * + * {
 .learn-expression.wrong math-field {
   border-color: var(--learn-red);
 }
+.learn-terms {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.6em;
+}
+.learn-terms li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.learn-terms li math-field {
+  flex: 1;
+}
+.learn-terms li.wrong math-field {
+  border-color: var(--learn-red);
+}

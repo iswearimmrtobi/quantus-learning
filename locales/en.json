@@ -492,6 +492,21 @@
     "logic.expr.form.minimalKnf": "That is the function, but not a minimal KNF yet: it takes fewer sums or fewer variables.",
     "logic.expr.form.nandOnly": "That is the function, but not with NAND alone: write every operation as a NAND, a NOT as a NAND of one input.",
     "logic.expr.form.norOnly": "That is the function, but not with NOR alone: write every operation as a NOR, a NOT as a NOR of one input.",
-    "logic.expr.keys": "Type “and”, “or”, “not”, or tap a sign to add it at the end."
+    "logic.expr.keys": "Type “and”, “or”, “not”, or tap a sign to add it at the end.",
+    "logic.terms.notTerm": "Line {n} is no product: write the AND of variables and their negations.",
+    "logic.terms.notTerm.knf": "Line {n} is no sum: write the OR of variables and their negations.",
+    "logic.terms.notImplicant": "Line {n} is no implicant: it is 1 where the function is 0.",
+    "logic.terms.notImplicant.knf": "Line {n} is no implicate: it is 0 where the function is 1.",
+    "logic.terms.notPrime": "Line {n} is not prime: a variable can still be left out.",
+    "logic.terms.notPrime.knf": "Line {n} is not prime: a variable can still be left out.",
+    "logic.terms.notEssential": "Line {n} is not essential: every 1 it covers is covered by another prime implicant too.",
+    "logic.terms.notEssential.knf": "Line {n} is not essential: every 0 it covers is covered by another prime implicate too.",
+    "logic.terms.duplicate": "Line {n} is there twice.",
+    "logic.terms.duplicate.knf": "Line {n} is there twice.",
+    "logic.terms.missing": "{n} terms are still missing.",
+    "logic.terms.missing.one": "One term is still missing.",
+    "logic.terms.uncovered": "Not covered yet: rows {rows}.",
+    "logic.terms.add": "Another term",
+    "logic.terms.remove": "Remove term {n}"
   }
 }
