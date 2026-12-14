@@ -1,4 +1,5 @@
 import type { ExamGenerator } from '@sdk/exam';
+import { WEATHER } from './weather';
 
 /** Every exam task, in the order the lesson list shows them (design/exercise-types.md § E). */
-export const EXAMS: ExamGenerator[] = [];
+export const EXAMS: ExamGenerator[] = [WEATHER];
