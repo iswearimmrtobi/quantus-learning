@@ -1,5 +1,5 @@
 import type { ChoiceOption, LogicFunction } from '@sdk/checks';
-import { latex, type Expr, type Notation } from '@sdk/logic';
+import { latex, not, tableOf, type Expr, type Notation } from '@sdk/logic';
 import type { Station, Variant } from '@sdk/model';
 import { hints, type HintText } from '@sdk/builders';
 import type { Random } from '@sdk/random';
@@ -61,4 +61,39 @@ export interface ChoiceSpec extends Omit<Station, 'kind' | 'check' | 'hints' | '
 export function choiceStation(random: Random, o: ChoiceSpec): Station {
   const { right, wrong, hints: help, ...rest } = o;
   return { ...rest, kind: 'A6', check: { type: 'choice', options: options(random, right, wrong) }, hints: hints(...help) };
+}
+
+/** Every expression one step from `e`: an AND turned OR (and back), a NOT taken away or put on an input. */
+export function mutants(e: Expr): Expr[] {
+  switch (e.op) {
+    case 'var':
+      return [not(e)];
+    case 'const':
+      return [];
+    case 'not':
+      return [e.of, ...mutants(e.of).map(not)];
+    default: {
+      const swapped: Partial<Record<Expr['op'], Expr['op']>> = { and: 'or', or: 'and', nand: 'nor', nor: 'nand', xor: 'xnor', xnor: 'xor' };
+      const own = swapped[e.op] ? [{ ...e, op: swapped[e.op] } as Expr] : [];
+      const inner = e.of.flatMap((x, k) => mutants(x).map((m) => ({ ...e, of: e.of.map((y, j) => (j === k ? m : y)) }) as Expr));
+      return [...own, ...inner];
+    }
+  }
+}
+
+/**
+ * Two expressions one step from `e` that are not its function nor each other's, as LaTeX: the
+ * wrong circuits of A34's choice on a phone.
+ */
+export function otherCircuits(random: Random, e: Expr, inputs: string[]): [string, string] {
+  const seen = new Set([tableOf(e, inputs).join('')]);
+  const picked: string[] = [];
+  for (const m of random.shuffle(mutants(e))) {
+    const table = tableOf(m, inputs).join('');
+    if (seen.has(table)) continue;
+    seen.add(table);
+    picked.push(tex(m));
+    if (picked.length === 2) return picked as [string, string];
+  }
+  throw new Error(`Fewer than two circuits one step from ${tex(e)}.`);
 }

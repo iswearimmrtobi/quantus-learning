@@ -65,3 +65,19 @@ export const BASES: InfoCard = {
   ],
   formula: '(1011)_2 = 8 + 2 + 1 = 11',
 };
+
+export const OPERATORS: InfoCard = {
+  id: 'operators',
+  title: { en: 'NOT, AND, OR', de: 'NICHT, UND, ODER' },
+  body: [
+    {
+      en: 'NOT $\\lnot a$ is 1 where $a$ is 0. AND $b \\land a$ is 1 only where both are 1. OR $b \\lor a$ is 1 where at least one is 1.',
+      de: 'NICHT $\\lnot a$ ist 1, wo $a$ 0 ist. UND $b \\land a$ ist nur 1, wo beide 1 sind. ODER $b \\lor a$ ist 1, wo mindestens einer 1 ist.',
+    },
+    {
+      en: 'In technical notation AND is written as a product $b \\cdot a$, OR as a sum $b + a$, NOT as a bar $\\overline{a}$.',
+      de: 'In technischer Schreibweise schreibt man UND als Produkt $b \\cdot a$, ODER als Summe $b + a$, NICHT als Strich $\\overline{a}$.',
+    },
+  ],
+  formula: '\\lnot 0 = 1, \\quad 1 \\land 0 = 0, \\quad 1 \\lor 0 = 1',
+};

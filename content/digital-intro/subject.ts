@@ -5,6 +5,7 @@ import { KV } from './einfuehrung/kv';
 import { NUMBERS } from './einfuehrung/numbers';
 import { TABLE } from './einfuehrung/table';
 import { STATEMENTS } from './statements/generator';
+import { OPERATORS_LESSON } from './operators/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -14,7 +15,7 @@ import { STATEMENTS } from './statements/generator';
  */
 
 /** Every worksheet, one per task family, in the order they are learnt. */
-export const WORKSHEETS: WorksheetGenerator[] = [STATEMENTS];
+export const WORKSHEETS: WorksheetGenerator[] = [STATEMENTS, OPERATORS_LESSON];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */
 export const INTRODUCTION: WorksheetGenerator[] = [TABLE, KV, GATES_INTRO, NUMBERS];
