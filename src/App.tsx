@@ -1,5 +1,5 @@
 import { makeExam, sheetOf } from './worksheet/sheet';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
@@ -29,6 +29,9 @@ import { useTestRevision } from './testing';
 export function App() {
   const [settings, setSettings] = useLearnSettings();
   const [ready, setReady] = useState(false);
+  /** Whether loading the engine failed, and how often it was tried: a new try loads it again. */
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const i18n = useMemo(() => ({ language: settings.language, t: makeTranslate(settings.language) }), [settings.language]);
   useTheme(settings.theme);
   useEffect(() => {
@@ -41,16 +44,46 @@ export function App() {
     void loadEngine()
       .then(() => api.settings())
       .then((engine) => api.saveSettings({ ...engine, language: settings.language }))
-      .then(() => current && setReady(true));
+      .then(
+        () => current && setReady(true),
+        (error: unknown) => {
+          console.error('The Quantus engine could not be loaded', error);
+          if (current) setFailed(true);
+        },
+      );
     return () => {
       current = false;
     };
-  }, [settings.language]);
+  }, [settings.language, attempt]);
+  const retry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <I18nContext.Provider value={i18n}>
-      <Shell ready={ready} settings={settings} onSettings={setSettings} />
+      <EngineContext.Provider value={{ failed: failed && !ready, retry }}>
+        <Shell ready={ready} settings={settings} onSettings={setSettings} />
+      </EngineContext.Provider>
     </I18nContext.Provider>
+  );
+}
+
+/** Whether the engine failed to load, and how to try again. */
+const EngineContext = createContext<{ failed: boolean; retry(): void }>({ failed: false, retry: () => {} });
+
+/** In place of what needs the engine: that it is loading, or that it failed, with a new try. */
+function EngineWaiting() {
+  const t = useLearnT();
+  const { failed, retry } = useContext(EngineContext);
+  if (!failed) return <p className="learn-muted learn-loading">{t('loading')}</p>;
+  return (
+    <div className="learn-loading learn-engine-failed" role="alert">
+      <p>{t('engine.failed')}</p>
+      <button className="learn-primary" onClick={retry}>
+        {t('engine.retry')}
+      </button>
+    </div>
   );
 }
 
@@ -139,7 +172,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               ready ? (
                 <SeedGallery key={`${subject.id}/${galleryLesson.id}`} subject={subject} lesson={galleryLesson} language={settings.language} />
               ) : (
-                <p className="learn-muted learn-loading">{t('loading')}</p>
+                <EngineWaiting />
               )
             ) : route.kind === 'home' || !known ? (
               <HomePage subjects={subjects} game={settings.game} debug={settings.debug} />
@@ -162,7 +195,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                   route={{ ...route, seed: seed! }}
                 />
               ) : (
-                <p className="learn-muted learn-loading">{t('loading')}</p>
+                <EngineWaiting />
               )
             ) : !generator || route.kind !== 'lesson' ? (
               <LessonList
@@ -195,7 +228,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 route={{ ...route, seed: seed!, given: chosen ?? undefined }}
               />
             ) : (
-              <p className="learn-muted learn-loading">{t('loading')}</p>
+              <EngineWaiting />
             )}
           </main>
           <footer className="learn-footer">

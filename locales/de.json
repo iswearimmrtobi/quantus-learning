@@ -237,6 +237,8 @@
     "working.hidden": "Der Rechenweg ist ausgeblendet. Schalte ihn in den Einstellungen ein, um deine Gleichungen zu vergleichen.",
     "frame.tapped": "Der Rahmen „{label}“ umfasst die Bauteile, die zusammen dieses Gerät modellieren.",
     "loading": "Die Quantus-Engine wird geladen…",
+    "engine.failed": "Die Quantus-Engine konnte nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.",
+    "engine.retry": "Noch einmal versuchen",
     "beta": "Beta",
     "about": "Über",
     "help": "Hilfe",

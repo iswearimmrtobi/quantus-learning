@@ -110,6 +110,10 @@ body {
 .learn-loading {
   padding: 24px;
 }
+/* The engine did not load: what happened, and a new try. */
+.learn-engine-failed p {
+  margin: 0 0 12px;
+}
 
 /* The settings: a dialog with the categories in a sidebar, the chosen one beside them; tabs on top when narrow. */
 .learn-dialog.learn-settings {

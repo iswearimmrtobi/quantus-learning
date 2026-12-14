@@ -237,6 +237,8 @@
     "working.hidden": "The working is hidden. Turn it on in the settings to compare your equations.",
     "frame.tapped": "The frame “{label}” holds the parts that together model this device.",
     "loading": "Loading the Quantus engine…",
+    "engine.failed": "The Quantus engine could not be loaded. Check your internet connection and try again.",
+    "engine.retry": "Try again",
     "beta": "Beta",
     "about": "About",
     "help": "Help",
