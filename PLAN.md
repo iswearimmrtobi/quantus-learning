@@ -510,6 +510,11 @@ All in the browser: no accounts, nothing stored beyond local storage.
   - [x] Links saved with a name, in local storage
   - [x] The QR code full screen, for a projector
 - [x] 20.5 README and docs/hosting.md: what teachers can do
+- [x] 20.6 Teacher mode, a setting under "Erweitert" (debug mode includes it)
+  - [x] The teachers' page in the top bar, no longer in the footer
+  - [x] "Link kopieren" for everyone; the level chosen only in teacher mode
+  - [x] Solve a station, up to it, or the sheet, in both languages; reset, seeds and the console stay debug
+  - [x] A pill beside "Beta" says which mode is on and opens the settings there
 
 ## M13 Knowledge, look and reach
 
