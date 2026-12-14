@@ -515,6 +515,7 @@ All in the browser: no accounts, nothing stored beyond local storage.
   - [x] "Link kopieren" for everyone; the level chosen only in teacher mode
   - [x] Solve a station, up to it, or the sheet, in both languages; reset, seeds and the console stay debug
   - [x] A pill beside "Beta" says which mode is on and opens the settings there
+  - [x] On a phone the teachers' page in the "Fächer" menu, the top bar in one row
 
 ## M13 Knowledge, look and reach
 
