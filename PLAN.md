@@ -437,8 +437,8 @@ on a phone a choice of three circuits.
   - [x] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
   - [x] Wetterstation: a temperature byte in hex, its two's complement value, an offset added
   - [x] Zahlenschloss: a BCD digit with don't cares, the KV map, Quine–McCluskey, the cover
-- [ ] 11.47 Review of the whole subject (`review-lesson`) and a check that no course material
-      was taken over
+- [x] 11.47 Review of the whole subject (`review-lesson`) and a check that no course material
+      was taken over (by reading; the tests are still to run)
 - [ ] 11.48 Checked in the browser: every lesson at level 1 and 3, wide and phone-sized
 
 ## M12 Beyond DC resistors
