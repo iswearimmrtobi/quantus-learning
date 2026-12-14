@@ -36,6 +36,7 @@ import { DONT_CARES_LESSON } from './dont-cares/generator';
 import { IMPLICANTS_LESSON } from './implicants/generator';
 import { QUINE_MCCLUSKEY } from './quine-mccluskey/generator';
 import { COVER_TABLE } from './cover-table/generator';
+import { TISON_LESSON } from './tison/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -78,6 +79,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   IMPLICANTS_LESSON,
   QUINE_MCCLUSKEY,
   COVER_TABLE,
+  TISON_LESSON,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */

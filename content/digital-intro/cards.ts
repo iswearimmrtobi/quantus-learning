@@ -445,3 +445,19 @@ export const COVER: InfoCard = {
   ],
   formula: '\\text{cover} = \\text{essentials} + \\text{fewest others}',
 };
+
+export const TISON: InfoCard = {
+  id: 'tison',
+  title: { en: 'Tison’s method', de: 'Das Verfahren nach Tison' },
+  body: [
+    {
+      en: 'Two products where one input stands plain in one and negated in the other have a consensus: the AND of the rest of both, $x \\land A$ and $\\lnot x \\land B$ give $A \\land B$. It is an implicant too.',
+      de: 'Zwei Produkte, in denen ein Eingang im einen normal und im anderen negiert steht, haben einen Konsens: das UND aus dem Rest beider, $x \\land A$ und $\\lnot x \\land B$ ergeben $A \\land B$. Auch er ist ein Implikant.',
+    },
+    {
+      en: 'Starting from any DNF, take each input in turn, add the consensus of every such pair, and strike every product another one absorbs. When nothing changes, the products left are all the prime implicants.',
+      de: 'Von einer beliebigen DNF aus nimmst du jeden Eingang der Reihe nach, fügst den Konsens jedes solchen Paars hinzu und streichst jedes Produkt, das ein anderes absorbiert. Wenn sich nichts mehr ändert, sind die übrigen Produkte alle Primimplikanten.',
+    },
+  ],
+  formula: 'c \\land b,\\ \\lnot c \\land a \\Rightarrow b \\land a',
+};
