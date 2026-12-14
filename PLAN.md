@@ -504,11 +504,11 @@ All in the browser: no accounts, nothing stored beyond local storage.
         points), with a check against casual edits
   - [x] The Protokoll (lesson and exam) copies the task's link and the code; an optional name
   - [x] `#/teacher/results`: codes pasted in, a table per task, a summary row per station, CSV
-- [ ] 20.4 A fuller link builder
-  - [ ] Gemischte Übung (`from=`) as a task
-  - [ ] The aids, as the level's or chosen one by one
-  - [ ] Links saved with a name, in local storage
-  - [ ] The QR code full screen, for a projector
+- [x] 20.4 A fuller link builder
+  - [x] Gemischte Übung (`from=`) as a task
+  - [x] The aids, as the level's or chosen one by one
+  - [x] Links saved with a name, in local storage
+  - [x] The QR code full screen, for a projector
 - [ ] 20.5 README and docs/hosting.md: what teachers can do
 
 ## M13 Knowledge, look and reach
