@@ -29,7 +29,7 @@ interface Build {
 export const withoutWires = (elements: EditorElement[]) => elements.filter((e) => e.kind !== 'wire');
 
 /**
- * A15: build a circuit to its requirements in the full editor, on a desktop; on a tablet or a
+ * A15: build a circuit to its requirements in the full editor, on a desktop or a tablet; on a
  * phone, choose the one that meets them (A1).
  */
 export function buildStation(o: Build): Station {
@@ -38,7 +38,7 @@ export function buildStation(o: Build): Station {
     ...station,
     kind: 'A15',
     check: { type: 'build', start, palette, requirements, example },
-    devices: ['desktop'],
+    devices: ['desktop', 'tablet'],
     instead: {
       id: o.id,
       kind: 'A1',

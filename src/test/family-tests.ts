@@ -325,12 +325,12 @@ export function sheetChecks(worksheet: Worksheet) {
     }
   });
 
-  it('works with the circuit as it asks: a circuit to build has one that does, offered instead off a desktop', async () => {
+  it('works with the circuit as it asks: a circuit to build has one that does, offered instead on a phone', async () => {
     for (const station of stations) {
       const { check } = station;
       if (check.type === 'build') {
         expect(await checkBuild(check, check.example), station.id).toEqual({ kind: 'right' });
-        expect(station.devices, station.id).toEqual(['desktop']);
+        expect(station.devices, station.id).toEqual(['desktop', 'tablet']);
         expect(station.instead, station.id).toBeTruthy();
       }
       if (check.type === 'component') expect(rightComponent(check), station.id).not.toBeNull();

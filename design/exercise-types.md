@@ -296,7 +296,7 @@ From desktop to phone. A station that needs more room or a finer pointer than th
 | Device | Detection | Not offered |
 |---|---|---|
 | Desktop, laptop | ≥ 900 px wide, fine pointer | – |
-| Tablet | ≥ 600 px, touch | A15 build the circuit (unless the editor proves usable by touch) |
+| Tablet | ≥ 600 px, touch | – (A15 and A27 drawn by hand or by touch) |
 | Phone | < 600 px | A15 build the circuit; A20 sketching a graph (reading one stays); A16 on networks too large to tap reliably |
 
 - Stations on the figure (A2, A3, A4 drawn with its tools; A17, A18 tapped) stay on the phone: the

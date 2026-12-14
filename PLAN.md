@@ -499,7 +499,7 @@ Alongside the rest; finished last.
   - [x] The worksheet on a phone (design/layout.md § Narrow): the header in one row with a "⋯"
         menu; one scroll with task and figure pinned at the top; the figure's controls small
   - [ ] Tapping stations checked on real phones
-  - [ ] Decide whether A15 and A27 are offered on tablets
+  - [x] A15 and A27 are offered on tablets: drawn by hand or by touch
 - [ ] 13.4 Load the engine lazily, split the bundle
 - [ ] 13.5 Offline as a PWA
 - [ ] 13.6 A browser test of one worksheet in CI
