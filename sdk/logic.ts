@@ -154,6 +154,122 @@ export function latex(e: Expr, notation: Notation = 'logic'): string {
   return parts.join(` ${SIGNS[notation][e.op]} `);
 }
 
+// ---------------------------------------------------------------------------------------------
+// Reading.
+
+type Token = { kind: 'var'; name: string } | { kind: 'const'; value: boolean } | { kind: 'op'; op: Op } | { kind: 'not' } | { kind: 'open' } | { kind: 'close' } | { kind: 'bar' };
+
+const WORDS: Record<string, Token> = {
+  land: { kind: 'op', op: 'and' },
+  wedge: { kind: 'op', op: 'and' },
+  cdot: { kind: 'op', op: 'and' },
+  lor: { kind: 'op', op: 'or' },
+  vee: { kind: 'op', op: 'or' },
+  oplus: { kind: 'op', op: 'xor' },
+  leftrightarrow: { kind: 'op', op: 'xnor' },
+  odot: { kind: 'op', op: 'xnor' },
+  uparrow: { kind: 'op', op: 'nand' },
+  downarrow: { kind: 'op', op: 'nor' },
+  rightarrow: { kind: 'op', op: 'implies' },
+  to: { kind: 'op', op: 'implies' },
+  lnot: { kind: 'not' },
+  neg: { kind: 'not' },
+  overline: { kind: 'bar' },
+  left: { kind: 'open' },
+  right: { kind: 'close' },
+};
+
+function tokens(text: string): Token[] {
+  const out: Token[] = [];
+  let k = 0;
+  while (k < text.length) {
+    const ch = text[k];
+    if (/\s/.test(ch)) k++;
+    else if (ch === '\\') {
+      const word = /^\\([a-zA-Z]+)/.exec(text.slice(k));
+      if (!word) throw new Error(`Cannot read ${text.slice(k)}`);
+      k += word[0].length;
+      const token = WORDS[word[1]];
+      if (!token) throw new Error(`Unknown \\${word[1]} in ${text}`);
+      // \left( and \right) are brackets: the bracket after them is skipped.
+      if (token.kind === 'open' || token.kind === 'close') k++;
+      out.push(token);
+    } else if (ch === '(' || ch === '{') (out.push({ kind: 'open' }), k++);
+    else if (ch === ')' || ch === '}') (out.push({ kind: 'close' }), k++);
+    else if (ch === '&' || ch === '*') (out.push({ kind: 'op', op: 'and' }), k++);
+    else if (ch === '|' || ch === '+') (out.push({ kind: 'op', op: 'or' }), k++);
+    else if (ch === '!' || ch === '~') (out.push({ kind: 'not' }), k++);
+    else if (ch === '0' || ch === '1') (out.push({ kind: 'const', value: ch === '1' }), k++);
+    else {
+      const word = /^[a-zA-Z](?:_\{?\w+\}?)?/.exec(text.slice(k));
+      if (!word) throw new Error(`Cannot read ${text.slice(k)}`);
+      out.push({ kind: 'var', name: word[0].replace(/[{}]/g, '') });
+      k += word[0].length;
+    }
+  }
+  return out;
+}
+
+/** Binding of the binary operators, loosest first, as the Quantus parser reads them. */
+const LEVELS: Op[][] = [['implies'], ['nor'], ['or'], ['xor', 'xnor'], ['nand'], ['and']];
+
+/**
+ * An expression read from LaTeX (or plain `& | !`), with the precedence of the Quantus parser:
+ * the implication loosest (and to the right), then NOR, OR, XOR and XNOR, NAND, AND, NOT. For
+ * the examples and scenarios of the lessons; the engine reads the learner's answers.
+ */
+export function parse(text: string): Expr {
+  const list = tokens(text);
+  let at = 0;
+  const peek = () => list[at];
+  const level = (k: number): Expr => {
+    if (k === LEVELS.length) return unary();
+    const left = level(k + 1);
+    const next = peek();
+    if (!next || next.kind !== 'op' || !LEVELS[k].includes(next.op)) return left;
+    at++;
+    if (next.op === 'implies') return implies(left, level(k));
+    let e: Expr = { op: next.op, of: [left, level(k + 1)] };
+    for (let more = peek(); more && more.kind === 'op' && LEVELS[k].includes(more.op); more = peek()) {
+      at++;
+      e = { op: more.op, of: [e, level(k + 1)] };
+    }
+    return e.op === 'and' || e.op === 'or' ? joined(e.op, e.of) : e;
+  };
+  const unary = (): Expr => {
+    const token = list[at++];
+    if (!token) throw new Error(`Unfinished: ${text}`);
+    switch (token.kind) {
+      case 'not':
+        return not(unary());
+      case 'bar': {
+        expect('open');
+        const inner = level(0);
+        expect('close');
+        return not(inner);
+      }
+      case 'open': {
+        const inner = level(0);
+        expect('close');
+        return inner;
+      }
+      case 'var':
+        return v(token.name);
+      case 'const':
+        return constant(token.value);
+      default:
+        throw new Error(`Unexpected operator in ${text}`);
+    }
+  };
+  const expect = (kind: 'open' | 'close') => {
+    if (list[at]?.kind !== kind) throw new Error(`Missing bracket in ${text}`);
+    at++;
+  };
+  const e = level(0);
+  if (at !== list.length) throw new Error(`Left over in ${text}`);
+  return e;
+}
+
 /** `e` written both ways, for a text that shows one notation and accepts both. */
 export const written = (e: Expr) => ({ logic: latex(e, 'logic'), technical: latex(e, 'technical') });
 

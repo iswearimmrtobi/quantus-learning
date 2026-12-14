@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { columns, writeNumber, wordBits, bitsValue } from '@sdk/bits';
-import { and, canonicalDnf, cyclic, essentials, functionOf, implies, latex, minimalCover, nandForm, minimalForm, not, or, primes, qmcRounds, randomFunction, tableOf, v, xor } from '@sdk/logic';
+import { and, canonicalDnf, cyclic, essentials, functionOf, implies, latex, minimalCover, nandForm, minimalForm, not, or, parse, primes, qmcRounds, randomFunction, tableOf, v, xor } from '@sdk/logic';
 import { Random } from '@sdk/random';
 
 const [c, b, a] = ['c', 'b', 'a'].map(v);
@@ -18,6 +18,25 @@ describe('expressions', () => {
 
   it('give their truth table, row i the number i', () => {
     expect(tableOf(and(c, not(a)), INPUTS)).toEqual(['0', '0', '0', '0', '1', '0', '1', '0']);
+  });
+});
+
+describe('reading', () => {
+  const [c, b, a] = ['c', 'b', 'a'].map(v);
+
+  it('binds NOT, then AND, then OR, and the implication loosest', () => {
+    expect(tableOf(parse('c \\lor b \\land a'), ['c', 'b', 'a'])).toEqual(tableOf(or(c, and(b, a)), ['c', 'b', 'a']));
+    expect(tableOf(parse('\\lnot c \\land b'), ['c', 'b', 'a'])).toEqual(tableOf(and(not(c), b), ['c', 'b', 'a']));
+    expect(tableOf(parse('c \\rightarrow b \\lor a'), ['c', 'b', 'a'])).toEqual(tableOf(implies(c, or(b, a)), ['c', 'b', 'a']));
+  });
+
+  it('reads what latex writes, in both notations', () => {
+    const e = or(and(c, not(b)), not(or(b, a)), xor(c, a));
+    for (const notation of ['logic', 'technical'] as const) expect(tableOf(parse(latex(e, notation)), ['c', 'b', 'a'])).toEqual(tableOf(e, ['c', 'b', 'a']));
+  });
+
+  it('reads brackets, bars and indexed names', () => {
+    expect(parse('\\overline{x_{1} + x_2} \\cdot \\left( 1 \\right)')).toEqual(and(not(or(v('x_1'), v('x_2'))), { op: 'const', value: true }));
   });
 });
 
