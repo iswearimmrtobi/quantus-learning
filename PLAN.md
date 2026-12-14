@@ -367,9 +367,9 @@ on a phone a choice of three circuits.
 - [x] 11.23 D14 Gray-Code
   - [x] Scenarios: the rotary encoder of a volume knob
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.24 D15 BCD-Code
-  - [ ] Scenarios: digital clock digits, a petrol pump display
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.24 D15 BCD-Code
+  - [x] Scenarios: digital clock digits, a petrol pump display
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.25 D16 Zeilenindex (Dezimaläquivalent)
   - [ ] Scenarios: random functions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

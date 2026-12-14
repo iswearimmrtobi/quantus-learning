@@ -237,3 +237,19 @@ export const GRAY: InfoCard = {
   ],
   formula: '6 = 0110_2 \\Rightarrow 0101_{\\text{Gray}}',
 };
+
+export const BCD: InfoCard = {
+  id: 'bcd',
+  title: { en: 'BCD code', de: 'BCD-Code' },
+  body: [
+    {
+      en: 'In BCD (binary coded decimal) each decimal digit is written on its own as four bits, $0 = 0000$ to $9 = 1001$. A display can then drive each digit from its four bits.',
+      de: 'Im BCD-Code (binär codierte Dezimalzahl) wird jede Dezimalziffer für sich als vier Bits geschrieben, $0 = 0000$ bis $9 = 1001$. Eine Anzeige kann dann jede Ziffer aus ihren vier Bits ansteuern.',
+    },
+    {
+      en: 'The six groups $1010$ to $1111$ are no digit: a BCD word with one of them is invalid. BCD is not the binary number: $25$ is $0010\\ 0101$ in BCD but $11001_2$.',
+      de: 'Die sechs Gruppen $1010$ bis $1111$ sind keine Ziffer: Ein BCD-Wort mit einer davon ist ungültig. BCD ist nicht die Binärzahl: $25$ ist im BCD-Code $0010\\ 0101$, aber $11001_2$.',
+    },
+  ],
+  formula: '47 = 0100\\ 0111_{\\text{BCD}}',
+};
