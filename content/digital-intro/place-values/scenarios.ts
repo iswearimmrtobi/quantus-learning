@@ -33,7 +33,7 @@ export default scenarios<Scenario>([
     id: 'tally-five',
     base: 5,
     places: 3,
-    values: { from: 26, to: 124, step: 1 },
+    values: { from: 26, to: 123, step: 1 },
     text: {
       en: 'A bird counter counts in fives with three counters: the first counts single birds up to 4, the second groups of 5, the third groups of 25. It shows $({digits})_{5}$.',
       de: 'Eine Vogelzählerin zählt in Fünfern mit drei Zählern: Der erste zählt einzelne Vögel bis 4, der zweite Fünfergruppen, der dritte Gruppen von 25. Sie zeigen $({digits})_{5}$.',
