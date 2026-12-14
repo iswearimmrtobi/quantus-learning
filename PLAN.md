@@ -496,7 +496,7 @@ Alongside the rest; finished last.
 - [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
 - [ ] 13.3 Phone
   - [x] The figure pinch-zoomed and panned (with 15.8)
-  - [ ] The worksheet on a phone (design/layout.md § Narrow): the header in one row with a "⋯"
+  - [x] The worksheet on a phone (design/layout.md § Narrow): the header in one row with a "⋯"
         menu; one scroll with task and figure pinned at the top; the figure's controls small
   - [ ] Tapping stations checked on real phones
   - [ ] Decide whether A15 and A27 are offered on tablets
