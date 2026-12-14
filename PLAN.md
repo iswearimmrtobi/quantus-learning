@@ -364,9 +364,9 @@ on a phone a choice of three circuits.
 - [x] 11.22 D13 Zweierkomplement-Arithmetik und Überlauf
   - [x] Scenarios: a drone's altitude, an 8-bit account balance
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.23 D14 Gray-Code
-  - [ ] Scenarios: the rotary encoder of a volume knob
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.23 D14 Gray-Code
+  - [x] Scenarios: the rotary encoder of a volume knob
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.24 D15 BCD-Code
   - [ ] Scenarios: digital clock digits, a petrol pump display
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

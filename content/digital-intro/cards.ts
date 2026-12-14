@@ -221,3 +221,19 @@ export const OVERFLOW: InfoCard = {
   ],
   formula: '0111 + 0001 = 1000:\\ 7 + 1 \\ne -8,\\ v = 1',
 };
+
+export const GRAY: InfoCard = {
+  id: 'gray',
+  title: { en: 'Gray code', de: 'Gray-Code' },
+  body: [
+    {
+      en: 'In Gray code two neighbouring numbers differ in one bit only, also from the last back to the first. An encoder can then never read a wrong number between two steps.',
+      de: 'Im Gray-Code unterscheiden sich zwei benachbarte Zahlen in nur einem Bit, auch von der letzten zurück zur ersten. Ein Drehgeber kann dann zwischen zwei Schritten nie eine falsche Zahl lesen.',
+    },
+    {
+      en: 'From binary: the leftmost bit stays; every other Gray bit is the XOR of its binary bit and the one to its left. Back: each binary bit is the XOR of the Gray bits from the left up to it.',
+      de: 'Aus dem Binärwort: Das linke Bit bleibt; jedes andere Gray-Bit ist das XOR seines Binärbits und des Bits links davon. Zurück: Jedes Binärbit ist das XOR der Gray-Bits von links bis zu ihm.',
+    },
+  ],
+  formula: '6 = 0110_2 \\Rightarrow 0101_{\\text{Gray}}',
+};
