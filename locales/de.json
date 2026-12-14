@@ -536,6 +536,9 @@
     "logic.bits.carries": "Überträge",
     "logic.bits.borrows": "Borgen",
     "logic.bits.carry": "Übertrag in Stelle {column}",
-    "logic.bits.result": "Ergebnisbit {column}"
+    "logic.bits.result": "Ergebnisbit {column}",
+    "logic.figure.switches": "Die Schalter: Tippen schaltet um",
+    "logic.figure.row": "Zeile {row} der Tabelle",
+    "logic.figure.circuit": "Die Gatterschaltung"
   }
 }

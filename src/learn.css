@@ -3690,3 +3690,33 @@ details.learn-introduction > * + * {
   gap: 6px;
   font-style: italic;
 }
+.learn-kv {
+  --loop-0: light-dark(#7a3fd6, #b493ff);
+  --loop-1: light-dark(#b8237f, #ff86cf);
+  --loop-2: light-dark(#0b7f99, #5fcde6);
+  --loop-3: light-dark(#6f7d00, #c9d85a);
+}
+/* The logic figure: a gate circuit with its switches, a truth table or a KV map. */
+.learn-logic-figure {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  justify-items: center;
+}
+.learn-logic-switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.learn-logic-switches button {
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  padding: 4px 10px;
+}
+.learn-logic-switches button.on {
+  border-color: var(--learn-amber);
+  background: var(--learn-amber-bg);
+}

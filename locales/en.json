@@ -536,6 +536,9 @@
     "logic.bits.carries": "Carries",
     "logic.bits.borrows": "Borrows",
     "logic.bits.carry": "Carry into column {column}",
-    "logic.bits.result": "Result bit {column}"
+    "logic.bits.result": "Result bit {column}",
+    "logic.figure.switches": "The switches: tap to flip one",
+    "logic.figure.row": "Row {row} of the table",
+    "logic.figure.circuit": "The gate circuit"
   }
 }

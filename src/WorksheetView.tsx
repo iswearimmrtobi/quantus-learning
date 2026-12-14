@@ -21,6 +21,8 @@ import { FigureSlotContext } from './InFigure';
 import type { Answer, Variant, Verdict, Worksheet } from './worksheet/model';
 import { DRAW_ID, type DrawnCircuit } from './worksheet/draw';
 import { CircuitFigureView } from './figures/circuit/CircuitFigureView';
+import { LogicFigureView } from './figures/logic/LogicFigureView';
+import { logicFigureOf } from '@sdk/model';
 import { useCircuitFigure, useCircuitSheet, withDrawStart } from './figures/circuit/useCircuitFigure';
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
@@ -227,6 +229,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
 
   /** What the figure expects now: the station to work on says so, or the figure. */
   const caption = active?.caption ?? circuit.figure?.caption;
+  /** The logic figure, if the sheet has one. */
+  const logicFigure = logicFigureOf(worksheet);
   const openId = unfolded === undefined ? current(slots, states)?.id : unfolded;
   /** The spotlights the learner put away, by station: their indices. */
   const [unlit, setUnlit] = useState<Record<string, number[]>>({});
@@ -312,7 +316,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           </div>
         </header>
       )}
-      <div className={circuit.figure ? 'learn-columns' : 'learn-columns no-figure'}>
+      <div className={circuit.figure || logicFigure ? 'learn-columns' : 'learn-columns no-figure'}>
         <div className={editing ? 'learn-left editing' : 'learn-left'}>
           <section className={taskUnfolded ? 'learn-taskcard unfolded' : 'learn-taskcard'} aria-label={t('task')}>
             <div className="learn-taskcard-head">
@@ -352,6 +356,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
               onCard={setCard}
             />
           )}
+          {logicFigure && <LogicFigureView figure={logicFigure} caption={<Rich text={local(active?.caption ?? logicFigure.caption)} />} />}
           <div className="learn-figure-host" ref={setEditorHost} />
         </div>
         <div className="learn-stations">

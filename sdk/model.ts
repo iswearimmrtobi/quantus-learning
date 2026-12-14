@@ -1,6 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Check, DrawnCircuit, Named, Plot } from '@sdk/checks';
+import type { Check, DrawnCircuit, LogicFunction, Named, Plot } from '@sdk/checks';
 import type { Random } from '@sdk/random';
 import type { Device, Level, Spotlight } from '@sdk/subject';
 import type { Language, Localized } from '@sdk/text';
@@ -20,6 +20,8 @@ export interface Worksheet {
   scenario: Localized;
   /** What the task is drawn as beside the task card; a sheet without one has only the task card. */
   figure?: Figure;
+  /** A logic function shown instead of a circuit (the digital pack): a gate circuit, a table or a KV map. */
+  logic?: LogicFigure;
   parts: Part[];
   /** Weiterdenken: variations after the parts. */
   further: Station[];
@@ -38,6 +40,23 @@ export interface Worksheet {
 
 /** The figures a worksheet may have. */
 export type Figure = CircuitFigure;
+
+/** The worksheet's logic figure, or null if it has none. */
+export const logicFigureOf = (worksheet: Worksheet): LogicFigure | null => worksheet.logic ?? null;
+
+/**
+ * A logic function shown (src/figures/logic): as a gate circuit drawn from `expression` with its
+ * switches to try, as its truth table or as its KV map. Read only: the stations ask about it.
+ */
+export interface LogicFigure {
+  kind: 'logic';
+  show: 'circuit' | 'table' | 'kmap';
+  /** The function: its inputs, most significant first, and its values for the table and the map. */
+  function: LogicFunction;
+  /** The circuit's expression, drawn gate by gate as it is written. */
+  expression?: string;
+  caption: Localized;
+}
 
 /** The worksheet's circuit figure, or null if it has none. */
 export const circuitOf = (worksheet: Worksheet): CircuitFigure | null => (worksheet.figure?.kind === 'circuit' ? worksheet.figure : null);
