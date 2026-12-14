@@ -56,8 +56,24 @@ describe('A29, A30 KV map', () => {
     const wanted: Check<'kvBlocks'> = { type: 'kvBlocks', function: f, form: 'dnf', minimal: true };
     const right = (await rightAnswer(wanted, context, 'en')) as string[];
     expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
-    expect(await checkStation(wanted, ['[2,3]', '[6,7]'], context)).toMatchObject({ kind: 'logic', key: 'kv.notMinimal' });
+    expect(await checkStation(wanted, ['[2,3]', '[6,7]'], context)).toMatchObject({ kind: 'logic', key: 'kv.grow' });
     expect(await checkStation(wanted, ['[1,3]', '[2,6]', '[3,7]'], context)).toMatchObject({ kind: 'logic', key: 'kv.wrongValue' });
     expect(await checkStation(wanted, ['[2,3]'], context)).toMatchObject({ kind: 'logic', key: 'kv.uncovered' });
+  });
+});
+
+describe('A31 logic expression', () => {
+  /** c, b, a: the minterms 1, 3, 6, 7, minimal c b + ¬c a. */
+  const f: LogicFunction = { inputs: ['c', 'b', 'a'], values: ['0', '1', '0', '1', '0', '0', '1', '1'] };
+  const wanted: Check<'expression'> = { type: 'expression', function: f, form: 'minimalDnf', example: 'f = c \\land b \\lor \\lnot c \\land a' };
+
+  it('takes the example, with its name or without', async () => {
+    expect(await checkStation(wanted, wanted.example, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(wanted, 'c \\land b \\lor \\lnot c \\land a', context)).toEqual({ kind: 'right' });
+  });
+
+  it('names the rows of another function, and a form not asked', async () => {
+    expect(await checkStation(wanted, 'c \\land b', context)).toMatchObject({ kind: 'logic', key: 'expr.rows', values: { rows: '1, 3' } });
+    expect(await checkStation(wanted, 'c b a \\lor c b \\lnot a \\lor \\lnot c a', context)).toMatchObject({ kind: 'logic', key: 'expr.form.minimalDnf' });
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Kmap } from '@quantus/api';
 import { Katex } from '@quantus/components/Katex';
+import { MathField } from '@quantus/components/MathField';
 import { depths, KvDiagram, type DrawnBlock } from '@quantus/components/KvMap';
 import { rectPieces } from '@quantus/logic';
 import type { LogicBit, LogicFunction, TableColumn } from '@sdk/checks';
@@ -226,5 +227,38 @@ export function KvBlocksInput({ check, answer: blocks, onAnswer, disabled, verdi
         </span>
       )}
     </div>
+  );
+}
+
+/** The signs offered beside a logic expression: added at its end. */
+const SIGNS = [
+  { label: '\\land', latex: ' \\land ' },
+  { label: '\\lor', latex: ' \\lor ' },
+  { label: '\\lnot', latex: '\\lnot ' },
+  { label: '\\overline{x}', latex: '\\overline{}' },
+  { label: '(\\,)', latex: '(' },
+];
+
+/** A31: an expression typed in the math field, with the signs of logic to tap. */
+export function ExpressionInput({ answer, onAnswer, disabled, placeholder, onSubmit, verdict }: InputProps<'expression', string>) {
+  const t = useLearnT();
+  return (
+    <span className={`learn-expression${wrongOf(verdict).length ? ' wrong' : ''}`}>
+      {disabled ? (
+        <Katex latex={answer || '\\ldots'} />
+      ) : (
+        <>
+          <MathField value={answer} onChange={(latex) => onAnswer(latex)} onEnter={() => onSubmit?.()} placeholder={placeholder} autoFocus={false} />
+          <span className="learn-options chips" role="group" aria-label={t('logic.expr.keys')}>
+            {SIGNS.map((sign) => (
+              <button key={sign.label} type="button" onClick={() => onAnswer(answer + sign.latex)}>
+                <Katex latex={sign.label} />
+              </button>
+            ))}
+          </span>
+          <small className="learn-muted">{t('logic.expr.keys')}</small>
+        </>
+      )}
+    </span>
   );
 }

@@ -3581,3 +3581,10 @@ details.learn-introduction > * + * {
 .learn-kv .kv-cell.learn-kv-given {
   color: var(--learn-muted);
 }
+.learn-expression {
+  display: grid;
+  gap: 6px;
+}
+.learn-expression.wrong math-field {
+  border-color: var(--learn-red);
+}

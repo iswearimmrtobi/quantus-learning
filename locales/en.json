@@ -480,6 +480,18 @@
     "logic.kv.cell": "Cell {row}",
     "logic.kv.remove": "Remove block {n}",
     "logic.kv.draw": "Drag over the cells of a block; it may wrap around the edges.",
-    "logic.kv.clear": "Remove all"
+    "logic.kv.clear": "Remove all",
+    "logic.expr.row": "Not the function yet: it differs in row {rows}.",
+    "logic.expr.rows": "Not the function yet: it differs in rows {rows}.",
+    "logic.expr.form.any": "That is the function, but not as asked.",
+    "logic.expr.form.dnf": "That is the function, but no DNF: an OR of ANDs of variables and their negations.",
+    "logic.expr.form.knf": "That is the function, but no KNF: an AND of ORs of variables and their negations.",
+    "logic.expr.form.canonicalDnf": "That is the function, but not its canonical DNF: every term holds every variable once, each minterm once.",
+    "logic.expr.form.canonicalKnf": "That is the function, but not its canonical KNF: every sum holds every variable once, each maxterm once.",
+    "logic.expr.form.minimalDnf": "That is the function, but not a minimal DNF yet: it takes fewer terms or fewer variables.",
+    "logic.expr.form.minimalKnf": "That is the function, but not a minimal KNF yet: it takes fewer sums or fewer variables.",
+    "logic.expr.form.nandOnly": "That is the function, but not with NAND alone: write every operation as a NAND, a NOT as a NAND of one input.",
+    "logic.expr.form.norOnly": "That is the function, but not with NOR alone: write every operation as a NOR, a NOT as a NOR of one input.",
+    "logic.expr.keys": "Type “and”, “or”, “not”, or tap a sign to add it at the end."
   }
 }

@@ -24,6 +24,7 @@ import { signsKind } from './circuit/signs';
 import { tableKind } from './circuit/table';
 import { tendencyKind } from './circuit/tendency';
 import { CIRCUIT_VALUE_SOURCES } from './circuit/values';
+import { expressionKind } from './logic/expression';
 import { kvBlocksKind, kvFillKind } from './logic/kv';
 import { numberKind } from './logic/number';
 import { truthTableKind } from './logic/truthTable';
@@ -63,6 +64,7 @@ export const KINDS: Kinds = {
   number: numberKind,
   kvFill: kvFillKind,
   kvBlocks: kvBlocksKind,
+  expression: expressionKind,
 };
 
 /** The kind of a check, taking any check of it. */

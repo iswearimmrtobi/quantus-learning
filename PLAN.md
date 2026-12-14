@@ -308,7 +308,7 @@ on a phone a choice of three circuits.
   - [x] A26 Number in a base: a base, word width and representation; checked by Basis-N
   - [x] A29 Fill the KV map
   - [x] A30 KV blocks: drawn blocks, a minimal set where asked
-  - [ ] A31 Logic expression: an expression or a list of minterms or maxterms, of a form asked
+  - [x] A31 Logic expression: an expression or a list of minterms or maxterms, of a form asked
         (any, DNF, KNF, canonical, minimal, NAND-only, NOR-only)
   - [ ] A32 Terms: implicants, prime implicants, essential ones, a cover
   - [ ] A33 Quine–McCluskey table: the groups, the terms combined, the ticks

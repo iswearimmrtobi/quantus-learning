@@ -480,6 +480,18 @@
     "logic.kv.cell": "Zelle {row}",
     "logic.kv.remove": "Block {n} entfernen",
     "logic.kv.draw": "Zieh über die Zellen eines Blocks; er darf über die Ränder hinweg gehen.",
-    "logic.kv.clear": "Alle entfernen"
+    "logic.kv.clear": "Alle entfernen",
+    "logic.expr.row": "Noch nicht die Funktion: Sie weicht in Zeile {rows} ab.",
+    "logic.expr.rows": "Noch nicht die Funktion: Sie weicht in den Zeilen {rows} ab.",
+    "logic.expr.form.any": "Das ist die Funktion, aber nicht wie gefragt.",
+    "logic.expr.form.dnf": "Das ist die Funktion, aber keine DNF: ein ODER von UNDs aus Variablen und ihren Negationen.",
+    "logic.expr.form.knf": "Das ist die Funktion, aber keine KNF: ein UND von ODERs aus Variablen und ihren Negationen.",
+    "logic.expr.form.canonicalDnf": "Das ist die Funktion, aber nicht ihre kanonische DNF: Jeder Term enthält jede Variable einmal, jeder Minterm kommt einmal vor.",
+    "logic.expr.form.canonicalKnf": "Das ist die Funktion, aber nicht ihre kanonische KNF: Jede Summe enthält jede Variable einmal, jeder Maxterm kommt einmal vor.",
+    "logic.expr.form.minimalDnf": "Das ist die Funktion, aber noch keine minimale DNF: Es geht mit weniger Termen oder weniger Variablen.",
+    "logic.expr.form.minimalKnf": "Das ist die Funktion, aber noch keine minimale KNF: Es geht mit weniger Summen oder weniger Variablen.",
+    "logic.expr.form.nandOnly": "Das ist die Funktion, aber nicht nur mit NAND: Schreib jede Verknüpfung als NAND, ein NICHT als NAND eines Eingangs.",
+    "logic.expr.form.norOnly": "Das ist die Funktion, aber nicht nur mit NOR: Schreib jede Verknüpfung als NOR, ein NICHT als NOR eines Eingangs.",
+    "logic.expr.keys": "Tippe „and“, „or“, „not“ oder tippe auf ein Zeichen, um es hinten anzufügen."
   }
 }

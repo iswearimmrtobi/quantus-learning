@@ -346,6 +346,11 @@ export interface CheckTypes {
    * one and they cover them all, with `minimal` only as a minimal set. Checked by Quantus.
    */
   kvBlocks: { function: LogicFunction; form: 'dnf' | 'knf'; minimal?: boolean };
+  /**
+   * A31: an expression, or a list of minterms or maxterms, for the function, in the `form` asked;
+   * checked by Quantus: equal (the rows where not), then the form. `example` is a right one.
+   */
+  expression: { function: LogicFunction; form: ExpressionForm; example: string };
 }
 
 /** The type of a check: a station kind of the registry. */
