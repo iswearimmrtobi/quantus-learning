@@ -177,8 +177,17 @@ export type StationKind =
   | 'A21'
   | 'A22'
   | 'A23'
+  | 'A25'
+  | 'A26'
   | 'A27'
-  | 'A28';
+  | 'A28'
+  | 'A29'
+  | 'A30'
+  | 'A31'
+  | 'A32'
+  | 'A33'
+  | 'A34'
+  | 'A35';
 
 export type * from '@sdk/checks';
 

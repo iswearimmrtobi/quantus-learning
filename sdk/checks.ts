@@ -114,6 +114,8 @@ export interface ChoiceOption {
   picture?: EditorElement[];
   /** A small graph shown with it, as when a curve is chosen in place of sketching one (A20 → A1). */
   plot?: Plot;
+  /** A gate circuit shown with it, drawn from an expression over `inputs`, as when one is chosen in place of building it on a phone (A34 → A6). */
+  logic?: { inputs: string[]; latex: string; output?: string };
   right?: boolean;
   /** Why it is wrong, shown when it is chosen. */
   why?: Localized;

@@ -316,7 +316,7 @@ on a phone a choice of three circuits.
   - [x] A35 Bit row: carries, result bits and the flags c and v
 - [x] 11.6 The logic figure: a gate circuit (read-only, the switches to try), a truth table or a
       KV map, from the generator's scene
-- [ ] 11.7 SDK: a seeded random function (inputs, ones, don't cares, not constant, a cyclic
+- [x] 11.7 SDK: a seeded random function (inputs, ones, don't cares, not constant, a cyclic
       cover), expressions written in both notations, builders for logic and number stations
 - [ ] 11.8 The pack: `npm run new-subject digital-intro`, `subject.ts` with intro, levels,
       world `schematic`, milestones and `buildsOn`; Family codes in CLAUDE.md and authoring.md
