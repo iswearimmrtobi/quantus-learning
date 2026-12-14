@@ -157,3 +157,19 @@ export const GROUPING: InfoCard = {
   ],
   formula: '(1011\\ 0110)_2 = (B6)_{16}, \\quad (10\\ 110\\ 110)_2 = (266)_8',
 };
+
+export const BINARY_ADDITION: InfoCard = {
+  id: 'binary-addition',
+  title: { en: 'Binary addition', de: 'Binäre Addition' },
+  body: [
+    {
+      en: 'Add column by column from the right, as on paper: $0 + 0 = 0$, $0 + 1 = 1$, $1 + 1 = 10$ (write 0, carry 1), $1 + 1 + 1 = 11$ (write 1, carry 1).',
+      de: 'Addiere Spalte für Spalte von rechts, wie auf Papier: $0 + 0 = 0$, $0 + 1 = 1$, $1 + 1 = 10$ (schreib 0, Übertrag 1), $1 + 1 + 1 = 11$ (schreib 1, Übertrag 1).',
+    },
+    {
+      en: 'A carry out of the leftmost column, the flag c, does not fit into the word: the sum of two unsigned numbers is then too large, and the register wraps round.',
+      de: 'Ein Übertrag aus der linken Spalte, das Flag c, passt nicht mehr ins Wort: Die Summe zweier vorzeichenloser Zahlen ist dann zu groß, und das Register läuft über.',
+    },
+  ],
+  formula: '0111 + 0011 = 1010',
+};

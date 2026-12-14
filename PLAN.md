@@ -352,9 +352,9 @@ on a phone a choice of three circuits.
 - [x] 11.18 D9 Binär, oktal, hexadezimal
   - [x] Scenarios: MAC address bytes, file permissions
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.19 D10 Binäre Addition
-  - [ ] Scenarios: an 8-bit step counter that wraps
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.19 D10 Binäre Addition
+  - [x] Scenarios: an 8-bit step counter that wraps
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.20 D11 Binäre Subtraktion
   - [ ] Scenarios: the stock of a vending machine
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
