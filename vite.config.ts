@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
+import { worldCode } from './scripts/world-code.mjs';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -11,6 +12,8 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const quantusVersion = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(here('./quantus/Cargo.toml'), 'utf8'))?.[1] ?? '';
 /** This app's own version (package.json), for the footer. */
 const learningVersion: string = JSON.parse(readFileSync(here('./package.json'), 'utf8')).version;
+/** The code worlds are drawn with: a pack's baked world (world.json) is used only if drawn by the same. */
+const worldCodeHash = worldCode(here('.'));
 
 /** The fonts are served with the site, so their licences (SIL OFL) are too. */
 const fontLicences = (): Plugin => ({
@@ -71,7 +74,7 @@ export default defineConfig({
   // folder of another server, a container. The routes are in the hash, so the page never moves.
   base: './',
   plugins: [react(), fontLicences(), thirdPartyLicenses(), mathliveFonts()],
-  define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion) },
+  define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion), __WORLD_CODE__: JSON.stringify(worldCodeHash) },
   resolve: {
     alias: {
       '@quantus': here('./quantus/desktop/src'),

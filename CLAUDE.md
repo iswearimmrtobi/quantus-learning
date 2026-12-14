@@ -15,7 +15,7 @@ npm install
 
 npm run dev          # builds the engine to WASM (npm run engine), then the Vite dev server
 npm run build        # engine + site + packs into dist/
-npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json) and dist/config.json
+npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json, world.json) and dist/config.json
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
 npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dependencies or the submodule

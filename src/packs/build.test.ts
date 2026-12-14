@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Subject } from '@sdk/subject';
 import { DATA_FORMAT } from '@sdk/index';
 import { fingerprint } from '../worksheet/fingerprint';
+import { bakeWorld } from '../world/bake';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 // @ts-expect-error: a build script, plain JavaScript
 import { buildPack, packsIn } from '../../scripts/build-packs.mjs';
@@ -29,6 +30,14 @@ describe('a built pack', () => {
     for (const [id, pack] of Object.entries(built)) {
       expect(pack.manifest).toMatchObject({ subject: id, version: pack.default.version, format: DATA_FORMAT });
       expect(pack.format).toBe(DATA_FORMAT);
+    }
+  });
+
+  it('has its world map drawn ahead, by the code of this app', () => {
+    for (const [id, pack] of Object.entries(built)) {
+      expect(pack.manifest.world).toBe('world.json');
+      const world = JSON.parse(readFileSync(join(out, id, 'world.json'), 'utf8'));
+      expect(world, id).toEqual(JSON.parse(JSON.stringify(bakeWorld(pack.default))));
     }
   });
 

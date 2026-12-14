@@ -54,8 +54,9 @@ content/<subject>/
   those. The app puts its shared T1 and T2 (`src/einfuehrung/`) before every subject's own
   Einführung.
 - **Build**: `npm run packs` bundles each pack into `dist/packs/<subject>/pack.js` with its
-  `manifest.json`. In `npm run dev` the app imports `content/*` directly and reloads on every
-  edit. The app refuses a pack built for another data format (`DATA_FORMAT` in `sdk/index.ts`).
+  `manifest.json` and its world map laid out ahead (`world.json`, drawn by the app's
+  `src/world/bake.ts`; the app draws the map itself if that is missing or was drawn by other map
+  code). In `npm run dev` the app imports `content/*` directly and reloads on every edit. The app refuses a pack built for another data format (`DATA_FORMAT` in `sdk/index.ts`).
 - **Trust**: a pack is code and runs in the learner's browser like the app. Install only packs you
   trust.
 - **License**: everything in `content/` is CC BY 4.0 (`content/LICENSE.md`). The app, engine and

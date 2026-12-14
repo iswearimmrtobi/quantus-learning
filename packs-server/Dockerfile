@@ -7,9 +7,12 @@ FROM node:22-alpine
 WORKDIR /app
 COPY packs-server/package.json packs-server/package-lock.json ./
 RUN npm ci --omit=dev
-# What a pack is built with: the SDK and the Quantus helpers (and their texts, for the typecheck).
-COPY scripts/build-packs.mjs scripts/
+# What a pack is built with: the SDK and the Quantus helpers (and their texts, for the typecheck),
+# and the app's world code, which draws each pack's world map ahead (world.json).
+COPY scripts/build-packs.mjs scripts/world-code.mjs scripts/
 COPY sdk sdk
+COPY src/world src/world
+COPY src/worksheet/map.ts src/worksheet/
 COPY quantus/desktop/src quantus/desktop/src
 COPY quantus/locales quantus/locales
 COPY packs-server packs-server

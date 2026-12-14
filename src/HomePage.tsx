@@ -7,8 +7,7 @@ import { routeHash } from './route';
 import { introductionOf, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
-import { worldInput } from './world/seed';
-import { makeScene } from './world/styles/index';
+import { sceneOf } from './world/bake';
 import type { Scene } from './world/scene';
 import { WorldArt } from './world/WorldMap';
 
@@ -143,7 +142,7 @@ const frame = (scene: Scene) => {
  * dot for each topic: done, offered or waiting, and its exams shut or open. Only a picture: the card is the link.
  */
 function WorldPreview({ subject, done }: { subject: Subject; done: Set<string> }) {
-  const scene = useMemo(() => makeScene(subject.world, worldInput(subject)), [subject]);
+  const scene = useMemo(() => sceneOf(subject), [subject]);
   const { world } = scene;
   const r = frameOf(scene).height / 30;
   const castles = subject.exams.map((e) => ({ id: e.id, title: '', waiting: examWaitsFor(e.families, done, subject.worksheets) }));

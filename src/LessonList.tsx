@@ -11,8 +11,7 @@ import { learningPath, type Step } from './worksheet/path';
 import { PackProblems } from './packs/PackProblems';
 import { PRACTICE_ID } from './practice';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
-import { worldInput } from './world/seed';
-import { makeScene } from './world/styles/index';
+import { sceneOf } from './world/bake';
 import { MapLab } from './world/MapLab';
 import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
@@ -75,7 +74,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
   const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
   const [style, setStyle] = useState<WorldStyle>(subject.world);
-  const scene = useMemo(() => makeScene(style, worldInput(subject)), [style, subject]);
+  const scene = useMemo(() => sceneOf(subject, style), [style, subject]);
   const [chosen, setChosen] = useState<string>();
   const [chosenExam, setChosenExam] = useState<string>();
   const chooseTopic = (family: string | undefined) => (setChosen(family), family && setChosenExam(undefined));
