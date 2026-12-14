@@ -334,6 +334,11 @@ export interface CheckTypes {
    * when asked); the cells of `given` (`column:row`) are filled already. Right cell by cell.
    */
   truthTable: { function: LogicFunction; columns?: TableColumn[]; given?: string[] };
+  /**
+   * A26: a number written in `format`: the decimal `value` (with a sign), checked by Basis-N, which
+   * reads the learner's digits in the format; `from` shows it in another format first.
+   */
+  number: { value: string; format: NumberFormat; from?: { digits: string; format: NumberFormat } };
 }
 
 /** The type of a check: a station kind of the registry. */

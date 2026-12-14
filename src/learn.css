@@ -3555,3 +3555,15 @@ details.learn-introduction > * + * {
 .learn-truth td.given {
   color: var(--learn-muted);
 }
+.learn-number {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+}
+.learn-number input {
+  font-family: var(--learn-mono, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+}
+.learn-number.wrong input {
+  border-color: var(--learn-red);
+}

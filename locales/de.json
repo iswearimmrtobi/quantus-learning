@@ -461,6 +461,8 @@
     "packs.override": "Testwerkzeuge: {subject} aus {by} ersetzt das aus {url}.",
     "logic.cell": "{column}, Zeile {row}",
     "logic.cells": "{n} Zellen stimmen noch nicht.",
-    "logic.cells.one": "Eine Zelle stimmt noch nicht."
+    "logic.cells.one": "Eine Zelle stimmt noch nicht.",
+    "logic.number.value": "Diese Ziffern sind die Zahl {value}, nicht die gesuchte.",
+    "logic.number.width": "Der Wert stimmt; schreib das ganze Wort, {n} Stellen, mit führenden Nullen."
   }
 }

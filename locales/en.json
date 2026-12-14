@@ -461,6 +461,8 @@
     "packs.override": "Test tools: {subject} from {by} replaces the one from {url}.",
     "logic.cell": "{column}, row {row}",
     "logic.cells": "{n} cells are not right yet.",
-    "logic.cells.one": "One cell is not right yet."
+    "logic.cells.one": "One cell is not right yet.",
+    "logic.number.value": "Those digits are the number {value}, not the one asked.",
+    "logic.number.width": "The value is right; write the whole word, {n} digits, leading zeros included."
   }
 }

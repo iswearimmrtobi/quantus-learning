@@ -102,3 +102,24 @@ export function TruthTableInput({ check, answer: cells, onAnswer, disabled, verd
     </div>
   );
 }
+
+/** A26: the digits typed, the base as an index after them. */
+export function NumberInput({ check, answer, onAnswer, disabled, placeholder, verdict }: InputProps<'number', string>) {
+  const t = useLearnT();
+  const base = check.format.base;
+  return (
+    <span className={`learn-number${wrongOf(verdict).length ? ' wrong' : ''}`}>
+      <input
+        aria-label={t('answer')}
+        placeholder={placeholder}
+        value={answer}
+        disabled={disabled}
+        inputMode={base <= 10 ? 'numeric' : 'text'}
+        autoCapitalize="characters"
+        spellCheck={false}
+        onChange={(e) => onAnswer(e.target.value)}
+      />
+      {base !== 10 && <Katex latex={`_{${base}}`} />}
+    </span>
+  );
+}

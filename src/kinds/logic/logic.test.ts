@@ -25,3 +25,18 @@ describe('A25 truth table', () => {
     expect(verdict).toMatchObject({ kind: 'logic', wrong: ['out:2'] });
   });
 });
+
+describe('A26 number in a base', () => {
+  const wanted: Check<'number'> = { type: 'number', value: '-3', format: { base: 2, width: 4, representation: 'twosComplement' } };
+
+  it('reads the digits in the format', async () => {
+    expect(await rightAnswer(wanted, context, 'en')).toBe('1101');
+    expect(await checkStation(wanted, '1101', context)).toEqual({ kind: 'right' });
+  });
+
+  it('says what number other digits are, and asks for the whole word', async () => {
+    expect(await checkStation(wanted, '1011', context)).toMatchObject({ kind: 'logic', key: 'number.value', values: { value: '-5' } });
+    expect(await checkStation({ ...wanted, value: '3' }, '11', context)).toMatchObject({ kind: 'logic', key: 'number.width' });
+    expect((await checkStation(wanted, '12', context)).kind).toBe('unreadable');
+  });
+});

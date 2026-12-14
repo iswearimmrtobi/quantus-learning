@@ -305,7 +305,7 @@ on a phone a choice of three circuits.
 - [ ] 11.5 Station kinds, each with its check in `sdk/checks.ts`, its input, its tests and the
       catalogue regenerated
   - [x] A25 Truth table: output cells 0, 1 or –, intermediate columns
-  - [ ] A26 Number in a base: a base, word width and representation; checked by Basis-N
+  - [x] A26 Number in a base: a base, word width and representation; checked by Basis-N
   - [ ] A29 Fill the KV map
   - [ ] A30 KV blocks: drawn blocks, a minimal set where asked
   - [ ] A31 Logic expression: an expression or a list of minterms or maxterms, of a form asked
