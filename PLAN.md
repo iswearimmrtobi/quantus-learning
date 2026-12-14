@@ -327,118 +327,118 @@ on a phone a choice of three circuits.
   - [x] DT4 Zahlen und Bits eingeben (T6)
 - [x] 11.10 D1 Aussagen und Wahrheitstabellen
   - [x] Scenarios: statements of a bike light and a phone charger
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.11 D2 NICHT, UND, ODER
   - [x] Scenarios: seat-belt warning, a safe with two keys
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.12 D3 XOR, XNOR, NAND, NOR und Implikation
   - [x] Scenarios: staircase light with two switches, coffee machine and its water tank
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.13 D4 Schaltungen lesen und zeichnen
   - [x] Scenarios: alarm system, greenhouse vent
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.14 D5 Ausdrücke auswerten, Vorrangregeln
   - [x] Scenarios: random expressions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.15 D6 Wahrheitstabelle eines Ausdrucks
   - [x] Scenarios: majority vote, lift door
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.16 D7 Stellenwertsysteme
   - [x] Scenarios: a sensor value in hex, a base-5 tally
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.17 D8 Von dezimal in eine Basis B
   - [x] Scenarios: colour values, register settings
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.18 D9 Binär, oktal, hexadezimal
   - [x] Scenarios: MAC address bytes, file permissions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.19 D10 Binäre Addition
   - [x] Scenarios: an 8-bit step counter that wraps
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.20 D11 Binäre Subtraktion
   - [x] Scenarios: the stock of a vending machine
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.21 D12 Vorzeichen: VB, 1K, 2K
   - [x] Scenarios: temperature sensor, lift floors below ground
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.22 D13 Zweierkomplement-Arithmetik und Überlauf
   - [x] Scenarios: a drone's altitude, an 8-bit account balance
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.23 D14 Gray-Code
   - [x] Scenarios: the rotary encoder of a volume knob
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.24 D15 BCD-Code
   - [x] Scenarios: digital clock digits, a petrol pump display
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.25 D16 Zeilenindex (Dezimaläquivalent)
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.26 D17 Gesetze der Schaltalgebra
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.27 D18 Vereinfachen mit Gesetzen
   - [x] Scenarios: random expressions, a too complicated door interlock
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.28 D19 De Morgan und Negation
   - [x] Scenarios: random expressions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.29 D20 Nur NAND, nur NOR
   - [x] Scenarios: a board with only one chip type left
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.30 D21 Disjunktive Normalform
   - [x] Scenarios: random expressions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.31 D22 Kanonische DNF und Minterme
   - [x] Scenarios: a car park's "full" sign
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.32 D23 Konjunktive Normalform
   - [x] Scenarios: random expressions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.33 D24 Kanonische KNF und Maxterme
   - [x] Scenarios: the stop conditions of a machine
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.34 D25 KDNF ↔ KKNF
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.35 D26 Das KV-Diagramm
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.36 D27 Minimale DNF im KV-Diagramm
   - [x] Scenarios: a seven-segment segment, a vending machine
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.37 D28 Minimale KNF im KV-Diagramm
   - [x] Scenarios: random functions, a greenhouse
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.38 D29 Don't Cares
   - [x] Scenarios: BCD digit tests, a traffic light with impossible states
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.39 D30 Implikanten und Primimplikanten
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.40 D31 Quine–McCluskey
   - [x] Scenarios: random 4-variable functions with don't cares
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.41 D32 Die Überdeckungstabelle
   - [x] Scenarios: random functions, a cyclic one among the seeds
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.42 D33 Das Verfahren nach Tison
   - [x] Scenarios: random DNFs
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.43 D34 Kosten und Laufzeit
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.44 D35 Shannon-Entwicklung
   - [x] Scenarios: random functions
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.45 D36 Vom Text zur Schaltung
   - [x] Scenarios: half adder, 1-bit comparator, 2:1 multiplexer, a car's interior light, a two-hand safety switch
-  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints
 - [x] 11.46 Exams
   - [x] Gewächshaus: sensors in words, the table, the minimal DNF, a NAND circuit and its cost
   - [x] Wetterstation: a temperature byte in hex, its two's complement value, an offset added
   - [x] Zahlenschloss: a BCD digit with don't cares, the KV map, Quine–McCluskey, the cover
 - [x] 11.47 Review of the whole subject (`review-lesson`) and a check that no course material
-      was taken over (by reading; the tests are still to run)
+      was taken over
 - [ ] 11.48 Checked in the browser: every lesson at level 1 and 3, wide and phone-sized
 
 ## M12 Beyond DC resistors
