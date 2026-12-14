@@ -1,4 +1,5 @@
 import { CircuitPicture } from '@quantus/circuit/picture';
+import { PRACTICE_ID } from '../practice';
 import { Rich } from '../Rich';
 import type { Level } from '../settings';
 import { useLearnT, useLocalized } from '../texts';
@@ -20,7 +21,8 @@ export function TaskCard({ drawn, lesson, level, group }: Props) {
   const local = useLocalized();
   const sheet = drawn.sheets[0].worksheet;
   const parts = lesson ? lessonParts(sheet) : drawn.sheets.map((s) => ({ letter: s.letter!, task: s.task! }));
-  const variant = lesson && drawn.given ? lesson.given.find((v) => v.id === drawn.given) : undefined;
+  // A "Gemischte Übung" has no variant to name: its sheet comes from a lesson the seed picks.
+  const variant = lesson && lesson.id !== PRACTICE_ID && drawn.given ? lesson.given.find((v) => v.id === drawn.given) : undefined;
   return (
     <div className="learn-teacher-preview">
       <h3>
