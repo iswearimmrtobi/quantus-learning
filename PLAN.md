@@ -488,6 +488,29 @@ After M11; each topic needs Quantus first. Lessons follow the family checklist.
 - [ ] 19.7 **(Q)** VHDL in Quantus (read or written from a circuit); then lessons: entity and
       architecture, port map, testbench, processes
 
+## M20 Teachers
+
+All in the browser: no accounts, nothing stored beyond local storage.
+
+- [ ] 20.1 Answer key and print
+  - [ ] `answerKey`: each station's solution for a seed and level, as "Lösung ansehen" shows it;
+        exams part by part
+  - [ ] The link builder shows it on request, under the preview
+  - [ ] Printing: the tasks with figure, link and QR code, the answer key on a page of its own
+- [ ] 20.2 Class set: N seeds from one (`<seed>-A`, `-B` …), each with link, QR code, task card and
+      answer key; one page per group in print; optionally one variant for all
+- [ ] 20.3 Result codes
+  - [ ] `QL1-…` code: task, level, optional name, time, each station's status, tries and hints (or
+        points), with a check against casual edits
+  - [ ] The Protokoll (lesson and exam) copies the task's link and the code; an optional name
+  - [ ] `#/teacher/results`: codes pasted in, a table per task, a summary row per station, CSV
+- [ ] 20.4 A fuller link builder
+  - [ ] Gemischte Übung (`from=`) as a task
+  - [ ] The aids, as the level's or chosen one by one
+  - [ ] Links saved with a name, in local storage
+  - [ ] The QR code full screen, for a projector
+- [ ] 20.5 README and docs/hosting.md: what teachers can do
+
 ## M13 Knowledge, look and reach
 
 Alongside the rest; finished last.
