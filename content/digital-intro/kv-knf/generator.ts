@@ -11,11 +11,13 @@ import SCENARIOS, { type Scenario } from './scenarios';
  * D28 Minimale KNF im KV-Diagramm: the 0s of a function covered by as few and as large blocks as
  * possible, and the minimal KNF read from them, one sum per block.
  */
-/** A random function whose minimal KNF has two sums or more. */
+/** A random function whose minimal KNF has two sums or more, and is shorter than its canonical one. */
 function drawFunction(random: Random, inputs: string[], name: string) {
   for (;;) {
     const f = randomFunction(random, { inputs, ones: inputs.length === 4 ? [8, 11] : [4, 5], name });
-    if (minimalCover(f, 'knf').length > 1) return f;
+    // Two sums or more, and a block larger than one cell: the canonical KNF is then not minimal.
+    const cover = minimalCover(f, 'knf');
+    if (cover.length > 1 && cover.some((p) => p.includes('-'))) return f;
   }
 }
 
