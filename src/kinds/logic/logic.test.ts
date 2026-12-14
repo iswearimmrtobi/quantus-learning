@@ -40,3 +40,24 @@ describe('A26 number in a base', () => {
     expect((await checkStation(wanted, '12', context)).kind).toBe('unreadable');
   });
 });
+
+describe('A29, A30 KV map', () => {
+  /** c, b, a: 1 where b is 1, a don't care in row 0. */
+  const f: LogicFunction = { inputs: ['c', 'b', 'a'], values: ['-', '0', '1', '1', '0', '0', '1', '1'] };
+
+  it('fills the map cell by cell', async () => {
+    const wanted: Check<'kvFill'> = { type: 'kvFill', function: f, given: [0] };
+    const right = (await rightAnswer(wanted, context, 'en')) as Record<string, string>;
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(wanted, { ...right, 5: '1' }, context)).toMatchObject({ kind: 'logic', wrong: ['5'] });
+  });
+
+  it('takes the minimal blocks, and says what is wrong with others', async () => {
+    const wanted: Check<'kvBlocks'> = { type: 'kvBlocks', function: f, form: 'dnf', minimal: true };
+    const right = (await rightAnswer(wanted, context, 'en')) as string[];
+    expect(await checkStation(wanted, right, context)).toEqual({ kind: 'right' });
+    expect(await checkStation(wanted, ['[2,3]', '[6,7]'], context)).toMatchObject({ kind: 'logic', key: 'kv.notMinimal' });
+    expect(await checkStation(wanted, ['[1,3]', '[2,6]', '[3,7]'], context)).toMatchObject({ kind: 'logic', key: 'kv.wrongValue' });
+    expect(await checkStation(wanted, ['[2,3]'], context)).toMatchObject({ kind: 'logic', key: 'kv.uncovered' });
+  });
+});

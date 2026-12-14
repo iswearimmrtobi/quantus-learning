@@ -463,6 +463,23 @@
     "logic.cells": "{n} cells are not right yet.",
     "logic.cells.one": "One cell is not right yet.",
     "logic.number.value": "Those digits are the number {value}, not the one asked.",
-    "logic.number.width": "The value is right; write the whole word, {n} digits, leading zeros included."
+    "logic.number.width": "The value is right; write the whole word, {n} digits, leading zeros included.",
+    "logic.kv.wrongValue": "Block {n} has a 0 inside: a block of the DNF holds only 1s (and don't cares).",
+    "logic.kv.wrongValue.knf": "Block {n} has a 1 inside: a block of the KNF holds only 0s (and don't cares).",
+    "logic.kv.empty": "Block {n} holds only don't cares: it is not needed.",
+    "logic.kv.empty.knf": "Block {n} holds only don't cares: it is not needed.",
+    "logic.kv.size": "Block {n} is not 1, 2, 4 or 8 cells large.",
+    "logic.kv.size.knf": "Block {n} is not 1, 2, 4 or 8 cells large.",
+    "logic.kv.shape": "Block {n} is no block of the map: its cells do not share the same variables.",
+    "logic.kv.shape.knf": "Block {n} is no block of the map: its cells do not share the same variables.",
+    "logic.kv.uncovered": "These 1s are in no block yet: rows {rows}.",
+    "logic.kv.uncovered.knf": "These 0s are in no block yet: rows {rows}.",
+    "logic.kv.grow": "Block {n} could be larger: double it where it can.",
+    "logic.kv.redundant": "Block {n} is not needed: the others cover its cells already.",
+    "logic.kv.notMinimal": "Every cell is covered, but it takes fewer blocks.",
+    "logic.kv.cell": "Cell {row}",
+    "logic.kv.remove": "Remove block {n}",
+    "logic.kv.draw": "Drag over the cells of a block; it may wrap around the edges.",
+    "logic.kv.clear": "Remove all"
   }
 }

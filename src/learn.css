@@ -3567,3 +3567,17 @@ details.learn-introduction > * + * {
 .learn-number.wrong input {
   border-color: var(--learn-red);
 }
+.learn-kv {
+  display: grid;
+  gap: 8px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.learn-kv .kv-cell.learn-kv-wrong {
+  background: var(--learn-red-bg);
+  outline: 2px solid var(--learn-red);
+  outline-offset: -2px;
+}
+.learn-kv .kv-cell.learn-kv-given {
+  color: var(--learn-muted);
+}

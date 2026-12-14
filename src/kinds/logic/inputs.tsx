@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import type { Kmap } from '@quantus/api';
 import { Katex } from '@quantus/components/Katex';
+import { depths, KvDiagram, type DrawnBlock } from '@quantus/components/KvMap';
+import { rectPieces } from '@quantus/logic';
 import type { LogicBit, LogicFunction, TableColumn } from '@sdk/checks';
 import { useLearnT } from '../../texts';
 import type { InputProps } from '../registry';
 import { cellKey, columnValues, hasDontCares, nextBit, OUTPUT, outputName, rowBits, rowCount } from './common';
+import { kmapOf, readBlock } from './kv';
 
 /** The keys the last check found wrong. */
 const wrongOf = (verdict: InputProps['verdict']) => (verdict?.kind === 'logic' ? verdict.wrong : []);
@@ -121,5 +125,106 @@ export function NumberInput({ check, answer, onAnswer, disabled, placeholder, ve
       />
       {base !== 10 && <Katex latex={`_{${base}}`} />}
     </span>
+  );
+}
+
+/** The KV map of a function, once the engine has laid it out; its cells show what the input gives them. */
+function useKmap(f: LogicFunction): Kmap | null {
+  const [kmap, setKmap] = useState<Kmap | null>(null);
+  const key = JSON.stringify(f);
+  useEffect(() => {
+    let live = true;
+    kmapOf(f).then((k) => live && setKmap(k), () => live && setKmap(null));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return kmap;
+}
+
+/** A29: the cells of an empty KV map tapped through 0, 1, –; the rows given are filled already. */
+export function KvFillInput({ check, answer: cells, onAnswer, disabled, verdict }: InputProps<'kvFill', Record<string, string>>) {
+  const t = useLearnT();
+  const f = check.function;
+  const kmap = useKmap(f);
+  const wrong = new Set(wrongOf(verdict));
+  const dontCares = hasDontCares(f);
+  if (!kmap) return <p className="learn-muted">…</p>;
+  const given = (row: number) => check.given?.includes(row) ?? false;
+  return (
+    <div className="learn-kv">
+      <KvDiagram
+        kmap={kmap}
+        value={(row) => (given(row) ? f.values[row] : ((cells[row] as '0' | '1' | '-' | undefined) ?? null))}
+        zeros
+        numbers
+        blocks={[]}
+        cellClass={(row) => [wrong.has(String(row)) ? 'learn-kv-wrong' : '', given(row) ? 'learn-kv-given' : ''].filter(Boolean).join(' ')}
+        cellTitle={(cell) => t('logic.kv.cell', { row: String(cell.index) })}
+        cellDisabled={(row) => disabled || given(row)}
+        onCell={(row) => onAnswer({ ...cells, [row]: nextBit(cells[row] ?? '', dontCares) })}
+        onCellKey={(row, event) => {
+          if (event.key === '0' || event.key === '1' || (dontCares && event.key === '-')) {
+            event.preventDefault();
+            onAnswer({ ...cells, [row]: event.key });
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+/** The pieces of a block kept as a rectangle or as its rows, on `kmap`. */
+function blockPieces(kmap: Kmap, block: string): DrawnBlock['pieces'] {
+  const read = readBlock(block);
+  if (!Array.isArray(read)) return rectPieces(kmap, read);
+  const rows = [...read].sort((a, b) => a - b).join(',');
+  const found = [...kmap.blocks, ...kmap.knfBlocks].find((b) => [...b.cells].sort((x, y) => x - y).join(',') === rows);
+  if (found) return found.pieces;
+  return kmap.cells.filter((c) => read.includes(c.index)).map((c) => ({ map: c.map, col: c.col, row: c.row, width: 1, height: 1, open: { left: false, right: false, top: false, bottom: false } }));
+}
+
+/** A30: blocks dragged over the cells of the filled KV map; each one listed, to be taken away. */
+export function KvBlocksInput({ check, answer: blocks, onAnswer, disabled, verdict }: InputProps<'kvBlocks', string[]>) {
+  const t = useLearnT();
+  const f = check.function;
+  const kmap = useKmap(f);
+  const wrong = new Set(wrongOf(verdict));
+  if (!kmap) return <p className="learn-muted">…</p>;
+  const nested = depths(blocks.map(() => ({ cells: [] })));
+  const drawn: DrawnBlock[] = blocks.map((block, k) => ({
+    key: `b${k}`,
+    pieces: blockPieces(kmap, block),
+    colour: wrong.has(String(k)) ? 'var(--learn-red)' : `var(--loop-${k % 4})`,
+    depth: nested[k],
+    label: String(k + 1),
+  }));
+  return (
+    <div className="learn-kv">
+      <p className="learn-muted">{t('logic.kv.draw')}</p>
+      <KvDiagram
+        kmap={kmap}
+        value={(row) => f.values[row]}
+        zeros
+        numbers={false}
+        blocks={drawn}
+        onRect={disabled ? undefined : (rect) => onAnswer([...blocks, JSON.stringify(rect)])}
+        cellDisabled={() => disabled}
+        cellTitle={(cell) => t('logic.kv.cell', { row: String(cell.index) })}
+      />
+      {blocks.length > 0 && !disabled && (
+        <span className="learn-options chips">
+          {blocks.map((_, k) => (
+            <button key={k} type="button" className={wrong.has(String(k)) ? 'wrong' : undefined} aria-label={t('logic.kv.remove', { n: String(k + 1) })} onClick={() => onAnswer(blocks.filter((_, o) => o !== k))}>
+              {k + 1} ✕
+            </button>
+          ))}
+          <button type="button" onClick={() => onAnswer([])}>
+            {t('logic.kv.clear')}
+          </button>
+        </span>
+      )}
+    </div>
   );
 }

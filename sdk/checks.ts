@@ -339,6 +339,13 @@ export interface CheckTypes {
    * reads the learner's digits in the format; `from` shows it in another format first.
    */
   number: { value: string; format: NumberFormat; from?: { digits: string; format: NumberFormat } };
+  /** A29: the function entered into an empty KV map, cell by cell; the rows of `given` are filled already. */
+  kvFill: { function: LogicFunction; given?: number[] };
+  /**
+   * A30: blocks drawn on the KV map over the 1s (`dnf`) or the 0s (`knf`); right if every block is
+   * one and they cover them all, with `minimal` only as a minimal set. Checked by Quantus.
+   */
+  kvBlocks: { function: LogicFunction; form: 'dnf' | 'knf'; minimal?: boolean };
 }
 
 /** The type of a check: a station kind of the registry. */

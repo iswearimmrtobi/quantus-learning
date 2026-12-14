@@ -1,7 +1,7 @@
 import type { Inputs } from './registry';
 import { AssignInput, ChoiceInput, ComponentInput, EquationInput, LinesInput, OrderInput, OwnInput, SketchInput, ValueInput } from './core/inputs';
 import { BalanceInput, BuildInput, DrawInput, FaultInput, ModelInput, ReduceInput, SignsInput, TableInput, TendencyInput } from './circuit/inputs';
-import { NumberInput, TruthTableInput } from './logic/inputs';
+import { KvBlocksInput, KvFillInput, NumberInput, TruthTableInput } from './logic/inputs';
 
 /**
  * The input of every station kind, apart from the kinds themselves so their logic loads without
@@ -32,4 +32,6 @@ export const INPUTS: Inputs = {
   build: BuildInput,
   truthTable: TruthTableInput,
   number: NumberInput,
+  kvFill: KvFillInput,
+  kvBlocks: KvBlocksInput,
 };

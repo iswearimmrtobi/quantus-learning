@@ -3,7 +3,7 @@
  * send (`api.ts` of Quantus knows only its own): Tison, the checks of a learner's expression, terms
  * and Quine–McCluskey table, and numbers in any base and representation.
  */
-import type { LogicRequest, LogicResponse, LogicScene, LogicTaskResult, Netlist } from '@quantus/api';
+import type { KvBlock, LogicRequest, LogicResponse, LogicScene, LogicTaskResult, Netlist } from '@quantus/api';
 import type { ExpressionForm, LogicFunction, NumberFormat } from '@sdk/checks';
 import { invoke } from './tauri-core';
 
@@ -46,7 +46,7 @@ export type LearnTask =
   | { kind: 'checkExpression'; output: string; latex: string; form: ExpressionForm }
   | { kind: 'checkTerms'; output: string; form: 'dnf' | 'knf'; asked: 'implicants' | 'primes' | 'essentials' | 'cover'; terms: string[] }
   | { kind: 'checkTable'; output: string; rounds: TableTerm[][] }
-  | { kind: 'checkBlocks'; output: string; form: 'dnf' | 'knf'; blocks: number[][] }
+  | { kind: 'checkBlocks'; output: string; form: 'dnf' | 'knf'; blocks: KvBlock[] }
   | { kind: 'equivalent'; first: { kind: 'output'; name: string } | { kind: 'circuit'; output: string }; second: { kind: 'output'; name: string } | { kind: 'circuit'; output: string } };
 
 /** The output name of a function. */

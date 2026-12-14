@@ -463,6 +463,23 @@
     "logic.cells": "{n} Zellen stimmen noch nicht.",
     "logic.cells.one": "Eine Zelle stimmt noch nicht.",
     "logic.number.value": "Diese Ziffern sind die Zahl {value}, nicht die gesuchte.",
-    "logic.number.width": "Der Wert stimmt; schreib das ganze Wort, {n} Stellen, mit führenden Nullen."
+    "logic.number.width": "Der Wert stimmt; schreib das ganze Wort, {n} Stellen, mit führenden Nullen.",
+    "logic.kv.wrongValue": "Block {n} enthält eine 0: Ein Block der DNF enthält nur 1en (und Don't Cares).",
+    "logic.kv.wrongValue.knf": "Block {n} enthält eine 1: Ein Block der KNF enthält nur 0en (und Don't Cares).",
+    "logic.kv.empty": "Block {n} enthält nur Don't Cares: Er wird nicht gebraucht.",
+    "logic.kv.empty.knf": "Block {n} enthält nur Don't Cares: Er wird nicht gebraucht.",
+    "logic.kv.size": "Block {n} ist nicht 1, 2, 4 oder 8 Zellen groß.",
+    "logic.kv.size.knf": "Block {n} ist nicht 1, 2, 4 oder 8 Zellen groß.",
+    "logic.kv.shape": "Block {n} ist kein Block der Tafel: Seine Zellen haben nicht dieselben Variablen gemeinsam.",
+    "logic.kv.shape.knf": "Block {n} ist kein Block der Tafel: Seine Zellen haben nicht dieselben Variablen gemeinsam.",
+    "logic.kv.uncovered": "Diese 1en liegen noch in keinem Block: Zeilen {rows}.",
+    "logic.kv.uncovered.knf": "Diese 0en liegen noch in keinem Block: Zeilen {rows}.",
+    "logic.kv.grow": "Block {n} könnte größer sein: Verdopple ihn, wo es geht.",
+    "logic.kv.redundant": "Block {n} wird nicht gebraucht: Die anderen decken seine Zellen schon ab.",
+    "logic.kv.notMinimal": "Alle Zellen sind abgedeckt, aber es geht mit weniger Blöcken.",
+    "logic.kv.cell": "Zelle {row}",
+    "logic.kv.remove": "Block {n} entfernen",
+    "logic.kv.draw": "Zieh über die Zellen eines Blocks; er darf über die Ränder hinweg gehen.",
+    "logic.kv.clear": "Alle entfernen"
   }
 }
