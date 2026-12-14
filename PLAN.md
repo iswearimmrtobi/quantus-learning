@@ -331,9 +331,9 @@ on a phone a choice of three circuits.
 - [x] 11.11 D2 NICHT, UND, ODER
   - [x] Scenarios: seat-belt warning, a safe with two keys
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.12 D3 XOR, XNOR, NAND, NOR und Implikation
-  - [ ] Scenarios: staircase light with two switches, coffee machine and its water tank
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.12 D3 XOR, XNOR, NAND, NOR und Implikation
+  - [x] Scenarios: staircase light with two switches, coffee machine and its water tank
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.13 D4 Schaltungen lesen und zeichnen
   - [ ] Scenarios: alarm system, greenhouse vent
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

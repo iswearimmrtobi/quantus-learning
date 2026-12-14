@@ -81,3 +81,19 @@ export const OPERATORS: InfoCard = {
   ],
   formula: '\\lnot 0 = 1, \\quad 1 \\land 0 = 0, \\quad 1 \\lor 0 = 1',
 };
+
+export const MORE_OPERATORS: InfoCard = {
+  id: 'more-operators',
+  title: { en: 'XOR, XNOR, NAND, NOR, implication', de: 'XOR, XNOR, NAND, NOR, Implikation' },
+  body: [
+    {
+      en: 'XOR $b \\oplus a$ is 1 where the two differ, XNOR $b \\leftrightarrow a$ where they are equal. NAND $b \\uparrow a$ is NOT AND, NOR $b \\downarrow a$ is NOT OR.',
+      de: 'XOR $b \\oplus a$ ist 1, wo sich beide unterscheiden, XNOR $b \\leftrightarrow a$, wo sie gleich sind. NAND $b \\uparrow a$ ist NICHT UND, NOR $b \\downarrow a$ ist NICHT ODER.',
+    },
+    {
+      en: 'The implication $b \\rightarrow a$ (“if $b$, then $a$”) is 0 only where $b$ is 1 and $a$ is 0: a promise is broken only when its condition holds and it is not kept. It equals $\\lnot b \\lor a$.',
+      de: 'Die Implikation $b \\rightarrow a$ („wenn $b$, dann $a$“) ist nur 0, wo $b$ 1 und $a$ 0 ist: Ein Versprechen ist nur gebrochen, wenn seine Bedingung gilt und es nicht gehalten wird. Sie ist gleich $\\lnot b \\lor a$.',
+    },
+  ],
+  formula: 'b \\oplus a = (b \\land \\lnot a) \\lor (\\lnot b \\land a)',
+};
