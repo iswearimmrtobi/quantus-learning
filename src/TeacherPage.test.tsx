@@ -1,14 +1,16 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TeacherPage } from './TeacherPage';
 import { parseRoute, type Task } from './route';
 import { makeExam, sheetOf } from './worksheet/sheet';
 import { ELECTRICAL } from '../content/electrical/subject';
 import { MATHS } from '../content/maths/subject';
+import { loadEngineForTests } from './test/engine';
 
-beforeAll(() => {
+beforeAll(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  await loadEngineForTests();
 });
 
 let host: HTMLElement;
@@ -23,6 +25,18 @@ const link = () => host.querySelector<HTMLInputElement>('.learn-share-link')!.va
 const task = () => parseRoute(link().slice(link().indexOf('#'))) as Task;
 const select = (index: number) => host.querySelectorAll<HTMLSelectElement>('.learn-teacher-form select')[index];
 const seedField = () => host.querySelector<HTMLInputElement>('.learn-teacher-form .learn-row input')!;
+
+/** Waits, letting React and the engine work, until `found` gives something. */
+async function until<T>(found: () => T | null | undefined): Promise<T> {
+  for (let k = 0; k < 200; k++) {
+    const result = found();
+    if (result) return result;
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+  }
+  throw new Error('never came');
+}
+
+const button = (text: string) => [...host.querySelectorAll('button')].find((b) => b.textContent === text)!;
 
 /** Sets a form control's value as typing or choosing would. */
 function change(element: HTMLInputElement | HTMLSelectElement, value: string) {
@@ -95,5 +109,40 @@ describe('the teacher\'s page', () => {
     change(seedField(), '  ');
     expect(host.querySelector('.learn-share-link')).toBeNull();
     expect(host.querySelector('.learn-teacher-qr')).toBeNull();
+  });
+
+  it('shows the answer key on request, a row per station with the values', async () => {
+    show();
+    expect(host.querySelector('.learn-teacher-key')).toBeNull();
+    act(() => button('Show the answer key').click());
+    const rows = await until(() => (host.querySelectorAll('.learn-teacher-key tr').length ? host.querySelectorAll('.learn-teacher-key tr') : null));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(host.querySelector('.learn-teacher-key .katex')).not.toBeNull();
+    act(() => button('Hide the answer key').click());
+    expect(host.querySelector('.learn-teacher-key')).toBeNull();
+  });
+
+  it('prints the task with its link and QR code, then the key, once the key is worked out', async () => {
+    // What the dialog would print: the pages as they are when it opens.
+    let printed: { pages: number; links: string[]; keyRows: number; printing: boolean } | null = null;
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      const pages = [...document.querySelectorAll('.learn-print .learn-print-page')];
+      printed = {
+        pages: pages.length,
+        links: pages.flatMap((page) => [...page.querySelectorAll('.learn-print-link span')].map((span) => span.textContent!)),
+        keyRows: pages[1]?.querySelectorAll('.learn-teacher-key tr').length ?? 0,
+        printing: document.body.classList.contains('learn-printing'),
+      };
+    });
+    show();
+    act(() => button('Print').click());
+    await until(() => printed);
+    expect(printed!.pages).toBe(2);
+    expect(printed!.links).toEqual([link()]);
+    expect(printed!.keyRows).toBeGreaterThan(0);
+    expect(printed!.printing).toBe(true);
+    await until(() => !document.querySelector('.learn-print'));
+    expect(document.body.classList).not.toContain('learn-printing');
+    print.mockRestore();
   });
 });

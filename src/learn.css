@@ -354,6 +354,94 @@ body {
   height: auto;
   border-radius: var(--learn-radius);
 }
+.learn-teacher-actions {
+  flex-wrap: wrap;
+}
+.learn-teacher-group {
+  margin-right: 8px;
+  padding: 1px 8px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  font-size: 0.85em;
+}
+/* Black on white whatever the theme, like the QR code: a figure to print. */
+.learn-teacher-figure {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0;
+  padding: 8px;
+  border-radius: var(--learn-radius);
+  background: #fff;
+}
+.learn-teacher-key {
+  padding: 14px 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius-lg);
+}
+.learn-teacher-key h3 {
+  margin: 0 0 8px;
+}
+.learn-teacher-key h4 {
+  margin: 12px 0 4px;
+}
+.learn-teacher-key table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.learn-teacher-key td {
+  padding: 4px 8px 4px 0;
+  border-top: 1px solid var(--learn-line);
+  vertical-align: top;
+}
+.learn-teacher-key td:first-child {
+  width: 2em;
+  color: var(--learn-muted);
+}
+
+/* Printing from the teacher's page: only its pages (src/teacher/PrintSheets.tsx), black on white. */
+.learn-print {
+  display: none;
+}
+@media print {
+  body.learn-printing > :not(.learn-print) {
+    display: none !important;
+  }
+  body.learn-printing .learn-print {
+    display: block;
+    color: #000;
+    background: #fff;
+  }
+  .learn-print-page {
+    break-after: page;
+  }
+  .learn-print-page:last-child {
+    break-after: auto;
+  }
+  .learn-print .learn-teacher-preview,
+  .learn-print .learn-teacher-key {
+    border: none;
+    padding: 0;
+    background: none;
+    color: #000;
+  }
+  .learn-print .learn-teacher-figure {
+    padding: 0;
+  }
+  .learn-print-link {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+    font-size: 0.8rem;
+    word-break: break-all;
+  }
+  .learn-print-qr {
+    width: 3.5cm;
+    height: 3.5cm;
+    flex: none;
+  }
+}
 
 /* The first visit: the notes, then a question a page, its choices as cards. */
 .learn-dialog.learn-onboarding {

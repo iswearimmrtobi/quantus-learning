@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
-import { encode } from 'uqr';
 import { newSeed } from '@sdk/random';
 import { routeHash, teacherLink, type Task } from './route';
 import type { Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
 import { lessonsOf, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
-import { makeExam, sheetOf } from './worksheet/sheet';
-import { Rich } from './Rich';
+import { AnswerKeyView } from './teacher/AnswerKeyView';
+import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
+import { QrCode } from './teacher/QrCode';
+import { drawExam, drawLesson } from './teacher/task';
+import { TaskCard } from './teacher/TaskCard';
 
 interface Props {
   /** The subjects shown, the first chosen at first. */
@@ -42,6 +44,9 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
   const [seed, setSeed] = useState(newSeed);
   const field = useRef<HTMLInputElement>(null);
   const [copied, copy] = useCopy(field);
+  const [showKey, setShowKey] = useState(false);
+  const [printWhat, setPrintWhat] = useState<PrintWhat>('both');
+  const [printing, setPrinting] = useState(false);
 
   const [kind, id] = choice ? (choice.split(/:(.*)/s, 2) as ['lesson' | 'exam', string]) : [undefined, ''];
   const lesson = kind === 'lesson' && subject ? lessonsOf(subject).find((w) => w.id === id) : undefined;
@@ -50,24 +55,16 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
 
   /** The variant chosen; without one, the link leaves it to the seed, which draws it first (`sheetOf`). */
   const chosen = lesson?.given.some((v) => v.id === given) ? given : undefined;
-  /** The task the link gives, as its task card shows it: the scenario and the parts' sub-tasks. */
+  /** The task the link gives. */
   const drawn = useMemo(() => {
     if (!cleanSeed) return undefined;
-    if (lesson) {
-      const sheet = sheetOf(lesson, cleanSeed, chosen);
-      const parts = sheet.worksheet.parts.map((part, index) => ({ letter: String.fromCharCode(97 + index), task: part.task }));
-      return { given: sheet.given, title: sheet.worksheet.title, scenario: sheet.worksheet.scenario, parts: parts.filter((part) => part.task) };
-    }
-    if (examGenerator) {
-      const exam = makeExam(examGenerator, cleanSeed);
-      return { given: undefined, title: exam.title, scenario: exam.scenario, parts: exam.parts.map((part) => ({ letter: part.letter, task: part.task })) };
-    }
+    if (lesson) return drawLesson(lesson, cleanSeed, chosen);
+    if (examGenerator) return drawExam(examGenerator, cleanSeed);
     return undefined;
   }, [lesson, examGenerator, cleanSeed, chosen]);
 
   const route: Task | undefined = subject && kind && drawn ? { kind, subject: subject.id, id, seed: cleanSeed, given: chosen } : undefined;
   const link = route ? teacherLink(location.origin + location.pathname, route, level) : '';
-  const qr = useMemo(() => (link ? encode(link, { ecc: 'M', border: 2 }) : undefined), [link]);
 
   const pickSubject = (next: string) => {
     setSubjectId(next);
@@ -158,28 +155,7 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
 
         <section className="learn-teacher-result" aria-live="polite">
           <h2>{t('teacher.preview')}</h2>
-          {drawn ? (
-            <div className="learn-teacher-preview">
-              <h3>{local(drawn.title)}</h3>
-              {lesson && drawn.given && (
-                <p className="learn-muted">
-                  {t('given')}: {local(lesson.given.find((v) => v.id === drawn.given)!.label)}
-                </p>
-              )}
-              <p>
-                <Rich text={local(drawn.scenario)} />
-              </p>
-              <ol className="learn-teacher-parts">
-                {drawn.parts.map((part) => (
-                  <li key={part.letter}>
-                    <b>{part.letter})</b> <Rich text={local(part.task!)} />
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ) : (
-            <p className="learn-muted">{t('teacher.noSeed')}</p>
-          )}
+          {drawn ? <TaskCard drawn={drawn} lesson={lesson} level={level} /> : <p className="learn-muted">{t('teacher.noSeed')}</p>}
           {link && (
             <>
               <input ref={field} className="learn-share-link" readOnly value={link} onFocus={(e) => e.target.select()} aria-label={t('share.link')} />
@@ -191,23 +167,32 @@ export function TeacherPage({ subjects, level: ownLevel, debug = false }: Props)
                   {t('teacher.open')}
                 </a>
               </div>
-              {qr && <QrCode data={qr.data} label={t('teacher.qr')} />}
+              <QrCode link={link} label={t('teacher.qr')} />
+            </>
+          )}
+          {drawn && (
+            <>
+              <div className="learn-row learn-teacher-actions">
+                <button type="button" aria-expanded={showKey} onClick={() => setShowKey(!showKey)}>
+                  {showKey ? t('teacher.key.hide') : t('teacher.key.show')}
+                </button>
+                <select value={printWhat} onChange={(e) => setPrintWhat(e.target.value as PrintWhat)} aria-label={t('teacher.print.what')}>
+                  <option value="both">{t('teacher.print.both')}</option>
+                  <option value="tasks">{t('teacher.print.tasks')}</option>
+                  <option value="key">{t('teacher.print.key')}</option>
+                </select>
+                <button type="button" onClick={() => setPrinting(true)} disabled={printing}>
+                  {t('teacher.print')}
+                </button>
+              </div>
+              {showKey && <AnswerKeyView drawn={drawn} level={level} />}
             </>
           )}
         </section>
       </div>
+      {printing && drawn && link && (
+        <PrintSheets sheets={[{ drawn, link }]} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />
+      )}
     </div>
-  );
-}
-
-/** A QR code as SVG, one square per dark module, dark on white whatever the theme so it scans. */
-function QrCode({ data, label }: { data: boolean[][]; label: string }) {
-  const size = data.length;
-  const path = data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join('');
-  return (
-    <svg className="learn-teacher-qr" viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} shapeRendering="crispEdges">
-      <rect width={size} height={size} fill="#fff" />
-      <path d={path} fill="#000" />
-    </svg>
   );
 }
