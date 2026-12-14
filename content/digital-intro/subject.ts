@@ -1,4 +1,9 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+import { GATES_INTRO } from './einfuehrung/gates';
+import { EXAMS } from './exams';
+import { KV } from './einfuehrung/kv';
+import { NUMBERS } from './einfuehrung/numbers';
+import { TABLE } from './einfuehrung/table';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -9,6 +14,12 @@ import { defineSubject, type WorksheetGenerator } from '@sdk/index';
 
 /** Every worksheet, one per task family, in the order they are learnt. */
 export const WORKSHEETS: WorksheetGenerator[] = [];
+
+/** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */
+export const INTRODUCTION: WorksheetGenerator[] = [TABLE, KV, GATES_INTRO, NUMBERS];
+
+/** Every lesson of the pack: its own Einführung and the families. */
+export const LESSONS: WorksheetGenerator[] = [...INTRODUCTION, ...WORKSHEETS];
 
 /** The families each family builds on, only the nearest (design/exercise-types.md § D). */
 export const BUILDS_ON: Record<string, string[]> = {
@@ -58,9 +69,9 @@ export const DIGITAL_INTRO = defineSubject({
     en: 'Statements and gates, numbers in bits, switching algebra and minimising, up to a gate circuit designed from a description. Every task is drawn anew, and every answer is checked by the Quantus engine.',
     de: 'Aussagen und Gatter, Zahlen in Bits, Schaltalgebra und Minimieren, bis zur Gatterschaltung, die du aus einer Beschreibung entwirfst. Jede Aufgabe wird neu gezogen, und jede Antwort prüft die Quantus-Engine.',
   },
-  introduction: [],
+  introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
-  exams: [],
+  exams: EXAMS,
   buildsOn: BUILDS_ON,
   world: 'schematic',
   levels: [

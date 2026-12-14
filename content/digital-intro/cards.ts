@@ -17,3 +17,51 @@ export const TRUTH_TABLE: InfoCard = {
   ],
   formula: '5 = (101)_2',
 };
+
+export const KV_MAP: InfoCard = {
+  id: 'kv-map',
+  title: { en: 'The KV map', de: 'Das KV-Diagramm' },
+  body: [
+    {
+      en: 'A KV map (Karnaugh–Veitch) holds the same values as the truth table, one cell per row, arranged so that neighbouring cells differ in one input only. The bars at the edge show where each input is 1.',
+      de: 'Ein KV-Diagramm (Karnaugh–Veitch) enthält dieselben Werte wie die Wahrheitstabelle, eine Zelle je Zeile, so angeordnet, dass sich benachbarte Zellen in nur einem Eingang unterscheiden. Die Balken am Rand zeigen, wo ein Eingang 1 ist.',
+    },
+    {
+      en: 'A block of 1, 2, 4 or 8 neighbouring 1s is one product: the inputs that change inside it drop out. The edges wrap around: the left column is a neighbour of the right one.',
+      de: 'Ein Block aus 1, 2, 4 oder 8 benachbarten 1en ist ein Produkt: Die Eingänge, die sich darin ändern, fallen weg. Die Ränder hängen zusammen: Die linke Spalte ist Nachbar der rechten.',
+    },
+  ],
+  formula: 'c \\land b \\land a \\lor c \\land b \\land \\lnot a = c \\land b',
+};
+
+export const GATES: InfoCard = {
+  id: 'gates',
+  title: { en: 'Gates', de: 'Gatter' },
+  body: [
+    {
+      en: 'A gate computes one operation: AND ($\\land$, symbol &) is 1 only when all its inputs are 1; OR ($\\lor$, symbol ≥1) is 1 when at least one is; NOT ($\\lnot$, symbol 1 with a circle) turns 0 into 1 and 1 into 0.',
+      de: 'Ein Gatter berechnet eine Verknüpfung: UND ($\\land$, Symbol &) ist nur 1, wenn alle Eingänge 1 sind; ODER ($\\lor$, Symbol ≥1) ist 1, wenn mindestens einer 1 ist; NICHT ($\\lnot$, Symbol 1 mit Kreis) macht aus 0 eine 1 und aus 1 eine 0.',
+    },
+    {
+      en: 'A circuit is read from the switches to the lamp: each gate’s output is an expression of its inputs, and the lamp shows the whole expression.',
+      de: 'Eine Schaltung liest man von den Schaltern zur Lampe: Der Ausgang jedes Gatters ist ein Ausdruck seiner Eingänge, und die Lampe zeigt den ganzen Ausdruck.',
+    },
+  ],
+  formula: 'f = (c \\land b) \\lor \\lnot a',
+};
+
+export const BASES: InfoCard = {
+  id: 'bases',
+  title: { en: 'Numbers in a base', de: 'Zahlen in einer Basis' },
+  body: [
+    {
+      en: 'In base $B$ each digit is worth a power of $B$: from the right $B^0 = 1$, $B^1$, $B^2$, … In binary these are 1, 2, 4, 8, …; in hexadecimal 1, 16, 256, …, with the digits 0–9 and A–F for 10–15.',
+      de: 'In der Basis $B$ ist jede Stelle eine Potenz von $B$ wert: von rechts $B^0 = 1$, $B^1$, $B^2$, … Binär sind das 1, 2, 4, 8, …; hexadezimal 1, 16, 256, …, mit den Ziffern 0–9 und A–F für 10–15.',
+    },
+    {
+      en: 'A word has a fixed number of bits: 4, 8, 16. It is written with all its digits, leading zeros included, since every bit is stored.',
+      de: 'Ein Wort hat eine feste Anzahl Bits: 4, 8, 16. Es wird mit allen Stellen geschrieben, auch den führenden Nullen, denn jedes Bit wird gespeichert.',
+    },
+  ],
+  formula: '(1011)_2 = 8 + 2 + 1 = 11',
+};

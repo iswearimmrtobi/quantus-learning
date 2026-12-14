@@ -321,10 +321,10 @@ on a phone a choice of three circuits.
 - [x] 11.8 The pack: `npm run new-subject digital-intro`, `subject.ts` with intro, levels,
       world `schematic`, milestones and `buildsOn`; Family codes in CLAUDE.md and authoring.md
 - [ ] 11.9 The pack's Einführung, with its clips
-  - [ ] DT1 Wahrheitstabelle ausfüllen
-  - [ ] DT2 KV-Blöcke ziehen
-  - [ ] DT3 Gatter zeichnen (larger screens)
-  - [ ] DT4 Zahlen und Bits eingeben
+  - [x] DT1 Wahrheitstabelle ausfüllen (T3; clips not recorded yet)
+  - [x] DT2 KV-Blöcke ziehen (T4)
+  - [x] DT3 Gatter zeichnen (larger screens) (T5)
+  - [x] DT4 Zahlen und Bits eingeben (T6)
 - [ ] 11.10 D1 Aussagen und Wahrheitstabellen
   - [ ] Scenarios: statements of a bike light and a phone charger
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
