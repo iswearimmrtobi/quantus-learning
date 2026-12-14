@@ -241,4 +241,14 @@ describe('the teacher\'s page', () => {
     expect(host.querySelector('.learn-teacher-saved')).toBeNull();
     vi.unstubAllGlobals();
   });
+
+  it('shows the QR code full screen, with the link, until closed', () => {
+    show();
+    act(() => host.querySelector<HTMLButtonElement>('.learn-teacher-qr-button')!.click());
+    const overlay = host.querySelector('.learn-teacher-projector')!;
+    expect(overlay.querySelector('.learn-teacher-qr-big path')!.getAttribute('d')).toBe(host.querySelector('.learn-teacher-qr path')!.getAttribute('d'));
+    expect(overlay.querySelector('.learn-teacher-projector-link')!.textContent).toBe(link());
+    act(() => overlay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+    expect(host.querySelector('.learn-teacher-projector')).toBeNull();
+  });
 });

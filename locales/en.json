@@ -317,6 +317,7 @@
     "teacher.noSeed": "Enter a seed to see the task.",
     "teacher.open": "Open the task",
     "teacher.qr": "QR code of the link",
+    "teacher.qr.big": "Show the QR code full screen, for a projector",
     "teacher.gallery": "Seed gallery of this lesson (test tools)",
     "teacher.group": "Group {group}",
     "teacher.key": "Answer key",

@@ -317,6 +317,7 @@
     "teacher.noSeed": "Mit einem Startwert erscheint hier die Aufgabe.",
     "teacher.open": "Aufgabe öffnen",
     "teacher.qr": "QR-Code des Links",
+    "teacher.qr.big": "QR-Code bildschirmfüllend zeigen, für den Beamer",
     "teacher.gallery": "Startwert-Galerie dieser Lektion (Testwerkzeuge)",
     "teacher.group": "Gruppe {group}",
     "teacher.key": "Lösungen",

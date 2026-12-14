@@ -357,6 +357,38 @@ body {
 .learn-teacher-actions {
   flex-wrap: wrap;
 }
+.learn-app .learn-teacher-qr-button {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+/* The QR code over the page, as large as the window lets it be, for a projector. */
+.learn-dialog.learn-teacher-projector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(96vw, 900px);
+  max-width: none;
+  max-height: 96vh;
+  margin: 2vh 0;
+  box-sizing: border-box;
+  overflow: auto;
+  text-align: center;
+}
+.learn-teacher-projector h2 {
+  margin: 0 0 12px;
+}
+.learn-teacher-qr-big {
+  width: min(100%, 70vh);
+  height: auto;
+}
+.learn-teacher-projector-link {
+  margin: 12px 0 0;
+  font-size: 1.1rem;
+  word-break: break-all;
+}
 .learn-teacher-save input {
   flex: 1;
   min-width: 0;

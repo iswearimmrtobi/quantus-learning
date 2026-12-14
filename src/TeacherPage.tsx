@@ -12,6 +12,7 @@ import { practice, PRACTICE_ID } from './practice';
 import { AidsChoice } from './teacher/AidsChoice';
 import { classSeeds, MAX_GROUPS } from './teacher/classSet';
 import { drawExam, drawLesson, type Drawn } from './teacher/task';
+import { Modal } from './Modal';
 import { ResultsPage } from './teacher/ResultsPage';
 import { useSavedLinks, type LinkForm } from './teacher/saved';
 import { SavedLinks } from './teacher/SavedLinks';
@@ -92,6 +93,8 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
   /** The families a "Gemischte Übung" draws from; null: all of the subject's. */
   const [families, setFamilies] = useState<string[] | null>(null);
   const saved = useSavedLinks();
+  /** The QR code shown over the whole page, for a projector. */
+  const [projecting, setProjecting] = useState(false);
   const [saveName, setSaveName] = useState('');
   /** Copying every link has no field to select if the clipboard refuses: each group's link stays below. */
   const [copiedAll, copyAll] = useCopy(useRef<HTMLInputElement>(null));
@@ -319,7 +322,9 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
                   {t('teacher.open')}
                 </a>
               </div>
-              <QrCode link={link} label={t('teacher.qr')} />
+              <button type="button" className="learn-teacher-qr-button" onClick={() => setProjecting(true)} title={t('teacher.qr.big')}>
+                <QrCode link={link} label={t('teacher.qr')} />
+              </button>
             </>
           )}
           {drawn && (
@@ -354,6 +359,21 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
           )}
         </section>
       </div>
+      {projecting && drawn && link && (
+        <Modal labelledBy="teacher-qr-title" className="learn-teacher-projector" onClose={() => setProjecting(false)}>
+          <h2 id="teacher-qr-title">
+            {shown?.group && <span className="learn-teacher-group">{t('teacher.group', { group: shown.group })}</span>}
+            {local(drawn.title)}
+          </h2>
+          <QrCode link={link} label={t('teacher.qr')} className="learn-teacher-qr-big" />
+          <p className="learn-teacher-projector-link">{link}</p>
+          <div className="learn-dialog-actions">
+            <button className="learn-primary" onClick={() => setProjecting(false)}>
+              {t('close')}
+            </button>
+          </div>
+        </Modal>
+      )}
       <SavedLinks list={saved.list} subjects={subjects.map((x) => x.id)} onLoad={restore} onRemove={saved.remove} />
       {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
     </>
