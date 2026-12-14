@@ -343,9 +343,9 @@ on a phone a choice of three circuits.
 - [x] 11.15 D6 Wahrheitstabelle eines Ausdrucks
   - [x] Scenarios: majority vote, lift door
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.16 D7 Stellenwertsysteme
-  - [ ] Scenarios: a sensor value in hex, a base-5 tally
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.16 D7 Stellenwertsysteme
+  - [x] Scenarios: a sensor value in hex, a base-5 tally
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.17 D8 Von dezimal in eine Basis B
   - [ ] Scenarios: colour values, register settings
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

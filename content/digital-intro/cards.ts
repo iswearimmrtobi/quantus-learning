@@ -113,3 +113,19 @@ export const PRECEDENCE: InfoCard = {
   ],
   formula: '\\lnot 1 \\land 1 \\lor 1 = (0 \\land 1) \\lor 1 = 1',
 };
+
+export const PLACE_VALUES: InfoCard = {
+  id: 'place-values',
+  title: { en: 'Place values', de: 'Stellenwerte' },
+  body: [
+    {
+      en: 'A number in base $B$ has the digits $0$ to $B-1$. The digit $k$ places from the right is worth $B^k$: the value is the sum of each digit times its place value.',
+      de: 'Eine Zahl zur Basis $B$ hat die Ziffern $0$ bis $B-1$. Die Ziffer $k$ Stellen von rechts ist $B^k$ wert: Der Wert ist die Summe aus jeder Ziffer mal ihrem Stellenwert.',
+    },
+    {
+      en: 'Above 9 the digits are letters: $A = 10$, $B = 11$, … $F = 15$. The base is written small after the number: $(2F)_{16}$.',
+      de: 'Über 9 sind die Ziffern Buchstaben: $A = 10$, $B = 11$, … $F = 15$. Die Basis steht klein hinter der Zahl: $(2F)_{16}$.',
+    },
+  ],
+  formula: '(2F)_{16} = 2 \\cdot 16 + 15 = 47',
+};

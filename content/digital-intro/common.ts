@@ -1,4 +1,4 @@
-import type { ChoiceOption, LogicFunction } from '@sdk/checks';
+import { outOfPlace, type ChoiceOption, type LogicFunction } from '@sdk/checks';
 import { latex, not, tableOf, type Expr, type Notation } from '@sdk/logic';
 import type { Station, Variant } from '@sdk/model';
 import { hints, type HintText } from '@sdk/builders';
@@ -96,4 +96,20 @@ export function otherCircuits(random: Random, e: Expr, inputs: string[]): [strin
     if (picked.length === 2) return picked as [string, string];
   }
   throw new Error(`Fewer than two circuits one step from ${tex(e)}.`);
+}
+
+/** What an order station of the pack takes: the steps in their order, its help. */
+export interface OrderSpec extends Omit<Station, 'kind' | 'check' | 'hints' | 'solution'> {
+  steps: { id: string; text: Both }[];
+  free?: [string, string][];
+  hints: [HintText, HintText, HintText];
+  solution: Both;
+}
+
+/** A23: the steps of a method put in order, shown out of order at first. */
+export function orderStation(random: Random, o: OrderSpec): Station {
+  const { steps, free, hints: help, ...rest } = o;
+  const check = { type: 'order' as const, steps, ...(free ? { free } : {}), start: random.shuffle(steps.map((s) => s.id)) };
+  if (!outOfPlace(check, check.start).length) check.start = [...check.start.slice(1), check.start[0]];
+  return { ...rest, kind: 'A23', check, hints: hints(...help) };
 }
