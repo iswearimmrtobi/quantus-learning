@@ -381,3 +381,19 @@ export const KV_BLOCKS: InfoCard = {
   ],
   formula: 'c \\land b \\land a \\lor c \\land b \\land \\lnot a = c \\land b',
 };
+
+export const DONT_CARES: InfoCard = {
+  id: 'dont-cares',
+  title: { en: 'Don’t cares', de: 'Don’t Cares' },
+  body: [
+    {
+      en: 'A row that never occurs may have any value: a don’t care, written – (or d). In the KV map it may be put into a block, to make the block larger, or left out.',
+      de: 'Eine Zeile, die nie vorkommt, darf jeden Wert haben: ein Don’t Care, geschrieben – (oder d). Im KV-Diagramm darf es in einen Block, um den Block größer zu machen, oder draußen bleiben.',
+    },
+    {
+      en: 'Every 1 must be covered; a don’t care need not be. A block of don’t cares only is never needed.',
+      de: 'Jede 1 muss abgedeckt werden; ein Don’t Care muss nicht. Ein Block nur aus Don’t Cares wird nie gebraucht.',
+    },
+  ],
+  formula: 'f = \\sum m(5, 6, 7, 8, 9) + d(10, \\ldots, 15) = d \\lor c \\land a \\lor c \\land b',
+};

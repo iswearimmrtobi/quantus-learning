@@ -409,9 +409,9 @@ on a phone a choice of three circuits.
 - [x] 11.37 D28 Minimale KNF im KV-Diagramm
   - [x] Scenarios: random functions, a greenhouse
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.38 D29 Don't Cares
-  - [ ] Scenarios: BCD digit tests, a traffic light with impossible states
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.38 D29 Don't Cares
+  - [x] Scenarios: BCD digit tests, a traffic light with impossible states
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.39 D30 Implikanten und Primimplikanten
   - [ ] Scenarios: random functions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

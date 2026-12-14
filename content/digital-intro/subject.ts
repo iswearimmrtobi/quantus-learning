@@ -32,6 +32,7 @@ import { CANONICAL_SWITCH } from './canonical-switch/generator';
 import { KV_MAP_LESSON } from './kv-map/generator';
 import { KV_DNF } from './kv-dnf/generator';
 import { KV_KNF } from './kv-knf/generator';
+import { DONT_CARES_LESSON } from './dont-cares/generator';
 
 /**
  * Einführung in die Digitaltechnik: statements and gates, numbers in bits, switching algebra, the
@@ -70,6 +71,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   KV_MAP_LESSON,
   KV_DNF,
   KV_KNF,
+  DONT_CARES_LESSON,
 ];
 
 /** The pack's own Einführung, after the shared T1 and T2: the inputs of the logic kinds. */
