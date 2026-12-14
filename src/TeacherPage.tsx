@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { newSeed } from '@sdk/random';
 import { routeHash, teacherLink, type Task, type TeacherTab } from './route';
-import type { Level } from './settings';
+import type { Aids, Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
 import { lessonsOf, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
@@ -9,6 +9,7 @@ import { AnswerKeyView } from './teacher/AnswerKeyView';
 import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
 import { QrCode } from './teacher/QrCode';
 import { practice, PRACTICE_ID } from './practice';
+import { AidsChoice } from './teacher/AidsChoice';
 import { classSeeds, MAX_GROUPS } from './teacher/classSet';
 import { drawExam, drawLesson, type Drawn } from './teacher/task';
 import { ResultsPage } from './teacher/ResultsPage';
@@ -74,6 +75,8 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
   const [choice, setChoice] = useState<Choice | ''>(() => firstTask(subject));
   const [given, setGiven] = useState('');
   const [level, setLevel] = useState<Level>(ownLevel);
+  /** The aids the link sets; null: the level's own. */
+  const [aids, setAids] = useState<Aids | null>(null);
   const [seed, setSeed] = useState(newSeed);
   const field = useRef<HTMLInputElement>(null);
   const [copied, copy] = useCopy(field);
@@ -111,9 +114,9 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     return seeds.map(({ group, seed: own }) => {
       const drawn = lesson ? drawLesson(lesson, own, fixed) : drawExam(examGenerator!, own);
       const route: Task = { kind, subject: subject.id, id, seed: own, given: lesson && !practising ? fixed : undefined, from: practising ? from.map((w) => w.family) : undefined };
-      return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level) };
+      return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level, lesson ? (aids ?? undefined) : undefined) };
     });
-  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level, practising, from]);
+  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level, aids, practising, from]);
   const shown = groups[Math.min(groupIndex, groups.length - 1)] as Group | undefined;
   const drawn = shown?.drawn;
   const link = shown?.link ?? '';
@@ -211,7 +214,18 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
               </select>
             </label>
           )}
-          {subject && <LevelChoice subject={subject} level={level} onLevel={setLevel} />}
+          {subject && (
+            <LevelChoice
+              subject={subject}
+              level={level}
+              onLevel={(next) => {
+                // As in the settings: a level comes with its own aids.
+                setLevel(next);
+                setAids(null);
+              }}
+            />
+          )}
+          {subject && lesson && <AidsChoice subject={subject} level={level} aids={aids} onAids={setAids} />}
           <label>
             {t('teacher.seed')}
             <span className="learn-row">

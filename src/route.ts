@@ -87,11 +87,11 @@ export function routeHash(route: Route): string {
 
 /**
  * A teacher's link: the page `base` with the task as `route` gives it (lesson or exam, seed, the
- * variant given, the families of a practice) and the `level` fixed, e.g. 4 for a test; the level's
- * own aids.
+ * variant given, the families of a practice) and the `level` fixed, e.g. 4 for a test; the
+ * `aids` chosen, or without them the level's own.
  */
-export const teacherLink = (base: string, route: Task, level: Level) =>
-  `${base}${routeHash({ ...route, level, aids: undefined, part: undefined })}`;
+export const teacherLink = (base: string, route: Task, level: Level, aids?: Aids) =>
+  `${base}${routeHash({ ...route, level, aids, part: undefined })}`;
 
 /** The current route, following back and forward; `go` adds a history entry, `replace` does not. */
 export function useRoute() {

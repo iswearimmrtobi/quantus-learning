@@ -34,6 +34,15 @@ describe('routes', () => {
     expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', subject: 'electrical', id: 'series', seed: '7', given: 'current', level: 4 });
   });
 
+  it('makes a teacher\'s link with the aids chosen, or the level\'s', () => {
+    const route = { kind: 'lesson' as const, subject: 'electrical', id: 'series', seed: '7' };
+    const chosen = { ...AIDS_OFF, loops: true };
+    const link = teacherLink('https://learn.example/', route, 3, chosen);
+    expect(link).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=3&aids=loops');
+    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ ...route, level: 3, aids: chosen });
+    expect(teacherLink('https://learn.example/', route, 3)).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=3');
+  });
+
   it('reads an exam with its seed and level, and gives a teacher\'s link to it', () => {
     expect(parseRoute('#/electrical/exam/motorhome?seed=5&level=4')).toEqual({ kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5', level: 4 });
     expect(teacherLink('https://learn.example/', { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5' }, 4)).toBe('https://learn.example/#/electrical/exam/motorhome?seed=5&level=4');

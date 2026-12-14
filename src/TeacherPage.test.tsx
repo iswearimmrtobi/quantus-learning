@@ -5,6 +5,7 @@ import { TeacherPage } from './TeacherPage';
 import { parseRoute, type Task } from './route';
 import { makeExam, sheetOf } from './worksheet/sheet';
 import { practice } from './practice';
+import { AIDS_ON } from './settings';
 import { ELECTRICAL } from '../content/electrical/subject';
 import { MATHS } from '../content/maths/subject';
 import { loadEngineForTests } from './test/engine';
@@ -197,5 +198,20 @@ describe('the teacher\'s page', () => {
     // None ticked: nothing to link.
     for (const box of boxes()) if (box.checked) act(() => box.click());
     expect(host.querySelector('.learn-share-link')).toBeNull();
+  });
+
+  it('sets the aids a link gives, and a level chosen brings its own again', () => {
+    show();
+    const aids = () => [...host.querySelectorAll<HTMLInputElement>('.learn-teacher-aids input[type=checkbox]')];
+    expect(aids().length).toBe(ELECTRICAL.aids!.length);
+    expect(task().aids).toBeUndefined();
+    act(() => [...host.querySelectorAll<HTMLButtonElement>('.learn-teacher-aids button')].find((b) => b.textContent === 'All on')!.click());
+    expect(task().aids).toEqual(AIDS_ON);
+    act(() => host.querySelectorAll<HTMLInputElement>('.learn-level-choice input')[3].click());
+    expect(task()).toMatchObject({ level: 4 });
+    expect(task().aids).toBeUndefined();
+    // An exam sets no aids.
+    change(select(1), `exam:${ELECTRICAL.exams[0].id}`);
+    expect(host.querySelector('.learn-teacher-aids')).toBeNull();
   });
 });
