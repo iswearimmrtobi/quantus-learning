@@ -370,9 +370,9 @@ on a phone a choice of three circuits.
 - [x] 11.24 D15 BCD-Code
   - [x] Scenarios: digital clock digits, a petrol pump display
   - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
-- [ ] 11.25 D16 Zeilenindex (Dezimaläquivalent)
-  - [ ] Scenarios: random functions
-  - [ ] Worksheet, info cards, phone check, generator tests, fingerprints
+- [x] 11.25 D16 Zeilenindex (Dezimaläquivalent)
+  - [x] Scenarios: random functions
+  - [x] Worksheet, info cards, phone check, generator tests, fingerprints (tests written, not run yet)
 - [ ] 11.26 D17 Gesetze der Schaltalgebra
   - [ ] Scenarios: random functions
   - [ ] Worksheet, info cards, phone check, generator tests, fingerprints

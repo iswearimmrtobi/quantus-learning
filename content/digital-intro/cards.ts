@@ -253,3 +253,19 @@ export const BCD: InfoCard = {
   ],
   formula: '47 = 0100\\ 0111_{\\text{BCD}}',
 };
+
+export const ROW_INDEX: InfoCard = {
+  id: 'row-index',
+  title: { en: 'The row index', de: 'Der Zeilenindex' },
+  body: [
+    {
+      en: 'With the inputs listed most significant first, a row’s inputs read as a binary number are its index (its decimal equivalent): with $d, c, b, a$ the input $d$ is worth 8, $c$ 4, $b$ 2, $a$ 1.',
+      de: 'Stehen die Eingänge höchstwertig zuerst, sind die Eingänge einer Zeile als Binärzahl gelesen ihr Index (ihr Dezimaläquivalent): Bei $d, c, b, a$ ist $d$ 8 wert, $c$ 4, $b$ 2, $a$ 1.',
+    },
+    {
+      en: 'A function can then be given by the rows where it is 1: “$f$ is 1 in rows 1, 4, 6” says the whole table.',
+      de: 'Eine Funktion lässt sich dann durch die Zeilen angeben, in denen sie 1 ist: „$f$ ist 1 in den Zeilen 1, 4, 6“ sagt die ganze Tabelle.',
+    },
+  ],
+  formula: 'c = 1,\\ b = 0,\\ a = 1:\\ 101_2 = 5',
+};
