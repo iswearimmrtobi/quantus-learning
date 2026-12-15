@@ -533,3 +533,8 @@ Alongside the rest; finished last.
 - [ ] 13.5 Offline as a PWA
 - [ ] 13.6 A browser test of one worksheet in CI
 - [ ] 13.7 Repo visibility: GitHub Pages needs a paid plan for private repos; otherwise stay public
+- [x] 13.8 Long subjects in chapters (digital will have 60–70 lessons)
+  - [x] The milestones as chapters, when each one's families follow each other
+  - [x] The subject page in chapters: only the one worked in open, a finished one folded with ✓
+  - [x] The teachers' page groups the lessons by chapter
+  - [x] docs/authoring.md and design/layout.md
