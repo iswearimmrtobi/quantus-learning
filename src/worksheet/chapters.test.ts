@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Milestone } from '@sdk/subject';
 import { DIGITAL_INTRO } from '../../content/digital-intro/subject';
+import { ELECTRICAL } from '../../content/electrical/subject';
 import { chaptersOf, openChapter } from './chapters';
 
 const lesson = (family: string) => ({ id: family.toLowerCase(), family });
@@ -24,9 +25,9 @@ describe('the chapters of a subject', () => {
     expect(chaptersOf(lessons, [milestone('one', ['A1', 'A3'])])).toEqual([{ milestone: undefined, lessons }]);
   });
 
-  it('cut the digital course into its six milestones', () => {
-    const chapters = chaptersOf(DIGITAL_INTRO.worksheets, DIGITAL_INTRO.milestones);
-    expect(chapters.map((c) => c.milestone?.id)).toEqual(DIGITAL_INTRO.milestones.map((m) => m.id));
+  it.each([DIGITAL_INTRO, ELECTRICAL])('cut $id into its milestones', (subject) => {
+    const chapters = chaptersOf(subject.worksheets, subject.milestones);
+    expect(chapters.map((c) => c.milestone?.id)).toEqual(subject.milestones.map((m) => m.id));
   });
 
   it('open the one the path goes on in, else the first not finished', () => {
