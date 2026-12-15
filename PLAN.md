@@ -504,6 +504,8 @@ All in the browser: no accounts, nothing stored beyond local storage.
         points), with a check against casual edits
   - [x] The Protokoll (lesson and exam) copies the task's link and the code; an optional name
   - [x] `#/teacher/results`: codes pasted in, a table per task, a summary row per station, CSV
+  - [x] The mode worked in (teacher, debug) in the code, flagged in the table and a CSV column;
+        older codes read as a learner's
 - [x] 20.4 A fuller link builder
   - [x] Gemischte Übung (`from=`) as a task
   - [x] The aids, as the level's or chosen one by one
