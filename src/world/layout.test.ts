@@ -71,8 +71,8 @@ describe('worldLayout', () => {
   it('keeps the regions apart on islands, the milestones regions of their own', () => {
     const world = worldLayout(input, SHAPES[0]);
     for (const a of world.nodes) for (const b of world.nodes) if (a.region !== b.region) expect(distance(a, b)).toBeGreaterThan(SPACING * 1.9 * 0.9);
-    const basics = world.regions.find((r) => r.group === 'basics')!;
-    expect(basics.families).toEqual(expect.arrayContaining(['B0', 'B1', 'B4', 'B5']));
+    const basics = world.regions.filter((r) => r.group === 'basics').flatMap((r) => r.families);
+    expect(basics.sort()).toEqual(['B0', 'B1', 'B2', 'B3', 'B4', 'B5']);
     for (const region of world.regions) expect(region.families.length).toBeLessThanOrEqual(6);
   });
 

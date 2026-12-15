@@ -114,15 +114,31 @@ export const ELECTRICAL = defineSubject({
       id: 'basics',
       sign: 'Ω',
       title: { en: 'Basics', de: 'Grundlagen' },
-      how: { en: "Finish the circuit, Ohm's law, series and parallel connection.", de: 'Schließe Stromkreis, Ohmsches Gesetz, Reihen- und Parallelschaltung ab.' },
-      families: ['B0', 'B1', 'B4', 'B5'],
+      how: {
+        en: "Finish the circuit, Ohm's law, energy, series connection, lines and parallel connection.",
+        de: 'Schließe Stromkreis, Ohmsches Gesetz, Energie, Reihenschaltung, Leitungen und Parallelschaltung ab.',
+      },
+      families: ['B0', 'B1', 'B2', 'B4', 'B3', 'B5'],
+    },
+    {
+      id: 'applications',
+      sign: '⏚',
+      title: { en: 'In practice', de: 'In der Praxis' },
+      how: {
+        en: 'Finish fuses, the voltage divider, the Wheatstone bridge and the real source.',
+        de: 'Schließe Sicherungen, Spannungsteiler, Wheatstone-Brücke und reale Quelle ab.',
+      },
+      families: ['B22', 'B8', 'B11', 'B6'],
     },
     {
       id: 'networks',
       sign: 'Σ',
       title: { en: 'Networks', de: 'Netzwerke' },
-      how: { en: "Finish mixed networks and Kirchhoff's rules.", de: 'Schließe gemischte Schaltungen und Kirchhoffsche Regeln ab.' },
-      families: ['B7', 'B10'],
+      how: {
+        en: "Finish mixed networks, Kirchhoff's rules and the equivalent source.",
+        de: 'Schließe gemischte Schaltungen, Kirchhoffsche Regeln und Ersatzquelle ab.',
+      },
+      families: ['B7', 'B10', 'B12'],
     },
   ],
 });
