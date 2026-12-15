@@ -7,6 +7,7 @@ import { KirchhoffWorking } from '@quantus/components/KirchhoffWorking';
 import type { Frame } from '@quantus/schematic/frames';
 import type { Face } from '@quantus/schematic/taps';
 import { DrawLayer } from './DrawLayer';
+import { useShownElements, withWritten } from './shownValues';
 import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMarks';
 import type { Aids } from '../../settings';
 import type { Drawing } from '../../worksheet/drawing';
@@ -150,12 +151,16 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
 
   const partName = useCallback((element: EditorElement) => partNames?.[element.id] ?? null, [partNames]);
 
+  // Values written exactly for the engine show rounded; the editor's own, while it is edited, as typed.
+  const shownElements = useShownElements(elements, language, !editable);
+  const change = (next: EditorElement[]) => onChange(editable ? next : withWritten(next, elements, shownElements));
+
   const flip = (lead: string) => onChange(elements.map((e) => (e.id === lead ? { ...e, reversed: !e.reversed } : e)));
 
   return (
     <CircuitEditor
-      elements={elements}
-      onChange={onChange}
+      elements={shownElements}
+      onChange={change}
       hide={FIGURE}
       fitKey={fitKey}
       readOnly={!editable}
