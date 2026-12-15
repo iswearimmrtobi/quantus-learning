@@ -538,3 +538,9 @@ Alongside the rest; finished last.
   - [x] The subject page in chapters: only the one worked in open, a finished one folded with ✓
   - [x] The teachers' page groups the lessons by chapter
   - [x] docs/authoring.md and design/layout.md
+- [x] 13.9 The world map in pages of milestones
+  - [x] At most four milestones a page, balanced (6 → 3 + 3), exams on their last family's page
+  - [x] A world drawn ahead holds a scene per page
+  - [x] ‹ › buttons at the map's foot with the page's milestones; it opens on the learner's page
+  - [x] The start page's preview shows the learner's page
+  - [x] docs/authoring.md and design/layout.md
