@@ -64,6 +64,12 @@ describe('the results page', () => {
     expect(host.textContent).toContain('1 of them do not match their check');
   });
 
+  it('flags a result worked in teacher or debug mode', () => {
+    paste([encodeResult({ ...result('9a-A', 'Ada', true), mode: 'teacher' }), encodeResult({ ...result('9a-B', 'Bea', true), mode: 'debug' }), encodeResult(result('9a-C', 'Cem', true))].join('\n'));
+    const flags = [...host.querySelectorAll('tbody tr')].map((row) => row.querySelector('.learn-results-flag')?.textContent ?? null);
+    expect(flags).toEqual(['teacher mode', 'debug mode', null]);
+  });
+
   it('shows a task of a subject not loaded by its station numbers', () => {
     const own = result('9a-A', 'Ada', true);
     paste(encodeResult({ ...own, task: { ...own.task, subject: 'gone' } }));

@@ -4,7 +4,7 @@ import type { ProtocolRow } from '../worksheet/protocol';
 /**
  * A result code (`QL1.<payload>.<check>`): what a learner did on a task, in a line they copy with
  * the Protokoll and a teacher pastes into `#/teacher/results`. The payload is the task (as its
- * link gives it, with the fingerprint of the sheet), an optional name, the working time and each
+ * link gives it, with the fingerprint of the sheet), an optional name, the mode worked in (teacher, debug), the working time and each
  * station's status, tries and hints, or in an exam each station's points. The check is a hash of
  * the payload: it shows a code edited by hand, not one made by someone who reads this file.
  * Nothing leaves the browser: the code goes where the learner pastes it.
@@ -25,6 +25,12 @@ export interface ResultTask {
   fingerprint?: string;
 }
 
+/**
+ * The mode the learner worked in, where it was not the plain one: teacher mode (solving a station
+ * or a sheet) or the test tools (debug mode, which includes it).
+ */
+export type ResultMode = 'teacher' | 'debug';
+
 /** A station's line in a lesson's result. */
 export type StationResult = Pick<ProtocolRow, 'status' | 'tries' | 'hints' | 'warnings'>;
 
@@ -32,6 +38,8 @@ export interface Result {
   task: ResultTask;
   /** The name the learner gave, if any. */
   name?: string;
+  /** The mode it was worked in; none: as a learner. */
+  mode?: ResultMode;
   /** Working time, whole seconds; an exam has none. */
   seconds?: number;
   /** A lesson: each station shown, in order. */
@@ -43,6 +51,12 @@ export interface Result {
 const PREFIX = 'QL1';
 /** Salts the check, so a hash of the payload alone does not pass. */
 const SALT = 'quantus-learning/result/1';
+
+/** The mode of a result from the settings' switches; undefined: as a learner. */
+export const resultMode = (teacher: boolean, debug: boolean): ResultMode | undefined => (debug ? 'debug' : teacher ? 'teacher' : undefined);
+
+const MODE: Record<ResultMode | '', string> = { '': '', teacher: 't', debug: 'd' };
+const MODE_OF: Record<string, ResultMode> = { t: 'teacher', d: 'debug' };
 
 const STATUS: Record<ProtocolRow['status'], string> = { open: 'o', started: 'b', optional: 'p', locked: 'l', solved: 's', shown: 'v', skipped: 'k' };
 const STATUS_OF = Object.fromEntries(Object.entries(STATUS).map(([status, letter]) => [letter, status])) as Record<string, ProtocolRow['status']>;
@@ -75,7 +89,7 @@ export function encodeResult(result: Result): string {
   const body = task.kind === 'lesson'
     ? (result.stations ?? []).map((s) => `${STATUS[s.status]}${s.tries}.${s.hints}.${s.warnings}`).join(',')
     : (result.parts ?? []).map((p) => `${p.letter}:${p.points.join('')}`).join(',');
-  const fields = [1, task.kind === 'lesson' ? 'l' : 'e', task.subject, task.id, task.seed, task.given ?? '', (task.from ?? []).join(','), task.level, task.fingerprint ?? '', result.name?.trim() ?? '', Math.round(result.seconds ?? -1), body];
+  const fields = [1, task.kind === 'lesson' ? 'l' : 'e', task.subject, task.id, task.seed, task.given ?? '', (task.from ?? []).join(','), task.level, task.fingerprint ?? '', result.name?.trim() ?? '', Math.round(result.seconds ?? -1), body, MODE[result.mode ?? '']];
   const payload = toBase64Url(JSON.stringify(fields));
   return `${PREFIX}.${payload}.${checkOf(payload)}`;
 }
@@ -94,8 +108,9 @@ export function decodeResult(code: string): Found | null {
   const [, payload, check] = match;
   try {
     const fields = JSON.parse(fromBase64Url(payload)) as unknown[];
-    if (!Array.isArray(fields) || fields[0] !== 1 || fields.length !== 12) return null;
-    const [, kind, subject, id, seed, given, from, level, fingerprint, name, seconds, body] = fields as [number, string, string, string, string, string, string, number, string, string, number, string];
+    if (!Array.isArray(fields) || fields[0] !== 1 || (fields.length !== 12 && fields.length !== 13)) return null;
+    // Codes made before the mode was added have 12 fields: worked as a learner.
+    const [, kind, subject, id, seed, given, from, level, fingerprint, name, seconds, body, mode = ''] = fields as [number, string, string, string, string, string, string, number, string, string, number, string, string?];
     if ((kind !== 'l' && kind !== 'e') || !LEVELS.includes(level as Level) || typeof body !== 'string') return null;
     const task: ResultTask = { kind: kind === 'l' ? 'lesson' : 'exam', subject: String(subject), id: String(id), seed: String(seed), level: level as Level };
     if (given) task.given = String(given);
@@ -103,6 +118,10 @@ export function decodeResult(code: string): Found | null {
     if (fingerprint) task.fingerprint = String(fingerprint);
     const result: Result = { task };
     if (name) result.name = String(name);
+    if (mode) {
+      if (!MODE_OF[String(mode)]) return null;
+      result.mode = MODE_OF[String(mode)];
+    }
     if (typeof seconds === 'number' && seconds >= 0) result.seconds = seconds;
     const items = body ? body.split(',') : [];
     if (task.kind === 'lesson') {

@@ -144,20 +144,20 @@ const cell = (value: string | number) => {
 };
 
 /**
- * A group as CSV, `;` between cells (as spreadsheets in German read it): name, seed, intact, time,
+ * A group as CSV, `;` between cells (as spreadsheets in German read it): name, seed, intact, mode, time,
  * then each station's status with tries and hints, or each part's points and the total.
  */
 export function groupCsv(group: ResultGroup, status: (status: string) => string): string {
   const lesson = group.task.kind === 'lesson';
   const width = lesson ? (group.rows[0]?.found.result.stations?.length ?? 0) : (group.rows[0]?.found.result.parts?.length ?? 0);
-  const head = ['name', 'seed', 'intact', 'seconds', ...Array.from({ length: width }, (_, k) => (lesson ? String(k + 1) : group.rows[0].found.result.parts![k].letter)), lesson ? 'solved' : 'points'];
+  const head = ['name', 'seed', 'intact', 'mode', 'seconds', ...Array.from({ length: width }, (_, k) => (lesson ? String(k + 1) : group.rows[0].found.result.parts![k].letter)), lesson ? 'solved' : 'points'];
   const lines = group.rows.map(({ found }) => {
     const { result } = found;
     const cells = lesson
       ? result.stations!.map((s) => `${status(s.status)} (${s.tries}/${s.hints})`)
       : rowPoints(found).parts.map(String);
     const total = lesson ? result.stations!.filter((s) => s.status === 'solved').length : rowPoints(found).total;
-    return [result.name ?? '', result.task.seed, found.intact ? 'yes' : 'no', result.seconds ?? '', ...cells, total];
+    return [result.name ?? '', result.task.seed, found.intact ? 'yes' : 'no', result.mode ?? 'learner', result.seconds ?? '', ...cells, total];
   });
   return [head, ...lines].map((line) => line.map(cell).join(';')).join('\n');
 }

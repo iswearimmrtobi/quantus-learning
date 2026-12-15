@@ -92,8 +92,8 @@ describe('the results page', () => {
     const rows = [found(lessonResult('s1', 'Müller; Ada', () => solved))];
     const [group] = groupResults(rows, SUBJECTS);
     const [head, line] = groupCsv(group, (status) => status).split('\n');
-    expect(head.split(';').slice(0, 5)).toEqual(['name', 'seed', 'intact', 'seconds', '1']);
-    expect(line.startsWith('"Müller; Ada";s1;yes;300;solved (0/0)')).toBe(true);
+    expect(head.split(';').slice(0, 6)).toEqual(['name', 'seed', 'intact', 'mode', 'seconds', '1']);
+    expect(line.startsWith('"Müller; Ada";s1;yes;learner;300;solved (0/0)')).toBe(true);
     expect(line.endsWith(`;${rows[0].result.stations!.length}`)).toBe(true);
   });
 });

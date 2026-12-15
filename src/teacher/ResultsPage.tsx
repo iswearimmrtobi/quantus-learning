@@ -106,6 +106,11 @@ function GroupTable({ group, subjects }: { group: ResultGroup; subjects: Subject
                   <td>
                     {result.name || <span className="learn-muted">{t('results.noName')}</span>}
                     {!found.intact && <span className="learn-results-flag">{t('results.flag.edited')}</span>}
+                    {result.mode && (
+                      <span className="learn-results-flag" title={t(`results.mode.${result.mode}.hint`)}>
+                        {t(`results.mode.${result.mode}`)}
+                      </span>
+                    )}
                     {changed && <span className="learn-results-flag">{t('results.flag.changed')}</span>}
                   </td>
                   <td>{result.task.seed}</td>

@@ -28,6 +28,7 @@ import { useCircuitFigure, useCircuitSheet, withDrawStart } from './figures/circ
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { useSubject } from './subjects';
+import { resultMode } from './teacher/resultCode';
 import { checked, counted, current, FRESH, helpOffered, isDone, layOut, optional, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
 interface Props {
@@ -409,6 +410,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
             <ProtocolView
               started={started}
               task={{ kind: 'lesson', subject: route.subject, id: route.id, seed, given: given ?? undefined, from: route.from, level: view.level, fingerprint: print }}
+              mode={resultMode(teacher, debug)}
               ended={ended}
               onNew={onNew}
               onFinish={finish}

@@ -38,6 +38,16 @@ describe('result codes', () => {
     expect(decodeResult(encodeResult(practice))!.result).toEqual(practice);
   });
 
+  it('gives back the mode worked in, and reads codes made before it as a learner\'s', () => {
+    expect(decodeResult(encodeResult({ ...lesson, mode: 'teacher' }))!.result.mode).toBe('teacher');
+    expect(decodeResult(encodeResult({ ...exam, mode: 'debug' }))!.result.mode).toBe('debug');
+    // A code of 12 fields, as made before the mode: the payload without its last field, checked again.
+    const payload = encodeResult(lesson).split('.')[1];
+    const fields = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))) as unknown[];
+    const old = btoa(JSON.stringify(fields.slice(0, 12))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    expect(decodeResult(`QL1.${old}.x`)!.result).toEqual(lesson);
+  });
+
   it('leaves out an empty name', () => {
     expect(decodeResult(encodeResult({ ...lesson, name: '  ' }))!.result.name).toBeUndefined();
   });

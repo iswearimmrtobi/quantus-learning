@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLearnT } from './texts';
 import { clock, protocolText, type Protocol } from './worksheet/protocol';
 import { resultLink, useLearnerName } from './teacher/learnerResult';
-import { encodeResult, type ResultTask } from './teacher/resultCode';
+import { encodeResult, type ResultMode, type ResultTask } from './teacher/resultCode';
 
 interface Props {
   /** Everything but the working time, which runs from `started`. */
@@ -10,6 +10,8 @@ interface Props {
   started: number;
   /** The task as its link gives it, for the result code. */
   task: ResultTask;
+  /** The mode the sheet is worked in, for the result code; none: as a learner. */
+  mode?: ResultMode;
   /** When the sheet was finished: the time stops there. */
   ended?: number;
   onNew(): void;
@@ -21,7 +23,7 @@ interface Props {
  * checked, a row per station; copied as text for a teacher, with the task's link and the result
  * code their results page reads. Its buttons come first, so finishing needs no scrolling past the table.
  */
-export function ProtocolView({ protocol, started, task, ended, onNew, onFinish }: Props) {
+export function ProtocolView({ protocol, started, task, mode, ended, onNew, onFinish }: Props) {
   const t = useLearnT();
   const [now, setNow] = useState(Date.now);
   const [copied, setCopied] = useState(false);
@@ -36,7 +38,7 @@ export function ProtocolView({ protocol, started, task, ended, onNew, onFinish }
 
   const full: Protocol = { ...protocol, seconds: Math.max(0, ((ended ?? now) - started) / 1000) };
   const copy = () => {
-    const code = encodeResult({ task, name, seconds: full.seconds, stations: full.rows.map(({ status, tries, hints, warnings }) => ({ status, tries, hints, warnings })) });
+    const code = encodeResult({ task, name, mode, seconds: full.seconds, stations: full.rows.map(({ status, tries, hints, warnings }) => ({ status, tries, hints, warnings })) });
     const text = [...(name.trim() ? [t('protocol.name.line', { name: name.trim() })] : []), protocolText(full, t), t('protocol.link', { link: resultLink(task) }), t('protocol.code', { code })].join('\n');
     navigator.clipboard.writeText(text).then(
       () => {
