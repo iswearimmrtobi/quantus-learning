@@ -2592,6 +2592,14 @@ details.learn-introduction > * + * {
 .learn-introduction > .learn-bar {
   max-width: 320px;
 }
+/* The subject's topics in chapters, each folded like the Einführung. */
+.learn-chapters {
+  display: grid;
+  gap: 12px;
+}
+.learn-chapter:not([open]) > .learn-bar {
+  display: none;
+}
 .learn-introduction.learn-is-compact {
   padding: 12px;
   border: none;

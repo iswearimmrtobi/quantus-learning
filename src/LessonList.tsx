@@ -7,6 +7,7 @@ import { introductionOf, lessonsOf, SubjectContext, useSubject, type Subject } f
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import type { WorksheetGenerator } from './worksheet/model';
+import { chaptersOf, openChapter } from './worksheet/chapters';
 import { learningPath, type Step } from './worksheet/path';
 import { PackProblems } from './packs/PackProblems';
 import { PRACTICE_ID } from './practice';
@@ -194,7 +195,7 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
           <section className="learn-start-section learn-start-topics">
             <h2>{t('lessons.topics')}</h2>
             <p className="learn-muted">{t(free ? 'topics.intro' : 'topics.intro.locked')}</p>
-            <TopicList worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} />
+            <Chapters worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} steps={steps} />
           </section>
           {exams.length > 0 && (
             <section className="learn-start-section learn-start-exams">
@@ -447,13 +448,71 @@ type TopicState = 'done' | 'open' | 'waiting';
  * worksheet (the one left unfinished, if any); one that waits for others, unless
  * the order is free, shown locked.
  */
+/**
+ * The subject's families in chapters, one per milestone (`chaptersOf`): only the one the learner
+ * works in is open, a finished one folds to its line with a ✓. A subject whose milestones cover no
+ * family lists them as one grid.
+ */
+function Chapters({
+  worksheets,
+  progress,
+  done,
+  free,
+  stateOf,
+  steps,
+}: {
+  worksheets: WorksheetGenerator[];
+  progress: Progress;
+  done: Set<string>;
+  free: boolean;
+  stateOf(family: string): TopicState;
+  steps: Step[];
+}) {
+  const subject = useSubject();
+  const t = useLearnT();
+  const local = useLocalized();
+  const chapters = chaptersOf(worksheets, subject.milestones);
+  const current = openChapter(chapters, done, steps);
+  const list = (lessons: WorksheetGenerator[]) => (
+    <TopicList lessons={lessons} worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} />
+  );
+  if (chapters.length === 1 && !chapters[0].milestone) return list(worksheets);
+  return (
+    <div className="learn-chapters">
+      {chapters.map((chapter, at) => {
+        const finished = chapter.lessons.filter((l) => done.has(l.family)).length;
+        const total = chapter.lessons.length;
+        const count = t('chapter.count', { done: String(finished), total: String(total) });
+        return (
+          <details key={chapter.milestone?.id ?? `other-${at}`} className="learn-introduction learn-chapter" open={at === current || undefined}>
+            <summary>
+              <span className="learn-introduction-title">
+                {chapter.milestone ? `${chapter.milestone.sign} ${local(chapter.milestone.title)}` : t('chapter.other')}
+                {finished === total && ' ✓'}
+              </span>
+              <span className="learn-muted">{count}</span>
+            </summary>
+            <span className="learn-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} aria-label={count}>
+              <span style={{ width: `${(100 * finished) / total}%` }} />
+            </span>
+            {list(chapter.lessons)}
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The cards of `lessons`, some of the subject's `worksheets`. */
 function TopicList({
+  lessons,
   worksheets,
   progress,
   done,
   free,
   stateOf,
 }: {
+  lessons: WorksheetGenerator[];
   worksheets: WorksheetGenerator[];
   progress: Progress;
   done: Set<string>;
@@ -465,7 +524,7 @@ function TopicList({
   const local = useLocalized();
   return (
     <ul className="learn-card-grid learn-topic-list">
-      {worksheets.map((lesson) => {
+      {lessons.map((lesson) => {
         const state = stateOf(lesson.family);
         const waiting = waitsFor(lesson.family, done, worksheets, subject.buildsOn);
         const locked = !free && waiting.length > 0;

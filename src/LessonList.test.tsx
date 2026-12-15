@@ -4,7 +4,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LessonList } from './LessonList';
 import { loadProgress, markLesson, saveProgress } from './progress';
 import { introductionOf, SubjectsContext } from './subjects';
+import { DIGITAL_INTRO } from '../content/digital-intro/subject';
 import { ELECTRICAL } from '../content/electrical/subject';
+import type { Subject } from './subjects';
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -20,13 +22,13 @@ afterEach(() => {
   saveProgress(before);
 });
 
-function show(game: boolean) {
+function show(game: boolean, subject: Subject = ELECTRICAL) {
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
   act(() =>
     root!.render(
-      <SubjectsContext.Provider value={[ELECTRICAL]}>
-        <LessonList subject={ELECTRICAL} game={game} />
+      <SubjectsContext.Provider value={[subject]}>
+        <LessonList subject={subject} game={game} />
       </SubjectsContext.Provider>,
     ),
   );
@@ -53,5 +55,25 @@ describe("the subject's introduction", () => {
     const block = show(true)!;
     expect(block.closest('.learn-world-hud-body')).not.toBeNull();
     expect(block.querySelectorAll('.learn-introduction-list a')).toHaveLength(introduction.length);
+  });
+});
+
+describe("the subject's chapters", () => {
+  const chapters = () => [...host.querySelectorAll<HTMLDetailsElement>('details.learn-chapter')];
+
+  it('are its milestones, only the one worked in open', () => {
+    show(false, DIGITAL_INTRO);
+    expect(chapters()).toHaveLength(DIGITAL_INTRO.milestones.length);
+    expect(chapters().map((c) => c.open)).toEqual([true, false, false, false, false, false]);
+    expect(host.querySelectorAll('.learn-topic-list a, .learn-topic-list [aria-disabled]')).toHaveLength(DIGITAL_INTRO.worksheets.length);
+  });
+
+  it('fold once finished, with a tick, and open the next', () => {
+    const first = DIGITAL_INTRO.worksheets.filter((w) => DIGITAL_INTRO.milestones[0].families.includes(w.family));
+    saveProgress(first.reduce((progress, lesson) => markLesson(progress, DIGITAL_INTRO.id, lesson.id, true), loadProgress()));
+    show(false, DIGITAL_INTRO);
+    expect(chapters()[0].open).toBe(false);
+    expect(chapters()[0].querySelector('summary')!.textContent).toContain('✓');
+    expect(chapters()[1].open).toBe(true);
   });
 });
