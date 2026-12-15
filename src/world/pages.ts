@@ -1,5 +1,6 @@
 import type { Milestone, Subject } from '@sdk/subject';
 import { chaptersOf } from '../worksheet/chapters';
+import type { Lesson } from '../worksheet/families';
 
 /** At most this many milestones to a page of the world map. */
 export const PAGE_MAX = 4;
@@ -26,7 +27,7 @@ export function pageSizes(n: number): number[] {
  * families in no milestone on the page of the chapter before it (at the start, the first). When the
  * milestones are no chapters (see `chaptersOf`), one page holds everything.
  */
-export function pagesOf(subject: Pick<Subject, 'worksheets' | 'milestones'>): WorldPage[] {
+export function pagesOf(subject: { worksheets: Lesson[]; milestones: Milestone[] }): WorldPage[] {
   const chapters = chaptersOf(subject.worksheets, subject.milestones);
   const sizes = pageSizes(chapters.filter((c) => c.milestone).length);
   const pages: WorldPage[] = sizes.map(() => ({ milestones: [], families: [] }));
@@ -48,7 +49,7 @@ export const pageOfFamily = (pages: WorldPage[], family: string | undefined): nu
  * The page an exam stands on: the one of its last family in the catalogue's order, so it is on
  * one page only (-1 when it has no family of the subject).
  */
-export function pageOfExam(pages: WorldPage[], subject: Pick<Subject, 'worksheets'>, families: string[]): number {
+export function pageOfExam(pages: WorldPage[], subject: { worksheets: Lesson[] }, families: string[]): number {
   const last = subject.worksheets.filter((w) => families.includes(w.family)).at(-1)?.family;
   return last === undefined ? -1 : pages.findIndex((p) => p.families.includes(last));
 }
