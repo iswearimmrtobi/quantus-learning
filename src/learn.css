@@ -3909,6 +3909,10 @@ details.learn-introduction > * + * {
   background: var(--learn-paper);
   font-size: 0.85rem;
 }
+/* Above the map's pages, when it has them. */
+.learn-world-stage:has(.learn-world-pager) .learn-world-debug {
+  bottom: 72px;
+}
 /* The Map lab (debug mode): its settings over the map, where the path and progress float on the real one. */
 .learn-maplab-panel {
   position: absolute;
