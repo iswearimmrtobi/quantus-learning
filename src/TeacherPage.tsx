@@ -3,7 +3,8 @@ import { newSeed } from '@sdk/random';
 import { routeHash, teacherLink, type Task, type TeacherTab } from './route';
 import type { Aids, Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
-import { lessonsOf, type Subject } from './subjects';
+import { introductionOf, lessonsOf, type Subject } from './subjects';
+import { chaptersOf } from './worksheet/chapters';
 import { useLearnT, useLocalized } from './texts';
 import { AnswerKeyView } from './teacher/AnswerKeyView';
 import { PrintSheets, type PrintWhat } from './teacher/PrintSheets';
@@ -189,15 +190,22 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
           <label>
             {t('teacher.task')}
             <select value={choice} onChange={(e) => pickTask(e.target.value as Choice)}>
-              {subject && (
-                <optgroup label={t('lessons')}>
-                  {lessonsOf(subject).map((w) => (
-                    <option key={w.id} value={`lesson:${w.id}`}>
-                      {w.family} {local(w.title)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
+              {subject &&
+                [
+                  { label: t('introduction'), lessons: introductionOf(subject) },
+                  ...chaptersOf(subject.worksheets, subject.milestones).map((c) => ({
+                    label: c.milestone ? `${c.milestone.sign} ${local(c.milestone.title)}` : t('lessons'),
+                    lessons: c.lessons,
+                  })),
+                ].map(({ label, lessons }) => (
+                  <optgroup key={label} label={label}>
+                    {lessons.map((w) => (
+                      <option key={w.id} value={`lesson:${w.id}`}>
+                        {w.family} {local(w.title)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
               {subject && subject.worksheets.length > 0 && (
                 <optgroup label={t('practice')}>
                   <option value={`lesson:${PRACTICE_ID}`}>{t('practice')}</option>
