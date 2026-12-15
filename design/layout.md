@@ -81,7 +81,11 @@ with stars, level and badges. With it off, the page is a list of the topics as c
 progress beside them; there is no map then and no toggle between the two. When the subject's
 milestones follow its order, the cards are in chapters, one per milestone: only the one the path is
 in is open, a finished one folds to its line with a ✓. The teachers' page groups its lessons the
-same way.
+same way. The world map then comes in pages of at most four milestones, balanced (6 → 3 + 3,
+7 → 4 + 3), each drawn as a world of its own (`src/world/pages.ts`): round ‹ › buttons at the
+map's foot, between them a pill with the page's milestones and "Seite 1 von 2" (only the number on
+a phone). The map opens on the page the learner goes on in; a topic chosen on an exam's card that
+stands on another page turns to it. An exam stands on the page of its last family.
 
 The site's start page (`#/`) has a card per subject with its topics done. In game mode each card is
 topped by its world in small (the subject's style, the walks drawn on from what is done, a dot per

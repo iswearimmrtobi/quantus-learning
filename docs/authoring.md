@@ -48,7 +48,10 @@ content/<subject>/
   - `buildsOn` (family → the families it builds on, the nearest only)
   - `milestones` (badges for groups of families) and `world` (the map style). Milestones whose
     families follow each other in `worksheets` are also the chapters of the subject's page, and
-    only the one worked in is open: a long course should cover all its families this way
+    only the one worked in is open: a long course should cover all its families this way. In game
+    mode they also cut the world map into pages of at most four milestones, as even as can be
+    (6 → 3 + 3, 7 → 4 + 3); a family in no milestone stands on the page of the chapter before it,
+    an exam on the page of its last family
   - `levels`: what the four levels are called and ask in this subject
   - `aids`: only for a subject with circuit figures
 - **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…` the
