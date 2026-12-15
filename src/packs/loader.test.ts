@@ -63,7 +63,7 @@ describe('the pack loader', () => {
     const packs = await loadPacks('https://x.test/config.json', fetching);
     expect(asked).toContain('https://x.test/a/world.json');
     expect(packs.problems.map((p) => p.kind)).toEqual(['mismatch']);
-    expect(sceneOf(packs.subjects[0])).toBe(world.scene);
+    expect(sceneOf(packs.subjects[0])).toBe(world.scenes[0]);
   });
 
   it('says so for a pack not there and for a config not there', async () => {

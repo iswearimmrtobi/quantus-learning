@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { DIGITAL_INTRO } from '../../content/digital-intro/subject';
 import { ELECTRICAL } from '../../content/electrical/subject';
 import { problems } from './check';
+import { pagesOf, pageSubject } from './pages';
 import { fakeWorld } from './fake';
 import { WORLD_STYLES } from './scene';
 import { worldInput } from './seed';
@@ -11,6 +13,10 @@ const SEEDS = Array.from({ length: 20 }, (_, k) => `s${k}`);
 describe.each(WORLD_STYLES)('the %s style keeps the map rules', (style) => {
   it('on the electrical lessons, without exception', () => {
     expect(problems(makeScene(style, worldInput(ELECTRICAL)))).toEqual([]);
+  });
+
+  it('on each page of the digital lessons', () => {
+    pagesOf(DIGITAL_INTRO).forEach((_, page) => expect(problems(makeScene(style, worldInput(pageSubject(DIGITAL_INTRO, page)))), `page ${page + 1}`).toEqual([]));
   });
 
   // Made-up worlds can be knotted past what the placing untangles: a few may keep a problem.
