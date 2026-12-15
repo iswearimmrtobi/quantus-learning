@@ -46,7 +46,9 @@ content/<subject>/
   - `languages`, if not both
   - `introduction`, `worksheets` and `exams`
   - `buildsOn` (family → the families it builds on, the nearest only)
-  - `milestones` (badges for groups of families) and `world` (the map style)
+  - `milestones` (badges for groups of families) and `world` (the map style). Milestones whose
+    families follow each other in `worksheets` are also the chapters of the subject's page, and
+    only the one worked in is open: a long course should cover all its families this way
   - `levels`: what the four levels are called and ask in this subject
   - `aids`: only for a subject with circuit figures
 - **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…` the

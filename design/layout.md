@@ -78,7 +78,10 @@ replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
 In game mode (the setting "Spielmodus", on by default), a subject's start page is the world map,
 with stars, level and badges. With it off, the page is a list of the topics as cards, the path and
-progress beside them; there is no map then and no toggle between the two.
+progress beside them; there is no map then and no toggle between the two. When the subject's
+milestones follow its order, the cards are in chapters, one per milestone: only the one the path is
+in is open, a finished one folds to its line with a ✓. The teachers' page groups its lessons the
+same way.
 
 The site's start page (`#/`) has a card per subject with its topics done. In game mode each card is
 topped by its world in small (the subject's style, the walks drawn on from what is done, a dot per
