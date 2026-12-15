@@ -16,6 +16,8 @@ import { sceneOf } from './world/bake';
 import { MapLab } from './world/MapLab';
 import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
+import { WorldPager } from './world/WorldPager';
+import { pageOfExam, pageOfFamily, pagesOf } from './world/pages';
 
 /**
  * The start page of a subject: in game mode its world map; without, the list of its topics. In
@@ -74,11 +76,23 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
   const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
   const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
+  // The map in pages of a few milestones: at first the one the learner goes on in.
+  const pages = useMemo(() => pagesOf(subject), [subject]);
+  const [page, setPage] = useState(() => pageOfFamily(pages, player));
+  const onPage = pages.length > 1 ? new Set(pages[page].families) : null;
+  const shown = onPage ? worksheets.filter((w) => onPage.has(w.family)) : worksheets;
+  const shownExams = onPage ? exams.filter((e) => pageOfExam(pages, subject, e.families) === page) : exams;
   const [style, setStyle] = useState<WorldStyle>(subject.world);
-  const scene = useMemo(() => sceneOf(subject, style), [style, subject]);
+  const scene = useMemo(() => sceneOf(subject, style, page), [style, subject, page]);
   const [chosen, setChosen] = useState<string>();
   const [chosenExam, setChosenExam] = useState<string>();
-  const chooseTopic = (family: string | undefined) => (setChosen(family), family && setChosenExam(undefined));
+  const turnTo = (to: number) => (setPage(to), setChosen(undefined), setChosenExam(undefined));
+  // A topic of another page (from an exam's card) turns to its page.
+  const chooseTopic = (family: string | undefined) => {
+    if (family && onPage && !onPage.has(family)) setPage(pageOfFamily(pages, family));
+    setChosen(family);
+    if (family) setChosenExam(undefined);
+  };
   const chooseExam = (id: string | undefined) => (setChosenExam(id), id && setChosen(undefined));
   const narrow = useMedia('(max-width: 720px)');
   // On a phone the panel would hide the map: folded at first.
@@ -112,16 +126,18 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
       <PackProblems debug={debug} />
       <div className="learn-world-stage">
         <WorldMap
-          subject={subject.id}
+          // Each page its own map, the token's last stand kept apart.
+          key={page}
+          subject={page ? `${subject.id}#${page + 1}` : subject.id}
           scene={scene}
-          places={worksheets.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
-          castles={exams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
+          places={shown.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
+          castles={shownExams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
           chosen={chosen}
           onChoose={chooseTopic}
           chosenExam={chosenExam}
           onChooseExam={chooseExam}
           examCard={narrow ? undefined : examCard}
-          player={player}
+          player={player && onPage && !onPage.has(player) ? undefined : player}
           game
           card={narrow ? undefined : card}
           inset={hud && !narrow ? 340 : 0}
@@ -130,6 +146,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
             return milestone ? `${milestone.sign} ${local(milestone.title)}` : group;
           }}
         />
+        <WorldPager pages={pages} page={page} onPage={turnTo} inset={hud && !narrow ? 340 : 0} />
         <aside className={hud ? 'learn-world-hud' : 'learn-world-hud learn-is-folded'}>
           <button type="button" className="learn-world-hud-toggle" aria-expanded={hud} onClick={() => setHud(!hud)} title={t(hud ? 'map.hud.hide' : 'map.hud.show')}>
             <span aria-hidden="true">{hud ? '›' : '‹'}</span>

@@ -3,7 +3,9 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { LessonList } from '../LessonList';
+import { DIGITAL_INTRO } from '../../content/digital-intro/subject';
 import { ELECTRICAL } from '../../content/electrical/subject';
+import { pagesOf } from './pages';
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -20,7 +22,7 @@ function show(props: Partial<Parameters<typeof LessonList>[0]>) {
   host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
   act(() => root.render(
-      <SubjectsContext.Provider value={[ELECTRICAL]}>
+      <SubjectsContext.Provider value={[props.subject ?? ELECTRICAL]}>
         <LessonList subject={ELECTRICAL} game {...props} />
       </SubjectsContext.Provider>,
     ));
@@ -80,6 +82,31 @@ describe('the start page', () => {
     expect(host.querySelector('canvas.learn-world-fog')).not.toBeNull();
     expect(host.querySelectorAll('.learn-w-cloud.learn-is-clear').length).toBeGreaterThan(0);
     expect(host.querySelectorAll('.learn-w-cloud:not(.learn-is-clear)').length).toBeGreaterThan(0);
+  });
+});
+
+describe('the world map in pages', () => {
+  const markers = () => Array.from(host.querySelectorAll<HTMLButtonElement>('button.learn-world-marker'));
+  const [prev, next] = [0, 1].map((i) => () => host.querySelectorAll<HTMLButtonElement>('.learn-world-pager button')[i]);
+
+  it('has no pager for a subject of four milestones or fewer', () => {
+    show({});
+    expect(host.querySelector('.learn-world-pager')).toBeNull();
+  });
+
+  it('shows a long subject a page at a time, turned with its buttons', () => {
+    show({ subject: DIGITAL_INTRO });
+    const pages = pagesOf(DIGITAL_INTRO);
+    expect(host.querySelector('.learn-world-pager-number')!.textContent).toMatch(/1\D+2/);
+    expect(markers()).toHaveLength(pages[0].families.length);
+    expect(host.querySelectorAll('.learn-world-pager-milestones > span')).toHaveLength(3);
+    expect(prev().disabled).toBe(true);
+    act(() => next().click());
+    expect(host.querySelector('.learn-world-pager-number')!.textContent).toMatch(/2\D+2/);
+    expect(markers()).toHaveLength(pages[1].families.length);
+    expect(next().disabled).toBe(true);
+    act(() => prev().click());
+    expect(markers()).toHaveLength(pages[0].families.length);
   });
 });
 
