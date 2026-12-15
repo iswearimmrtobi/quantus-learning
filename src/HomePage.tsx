@@ -8,6 +8,7 @@ import { introductionOf, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import { sceneOf } from './world/bake';
+import { pageOfFamily, pagesOf } from './world/pages';
 import type { Scene } from './world/scene';
 import { WorldArt } from './world/WorldMap';
 
@@ -139,10 +140,12 @@ const frame = (scene: Scene) => {
 
 /**
  * A subject's world in small, as its map draws it (the walks drawn on from what is done), with a
- * dot for each topic: done, offered or waiting, and its exams shut or open. Only a picture: the card is the link.
+ * dot for each topic: done, offered or waiting, and its exams shut or open. Of a map in pages, the
+ * page of the first topic not done. Only a picture: the card is the link.
  */
 function WorldPreview({ subject, done }: { subject: Subject; done: Set<string> }) {
-  const scene = useMemo(() => sceneOf(subject), [subject]);
+  const page = pageOfFamily(pagesOf(subject), subject.worksheets.find((w) => !done.has(w.family))?.family);
+  const scene = useMemo(() => sceneOf(subject, subject.world, page), [subject, page]);
   const { world } = scene;
   const r = frameOf(scene).height / 30;
   const castles = subject.exams.map((e) => ({ id: e.id, title: '', waiting: examWaitsFor(e.families, done, subject.worksheets) }));
