@@ -19,8 +19,9 @@ describe('the chapters of a subject', () => {
     ]);
   });
 
-  it('are one chapter when no milestone covers a family', () => {
+  it('are one chapter when no milestone covers a family, or one is cut in two by others', () => {
     expect(chaptersOf(lessons, [])).toEqual([{ milestone: undefined, lessons }]);
+    expect(chaptersOf(lessons, [milestone('one', ['A1', 'A3'])])).toEqual([{ milestone: undefined, lessons }]);
   });
 
   it('cut the digital course into its six milestones', () => {

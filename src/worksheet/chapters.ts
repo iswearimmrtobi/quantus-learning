@@ -13,7 +13,8 @@ export interface Chapter<L extends Lesson = Lesson> {
 
 /**
  * The chapters of `lessons`, in their order: a new chapter starts wherever the milestone changes.
- * A subject whose milestones cover no family has one chapter without a milestone.
+ * Milestones are chapters only when each one's families follow each other; otherwise (badges
+ * across the course) and when they cover no family, there is one chapter without a milestone.
  */
 export function chaptersOf<L extends Lesson>(lessons: L[], milestones: Milestone[]): Chapter<L>[] {
   const chapters: Chapter<L>[] = [];
@@ -21,6 +22,7 @@ export function chaptersOf<L extends Lesson>(lessons: L[], milestones: Milestone
     const milestone = milestones.find((m) => m.families.includes(lesson.family));
     const last = chapters.at(-1);
     if (last && last.milestone === milestone) last.lessons.push(lesson);
+    else if (milestone && chapters.some((c) => c.milestone === milestone)) return [{ milestone: undefined, lessons }];
     else chapters.push({ milestone, lessons: [lesson] });
   }
   return chapters;
