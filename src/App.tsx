@@ -223,6 +223,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <LessonList
                 subject={subject}
                 tab={route.kind === 'lessons' ? route.tab : undefined}
+                card={route.kind === 'lessons' ? route.card : undefined}
                 game={settings.game}
                 free={settings.freeOrder}
                 debug={settings.debug}

@@ -4422,3 +4422,124 @@ details.learn-introduction > * + * {
   border-color: var(--learn-amber);
   background: var(--learn-amber-bg);
 }
+
+/* The Formelsammlung: the chapters left, sticky; the cards in a column right; stacked on a phone. */
+.learn-formulary {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 40px 48px;
+  line-height: 1.55;
+}
+.learn-formulary-head h1 {
+  margin: 4px 0 6px;
+}
+.learn-formulary-tools {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 22px;
+}
+.learn-formulary-tools input {
+  flex: 1;
+  max-width: 420px;
+  min-height: 40px;
+  padding: 0 12px;
+}
+.learn-formulary-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.learn-formulary-nav {
+  position: sticky;
+  top: 12px;
+}
+.learn-formulary-nav ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.learn-formulary-chapter h2 {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--learn-ink);
+}
+.learn-formulary-chapter + .learn-formulary-chapter {
+  margin-top: 36px;
+}
+.learn-formulary-card {
+  scroll-margin-top: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius-lg);
+  background: var(--learn-paper);
+  break-inside: avoid;
+}
+.learn-formulary-card[aria-current='true'] {
+  border-color: var(--learn-ink);
+  box-shadow: 0 0 0 2px var(--learn-line);
+}
+.learn-formulary-card h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.learn-formulary-card p {
+  margin: 0 0 8px;
+}
+.learn-formulary-used {
+  font-size: 0.92em;
+  color: var(--learn-muted, inherit);
+}
+@media (max-width: 700px) {
+  .learn-formulary {
+    padding: 16px;
+  }
+  .learn-formulary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .learn-formulary-nav {
+    position: static;
+  }
+  .learn-formulary-nav ol {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+  }
+}
+@media print {
+  .learn-app:has(.learn-formulary) > :is(.learn-topbar, .learn-footer),
+  .learn-formulary-tools,
+  .learn-formulary-nav,
+  .learn-formulary-used,
+  .learn-formulary-head .learn-muted {
+    display: none !important;
+  }
+  .learn-formulary {
+    padding: 0;
+    max-width: none;
+    color: #000;
+  }
+  .learn-formulary-grid {
+    display: block;
+  }
+  .learn-formulary-cards {
+    columns: 2;
+    column-gap: 24px;
+  }
+  .learn-formulary-chapter h2 {
+    column-span: all;
+  }
+  .learn-formulary-card {
+    border-color: #999;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .learn-card-more > summary {
+    display: none;
+  }
+}

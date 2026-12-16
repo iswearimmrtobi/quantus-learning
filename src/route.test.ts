@@ -64,6 +64,9 @@ describe('routes', () => {
     // The Einführung had a tab of its own; it is the top of the subject's page now.
     expect(parseRoute('#/electrical/introduction')).toEqual({ kind: 'lessons', subject: 'electrical' });
     expect(parseRoute('#/digital/map-lab')).toEqual({ kind: 'lessons', subject: 'digital', tab: 'map-lab' });
+    expect(parseRoute('#/electrical/formulas')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'formulas' });
+    expect(parseRoute('#/electrical/formulas?card=ohm')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'formulas', card: 'ohm' });
+    expect(parseRoute('#/formulas')).toEqual({ kind: 'home' });
     expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'home' });
     expect(parseRoute('#/teacher')).toEqual({ kind: 'teacher' });
     expect(parseRoute('#/teacher/results')).toEqual({ kind: 'teacher', tab: 'results' });
@@ -84,6 +87,8 @@ describe('routes', () => {
       { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '7', level: 4 },
       { kind: 'lesson', subject: 'maths', id: 'linear-equations', seed: '1' },
       { kind: 'lessons', subject: 'digital', tab: 'map-lab' },
+      { kind: 'lessons', subject: 'electrical', tab: 'formulas' },
+      { kind: 'lessons', subject: 'electrical', tab: 'formulas', card: 'loaded-divider' },
       { kind: 'teacher' },
       { kind: 'teacher', tab: 'results' },
     ];

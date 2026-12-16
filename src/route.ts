@@ -3,8 +3,9 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
 
 /**
  * Where the learner is, as the URL's hash says: `#/<subject>/lesson/<id>?seed=…&given=…&level=…&aids=…`;
- * `#/<subject>` the subject's page, with `/map-lab` after it the Map lab (debug mode: a world of
- * made-up topics, for trying the map generator); `/introduction` after it, an old link to the
+ * `#/<subject>` the subject's page, with `/formulas` after it its Formelsammlung (`?card=<id>`
+ * scrolls to a card), with `/map-lab` the Map lab (debug mode: a world of made-up topics, for
+ * trying the map generator); `/introduction` after it, an old link to the
  * Einführung's tab, is the subject's page now, which starts with the Einführung;
  * the site's start page, a card per subject, for `#/` and anything else.
  * `seed` fixes the generated task, `given` the variant of what it gives (drawn from the seed
@@ -16,19 +17,19 @@ import { AIDS_OFF, LEVELS, type Aids, type Level } from './settings';
  * the results their learners' codes give.
  * `#/dev/<subject>/lesson/<id>` is the seed gallery of a lesson (debug mode).
  */
-export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab } | { kind: 'teacher'; tab?: TeacherTab } | { kind: 'gallery'; subject: string; id: string } | Task;
+export type Route = { kind: 'home' } | { kind: 'lessons'; subject: string; tab?: StartTab; card?: string } | { kind: 'teacher'; tab?: TeacherTab } | { kind: 'gallery'; subject: string; id: string } | Task;
 
 /** The teacher's page besides the link builder: the results pasted in. */
 export type TeacherTab = 'results';
 
-/** A page of a subject besides its own: the Map lab. */
-export type StartTab = 'map-lab';
+/** A page of a subject besides its own: its Formelsammlung, the Map lab. */
+export type StartTab = 'formulas' | 'map-lab';
 
 /** A worksheet or an exam, as its link gives it. */
 export type Task = { kind: 'lesson' | 'exam'; subject: string; id: string; seed?: string; given?: string; level?: Level; aids?: Aids; from?: string[]; part?: string };
 
 /** The pages a subject has besides its own; no subject may take one of these as its id. */
-export const START_TABS: StartTab[] = ['map-lab'];
+export const START_TABS: StartTab[] = ['formulas', 'map-lab'];
 /** The page names no subject may take as its id: these, `introduction` (old links to its tab), the teacher's page and the authors' (`dev`). */
 export const RESERVED_NAMES: string[] = [...START_TABS, 'introduction', 'teacher', 'dev'];
 const isTab = (name: string): name is StartTab => (START_TABS as string[]).includes(name);
@@ -43,7 +44,10 @@ export function parseRoute(hash: string): Route {
   if (names.length === 2 && names[0] === 'teacher' && names[1] === 'results') return { kind: 'teacher', tab: 'results' };
   if (names.length === 4 && names[0] === 'dev' && names[2] === 'lesson') return { kind: 'gallery', subject: names[1], id: names[3] };
   if (names.length === 1) return isReserved(names[0]) ? { kind: 'home' } : { kind: 'lessons', subject: names[0] };
-  if (names.length === 2 && !isReserved(names[0]) && isTab(names[1])) return { kind: 'lessons', subject: names[0], tab: names[1] };
+  if (names.length === 2 && !isReserved(names[0]) && isTab(names[1])) {
+    const card = names[1] === 'formulas' ? new URLSearchParams(query).get('card') : null;
+    return { kind: 'lessons', subject: names[0], tab: names[1], ...(card ? { card } : {}) };
+  }
   if (names.length === 2 && !isReserved(names[0]) && names[1] === 'introduction') return { kind: 'lessons', subject: names[0] };
   if (names.length !== 3 || isReserved(names[0]) || (names[1] !== 'lesson' && names[1] !== 'exam')) return { kind: 'home' };
   const params = new URLSearchParams(query);
@@ -70,7 +74,8 @@ export function routeHash(route: Route): string {
   if (route.kind === 'teacher') return route.tab ? `#/teacher/${route.tab}` : '#/teacher';
   if (route.kind === 'gallery') return `#/dev/${encodeURIComponent(route.subject)}/lesson/${encodeURIComponent(route.id)}`;
   if (route.kind === 'home') return '#/';
-  if (route.kind === 'lessons') return `#/${encodeURIComponent(route.subject)}${route.tab ? `/${route.tab}` : ''}`;
+  if (route.kind === 'lessons')
+    return `#/${encodeURIComponent(route.subject)}${route.tab ? `/${route.tab}` : ''}${route.tab === 'formulas' && route.card ? `?card=${encodeURIComponent(route.card)}` : ''}`;
   const params = new URLSearchParams();
   if (route.seed) params.set('seed', route.seed);
   if (route.given) params.set('given', route.given);

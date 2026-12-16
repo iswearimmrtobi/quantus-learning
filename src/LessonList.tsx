@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
+import { Formulary } from './Formulary';
 import { routeHash, type StartTab } from './route';
 import { introductionOf, lessonsOf, SubjectContext, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
@@ -20,25 +21,30 @@ import { WorldPager } from './world/WorldPager';
 import { pageOfExam, pageOfFamily, pagesOf } from './world/pages';
 
 /**
- * The start page of a subject: in game mode its world map; without, the list of its topics. In
- * debug mode `tab` may open the Map lab instead.
+ * The start page of a subject: in game mode its world map; without, the list of its topics.
+ * `tab` may open its Formelsammlung instead, in debug mode the Map lab.
  */
 export function LessonList({
   subject,
   game,
   tab,
+  card,
   free = true,
   debug = false,
 }: {
   subject: Subject;
   game: boolean;
   tab?: StartTab;
+  /** The card the Formelsammlung scrolls to. */
+  card?: string;
   /** Whether a topic may be started before those it builds on are done. */
   free?: boolean;
   debug?: boolean;
 }) {
   const page =
-    tab === 'map-lab' && debug ? (
+    tab === 'formulas' ? (
+      <Formulary key={subject.id} subject={subject} card={card} />
+    ) : tab === 'map-lab' && debug ? (
       <MapLab subject={subject} />
     ) : game ? (
       <MapPage key={subject.id} subject={subject} debug={debug} free={free} />
