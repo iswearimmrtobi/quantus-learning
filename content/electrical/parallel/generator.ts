@@ -1,10 +1,10 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { tendencyStation, valueStation } from '@sdk/builders';
+import { tendencyStation, valueStation, worked } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, significant, stepped, tex, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { Named, Station, Variant, Sheet } from '@sdk/model';
+import type { Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { OHM, PARALLEL_CARD, POWER, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { BLADE_FUSES, BREAKERS, componentStation } from '../components';
@@ -112,9 +112,19 @@ function askedOf(drawn: Drawn, given: string): Named[] {
 /** The value stations as the variant asks. */
 function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[] {
   const sum = (f: (d: Drawn['devices'][number]) => string, list = drawn.devices) => list.map(f).join(' + ');
+  // The working: each device's current and power under `I` and `P` with its number, as Gegeben and Gesucht name them.
+  const index = (d: Drawn['devices'][number]) => d.symbol.slice(2);
+  const names = { U: 'U', I: 'I', Rges: 'R_{\\mathrm{ges}}', ...Object.fromEntries(drawn.devices.flatMap((d) => [[`I${index(d)}`, `I_${index(d)}`], [`P${index(d)}`, `P_${index(d)}`]])) };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const u = volts(scenario.voltage);
+  const powers = (list: Drawn['devices']) => Object.fromEntries(list.map((d) => [`P${index(d)}`, watts(d.p)]));
+  const branch = (d: Drawn['devices'][number]) => line(`I${index(d)}`, `\\frac{\\sym{P${index(d)}}}{\\sym{U}}`, { U: u, ...powers([d]) });
+  const total = line('I', `\\frac{${sum((d) => `\\sym{P${index(d)}}`)}}{\\sym{U}}`, { U: u, ...powers(drawn.devices) });
   if (given === 'total') {
     const last = drawn.devices[drawn.devices.length - 1];
     const k = last.symbol.slice(2);
+    const known = drawn.devices.slice(0, -1);
+    const unknownCurrent = [...known.map(branch), line(`I${k}`, `\\sym{I} - ${known.map((d) => `\\sym{I${index(d)}}`).join(' - ')}`, { I: amperes(drawn.i) })];
     return [
       valueStation({
         id: 'unknown-current',
@@ -128,6 +138,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
           both(`$I_{${k}} = I - ${sum((d) => `I_{${d.symbol.slice(2)}}`, drawn.devices.slice(0, -1))}$`),
         ],
         solution: both(`$I_{${k}} = I - ${sum((d) => `\\frac{P_{${d.symbol.slice(2)}}}{U}`, drawn.devices.slice(0, -1))}$`),
+        working: unknownCurrent,
       }),
       valueStation({
         id: 'unknown-power',
@@ -142,6 +153,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
           { text: both(`$P_{${k}} = U \\cdot I_{${k}}$`), card: 'power' },
         ],
         solution: both(`$P_{${k}} = U \\cdot I_{${k}}$`),
+        working: [...unknownCurrent, line(`P${k}`, `\\sym{U} \\cdot \\sym{I${k}}`, { U: u })],
       }),
     ];
   }
@@ -159,6 +171,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
         { text: both(`$I_1 = \\frac{P_1}{U}$`), card: 'power' },
       ],
       solution: both(`$I_1 = \\frac{P_1}{U}$`),
+      working: [branch(first)],
     }),
     valueStation({
       id: 'total-current',
@@ -173,6 +186,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
         both(`$I = ${sum((d) => `I_{${d.symbol.slice(2)}}`)} = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
       ],
       solution: both(`$I = \\frac{${sum((d) => `P_{${d.symbol.slice(2)}}`)}}{U}$`),
+      working: [total],
     }),
     valueStation({
       id: 'total-resistance',
@@ -187,6 +201,7 @@ function calculations(scenario: Scenario, drawn: Drawn, given: string): Station[
         { text: { en: "Ohm's law for the whole: the total resistance is smaller than any branch's.", de: 'Das ohmsche Gesetz fürs Ganze: Der Gesamtwiderstand ist kleiner als der Widerstand jedes Zweigs.' }, card: 'ohm' },
         both('$R_{\\mathrm{ges}} = \\frac{U}{I}$'),
       ],
+      working: [total, line('Rges', '\\frac{\\sym{U}}{\\sym{I}}', { U: u })],
     }),
   ];
 }
