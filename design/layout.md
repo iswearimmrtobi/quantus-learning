@@ -125,8 +125,11 @@ in orange, *(nächste Station)*, until the learner opens it.
 - **Open**: the question in muted text, then the inputs, then one feedback box: green when right,
   red with the diagnosis when not; empty boxes are hidden. Below: "Tipp 1 von 3" (each tip opens
   the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
+- "Lösungsweg zeigen", once a station worked out by a formula is solved or its solution shown
+  (never on level 4): a dialog with the working line by line, the formula, the values put in and
+  the result, worked out by the engine in the sheet's names.
 - Value inputs: number field, unit select (or typed unit), "Prüfen"; 44 px touch targets.
-- "Prüfen" is the one filled button; the tips, the solution and "Zeig mir, wie" are small, quiet
+- "Prüfen" is the one filled button; the tips, the solution, the working and "Zeig mir, wie" are small, quiet
   buttons (muted text, no border until hovered, 32 px), so help does not outweigh trying.
 
 ## The figure

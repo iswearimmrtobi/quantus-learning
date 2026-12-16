@@ -147,6 +147,24 @@ Other kinds are written as plain objects: `{ id, kind: 'A6', title, question, ch
 - **`placeholder`**: an example answer. It must not give the answer away.
 - **Hints**: a thought prompt, then a hint, then the approach. Each may link an info card
   (`{ text, card: 'id' }`). The solution says how it is reached; the engine shows the value.
+- **`working`**: the Lösungsweg, shown in a dialog ("Show working") once the station is solved or
+  its solution shown, never on level 4. Every station worked out by a formula (a value, a table, a
+  balance, an equation the engine checks against an expected one) must have one. Each step is a
+  line the engine works out: `worked(quantity, formula, values, { names, unit, note })` from
+  `@sdk/builders`, with `formula` the right side in `\sym{key}`, `values` the amounts put in by
+  key (a result carries to the lines after it, by its quantity's key), `names` the symbols the
+  dialog writes (the learner's names win), and `unit` where the result is asked in one (`kWh`,
+  `km/h`; `%` or `€` for a plain number). A step `{ line, note }` is written as it is: an equation
+  to set up or rearrange. The tests work every working out and check that it ends at the
+  station's value, a table's working has a line for every cell, and an equation's last line
+  checks as right.
+
+  ```ts
+  working: [
+    worked('Rges', '\\sym{R1} + \\sym{R2}', { R1: ohms(r1), R2: ohms(r2) }, { names }),
+    worked('I', '\\frac{\\sym{U}}{\\sym{Rges}}', { U: volts(u) }, { names }),
+  ],
+  ```
 - **Texts** are `{ en, de }`. `both('…')` writes one text for both languages (a formula),
   `both((l) => …)` one per language. `num(x, l)` writes a number with the language's decimal
   separator. `capital` and `value` are in `@sdk/text`.
@@ -265,6 +283,8 @@ every variant of Gegeben and a sweep of seeds it checks:
   - Gegeben offering only values the text writes, as it writes them
   - every info card linked is there
   - every question has a right option and explains every wrong one
+  - every station worked out by a formula has a `working`, which the engine works out in both
+    languages to the station's value, naming every quantity in it
 - **The engine works out every value asked.** With a figure, from the solved circuit. Without
   one, every station on every level is answered right by the solve tools, in each language.
 - **The higher levels**: Gegeben and Gesucht typed, the circuit drawn, all check as right.
@@ -288,7 +308,7 @@ for eight seeds.
 
 - **In a fingerprint**: the scenario id, the values, the circuit and frames, and the station ids,
   kinds and checks.
-- **Not in it**: titles, questions, hints, solutions and cards. Wording may change freely.
+- **Not in it**: titles, questions, hints, solutions, workings and cards. Wording may change freely.
 - A changed task fails the tests (`src/test/fingerprints.test.ts` and each lesson's `familyTests`)
   until it is accepted with `npm run fingerprints`. Commit the changed `fingerprints.json` with
   the change, and say in the PR why tasks changed.
@@ -328,6 +348,8 @@ Before a lesson is merged:
 - [ ] **Hints in three stages**: a prompt that makes the learner think, a hint, then the
       approach. No hint gives the answer before the approach does. No placeholder gives it away.
 - [ ] **Every wrong option says why** it is wrong, about the idea and not "this is wrong".
+- [ ] **The working reads like the board.** One line per intermediate result, the symbols of the
+      hints and the figure, the values as the text gives them; open "Show working" on a few seeds.
 - [ ] **All four levels make sense** (seed gallery): level 1 guides, level 3 leaves the setting up
       to the learner, and level 4 works without hints.
 - [ ] **Texts in every declared language.** German uses "du" in questions and hints and "Sie" in

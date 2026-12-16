@@ -1,4 +1,4 @@
-import { askedStation, givenStation, valueStation } from '@sdk/builders';
+import { askedStation, givenStation, valueStation, worked } from '@sdk/builders';
 import { defineGenerator, type Sheet, type Variant } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
@@ -79,6 +79,12 @@ export function make__NAME__(random: Random, _given: string, scenario: Scenario)
               both((l) => `$${asked.symbol} = ${product(l)}$`),
             ],
             solution: both((l) => `$${asked.symbol} = ${product(l)} = ${written(result, asked, l)}$`),
+            // The Lösungsweg: the formula, the values put in, the result (docs/authoring.md, "working").
+            working: [
+              worked(asked.key, `\\sym{${a.key}} \\cdot \\sym{${b.key}}`, Object.fromEntries([a, b].map((q) => [q.key, `${values[q.key]}\\,${q.unit}`])), {
+                names: Object.fromEntries([a, b, asked].map((q) => [q.key, q.symbol])),
+              }),
+            ],
           }),
         ],
       },
