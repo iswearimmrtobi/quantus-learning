@@ -74,9 +74,11 @@ function systemOf(worksheet: Worksheet): ArrowSystem {
 export interface Advice {
   problems: Problem[];
   wrong: ReadonlySet<string>;
+  /** The reference system voltage arrows are judged in. */
+  system: ArrowSystem;
 }
 
-const NO_ADVICE: Advice = { problems: [], wrong: new Set() };
+const NO_ADVICE: Advice = { problems: [], wrong: new Set(), system: 'consumer' };
 
 interface Options {
   worksheet: Worksheet;
@@ -143,7 +145,7 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
         (result) => {
           if (!current) return;
           const verdict = result.learner ? checkUnasked(own, engine, asked, result.learner, elements, system) : null;
-          setAdvice(verdict?.kind === 'marks' ? { problems: verdict.problems, wrong: new Set(verdict.wrong) } : NO_ADVICE);
+          setAdvice(verdict?.kind === 'marks' ? { problems: verdict.problems, wrong: new Set(verdict.wrong), system } : NO_ADVICE);
         },
         () => current && setAdvice(NO_ADVICE),
       );

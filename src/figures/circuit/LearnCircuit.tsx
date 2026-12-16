@@ -12,7 +12,8 @@ import { LearnerMarks, layMarks, marksLabels, marksReserved } from './LearnerMar
 import type { Aids } from '../../settings';
 import type { Drawing } from '../../worksheet/drawing';
 import type { Tool } from '../../worksheet/gestures';
-import { useLearnT } from '../../texts';
+import { useLearnT, type LearnKey } from '../../texts';
+import type { Advice } from './useFigureMarks';
 
 /**
  * The figure is the Quantus editor without its palette and status bar, not editable: its zoom
@@ -44,6 +45,8 @@ interface Props {
   /** The learner's marks to draw, and those a check found wrong. */
   drawing?: Drawing;
   wrong?: ReadonlySet<string>;
+  /** What is wrong in the learner's marks of kinds no station asks for: drawn amber, told under the figure as a tip. */
+  advice?: Advice;
   /** Taps on the figure, while a station asks for marks on it. */
   taps?: {
     part?(element: EditorElement): void;
@@ -67,7 +70,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, taps, draw, frameSize, partNames, editable = false }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, advice, taps, draw, frameSize, partNames, editable = false }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -186,7 +189,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
                 onHover={setHover}
                 onFlip={flip}
               />
-              {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} hover={draw ? null : ownHover} onHover={setOwnHover} />}
+              {marks.own && <LearnerMarks laid={marks.own} wrong={wrong} advice={advice?.wrong} hover={draw ? null : ownHover} onHover={setOwnHover} />}
             </>
           )}
           {draw && <DrawLayer tool={draw.tool} onStroke={draw.onStroke} />}
@@ -199,6 +202,16 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       below={
         <section className="kirchhoff-working learn-working">
           {caption && <p className="learn-caption">{caption}</p>}
+          {advice && advice.problems.length > 0 && (
+            <p className="learn-advice" role="status">
+              {[
+                t('advice.lead'),
+                ...advice.problems.map((p) =>
+                  t((p.key === 'system' ? `advice.system.${advice.system}` : `advice.${p.key}${p.n === 1 ? '.one' : ''}`) as LearnKey, { n: String(p.n ?? '') }),
+                ),
+              ].join(' ')}
+            </p>
+          )}
           {(failure ?? solution?.error) && <p className="learn-failure">{failure ?? solution?.error}</p>}
           {aids.working ? (
             <KirchhoffWorking solution={solution} failure={failure} empty={elements.length === 0} stepsHidden={false} hover={hover} onHover={setHover} />

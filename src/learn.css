@@ -2076,7 +2076,10 @@ body {
   text-overflow: ellipsis;
 }
 
-/* The learner's marks on the figure: currents copper, voltages blue, a wrong one red. */
+/*
+ * The learner's marks on the figure: currents copper, voltages blue, a wrong one red; one wrong
+ * of a kind no station asks for amber and dashed, a tip.
+ */
 .learn-marks {
   pointer-events: none;
 }
@@ -2146,6 +2149,28 @@ body {
 .learn-current.wrong polygon,
 .learn-junction.wrong {
   fill: var(--learn-red);
+}
+.learn-current.advice line,
+.learn-voltage.advice line,
+.learn-voltage.advice polyline {
+  stroke: var(--learn-amber);
+  stroke-dasharray: 4 2;
+}
+.learn-current.advice polygon {
+  fill: var(--learn-amber);
+}
+.learn-junction.advice {
+  fill: none;
+  stroke: var(--learn-amber);
+  stroke-width: 2;
+  stroke-dasharray: 2.5 1.5;
+}
+.kirchhoff-loop.learn-loop.advice {
+  --loop: var(--learn-amber);
+}
+.learn-advice {
+  margin: 8px 16px;
+  color: var(--learn-amber);
 }
 .learn-current-name {
   color: var(--learn-copper);
