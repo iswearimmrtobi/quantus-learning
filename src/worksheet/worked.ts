@@ -104,11 +104,16 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
       const finite = Number.isFinite(number) && !calculation.imaginary;
       carried[step.quantity] = finite ? `${normalized(String(four))}${calculation.unitLatex ? `\\,${calculation.unitLatex}` : ''}` : calculation.result;
       // The placeholders back as the names; the result rounded, `≈` where that changes it.
-      const back = (text: string) => text.replace(/\\xi_\{(\d+)\}/g, (_, n: string) => `{${nameOf(keys[Number(n) - 1]!)}}`);
+      // Quantus writes the decimal comma; English has a point.
+      const back = (text: string) =>
+        text.replace(/\\xi_\{(\d+)\}/g, (_, n: string) => `{${nameOf(keys[Number(n) - 1]!)}}`).replace(/(\d)\{,\}(\d)/g, language === 'de' ? '$1{,}$2' : '$1.$2');
       const end = finite ? `${four === number ? '=' : '\\approx'} ${shownValue(four, calculation.unit, calculation.unitLatex, language)}` : `= ${calculation.result}`;
-      const steps: WorkedStep[] = calculation.steps.map((s) =>
-        s.kind === 'result' ? { kind: s.kind, latex: `${left} ${end}` } : { kind: s.kind, latex: `${left} = ${back(s.latex)}`, ...(s.explanation ? { explanation: s.explanation } : {}) },
-      );
+      const steps: WorkedStep[] = calculation.steps
+        // A quantity taken as it is (converted only) has no formula to write: not `I = I`.
+        .filter((s) => !(s.kind === 'symbolic' && back(s.latex).trim() === left))
+        .map((s) =>
+          s.kind === 'result' ? { kind: s.kind, latex: `${left} ${end}` } : { kind: s.kind, latex: `${left} = ${back(s.latex)}`, ...(s.explanation ? { explanation: s.explanation } : {}) },
+        );
       lines.push({ note: step.note, steps, result });
     }
   } finally {

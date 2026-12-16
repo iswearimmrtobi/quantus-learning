@@ -31,6 +31,11 @@ describe('the working of a station', () => {
     expect(Number(lines[1]!.result?.value)).toBeCloseTo(1 / 300, 6);
   });
 
+  it('writes no formula for a quantity only converted', async () => {
+    const [line] = await workedOut([{ quantity: 'i', formula: '\\sym{i}', values: { i: '0.25\\,\\mathrm{A}' } }], { i: 'I' }, 'en');
+    expect(line!.steps.map((s) => s.latex)).toEqual(['{I} = 0.25\\,\\mathrm{A}', '{I} = 250\\,\\mathrm{mA}']);
+  });
+
   it('shows a line written as it is, with the names', async () => {
     const [line] = await workedOut([{ line: '\\sym{u} = \\sym{r} \\cdot \\sym{i}' }], { u: 'U_q' }, 'en');
     expect(line!.steps).toEqual([{ kind: 'line', latex: '{U_q} = {r} \\cdot {i}' }]);
