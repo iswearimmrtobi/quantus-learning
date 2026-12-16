@@ -59,6 +59,19 @@ function shownValue(value: number, unit: string, unitLatex: string, language: st
   return unitPart ? `${digits}\\,${unitPart}` : digits;
 }
 
+/** `latex` with every number of more than six digits cut to four significant ones, and whether one was. */
+function short(latex: string, language: string): [string, boolean] {
+  let cut = false;
+  const comma = language === 'de' ? '{,}' : '.';
+  const shortened = latex.replace(/\d+(?:\{,\}|\.)\d+/g, (number) => {
+    const digits = number.replace(/\{,\}|\./, '').replace(/^0+/, '');
+    if (digits.length <= 6) return number;
+    cut = true;
+    return String(Number(Number(number.replace('{,}', '.')).toPrecision(4))).replace('.', comma);
+  });
+  return [shortened, cut];
+}
+
 let sessions = 0;
 
 /**
@@ -111,9 +124,11 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
       const steps: WorkedStep[] = calculation.steps
         // A quantity taken as it is (converted only) has no formula to write: not `I = I`.
         .filter((s) => !(s.kind === 'symbolic' && back(s.latex).trim() === left))
-        .map((s) =>
-          s.kind === 'result' ? { kind: s.kind, latex: `${left} ${end}` } : { kind: s.kind, latex: `${left} = ${back(s.latex)}`, ...(s.explanation ? { explanation: s.explanation } : {}) },
-        );
+        .map((s) => {
+          if (s.kind === 'result') return { kind: s.kind, latex: `${left} ${end}` };
+          const [latex, cut] = short(back(s.latex), language);
+          return { kind: s.kind, latex: `${left} ${cut ? '\\approx' : '='} ${latex}`, ...(s.explanation ? { explanation: s.explanation } : {}) };
+        });
       lines.push({ note: step.note, steps, result });
     }
   } finally {

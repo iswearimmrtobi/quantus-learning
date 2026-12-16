@@ -29,6 +29,8 @@ describe('the working of a station', () => {
     expect(lines[1]!.steps[0]!.latex).toContain('{R_{\\mathrm{ges}}}');
     expect(lines[1]!.steps.at(-1)!.latex).toMatch(/^\{I\} \\approx 3\{,\}333\\,\\mathrm\{mA\}$/);
     expect(Number(lines[1]!.result?.value)).toBeCloseTo(1 / 300, 6);
+    // No step writes the long decimals of the exact result.
+    for (const step of lines[1]!.steps) expect(step.latex, step.latex).not.toMatch(/\d{7}/);
   });
 
   it('writes no formula for a quantity only converted', async () => {
