@@ -2439,7 +2439,7 @@ body {
 /* Both compact: they are for the teacher and the tester, not the learner. */
 .learn-row:is(.learn-tools, .learn-test) {
   gap: 6px;
-  padding: 2px 6px;
+  padding: 6px 8px;
   font-size: 0.8em;
 }
 .learn-app :is(.learn-tools, .learn-test) button,
