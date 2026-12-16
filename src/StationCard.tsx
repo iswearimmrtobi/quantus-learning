@@ -275,7 +275,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           working={working}
           editor={editor}
         />
-        <button type="submit" disabled={locked || done}>
+        <button type="submit" className="learn-primary" disabled={locked || done}>
           {t('check')}
         </button>
       </form>

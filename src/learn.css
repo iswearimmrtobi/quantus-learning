@@ -1604,6 +1604,22 @@ body {
   }
 }
 
+/* Help under a station: tips, solution and clips, small and quiet beside "Prüfen". */
+.learn-station .learn-row.learn-help {
+  gap: 4px;
+}
+.learn-station .learn-help > button {
+  min-height: 32px;
+  padding: 2px 8px;
+  font-size: 14px;
+  border-color: transparent;
+  background: none;
+  color: var(--learn-muted);
+}
+.learn-station .learn-help > button:hover:not(:disabled) {
+  color: var(--learn-ink);
+}
+
 /* Hints in three stages, then the solution. */
 .learn-hints {
   margin: 4px 0 0;

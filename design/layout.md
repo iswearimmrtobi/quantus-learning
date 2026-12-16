@@ -126,6 +126,8 @@ in orange, *(nächste Station)*, until the learner opens it.
   red with the diagnosis when not; empty boxes are hidden. Below: "Tipp 1 von 3" (each tip opens
   the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
 - Value inputs: number field, unit select (or typed unit), "Prüfen"; 44 px touch targets.
+- "Prüfen" is the one filled button; the tips, the solution and "Zeig mir, wie" are small, quiet
+  buttons (muted text, no border until hovered, 32 px), so help does not outweigh trying.
 
 ## The figure
 
