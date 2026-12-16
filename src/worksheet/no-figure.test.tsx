@@ -138,6 +138,7 @@ describe('a worksheet without a figure', () => {
         ),
       );
       expect(host.querySelector('.learn-columns.no-figure'), `level ${level}`).not.toBeNull();
+      expect(host.querySelector('.learn-splitter'), `level ${level}`).toBeNull();
       expect(host.querySelector('.learn-circuit')).toBeNull();
       expect(host.querySelector('.learn-figure-bar')).toBeNull();
       expect(host.querySelector('.learn-try')).toBeNull();

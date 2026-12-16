@@ -162,6 +162,7 @@
     "practice": "Gemischte Übung",
     "practice.note": "Einige Stationen aus einem Thema, das du schon kannst: {families}",
     "task": "Aufgabe",
+    "split": "Ziehen, um die Breite zwischen Abbildung und Aufgaben zu teilen",
     "try.start": "Ausprobieren",
     "try.hint": "Ändere einen Wert (Doppelklick auf ein Bauteil) oder nimm ein Bauteil heraus; die Aufgabe bleibt, wie sie ist.",
     "try.reset": "Zurücksetzen",

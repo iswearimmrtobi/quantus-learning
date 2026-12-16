@@ -969,13 +969,44 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  /* The stations keep a readable width, the figure takes the rest of the window. */
-  grid-template-columns: minmax(0, 1fr) clamp(380px, 40vw, 510px);
+  /* The stations keep a readable width, the figure takes the rest of the window; the learner may
+     drag the divider between them (--stations, a share of the width, kept per subject). */
+  grid-template-columns: minmax(0, 1fr) auto max(300px, var(--stations, clamp(380px, 40vw, 510px)));
   grid-template-rows: minmax(0, 1fr);
+}
+.learn-columns.dragging {
+  user-select: none;
+  cursor: col-resize;
+}
+.learn-splitter {
+  position: relative;
+  width: 9px;
+  margin: 0 -4px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+}
+.learn-splitter::before {
+  content: '';
+  position: absolute;
+  inset: 0 4px;
+  background: var(--learn-line);
+  transition: inset 0.1s, background 0.1s;
+}
+.learn-splitter:is(:hover, :focus-visible)::before,
+.learn-columns.dragging > .learn-splitter::before {
+  inset: 0 3px;
+  background: var(--learn-blue);
+}
+.learn-splitter:focus-visible {
+  outline: none;
 }
 /* Without a figure the task card takes the narrower column, and nothing caps its height. */
 .learn-columns.no-figure {
   grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+}
+.learn-columns.no-figure > .learn-stations {
+  border-left: 1px solid var(--learn-line);
 }
 .learn-columns.no-figure .learn-taskcard {
   max-height: none;
@@ -991,7 +1022,6 @@ body {
 .learn-stations {
   min-height: 0;
   overflow: auto;
-  border-left: 1px solid var(--learn-line);
   padding: 16px 20px 40px;
 }
 .learn-taskcard {
@@ -1366,6 +1396,9 @@ body {
   }
   .learn-columns.no-figure {
     grid-template-rows: auto minmax(0, 1fr);
+  }
+  .learn-splitter {
+    display: none;
   }
   .learn-left {
     padding: 8px 12px;

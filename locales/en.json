@@ -162,6 +162,7 @@
     "practice": "Mixed practice",
     "practice.note": "A few stations from a topic you have done: {families}",
     "task": "Task",
+    "split": "Drag to share the width between figure and tasks",
     "try.start": "Try it out",
     "try.hint": "Change a value (double-click a part) or take a part out; the task stays as it is.",
     "try.reset": "Reset",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { checkStation, expectedOf, rightAnswer, type Context } from './check';
 import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
@@ -28,6 +28,7 @@ import { useCircuitFigure, useCircuitSheet, withDrawStart } from './figures/circ
 import { aliases, figureNames, learnerNames, withNames } from './worksheet/names';
 import { rowStatus } from './worksheet/protocol';
 import { useSubject } from './subjects';
+import { clampSplit, loadSplit, saveSplit, SPLIT_MAX, SPLIT_MIN } from './split';
 import { resultMode } from './teacher/resultCode';
 import { checked, counted, current, FRESH, helpOffered, isDone, layOut, optional, slotsOf, statusOf, waitingFor, type Slot, type StationState, type View } from './worksheet/state';
 
@@ -100,6 +101,10 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const [editing, setEditing] = useState(false);
   /** On a phone: the task card shown whole, not folded to its first line. */
   const [taskUnfolded, setTaskUnfolded] = useState(false);
+  // The stations' share of the width beside a figure, dragged by the learner, kept per subject.
+  const [split, setSplit] = useState(() => loadSplit(subject.id));
+  const [dragging, setDragging] = useState(false);
+  const columns = useRef<HTMLDivElement>(null);
   const figureSlot = useMemo(() => ({ host: editorHost, onOpen: setEditing }), [editorHost]);
   /**
    * The station the learner opened, or null when they closed it; undefined follows the work: the
@@ -317,7 +322,11 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           </SheetControls>
         </header>
       )}
-      <div className={circuit.figure || logicFigure ? 'learn-columns' : 'learn-columns no-figure'}>
+      <div
+        ref={columns}
+        className={['learn-columns', !(circuit.figure || logicFigure) && 'no-figure', dragging && 'dragging'].filter(Boolean).join(' ')}
+        style={split === undefined || !(circuit.figure || logicFigure) ? undefined : ({ '--stations': `${(split * 100).toFixed(1)}%` } as CSSProperties)}
+      >
         <div className={editing ? 'learn-left editing' : 'learn-left'}>
           <section className={taskUnfolded ? 'learn-taskcard unfolded' : 'learn-taskcard'} aria-label={t('task')}>
             <div className="learn-taskcard-head">
@@ -360,6 +369,47 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
           {logicFigure && <LogicFigureView figure={logicFigure} caption={<Rich text={local(active?.caption ?? logicFigure.caption)} />} />}
           <div className="learn-figure-host" ref={setEditorHost} />
         </div>
+        {(circuit.figure || logicFigure) && (
+          <div
+            className="learn-splitter"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t('split')}
+            aria-valuemin={Math.round(SPLIT_MIN * 100)}
+            aria-valuemax={Math.round(SPLIT_MAX * 100)}
+            aria-valuenow={split === undefined ? undefined : Math.round(split * 100)}
+            tabIndex={0}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.preventDefault();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              setDragging(true);
+            }}
+            onPointerMove={(event) => {
+              if (!dragging || !columns.current) return;
+              const box = columns.current.getBoundingClientRect();
+              if (box.width > 0) setSplit(clampSplit((box.right - event.clientX) / box.width));
+            }}
+            onPointerUp={() => {
+              if (!dragging) return;
+              setDragging(false);
+              saveSplit(subject.id, split);
+            }}
+            onLostPointerCapture={() => setDragging(false)}
+            onDoubleClick={() => {
+              setSplit(undefined);
+              saveSplit(subject.id, undefined);
+            }}
+            onKeyDown={(event) => {
+              const now = split ?? columns.current!.querySelector<HTMLElement>('.learn-stations')!.offsetWidth / Math.max(1, columns.current!.offsetWidth);
+              const next = { ArrowLeft: now + 0.02, ArrowRight: now - 0.02, Home: SPLIT_MAX, End: SPLIT_MIN }[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              setSplit(clampSplit(next));
+              saveSplit(subject.id, next);
+            }}
+          />
+        )}
         <div className="learn-stations">
           {(teacher || debug) && (
             <div className="learn-row learn-tools">
