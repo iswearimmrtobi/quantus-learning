@@ -312,22 +312,6 @@ body {
   min-width: 0;
   flex: 1;
 }
-/* The seed gallery's link, in debug mode: a normal button, its text centred. */
-.learn-teacher-form .learn-teacher-gallery {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 4px 10px;
-  border: 1px solid var(--learn-line);
-  border-radius: var(--learn-radius);
-  background: var(--learn-paper);
-  color: var(--learn-ink);
-  text-decoration: none;
-}
-.learn-teacher-form .learn-teacher-gallery:hover {
-  border-color: var(--learn-ink);
-}
 .learn-teacher-form .learn-level-choice {
   margin: 0;
   border: 1px solid var(--learn-line);
