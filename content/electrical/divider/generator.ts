@@ -209,6 +209,12 @@ function dividerWorking(d: Divider) {
         : line('R2', '\\frac{\\sym{U2}}{\\sym{I1}}', { U2: volts(outputOf(d)) }),
     ],
     load: [...output, line('IL', '\\frac{\\sym{U2}}{\\sym{RL}}', { RL: rl })],
+    /** A19: the lower resistor that gives the output `target`; with the load, from the lower half. */
+    explore: (target: number): WorkingStep[] => {
+      const values = { U: u, R1: r1, U2: volts(target) };
+      const half = '\\sym{R1} \\cdot \\frac{\\sym{U2}}{\\sym{U} - \\sym{U2}}';
+      return d.rl ? [line('Rp', half, values), line('R2', '\\frac{1}{\\frac{1}{\\sym{Rp}} - \\frac{1}{\\sym{RL}}}', { RL: rl })] : [line('R2', half, values)];
+    },
     /** A higher supply: the output keeps its share. */
     supply: (outputGiven: boolean, higher: number): WorkingStep[] => [
       ...(outputGiven ? [] : output),
@@ -670,6 +676,7 @@ function exploreDivider(d: Divider, after: string[]): Station {
     solution: d.rl
       ? { en: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, solved for $R_2$.', de: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, nach $R_2$ aufgelöst.' }
       : { en: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$', de: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$' },
+    working: dividerWorking(d).explore(significant(f * d.u, 12)),
   });
 }
 
