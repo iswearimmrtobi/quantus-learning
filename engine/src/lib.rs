@@ -32,6 +32,10 @@ pub fn run(store: &mut SessionStore, command: &str, mut args: Json) -> Result<St
         "set_settings" => answer(api::set_settings(store, take(&mut args, "settings")?)),
         "evaluate" => answer(api::evaluate(store, &take(&mut args, "request")?)),
         "calc" => answer(api::calc(store, &take(&mut args, "request")?)),
+        "delete_session" => {
+            let id: String = take(&mut args, "id")?;
+            ok(api::delete_session(store, &id))
+        }
         "solve_circuit" => answer(api::solve_circuit(&settings, &take(&mut args, "request")?)),
         "solve_kirchhoff" => answer(api::kirchhoff(&settings, &take(&mut args, "request")?)),
         "compare_circuits" => answer(api::compare_circuits(&settings, &take(&mut args, "request")?)),

@@ -81,6 +81,23 @@ fn an_unknown_command_is_refused() {
 }
 
 #[test]
+fn works_out_a_formula_step_by_step_in_a_session_of_its_own() {
+    let mut store = SessionStore::new();
+    let request = json!({ "request": {
+        "latex": "\\frac{\\xi_{1}}{\\xi_{2}}",
+        "values": [{ "key": "\\xi_1", "latex": "12\\,\\mathrm{V}" }, { "key": "\\xi_2", "latex": "0{,}5\\,\\mathrm{A}" }],
+        "sessionId": "working"
+    } });
+    let answer: Value = serde_json::from_str(&run(&mut store, "calc", request).unwrap()).unwrap();
+    let kinds: Vec<_> = answer["steps"].as_array().unwrap().iter().map(|s| s["kind"].as_str().unwrap()).collect();
+    assert_eq!(kinds.first(), Some(&"symbolic"));
+    assert!(kinds.contains(&"substituted"), "{answer}");
+    assert_eq!(kinds.last(), Some(&"result"));
+    assert_eq!(answer["unit"], "Ω");
+    assert_eq!(run(&mut store, "delete_session", json!({ "id": "working" })).unwrap(), "true");
+}
+
+#[test]
 fn checks_a_typed_equation_and_names_the_term_that_is_off() {
     let expected = ["U_{V1} - U_{R1} - U_{R2} = 0"];
     let right = call("check_equation", json!({ "request": { "equation": "U_{V1} = U_{R1} + U_{R2}", "expected": expected } })).unwrap();
