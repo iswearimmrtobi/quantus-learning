@@ -35,7 +35,7 @@ authoring tools, self-hosting ([design/platform.md](design/platform.md)). M14 th
 typed Gegeben and Gesucht, the learner draws the circuit (A27), devices by their rating, marks
 drawn with tools on the figure (design/exercise-types.md § C). M15 the circuit as the workspace
 (design/layout.md), with zoom, touch and "Ausprobieren". M18 the electrical lessons in a sound
-order, B0 first. M10 exams with carried results and exam mode, the Wohnmobil as one continuous
+order, B0 first, star–delta a sheet of its own (B23). M10 exams with carried results and exam mode, the Wohnmobil as one continuous
 circuit (design/exercise-types.md § E). M11 Einführung in die Digitaltechnik: Basis-N and Tison in
 Quantus, station kinds A25, A26, A29–A35, the logic figure, D1–D36, DT1–DT4 and three exams. M20
 teachers: answer key and print, class sets, result codes, a fuller link builder, teacher mode.
@@ -62,10 +62,6 @@ teachers: answer key and print, class sets, result codes, a fuller link builder,
       done)
   - [ ] **(Q)** "Fitted until zoomed": fitted again whenever the drawing or its labels move, until
         the learner zooms; replaces the fit asked again after 300 ms in `LearnCircuit`
-
-## M18 The lessons in a sound order: the circuit first, one topic each
-
-- [ ] 18.12 Star–delta (the five-resistor bridge) as a sheet of its own after B10, with its info card
 
 ## M10 Exam tasks
 

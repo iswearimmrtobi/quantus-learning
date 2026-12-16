@@ -16,6 +16,7 @@ import { REAL_SOURCE } from './real-source/generator';
 import { SERIES } from './series/generator';
 import { THEVENIN } from './thevenin/generator';
 import { WHEATSTONE } from './wheatstone/generator';
+import { STAR_DELTA } from './star-delta/generator';
 
 /**
  * Every worksheet, one per task family, in the order they are learnt (design/exercise-types.md
@@ -34,6 +35,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   REAL_SOURCE,
   MIXED,
   KIRCHHOFF,
+  STAR_DELTA,
   THEVENIN,
 ];
 
@@ -74,6 +76,7 @@ const BUILDS_ON: Record<string, string[]> = {
   B19: ['B21'],
   B20: ['B19'],
   B22: ['B5', 'B3'],
+  B23: ['B10'],
 };
 
 /** Electrical engineering: the official pack, as its tab and start page show it. */
@@ -135,10 +138,10 @@ export const ELECTRICAL = defineSubject({
       sign: 'Σ',
       title: { en: 'Networks', de: 'Netzwerke' },
       how: {
-        en: "Finish mixed networks, Kirchhoff's rules and the equivalent source.",
-        de: 'Schließe gemischte Schaltungen, Kirchhoffsche Regeln und Ersatzquelle ab.',
+        en: "Finish mixed networks, Kirchhoff's rules, star–delta and the equivalent source.",
+        de: 'Schließe gemischte Schaltungen, Kirchhoffsche Regeln, Stern-Dreieck und Ersatzquelle ab.',
       },
-      families: ['B7', 'B10', 'B12'],
+      families: ['B7', 'B10', 'B23', 'B12'],
     },
   ],
 });

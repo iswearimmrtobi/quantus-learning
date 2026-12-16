@@ -108,12 +108,13 @@ resistors, real battery voltages) and every result is computed exactly by Quantu
 | B4 | **Series** | fairy lights, LED with series resistor, two heating stages | A2, A7, A10, A15 | now (LED as fixed voltage drop) |
 | B5 | **Parallel** | sockets of a room and the fuse that trips, car lights, bulbs in a house | A7, A10, A17, A21 | now |
 | B6 | **Real sources** | motorhome battery, tool battery, car battery, 9 V block, e-bike (the example); batteries in series and in parallel; load matching and efficiency | A1, A2, A5, A6, A8, A10, A19, A22 | now |
-| B7 | **Mixed networks and equivalent resistance** | resistor networks of growing size, bridges, ladder networks | A16, A10, A12 | now (incl. star–delta) |
+| B7 | **Mixed networks and equivalent resistance** | resistor networks of growing size, ladder networks; nothing that needs star–delta | A16, A10, A12 | now |
 | B8 | **Voltage and current divider** | volume potentiometer, sensor with NTC or LDR, loaded divider (why it sags), level shifting | A1, A7, A10, A15, A19 | now |
 | B9 | **Measuring** | range extension with a shunt or series resistor, meter internal resistance, measurement error of current- vs voltage-correct wiring | A18, A10, A17, A21 | core: meter parts |
 | B10 | **Kirchhoff's rules** | two sources: jump-starting a car, solar panel charging a battery with a load, two chargers in parallel | A3, A4, A2, A8, A9, A12, A13 | now; core for learner loops (A4, A8) |
 | B11 | **Wheatstone bridge** | strain gauge, temperature sensor, balancing a bridge | A7, A10, A19 | now |
 | B12 | **Equivalent source and superposition** | Thévenin / Norton of a sensor circuit, superposition with two sources | A1, A9, A10, A23 | core: Thévenin/Norton between two terminals (the A–B resistance exists already) |
+| B23 | **Star–delta** | the bridge with a fifth resistor across its middle, not balanced: a meter with internal resistance, a seat heating mat with a cross wire, a test load, a lab kit; a delta turned into a star, the current through the fifth | A6, A10, A16 | now |
 
 ### Beyond DC resistors (need engine work)
 
@@ -219,7 +220,7 @@ No figure: the task card alone. Level 3 has the learner set up the equation them
 
 Most families build on others; a family is offered (not forced) once the ones it builds on are done.
 Only the nearest are named; what those build on is implied. The lessons are listed in this order:
-B0, B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B12.
+B0, B1, B2, B4, B3, B5, B22, B8, B11, B6, B7, B10, B23, B12.
 
 ```
 B0 circuit ── B1 Ohm ─┬─ B2 power and energy
@@ -227,7 +228,8 @@ B0 circuit ── B1 Ohm ─┬─ B2 power and energy
                                     └─ B5 parallel ─┬─ B22 fuses and protection (also B3)
                                                     ├─ B8 divider ── B11 bridge
                                                     ├─ B6 real sources ─┐
-                                                    └─ B7 mixed ────────┴─ B10 Kirchhoff ── B12 equivalent source
+                                                    └─ B7 mixed ────────┴─ B10 Kirchhoff ─┬─ B23 star–delta
+                                                                                          └─ B12 equivalent source
 B7 ── B9 measuring           B1 ── B13 capacitor, B14 coil ── B15 AC ── B16 filters
 B4 ── B17 diode/LED ── B18 transistor
 ```
