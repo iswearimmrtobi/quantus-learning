@@ -13,6 +13,8 @@ import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
 import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 import { ClipPlayer } from './ClipPlayer';
+import { WorkingDialog } from './WorkingDialog';
+import { hasWorking } from './worksheet/worked';
 
 interface Props {
   slot: Slot;
@@ -151,6 +153,8 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   }, [open]);
   const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.draft ?? state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
+  /** "Show working" is open. */
+  const [showingWorking, setShowingWorking] = useState(false);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);
   useEffect(() => {
@@ -310,7 +314,13 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
             </button>
             <ClipPlayer clips={clipsOf(station)} language={language} />
+            {hasWorking(station) && (status === 'solved' || status === 'shown') && (
+              <button type="button" onClick={() => setShowingWorking(true)}>
+                {t('worked.show')}
+              </button>
+            )}
           </div>
+          {showingWorking && <WorkingDialog station={station} language={language} onClose={() => setShowingWorking(false)} />}
           {(state.hints > 0 || state.solutionShown) && (
             <ul className="learn-hints">
               {station.hints.slice(0, state.hints).map((hint, index) => (
