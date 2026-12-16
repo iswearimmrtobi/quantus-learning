@@ -79,7 +79,7 @@ export const milliamperes = (part: string, after: string[], working?: WorkingSte
  * (its right side, the quantities as `\\sym{key}`) with `values`, each an amount or LaTeX the
  * engine reads; the results of earlier lines need none.
  */
-export function worked(quantity: string, formula: string, values: Record<string, Amount | string> = {}, more: { note?: Localized; names?: Record<string, string> } = {}): WorkingStep {
+export function worked(quantity: string, formula: string, values: Record<string, Amount | string> = {}, more: { note?: Localized; names?: Record<string, string | Localized>; unit?: string } = {}): WorkingStep {
   const read = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, typeof value === 'string' ? value : engine(value)]));
   return { ...more, quantity, formula, ...(Object.keys(read).length ? { values: read } : {}) };
 }

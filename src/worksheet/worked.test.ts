@@ -38,6 +38,19 @@ describe('the working of a station', () => {
     expect(line!.steps.map((s) => s.latex)).toEqual(['{I} = 0.25\\,\\mathrm{A}', '{I} = 250\\,\\mathrm{mA}']);
   });
 
+  it('writes the result in the unit asked, and euros to the cent', async () => {
+    const [energy, cost] = await workedOut(
+      [
+        { quantity: 'w', formula: '\\sym{p} \\cdot \\sym{t}', values: { p: '2\\,\\mathrm{kW}', t: '3\\,\\mathrm{h}' }, unit: 'kWh' },
+        { quantity: 'cost', formula: '\\frac{\\sym{w}}{1\\,\\mathrm{kWh}} \\cdot \\sym{price}', values: { price: '0.3555' }, unit: '€', names: { cost: { en: '\\text{cost}', de: '\\text{Kosten}' } } },
+      ],
+      { w: 'W', p: 'P', t: 't' },
+      'de',
+    );
+    expect(energy!.steps.at(-1)!.latex).toBe('{W} = 6\\,\\mathrm{kWh}');
+    expect(cost!.steps.at(-1)!.latex).toBe('{\\text{Kosten}} \\approx 2{,}13\\,\\text{€}');
+  });
+
   it('shows a line written as it is, with the names', async () => {
     const [line] = await workedOut([{ line: '\\sym{u} = \\sym{r} \\cdot \\sym{i}' }], { u: 'U_q' }, 'en');
     expect(line!.steps).toEqual([{ kind: 'line', latex: '{U_q} = {r} \\cdot {i}' }]);

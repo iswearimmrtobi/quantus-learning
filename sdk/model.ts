@@ -238,15 +238,18 @@ export type WorkingStep =
       formula: string;
       /** The values put in, by key, LaTeX with units; the results of earlier lines need none. */
       values?: Record<string, string>;
-      /** The names of quantities the sheet does not name, LaTeX by key; else the key is the name. */
-      names?: Record<string, string>;
+      /** The names of quantities the sheet does not name, LaTeX (per language where it is a word) by key; else the key is the name. */
+      names?: Record<string, string | Localized>;
+      /** The unit the result is written in, as the station asks (`kWh`, `MJ`), or `€` for a plain number in euros. */
+      unit?: string;
       line?: never;
     }
   | {
       note?: Localized;
       /** An equation as written, LaTeX, its quantities as `\sym{key}`. */
       line: string;
-      names?: Record<string, string>;
+      names?: Record<string, string | Localized>;
+      unit?: never;
       quantity?: never;
       formula?: never;
       values?: never;

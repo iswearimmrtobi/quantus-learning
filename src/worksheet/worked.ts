@@ -1,6 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { Calculation, StepKind } from '@quantus/api';
 import type { Expected } from '../kinds/core/numbers';
+import { text } from '@sdk/text';
 import type { Localized } from '../texts';
 import type { Station, WorkingStep } from './model';
 import { withNames } from './names';
@@ -72,6 +73,25 @@ function short(latex: string, language: string): [string, boolean] {
   return [shortened, cut];
 }
 
+/** Euros, which Quantus does not know: a plain number to the cent. */
+const EURO = '€';
+
+/**
+ * The result in `unit` (`kWh`, `MJ`), as the station asks for it; a plain number in euros (`€`),
+ * to the cent. Four significant digits, `≈` where that rounds.
+ */
+async function inUnit(calculation: Calculation, unit: string, session: string, language: string): Promise<string> {
+  const comma = (digits: string) => (language === 'de' ? digits.replace('.', '{,}') : digits);
+  if (unit === EURO) {
+    const cents = Number(calculation.value).toFixed(2);
+    return `${Number(cents) === Number(calculation.value) ? '=' : '\\approx'} ${comma(cents)}\\,\\text{€}`;
+  }
+  const ratio = await invoke<Calculation>('calc', { request: { latex: `\\frac{${calculation.result}}{1\\,\\mathrm{${unit}}}`, values: [], sessionId: session } });
+  const number = Number(ratio.value);
+  const four = Number(number.toPrecision(4));
+  return `${four === number ? '=' : '\\approx'} ${comma(String(four))}\\,\\mathrm{${unit}}`;
+}
+
 let sessions = 0;
 
 /**
@@ -82,7 +102,8 @@ let sessions = 0;
  */
 export async function workedOut(working: WorkingStep[], names: Record<string, string>, language: string): Promise<WorkedLine[]> {
   // The sheet's names first, then the names the working gives, then the key itself.
-  const named: Record<string, string> = { ...Object.assign({}, ...working.map((step) => step.names ?? {})), ...names };
+  const given: Record<string, string | Localized> = Object.assign({}, ...working.map((step) => step.names ?? {}));
+  const named: Record<string, string> = { ...Object.fromEntries(Object.entries(given).map(([key, name]) => [key, typeof name === 'string' ? name : text(name, language)])), ...names };
   const nameOf = (key: string) => named[key] ?? key;
   const session = `working-${++sessions}`;
   /** The results so far, exact, by key: the lines after show them cut, so the rounding does not add up. */
@@ -120,7 +141,8 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
       // Quantus writes the decimal comma; English has a point.
       const back = (text: string) =>
         text.replace(/\\xi_\{(\d+)\}/g, (_, n: string) => `{${nameOf(keys[Number(n) - 1]!)}}`).replace(/(\d)\{,\}(\d)/g, language === 'de' ? '$1{,}$2' : '$1.$2');
-      const end = finite ? `${four === number ? '=' : '\\approx'} ${shownValue(four, calculation.unit, calculation.unitLatex, language)}` : `= ${calculation.result}`;
+      let end = finite ? `${four === number ? '=' : '\\approx'} ${shownValue(four, calculation.unit, calculation.unitLatex, language)}` : `= ${calculation.result}`;
+      if (step.unit && finite) end = await inUnit(calculation, step.unit, session, language);
       const steps: WorkedStep[] = calculation.steps
         // A quantity taken as it is (converted only) has no formula to write: not `I = I`.
         .filter((s) => !(s.kind === 'symbolic' && back(s.latex).trim() === left))
