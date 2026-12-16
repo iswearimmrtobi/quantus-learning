@@ -1,8 +1,8 @@
 import { loop, parallel, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { tendencyStation, valueStation } from '@sdk/builders';
+import { tendencyStation, valueStation, worked } from '@sdk/builders';
 import { amperes, engine, ohms, volts } from '@sdk/values';
-import type { Worksheet, WorksheetGenerator } from '@sdk/model';
+import type { Worksheet, WorksheetGenerator, WorkingStep } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES } from '../cards';
 import { EQUIVALENT } from '../mixed/generator';
 import { PLACEHOLDER } from '../common';
@@ -26,6 +26,13 @@ export function makeWorking(random: Random): Worksheet {
   const broken = random.pick(LAMPS);
   const left = Number(LAMPS.filter((id) => id !== broken).reduce((sum, id) => sum + U / r[id], 0).toPrecision(6));
   const set = random.pick(RESISTANCES.filter((x) => x !== r3));
+  // The supply's current with one lamp changed to `value`, written as the changed lamp, primed.
+  const total = (changed: string, value: number): WorkingStep => {
+    const lamps = LAMPS.map((id) => (id === changed ? `${id}n` : id));
+    const values = Object.fromEntries(lamps.map((key, k) => [key, ohms(key === `${changed}n` ? value : [r1, r2, r3][k])]));
+    const names = { U: 'U', I: 'I', R1: 'R_1', R2: 'R_2', R3: 'R_3', [`${changed}n`]: `R_${changed.slice(1)}'` };
+    return worked('I', lamps.map((key) => `\\frac{\\sym{U}}{\\sym{${key}}}`).join(' + '), { U: volts(U), ...values }, { names });
+  };
   const say = writer({ u: volts(U), r1: ohms(r1), r2: ohms(r2), r3: ohms(r3), left: amperes(left), set: ohms(set), double: ohms(2 * r2) });
   const circuit = loop(
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(U)) }, { id: 'supply' }),
@@ -136,6 +143,7 @@ export function makeWorking(random: Random): Worksheet {
               { text: { en: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$', de: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$' } },
             ],
             solution: { en: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$ with the new $R_3$.', de: '$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$ mit dem neuen $R_3$.' },
+            working: [total('R3', set)],
           },
           tendencyStation(random, {
             title: { en: 'If $R_1$ fails', de: 'Wenn $R_1$ ausfällt' },
@@ -179,6 +187,7 @@ export function makeWorking(random: Random): Worksheet {
           { text: { en: 'Twice the resistance: half the current through $R_2$.', de: 'Doppelter Widerstand: halber Strom durch $R_2$.' }, card: 'ohm' },
           { en: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$', de: '$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$' },
         ],
+        working: [total('R2', 2 * r2)],
       }),
     ],
     cards: [QUANTITIES, OHM, PARALLEL_CARD, EQUIVALENT],

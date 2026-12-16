@@ -1,6 +1,6 @@
 import { loop, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, volts } from '@sdk/values';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
@@ -28,6 +28,8 @@ export function makeDrawing(random: Random): Worksheet {
     part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(u)) }, { id: 'battery' }),
     series([part({ id: RESISTOR, kind: 'resistor', r: engine(ohms(r1)) }), part({ id: LAMP, kind: 'resistor', r: engine(ohms(r2)) }, { id: 'lamp' })]),
   );
+  const names = { U: 'U', R1: 'R_1', R2: 'R_2', I: 'I', U1: 'U_1', U2: 'U_2' };
+  const drop = worked('U1', '\\sym{R1} \\cdot \\sym{I}', { R1: ohms(r1), I: amperes(i) }, { names });
   const [battery, lamp] = ['battery', 'lamp'].map((id) => circuit.frames.find((f) => f.id === id)!);
   return {
     id: 'intro-drawing',
@@ -85,6 +87,7 @@ export function makeDrawing(random: Random): Worksheet {
               (v) => `$U = ${v.r1} \\cdot ${v.i}$`,
               (v) => `$U = ${v.r1} \\cdot ${v.i}$`,
             ),
+            working: [drop],
           }),
           valueStation({
             id: 'lamp',
@@ -99,6 +102,11 @@ export function makeDrawing(random: Random): Worksheet {
               { text: { en: 'Then $R = \\frac{U}{I}$ at the lamp.', de: 'Dann $R = \\frac{U}{I}$ an der Lampe.' }, card: 'ohm' },
             ],
             solution: { en: 'The lamp’s voltage divided by the current.', de: 'Die Spannung der Lampe geteilt durch den Strom.' },
+            working: [
+              drop,
+              worked('U2', '\\sym{U} - \\sym{U1}', { U: volts(u) }, { names }),
+              worked('R2', '\\frac{\\sym{U2}}{\\sym{I}}', { I: amperes(i) }, { names }),
+            ],
           }),
         ],
       },
