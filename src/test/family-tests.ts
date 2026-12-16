@@ -362,10 +362,12 @@ export function sheetChecks(worksheet: Worksheet) {
     const context: Context = { elements, solution };
     const names = figureNames(worksheet);
     /** Whether `a` and `b` are the same value, within `tolerance`. */
-    const same = async (a: Expected | null | undefined, b: Expected | undefined, tolerance = 0.01) => {
+    // As a value is checked: by its size, unless its sign counts.
+    const same = async (a: Expected | null | undefined, b: Expected | undefined, tolerance = 0.01, signed = false) => {
       if (!a?.result || !b?.result) return false;
       const ratio = await api.evaluate(`\\frac{${a.result}}{${b.result}}`).catch(() => null);
-      return ratio?.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= tolerance;
+      const r = Number(ratio?.value);
+      return ratio?.dimension === 'one' && Math.abs((signed ? r : Math.abs(r)) - 1) <= tolerance;
     };
     for (const station of worked) {
       const working = station.working!;
@@ -382,7 +384,7 @@ export function sheetChecks(worksheet: Worksheet) {
       const { check } = station;
       if (check.type === 'value') {
         const value = await expectedOf(check, context);
-        expect(await same(value, results.at(-1), check.factor ? 0.01 : (check.tolerance ?? 0.01)), `${station.id}: the working ends at ${results.at(-1)?.result}, not ${value?.result}`).toBe(true);
+        expect(await same(value, results.at(-1), check.tolerance ?? 0.01, check.signed), `${station.id}: the working ends at ${results.at(-1)?.result}, not ${value?.result}`).toBe(true);
       } else if (check.type === 'table' || check.type === 'balance') {
         const asked =
           check.type === 'table'
