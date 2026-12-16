@@ -1,6 +1,6 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { milliamperes, tendencyStation, valueStation } from '@sdk/builders';
+import { milliamperes, tendencyStation, valueStation, worked } from '@sdk/builders';
 import { drawn, label } from '@sdk/scenarios';
 import { amperes, drawUntil, engine, isNice, ohms, significant, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
@@ -107,8 +107,11 @@ function given_(given: string, say: Say<'u' | 'i' | 'r'>): Station {
   );
 }
 
+/** The values of the task as the working puts them in. */
+const amountsOf = (values: Values) => ({ u: volts(values.u), i: amperes(values.i), r: ohms(values.r) });
+
 /** A10: the quantity asked, from the two given, with the hints for the way there. */
-function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | 'r'>): Station {
+function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | 'r'>, values: Values): Station {
   const { en, de } = namesOf(scenario);
   const ways: Record<Quantity, { title: Both; question: Both; formula: string; solution: Both }> = {
     resistance: {
@@ -131,6 +134,12 @@ function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | '
     },
   };
   const way = ways[asked];
+  const { u, i, r } = amountsOf(values);
+  const working = {
+    resistance: worked('r', '\\frac{\\sym{u}}{\\sym{i}}', { u, i }),
+    current: worked('i', '\\frac{\\sym{u}}{\\sym{r}}', { u, r }),
+    voltage: worked('u', '\\sym{r} \\cdot \\sym{i}', { r, i }),
+  }[asked];
   return valueStation({
     id: asked,
     title: way.title,
@@ -144,6 +153,7 @@ function calculation(asked: Quantity, scenario: Scenario, say: Say<'u' | 'i' | '
       { en: `$${way.formula}$`, de: `$${way.formula}$` },
     ],
     solution: way.solution,
+    working: [working],
   });
 }
 
@@ -167,7 +177,11 @@ export function makeOhm(random: Random, given: string, scenario: Scenario): Shee
     { en: `Calculate ${names[asked].en}.`, de: `Berechnen Sie ${names[asked].de}.` },
   ];
   // A current worked out below an ampere is asked in milliamperes too; one the text gives is written so already.
-  const calculations: Station[] = [calculation(asked, scenario, say), ...(asked === 'current' && values.i < 1 ? [milliamperes(DEVICE, [asked === 'current' ? 'current' : 'given'])] : []), ownStation(['given'])];
+  const calculations: Station[] = [
+    calculation(asked, scenario, say, values),
+    ...(asked === 'current' && values.i < 1 ? [milliamperes(DEVICE, [asked === 'current' ? 'current' : 'given'], [worked('i', '\\sym{i}', { i: amperes(values.i) })])] : []),
+    ownStation(['given']),
+  ];
 
   return {
     intro: INTRO,
@@ -237,6 +251,7 @@ export function makeOhm(random: Random, given: string, scenario: Scenario): Shee
           { en: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: half the current.', de: '$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: der halbe Strom.' },
         ],
         solution: { en: 'Half the current: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$.', de: 'Der halbe Strom: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$.' },
+        working: [worked('i', '\\frac{\\sym{u}}{2 \\cdot \\sym{r}}', { u: volts(values.u), r: ohms(significant(values.r, 4)) })],
       }),
     ],
     cards: [QUANTITIES, OHM, UNITS],
