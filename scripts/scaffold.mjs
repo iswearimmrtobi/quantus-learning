@@ -13,7 +13,7 @@ const TEMPLATES = join(root, 'scripts/templates');
 /** Letters no pack's families may take: T the Einführung, A the station kinds. */
 const RESERVED_LETTERS = ['A', 'T'];
 /** Names no subject may take as its id: the app's own pages (src/route.ts, RESERVED_NAMES). */
-export const RESERVED_NAMES = ['introduction', 'map-lab', 'teacher', 'dev'];
+export const RESERVED_NAMES = ['introduction', 'formulas', 'map-lab', 'teacher', 'dev'];
 const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** `linear-equations` → `LINEAR_EQUATIONS`. */
