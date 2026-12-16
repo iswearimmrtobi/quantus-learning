@@ -1,11 +1,11 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { loop, parallel, part, series, type Net } from '@sdk/circuit';
-import { tendencyStation, valueStation } from '@sdk/builders';
+import { tendencyStation, valueStation, worked } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, tex, volts } from '@sdk/values';
 import { both, writer, type Both, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Sheet, WorksheetFrame } from '@sdk/model';
+import type { Change, ChoiceOption, Named, Quantity, Station, Variant, Sheet, WorkingStep, WorksheetFrame } from '@sdk/model';
 import { buildStation, withoutWires } from '../building';
 import { BLADE_FUSES, componentStation, RESISTOR_WATTS, SUPPLY_AMPS, SUPPLY_WATTS } from '../components';
 import { OHM, POWER, QUANTITIES, SERIES_CARD } from '../cards';
@@ -301,6 +301,25 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
   const unknown = c.links.find((l) => scenario.unknown.includes(l.id))!;
   const sum = resistors.map((l) => l.symbol).join(' + ');
   const subscript = (l: Link) => l.symbol.replace(/^R_/, '');
+  // The working: every part under its id, its voltage under `U` and its id, as Gegeben and Gesucht name them.
+  const names = {
+    U: 'U',
+    I: 'I',
+    Rges: 'R_{\\mathrm{ges}}',
+    ...Object.fromEntries(c.links.flatMap((l) => [[l.id, l.symbol], [`U${l.id}`, voltageOf(l)]])),
+  };
+  const amount = (l: Link) => (l.drop ? volts(l.value) : ohms(l.value));
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const sym = (key: string) => `\\sym{${key}}`;
+  const sumOf = (parts: Link[]) => parts.map((l) => sym(l.id)).join(' + ');
+  const valuesOf = (parts: Link[]) => Object.fromEntries(parts.map((l) => [l.id, amount(l)]));
+  const dropsLess = drops.map((l) => ` - ${sym(l.id)}`).join('');
+  /** The current from the supply and the parts the text gives (the resistances variant). */
+  const currentLines: WorkingStep[] = drops.length
+    ? [line('I', `\\frac{${sym('U')}${dropsLess}}{${sumOf(resistors)}}`, { U: volts(c.u), ...valuesOf(c.links) })]
+    : [line('Rges', sumOf(resistors), valuesOf(resistors)), line('I', `\\frac{${sym('U')}}{${sym('Rges')}}`, { U: volts(c.u) })];
+  /** The current from the voltage measured (the voltage variant). */
+  const measuredLines: WorkingStep[] = [line('I', `\\frac{${sym(`U${measured.id}`)}}{${sym(measured.id)}}`, { [`U${measured.id}`]: volts(significant(c.i * measured.value, 12)), [measured.id]: ohms(measured.value) })];
   const current = (after: string[]): Station =>
     valueStation({
       id: 'current',
@@ -309,6 +328,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
       check: { part: measured.id, quantity: 'current' },
       after,
       cards: ['series'],
+      working: given === 'voltage' ? measuredLines : currentLines,
       hints: given === 'voltage'
         ? [
             { text: { en: `You know the voltage across $${measured.symbol}$ and its resistance.`, de: `Du kennst die Spannung an $${measured.symbol}$ und seinen Widerstand.` } },
@@ -329,6 +349,8 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
     const rest = others.map((l) => (l.drop ? l.symbol : `${l.symbol} \\cdot I`)).join(' - ');
     const count = c.links.filter((l) => scenario.unknown.includes(l.id)).length;
     const voltage = `U_{${subscript(unknown)}}`;
+    const less = others.map((l) => (l.drop ? ` - ${sym(l.id)}` : ` - ${sym(l.id)} \\cdot ${sym('I')}`)).join('');
+    const voltageLines = [line(`U${unknown.id}`, others.length ? `${sym('U')}${less}` : `\\frac{${sym('U')}}{${count}}`, { U: volts(c.u), I: amperes(c.i), ...valuesOf(others) })];
     return [
       valueStation({
         id: 'voltage',
@@ -342,6 +364,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
           { text: { en: 'In series the voltages add up to $U$.', de: 'In Reihe ergeben die Spannungen zusammen $U$.' }, card: 'series' },
           { text: both(others.length ? `$${voltage} = U - ${rest}$` : `$${voltage} = \\frac{U}{${count}}$`) },
         ],
+        working: voltageLines,
       }),
       valueStation({
         id: 'resistance',
@@ -355,6 +378,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
           { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
           { text: both(`$${unknown.symbol} = \\frac{${voltage}}{I}$`) },
         ],
+        working: [...voltageLines, line(unknown.id, `\\frac{${sym(`U${unknown.id}`)}}{${sym('I')}}`, { I: amperes(c.i) })],
       }),
     ];
   }
@@ -373,6 +397,10 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
           { text: { en: 'In series the voltages add up to the supply voltage.', de: 'In Reihe ergeben die Spannungen zusammen die Versorgungsspannung.' }, card: 'series' },
           { text: both(`$U = I \\cdot (${sum})${drops.length ? ' + U_F' : ''}$`) },
         ],
+        working: [
+          ...measuredLines,
+          line('U', `${sym('I')} \\cdot (${sumOf(resistors)})${drops.map((l) => ` + ${sym(l.id)}`).join('')}`, valuesOf(c.links)),
+        ],
       }),
     ];
   const total: Station[] = drops.length
@@ -390,6 +418,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
             { en: 'They add up.', de: 'Sie addieren sich.' },
             both(`$R_{\\mathrm{ges}} = ${sum}$`),
           ],
+          working: [line('Rges', sumOf(resistors), valuesOf(resistors))],
         }),
       ];
   return [
@@ -407,6 +436,7 @@ function calculations(scenario: Scenario, c: Chain & { exact: Record<string, str
         { text: { en: "Ohm's law at that part.", de: 'Das ohmsche Gesetz an diesem Bauteil.' }, card: 'ohm' },
         { text: both(`$U_{${subscript(measured)}} = ${measured.symbol} \\cdot I$`) },
       ],
+      working: [...currentLines, line(`U${measured.id}`, `${sym(measured.id)} \\cdot ${sym('I')}`, { [measured.id]: amount(measured) })],
     }),
   ];
 }
