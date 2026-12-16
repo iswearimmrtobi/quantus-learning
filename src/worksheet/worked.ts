@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { Calculation, StepKind } from '@quantus/api';
-import { normalized, type Expected } from '../kinds/core/numbers';
+import type { Expected } from '../kinds/core/numbers';
 import type { Localized } from '../texts';
 import type { Station, WorkingStep } from './model';
 import { withNames } from './names';
@@ -85,7 +85,7 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
   const named: Record<string, string> = { ...Object.assign({}, ...working.map((step) => step.names ?? {})), ...names };
   const nameOf = (key: string) => named[key] ?? key;
   const session = `working-${++sessions}`;
-  /** The results so far, rounded as a learner writes them down, by key. */
+  /** The results so far, exact, by key: the lines after show them cut, so the rounding does not add up. */
   const carried: Record<string, string> = {};
   const lines: WorkedLine[] = [];
   try {
@@ -115,7 +115,7 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
       const number = Number(calculation.value);
       const four = Number(number.toPrecision(4));
       const finite = Number.isFinite(number) && !calculation.imaginary;
-      carried[step.quantity] = finite ? `${normalized(String(four))}${calculation.unitLatex ? `\\,${calculation.unitLatex}` : ''}` : calculation.result;
+      carried[step.quantity] = calculation.result;
       // The placeholders back as the names; the result rounded, `≈` where that changes it.
       // Quantus writes the decimal comma; English has a point.
       const back = (text: string) =>

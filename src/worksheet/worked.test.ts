@@ -16,7 +16,7 @@ describe('the working of a station', () => {
     expect(line!.result?.unit).toBe('Ω');
   });
 
-  it('puts a result into the lines after it, rounded, and says ≈ where it rounds', async () => {
+  it('puts a result into the lines after it, and says ≈ where it rounds', async () => {
     const lines = await workedOut(
       [
         { quantity: 'total', formula: '\\sym{a} + \\sym{b}', values: { a: '1\\,\\mathrm{k\\Omega}', b: '2\\,\\mathrm{k\\Omega}' }, names: { total: 'R_{\\mathrm{ges}}' } },
