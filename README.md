@@ -206,7 +206,7 @@ Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodul
 | | |
 |---|---|
 | [`PLAN.md`](PLAN.md) | The roadmap, as checklists |
-| [`PLATFORM.md`](PLATFORM.md) | The move to a platform of subjects: content packs, the station-kind registry, authoring tools, self-hosting |
+| [`design/platform.md`](design/platform.md) | How the platform of subjects works: content packs, the station-kind registry, fingerprints, authoring, hosting |
 | [`design/exercise-types.md`](design/exercise-types.md) | The kinds of stations, the topics, exam tasks and levels |
 | [`design/layout.md`](design/layout.md) | The layout of a worksheet page |
 
