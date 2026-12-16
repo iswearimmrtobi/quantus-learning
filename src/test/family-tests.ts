@@ -12,7 +12,9 @@ import { Random } from '@sdk/random';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
-import { checkBuild, checkDrawing, checkGiven, checkStation, curveAt, expectedOf, rightAnswer, tendencies, type Context } from '../check';
+import { balancesOf, checkBuild, checkDrawing, checkGiven, checkStation, curveAt, expectedOf, rightAnswer, tendencies, type Context } from '../check';
+import { workedOut } from '../worksheet/worked';
+import type { Expected } from '../kinds/core/numbers';
 import { filledDrawing, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { renameParts } from '../worksheet/rename';
 import { judgeAsked, plainName } from '../worksheet/lines';
@@ -349,6 +351,53 @@ export function sheetChecks(worksheet: Worksheet) {
       if (station.plot) {
         const [y] = (await curveAt(station.plot.latex, [(station.plot.x.min + station.plot.x.max) / 2])) ?? [NaN];
         expect(Number.isFinite(y), station.id).toBe(true);
+      }
+    }
+  });
+
+  const worked = stations.filter((s) => s.working?.length);
+  it.skipIf(!worked.length)('works out every working to what its station asks, naming every quantity in it', async () => {
+    const elements = figure ? withRightModels(worksheet) : [];
+    const solution = figure ? await api.solveKirchhoff(toKirchhoffRequest(elements)) : null;
+    const context: Context = { elements, solution };
+    const names = figureNames(worksheet);
+    /** Whether `a` and `b` are the same value, within `tolerance`. */
+    const same = async (a: Expected | null | undefined, b: Expected | undefined, tolerance = 0.01) => {
+      if (!a?.result || !b?.result) return false;
+      const ratio = await api.evaluate(`\\frac{${a.result}}{${b.result}}`).catch(() => null);
+      return ratio?.dimension === 'one' && Math.abs(Number(ratio.value) - 1) <= tolerance;
+    };
+    for (const station of worked) {
+      const working = station.working!;
+      const named = { ...Object.assign({}, ...working.map((step) => step.names ?? {})), ...names };
+      for (const step of working)
+        for (const [, key] of `${step.quantity ? `\\sym{${step.quantity}}` : ''}${step.formula ?? step.line}`.matchAll(/\\sym\{(\w+)\}/g))
+          expect(named[key], `${station.id}: \\sym{${key}} has no name`).toBeTruthy();
+      for (const language of LANGUAGES) {
+        const lines = await workedOut(working, names, language);
+        for (const line of lines) expect(line.error, `${station.id} ${language}`).toBeUndefined();
+      }
+      const lines = await workedOut(working, names, 'en');
+      const results = lines.flatMap((line) => (line.result ? [line.result] : []));
+      const { check } = station;
+      if (check.type === 'value') {
+        const value = await expectedOf(check, context);
+        expect(await same(value, results.at(-1), check.factor ? 0.01 : (check.tolerance ?? 0.01)), `${station.id}: the working ends at ${results.at(-1)?.result}, not ${value?.result}`).toBe(true);
+      } else if (check.type === 'table' || check.type === 'balance') {
+        const asked =
+          check.type === 'table'
+            ? check.rows.flatMap((row) => check.quantities.map((quantity) => ({ part: row.part, quantity })))
+            : Object.values((await balancesOf(context))?.[0] ?? {}).map((expected) => ({ expected }));
+        expect(asked.length, station.id).toBeGreaterThan(0);
+        for (const cell of asked) {
+          const value = await expectedOf(cell as ValueCheck, context);
+          let found = false;
+          for (const result of results) if (await same(value, result)) found = true;
+          expect(found, `${station.id}: the working has no line for ${JSON.stringify(cell)}`).toBe(true);
+        }
+      } else if (check.type === 'equation' && !check.rules) {
+        const last = lines.at(-1)!.steps.at(-1)!.latex;
+        expect(await checkStation(check, last, context), `${station.id}: ${last}`).toMatchObject({ kind: 'right' });
       }
     }
   });
