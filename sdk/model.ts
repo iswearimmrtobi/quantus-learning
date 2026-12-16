@@ -240,7 +240,7 @@ export type WorkingStep =
       values?: Record<string, string>;
       /** The names of quantities the sheet does not name, LaTeX (per language where it is a word) by key; else the key is the name. */
       names?: Record<string, string | Localized>;
-      /** The unit the result is written in, as the station asks (`kWh`, `MJ`), or `€` for a plain number in euros. */
+      /** The unit the result is written in, as the station asks (`kWh`, `MJ`), `%` for a plain ratio in percent, or `€` for a plain number in euros. */
       unit?: string;
       line?: never;
     }

@@ -38,7 +38,7 @@ describe('the working of a station', () => {
     expect(line!.steps.map((s) => s.latex)).toEqual(['{I} = 0.25\\,\\mathrm{A}', '{I} = 250\\,\\mathrm{mA}']);
   });
 
-  it('writes the result in the unit asked, and euros to the cent', async () => {
+  it('writes the result in the unit asked, a share in percent and euros to the cent', async () => {
     const [energy, cost] = await workedOut(
       [
         { quantity: 'w', formula: '\\sym{p} \\cdot \\sym{t}', values: { p: '2\\,\\mathrm{kW}', t: '3\\,\\mathrm{h}' }, unit: 'kWh' },
@@ -49,6 +49,8 @@ describe('the working of a station', () => {
     );
     expect(energy!.steps.at(-1)!.latex).toBe('{W} = 6\\,\\mathrm{kWh}');
     expect(cost!.steps.at(-1)!.latex).toBe('{\\text{Kosten}} \\approx 2{,}13\\,\\text{€}');
+    const [share] = await workedOut([{ quantity: 'eta', formula: '\\frac{\\sym{a}}{\\sym{b}}', values: { a: '9\\,\\Omega', b: '10\\,\\Omega' }, unit: '%' }], { eta: '\\eta' }, 'de');
+    expect(share!.steps.at(-1)!.latex).toBe('{\\eta} = 90\\,\\%');
   });
 
   it('shows a line written as it is, with the names', async () => {

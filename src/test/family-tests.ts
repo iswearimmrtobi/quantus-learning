@@ -366,7 +366,8 @@ export function sheetChecks(worksheet: Worksheet) {
     const same = async (a: Expected | null | undefined, b: Expected | undefined, tolerance = 0.01, signed = false) => {
       if (!a?.result || !b?.result) return false;
       const ratio = await api.evaluate(`\\frac{${a.result}}{${b.result}}`).catch(() => null);
-      const r = Number(ratio?.value);
+      // A share in percent is a plain number too: 90 % over 0.9 is 100 %.
+      const r = Number(ratio?.value) / (ratio?.unit === '%' ? 100 : 1);
       return ratio?.dimension === 'one' && Math.abs((signed ? r : Math.abs(r)) - 1) <= tolerance;
     };
     for (const station of worked) {

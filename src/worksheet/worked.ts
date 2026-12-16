@@ -77,11 +77,16 @@ function short(latex: string, language: string): [string, boolean] {
 const EURO = '€';
 
 /**
- * The result in `unit` (`kWh`, `MJ`), as the station asks for it; a plain number in euros (`€`),
- * to the cent. Four significant digits, `≈` where that rounds.
+ * The result in `unit` (`kWh`, `MJ`), as the station asks for it; a plain number in percent (`%`),
+ * or in euros (`€`) to the cent. Four significant digits, `≈` where that rounds.
  */
 async function inUnit(calculation: Calculation, unit: string, session: string, language: string): Promise<string> {
   const comma = (digits: string) => (language === 'de' ? digits.replace('.', '{,}') : digits);
+  if (unit === '%') {
+    const percent = Number(calculation.value) * 100;
+    const four = Number(percent.toPrecision(4));
+    return `${four === percent ? '=' : '\\approx'} ${comma(String(four))}\\,\\%`;
+  }
   if (unit === EURO) {
     const cents = Number(calculation.value).toFixed(2);
     return `${Number(cents) === Number(calculation.value) ? '=' : '\\approx'} ${comma(cents)}\\,\\text{€}`;
