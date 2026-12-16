@@ -100,19 +100,16 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
 
   useEffect(() => onSolved(solution), [solution, onSolved]);
 
-  // Shown whole again when the frame changes size, the drawing changes (a model fills a frame, a
-  // change is shown) or the values at the parts come or go; a zoom of the learner's holds until then.
+  // Fitted until zoomed: the editor shows the drawing whole whenever it or its labels move, until
+  // the learner zooms. It is shown whole again, a zoom of the learner's undone, when the frame
+  // changes size, the drawing changes (a model fills a frame, a change is shown) or the values at
+  // the parts come or go.
   const layout = useMemo(
     () => JSON.stringify([elements.map((e) => [e.id, e.x, e.y, e.x2, e.y2, e.rotation]), frames.map((f) => [f.id, f.members, f.closed])]),
     [elements, frames],
   );
   const [fitKey, setFitKey] = useState(0);
-  useEffect(() => {
-    setFitKey((k) => k + 1);
-    // Once more when the labels have found their places: values shown at the parts move them.
-    const again = window.setTimeout(() => setFitKey((k) => k + 1), 300);
-    return () => window.clearTimeout(again);
-  }, [layout, frameSize, values, editable]);
+  useEffect(() => setFitKey((k) => k + 1), [layout, frameSize, values, editable]);
 
   const marks = useMemo(() => {
     if (!solution) return null;
@@ -163,6 +160,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
       onChange={change}
       hide={FIGURE}
       fitKey={fitKey}
+      follow
       readOnly={!editable}
       frames={frames}
       onTapFrame={onTapFrame}

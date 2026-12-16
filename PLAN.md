@@ -56,13 +56,6 @@ teachers: answer key and print, class sets, result codes, a fuller link builder,
   - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
   - [ ] Checked by touch on a real phone
 
-## M15 Worksheet layout: the circuit as the workspace
-
-- [ ] 15.8 One editor on the left, its mode following the station (view with zoom, pinch and pan:
-      done)
-  - [ ] **(Q)** "Fitted until zoomed": fitted again whenever the drawing or its labels move, until
-        the learner zooms; replaces the fit asked again after 300 ms in `LearnCircuit`
-
 ## M10 Exam tasks
 
 An exam is a scenario told once in parts a), b), c) …, each a family's worksheet in that scenario,
