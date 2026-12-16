@@ -1,6 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { bridged, loop, parallel, part } from '@sdk/circuit';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
 import { amperes, drawUntil, engine, isNice, volts } from '@sdk/values';
@@ -163,6 +163,7 @@ export function makeCircuit(random: Random, given: string, scenario: Scenario): 
       { en: 'So the load gets the whole voltage of the source.', de: 'Also bekommt die Last die ganze Spannung der Quelle.' },
     ],
     solution: { en: '$U_L = U$: the wires take no voltage.', de: '$U_L = U$: An den Drähten fällt keine Spannung ab.' },
+    working: [worked('UL', '\\sym{U}', { U: volts(u) }, { names: { UL: 'U_L', U: 'U' } })],
   });
 
   const sourceCurrent = valueStation({
@@ -177,6 +178,7 @@ export function makeCircuit(random: Random, given: string, scenario: Scenario): 
       { en: 'The current measured in the line.', de: 'Der Strom, der in der Leitung gemessen wurde.' },
     ],
     solution: { en: '$I_Q = I$: in a loop without branches the current is the same everywhere.', de: '$I_Q = I$: In einem Kreis ohne Abzweig ist der Strom überall gleich.' },
+    working: [worked('IQ', '\\sym{I}', { I: amperes(i) }, { names: { IQ: 'I_Q', I: 'I' } })],
   });
 
   const open: Station = {
