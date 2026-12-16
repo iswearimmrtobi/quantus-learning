@@ -1,11 +1,11 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import { amperes, drawUntil, engine, num, ohms, significant, tex, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, Named, Sheet, Station, Variant } from '@sdk/model';
+import type { InfoCard, Named, Sheet, Station, Variant, WorkingStep } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER, type Given } from '../common';
 import { EQUIVALENT } from '../mixed/generator';
@@ -104,6 +104,62 @@ export const starValue = (d: Drawn, meet: Id[], members: Id[]) =>
 /** The value of R4 at which no current flows through R5: R2 R3 / R1. */
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r.R2)}\\cdot ${r(d.r.R3)}}{${r(d.r.R1)}}`;
 
+/**
+ * The working of the bridge: the three star resistors, the two paths after the conversion, their
+ * parallel and the outer star resistor in series; the supply; back to the kept resistor and across
+ * $R_5$; without $R_5$; and the $R_4$ that balances the bridge.
+ */
+export function starDeltaWorking(d: Drawn, current: boolean) {
+  const star = starOf(d.delta);
+  const [ka, kb] = star.kept;
+  const names: Record<string, string> = {
+    U: 'U', I: 'I', Rges: 'R_{\\mathrm{ges}}', Ra: 'R_a', Rb: 'R_b', Rp: 'R_{\\mathrm{p}}', Up: 'U_{\\mathrm{p}}', I5: 'I_5', R4n: "R_4'", Rn: "R_{\\mathrm{ges}}'",
+    R13: 'R_{13}', R24: 'R_{24}', Ib: `I_${kb.slice(1)}`, Ua: `U_${ka.slice(1)}`, Ub: `U_${kb.slice(1)}`, [`I${ka.slice(1)}`]: `I_${ka.slice(1)}`,
+    ...Object.fromEntries(IDS.map((id) => [id, sub(id)])),
+    ...Object.fromEntries([1, 2, 3].map((k) => [`RY${k}`, `R_{\\mathrm{Y}${k}}`])),
+  };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const of = (...ids: Id[]) => Object.fromEntries(ids.map((id) => [id, ohms(d.r[id])]));
+  const stars = star.corners.map((corner, k) =>
+    line(`RY${k + 1}`, `\\frac{\\sym{${corner.meet[0]}} \\cdot \\sym{${corner.meet[1]}}}{${star.members.map((id) => `\\sym{${id}}`).join(' + ')}}`, of(...star.members)),
+  );
+  const equivalent = [
+    ...stars,
+    line('Ra', `\\sym{RY2} + \\sym{${ka}}`, of(ka)),
+    line('Rb', `\\sym{RY3} + \\sym{${kb}}`, of(kb)),
+    line('Rp', '\\frac{\\sym{Ra} \\cdot \\sym{Rb}}{\\sym{Ra} + \\sym{Rb}}'),
+    line('Rges', '\\sym{RY1} + \\sym{Rp}'),
+  ];
+  const given = current ? { I: amperes(d.i) } : { U: volts(d.u) };
+  const supply = [...equivalent, current ? line('U', '\\sym{Rges} \\cdot \\sym{I}', given) : line('I', '\\frac{\\sym{U}}{\\sym{Rges}}', given)];
+  const ia = `I${ka.slice(1)}`;
+  const kept = [...supply, line('Up', '\\sym{U} - \\sym{I} \\cdot \\sym{RY1}', given), line(ia, '\\frac{\\sym{Up}}{\\sym{Ra}}')];
+  // The voltage across R5 as the larger kept voltage less the smaller, so its current comes out positive.
+  const t = d.r[star.members[0]] + d.r[star.members[1]] + d.r.R5;
+  const [y2, y3] = [(d.r[star.members[0]] * d.r.R5) / t, (d.r[star.members[1]] * d.r.R5) / t];
+  const [ua, ub] = [d.r[ka] / (y2 + d.r[ka]), d.r[kb] / (y3 + d.r[kb])];
+  const bridge = [
+    ...kept,
+    line('Ib', '\\frac{\\sym{Up}}{\\sym{Rb}}'),
+    line('Ua', `\\sym{${ka}} \\cdot \\sym{${ia}}`, of(ka)),
+    line('Ub', `\\sym{${kb}} \\cdot \\sym{Ib}`, of(kb)),
+    line('I5', ua >= ub ? '\\frac{\\sym{Ua} - \\sym{Ub}}{\\sym{R5}}' : '\\frac{\\sym{Ub} - \\sym{Ua}}{\\sym{R5}}', of('R5')),
+  ];
+  return {
+    stars,
+    equivalent,
+    supply,
+    kept,
+    bridge,
+    broken: [
+      line('R13', '\\sym{R1} + \\sym{R3}', of('R1', 'R3')),
+      line('R24', '\\sym{R2} + \\sym{R4}', of('R2', 'R4')),
+      line('Rn', '\\frac{\\sym{R13} \\cdot \\sym{R24}}{\\sym{R13} + \\sym{R24}}'),
+    ],
+    balance: [line('R4n', '\\frac{\\sym{R2} \\cdot \\sym{R3}}{\\sym{R1}}', of('R1', 'R2', 'R3'))],
+  };
+}
+
 export function circuitOf(d: Drawn, given: string) {
   const resistor = (id: Id) => part({ id, kind: 'resistor', r: r(d.r[id]) });
   const supply = part(given === 'current' ? { id: SOURCE, kind: 'currentSource', i: engine(amperes(d.i)) } : { id: SOURCE, kind: 'voltageSource', u: engine(volts(d.u)) });
@@ -116,6 +172,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
   const circuit = circuitOf(d, given);
   const star = starOf(d.delta);
   const [members, corners, kept] = [star.members, star.corners, star.kept];
+  const working = starDeltaWorking(d, current);
   const inBoth = (f: (language: 'en' | 'de') => string): Both => ({ en: f('en'), de: f('de') });
   const list = (language: 'en' | 'de') => IDS.map((id) => `$${sub(id)} = ${writer({ r: ohms(d.r[id]) })((v) => v.r, (v) => v.r)[language]}$`).join(', ');
   const supply = writer({ u: volts(d.u), i: amperes(d.i) })(
@@ -206,6 +263,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
         { text: { en: 'A star resistor is the product of the two delta resistors at its corner, over the sum of all three.', de: 'Ein Sternwiderstand ist das Produkt der beiden Dreieckswiderstände an seiner Ecke, geteilt durch die Summe aller drei.' }, card: 'star-delta' },
         both(`$R_{\\mathrm{Y}${k + 1}} = \\frac{${sub(corner.meet[0])} \\cdot ${sub(corner.meet[1])}}{${members.map(sub).join(' + ')}}$`),
       ],
+      working: [working.stars[k]],
     }),
   );
 
@@ -255,6 +313,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
       ),
     ],
     solution: { en: 'Step by step:', de: 'Schritt für Schritt:' },
+    working: working.equivalent,
   });
 
   const supplyStation: Station = current
@@ -270,6 +329,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
           { text: { en: "Ohm's law for the whole network.", de: 'Das ohmsche Gesetz für das ganze Netzwerk.' }, card: 'ohm' },
           both('$U = R_{\\mathrm{ges}} \\cdot I$'),
         ],
+        working: working.supply,
       })
     : valueStation({
         id: 'supply',
@@ -283,6 +343,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
           { text: { en: "Ohm's law for the whole network.", de: 'Das ohmsche Gesetz für das ganze Netzwerk.' }, card: 'ohm' },
           both('$I = \\frac{U}{R_{\\mathrm{ges}}}$'),
         ],
+        working: working.supply,
       });
 
   const keptStation = valueStation({
@@ -307,6 +368,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
       },
       both(`$U_{\\mathrm{p}} = U - I \\cdot R_{\\mathrm{Y}1}$, $\\quad I_{${kept[0].slice(1)}} = \\frac{U_{\\mathrm{p}}}{R_{\\mathrm{Y}2} + ${leftKept}}$`),
     ],
+    working: working.kept,
   });
 
   const [ka, kb] = kept.map((id) => id.slice(1));
@@ -328,6 +390,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
       },
       both(`$U_${ka} = R_${ka} I_${ka}$, $\\; U_${kb} = R_${kb} I_${kb}$, $\\quad I_5 = \\frac{|U_${ka} - U_${kb}|}{R_5}$`),
     ],
+    working: working.bridge,
   });
 
   const tasks: Both[] = [
@@ -366,6 +429,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
           both('$R = \\frac{(R_1 + R_3)(R_2 + R_4)}{R_1 + R_3 + R_2 + R_4}$'),
         ],
         solution: { en: 'Two series arms in parallel:', de: 'Zwei Reihenzweige parallel:' },
+        working: working.broken,
       }),
       valueStation({
         id: 'balance',
@@ -382,6 +446,7 @@ export function makeStarDelta(random: Random, given: string, scenario: Scenario)
           both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4} \\;\\Rightarrow\\; R_4 = \\frac{R_2 R_3}{R_1}$'),
         ],
         solution: { en: 'Balanced, $R_5$ carries nothing and could be left out:', de: 'Abgeglichen führt $R_5$ nichts und könnte wegfallen:' },
+        working: working.balance,
       }),
     ],
     cards: [STAR_DELTA_CARD, EQUIVALENT, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],
