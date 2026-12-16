@@ -17,6 +17,25 @@ export const OHM: InfoCard = {
     },
   ],
   formula: 'U = R \\cdot I \\qquad I = \\frac{U}{R} \\qquad R = \\frac{U}{I}',
+  symbols: [
+    { symbol: 'U', name: { en: 'voltage', de: 'Spannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R', name: { en: 'resistance', de: 'Widerstand' }, unit: '\\Omega' },
+    { symbol: 'I', name: { en: 'current', de: 'Strom' }, unit: '\\mathrm{A}' },
+  ],
+  more: [
+    {
+      en: 'A resistor is called ohmic when $R$ stays the same whatever the voltage: then $I$ grows in proportion to $U$, and the graph of $I$ over $U$ is a straight line through the origin. A lamp or an LED is not ohmic.',
+      de: 'Ohmsch heißt ein Widerstand, wenn $R$ bei jeder Spannung gleich bleibt: Dann wächst $I$ im selben Verhältnis wie $U$, und die Kennlinie $I$ über $U$ ist eine Gerade durch den Ursprung. Eine Glühlampe oder eine LED ist nicht ohmsch.',
+    },
+    {
+      en: 'Mind the prefixes: volts over kiloohms give milliamperes, milliamperes times kiloohms give volts.',
+      de: 'Auf die Vorsätze achten: Volt durch Kiloohm ergibt Milliampere, Milliampere mal Kiloohm ergibt Volt.',
+    },
+  ],
+  example: {
+    en: 'A $4.7\\,\\mathrm{k\\Omega}$ resistor on $12\\,\\mathrm{V}$: $I = \\frac{12\\,\\mathrm{V}}{4.7\\,\\mathrm{k\\Omega}} \\approx 2.55\\,\\mathrm{mA}$.',
+    de: 'Ein Widerstand von $4{,}7\\,\\mathrm{k\\Omega}$ an $12\\,\\mathrm{V}$: $I = \\frac{12\\,\\mathrm{V}}{4{,}7\\,\\mathrm{k\\Omega}} \\approx 2{,}55\\,\\mathrm{mA}$.',
+  },
 };
 
 export const QUANTITIES: InfoCard = {
@@ -37,6 +56,18 @@ export const QUANTITIES: InfoCard = {
     },
   ],
   formula: '[U] = \\mathrm{V} \\qquad [I] = \\mathrm{A} \\qquad [R] = \\Omega = \\frac{\\mathrm{V}}{\\mathrm{A}}',
+  symbols: [
+    { symbol: 'U', name: { en: 'voltage', de: 'Spannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'I', name: { en: 'current', de: 'Strom' }, unit: '\\mathrm{A}' },
+    { symbol: 'R', name: { en: 'resistance', de: 'Widerstand' }, unit: '\\Omega' },
+    { symbol: 'Q', name: { en: 'charge', de: 'Ladung' }, unit: '\\mathrm{C} = \\mathrm{A\\,s}' },
+  ],
+  more: [
+    {
+      en: 'Behind the current is charge: $I = \\frac{Q}{t}$, the charge $Q$ in coulombs that passes a point in the time $t$. One ampere is one coulomb each second.',
+      de: 'Hinter dem Strom steht die Ladung: $I = \\frac{Q}{t}$, die Ladung $Q$ in Coulomb, die in der Zeit $t$ an einer Stelle vorbeifließt. Ein Ampere ist ein Coulomb pro Sekunde.',
+    },
+  ],
 };
 
 export const UNITS: InfoCard = {
@@ -57,6 +88,10 @@ export const UNITS: InfoCard = {
     },
   ],
   formula: '\\mathrm{M} = 10^{6} \\quad \\mathrm{k} = 10^{3} \\quad \\mathrm{m} = 10^{-3} \\quad \\mu = 10^{-6}',
+  example: {
+    en: '$3.3\\,\\mathrm{k\\Omega} \\cdot 2\\,\\mathrm{mA} = 3300\\,\\Omega \\cdot 0.002\\,\\mathrm{A} = 6.6\\,\\mathrm{V}$: kilo and milli cancel out.',
+    de: '$3{,}3\\,\\mathrm{k\\Omega} \\cdot 2\\,\\mathrm{mA} = 3300\\,\\Omega \\cdot 0{,}002\\,\\mathrm{A} = 6{,}6\\,\\mathrm{V}$: Kilo und Milli heben sich auf.',
+  },
 };
 
 export const POWER: InfoCard = {
@@ -73,6 +108,24 @@ export const POWER: InfoCard = {
     },
   ],
   formula: 'P = U \\cdot I = R \\cdot I^2 = \\frac{U^2}{R} \\qquad W = P \\cdot t',
+  symbols: [
+    { symbol: 'P', name: { en: 'power', de: 'Leistung' }, unit: '\\mathrm{W}' },
+    { symbol: 'U', name: { en: 'voltage', de: 'Spannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'I', name: { en: 'current', de: 'Strom' }, unit: '\\mathrm{A}' },
+    { symbol: 'R', name: { en: 'resistance', de: 'Widerstand' }, unit: '\\Omega' },
+    { symbol: 'W', name: { en: 'energy', de: 'Energie' }, unit: '\\mathrm{J} = \\mathrm{W\\,s}' },
+    { symbol: 't', name: { en: 'time', de: 'Zeit' }, unit: '\\mathrm{s}' },
+  ],
+  more: [
+    {
+      en: 'Which form to use depends on what is given: with the current through a resistor $R \\cdot I^2$, with the voltage across it $\\frac{U^2}{R}$. Twice the voltage on a resistor drives twice the current, so the power grows four times.',
+      de: 'Welche Form man nimmt, hängt davon ab, was gegeben ist: mit dem Strom durch einen Widerstand $R \\cdot I^2$, mit der Spannung an ihm $\\frac{U^2}{R}$. Doppelte Spannung an einem Widerstand treibt doppelten Strom, also wird die Leistung viermal so groß.',
+    },
+  ],
+  example: {
+    en: 'A rating plate gives the power at the rated voltage: a $2\\,\\mathrm{kW}$ kettle on $230\\,\\mathrm{V}$ draws $I = \\frac{P}{U} = \\frac{2000\\,\\mathrm{W}}{230\\,\\mathrm{V}} \\approx 8.7\\,\\mathrm{A}$.',
+    de: 'Ein Typenschild nennt die Leistung bei Nennspannung: Ein Wasserkocher mit $2\\,\\mathrm{kW}$ an $230\\,\\mathrm{V}$ zieht $I = \\frac{P}{U} = \\frac{2000\\,\\mathrm{W}}{230\\,\\mathrm{V}} \\approx 8{,}7\\,\\mathrm{A}$.',
+  },
 };
 
 export const SERIES_CARD: InfoCard = {
@@ -97,6 +150,21 @@ export const SERIES_CARD: InfoCard = {
     },
   ],
   formula: 'I = I_1 = I_2 \\qquad U = U_1 + U_2 \\qquad R_{\\mathrm{ges}} = R_1 + R_2',
+  symbols: [
+    { symbol: 'I', name: { en: 'current', de: 'Strom' }, unit: '\\mathrm{A}' },
+    { symbol: 'U', name: { en: 'voltage', de: 'Spannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R_{\\mathrm{ges}}', name: { en: 'total resistance', de: 'Gesamtwiderstand' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'Each part gets the share of the voltage that it has of the resistance: $\\frac{U_1}{U} = \\frac{R_1}{R_{\\mathrm{ges}}}$. That is the voltage divider.',
+      de: 'Jedes Bauteil bekommt den Anteil an der Spannung, den es am Widerstand hat: $\\frac{U_1}{U} = \\frac{R_1}{R_{\\mathrm{ges}}}$. Das ist der Spannungsteiler.',
+    },
+  ],
+  example: {
+    en: '$R_1 = 100\\,\\Omega$ and $R_2 = 200\\,\\Omega$ on $12\\,\\mathrm{V}$: $R_{\\mathrm{ges}} = 300\\,\\Omega$, $I = 40\\,\\mathrm{mA}$, $U_1 = 4\\,\\mathrm{V}$, $U_2 = 8\\,\\mathrm{V}$.',
+    de: '$R_1 = 100\\,\\Omega$ und $R_2 = 200\\,\\Omega$ an $12\\,\\mathrm{V}$: $R_{\\mathrm{ges}} = 300\\,\\Omega$, $I = 40\\,\\mathrm{mA}$, $U_1 = 4\\,\\mathrm{V}$, $U_2 = 8\\,\\mathrm{V}$.',
+  },
   figure: { elements: loop(SUPPLY, series([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
 };
 
@@ -118,6 +186,21 @@ export const PARALLEL_CARD: InfoCard = {
     },
   ],
   formula: 'U = U_1 = U_2 \\qquad I = I_1 + I_2 \\qquad \\frac{1}{R_{\\mathrm{ges}}} = \\frac{1}{R_1} + \\frac{1}{R_2}',
+  symbols: [
+    { symbol: 'U', name: { en: 'voltage', de: 'Spannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'I', name: { en: 'current', de: 'Strom' }, unit: '\\mathrm{A}' },
+    { symbol: 'R_{\\mathrm{ges}}', name: { en: 'total resistance', de: 'Gesamtwiderstand' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'For two resistors the total is their product over their sum: $R_{\\mathrm{ges}} = \\frac{R_1 R_2}{R_1 + R_2}$. It is always smaller than the smallest branch; $n$ equal resistors $R$ give $\\frac{R}{n}$.',
+      de: 'Für zwei Widerstände ist der Gesamtwiderstand Produkt durch Summe: $R_{\\mathrm{ges}} = \\frac{R_1 R_2}{R_1 + R_2}$. Er ist immer kleiner als der kleinste Zweig; $n$ gleiche Widerstände $R$ ergeben $\\frac{R}{n}$.',
+    },
+  ],
+  example: {
+    en: '$100\\,\\Omega$ and $200\\,\\Omega$ on $12\\,\\mathrm{V}$: $I_1 = 120\\,\\mathrm{mA}$, $I_2 = 60\\,\\mathrm{mA}$, $I = 180\\,\\mathrm{mA}$, and $R_{\\mathrm{ges}} = \\frac{12\\,\\mathrm{V}}{180\\,\\mathrm{mA}} \\approx 66.7\\,\\Omega$.',
+    de: '$100\\,\\Omega$ und $200\\,\\Omega$ an $12\\,\\mathrm{V}$: $I_1 = 120\\,\\mathrm{mA}$, $I_2 = 60\\,\\mathrm{mA}$, $I = 180\\,\\mathrm{mA}$, und $R_{\\mathrm{ges}} = \\frac{12\\,\\mathrm{V}}{180\\,\\mathrm{mA}} \\approx 66{,}7\\,\\Omega$.',
+  },
   figure: { elements: loop(SUPPLY, parallel([resistorOf('R1', '100\\Omega'), resistorOf('R2', '220\\Omega'), resistorOf('R3', '470\\Omega')])).elements },
 };
 
@@ -147,6 +230,16 @@ export const LOOP_CARD: InfoCard = {
     },
   ],
   formula: '\\sum U = 0',
+  more: [
+    {
+      en: 'The rule holds because a voltage is a difference of potential: going round a loop back to the start, every rise is matched by drops.',
+      de: 'Die Regel gilt, weil eine Spannung eine Potenzialdifferenz ist: Wer einen Umlauf zurück zum Anfang geht, hat jeden Anstieg durch Abfälle wieder ausgeglichen.',
+    },
+  ],
+  example: {
+    en: 'A $12\\,\\mathrm{V}$ source, its arrow against the direction of the loop, with $U_1 = 4\\,\\mathrm{V}$ and $U_2 = 8\\,\\mathrm{V}$ along it: $-12\\,\\mathrm{V} + 4\\,\\mathrm{V} + 8\\,\\mathrm{V} = 0$.',
+    de: 'Eine Quelle mit $12\\,\\mathrm{V}$, ihr Pfeil gegen den Umlaufsinn, und $U_1 = 4\\,\\mathrm{V}$ und $U_2 = 8\\,\\mathrm{V}$ mit ihm: $-12\\,\\mathrm{V} + 4\\,\\mathrm{V} + 8\\,\\mathrm{V} = 0$.',
+  },
   figure: { elements: LOOP },
 };
 

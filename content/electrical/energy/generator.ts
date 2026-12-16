@@ -172,6 +172,15 @@ export const ENERGY_CARD: InfoCard = {
     },
   ],
   formula: 'W = P \\cdot t \\qquad 1\\,\\mathrm{kWh} = 1000\\,\\mathrm{W} \\cdot 3600\\,\\mathrm{s} = 3{,}6\\,\\mathrm{MJ}',
+  symbols: [
+    { symbol: 'W', name: { en: 'energy', de: 'Energie' }, unit: '\\mathrm{kWh}' },
+    { symbol: 'P', name: { en: 'power', de: 'Leistung' }, unit: '\\mathrm{kW}' },
+    { symbol: 't', name: { en: 'time', de: 'Zeit' }, unit: '\\mathrm{h}' },
+  ],
+  example: {
+    en: 'A $2\\,\\mathrm{kW}$ heater for $3\\,\\mathrm{h}$: $W = 2\\,\\mathrm{kW} \\cdot 3\\,\\mathrm{h} = 6\\,\\mathrm{kWh}$.',
+    de: 'Ein Heizlüfter mit $2\\,\\mathrm{kW}$ für $3\\,\\mathrm{h}$: $W = 2\\,\\mathrm{kW} \\cdot 3\\,\\mathrm{h} = 6\\,\\mathrm{kWh}$.',
+  },
 };
 
 export const COST_CARD: InfoCard = {

@@ -277,6 +277,10 @@ export const EQUIVALENT: InfoCard = {
     },
   ],
   formula: 'R_{\\mathrm{Reihe}} = R_1 + R_2 \\qquad R_{\\mathrm{parallel}} = \\frac{R_1 R_2}{R_1 + R_2}',
+  example: {
+    en: '$100\\,\\Omega$ in series with $220\\,\\Omega \\parallel 470\\,\\Omega$: $\\frac{220 \\cdot 470}{690}\\,\\Omega \\approx 150\\,\\Omega$, so $R_{\\mathrm{ges}} \\approx 250\\,\\Omega$.',
+    de: '$100\\,\\Omega$ in Reihe mit $220\\,\\Omega \\parallel 470\\,\\Omega$: $\\frac{220 \\cdot 470}{690}\\,\\Omega \\approx 150\\,\\Omega$, also $R_{\\mathrm{ges}} \\approx 250\\,\\Omega$.',
+  },
   figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '12V' }), series([part({ id: 'R1', kind: 'resistor', r: '100\\Omega' }), parallel([part({ id: 'R2', kind: 'resistor', r: '220\\Omega' }), part({ id: 'R3', kind: 'resistor', r: '470\\Omega' })])])).elements },
 };
 

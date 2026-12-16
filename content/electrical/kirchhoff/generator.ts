@@ -548,6 +548,16 @@ export const JUNCTION_CARD: InfoCard = {
     },
   ],
   formula: '\\sum I_\\text{in} = \\sum I_\\text{out}',
+  more: [
+    {
+      en: 'Together, $k - 1$ junction rules and $z - k + 1$ loop rules give exactly $z$ equations for the $z$ branch currents of a network.',
+      de: 'Zusammen ergeben $k - 1$ Knotenregeln und $z - k + 1$ Maschenregeln genau $z$ Gleichungen für die $z$ Zweigströme eines Netzes.',
+    },
+  ],
+  example: {
+    en: 'Into a junction flow $I_1 = 2\\,\\mathrm{A}$ and $I_2 = 0.5\\,\\mathrm{A}$; out of it flows $I_3 = 2.5\\,\\mathrm{A}$.',
+    de: 'In einen Knoten fließen $I_1 = 2\\,\\mathrm{A}$ und $I_2 = 0{,}5\\,\\mathrm{A}$; aus ihm fließt $I_3 = 2{,}5\\,\\mathrm{A}$.',
+  },
   figure: { elements: JUNCTION },
 };
 

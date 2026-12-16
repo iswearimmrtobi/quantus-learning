@@ -437,6 +437,22 @@ export const DIVIDER_CARD: InfoCard = {
     },
   ],
   formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
+  symbols: [
+    { symbol: 'U', name: { en: 'supply voltage', de: 'Versorgungsspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'U_2', name: { en: 'output voltage', de: 'Ausgangsspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R_1', name: { en: 'upper resistor', de: 'oberer Widerstand' }, unit: '\\Omega' },
+    { symbol: 'R_2', name: { en: 'lower resistor', de: 'unterer Widerstand' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'The output depends only on the ratio of $R_1$ and $R_2$, not on their size: $1\\,\\mathrm{k\\Omega}$ and $3\\,\\mathrm{k\\Omega}$ divide like $10\\,\\mathrm{k\\Omega}$ and $30\\,\\mathrm{k\\Omega}$. Larger resistors draw less current, but sag more under a load.',
+      de: 'Der Ausgang hängt nur vom Verhältnis von $R_1$ und $R_2$ ab, nicht von ihrer Größe: $1\\,\\mathrm{k\\Omega}$ und $3\\,\\mathrm{k\\Omega}$ teilen wie $10\\,\\mathrm{k\\Omega}$ und $30\\,\\mathrm{k\\Omega}$. Größere Widerstände ziehen weniger Strom, geben unter Last aber stärker nach.',
+    },
+  ],
+  example: {
+    en: '$U = 12\\,\\mathrm{V}$, $R_1 = 4.7\\,\\mathrm{k\\Omega}$, $R_2 = 2.2\\,\\mathrm{k\\Omega}$: $U_2 = 12\\,\\mathrm{V} \\cdot \\frac{2.2}{6.9} \\approx 3.83\\,\\mathrm{V}$.',
+    de: '$U = 12\\,\\mathrm{V}$, $R_1 = 4{,}7\\,\\mathrm{k\\Omega}$, $R_2 = 2{,}2\\,\\mathrm{k\\Omega}$: $U_2 = 12\\,\\mathrm{V} \\cdot \\frac{2{,}2}{6{,}9} \\approx 3{,}83\\,\\mathrm{V}$.',
+  },
   figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
 };
 
@@ -454,6 +470,20 @@ export const LOADED_DIVIDER_CARD: InfoCard = {
     },
   ],
   formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
+  symbols: [
+    { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    { symbol: 'R_2 \\parallel R_L', name: { en: '$R_2$ and the load in parallel', de: '$R_2$ und die Last parallel' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'A load of at least ten times $R_2$ lowers the output by less than a tenth.',
+      de: 'Eine Last von mindestens dem Zehnfachen von $R_2$ senkt den Ausgang um weniger als ein Zehntel.',
+    },
+  ],
+  example: {
+    en: '$U = 10\\,\\mathrm{V}$, $R_1 = R_2 = 1\\,\\mathrm{k\\Omega}$, $R_L = 10\\,\\mathrm{k\\Omega}$: $R_2 \\parallel R_L \\approx 909\\,\\Omega$, so $U_2 \\approx 4.76\\,\\mathrm{V}$ in place of $5\\,\\mathrm{V}$.',
+    de: '$U = 10\\,\\mathrm{V}$, $R_1 = R_2 = 1\\,\\mathrm{k\\Omega}$, $R_L = 10\\,\\mathrm{k\\Omega}$: $R_2 \\parallel R_L \\approx 909\\,\\Omega$, also $U_2 \\approx 4{,}76\\,\\mathrm{V}$ statt $5\\,\\mathrm{V}$.',
+  },
   figure: {
     elements: loop(
       part({ id: 'U', kind: 'voltageSource', u: '10V' }),

@@ -106,6 +106,16 @@ export const SOURCE_CARDS: InfoCard[] = [
       },
     ],
     formula: 'U_{\\mathrm{Kl}} = U_q - R_i \\cdot I \\qquad I = \\frac{U_q}{R_i + R_L}',
+    symbols: [
+      { symbol: 'U_q', name: { en: 'source voltage', de: 'Quellenspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+      { symbol: 'U_{\\mathrm{Kl}}', name: { en: 'terminal voltage', de: 'Klemmenspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    ],
+    example: {
+      en: 'A $12\\,\\mathrm{V}$ battery with $R_i = 50\\,\\mathrm{m\\Omega}$ on $2\\,\\Omega$: $I = \\frac{12\\,\\mathrm{V}}{2.05\\,\\Omega} \\approx 5.85\\,\\mathrm{A}$, and $U_{\\mathrm{Kl}} \\approx 11.71\\,\\mathrm{V}$.',
+      de: 'Eine Batterie mit $12\\,\\mathrm{V}$ und $R_i = 50\\,\\mathrm{m\\Omega}$ an $2\\,\\Omega$: $I = \\frac{12\\,\\mathrm{V}}{2{,}05\\,\\Omega} \\approx 5{,}85\\,\\mathrm{A}$, und $U_{\\mathrm{Kl}} \\approx 11{,}71\\,\\mathrm{V}$.',
+    },
     figure: { elements: EXAMPLE },
   },
   {
@@ -126,6 +136,14 @@ export const SOURCE_CARDS: InfoCard[] = [
       },
     ],
     formula: 'I_k = \\frac{U_q}{R_i} \\qquad R_i = \\frac{U_q}{I_k} = \\frac{U_0 - U_{\\mathrm{Kl}}}{I}',
+    symbols: [
+      { symbol: 'U_0', name: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'I_k', name: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, unit: '\\mathrm{A}' },
+    ],
+    example: {
+      en: 'Without a load $12.6\\,\\mathrm{V}$, with $5\\,\\mathrm{A}$ still $12.1\\,\\mathrm{V}$: $R_i = \\frac{0.5\\,\\mathrm{V}}{5\\,\\mathrm{A}} = 100\\,\\mathrm{m\\Omega}$, and $I_k = \\frac{12.6\\,\\mathrm{V}}{100\\,\\mathrm{m\\Omega}} = 126\\,\\mathrm{A}$.',
+      de: 'Ohne Last $12{,}6\\,\\mathrm{V}$, mit $5\\,\\mathrm{A}$ noch $12{,}1\\,\\mathrm{V}$: $R_i = \\frac{0{,}5\\,\\mathrm{V}}{5\\,\\mathrm{A}} = 100\\,\\mathrm{m\\Omega}$, und $I_k = \\frac{12{,}6\\,\\mathrm{V}}{100\\,\\mathrm{m\\Omega}} = 126\\,\\mathrm{A}$.',
+    },
   },
   {
     id: 'efficiency',

@@ -410,6 +410,16 @@ export const STAR_DELTA_CARD: InfoCard = {
     },
   ],
   formula: 'R_{\\mathrm{a}} = \\frac{R_{\\mathrm{ab}} R_{\\mathrm{ca}}}{R_{\\mathrm{ab}} + R_{\\mathrm{bc}} + R_{\\mathrm{ca}}} \\qquad R_{\\mathrm{ab}} = R_{\\mathrm{a}} + R_{\\mathrm{b}} + \\frac{R_{\\mathrm{a}} R_{\\mathrm{b}}}{R_{\\mathrm{c}}}',
+  more: [
+    {
+      en: 'Three equal resistors: a delta of $R$ is a star of $\\frac{R}{3}$, and a star of $R$ a delta of $3R$.',
+      de: 'Drei gleiche Widerstände: Ein Dreieck aus $R$ ist ein Stern aus $\\frac{R}{3}$, und ein Stern aus $R$ ein Dreieck aus $3R$.',
+    },
+  ],
+  example: {
+    en: 'A delta of $R_{\\mathrm{ab}} = 100\\,\\Omega$, $R_{\\mathrm{bc}} = 200\\,\\Omega$, $R_{\\mathrm{ca}} = 300\\,\\Omega$: $R_{\\mathrm{a}} = \\frac{100 \\cdot 300}{600}\\,\\Omega = 50\\,\\Omega$.',
+    de: 'Ein Dreieck aus $R_{\\mathrm{ab}} = 100\\,\\Omega$, $R_{\\mathrm{bc}} = 200\\,\\Omega$, $R_{\\mathrm{ca}} = 300\\,\\Omega$: $R_{\\mathrm{a}} = \\frac{100 \\cdot 300}{600}\\,\\Omega = 50\\,\\Omega$.',
+  },
   figure: {
     elements: bridge(
       part({ id: 'U', kind: 'voltageSource', u: '10V' }),

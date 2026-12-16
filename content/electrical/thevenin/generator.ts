@@ -117,6 +117,22 @@ export const THEVENIN_CARD: InfoCard = {
     },
   ],
   formula: 'I_L = \\frac{U_0}{R_i + R_L} \\qquad U_0 = R_i \\cdot I_k',
+  symbols: [
+    { symbol: 'U_0', name: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+    { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    { symbol: 'I_L', name: { en: 'load current', de: 'Laststrom' }, unit: '\\mathrm{A}' },
+  ],
+  more: [
+    {
+      en: '$R_i$ also follows from the open-circuit voltage and the short-circuit current, measured or worked out: $R_i = \\frac{U_0}{I_k}$.',
+      de: '$R_i$ folgt auch aus Leerlaufspannung und Kurzschlussstrom, gemessen oder berechnet: $R_i = \\frac{U_0}{I_k}$.',
+    },
+  ],
+  example: {
+    en: '$U_0 = 6\\,\\mathrm{V}$, $R_i = 200\\,\\Omega$ and a load of $100\\,\\Omega$: $I_L = \\frac{6\\,\\mathrm{V}}{300\\,\\Omega} = 20\\,\\mathrm{mA}$.',
+    de: '$U_0 = 6\\,\\mathrm{V}$, $R_i = 200\\,\\Omega$ und eine Last von $100\\,\\Omega$: $I_L = \\frac{6\\,\\mathrm{V}}{300\\,\\Omega} = 20\\,\\mathrm{mA}$.',
+  },
 };
 
 export const NORTON_CARD: InfoCard = {
@@ -129,6 +145,14 @@ export const NORTON_CARD: InfoCard = {
     },
   ],
   formula: 'I_k = \\frac{U_0}{R_i} \\qquad I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}',
+  symbols: [
+    { symbol: 'I_k', name: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, unit: '\\mathrm{A}' },
+    { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+  ],
+  example: {
+    en: '$I_k = 30\\,\\mathrm{mA}$, $R_i = 200\\,\\Omega$, $R_L = 100\\,\\Omega$: $I_L = 30\\,\\mathrm{mA} \\cdot \\frac{200}{300} = 20\\,\\mathrm{mA}$, as from the Thévenin source with $U_0 = 6\\,\\mathrm{V}$.',
+    de: '$I_k = 30\\,\\mathrm{mA}$, $R_i = 200\\,\\Omega$, $R_L = 100\\,\\Omega$: $I_L = 30\\,\\mathrm{mA} \\cdot \\frac{200}{300} = 20\\,\\mathrm{mA}$, wie aus der Ersatzspannungsquelle mit $U_0 = 6\\,\\mathrm{V}$.',
+  },
 };
 
 export const SUPERPOSITION_CARD: InfoCard = {

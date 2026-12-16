@@ -391,6 +391,14 @@ export const BRIDGE: InfoCard = {
     },
   ],
   formula: 'U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right) \\qquad R_1 R_4 = R_2 R_3',
+  symbols: [
+    { symbol: 'U_D', name: { en: 'bridge voltage', de: 'Brückenspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'U', name: { en: 'supply voltage', de: 'Versorgungsspannung' }, unit: '\\mathrm{V}' },
+  ],
+  example: {
+    en: '$R_1 = R_2 = R_3 = 1\\,\\mathrm{k\\Omega}$, $R_4 = 1.2\\,\\mathrm{k\\Omega}$ on $10\\,\\mathrm{V}$: $U_D = 10\\,\\mathrm{V} \\cdot \\left(\\frac{1}{2} - \\frac{1.2}{2.2}\\right) \\approx -0.45\\,\\mathrm{V}$.',
+    de: '$R_1 = R_2 = R_3 = 1\\,\\mathrm{k\\Omega}$, $R_4 = 1{,}2\\,\\mathrm{k\\Omega}$ an $10\\,\\mathrm{V}$: $U_D = 10\\,\\mathrm{V} \\cdot \\left(\\frac{1}{2} - \\frac{1{,}2}{2{,}2}\\right) \\approx -0{,}45\\,\\mathrm{V}$.',
+  },
   figure: {
     elements: bridge(
       part({ id: 'U', kind: 'voltageSource', u: '10V' }),

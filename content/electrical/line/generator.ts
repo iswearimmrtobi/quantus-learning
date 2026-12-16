@@ -203,6 +203,16 @@ export const LINE_CARD: InfoCard = {
     },
   ],
   formula: 'R = \\frac{\\rho \\cdot l}{A} \\qquad \\Delta U = 2 R \\cdot I \\qquad U_L = U - \\Delta U',
+  symbols: [
+    { symbol: '\\rho', name: { en: 'specific resistance', de: 'spezifischer Widerstand' }, unit: '\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}' },
+    { symbol: 'l', name: { en: 'length of the cable', de: 'Länge der Leitung' }, unit: '\\mathrm{m}' },
+    { symbol: 'A', name: { en: 'cross-section', de: 'Querschnitt' }, unit: '\\mathrm{mm^2}' },
+    { symbol: '\\Delta U', name: { en: 'voltage drop', de: 'Spannungsfall' }, unit: '\\mathrm{V}' },
+  ],
+  example: {
+    en: '$20\\,\\mathrm{m}$ of copper cable with $1.5\\,\\mathrm{mm^2}$ carrying $10\\,\\mathrm{A}$: a core has $R = \\frac{0.0172 \\cdot 20}{1.5}\\,\\Omega \\approx 0.229\\,\\Omega$, so $\\Delta U = 2 \\cdot 0.229\\,\\Omega \\cdot 10\\,\\mathrm{A} \\approx 4.6\\,\\mathrm{V}$.',
+    de: '$20\\,\\mathrm{m}$ Kupferleitung mit $1{,}5\\,\\mathrm{mm^2}$ und $10\\,\\mathrm{A}$: Eine Ader hat $R = \\frac{0{,}0172 \\cdot 20}{1{,}5}\\,\\Omega \\approx 0{,}229\\,\\Omega$, also $\\Delta U = 2 \\cdot 0{,}229\\,\\Omega \\cdot 10\\,\\mathrm{A} \\approx 4{,}6\\,\\mathrm{V}$.',
+  },
 };
 
 export const TEMPERATURE_CARD: InfoCard = {
