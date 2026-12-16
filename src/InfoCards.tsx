@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CardBody } from './CardBody';
+import { routeHash } from './route';
+import { useSubject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import type { InfoCard } from './worksheet/model';
 
@@ -13,11 +15,13 @@ interface Props {
 
 /**
  * The info cards of a worksheet (design/layout.md § Info cards): the list on the left, the card on
- * the right, stacked on a phone; drawn by `CardBody`.
+ * the right, stacked on a phone; drawn by `CardBody`, with the way to it in the subject's
+ * Formelsammlung.
  */
 export function InfoCards({ cards, open, onOpen, onClose }: Props) {
   const t = useLearnT();
   const local = useLocalized();
+  const subject = useSubject();
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => close.current?.focus(), []);
   const card = cards.find((c) => c.id === open) ?? cards[0];
@@ -49,6 +53,11 @@ export function InfoCards({ cards, open, onOpen, onClose }: Props) {
         <article>
           <h3>{local(card.title)}</h3>
           <CardBody card={card} />
+          {subject.cards?.some((c) => c.id === card.id) && (
+            <p className="learn-muted">
+              <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas', card: card.id })}>{t('formulas.open')} →</a>
+            </p>
+          )}
         </article>
       </div>
     </div>

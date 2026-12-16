@@ -17,10 +17,10 @@ afterEach(() => {
   host?.remove();
 });
 
-function show(card?: string) {
+function show(card?: string, page: 'formulas' | 'start' = 'formulas', game = true) {
   host = document.body.appendChild(document.createElement('div'));
   root = createRoot(host);
-  act(() => root!.render(<LessonList subject={ELECTRICAL} game tab="formulas" card={card} />));
+  act(() => root!.render(<LessonList subject={ELECTRICAL} game={game} tab={page === 'formulas' ? 'formulas' : undefined} card={card} />));
 }
 
 /** Sets the search field as typing would. */
@@ -56,5 +56,15 @@ describe('the Formelsammlung', () => {
     show('divider');
     expect(host.querySelector('#card-divider')!.getAttribute('aria-current')).toBe('true');
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+
+  it('is linked from the subject page, on the map and in the list', () => {
+    for (const game of [true, false]) {
+      show(undefined, 'start', game);
+      expect(host.querySelector('a.learn-formulary-link')?.getAttribute('href'), String(game)).toBe('#/electrical/formulas');
+      act(() => root?.unmount());
+      host.remove();
+    }
+    root = undefined;
   });
 });

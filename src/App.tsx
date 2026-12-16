@@ -339,6 +339,11 @@ export function SubjectMenu({ subjects, current, teacher = false }: { subjects: 
             <a href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current ? 'page' : undefined}>
               {local(subject.title)}
             </a>
+            {subject === current && (subject.cards?.length ?? 0) > 0 && (
+              <a className="learn-menu-sub" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
+                {t('formulas')}
+              </a>
+            )}
           </li>
         ))}
         {teacher && (

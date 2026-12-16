@@ -4430,6 +4430,17 @@ details.learn-introduction > * + * {
   padding: 24px 40px 48px;
   line-height: 1.55;
 }
+.learn-formulary a,
+.learn-cards article a,
+.learn-formulary-link {
+  color: var(--learn-blue);
+}
+.learn-formulary-nav a {
+  text-decoration: none;
+}
+.learn-formulary-nav a:hover {
+  text-decoration: underline;
+}
 .learn-formulary-head h1 {
   margin: 4px 0 6px;
 }
@@ -4542,4 +4553,24 @@ details.learn-introduction > * + * {
   .learn-card-more > summary {
     display: none;
   }
+}
+
+/* The way to a subject's Formelsammlung, on its start page and in the subject menu. */
+.learn-formulary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+.learn-formulary-link:hover {
+  border-color: var(--learn-ink);
+}
+.learn-menu .learn-menu-sub {
+  padding-left: 28px;
+  font-size: 0.92em;
 }

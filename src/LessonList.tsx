@@ -161,6 +161,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
           {hud && (
             <div className="learn-world-hud-body">
               <Introduction subject={subject} compact />
+              <FormularyLink subject={subject} />
               <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
               <ProgressPanel progress={progress} subject={subject} done={done.size} game />
             </div>
@@ -208,6 +209,7 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
           <header className="learn-start-lead">
             <h1>{local(subject.title)}</h1>
             <p>{local(subject.intro)}</p>
+            <FormularyLink subject={subject} />
             {debug && (
               <p className="learn-muted">
                 <MapLabLink subject={subject} />
@@ -305,6 +307,17 @@ function Introduction({ subject, compact = false }: { subject: Subject; compact?
         </ul>
       )}
     </details>
+  );
+}
+
+/** The way to the subject's Formelsammlung, if it has cards. */
+export function FormularyLink({ subject }: { subject: Subject }) {
+  const t = useLearnT();
+  if (!subject.cards?.length) return null;
+  return (
+    <a className="learn-formulary-link" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
+      <span aria-hidden="true">∑</span> {t('formulas')}
+    </a>
   );
 }
 
