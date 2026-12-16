@@ -76,7 +76,7 @@ export function SeedGallery({ subject, lesson, language }: Props) {
         right answer, or on the figure), ✗ the right answer did not check.
       </p>
       <form
-        className="learn-row learn-test"
+        className="learn-row"
         onSubmit={(e) => {
           e.preventDefault();
           takeSeeds(typed.split(/[\s,]+/));
