@@ -51,6 +51,9 @@ describe('the working of a station', () => {
     expect(cost!.steps.at(-1)!.latex).toBe('{\\text{Kosten}} \\approx 2{,}13\\,\\text{€}');
     const [share] = await workedOut([{ quantity: 'eta', formula: '\\frac{\\sym{a}}{\\sym{b}}', values: { a: '9\\,\\Omega', b: '10\\,\\Omega' }, unit: '%' }], { eta: '\\eta' }, 'de');
     expect(share!.steps.at(-1)!.latex).toBe('{\\eta} = 90\\,\\%');
+    const [plain] = await workedOut([{ quantity: 'x', formula: '\\frac{\\sym{a}}{\\sym{b}}', values: { a: '12', b: '4' }, unit: 'km/h' }], { x: 'x' }, 'en');
+    expect(plain!.steps.at(-1)!.latex).toBe('{x} = 3\\,\\frac{\\mathrm{km}}{\\mathrm{h}}');
+    expect(plain!.result!.result).toBe('3\\,\\frac{\\mathrm{km}}{\\mathrm{h}}');
   });
 
   it('shows a line written as it is, with the names', async () => {

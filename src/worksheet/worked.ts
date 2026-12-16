@@ -77,9 +77,15 @@ function short(latex: string, language: string): [string, boolean] {
 const EURO = '€';
 
 /**
- * The result in `unit` (`kWh`, `MJ`, `km/h`), as the station asks for it; a plain number in percent (`%`),
- * or in euros (`€`) to the cent. Four significant digits, `≈` where that rounds.
+ * The result in `unit` (`kWh`, `MJ`, `km/h`), as the station asks for it, a plain number taken as
+ * in that unit; a plain number in percent (`%`), or in euros (`€`) to the cent. Four significant digits, `≈` where that rounds.
  */
+/** A unit as LaTeX: `kWh`, a unit over another (`km/h`) as a fraction. */
+function unitLatex(unit: string): string {
+  const [top, below] = unit.split('/');
+  return below ? `\\frac{\\mathrm{${top}}}{\\mathrm{${below}}}` : `\\mathrm{${unit}}`;
+}
+
 async function inUnit(calculation: Calculation, unit: string, session: string, language: string): Promise<string> {
   const comma = (digits: string) => (language === 'de' ? digits.replace('.', '{,}') : digits);
   if (unit === '%') {
@@ -91,10 +97,9 @@ async function inUnit(calculation: Calculation, unit: string, session: string, l
     const cents = Number(calculation.value).toFixed(2);
     return `${Number(cents) === Number(calculation.value) ? '=' : '\\approx'} ${comma(cents)}\\,\\text{€}`;
   }
-  // A unit over another, `km/h`, as a fraction.
-  const [top, below] = unit.split('/');
-  const latex = below ? `\\frac{\\mathrm{${top}}}{\\mathrm{${below}}}` : `\\mathrm{${unit}}`;
-  const ratio = await invoke<Calculation>('calc', { request: { latex: `\\frac{${calculation.result}}{1\\,${latex}}`, values: [], sessionId: session } });
+  const latex = unitLatex(unit);
+  // A plain number is already in the unit; a quantity is divided by it.
+  const ratio = calculation.dimension === 'one' ? calculation : await invoke<Calculation>('calc', { request: { latex: `\\frac{${calculation.result}}{1\\,${latex}}`, values: [], sessionId: session } });
   const number = Number(ratio.value);
   const four = Number(number.toPrecision(4));
   return `${four === number ? '=' : '\\approx'} ${comma(String(four))}\\,${latex}`;
@@ -140,7 +145,11 @@ export async function workedOut(working: WorkingStep[], names: Record<string, st
         lines.push({ note: step.note, steps: [], error: message });
         continue;
       }
-      const result: Expected = { result: calculation.result, value: calculation.value, unit: calculation.unit };
+      // A plain number in a unit (worked out from numbers alone, as maths does) is that quantity.
+      const inAUnit = step.unit && step.unit !== '%' && step.unit !== EURO && calculation.dimension === 'one';
+      const result: Expected = inAUnit
+        ? { result: `${calculation.result}\\,${unitLatex(step.unit!)}`, value: calculation.value, unit: step.unit! }
+        : { result: calculation.result, value: calculation.value, unit: calculation.unit };
       const number = Number(calculation.value);
       const four = Number(number.toPrecision(4));
       const finite = Number.isFinite(number) && !calculation.imaginary;
