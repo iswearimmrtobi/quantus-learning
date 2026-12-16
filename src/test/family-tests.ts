@@ -355,6 +355,15 @@ export function sheetChecks(worksheet: Worksheet) {
     }
   });
 
+  it('gives a working to every station worked out by a formula', () => {
+    // A value, a table, a balance and an equation the engine checks against an expected formula.
+    const missing = stations.filter((s) => {
+      const type = s.check?.type;
+      return (type === 'value' || type === 'table' || type === 'balance' || (type === 'equation' && !s.check.rules)) && !s.working?.length;
+    });
+    expect(missing.map((s) => s.id)).toEqual([]);
+  });
+
   const worked = stations.filter((s) => s.working?.length);
   it.skipIf(!worked.length)('works out every working to what its station asks, naming every quantity in it', async () => {
     const elements = figure ? withRightModels(worksheet) : [];
