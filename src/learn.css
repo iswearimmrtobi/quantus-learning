@@ -1518,6 +1518,38 @@ body {
   border-radius: var(--learn-radius);
   overflow-x: auto;
 }
+.learn-card-symbols {
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 0.95em;
+}
+.learn-card-symbols caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 4px;
+}
+.learn-card-symbols th,
+.learn-card-symbols td {
+  padding: 2px 14px 2px 0;
+  text-align: left;
+  font-weight: normal;
+  vertical-align: baseline;
+}
+.learn-card-symbols tr + tr > * {
+  border-top: 1px solid var(--learn-line);
+}
+.learn-card-example {
+  border-left: 3px solid var(--learn-line);
+  padding-left: 12px;
+  margin: 10px 0;
+}
+.learn-card-more {
+  margin-top: 10px;
+}
+.learn-card-more summary {
+  cursor: pointer;
+  font-weight: 700;
+}
 .learn-card-figure {
   display: block;
   max-width: 340px;

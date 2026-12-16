@@ -1,7 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CircuitPicture } from '@quantus/circuit/picture';
-import { Katex } from '@quantus/components/Katex';
-import { Rich } from './Rich';
+import { CardBody } from './CardBody';
 import { useLearnT, useLocalized } from './texts';
 import type { InfoCard } from './worksheet/model';
 
@@ -15,7 +13,7 @@ interface Props {
 
 /**
  * The info cards of a worksheet (design/layout.md § Info cards): the list on the left, the card on
- * the right, stacked on a phone; text, a formula in KaTeX and a small figure.
+ * the right, stacked on a phone; drawn by `CardBody`.
  */
 export function InfoCards({ cards, open, onOpen, onClose }: Props) {
   const t = useLearnT();
@@ -50,19 +48,7 @@ export function InfoCards({ cards, open, onOpen, onClose }: Props) {
         </nav>
         <article>
           <h3>{local(card.title)}</h3>
-          {card.body.map((paragraph, index) => (
-            <p key={index}>
-              <Rich text={local(paragraph)} />
-            </p>
-          ))}
-          {card.formula && (
-            <div className="learn-formula">
-              <Katex latex={card.formula} display />
-            </div>
-          )}
-          {card.figure && (
-            <CircuitPicture className="learn-card-figure" elements={card.figure.elements} frames={card.figure.frames} alt={local(card.title)} />
-          )}
+          <CardBody card={card} />
         </article>
       </div>
     </div>
