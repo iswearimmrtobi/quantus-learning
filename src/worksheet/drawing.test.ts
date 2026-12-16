@@ -10,15 +10,18 @@ import {
   checkJunctions,
   checkLoops,
   checkSigns,
+  checkUnasked,
   cycleArrow,
   cycleLoop,
   cycleSpan,
   EMPTY_DRAWING,
   effectiveDrawing,
+  engineDrawing,
   fittingVoltages,
   shownMarks,
   toggleJunction,
   toLearnerRequest,
+  unaskedDrawing,
   type Drawing,
 } from './drawing';
 
@@ -157,7 +160,7 @@ describe('marks shown', () => {
   const off = { currentArrows: false, voltageArrows: false, loops: false };
 
   it('never shows the engine’s marks for what no station asks, only the learner’s and the sheet’s', () => {
-    const asked = { currents: false, voltages: false, loops: false };
+    const asked = { currents: false, voltages: false, junctions: false, loops: false };
     const shown = shownMarks(effectiveDrawing(own, asked, engine), own, asked, off);
     expect(shown.currents).toEqual(own.currents);
     expect(shown.voltages).toEqual([]);
@@ -165,10 +168,52 @@ describe('marks shown', () => {
   });
 
   it('shows what a station asks as the learner draws it, and leaves the editor’s aids to the editor', () => {
-    const asked = { currents: true, voltages: false, loops: false };
+    const asked = { currents: true, voltages: false, junctions: false, loops: false };
     expect(shownMarks(effectiveDrawing(own, asked, engine), own, asked, off).currents).toEqual(own.currents);
     const on = { currentArrows: true, voltageArrows: true, loops: true };
-    const none = { currents: false, voltages: false, loops: false };
+    const none = { currents: false, voltages: false, junctions: false, loops: false };
     expect(shownMarks(effectiveDrawing(own, none, engine), own, none, on)).toMatchObject({ currents: [], voltages: [], loops: [] });
+  });
+});
+
+describe('marks no station asks for', () => {
+  const none = { currents: false, voltages: false, junctions: false, loops: false };
+  let engine: ReturnType<typeof engineDrawing>;
+  beforeAll(async () => {
+    engine = engineDrawing(await api.solveKirchhoff(toKirchhoffRequest(elements)), elements);
+  });
+  const judge = async (own: Drawing, asked = none) => checkUnasked(own, engine, asked, await learnerOf(unaskedDrawing(own, engine)), elements, 'consumer');
+
+  it('are told only what is wrong, never what is still missing', async () => {
+    expect(await judge({ ...EMPTY_DRAWING, currents: [{ id: 'R1', forward: true }] })).toEqual({ kind: 'right' });
+    expect(await judge({ ...EMPTY_DRAWING, junctions: [{ x: 200, y: 0 }] })).toEqual({ kind: 'right' });
+    expect(await judge({ ...EMPTY_DRAWING, loops: cycleLoop([], faces[0]) })).toEqual({ kind: 'right' });
+  });
+
+  it('name arrows against each other or against the system, junctions that are none and loops that follow', async () => {
+    const one = cycleLoop([], faces[0]);
+    const own: Drawing = {
+      ...EMPTY_DRAWING,
+      currents: [{ id: 'R1', forward: true }, { id: 'V1', forward: false }],
+      voltages: [{ id: 'R1', forward: false }],
+      junctions: [{ x: 0, y: 80 }],
+      loops: [...one, { ...one[0], clockwise: false }],
+    };
+    const verdict = await judge(own);
+    expect(verdict.kind === 'marks' && verdict.problems.map((p) => p.key)).toEqual(['conflict', 'system', 'extraJunction', 'dependent']);
+    expect(verdict.kind === 'marks' && verdict.wrong).toEqual(['current:V1', 'voltage:R1', 'junction:0,80', expect.stringMatching(/^loop:/)]);
+  });
+
+  it('judge voltage arrows without current arrows of the learner’s against the engine’s', async () => {
+    const solved = await api.solveKirchhoff(toKirchhoffRequest(elements));
+    const voltages = fittingVoltages(solved.branches.flatMap((b) => b.members.filter((m) => !m.internal)), elements, 'consumer');
+    expect(await judge({ ...EMPTY_DRAWING, voltages })).toEqual({ kind: 'right' });
+    const turned = voltages.map((v) => (v.id === 'R2' ? { ...v, forward: !v.forward } : v));
+    expect(await judge({ ...EMPTY_DRAWING, voltages: turned })).toEqual({ kind: 'marks', problems: [{ key: 'system' }], wrong: ['voltage:R2'] });
+  });
+
+  it('leave the kinds a station asks for to that station', async () => {
+    const own: Drawing = { ...EMPTY_DRAWING, currents: [{ id: 'R1', forward: true }, { id: 'V1', forward: false }], junctions: [{ x: 0, y: 80 }] };
+    expect(await judge(own, { ...none, currents: true, junctions: true })).toEqual({ kind: 'right' });
   });
 });

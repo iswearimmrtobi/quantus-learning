@@ -89,6 +89,7 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
   const asked: Asked = useStable({
     currents: checks.some((c) => c.type === 'arrows' && c.currents),
     voltages: checks.some((c) => c.type === 'arrows' && c.voltages),
+    junctions: checks.some((c) => c.type === 'junctions'),
     loops: checks.some((c) => c.type === 'loops'),
   });
   // The engine's own marks depend only on the circuit, not on the learner's part of the request.

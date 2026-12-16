@@ -45,6 +45,7 @@ export const EMPTY_DRAWING: Drawing = { currents: [], voltages: [], spans: [], j
 export interface Asked {
   currents: boolean;
   voltages: boolean;
+  junctions: boolean;
   loops: boolean;
 }
 
@@ -261,6 +262,43 @@ export function checkLoops(loops: DrawnLoop[], learner: LearnerResult): Verdict 
     }
   });
   if (!learner.enough && !problems.length) problems.push({ key: 'tooFew', n: learner.needed });
+  return verdictOf(problems, wrong);
+}
+
+/** The problems that say a mark is wrong, not that one is still missing: all a mark no station asks for is told. */
+const WRONG_MARK: ReadonlySet<Problem['key']> = new Set(['notTaken', 'conflict', 'system', 'extraJunction', 'notALoop', 'dependent']);
+
+/** Whether the learner drew marks of a kind no station asks for. */
+export const hasUnasked = (own: Drawing, asked: Asked) =>
+  (!asked.currents && own.currents.length > 0) || (!asked.voltages && own.voltages.length > 0) || (!asked.junctions && own.junctions.length > 0) || (!asked.loops && own.loops.length > 0);
+
+/**
+ * The marks the circuit is solved with to judge the ones no station asks for: the learner's own,
+ * with the engine's current arrows where they drew none, so their voltage arrows have currents to fit.
+ */
+export function unaskedDrawing(own: Drawing, engine: Omit<Drawing, 'spans' | 'junctions'> | null): Drawing {
+  return { ...own, currents: own.currents.length || !engine ? own.currents : engine.currents };
+}
+
+/**
+ * The learner's marks of the kinds no station asks for, judged as their stations would but only
+ * for marks that are wrong, never for what is missing: a tip, so no bad habit sets in. `learner` is
+ * the circuit solved with `unaskedDrawing`; voltage arrows are judged in `system`.
+ */
+export function checkUnasked(own: Drawing, engine: Omit<Drawing, 'spans' | 'junctions'> | null, asked: Asked, learner: LearnerResult, elements: EditorElement[], system: ArrowSystem): Verdict {
+  const drawing = unaskedDrawing(own, engine);
+  const verdicts = [
+    checkArrows({ currents: !asked.currents && own.currents.length > 0, voltages: !asked.voltages && own.voltages.length > 0, system }, drawing, learner, elements),
+    !asked.junctions && own.junctions.length ? checkJunctions(own.junctions, learner) : null,
+    !asked.loops && own.loops.length ? checkLoops(own.loops, learner) : null,
+  ];
+  const problems: Problem[] = [];
+  const wrong: string[] = [];
+  for (const verdict of verdicts) {
+    if (verdict?.kind !== 'marks') continue;
+    for (const problem of verdict.problems) if (WRONG_MARK.has(problem.key) && !problems.some((p) => p.key === problem.key)) problems.push(problem);
+    wrong.push(...verdict.wrong);
+  }
   return verdictOf(problems, wrong);
 }
 
