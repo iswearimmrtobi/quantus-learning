@@ -6,10 +6,10 @@ import type { EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import type { Change, Check, GivenValue, ModelOption, Named, Quantity, ValueCheck } from '@sdk/checks';
 import { turnedElements } from '@sdk/circuit';
-import type { Hint, Station } from '@sdk/model';
+import type { Hint, Station, WorkingStep } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { both, type Localized } from '@sdk/text';
-import { PLACEHOLDER } from '@sdk/values';
+import { engine, PLACEHOLDER, type Amount } from '@sdk/values';
 
 /** A stage of help as written: a formula alike in both languages, a text, or a text with the info card it links. */
 export type HintText = string | Localized | Hint;
@@ -56,7 +56,7 @@ export function tendencyStation(
 }
 
 /** A14: a current worked out (of `part`), given in milliamperes. */
-export const milliamperes = (part: string, after: string[]): Station => ({
+export const milliamperes = (part: string, after: string[], working?: WorkingStep[]): Station => ({
   id: 'milliamperes',
   kind: 'A14',
   title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
@@ -71,7 +71,18 @@ export const milliamperes = (part: string, after: string[]): Station => ({
     { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' },
   ),
   solution: { en: 'Multiply the value in amperes by 1000.', de: 'Multipliziere den Wert in Ampere mit 1000.' },
+  ...(working ? { working } : {}),
 });
+
+/**
+ * A line of a station's working: `quantity` (a key, as `\\sym{key}`) worked out from `formula`
+ * (its right side, the quantities as `\\sym{key}`) with `values`, each an amount or LaTeX the
+ * engine reads; the results of earlier lines need none.
+ */
+export function worked(quantity: string, formula: string, values: Record<string, Amount | string> = {}, more: { note?: Localized; names?: Record<string, string> } = {}): WorkingStep {
+  const read = Object.fromEntries(Object.entries(values).map(([key, value]) => [key, typeof value === 'string' ? value : engine(value)]));
+  return { ...more, quantity, formula, ...(Object.keys(read).length ? { values: read } : {}) };
+}
 
 /** A value the text gives (LaTeX, per language where it has a decimal comma) and its quantity. */
 export interface Given extends Named {
