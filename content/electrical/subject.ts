@@ -80,7 +80,7 @@ const BUILDS_ON: Record<string, string[]> = {
 export const ELECTRICAL = defineSubject({
   id: 'electrical',
   version: '1.0.0',
-  title: { en: 'Electrical engineering', de: 'Elektrotechnik' },
+  title: { en: 'Electrical engineering 1', de: 'Elektrotechnik 1' },
   intro: {
     en: "From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.",
     de: 'Vom Ohmschen Gesetz bis zur Ersatzquelle, an echten Schaltungen. Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine.',
