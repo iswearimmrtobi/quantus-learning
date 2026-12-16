@@ -1,12 +1,12 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import { ladder, part, series } from '@sdk/circuit';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
 import { amperes, drawUntil, engine, ohms, resistor, significant, volts } from '@sdk/values';
 import { both, capital, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
+import type { InfoCard, Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, type Given } from '../common';
 import SCENARIOS, { type Scenario, type Source } from './scenarios';
@@ -274,8 +274,70 @@ function marking(random: Random): Station[] {
   ];
 }
 
+/**
+ * The working of the calculations: the voltage across the load's branch (given, or from both
+ * sources), each source's current from its own loop, the load's; then U, I and P of each resistor
+ * as magnitudes, and both sides of the power balance with the currents out of the plus terminals.
+ */
+export function kirchhoffWorking(drawn: Drawn, terminal: boolean) {
+  const names = {
+    Uq1: 'U_{q1}',
+    Uq2: 'U_{q2}',
+    R1: 'R_1',
+    R2: 'R_2',
+    R3: 'R_3',
+    RC: 'R_{\\mathrm{L}}',
+    Rb: 'R_3 + 2 R_{\\mathrm{L}}',
+    UAB: 'U_{\\mathrm{AB}}',
+    I1: 'I_1',
+    I2: 'I_2',
+    I3: 'I_3',
+    Pgen: '\\sum P_{\\mathrm{gen}}',
+    Pcons: '\\sum P_{\\mathrm{cons}}',
+    ...Object.fromEntries(['1', '2', '3'].flatMap((k) => [[`UR${k}`, `U_{R${k}}`], [`PR${k}`, `P_{R${k}}`]])),
+  };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const given = { Uq1: volts(drawn.u1), R1: ohms(drawn.r1), Uq2: drawn.u2, R2: ohms(drawn.r2), R3: drawn.r3Exact ?? engine(ohms(drawn.r3)) };
+  // With a cable, the load's branch has its two cores too.
+  const load = drawn.cable ? 'Rb' : 'R3';
+  const branch: WorkingStep[] = drawn.cable ? [line('Rb', '\\sym{R3} + 2 \\cdot \\sym{RC}', { R3: given.R3, RC: drawn.cable.exact })] : [];
+  const voltage: WorkingStep[] = terminal
+    ? branch
+    : [
+        ...branch,
+        line('UAB', `\\frac{\\frac{\\sym{Uq1}}{\\sym{R1}} + \\frac{\\sym{Uq2}}{\\sym{R2}}}{\\frac{1}{\\sym{R1}} + \\frac{1}{\\sym{R2}} + \\frac{1}{\\sym{${load}}}}`, { ...given, ...(drawn.cable ? {} : { R3: given.R3 }) }),
+      ];
+  const u = terminal ? { UAB: volts(drawn.u) } : {};
+  /** A source's current out of its plus terminal, signed; or the way it flows, for the table's magnitudes. */
+  const current = (k: '1' | '2', signed: boolean): WorkingStep => {
+    const into = !signed && (k === '1' ? drawn.i1 : drawn.i2) < 0;
+    const formula = into ? `\\frac{\\sym{UAB} - \\sym{Uq${k}}}{\\sym{R${k}}}` : `\\frac{\\sym{Uq${k}} - \\sym{UAB}}{\\sym{R${k}}}`;
+    return line(`I${k}`, formula, { [`Uq${k}`]: given[`Uq${k}`], [`R${k}`]: given[`R${k}`], ...u });
+  };
+  const loadCurrent = line('I3', `\\frac{\\sym{UAB}}{\\sym{${load}}}`, { ...u, ...(drawn.cable ? {} : { R3: given.R3 }) });
+  const resistor = (k: '1' | '2' | '3'): WorkingStep[] => [
+    line(`UR${k}`, `\\sym{R${k}} \\cdot \\sym{I${k}}`, { [`R${k}`]: given[`R${k}`] }),
+    line(`PR${k}`, `\\sym{UR${k}} \\cdot \\sym{I${k}}`),
+  ];
+  return {
+    loadCurrent: [...voltage, loadCurrent],
+    secondCurrent: [...voltage, current('2', true)],
+    firstCurrent: [...voltage, current('1', true)],
+    sourceVoltage: [...voltage, current('1', true), loadCurrent, line('I2', '\\sym{I3} - \\sym{I1}'), line('Uq2', '\\sym{UAB} + \\sym{R2} \\cdot \\sym{I2}', { ...u, R2: given.R2 })],
+    table: [...voltage, current('1', false), current('2', false), loadCurrent, ...resistor('1'), ...resistor('2'), ...resistor('3')],
+    balance: [
+      ...voltage,
+      current('1', true),
+      current('2', true),
+      loadCurrent,
+      line('Pgen', '\\sym{Uq1} \\cdot \\sym{I1} + \\sym{Uq2} \\cdot \\sym{I2}', { Uq1: given.Uq1, Uq2: given.Uq2 }),
+      line('Pcons', `\\sym{R1} \\cdot \\sym{I1}^2 + \\sym{R2} \\cdot \\sym{I2}^2 + \\sym{${load}} \\cdot \\sym{I3}^2`, { R1: given.R1, R2: given.R2, ...(drawn.cable ? {} : { R3: given.R3 }) }),
+    ],
+  };
+}
+
 /** U, I, P of every resistor, then the power balance (A12, A13), once the currents are worked out. */
-function balance(after: string[]): Station[] {
+function balance(after: string[], working: ReturnType<typeof kirchhoffWorking>): Station[] {
   return [
     {
       id: 'table',
@@ -298,6 +360,7 @@ function balance(after: string[]): Station[] {
         { text: both('$U = R I$, $P = U I = R I^2$') },
       ],
       solution: { en: 'Resistor by resistor:', de: 'Widerstand für Widerstand:' },
+      working: working.table,
     },
     {
       id: 'balance',
@@ -316,6 +379,7 @@ function balance(after: string[]): Station[] {
         { text: both('$U_{q1} I_1 + U_{q2} I_2 = P_{R1} + P_{R2} + P_{R3}$') },
       ],
       solution: { en: 'Both sides of the balance:', de: 'Beide Seiten der Bilanz:' },
+      working: working.balance,
     },
   ];
 }
@@ -378,6 +442,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       ];
   const marks = marking(random);
   const plain = writer({ i2: amperes(significant(Math.abs(drawn.i2), 2)) });
+  const working = kirchhoffWorking(drawn, terminal);
 
   const calculations: Station[] = terminal
     ? [
@@ -394,6 +459,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
             both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$, $I_2 = I_3 - I_1$, $U_{q2} = U_{\\mathrm{AB}} + R_2 I_2$'),
           ],
           solution: both('$U_{q2} = U_{\\mathrm{AB}} + R_2 \\left(\\frac{U_{\\mathrm{AB}}}{R_3} - \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}\\right)$'),
+          working: working.sourceVoltage,
         }),
         valueStation({
           id: 'source-current',
@@ -408,6 +474,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
             { text: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$'), card: 'ohm' },
           ],
           solution: both('$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$'),
+          working: working.firstCurrent,
         }),
       ]
     : [
@@ -430,6 +497,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
             en: '$I_3 = \\frac{U}{R_3}$ with $U = \\frac{U_{q1}/R_1 + U_{q2}/R_2}{1/R_1 + 1/R_2 + 1/R_3}$',
             de: '$I_3 = \\frac{U}{R_3}$ mit $U = \\frac{U_{q1}/R_1 + U_{q2}/R_2}{1/R_1 + 1/R_2 + 1/R_3}$',
           },
+          working: working.loadCurrent,
         }),
         valueStation({
           id: 'source-current',
@@ -444,6 +512,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
             { text: both('$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$'), card: 'ohm' },
           ],
           solution: both('$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$'),
+          working: working.secondCurrent,
         }),
       ];
 
@@ -477,7 +546,7 @@ export function kirchhoffSheet(random: Random, given: string, scenario: Scenario
       { title: { en: 'a) Junctions, loops and arrows', de: 'a) Knoten, Maschen und Pfeile' }, task: tasks[0], stations: [givenStation(values), askedStation(asked), ...marks.slice(0, 3)] },
       { title: { en: 'b) The rules', de: 'b) Die Regeln' }, task: tasks[1], stations: marks.slice(3) },
       { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...calculations, ownStation(['loop-signs'])] },
-      { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, task: tasks[3], stations: balance(calculations.map((c) => c.id)) },
+      { title: { en: 'd) Table and power balance', de: 'd) Tabelle und Leistungsbilanz' }, task: tasks[3], stations: balance(calculations.map((c) => c.id), working) },
     ],
     further: [
       {
