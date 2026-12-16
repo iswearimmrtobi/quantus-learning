@@ -1,3 +1,4 @@
+import katex from 'katex';
 import { describe, expect, it } from 'vitest';
 import type { Subject } from '@sdk/subject';
 import { cardsOf, formularyOf } from './formulary';
@@ -16,6 +17,15 @@ function drawn(subject: Subject): Map<string, InfoCard> {
   return cards;
 }
 
+/** Every piece of LaTeX a card holds: its formula, its symbols and units, and the `$…$` of its texts in both languages. */
+const latexOf = (card: InfoCard): string[] => [
+  ...(card.formula ? [card.formula] : []),
+  ...(card.symbols ?? []).flatMap((row) => [row.symbol, ...(row.unit ? [row.unit] : [])]),
+  ...[...card.body, ...(card.more ?? []), ...(card.example ? [card.example] : []), ...(card.symbols ?? []).map((row) => row.name)]
+    .flatMap((text) => Object.values(text))
+    .flatMap((text) => [...text.matchAll(/\$([^$]+)\$/g)].map((m) => m[1])),
+];
+
 describe.each(SUBJECTS.map((subject) => [subject.id, subject] as const))('the Formelsammlung of %s', (_, subject) => {
   const index = subject.cards ?? [];
   const cards = drawn(subject);
@@ -32,6 +42,11 @@ describe.each(SUBJECTS.map((subject) => [subject.id, subject] as const))('the Fo
     const ids = index.map((card) => card.id);
     expect(new Set(ids).size, 'a card id twice').toBe(ids.length);
     for (const id of ids) expect(cards.has(id), `${id} is linked from no lesson`).toBe(true);
+  });
+
+  it('writes LaTeX KaTeX reads in every card', () => {
+    for (const card of index)
+      for (const latex of latexOf(card)) expect(() => katex.renderToString(latex.replace(/\\sym\{\w+\}/g, 'x'), { throwOnError: true }), `${card.id}: ${latex}`).not.toThrow();
   });
 
   it('lists every indexed card in one chapter, with the lessons that link it', () => {

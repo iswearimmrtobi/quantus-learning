@@ -357,7 +357,7 @@ export function sheetChecks(worksheet: Worksheet) {
     // Every text is in the lesson's languages: src/test/languages.test.ts.
     const prose = textsIn(worksheet).flatMap((t) => Object.values(t));
     // LaTeX that kept its backslashes: no `cdot` for `\\cdot`, no form feed for `\\f`, `$` in pairs.
-    const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
+    const maths = [...worksheet.cards.flatMap((c) => [...(c.formula ? [c.formula] : []), ...(c.symbols ?? []).flatMap((row) => [row.symbol, ...(row.unit ? [row.unit] : [])])]), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
     for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
     for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg|sym)\b/);
     for (const text of prose) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
