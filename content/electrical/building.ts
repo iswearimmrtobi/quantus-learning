@@ -1,6 +1,6 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Both } from '@sdk/text';
-import type { ChoiceOption, Hint, Plot, Requirement, Slider, Station, ValueCheck } from '@sdk/model';
+import type { ChoiceOption, Hint, Plot, Requirement, Slider, Station, ValueCheck, WorkingStep } from '@sdk/model';
 
 /** What the stations that work with the circuit (A15, A19) share across the families. */
 
@@ -62,6 +62,8 @@ interface Explore {
   /** What is asked once the learner has explored: a value read off. */
   check: ValueCheck;
   placeholder?: string;
+  /** How the value is worked out instead of read off. */
+  working?: WorkingStep[];
   hints: [Hint, Hint, Hint];
   solution: Both;
   cards?: string[];
