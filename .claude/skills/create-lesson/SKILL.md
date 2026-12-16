@@ -66,7 +66,9 @@ Then:
      `{ type: 'equation', expected, solvedFor? }`. Concepts: `choice`, with a `why` on every
      wrong option.
    - Every station: three hints (prompt → hint → approach), a solution, and info cards where a
-     new idea comes up (in the pack's `cards.ts`, listed in the sheet's `cards`).
+     new idea comes up (in the pack's `cards.ts`, listed in the sheet's `cards`). A new card also
+     goes into the subject's `cards` (the Formelsammlung's index), with `symbols` for its formula,
+     and `more` or an `example` where the topic deserves it; check every number of the example.
    - Every level: a station only for some levels takes `levels`. Look at the levels as the
      subject names them (`subject.levels`).
    - `summary` is at most 100 characters. Variants of Gegeben (`GIVEN`) are named in plain text,

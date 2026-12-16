@@ -126,7 +126,11 @@ After M11; each topic needs Quantus first. Lessons follow the family checklist.
 
 Alongside the rest; finished last.
 
-- [ ] 13.1 Info cards: the card index complete, every card linked from somewhere
+- [ ] 13.1 Formelsammlung (the page, the index and its test: done): every card says enough
+  - [ ] Electrical: symbols for the circuit, cost, fuse, RCD, temperature, arrows, efficiency and
+        superposition cards, with an example where it helps
+  - [ ] Maths: symbols, more and examples for its four cards
+  - [ ] Digital: symbols, more and examples for its 31 cards
 - [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
 - [ ] 13.3 Phone (the worksheet on a phone, pinch-zoom, A15 and A27 on tablets: done)
   - [ ] Tapping stations checked on real phones

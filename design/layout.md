@@ -208,7 +208,18 @@ As in the example:
 
 An overlay with the card list on the left and the card on the right (stacked on a phone):
 text, a small figure (drawn by the Quantus editor), formulas in KaTeX. Linked from hints and
-station texts ("Infokarte: Maschenregel").
+station texts ("Infokarte: Maschenregel"). A card may name its formula's symbols (a small table),
+say more and work an example; on a sheet those two fold under "Mehr dazu".
+
+## Formelsammlung
+
+`#/<subject>/formulas`, linked from the subject's page (on the map beside the Einführung, in the
+list under the intro), from the subject menu and from every card ("In der Formelsammlung",
+`?card=<id>` scrolls to it and marks it): all the subject's cards, each whole, in chapters, one
+per milestone (a card in the first milestone with a family that links it; the rest under
+"Weiteres"), and under each card the lessons that practise it. The chapters on the left, sticky;
+a search over titles, texts and symbols; "Drucken" prints the cards in two columns without the
+app's bar.
 
 ## Protokoll
 

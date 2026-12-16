@@ -99,7 +99,13 @@ sheet (`Sheet` in `sdk/model.ts`):
 - `scenario`: the task card, the text a learner would get on paper. Values are LaTeX in `$…$`.
 - `parts`: a), b), c), each with a `title`, its sub-task `task` and its `stations`.
 - `further`: Weiterdenken, variations after the parts (A22).
-- `cards`: the info cards that hints and questions link by id.
+- `cards`: the info cards that hints and questions link by id. A card is an exported constant
+  (in the pack's `cards.ts` when several lessons share it) and is listed once in the subject's
+  `cards`, the index the Formelsammlung (`#/<subject>/formulas`) shows; `src/formulary.test.ts`
+  fails for a card a lesson links that the index lacks, or one no lesson links. Besides `body`,
+  `formula` and `figure` a card may give `symbols` (each symbol of the formula with its name and
+  unit), `more` (paragraphs the Formelsammlung shows and a sheet folds under "Mehr dazu") and an
+  `example` worked through with numbers. Ids are unique within a subject.
 - `figure`: a circuit figure (`{ kind: 'circuit', … }`), or none. A sheet without a figure shows
   only the task card, and works on every level.
 
@@ -316,6 +322,8 @@ Before a lesson is merged:
       family it builds on (`buildsOn`), not a detour inside it.
 - [ ] **No missing fundamentals.** Every idea a station asks for has been taught by this lesson
       or one it builds on, with an info card where it is new.
+- [ ] **Cards for the Formelsammlung.** A new card is in the subject's `cards`; a card with a
+      formula names its symbols and units, and a central one has an example that works out.
 - [ ] **Realistic scenarios.** The values are what real devices have, and the results are sensible.
 - [ ] **Hints in three stages**: a prompt that makes the learner think, a hint, then the
       approach. No hint gives the answer before the approach does. No placeholder gives it away.

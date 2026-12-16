@@ -43,7 +43,8 @@ with `makeSheet(LESSON, seed, given)` and read them. For each:
   - The approach shows the way.
   - None gives the result early.
   - A placeholder never shows the answer.
-  - Info cards cover every new idea.
+  - Info cards cover every new idea, are in the subject's `cards` (the Formelsammlung), name
+    the symbols of their formula, and any worked example in them is right.
 - **Concept questions**: one right answer, unless several may be chosen. Every wrong option
   explains the misconception behind it, not "wrong".
 - **Levels**:
