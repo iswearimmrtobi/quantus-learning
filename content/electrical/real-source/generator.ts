@@ -1,12 +1,12 @@
 import { frameLayouts } from '@quantus/schematic/frames';
-import { modelChoice, valueStation } from '@sdk/builders';
+import { modelChoice, valueStation, worked } from '@sdk/builders';
 import { FRAME_KIT, loop, part, series, wireFor, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawn, label } from '@sdk/scenarios';
 import { amperes, drawUntil, engine, isNice, ohms, significant, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, ModelOption, Named, Station, Variant, Sheet } from '@sdk/model';
+import type { InfoCard, ModelOption, Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import SCENARIOS, { type Scenario } from './scenarios';
@@ -437,11 +437,49 @@ const ASKED: Record<string, Named[]> = {
 };
 
 /** The calculations come after what is asked is named (A28, from level 2). */
+/**
+ * The working of the real source: the inner resistance and the load as the variant gives them or
+ * works them out, the current, the terminal voltage, the load's power; short circuit, a second
+ * battery and the efficiency.
+ */
+export function realWorking(v: Values, given: string) {
+  const names = { Uq: 'U_q', Ri: 'R_i', RL: 'R_L', I: 'I', Ukl: 'U_{\\mathrm{Kl}}', Ik: 'I_k', PL: 'P_L', Ui: 'U_i', In: "I'", eta: '\\eta' };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const [uq, ri, rl, i, ukl, ik] = [volts(v.uq), ohms(v.ri), ohms(v.rl), amperes(v.i), volts(v.ukl), amperes(v.ik)];
+  const terminal = given === 'terminal';
+  const inner: WorkingStep[] =
+    given === 'short' ? [line('Ri', '\\frac{\\sym{Uq}}{\\sym{Ik}}', { Uq: uq, Ik: ik })] : terminal ? [line('Ri', '\\frac{\\sym{Uq} - \\sym{Ukl}}{\\sym{I}}', { Uq: uq, Ukl: ukl, I: i })] : [];
+  const riValue = inner.length ? {} : { Ri: ri };
+  const load: WorkingStep[] = terminal ? [line('RL', '\\frac{\\sym{Ukl}}{\\sym{I}}', { Ukl: ukl, I: i })] : [];
+  const rlValue = terminal ? {} : { RL: rl };
+  const current: WorkingStep[] = [...inner, line('I', '\\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}', { Uq: uq, ...riValue, ...rlValue })];
+  const atTerminals = [...current, line('Ukl', '\\sym{RL} \\cdot \\sym{I}', rlValue)];
+  const twice = (k: string) => `2 \\cdot \\sym{${k}}`;
+  return {
+    current,
+    terminal: atTerminals,
+    inner,
+    drop: [line('Ui', '\\sym{Uq} - \\sym{Ukl}', { Uq: uq, Ukl: ukl })],
+    load,
+    power: [...atTerminals, line('PL', '\\sym{Ukl} \\cdot \\sym{I}')],
+    short: [...inner, line('Ik', '\\frac{\\sym{Uq}}{\\sym{Ri}}', { Uq: uq, ...riValue })],
+    pair: (inSeries: boolean): WorkingStep[] => [
+      ...inner,
+      ...load,
+      inSeries
+        ? line('In', `\\frac{${twice('Uq')}}{${twice('Ri')} + \\sym{RL}}`, { Uq: uq, ...riValue, ...rlValue })
+        : line('In', '\\frac{\\sym{Uq}}{\\frac{\\sym{Ri}}{2} + \\sym{RL}}', { Uq: uq, ...riValue, ...rlValue }),
+    ],
+    efficiency: [...inner, ...load, worked('eta', '\\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}', { ...riValue, ...rlValue }, { names, unit: '%' })],
+  };
+}
+
 const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, after: [...(first.after ?? []), 'asked'] }, ...rest];
 
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
-function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
+function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>, values: Values): Station[] {
   const { en, de } = namesOf(scenario);
+  const working = realWorking(values, given);
   const current = (after: string): Station => (valueStation({
     id: 'current',
     title: { en: 'Current $\\sym{I}$', de: 'Strom $\\sym{I}$' },
@@ -460,6 +498,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
     ),
+    working: working.current,
   }));
   const terminal = valueStation({
     id: 'terminal-voltage',
@@ -477,6 +516,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, or $\\sym{RL} \\cdot \\sym{I}$.`,
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, oder $\\sym{RL} \\cdot \\sym{I}$.`,
     ),
+    working: working.terminal,
   });
   const inner = (after: string, fromShort: boolean): Station => (valueStation({
     id: 'inner',
@@ -505,6 +545,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
         ),
+        working: working.inner,
   }));
 
   if (given === 'terminal')
@@ -525,6 +566,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
         ),
+        working: working.drop,
       }),
       inner('drop', false),
       valueStation({
@@ -543,6 +585,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
         ),
+        working: working.load,
       }),
     ];
   if (given === 'short') return [inner('loop-signs', true), current('inner'), terminal];
@@ -562,6 +605,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
         { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' },
       ],
       solution: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$' },
+      working: working.power,
     }),
   ];
 }
@@ -569,6 +613,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
 /** Weiterdenken: short circuit, a cold battery, a second battery, load matching, efficiency. */
 function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
   const { en, de } = namesOf(scenario);
+  const working = realWorking(values, given);
   const stations: Station[] = [];
   // Where the datasheet gives the short-circuit current, asking for it again says nothing new.
   if (given !== 'short')
@@ -592,6 +637,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
         en: 'Only $\\sym{Ri}$ limits it: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, many times the current with the load.',
         de: 'Nur $\\sym{Ri}$ begrenzt ihn: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, ein Vielfaches des Stroms mit Last.',
       },
+      working: working.short,
     }));
   stations.push({
     id: 'cold',
@@ -672,6 +718,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
           (v) => `The same voltage behind half the inner resistance: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; a little more than before.`,
           (v) => `Dieselbe Spannung hinter halbem Innenwiderstand: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; etwas mehr als vorher.`,
         ),
+        working: working.pair(inSeries),
   }));
   stations.push({
     id: 'matching',
@@ -744,6 +791,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
     ),
+    working: working.efficiency,
   }));
   return stations;
 }
@@ -833,7 +881,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
         ],
       },
       { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, task: tasks[1], stations: arrowsAndLoop(scenario) },
-      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...afterAsked(calculations(given, scenario, say)), ownStation(['model'])] },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...afterAsked(calculations(given, scenario, say, values)), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,
