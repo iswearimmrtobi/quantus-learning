@@ -270,4 +270,17 @@ export interface InfoCard {
   /** A formula shown on its own line, LaTeX. */
   formula?: string;
   figure?: { elements: EditorElement[]; frames?: Frame[] };
+  /** What the formula's symbols stand for: the symbol in LaTeX, its name and its unit (LaTeX). */
+  symbols?: CardSymbol[];
+  /** Further paragraphs: a derivation, typical values, pitfalls; in the Formelsammlung, folded on a sheet. */
+  more?: Localized[];
+  /** One worked example. */
+  example?: Localized;
+}
+
+/** A row of an info card's legend, e.g. `U`, "Spannung", `\mathrm{V}`. */
+export interface CardSymbol {
+  symbol: string;
+  name: Localized;
+  unit?: string;
 }
