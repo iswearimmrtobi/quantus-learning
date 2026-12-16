@@ -1,0 +1,56 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { invoke } from '@tauri-apps/api/core';
+import { loadEngineForTests } from '../test/engine';
+import { workedOut } from './worked';
+
+beforeAll(loadEngineForTests);
+
+describe('the working of a station', () => {
+  it('writes the formula, the values put in and the result as equations of the quantity', async () => {
+    const [line] = await workedOut([{ quantity: 'r', formula: '\\frac{\\sym{u}}{\\sym{i}}', values: { u: '12\\,\\mathrm{V}', i: '0.5\\,\\mathrm{A}' } }], { r: 'R', u: 'U', i: 'I' }, 'en');
+    expect(line!.error).toBeUndefined();
+    const latex = line!.steps.map((s) => s.latex.replace(/\s/g, ''));
+    expect(latex[0]).toBe('{R}=\\frac{{U}}{{I}}');
+    expect(line!.steps.map((s) => s.kind)).toContain('substituted');
+    expect(latex.at(-1)).toBe('{R}=24\\,\\mathrm{\\Omega}');
+    expect(line!.result?.unit).toBe('Ω');
+  });
+
+  it('puts a result into the lines after it, rounded, and says ≈ where it rounds', async () => {
+    const lines = await workedOut(
+      [
+        { quantity: 'total', formula: '\\sym{a} + \\sym{b}', values: { a: '1\\,\\mathrm{k\\Omega}', b: '2\\,\\mathrm{k\\Omega}' }, names: { total: 'R_{\\mathrm{ges}}' } },
+        { quantity: 'i', formula: '\\frac{\\sym{u}}{\\sym{total}}', values: { u: '10\\,\\mathrm{V}' } },
+      ],
+      { a: 'R_1', b: 'R_2', u: 'U', i: 'I' },
+      'de',
+    );
+    expect(lines.map((l) => l.error)).toEqual([undefined, undefined]);
+    expect(lines[1]!.steps[0]!.latex).toContain('{R_{\\mathrm{ges}}}');
+    expect(lines[1]!.steps.at(-1)!.latex).toMatch(/^\{I\} \\approx 3\{,\}333\\,\\mathrm\{mA\}$/);
+    expect(Number(lines[1]!.result?.value)).toBeCloseTo(1 / 300, 6);
+  });
+
+  it('shows a line written as it is, with the names', async () => {
+    const [line] = await workedOut([{ line: '\\sym{u} = \\sym{r} \\cdot \\sym{i}' }], { u: 'U_q' }, 'en');
+    expect(line!.steps).toEqual([{ kind: 'line', latex: '{U_q} = {r} \\cdot {i}' }]);
+  });
+
+  it('says which value is missing, and what the engine could not read', async () => {
+    const [missing, unreadable] = await workedOut(
+      [
+        { quantity: 'p', formula: '\\sym{u} \\cdot \\sym{i}', values: { u: '1\\,\\mathrm{V}' } },
+        { quantity: 'q', formula: '\\frac{\\sym{u}}{', values: { u: '1\\,\\mathrm{V}' } },
+      ],
+      {},
+      'en',
+    );
+    expect(missing!.error).toMatch(/i/);
+    expect(unreadable!.error).toBeTruthy();
+  });
+
+  it('leaves the learner’s session without its values', async () => {
+    await workedOut([{ quantity: 'p', formula: '\\sym{u}', values: { u: '1\\,\\mathrm{V}' } }], {}, 'en');
+    await expect(invoke('calc', { request: { latex: '\\xi_{1}', values: [] } })).rejects.toBeTruthy();
+  });
+});

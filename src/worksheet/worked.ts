@@ -1,0 +1,118 @@
+import { invoke } from '@tauri-apps/api/core';
+import type { Calculation, StepKind } from '@quantus/api';
+import { normalized, type Expected } from '../kinds/core/numbers';
+import type { Localized } from '../texts';
+import type { Station, WorkingStep } from './model';
+import { withNames } from './names';
+
+/**
+ * A station's Lösungsweg ("Show working"): its `working` worked out by the engine line by line,
+ * the symbolic form, the values put in and the result, each as an equation of the quantity.
+ */
+
+/** One step of a line, LaTeX, with what the engine says it does. */
+export interface WorkedStep {
+  kind: StepKind | 'line';
+  latex: string;
+  explanation?: string;
+}
+
+/** A line of the working as shown: its note, its steps, and for a line worked out its exact result. */
+export interface WorkedLine {
+  note?: Localized;
+  steps: WorkedStep[];
+  result?: Expected;
+  /** Why the engine could not work it out. */
+  error?: string;
+}
+
+/** Whether the station has a working to show. */
+export const hasWorking = (station: Station) => !!station.working?.length;
+
+const SYM = /\\sym\{(\w+)\}/g;
+
+/** The keys `\sym{…}` names in `latex`, each once, in order. */
+const keysOf = (latex: string) => [...new Set([...latex.matchAll(SYM)].map((m) => m[1]!))];
+
+/** The placeholder a quantity goes to the engine under: Quantus reads `\xi_{n}` as a plain letter, never a unit. */
+const placeholder = (index: number) => `\\xi_{${index + 1}}`;
+
+/** The units a prefix is put in front of, so 0,003333 A shows as 3,333 mA. */
+const PREFIXED = new Set(['Ω', 'V', 'A', 'W']);
+const PREFIXES: [number, string][] = [
+  [1e6, 'M'],
+  [1e3, 'k'],
+  [1, ''],
+  [1e-3, 'm'],
+  [1e-6, '\\mu '],
+];
+
+/** A result as the working ends with it: four significant digits, with a prefix, the decimal comma in German. */
+function shownValue(value: number, unit: string, unitLatex: string, language: string): string {
+  let [number, prefix] = [value, ''];
+  if (PREFIXED.has(unit) && value !== 0) {
+    const [factor, p] = PREFIXES.find(([f]) => Math.abs(value) >= f * 0.9999995) ?? PREFIXES[PREFIXES.length - 1]!;
+    [number, prefix] = [Number((value / factor).toPrecision(4)), p];
+  }
+  const digits = language === 'de' ? String(number).replace('.', '{,}') : String(number);
+  const unitPart = prefix ? `\\mathrm{${prefix}${unit === 'Ω' ? '\\Omega' : unit}}` : unitLatex;
+  return unitPart ? `${digits}\\,${unitPart}` : digits;
+}
+
+let sessions = 0;
+
+/**
+ * `working` worked out, for a sheet whose quantities have `names` (the learner's and the
+ * figure's, by key). The engine runs it in a session of its own, deleted afterwards, so neither
+ * the learner's session nor the checks see its values. A line that fails says why, and the lines
+ * after it that need its result fail too.
+ */
+export async function workedOut(working: WorkingStep[], names: Record<string, string>, language: string): Promise<WorkedLine[]> {
+  // The sheet's names first, then the names the working gives, then the key itself.
+  const named: Record<string, string> = { ...Object.assign({}, ...working.map((step) => step.names ?? {})), ...names };
+  const nameOf = (key: string) => named[key] ?? key;
+  const session = `working-${++sessions}`;
+  /** The results so far, rounded as a learner writes them down, by key. */
+  const carried: Record<string, string> = {};
+  const lines: WorkedLine[] = [];
+  try {
+    for (const step of working) {
+      if (step.line !== undefined) {
+        lines.push({ note: step.note, steps: [{ kind: 'line', latex: withNames(step.line, named) }] });
+        continue;
+      }
+      const keys = keysOf(step.formula);
+      const left = `{${nameOf(step.quantity)}}`;
+      const missing = keys.find((key) => step.values?.[key] === undefined && carried[key] === undefined);
+      if (missing) {
+        lines.push({ note: step.note, steps: [], error: `No value for ${missing}.` });
+        continue;
+      }
+      const latex = step.formula.replace(SYM, (_, key: string) => placeholder(keys.indexOf(key)));
+      const values = keys.map((key, index) => ({ key: `\\xi_${index + 1}`, latex: step.values?.[key] ?? carried[key]! }));
+      let calculation: Calculation;
+      try {
+        calculation = await invoke<Calculation>('calc', { request: { latex, values, sessionId: session } });
+      } catch (failure) {
+        const message = typeof failure === 'object' && failure !== null && 'error' in failure ? String((failure as { error: unknown }).error) : String(failure);
+        lines.push({ note: step.note, steps: [], error: message });
+        continue;
+      }
+      const result: Expected = { result: calculation.result, value: calculation.value, unit: calculation.unit };
+      const number = Number(calculation.value);
+      const four = Number(number.toPrecision(4));
+      const finite = Number.isFinite(number) && !calculation.imaginary;
+      carried[step.quantity] = finite ? `${normalized(String(four))}${calculation.unitLatex ? `\\,${calculation.unitLatex}` : ''}` : calculation.result;
+      // The placeholders back as the names; the result rounded, `≈` where that changes it.
+      const back = (text: string) => text.replace(/\\xi_\{(\d+)\}/g, (_, n: string) => `{${nameOf(keys[Number(n) - 1]!)}}`);
+      const end = finite ? `${four === number ? '=' : '\\approx'} ${shownValue(four, calculation.unit, calculation.unitLatex, language)}` : `= ${calculation.result}`;
+      const steps: WorkedStep[] = calculation.steps.map((s) =>
+        s.kind === 'result' ? { kind: s.kind, latex: `${left} ${end}` } : { kind: s.kind, latex: `${left} = ${back(s.latex)}`, ...(s.explanation ? { explanation: s.explanation } : {}) },
+      );
+      lines.push({ note: step.note, steps, result });
+    }
+  } finally {
+    await invoke('delete_session', { id: session }).catch(() => undefined);
+  }
+  return lines;
+}

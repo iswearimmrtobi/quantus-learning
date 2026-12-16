@@ -222,6 +222,36 @@ export interface Hint {
   card?: string;
 }
 
+/**
+ * One line of a Lösungsweg ("Show working"). A line worked out (`formula`) is calculated by the
+ * engine, the symbolic form first, then the values put in, then the result: the result becomes the
+ * value of `quantity` in the lines after it. A line written (`line`) is shown as it is, as a step
+ * of rearranging. `\sym{key}` in either is the quantity's name as the sheet has it.
+ */
+export type WorkingStep =
+  | {
+      /** What the line works out, above it. */
+      note?: Localized;
+      /** The quantity it works out, by key: `\sym{key}` in later lines takes its result. */
+      quantity: string;
+      /** The right side of its equation, LaTeX, its quantities as `\sym{key}`. */
+      formula: string;
+      /** The values put in, by key, LaTeX with units; the results of earlier lines need none. */
+      values?: Record<string, string>;
+      /** The names of quantities the sheet does not name, LaTeX by key; else the key is the name. */
+      names?: Record<string, string>;
+      line?: never;
+    }
+  | {
+      note?: Localized;
+      /** An equation as written, LaTeX, its quantities as `\sym{key}`. */
+      line: string;
+      names?: Record<string, string>;
+      quantity?: never;
+      formula?: never;
+      values?: never;
+    };
+
 /** One interaction of a worksheet, as a card with its number, title, question and check. */
 export interface Station {
   /** Unique in the worksheet; locks and the Protokoll refer to it. */
@@ -234,6 +264,8 @@ export interface Station {
   hints: [Hint, Hint, Hint];
   /** How the solution is reached; the value itself comes from the engine. */
   solution: Localized;
+  /** The Lösungsweg, line by line, shown on "Show working" once the station is solved or its solution seen. */
+  working?: WorkingStep[];
   /** Info cards the question links. */
   cards?: string[];
   /** The stations it builds on, by id: it is locked until they are done. */
