@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Kirchhoff, LearnerRequest } from '@quantus/api';
-import { GRID, junctionPoint, terminals, type EditorElement, type Point } from '@quantus/circuit/model';
+import { api, type Kirchhoff, type LearnerRequest } from '@quantus/api';
+import { GRID, junctionPoint, terminals, toKirchhoffRequest, type EditorElement, type Point } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
 import type { Aids } from '../../settings';
 import {
+  checkUnasked,
   EMPTY_DRAWING,
   effectiveDrawing,
+  hasUnasked,
+  unaskedDrawing,
   engineDrawing,
   shownMarks,
   toLearnerRequest,
   fittingVoltages,
   type Asked,
   type Drawing,
+  type Problem,
 } from '../../worksheet/drawing';
 import { LOOP_R } from '@quantus/components/KirchhoffOverlay';
 import { layMarks } from './LearnerMarks';
 import { applyStroke, marksAlong, markAt, withoutMarks, type Tool } from '../../worksheet/gestures';
-import type { Check, Station, Worksheet } from '../../worksheet/model';
+import type { ArrowSystem, Check, Station, Worksheet } from '../../worksheet/model';
 
 export type { Tool } from '../../worksheet/gestures';
 
@@ -58,6 +62,21 @@ export function frameSpan(frame: Frame, elements: EditorElement[]): { from: Poin
   const [a, b] = frame.terminals.map((t) => t.name);
   return { from: points[0], to: points[1], name: a && b ? `U_{\\mathrm{${a}${b}}}` : `U_{\\mathrm{${frame.label}}}` };
 }
+
+/** The reference system of the sheet's arrow stations, on any level; else the consumer system. */
+function systemOf(worksheet: Worksheet): ArrowSystem {
+  const all = [...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further];
+  for (const s of all) if (s.check.type === 'arrows') return s.check.system;
+  return 'consumer';
+}
+
+/** What is wrong in the learner's marks of kinds no station asks for: the problems, and the marks (by `markKey`). */
+export interface Advice {
+  problems: Problem[];
+  wrong: ReadonlySet<string>;
+}
+
+const NO_ADVICE: Advice = { problems: [], wrong: new Set() };
 
 interface Options {
   worksheet: Worksheet;
@@ -109,6 +128,31 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     loops: aids.loops && !own.loops.length,
   });
   const drawn = useStable<Drawing>(shownMarks(drawing, own, asked, figureAids));
+
+  // The marks of kinds no station asks for are judged as they are drawn, for what is wrong in them
+  // only: a tip that does not count for the task.
+  const [advice, setAdvice] = useState<Advice>(NO_ADVICE);
+  const system = useMemo(() => systemOf(worksheet), [worksheet]);
+  const solved = solution !== null;
+  useEffect(() => {
+    if (!solved || !hasUnasked(own, asked)) return setAdvice(NO_ADVICE);
+    let current = true;
+    const timer = window.setTimeout(() => {
+      const judged = unaskedDrawing(own, engine);
+      api.solveKirchhoff({ ...toKirchhoffRequest(elements), learner: toLearnerRequest(judged, elements) }).then(
+        (result) => {
+          if (!current) return;
+          const verdict = result.learner ? checkUnasked(own, engine, asked, result.learner, elements, system) : null;
+          setAdvice(verdict?.kind === 'marks' ? { problems: verdict.problems, wrong: new Set(verdict.wrong) } : NO_ADVICE);
+        },
+        () => current && setAdvice(NO_ADVICE),
+      );
+    }, 150);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+    };
+  }, [own, asked, engine, elements, system, solved]);
 
   /** A change to the learner's marks; the marks it touches (`keys`) are no longer shown wrong. */
   const edit = useCallback((keys: string | string[], change: (d: Drawing) => Drawing) => {
@@ -189,5 +233,5 @@ export function useFigureMarks({ worksheet, stations, active, aids, solution, el
     setWrong(new Set());
   };
 
-  return { own, drawing, drawn, aids: figureAids, learner, taps, tools, strokeOn, wrong, setWrong, tool: chosen, setTool, onStroke, showSolution };
+  return { own, drawing, drawn, aids: figureAids, learner, taps, tools, strokeOn, wrong, setWrong, advice, tool: chosen, setTool, onStroke, showSolution };
 }
