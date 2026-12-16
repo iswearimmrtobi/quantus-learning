@@ -2454,6 +2454,7 @@ body {
 }
 /* Both compact: they are for the teacher and the tester, not the learner. */
 .learn-row:is(.learn-tools, .learn-test) {
+  align-items: center;
   gap: 6px;
   padding: 6px 8px;
   font-size: 0.8em;
@@ -2462,6 +2463,21 @@ body {
 .learn-app button.learn-test {
   min-height: 28px;
   padding: 1px 8px;
+}
+/* A link among them (the seed gallery) looks like their buttons. */
+.learn-app :is(.learn-tools, .learn-test) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 1px 8px;
+  border: 1px solid var(--learn-line);
+  border-radius: var(--learn-radius);
+  background: var(--learn-paper);
+  color: var(--learn-ink);
+  text-decoration: none;
+}
+.learn-app :is(.learn-tools, .learn-test) a:hover {
+  border-color: var(--learn-ink);
 }
 
 /* "Show me how": the clips of a station, under its help buttons. */
