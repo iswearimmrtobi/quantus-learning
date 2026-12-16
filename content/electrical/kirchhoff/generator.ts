@@ -534,24 +534,26 @@ const JUNCTION: EditorElement[] = [
   { id: 'W6', kind: 'wire', x: 140, y: 200, x2: 240, y2: 200, rotation: 0 },
 ];
 
+export const JUNCTION_CARD: InfoCard = {
+  id: 'junction',
+  title: { en: 'Junction rule', de: 'Knotenregel' },
+  body: [
+    {
+      en: 'At every junction, the currents flowing in add up to the currents flowing out: no charge is lost or piles up. Counting the ones flowing in $+$ and the ones flowing out $-$, the sum is zero.',
+      de: 'An jedem Knoten ist die Summe der zufließenden Ströme gleich der Summe der abfließenden: Ladung geht nicht verloren und staut sich nicht. Zählt man zufließende $+$ und abfließende $-$, ist die Summe null.',
+    },
+    {
+      en: 'With $k$ junctions, $k - 1$ rules are independent: the last follows from the others.',
+      de: 'Bei $k$ Knoten sind $k - 1$ Regeln unabhängig: Die letzte folgt aus den anderen.',
+    },
+  ],
+  formula: '\\sum I_\\text{in} = \\sum I_\\text{out}',
+  figure: { elements: JUNCTION },
+};
+
 export const CARDS: InfoCard[] = [
   QUANTITIES,
-  {
-    id: 'junction',
-    title: { en: 'Junction rule', de: 'Knotenregel' },
-    body: [
-      {
-        en: 'At every junction, the currents flowing in add up to the currents flowing out: no charge is lost or piles up. Counting the ones flowing in $+$ and the ones flowing out $-$, the sum is zero.',
-        de: 'An jedem Knoten ist die Summe der zufließenden Ströme gleich der Summe der abfließenden: Ladung geht nicht verloren und staut sich nicht. Zählt man zufließende $+$ und abfließende $-$, ist die Summe null.',
-      },
-      {
-        en: 'With $k$ junctions, $k - 1$ rules are independent: the last follows from the others.',
-        de: 'Bei $k$ Knoten sind $k - 1$ Regeln unabhängig: Die letzte folgt aus den anderen.',
-      },
-    ],
-    formula: '\\sum I_\\text{in} = \\sum I_\\text{out}',
-    figure: { elements: JUNCTION },
-  },
+  JUNCTION_CARD,
   LOOP_CARD,
   ARROWS_CARD,
   OHM,

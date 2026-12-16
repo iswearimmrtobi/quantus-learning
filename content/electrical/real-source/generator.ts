@@ -90,8 +90,8 @@ function circuitOf(values: Values) {
 /** A battery of 12 V with 50 mΩ inside, feeding 2 Ω, for the cards. */
 const EXAMPLE = circuitOf({ uq: 12, ri: 0.05, rl: 2, i: 0, ukl: 0, ik: 0 }).elements;
 
-/** The info cards: the real source, open circuit and short circuit, power; and Ohm's law. */
-export const CARDS: InfoCard[] = [
+/** Its own info cards: the real source, open circuit and short circuit, power and efficiency. */
+export const SOURCE_CARDS: InfoCard[] = [
   {
     id: 'real-source',
     title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
@@ -128,7 +128,7 @@ export const CARDS: InfoCard[] = [
     formula: 'I_k = \\frac{U_q}{R_i} \\qquad R_i = \\frac{U_q}{I_k} = \\frac{U_0 - U_{\\mathrm{Kl}}}{I}',
   },
   {
-    id: 'power',
+    id: 'efficiency',
     title: { en: 'Power and efficiency', de: 'Leistung und Wirkungsgrad' },
     body: [
       {
@@ -142,11 +142,10 @@ export const CARDS: InfoCard[] = [
     ],
     formula: '\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}',
   },
-  LOOP_CARD,
-  ARROWS_CARD,
-  OHM,
-  QUANTITIES,
 ];
+
+/** The info cards of its sheet: its own, then the loop, arrows, Ohm's law and the quantities. */
+export const CARDS: InfoCard[] = [...SOURCE_CARDS, LOOP_CARD, ARROWS_CARD, OHM, QUANTITIES];
 
 /** What happens, and what the task gives as it would be on paper. */
 function scenarioText(scenario: Scenario, given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>) {
@@ -538,9 +537,9 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       question: { en: `What power does ${en.load} draw?`, de: `Welche Leistung nimmt ${de.load} auf?` },
       check: { part: RL, quantity: 'power' },
       after: ['terminal-voltage'],
-      cards: ['power'],
+      cards: ['efficiency'],
       hints: [
-        { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
+        { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'efficiency' },
         { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' },
         { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' },
       ],
@@ -694,10 +693,10 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
         },
       ]),
     },
-    cards: ['power'],
+    cards: ['efficiency'],
     hints: [
       { text: { en: 'What is $P_L$ at the two extremes, $\\sym{RL} = 0$ and $\\sym{RL}$ very large?', de: 'Wie groß ist $P_L$ an den beiden Enden, $\\sym{RL} = 0$ und $\\sym{RL}$ sehr groß?' } },
-      { text: { en: 'Both give zero; the most lies in between.', de: 'Beide ergeben null; das Größte liegt dazwischen.' }, card: 'power' },
+      { text: { en: 'Both give zero; the most lies in between.', de: 'Beide ergeben null; das Größte liegt dazwischen.' }, card: 'efficiency' },
       { text: { en: 'The maximum lies where $\\sym{RL}$ equals the inner resistance: load matching.', de: 'Das Maximum liegt dort, wo $\\sym{RL}$ gleich dem Innenwiderstand ist: Leistungsanpassung.' } },
     ],
     solution: {
@@ -717,10 +716,10 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     check: { expected: `\\frac{${plain(values.rl)}}{${plain(values.ri)}+${plain(values.rl)}}\\cdot 100\\,\\%` },
     placeholder: '50%',
     after: ['model'],
-    cards: ['power'],
+    cards: ['efficiency'],
     hints: [
       { en: 'What power does the battery convert, and what power does the load absorb?', de: 'Welche Leistung setzt die Batterie um, welche nimmt die Last auf?' },
-      { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'power' },
+      { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'efficiency' },
       { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$' },
     ],
     solution: say(

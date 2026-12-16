@@ -1,4 +1,5 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+import { CARDS } from './cards';
 import { GATES_INTRO } from './einfuehrung/gates';
 import { EXAMS } from './exams';
 import { KV } from './einfuehrung/kv';
@@ -145,6 +146,7 @@ export const DIGITAL_INTRO = defineSubject({
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  cards: CARDS,
   buildsOn: BUILDS_ON,
   world: 'circuit',
   levels: [

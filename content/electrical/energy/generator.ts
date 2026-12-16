@@ -154,7 +154,7 @@ export const costOf = (d: Drawn) => `${energyOf(d)}\\cdot\\frac{${d.price}}{1\\,
 /** Home batteries by what they store, watt-hours. */
 const STORAGE = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
 
-const ENERGY_CARD: InfoCard = {
+export const ENERGY_CARD: InfoCard = {
   id: 'energy',
   title: { en: 'Energy and the kilowatt-hour', de: 'Energie und die Kilowattstunde' },
   body: [
@@ -174,7 +174,7 @@ const ENERGY_CARD: InfoCard = {
   formula: 'W = P \\cdot t \\qquad 1\\,\\mathrm{kWh} = 1000\\,\\mathrm{W} \\cdot 3600\\,\\mathrm{s} = 3{,}6\\,\\mathrm{MJ}',
 };
 
-const COST_CARD: InfoCard = {
+export const COST_CARD: InfoCard = {
   id: 'cost',
   title: { en: 'What electricity costs', de: 'Was Strom kostet' },
   body: [

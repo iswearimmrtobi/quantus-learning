@@ -59,7 +59,7 @@ export function drawDevices(random: Random, scenario: Scenario, given: string): 
 
 const resistanceOf = (p: number) => `\\frac{${MAINS * MAINS}}{${p}}\\Omega`;
 
-const FUSE_CARD: InfoCard = {
+export const FUSE_CARD: InfoCard = {
   id: 'fuse',
   title: { en: 'Fuse and breaker', de: 'Sicherung und Leitungsschutzschalter' },
   body: [
@@ -79,7 +79,7 @@ const FUSE_CARD: InfoCard = {
   formula: 'I_B \\le I_n \\le I_Z \\qquad I_k = \\frac{U}{R_S}',
 };
 
-const RCD_CARD: InfoCard = {
+export const RCD_CARD: InfoCard = {
   id: 'rcd',
   title: { en: 'Residual current device (RCD)', de: 'Fehlerstromschutzschalter (FI, RCD)' },
   body: [

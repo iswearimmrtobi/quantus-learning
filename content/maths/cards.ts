@@ -64,3 +64,11 @@ export const REARRANGE: InfoCard = {
   ],
   formula: 'a = \\frac{b}{c} \\;\\Leftrightarrow\\; b = a \\cdot c \\;\\Leftrightarrow\\; c = \\frac{b}{a}',
 };
+
+/** Every card, in the order the Formelsammlung lists them within a chapter. */
+export const CARDS: InfoCard[] = [
+  SETUP,
+  LINEAR,
+  PROBE,
+  REARRANGE,
+];

@@ -1,4 +1,5 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+import { CARDS } from './cards';
 import { LINEAR_EQUATIONS } from './linear-equations/generator';
 import { REARRANGING } from './rearranging/generator';
 
@@ -17,6 +18,7 @@ export const MATHS = defineSubject({
   introduction: [],
   worksheets: WORKSHEETS,
   exams: [],
+  cards: CARDS,
   // Rearranging a formula is solving an equation, in symbols.
   buildsOn: { M2: ['M1'] },
   world: 'plot',

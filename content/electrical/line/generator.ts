@@ -185,7 +185,7 @@ function cableText(d: Drawn, given: string, language: Language): string {
     : `Das Kabel ist $l = ${length}$ lang und hat zwei Adern aus ${metal}, je $A = ${area}$.${warm}`;
 }
 
-const LINE_CARD: InfoCard = {
+export const LINE_CARD: InfoCard = {
   id: 'line',
   title: { en: 'Line resistance', de: 'Leitungswiderstand' },
   body: [
@@ -205,7 +205,7 @@ const LINE_CARD: InfoCard = {
   formula: 'R = \\frac{\\rho \\cdot l}{A} \\qquad \\Delta U = 2 R \\cdot I \\qquad U_L = U - \\Delta U',
 };
 
-const TEMPERATURE_CARD: InfoCard = {
+export const TEMPERATURE_CARD: InfoCard = {
   id: 'temperature',
   title: { en: 'Temperature coefficient', de: 'Temperaturkoeffizient' },
   body: [

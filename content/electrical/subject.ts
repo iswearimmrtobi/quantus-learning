@@ -1,22 +1,24 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+import type { InfoCard } from '@sdk/model';
+import { ARROWS_CARD, LOOP_CARD, OHM, PARALLEL_CARD, POWER, QUANTITIES, SERIES_CARD, UNITS } from './cards';
 import { EXAMS } from './exams';
-import { DIVIDER } from './divider/generator';
-import { CIRCUIT } from './circuit/generator';
-import { ENERGY } from './energy/generator';
-import { FUSES } from './fuses/generator';
+import { DIVIDER, DIVIDER_CARD, LOADED_DIVIDER_CARD } from './divider/generator';
+import { CIRCUIT, CIRCUIT_CARD } from './circuit/generator';
+import { COST_CARD, ENERGY, ENERGY_CARD } from './energy/generator';
+import { FUSE_CARD, FUSES, RCD_CARD } from './fuses/generator';
 import { DRAWING } from './einfuehrung/drawing';
 import { MARKING } from './einfuehrung/marking';
 import { WORKING } from './einfuehrung/working';
-import { KIRCHHOFF } from './kirchhoff/generator';
-import { LINE } from './line/generator';
-import { MIXED } from './mixed/generator';
+import { JUNCTION_CARD, KIRCHHOFF } from './kirchhoff/generator';
+import { LINE, LINE_CARD, TEMPERATURE_CARD } from './line/generator';
+import { EQUIVALENT, MIXED } from './mixed/generator';
 import { OHM_LAW } from './ohm/generator';
 import { PARALLEL } from './parallel/generator';
-import { REAL_SOURCE } from './real-source/generator';
+import { REAL_SOURCE, SOURCE_CARDS } from './real-source/generator';
 import { SERIES } from './series/generator';
-import { THEVENIN } from './thevenin/generator';
-import { WHEATSTONE } from './wheatstone/generator';
-import { STAR_DELTA } from './star-delta/generator';
+import { NORTON_CARD, SUPERPOSITION_CARD, THEVENIN, THEVENIN_CARD } from './thevenin/generator';
+import { BRIDGE, WHEATSTONE } from './wheatstone/generator';
+import { STAR_DELTA, STAR_DELTA_CARD } from './star-delta/generator';
 
 /**
  * Every worksheet, one per task family, in the order they are learnt (design/exercise-types.md
@@ -80,6 +82,35 @@ const BUILDS_ON: Record<string, string[]> = {
 };
 
 /** Electrical engineering: the official pack, as its tab and start page show it. */
+/** The info cards, in the order they are learnt: the Formelsammlung lists them so within a chapter. */
+export const CARDS: InfoCard[] = [
+  QUANTITIES,
+  UNITS,
+  CIRCUIT_CARD,
+  OHM,
+  POWER,
+  ENERGY_CARD,
+  COST_CARD,
+  SERIES_CARD,
+  LINE_CARD,
+  TEMPERATURE_CARD,
+  PARALLEL_CARD,
+  FUSE_CARD,
+  RCD_CARD,
+  DIVIDER_CARD,
+  LOADED_DIVIDER_CARD,
+  BRIDGE,
+  ...SOURCE_CARDS,
+  EQUIVALENT,
+  JUNCTION_CARD,
+  LOOP_CARD,
+  ARROWS_CARD,
+  STAR_DELTA_CARD,
+  THEVENIN_CARD,
+  NORTON_CARD,
+  SUPERPOSITION_CARD,
+];
+
 export const ELECTRICAL = defineSubject({
   id: 'electrical',
   version: '1.0.0',
@@ -91,6 +122,7 @@ export const ELECTRICAL = defineSubject({
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  cards: CARDS,
   buildsOn: BUILDS_ON,
   world: 'schematic',
   levels: [

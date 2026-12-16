@@ -103,7 +103,7 @@ const sourceCheck = (quantity: SourceQuantity, at: [Point, Point], network: stri
   ...(changes ? { changes } : {}),
 });
 
-const THEVENIN_CARD: InfoCard = {
+export const THEVENIN_CARD: InfoCard = {
   id: 'thevenin',
   title: { en: 'Equivalent voltage source (Thévenin)', de: 'Ersatzspannungsquelle (Thévenin)' },
   body: [
@@ -119,7 +119,7 @@ const THEVENIN_CARD: InfoCard = {
   formula: 'I_L = \\frac{U_0}{R_i + R_L} \\qquad U_0 = R_i \\cdot I_k',
 };
 
-const NORTON_CARD: InfoCard = {
+export const NORTON_CARD: InfoCard = {
   id: 'norton',
   title: { en: 'Equivalent current source (Norton)', de: 'Ersatzstromquelle (Norton)' },
   body: [
@@ -131,7 +131,7 @@ const NORTON_CARD: InfoCard = {
   formula: 'I_k = \\frac{U_0}{R_i} \\qquad I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}',
 };
 
-const SUPERPOSITION_CARD: InfoCard = {
+export const SUPERPOSITION_CARD: InfoCard = {
   id: 'superposition',
   title: { en: 'Superposition', de: 'Überlagerung' },
   body: [

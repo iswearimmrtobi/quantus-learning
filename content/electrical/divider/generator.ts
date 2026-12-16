@@ -6,7 +6,7 @@ import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { Change, ChoiceOption, ModelOption, Station, Variant, Sheet } from '@sdk/model';
+import type { Change, ChoiceOption, InfoCard, ModelOption, Station, Variant, Sheet } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -409,43 +409,8 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
     ],
     cards: [
       QUANTITIES,
-      {
-        id: 'divider',
-        title: { en: 'Voltage divider', de: 'Spannungsteiler' },
-        body: [
-          {
-            en: 'Two resistors in series share the supply voltage in the ratio of their resistances. The output is the voltage across the lower one.',
-            de: 'Zwei Widerstände in Reihe teilen sich die Versorgungsspannung im Verhältnis ihrer Widerstände. Der Ausgang ist die Spannung am unteren.',
-          },
-          {
-            en: 'A sensor whose resistance changes (an NTC with heat, an LDR with light) turns into a voltage a microcontroller can read this way.',
-            de: 'Ein Sensor, dessen Widerstand sich ändert (ein NTC mit der Wärme, ein LDR mit dem Licht), wird so zu einer Spannung, die ein Mikrocontroller lesen kann.',
-          },
-        ],
-        formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
-        figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
-      },
-      {
-        id: 'loaded-divider',
-        title: { en: 'Loaded divider and current divider', de: 'Belasteter Teiler und Stromteiler' },
-        body: [
-          {
-            en: 'A load $R_L$ across the output lies in parallel with $R_2$: together they are smaller than $R_2$, so the output sags. The larger $R_L$ against $R_2$, the less it sags.',
-            de: 'Eine Last $R_L$ am Ausgang liegt parallel zu $R_2$: Zusammen sind sie kleiner als $R_2$, also sinkt die Ausgangsspannung. Je größer $R_L$ gegenüber $R_2$, desto weniger sinkt sie.',
-          },
-          {
-            en: 'The current from $R_1$ splits between $R_2$ and $R_L$ in the inverse ratio of their resistances: more flows through the smaller one. That is the current divider.',
-            de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ im umgekehrten Verhältnis ihrer Widerstände auf: Durch den kleineren fließt mehr. Das ist der Stromteiler.',
-          },
-        ],
-        formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
-        figure: {
-          elements: loop(
-            part({ id: 'U', kind: 'voltageSource', u: '10V' }),
-            series([parallel([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'RL', kind: 'resistor', r: '10k\\Omega' })]), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })]),
-          ).elements,
-        },
-      },
+      DIVIDER_CARD,
+      LOADED_DIVIDER_CARD,
       SERIES_CARD,
       OHM,
     ],
@@ -457,6 +422,45 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
   });
   return sheet;
 }
+
+export const DIVIDER_CARD: InfoCard = {
+  id: 'divider',
+  title: { en: 'Voltage divider', de: 'Spannungsteiler' },
+  body: [
+    {
+      en: 'Two resistors in series share the supply voltage in the ratio of their resistances. The output is the voltage across the lower one.',
+      de: 'Zwei Widerstände in Reihe teilen sich die Versorgungsspannung im Verhältnis ihrer Widerstände. Der Ausgang ist die Spannung am unteren.',
+    },
+    {
+      en: 'A sensor whose resistance changes (an NTC with heat, an LDR with light) turns into a voltage a microcontroller can read this way.',
+      de: 'Ein Sensor, dessen Widerstand sich ändert (ein NTC mit der Wärme, ein LDR mit dem Licht), wird so zu einer Spannung, die ein Mikrocontroller lesen kann.',
+    },
+  ],
+  formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
+  figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
+};
+
+export const LOADED_DIVIDER_CARD: InfoCard = {
+  id: 'loaded-divider',
+  title: { en: 'Loaded divider and current divider', de: 'Belasteter Teiler und Stromteiler' },
+  body: [
+    {
+      en: 'A load $R_L$ across the output lies in parallel with $R_2$: together they are smaller than $R_2$, so the output sags. The larger $R_L$ against $R_2$, the less it sags.',
+      de: 'Eine Last $R_L$ am Ausgang liegt parallel zu $R_2$: Zusammen sind sie kleiner als $R_2$, also sinkt die Ausgangsspannung. Je größer $R_L$ gegenüber $R_2$, desto weniger sinkt sie.',
+    },
+    {
+      en: 'The current from $R_1$ splits between $R_2$ and $R_L$ in the inverse ratio of their resistances: more flows through the smaller one. That is the current divider.',
+      de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ im umgekehrten Verhältnis ihrer Widerstände auf: Durch den kleineren fließt mehr. Das ist der Stromteiler.',
+    },
+  ],
+  formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
+  figure: {
+    elements: loop(
+      part({ id: 'U', kind: 'voltageSource', u: '10V' }),
+      series([parallel([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'RL', kind: 'resistor', r: '10k\\Omega' })]), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })]),
+    ).elements,
+  },
+};
 
 /** The input a divider without a load of its own feeds: a microcontroller's or a meter's, ohms. */
 const INPUT = 10e6;
