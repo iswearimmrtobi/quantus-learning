@@ -1,12 +1,12 @@
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
-import { modelChoice, tendencyStation, valueStation } from '@sdk/builders';
+import { modelChoice, tendencyStation, valueStation, worked } from '@sdk/builders';
 import { FRAME_KIT, loop, parallel, part, series, wireFor } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { Change, ChoiceOption, InfoCard, ModelOption, Station, Variant, Sheet } from '@sdk/model';
+import type { Change, ChoiceOption, InfoCard, ModelOption, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -183,9 +183,44 @@ function models(random: Random, inside: EditorElement[], frameTerminals: ModelOp
   ], 3);
 }
 
+/**
+ * The working of the divider's stations: the lower half (with the load in parallel), the output,
+ * the current; with the output given, the lower resistor from it.
+ */
+function dividerWorking(d: Divider) {
+  const names = { U: 'U', R1: 'R_1', R2: 'R_2', RL: 'R_L', Rp: 'R_2 \\parallel R_L', U2: 'U_2', I1: 'I_1', IL: 'I_L', Un: "U'", U2n: "U_2'" };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const [u, r1, r2, rl] = [volts(d.u), ohms(d.r1), ohms(d.r2), ohms(d.rl ?? 0)];
+  const output: WorkingStep[] = d.rl
+    ? [line('Rp', '\\frac{\\sym{R2} \\cdot \\sym{RL}}{\\sym{R2} + \\sym{RL}}', { R2: r2, RL: rl }), line('U2', '\\sym{U} \\cdot \\frac{\\sym{Rp}}{\\sym{R1} + \\sym{Rp}}', { U: u, R1: r1 })]
+    : [line('U2', '\\sym{U} \\cdot \\frac{\\sym{R2}}{\\sym{R1} + \\sym{R2}}', { U: u, R1: r1, R2: r2 })];
+  /** With the output given, it is put in; else worked out first. */
+  const current = (outputGiven: boolean): WorkingStep[] => [
+    ...(outputGiven ? [] : output),
+    line('I1', '\\frac{\\sym{U} - \\sym{U2}}{\\sym{R1}}', { U: u, R1: r1, ...(outputGiven ? { U2: volts(outputOf(d)) } : {}) }),
+  ];
+  return {
+    output,
+    current,
+    lower: [
+      ...current(true),
+      d.rl
+        ? line('R2', '\\frac{\\sym{U2}}{\\sym{I1} - \\frac{\\sym{U2}}{\\sym{RL}}}', { U2: volts(outputOf(d)), RL: rl })
+        : line('R2', '\\frac{\\sym{U2}}{\\sym{I1}}', { U2: volts(outputOf(d)) }),
+    ],
+    load: [...output, line('IL', '\\frac{\\sym{U2}}{\\sym{RL}}', { RL: rl })],
+    /** A higher supply: the output keeps its share. */
+    supply: (outputGiven: boolean, higher: number): WorkingStep[] => [
+      ...(outputGiven ? [] : output),
+      line('U2n', '\\sym{U2} \\cdot \\frac{\\sym{Un}}{\\sym{U}}', { U: u, Un: volts(higher), ...(outputGiven ? { U2: volts(outputOf(d)) } : {}) }),
+    ],
+  };
+}
+
 /** The value stations as the variant asks: the output and the current, or the lower resistor. */
 function calculations(d: Divider, given: string): Station[] {
   const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
+  const working = dividerWorking(d);
   const output = valueStation({
     id: 'output',
     title: { en: 'Output voltage $U_2$', de: 'Ausgangsspannung $U_2$' },
@@ -205,6 +240,7 @@ function calculations(d: Divider, given: string): Station[] {
       },
       both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`),
     ],
+    working: working.output,
   });
   const current = valueStation({
     id: 'current',
@@ -220,6 +256,7 @@ function calculations(d: Divider, given: string): Station[] {
       { text: both('$I_1 = \\frac{U - U_2}{R_1}$'), card: 'ohm' },
     ],
     solution: both('$I_1 = \\frac{U - U_2}{R_1}$'),
+    working: working.current(given === 'output'),
   });
   if (given === 'output')
     return [
@@ -243,6 +280,7 @@ function calculations(d: Divider, given: string): Station[] {
               { text: both('$R_2 = \\frac{U_2}{I_1}$') },
             ],
         solution: both(d.rl ? '$R_2 = \\frac{U_2}{I_1 - \\frac{U_2}{R_L}}$' : '$R_2 = \\frac{U_2}{I_1}$'),
+        working: working.lower,
       }),
     ];
   const stations = [output, current];
@@ -260,6 +298,7 @@ function calculations(d: Divider, given: string): Station[] {
         { text: { en: 'The output voltage, as across $R_2$.', de: 'Die Ausgangsspannung, wie an $R_2$.' }, card: 'loaded-divider' },
         both('$I_L = \\frac{U_2}{R_L}$'),
       ],
+      working: working.load,
     }));
   return stations;
 }
@@ -405,6 +444,7 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
           { en: 'One and a half times the supply, one and a half times the output.', de: 'Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.' },
         ],
         solution: { en: 'The output grows in proportion: $1.5 \\cdot U_2$.', de: 'Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$.' },
+        working: dividerWorking(d).supply(given === 'output', significant(d.u * 1.5, 12)),
       }),
     ],
     cards: [
