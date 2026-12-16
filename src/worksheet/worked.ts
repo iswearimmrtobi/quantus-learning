@@ -77,7 +77,7 @@ function short(latex: string, language: string): [string, boolean] {
 const EURO = '€';
 
 /**
- * The result in `unit` (`kWh`, `MJ`), as the station asks for it; a plain number in percent (`%`),
+ * The result in `unit` (`kWh`, `MJ`, `km/h`), as the station asks for it; a plain number in percent (`%`),
  * or in euros (`€`) to the cent. Four significant digits, `≈` where that rounds.
  */
 async function inUnit(calculation: Calculation, unit: string, session: string, language: string): Promise<string> {
@@ -91,10 +91,13 @@ async function inUnit(calculation: Calculation, unit: string, session: string, l
     const cents = Number(calculation.value).toFixed(2);
     return `${Number(cents) === Number(calculation.value) ? '=' : '\\approx'} ${comma(cents)}\\,\\text{€}`;
   }
-  const ratio = await invoke<Calculation>('calc', { request: { latex: `\\frac{${calculation.result}}{1\\,\\mathrm{${unit}}}`, values: [], sessionId: session } });
+  // A unit over another, `km/h`, as a fraction.
+  const [top, below] = unit.split('/');
+  const latex = below ? `\\frac{\\mathrm{${top}}}{\\mathrm{${below}}}` : `\\mathrm{${unit}}`;
+  const ratio = await invoke<Calculation>('calc', { request: { latex: `\\frac{${calculation.result}}{1\\,${latex}}`, values: [], sessionId: session } });
   const number = Number(ratio.value);
   const four = Number(number.toPrecision(4));
-  return `${four === number ? '=' : '\\approx'} ${comma(String(four))}\\,\\mathrm{${unit}}`;
+  return `${four === number ? '=' : '\\approx'} ${comma(String(four))}\\,${latex}`;
 }
 
 let sessions = 0;
