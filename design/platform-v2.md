@@ -802,6 +802,7 @@ What every Einführung (T1–T6 of the app and the packs) needs beyond a lesson:
 
 ## Next
 
-The steps are milestone M21 in [PLAN.md](../PLAN.md). The inventory above is done; next the
-spec, the JSON Schemas and the examples (B1 Ohm, D26 KV map, one Formelsammlung chapter), with a
-test that validates them.
+The steps are milestone M21 in [PLAN.md](../PLAN.md). The inventory above is done, and so is the
+spec: [spec/](../spec/README.md) says exactly what each file holds, with JSON Schemas and examples
+a test validates. Where the spec and the sketches above differ, the spec holds. Next the
+expression dialect in the engine (M21.3).

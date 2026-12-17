@@ -108,6 +108,8 @@ Engine features (equation checking, learner-chosen loops, component frames, …)
 ## Planning docs
 
 - `PLAN.md`: the roadmap as checklists, only the open work; finished steps are removed.
+- `spec/`: the pack format 2 of M21 exactly (lesson, texts, Einführung, exam, pack, book), its JSON
+  Schemas and examples, checked by `spec/spec.test.ts`.
 - `design/platform.md`: how the platform works: app and content packs, the station-kind registry,
   subjects, fingerprints, the authoring surface, hosting.
 - `design/exercise-types.md`: station kinds (A…), task families (B…, M…), exam tasks, devices.

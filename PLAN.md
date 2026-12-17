@@ -120,7 +120,7 @@ TypeScript format is removed before the release. Today's info cards come over as
 so the release doesn't wait for the book. The book written anew, geometry and scripts follow the
 release.
 
-- [ ] 21.2 The spec
+- [x] 21.2 The spec
   - [x] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
         stations, `further`, hints, `when:`
   - [x] What the inventory found missing (design, "What is missing"): scenario values and
