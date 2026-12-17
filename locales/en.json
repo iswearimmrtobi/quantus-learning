@@ -428,6 +428,7 @@
     "teacher.book.open": "Open: cards and the whole book",
     "teacher.book.cards": "Cards only",
     "teacher.book.closed": "Closed: no cards",
+    "teacher.key.quick": "Quick checks in the topics it links",
     "hint.next": "Tip {n} of 3",
     "hint.all": "All tips shown",
     "hint.prompt": "Thought prompt",

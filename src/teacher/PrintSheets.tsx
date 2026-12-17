@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import type { Level } from '../settings';
+import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
 import type { WorksheetGenerator } from '../worksheet/model';
 import { AnswerKeyView } from './AnswerKeyView';
@@ -15,6 +16,8 @@ interface Props {
   /** A task each, with its link; with the group's letter in a class set. */
   sheets: { drawn: Drawn; link: string; group?: string }[];
   lesson?: WorksheetGenerator;
+  /** The subject of the tasks, whose book the keys find their topics in. */
+  subject?: Subject;
   level: Level;
   what: PrintWhat;
   /** Called once the print dialog has closed. */
@@ -26,7 +29,7 @@ interface Props {
  * stylesheet leaves out while they are there: a page per task with its link and QR code, then
  * the answer keys, each on a page of its own. The dialog opens once every key is worked out.
  */
-export function PrintSheets({ sheets, lesson, level, what, onDone }: Props) {
+export function PrintSheets({ sheets, lesson, subject, level, what, onDone }: Props) {
   const t = useLearnT();
   const keys = what !== 'tasks';
   const waiting = useRef(keys ? sheets.length : 0);
@@ -68,7 +71,7 @@ export function PrintSheets({ sheets, lesson, level, what, onDone }: Props) {
       {keys &&
         sheets.map(({ drawn, group }) => (
           <section key={`key-${group ?? ''}`} className="learn-print-page">
-            <AnswerKeyView drawn={drawn} level={level} group={group} onReady={ready} />
+            <AnswerKeyView drawn={drawn} level={level} group={group} onReady={ready} subject={subject} />
           </section>
         ))}
     </div>,

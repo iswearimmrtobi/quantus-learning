@@ -373,7 +373,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
                   {t('teacher.save')}
                 </button>
               </form>
-              {showKey && <AnswerKeyView drawn={drawn} level={level} group={shown?.group} />}
+              {showKey && <AnswerKeyView drawn={drawn} level={level} group={shown?.group} subject={subject} />}
             </>
           )}
         </section>
@@ -394,7 +394,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
         </Modal>
       )}
       <SavedLinks list={saved.list} subjects={subjects.map((x) => x.id)} onLoad={restore} onRemove={saved.remove} />
-      {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
+      {printing && groups.length > 0 && <PrintSheets sheets={groups} lesson={lesson} subject={subject} level={level} what={printWhat} onDone={() => setPrinting(false)} />}
     </>
   );
 }

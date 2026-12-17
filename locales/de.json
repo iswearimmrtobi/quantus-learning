@@ -428,6 +428,7 @@
     "teacher.book.open": "Offen: Karten und das ganze Buch",
     "teacher.book.cards": "Nur Karten",
     "teacher.book.closed": "Geschlossen: keine Karten",
+    "teacher.key.quick": "Kurz geprüft: in den Themen, auf die sie verweist",
     "hint.next": "Tipp {n} von 3",
     "hint.all": "Alle Tipps gezeigt",
     "hint.prompt": "Denkanstoß",

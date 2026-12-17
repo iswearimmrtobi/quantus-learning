@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { useT } from '@quantus/i18n';
 import { Katex } from '@quantus/components/Katex';
+import { linkedTopic } from '../book/linked';
+import { quickAnswers, type QuickAnswer } from '../book/quickKey';
 import { Rich } from '../Rich';
+import { useSubject, useSubjects, type Subject } from '../subjects';
 import type { Level } from '../settings';
 import { useLearnT, useLocalized } from '../texts';
 import { answerKey, type KeyRow } from './answerKey';
@@ -16,22 +19,35 @@ interface Props {
   group?: string;
   /** Called once the key is worked out. */
   onReady?(): void;
+  /** The subject of the task: the topics its sheets link are found in its book (and the others'). */
+  subject?: Subject;
 }
 
-/** The answer key of a task on `level`: each station's solution, part by part in an exam. */
-export function AnswerKeyView({ drawn, level, group, onReady }: Props) {
+/**
+ * The answer key of a task on `level`: each station's solution, part by part in an exam; then the
+ * answers of the quick checks in the topics of the book its sheets link.
+ */
+export function AnswerKeyView({ drawn, level, group, onReady, subject }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const { language } = useT();
   const [keys, setKeys] = useState<KeyRow[][] | null>(null);
+  const [quick, setQuick] = useState<QuickAnswer[]>([]);
+  const subjects = useSubjects();
+  const shown = useSubject();
   useEffect(() => {
     let current = true;
     setKeys(null);
-    void Promise.all(drawn.sheets.map((sheet) => answerKey(sheet.worksheet, level, language))).then((found) => current && setKeys(found));
+    // The quick checks of the topics the sheets link, once for the whole task.
+    const refs = [...new Set(drawn.sheets.flatMap((sheet) => sheet.worksheet.topics ?? []))];
+    const topics = refs.flatMap((ref) => linkedTopic(ref, subject ?? shown, subjects) ?? []);
+    void Promise.all([Promise.all(drawn.sheets.map((sheet) => answerKey(sheet.worksheet, level, language))), quickAnswers(topics, language)]).then(
+      ([found, answers]) => current && (setQuick(answers), setKeys(found)),
+    );
     return () => {
       current = false;
     };
-  }, [drawn, level, language]);
+  }, [drawn, level, language, subject, shown, subjects]);
   useEffect(() => {
     if (keys) onReady?.();
   }, [keys]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -79,6 +95,36 @@ export function AnswerKeyView({ drawn, level, group, onReady }: Props) {
             </table>
           </section>
         ))}
+      {keys && quick.length > 0 && (
+        <section className="learn-teacher-quick">
+          <h4>{t('teacher.key.quick')}</h4>
+          <table>
+            <tbody>
+              {quick.map((answer, k) => (
+                <tr key={k}>
+                  <td>
+                    <b>{answer.topic}</b>
+                    <br />
+                    <Rich text={answer.question} />
+                  </td>
+                  <td>
+                    {answer.value && <Katex latex={answer.value} />}
+                    {answer.options && (
+                      <ul className="learn-teacher-items">
+                        {answer.options.map((option, i) => (
+                          <li key={i}>
+                            <Rich text={option} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
     </div>
   );
 }

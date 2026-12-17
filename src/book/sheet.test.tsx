@@ -7,7 +7,10 @@ import type { Worksheet } from '../worksheet/model';
 import { SubjectContext } from '../subjects';
 import { loadEngineForTests } from '../test/engine';
 import { WorksheetView } from '../WorksheetView';
+import { AnswerKeyView } from '../teacher/AnswerKeyView';
 import { exampleSubject } from './example';
+import { linkedTopic } from './linked';
+import { quickAnswers } from './quickKey';
 
 // MathLive needs a browser; the station's field is not used here.
 vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
@@ -99,5 +102,21 @@ describe('the topics of a sheet', () => {
     const closed = await render('closed');
     expect(button(closed, 'Info cards')).toBeUndefined();
     expect(button(closed, "Info card: Ohm's law")).toBeUndefined();
+  });
+});
+
+describe('the answer key of a sheet that links topics', () => {
+  it('ends with the answers of their quick checks', async () => {
+    expect(await quickAnswers(['ohm', 'power', 'ohm'].map((ref) => linkedTopic(ref, exampleSubject(), [])!), 'en')).toEqual([
+      { topic: "Ohm's law", question: 'What current flows through 47 Ω at 12 V?', value: '255.3\\,\\mathrm{mA}' },
+      { topic: 'Electrical power', question: 'The voltage across a resistor doubles. How does its power change?', options: ['It becomes four times as large.'] },
+    ]);
+    host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    await act(async () => root.render(<AnswerKeyView drawn={{ title: { en: 'Lamp' }, scenario: { en: '' }, sheets: [{ worksheet: SHEET }] }} level={2} subject={exampleSubject()} />));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+    const quick = host.querySelector('.learn-teacher-quick')!;
+    expect(quick.querySelector('h4')!.textContent).toBe('Quick checks in the topics it links');
+    expect(quick.querySelectorAll('tr')).toHaveLength(2);
   });
 });
