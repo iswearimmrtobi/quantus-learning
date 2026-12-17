@@ -56,3 +56,37 @@ describe('drawing the values of a sheet', () => {
     expect(num(drawn.values.m).value).toBe(20);
   });
 });
+
+describe('scenarios that shape the task', () => {
+  const LESSON = {
+    id: 'shape',
+    family: 'B4',
+    variants: { currents: {}, voltages: {} },
+    scenarios: {
+      gauge: { r0: 120, strain: '0.0005..0.003 step 0.0005', values: { r_x: { is: 'scenario.r0 * (1 + 2 * scenario.strain)', unit: 'Ω' } } },
+      pt100: { temperature: '20..80 step 5', heating: true, values: { r_x: { is: '100 + 0.385 * scenario.temperature', unit: 'Ω' } } },
+      short: { short: true, variants: ['currents'], require: ['k > 50'], circuit: { loop: [{ id: 'U', kind: 'voltageSource', u: 'u' }, { id: 'R', kind: 'resistor', r: 0.1 }] } },
+    },
+    values: { u: { is: 12, unit: 'V' }, r_x: { is: 1, unit: 'Ω' }, k: { draw: '1..100' }, extra: { is: 'r_x * 2' } },
+    parts: [],
+  };
+  const draw = (variant: string, seed: string) => drawValues(LESSON, 'shape', 'lessons/shape.yaml', variant, new Random(seed));
+
+  it('takes a scenario’s own values in place of the lesson’s, its flags false where left out, its require and variants', () => {
+    const seen = new Set<string>();
+    for (let k = 0; k < 40; k++) {
+      const drawn = draw('currents', String(k));
+      const { scenario, values } = drawn;
+      seen.add(scenario!.id);
+      const flags = (values.scenario as { fields: Record<string, { value: number }> }).fields;
+      expect(flags.short.value).toBe(scenario!.id === 'short' ? 1 : 0);
+      expect(flags.heating.value).toBe(scenario!.id === 'pt100' ? 1 : 0);
+      if (scenario!.id === 'gauge') expect(num(values.r_x).value).toBeGreaterThan(120);
+      if (scenario!.id === 'pt100') expect(num(values.r_x).value).toBeGreaterThanOrEqual(107.7);
+      if (scenario!.id === 'short') expect(num(values.k).value).toBeGreaterThan(50);
+      expect(num(values.extra).value).toBeCloseTo(2 * num(values.r_x).value, 9);
+    }
+    expect([...seen].sort()).toEqual(['gauge', 'pt100', 'short']);
+    for (let k = 0; k < 20; k++) expect(draw('voltages', String(k)).scenario!.id).not.toBe('short');
+  });
+});

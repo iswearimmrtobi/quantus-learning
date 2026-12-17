@@ -157,6 +157,13 @@ export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
   return withOptions(VALUE_FORMS[form](resolved, drawn, name), resolved);
 }
 
+/** A scenario's fields with each range drawn: one value of it, all alike. */
+function withRangesDrawn(value: Value, random: Random): Value {
+  if (value.kind === 'word' && looksLikeRange(value.word)) return number(random.pick(rangeValues(parseRange(value.word))));
+  if (value.kind === 'record') return { ...value, fields: Object.fromEntries(Object.entries(value.fields).map(([k, v]) => [k, withRangesDrawn(v, random)])) };
+  return value;
+}
+
 /** Bound scenario fields as data: a number value as its number. */
 const withNumbers = (fields: Record<string, unknown> | undefined): Data =>
   Object.fromEntries(Object.entries(fields ?? {}).map(([k, v]) => [k, v && typeof v === 'object' && (v as Value).kind === 'number' ? (v as NumberValue).value : v]));
@@ -244,6 +251,8 @@ export function drawValues(lesson: Data, id: string, file: string, variant: stri
   let failed = '';
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
     const drawn: Drawn = { lesson, id, file, variant, scenario, values: { ...fixed }, random, tables: allTables, ...(scenarioTexts ? { scenarioTexts } : {}) };
+    // A scenario's ranges, as expressions read them (`scenario.strain`), drawn anew with the values.
+    if (fixed.scenario) drawn.values.scenario = withRangesDrawn(fixed.scenario, random);
     try {
       for (const [name, spec] of specs) drawn.values[name] = bound.values?.[name] ? boundValue(bound.values[name], spec, drawn) : drawValue(spec, drawn, name);
     } catch (error) {

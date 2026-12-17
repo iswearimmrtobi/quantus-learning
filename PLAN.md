@@ -174,7 +174,7 @@ release.
         `welcome`, `level`, `ownTools`
   - [x] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
         bound values, `carry` with the learner's own earlier values, `continues`
-  - [ ] Scenario values and circuit, scenario flags, `require`, levels per station
+  - [x] Scenario values and circuit, scenario flags, `require`, levels per station
   - [ ] Generated stations; item lists in values, circuit, Given, Asked, texts and sums
   - [ ] Picks: integers, coins, distinct values, samples, the first meeting a condition
   - [ ] Exact values into the circuit; tables and lookups; units and money
