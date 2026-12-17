@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readPack } from './build';
 import { edit, examplePack, filesOf } from './example-pack';
 
-const errorsOf = (files: Parameters<typeof readPack>[0]) => readPack(files, 'electrical').errors;
+/** The errors of the build but the missing texts, which locales.test.ts covers. */
+const errorsOf = (files: Parameters<typeof readPack>[0]) => readPack(files, 'electrical').errors.filter((e) => !/^the text .* is missing/.test(e.message));
 
 describe('the pack build reads a pack', () => {
   it('reads every file of the example', () => {

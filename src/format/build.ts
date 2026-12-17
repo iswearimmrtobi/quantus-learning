@@ -1,5 +1,6 @@
 import { IssueError, type Issue } from './issues';
 import { scenariosOf, stationsOf, variantsOf, type Data } from './lesson';
+import { localeIssues } from './locales';
 import { rangeIssues } from './ranges';
 import { schemaIssues, type SchemaName } from './schema';
 import { loadYaml, type Loaded } from './yaml';
@@ -138,6 +139,11 @@ export function readPack(files: PackFiles, id?: string): BuildResult {
   checkFamilies(read, errors);
   for (const lesson of [...Object.values(read.einfuehrung), ...Object.values(read.lessons)]) checkStations(lesson, errors);
   for (const exam of Object.values(read.exams)) checkExam(exam, read, errors);
+  if (Object.keys(read.locales).length === manifest.languages.length) {
+    const texts = localeIssues(read);
+    errors.push(...texts.errors);
+    warnings.push(...texts.warnings);
+  }
   return { read, errors, warnings };
 }
 

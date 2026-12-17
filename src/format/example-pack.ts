@@ -16,6 +16,7 @@ export function filesOf(dir: string): PackFiles {
 export function examplePack(): PackFiles {
   const files = filesOf('spec/examples/electrical');
   delete files['exams/motorhome.yaml'];
+  for (const language of ['de', 'en']) files[`locales/${language}.yaml`] = String(files[`locales/${language}.yaml`]).replace(/\nmotorhome:\n[^]*?\n(?=book:\n)/, '\n');
   files['pack.yaml'] = `id: electrical
 format: 2
 version: 2.0.0
