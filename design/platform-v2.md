@@ -1,8 +1,10 @@
 # Platform v2: lessons as data
 
 The design of the next pack format, agreed in outline and not built yet. A lesson becomes a data file that
-combines building blocks the app provides; only advanced lessons add a small TypeScript script, run
-in a sandbox. How the platform works today is in [platform.md](platform.md).
+combines building blocks the app provides; later, advanced lessons may add a small TypeScript script,
+run in a sandbox (v2.1). The Formelsammlung grows into a book a subject can be learnt from, and a
+desktop editor lets teachers write and test lessons without code. How the platform works today is
+in [platform.md](platform.md); the work is milestone M21 in [PLAN.md](../PLAN.md).
 
 ## Context
 
@@ -16,7 +18,7 @@ Packs today are TypeScript programs (`content/<subject>/`, built to `pack.js` an
 4. Its structure is free-form.
 
 The goal isn't less porting work: lessons should **not be programs at all**. A lesson
-declares a task, and a GUI lesson editor (an idea for later) could edit the same files.
+declares a task, and a desktop lesson editor (below) edits the same files.
 
 ## The principle: lessons combine, the app computes
 
@@ -31,7 +33,7 @@ declares a task, and a GUI lesson editor (an idea for later) could edit the same
   circuit, which stations in which parts, which hints and cards.
 - **The blocks cover every official lesson.** Electrical, maths and digital-intro are written in
   YAML only, with no script. If an official lesson needs something new, it becomes a block in the app.
-- **Advanced lessons can add a script,** in TypeScript, run in **QuickJS compiled to WASM** (see
+- **Advanced lessons can add a script (v2.1),** in TypeScript, run in **QuickJS compiled to WASM** (see
   "Scripts" below). A script only computes data for the YAML's slots. It never writes texts and
   never decides the page structure.
 
@@ -39,10 +41,13 @@ declares a task, and a GUI lesson editor (an idea for later) could edit the same
 
 ```
 <pack>/
-  pack.yaml               # id, version, format, languages, levels, milestones, world, order, builds-on
+  pack.yaml               # id, version, format, licence (required), languages, levels, milestones, world, order, builds-on
   locales/de.yaml         # every text of the pack, one file per language
   locales/en.yaml
-  cards.yaml              # the info cards: formula, symbols, figure; texts by key
+  book/book.yaml          # the Formelsammlung: its chapters in order
+  book/<chapter>.yaml     # a chapter's topics: their blocks and figures, by id
+  book/de/<chapter>.md    # a chapter's prose, one Markdown file per language
+  book/en/<chapter>.md
   einfuehrung/<id>.yaml   # introductory lessons: the same lesson format, without draws
   lessons/<id>.yaml       # one file per lesson
   exams/<id>.yaml         # a story told once, parts a), b), c) taken from lessons
@@ -140,6 +145,21 @@ What the app derives so that the lesson doesn't have to write it:
 Keys are relative to the lesson: `hint.law` means `ohm.hint.law`. `{…}` inside a key looks up a
 value, so `task.calculate.{asks}` becomes `task.calculate.current`.
 
+`card:` names a topic of the Formelsammlung: `ohm`, a section of it `ohm#solved-for`, or another
+pack's `electrical:ohm`.
+
+**Expressions** (`is:`, `when:`, `formula:`, `change:`, decoys, plot curves, exam carries) are one
+dialect everywhere, parsed by the engine: numbers and value names, `+ - * / ^`, comparisons,
+`and`/`or`, and the functions `sqrt abs min max round log exp sin cos`. Nothing else.
+
+**Blocks are small:** stations are single pieces (`value`, `tendency`, `given` …) a lesson combines.
+A circuit is either a named topology (`loop`, `series`, `parallel`, `bridge`, `two-loop`,
+`star-delta`, …) or a free circuit drawn in the editor and stored as Quantus elements, its parts'
+values bound to value names (`R.r: r`).
+
+**Decoys:** a kind makes its own wrong options; a lesson whose kind's defaults don't fit may add
+`decoys: [u * i, i / u]` as expressions.
+
 **The same pattern for logic: D26 KV map** (replaces ~90 dense lines):
 ```yaml
 id: kv-map
@@ -162,7 +182,10 @@ parts:
       - kv-fill: { id: fill, function: f }
 ```
 
-## Scripts: TypeScript in QuickJS (only for advanced lessons)
+## Scripts: TypeScript in QuickJS (v2.1, only for advanced lessons)
+
+Not part of v2: the official packs need no script, so the data format ships first. The editor never
+edits scripts; it opens them in the system's editor.
 
 - **Where it plugs in:** a lesson names a script, `script: lessons/<id>.ts`. YAML slots then take
   values from it: `values: { groups: { script: groups } }`, `options: { script: wrongRows }`,
@@ -236,35 +259,230 @@ ohm:
   language; a key missing in the fallback language is an error.
 - **Translators** get one file per language and never see structure or logic.
 
-## Cards, Einführung, exams
+## The Formelsammlung: a book of topics
 
-- **`cards.yaml`:** per card its id, formula, symbols (symbol, unit, name key) and an optional
-  figure (a circuit as in a lesson). Body, more and example are under `card.<id>` in the locales.
+Today a card is one formula, its symbols, a circuit and a few paragraphs. In v2 the Formelsammlung
+is enough to **learn the whole subject from**; the cards become compact views of it.
+
+### Chapters, topics, cards
+
+- **One book per pack.** `book/book.yaml` lists the chapters in order.
+- **A chapter** is one page (e.g. "Grundstromkreis") made of several **atomic topics** (Ohm's law,
+  electrical power, …).
+- **A topic** is a list of blocks, with an id, a title and optional `needs:` and `aliases:`.
+- **A card** is a compact view of one topic: the blocks the author marks `card: true` (typically the
+  formula, its symbols, one figure). The rest shows only in the full view.
+- Lessons, hints and exams link topics, not chapters: `ohm`, `ohm#solved-for`, `electrical:ohm`.
+- **Ids are stable.** A renamed topic lists its old ids under `aliases:`, so lessons and saved
+  links keep working. The build fails on any reference that leads nowhere.
+
+### Files: structure in YAML, prose in Markdown
+
+Prose by locale key is unworkable for a book, so a chapter's prose is **Markdown, one file per
+language**. Structure and figures are defined once, in the chapter's YAML, and placed from both
+languages by id:
+
+```yaml
+# book/basic-circuit.yaml
+topics:
+  ohm:
+    needs: [quantities]
+    blocks:
+      law:     { formula: U = R \cdot I, card: true }
+      symbols: { symbols: [U, R, I], card: true }           # names and units from the quantities
+      ui-plot:
+        card: true
+        plot:
+          x: { name: I, unit: A, range: 0..2 }
+          params: { r: { range: 10..100, value: 47, unit: Ω, slider: true } }
+          curves: [{ y: r * x, label: U(I) }]
+          points: [{ at: [1, r], label: operating-point }]
+      solve:
+        derivation:
+          - { step: U = R \cdot I }
+          - { step: I = \frac{U}{R}, reason: "| : R" }
+      check:   { quick: value, question: check.ohm, expect: 12 / 47, unit: A }
+```
+````markdown
+<!-- book/de/basic-circuit.md -->
+# Grundstromkreis
+
+## Ohmsches Gesetz {#ohm}
+
+Fließt durch einen **Widerstand**{term} ein Strom, fällt an ihm eine Spannung ab …
+
+{{law}}
+{{symbols}}
+
+Je größer $R$, desto steiler die Gerade:
+
+{{ui-plot}}
+````
+- A heading `## … {#id}` starts a topic; its text is the topic's title in that language.
+- A line `{{id}}` places a block of the chapter's YAML. A block that holds text of one language
+  only (a table, an example) may instead be written inline as a fenced block (```` ```table ````).
+- Short texts inside a YAML block (a plot label, a quick check's question) are keys under
+  `book.<chapter>.` in the pack's locales, as in lessons.
+- `[[topic]]` links another topic; `{term}` after a bold word marks a term for the glossary.
+- Values and units are formatted per language as in lessons (`{230 V}` gives a decimal comma in
+  German).
+- The build checks: every block placed in each language, every link and topic id known, LaTeX
+  renders (KaTeX at build time), every text present in the fallback language.
+
+### Blocks (v1)
+
+| Block | What it shows |
+|---|---|
+| text, note, pitfall | paragraphs; a note or a typical mistake set apart |
+| formula | one formula on its own line |
+| derivation | aligned steps, each with a short reason (`\| : R`) |
+| symbols | the legend: symbol, name, unit |
+| table | a free table with LaTeX cells (E-series, typical values) |
+| example, steps | a worked example, step by step |
+| plot | several curves (expressions over x, with params) and a legend, data series, marked points, horizontal and vertical lines; computed by the engine as `src/Graph.tsx` does. No shaded areas yet |
+| bode, phasor | from Quantus's `BodePlot`, `PhasorDiagram` |
+| geometry | points, lines, circles, angles, polygons in the object format of Quantus's `GeometryPlot` |
+| circuit | a named topology or raw Quantus elements, with the figure's marks (arrows, frames, labels) |
+| logic | KV map, truth table, gate circuit (Quantus's `KvMap`, `LogicTable`, `LogicCircuit`) |
+| diagram | a block diagram: boxes at grid positions, arrows routed between them (signal, energy flow) |
+| image | SVG or PNG from the pack; SVG sanitised; `alt` and `source`/`licence` required and shown |
+| side-by-side | a text next to a figure on wide screens, stacked on phones |
+| quick | "Kurz geprüft": an unscored check, `value` or `choice` only |
+
+Not in v1: video, shaded plot areas, timing diagrams (with sequential logic, M19).
+
+### Interactive, but fixed
+
+- A **slider** moves a named parameter; it drives plot curves and a circuit's part values, and the
+  engine shows the solved circuit.
+- **Quick checks** are checked like a value or choice station and never scored or saved.
+- Nothing is drawn by seed: a topic's values are fixed.
+
+### Around a topic
+
+- **Derived links:** the lessons that practise it (those linking it), its prerequisites (from the
+  `buildsOn` of those lessons, overridden by `needs:`), and `[[topic]]` cross links.
+- **Search** over every topic's text, symbols and formulas (`searchText` in `src/formulary.ts`
+  extended).
+- **Print** a chapter, or only its cards.
+- **Read marks:** a local tick per topic, no statistics.
+- **Glossary, generated:** topic titles, the names in symbol tables, and the terms marked `{term}`,
+  each pointing to where it is defined. It replaces a hand-written glossary.
+
+### Where the learner sees it
+
+- **On a sheet:** a linked topic opens as its card in today's overlay; "Im Buch öffnen" shows the
+  full topic in a side panel, without leaving the sheet.
+- **Exam mode and level 4:** cards only, like a printed Formelsammlung; no full chapters, no quick
+  checks.
+- **The Formelsammlung page** of a subject: the chapters in the book's order, the search, the
+  glossary.
+
+### Content
+
+The official chapters are written **from scratch**, one at a time, by the author with Claude, using
+new skills `create-topic` and `review-topic`; each chapter is approved before the next.
+Today's cards serve as notes only. Electrical comes first.
+
+## Einführung and exams
+
 - **Einführung:** the same lesson format, with fixed values instead of draws.
-- **Exam:** one story (text key plus scenarios and values), its parts each naming a lesson's stations, and
-  `carry` for the later parts that use earlier results. This still has to be worked out against
+- **Exam:** one story (text key plus scenarios and values), its parts each naming a lesson's
+  stations. A later part takes an earlier result by name:
+  ```yaml
+  carry: { i_a: a.current }
+  ```
+  As today, it is checked against the learner's own earlier value, so an earlier mistake is not
+  counted twice (Folgefehler). The full format is worked out against
   `content/electrical/exams/motorhome.ts`.
+
+## The lesson editor
+
+A desktop app for teachers who want to write and test lessons without code or a terminal. It has
+to work; it doesn't have to be pretty.
+
+### Platform
+
+- **Tauri,** in `editor/` in this repo, as Quantus's desktop is. The UI is the same Vite and React
+  as the learner's app and reuses its components; the engine is the same **WebAssembly** build, so
+  the editor behaves exactly as the site.
+- Released with the app (same version, same pack format), for **Linux and Windows**, unsigned,
+  from the GitHub release. UI in German and English, from the app's locales.
+
+### Files
+
+- It opens a **pack folder on disk** and edits its YAML and Markdown in place. YAML keeps its
+  comments and order (the `yaml` library's Document API), so hand edits and git diffs stay clean.
+- It watches the folder and reloads files changed outside; if a file has unsaved edits too, it
+  asks.
+- Undo and redo per file.
+- No git. **Export** builds the pack and writes a zip for a packs server.
+- The **official packs** of its version are built in, read-only: to browse, preview, copy a lesson
+  from and link topics of.
+
+### Lessons
+
+- **Forms generated from the JSON Schema;** each station kind declares its fields, so a new kind
+  in the registry gets a form for free. A few widgets are made by hand:
+  - **values**: a table (name, draw/pick/is, unit, digits) with sample draws beside it
+  - **scenarios**: a table of scenarios and their ranges, their texts next to it
+  - **parts and stations**: a list per part; adding a station picks a kind from the registry
+  - **texts**: both languages side by side, missing ones marked, placeholders (`{u}`,
+    `{device.acc}`) completed as you type
+- **Circuits and geometry are drawn** in the embedded Quantus editors; a part's value is bound to a
+  value name.
+- **A new lesson starts as a copy** of an existing one, own or official, under a new id.
+- **Live preview:** the real worksheet beside the forms.
+
+### Formelsammlung
+
+Markdown on the left, with buttons that insert blocks; the rendered chapter on the right. A figure
+block (plot, circuit, geometry, diagram) opens its own visual editor.
+
+### Testing
+
+- Pick a seed and a variant, see the sheet, solve it in teacher mode.
+- The seed gallery, as `#/dev/<subject>/lesson/<id>`.
+- **Test:** runs the same generic test as `npm test` (a sample of seeds solve, answers in range,
+  every key and link exists) and lists what fails, linked to the field.
+- Validation errors from the schema and the build checks show live, at their field.
+- Fingerprints are accepted on the command line only (`npm run fingerprints`); the editor just
+  warns "task changed: saved sheets will be reset".
+
+## Teacher packs: where they run
+
+Teacher packs never reach the public site; the public site loads official packs only. There are
+two ways:
+1. **The school** runs the app and the packs server; teachers' exported zips are put onto the
+   packs server. How they get there is the school's business.
+2. **A teacher self-hosts** the whole Docker stack.
+
+The packs server (`packs-server/`) accepts **folders and zips** in its mounted directory: a zip is
+unpacked, checked and built like a folder, keeping the last good build if it fails. There is no
+upload endpoint.
 
 ## Loading and security
 
 1. **Build** (`npm run packs` or the pack server): YAML is checked against the JSON Schema; every key
-   used must exist; every station kind must be known to this app version. The output is a single
-   `pack.json`. It holds no JavaScript the page runs: a lesson's script is only a string for QuickJS.
+   used must exist; every station kind and block must be known to this app version. The output is
+   a single `pack.json`, naming its format and the kind and block ids it uses. It holds no
+   JavaScript the page runs (in v2.1 a lesson's script is only a string for QuickJS).
 2. **The app** gets it with `fetch` + `JSON.parse` (no `import()` any more) and checks it against the
    same schema again, because a server is never trusted. It refuses packs that are too large,
-   unknown kinds or an unknown format.
+   unknown kinds or blocks, or an unknown format, saying which and that the app needs updating.
 3. **The lesson interpreter** (app code) turns lesson + seed + variant into today's `Sheet`. Redrawing
    until values are "nice" is capped (e.g. 1000 tries, then an error card).
-4. **Rendering:** texts are plain text with `$…$` only, no HTML. KaTeX keeps `trust: false` (the
+4. **Rendering:** texts are plain text with `$…$` only, no HTML; the Formelsammlung's Markdown is
+   rendered without raw HTML, and SVG images are sanitised. KaTeX keeps `trust: false` (the
    default in `quantus/desktop/src/components/Katex.tsx`), plus limits on size and macro expansion.
 
 Then a pack can do this:
 - show wrong or offensive text
 - give a broken task (shown as an error)
-- run a script that burns up to its time limit.
+- (v2.1) run a script that burns up to its time limit.
 
 A pack can't:
-- run code in the page (scripts only run inside QuickJS)
+- run code in the page
 - read storage or results
 - reach the network
 - change the layout.
@@ -276,25 +494,24 @@ A pack can't:
 | `sdk/values`, `sdk/scenarios`, `sdk/random`, `sdk/circuit`, `sdk/logic`, `sdk/builders` | the app's interpreter and blocks |
 | the helpers of each lesson (wrong options, neighbours, topologies) | station kinds and blocks in `src/kinds/` and in the app |
 | `common.ts` texts | the app's locales |
+| `InfoCard`s in `subject.ts` | topics of the Formelsammlung (`book/`), written anew |
 | a `*.test.ts` per lesson | one generic test over every lesson (8 seeds against the engine, fingerprints) |
 | `content/**/*.ts` | `content/**/*.yaml` |
 
-All packs get rewritten. Fingerprints may change, and saved sheets are reset with the existing notice.
+All packs get rewritten and switch **in one release**; the TypeScript format is then removed.
+Fingerprints are accepted again, and saved sheets are reset with the existing notice.
 
 ## Open questions
 
-- Should the blocks in the app be fine-grained (many small stations and shapes) or coarser (whole
-  topologies)? This decides how much a lesson can vary without a PR.
-- How exams carry values between parts.
-- The exact expression syntax (`u / i`, `asks == current and i < 1`): arithmetic, comparison,
-  `and`/`or`, nothing more.
-- Which lessons of today need which new blocks: an inventory over all three packs.
-
+- Whether a geometry drawn in Quantus's `GeometryView` can be exported as objects; if not, the
+  editor's geometry block is typed, with a preview.
+- The Markdown details: how `{{id}}`, `{term}` and inline fenced blocks parse, and which Markdown
+  subset is allowed.
+- The exam format in full, against `content/electrical/exams/motorhome.ts`.
+- Scripts (v2.1): how QuickJS fits, once the data format has shipped.
 
 ## Next
 
-- An inventory: for every lesson of today, the blocks and station kinds it needs.
-- The spec worked out in full, the JSON Schemas, and the examples (B1 Ohm, D26 KV map, one made-up
-  scripted lesson), with a test that validates them.
-- A spike that runs the example script in `quickjs-emscripten` with its limits, for size and time.
-- Later: a GUI lesson editor that edits the same files.
+The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
+today, the blocks and station kinds it needs; then the spec, the JSON Schemas and the examples
+(B1 Ohm, D26 KV map, one Formelsammlung chapter), with a test that validates them.

@@ -3,6 +3,8 @@
 How Quantus Learning holds several subjects: the app, the content packs that bring the lessons,
 and what keeps a task the same for everyone who opens its link. How to write a pack is in
 [docs/authoring.md](../docs/authoring.md), how to host the site in [docs/hosting.md](../docs/hosting.md).
+The next pack format (lessons as data, the Formelsammlung as a book, the desktop lesson editor) is
+designed in [platform-v2.md](platform-v2.md).
 
 ## Why
 
