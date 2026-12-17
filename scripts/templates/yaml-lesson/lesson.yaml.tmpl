@@ -1,0 +1,36 @@
+# __FAMILY__ __LABEL__: a task in words gives two values; the learner names them (A5) and what is
+# asked (A28), and works out their product (A10). Made by `npm run new-lesson`: say here what the
+# lesson teaches, then write its values and stations (spec/lesson.md). Texts under __ID__.* in
+# locales/<language>.yaml.
+id: __ID__
+family: __FAMILY__
+
+scenarios:                         # one is drawn per sheet; its texts are in the locales
+  bakery: { count: 2..12, price: 0.5..4 step 0.1 }
+  market: { count: 2..8,  price: 1..6 step 0.5 }
+
+values:
+  n: { draw: scenario.count, symbol: n }
+  p: { draw: scenario.price, unit: €, symbol: p }
+  k: { is: n * p,            unit: €, symbol: K }
+
+parts:
+  - title: part.a
+    task: task.given
+    stations:
+      - given:
+          values: [n, p]
+          decoys: [k]
+          hints: [hint.given.1, hint.given.2, hint.given.3]
+      - asked:
+          values: [k]
+          hints: [hint.asked.1, hint.asked.2, hint.asked.3]
+
+  - title: part.b
+    task: task.calculate
+    stations:
+      - value:
+          of: k
+          formula: n * p
+          question: question
+          hints: [hint.product.1, hint.product.2, formula]

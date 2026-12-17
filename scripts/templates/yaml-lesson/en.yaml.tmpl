@@ -1,0 +1,28 @@
+__ID__:
+  title: __TITLE__
+  summary: Two values from a text, their product worked out.
+  scenario:
+    bakery:
+      setting: At the bakery Mia buys bread rolls.
+    market:
+      setting: At the market Tom buys melons.
+  text: "{setting} There are {n} of them at {p} each. What does it all cost?"
+  part:
+    a: Given and asked
+    b: Calculation
+  task:
+    given: Name what is given and what is asked, with symbols.
+    calculate: Calculate the price.
+  question: What does it all cost?
+  hint:
+    given:
+      1: Look at the unit of each value.
+      2: "A count has no unit; a price per item is in €."
+      3: "The total price is asked: no value of the text goes to it."
+    asked:
+      1: "Read the question again: what are you to work out?"
+      2: Asked is the total price.
+      3: "Here: $K$."
+    product:
+      1: How do the count and the price per item make the total price?
+      2: Multiply the two values.

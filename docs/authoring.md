@@ -33,9 +33,12 @@ content/<subject>/
   exams/               its exam tasks, if any
 ```
 
-- **Make one** with `npm run new-subject <id>` (options `-- --letter X --title "Title"`). It is
-  marked `debugOnly`: its tab shows only with the test tools on (Settings), until that line is
-  removed.
+- **Make one** with `npm run new-subject <id> -- --format 1` (options `--letter X --title
+  "Title"`). It is marked `debugOnly`: its tab shows only with the test tools on (Settings), until
+  that line is removed. Without `--format 1` it writes a pack of the format 2 (`pack.yaml` and its
+  locales, spec/), marked `debug-only`, whose lessons the app draws once the interpreter is done
+  (M21.5). A pack of the format 2 has no tests of its own: `src/test/packs.test.ts` builds it,
+  draws every lesson and exam for 8 seeds and checks the sheets as `familyTests` does.
 - **A pack imports only** `@sdk/…` (the authoring SDK in `sdk/`) and `@quantus/…` (the pure
   circuit and schematic helpers), and its own files. Tests may also import the app as `@app/…`.
   `npm run packs` refuses anything else.
@@ -71,7 +74,8 @@ content/<subject>/
 
 `npm run new-lesson <subject> <id>` writes a working lesson to start from (options
 `-- --family M3 --title "Title"`). It gives two values from a task in words and asks for their
-product. It also registers the lesson in `subject.ts`. Then:
+product. It also registers the lesson in `subject.ts`. (In a pack of the format 2 it writes
+`lessons/<id>.yaml`, its texts at the end of each locale, and lists it in `pack.yaml`.) Then:
 
 1. `npm run fingerprints` records the tasks it draws.
 2. `npm test -- content/<subject>/<id>` must pass.

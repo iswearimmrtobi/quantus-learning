@@ -1,0 +1,28 @@
+__ID__:
+  title: __TITLE__
+  summary: Zwei Werte aus einem Text, ihr Produkt ausgerechnet.
+  scenario:
+    bakery:
+      setting: In der Bäckerei kauft Mia Brötchen.
+    market:
+      setting: Auf dem Wochenmarkt kauft Tom Melonen.
+  text: "{setting} Es sind {n} Stück zu je {p}. Was kostet alles zusammen?"
+  part:
+    a: Gegeben und gesucht
+    b: Rechnung
+  task:
+    given: Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.
+    calculate: Berechnen Sie den Preis.
+  question: Was kostet alles zusammen?
+  hint:
+    given:
+      1: Sieh dir die Einheit jedes Werts an.
+      2: "Eine Anzahl hat keine Einheit, ein Preis je Stück ist in €."
+      3: "Der Gesamtpreis ist gesucht: Kein Wert aus dem Text gehört dazu."
+    asked:
+      1: "Lies die Frage noch einmal: Was sollst du ausrechnen?"
+      2: Gesucht ist der Gesamtpreis.
+      3: "Hier: $K$."
+    product:
+      1: Wie ergeben Anzahl und Preis je Stück den Gesamtpreis?
+      2: Multipliziere die beiden Werte.

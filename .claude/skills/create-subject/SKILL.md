@@ -24,8 +24,12 @@ Ask the user (AskUserQuestion, with a free-text comment option) only what is not
 ## 2. Scaffold
 
 ```sh
-npm run new-subject <id> -- --letter <X> --title "<Title>"
+npm run new-subject <id> -- --letter <X> --title "<Title>" --format 1
 ```
+
+`--format 1` makes a TypeScript pack, which the app can draw today. Without it the scaffold writes
+a pack of the format 2 (`pack.yaml`), whose lessons the app can't draw until the interpreter
+(PLAN.md, M21.5) is done.
 
 This writes `content/<id>/subject.ts`, marked `debugOnly`: its tab shows only with the test tools
 on.
