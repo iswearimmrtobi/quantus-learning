@@ -120,19 +120,16 @@ TypeScript format is removed before the release. Today's info cards come over as
 so the release doesn't wait for the book. The book written anew, geometry and scripts follow the
 release.
 
-- [ ] 21.1 Inventory: for every lesson, Einführung and exam, the blocks and station kinds it needs,
-      and those still missing (written into the design)
-  - [ ] Electrical: 14 lessons, the Einführung T3–T5, the Wohnmobil
-  - [ ] Maths: M1, M2
-  - [ ] Digital-intro: 36 lessons, its Einführung, 3 exams
-  - [ ] The app's Einführung T1/T2: spotlights, clips, its cards
-  - [ ] The missing blocks and kinds entered as substeps of 21.5
 - [ ] 21.2 The spec
   - [ ] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
         stations, `further`, hints, `when:`
+  - [ ] What the inventory found missing (design, "What is missing"): scenario values and
+        circuit, scenario flags, `require`, levels per station, generated stations, item lists,
+        picks, exact values, tables, units and money, the texts' grammar forms and lists
   - [ ] The Einführung: fixed values, spotlights, the steps the clips record
   - [ ] The exam format (as in the design: `lesson`, `variant`, `stations`, `with`, `carry`,
-        `continues`)
+        `continues`), with exam values and scenarios, one sheet in two parts, `with` for logic
+        values
   - [ ] `pack.yaml` and the locales: placeholders, grammar forms, `|list`, `|capital`, fallback
   - [ ] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
@@ -140,7 +137,8 @@ release.
         chapter) and a test that validates them
 - [ ] 21.3 **(Q)** The expression dialect in the engine
   - [ ] Parser and evaluator in `quantus-core`: numbers, names, `+ - * / ^`, comparisons,
-        `and`/`or`, `sqrt abs min max round log exp sin cos`, nothing else
+        `and`/`or`, `sqrt abs min max round floor ceil log exp sin cos`, `sum` over an item
+        list, nothing else
   - [ ] An API command for it; the match arm in `engine/src/lib.rs`; submodule bump
 - [ ] 21.4 The pack build
   - [ ] Restricted YAML: the 1.2 core schema; anchors, aliases, merge keys and tags refused; errors
@@ -169,10 +167,31 @@ release.
         `formula`, titles, decoys, shuffled options, `after` locks); `when:`, hints with cards,
         `further`
   - [ ] Figures: circuit, truth table, gate circuit
-  - [ ] The Einführung: fixed values, spotlights
+  - [ ] The Einführung: fixed values (those the clips record), spotlights, clips, `learn`,
+        `welcome`, `level`, `ownTools`
   - [ ] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
         bound values, `carry` with the learner's own earlier values, `continues`
-  - [ ] (the missing blocks and kinds from 21.1, one substep each)
+  - [ ] Scenario values and circuit, scenario flags, `require`, levels per station
+  - [ ] Generated stations; item lists in values, circuit, Given, Asked, texts and sums
+  - [ ] Picks: integers, coins, distinct values, samples, the first meeting a condition
+  - [ ] Exact values into the circuit; tables and lookups; units and money
+  - [ ] Numbers in bits: `digits`, `word` in each representation, `columns`
+  - [ ] Logic functions from expressions, rows and random draws, with their requires
+  - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
+        cost, neighbours, mutants and the rest of the design's list
+  - [ ] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
+        random `network`, `thevenin`; repeated parts
+  - [ ] Parts and frames: current, flipped and rated parts; open frames, box frames, named
+        terminals
+  - [ ] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
+  - [ ] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,
+        explore, build with its fallback choice, component from a catalogue, order, fault,
+        arrows with given arrows, the equivalent source
+  - [ ] Station blocks for maths: probe, rearrange, the equation template
+  - [ ] Station blocks for logic: kv-neighbours, row setting, implicant, consensus, minterm,
+        operator and law choices, gates with mutant decoys
+  - [ ] Workings chained across stations; the derived ones (network reduction, division steps,
+        star resistors)
 - [ ] 21.6 Tests and tooling
   - [ ] One generic test over every lesson and exam: 8 seeds solve, answers in range, keys and
         links exist

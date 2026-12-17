@@ -150,7 +150,8 @@ pack's `electrical:ohm`.
 
 **Expressions** (`is:`, `when:`, `formula:`, `change:`, decoys, plot curves) are one
 dialect everywhere, parsed by the engine: numbers and value names, `+ - * / ^`, comparisons,
-`and`/`or`, and the functions `sqrt abs min max round log exp sin cos`. Nothing else.
+`and`/`or`, and the functions `sqrt abs min max round floor ceil log exp sin cos`, with `sum`
+over an item list. Nothing else.
 
 **Blocks are small:** stations are single pieces (`value`, `tendency`, `given` …) a lesson combines.
 A circuit is either a named topology (`loop`, `series`, `parallel`, `bridge`, `two-loop`,
@@ -721,8 +722,86 @@ What every Einführung (T1–T6 of the app and the packs) needs beyond a lesson:
 - **The app's cards** `rate`, `units`, `speed` become topics of the app's book, linked as
   `app:rate`; the packs' T3–T6 link their own topics.
 
+### What is missing
+
+**The format** (for the spec, 21.2):
+- **Scenario values and circuit:** a scenario may bring its own `values:` (draws and `is:`) and
+  its own `circuit:`, which take the place of the lesson's. In B4, B8, B11, B12, B22 and M1 the
+  scenario decides the shape of the task, not only its numbers.
+- **Scenario flags** in `when:` (`scenario.heating`, `scenario == short`). Stations exclusive by
+  `when:` may share an id (one tendency per scenario in B4).
+- **Require:** a condition on the draws besides `nice` (`require: [ukl > 0.6 * uq]`), redrawn
+  within the same cap; `nice` takes digits per value (`i: 2`).
+- **Levels per station** (`levels: [1, 2]`).
+- **Generated stations:** one station per item of a list (a star resistor per corner, a share per
+  source, a number per asked base), its id and texts from the item.
+- **Item lists:** items sampled from a scenario's list (B5, B22) or n equal parts (B4), each
+  with values, a part in the circuit, a line in Given and Asked, in the text and in sums
+  (`sum(p)`) and the working.
+- **Picks:** an integer range (`int: 2..4`), a coin (`pick: [top, bottom]`), distinct values
+  (`distinct: [n, m]`), a pick excluding a value, k sampled distinct from a list, the first of a
+  list meeting a condition.
+- **Exact values:** an `is:` value reaches the circuit as an exact expression, not a rounded
+  float (B10's `U_q2`, B4's unknown resistor). The dialect has `floor`, `ceil` and `sum` for
+  this.
+- **Tables:** constant tables in the pack (materials, the A21 catalogues, laws and operators with
+  their texts) and a lookup by key in expressions (`material.rho`).
+- **Units and money:** kWh, MJ, €, %, mm², m, g, h, km/h, kg/m³ besides V, A, Ω, W; money with
+  two decimals; A9's values in SI units, derived from the values' units.
+- **Texts:** grammar forms beyond the cases (gender: article, possessive), plural by count,
+  equal values grouped (`R_1 = R_2 = 47 Ω`), numbered lists of parts, a row's setting
+  (`c = 1, b = 0, a = 1`), digit strings and words formatted.
+- **Exams:** exam values and exam scenarios (one picked) handed to the parts; one drawn sheet
+  shared by two parts (`same: a`); `with:` for logic values; a part's scenario fields bound to
+  exam values.
+- **The Einführung:** fixed values (those the clips record), spotlights with a shared one,
+  clips on stations, `learn`, `welcome`, `intro`, `level`, `ownTools`.
+
+**Value blocks** (21.5):
+- **Numbers in bits:** `digits` (a value in a base, places), `word` (unsigned, sign–magnitude,
+  ones' and two's complement, Gray, BCD), `columns` (carries, result, c, v of adding or
+  subtracting two words).
+- **Logic functions:** from an expression, from rows (`ones`, `dont-cares`), random (ones,
+  don't cares, `minPrimes`, `cyclic`), a random expression of a shape (products and their
+  sizes); **logic requires** as named options (cover larger than one block, has essentials,
+  non-constant cofactors …).
+- **Logic derived:** minimal form and cover (DNF, KNF), canonical forms and their short lists,
+  primes, essentials, the minterm or maxterm of a row, multiplied out, negations pushed in,
+  NAND-only and NOR-only, cofactors, a consensus, the gate-input cost, the count of ones, the
+  value at a row, the neighbours of a row, the mutants (decoy circuits).
+
+**Circuit blocks** (21.5):
+- **Topologies:** `line` (cable cores inset), `divider` (with an optional load), `bridge` with or
+  without a middle part, `two-loop`, the R–2R `ladder`, a random `network` of n resistors,
+  `thevenin` (with the points A, B and the network between them); parts repeated n times.
+- **Parts:** current sources, flipped sources (an LED's drop), rated parts (`ratedU`, `ratedP`).
+- **Frames:** open frames around single parts, **box frames** that hide their contents, frame
+  terminals named A and B.
+- **Circuits for pictures:** the lesson's circuit opened at a wire, a part shorted, parts swapped
+  (for a wire, for a current source), its nets rearranged (parallel, without a part).
+- **Delta of a bridge:** the members, corners and kept arms of the delta a coin chooses (B23).
+
+**Station blocks** (21.5), each building a registry kind:
+- **choice** with options from the locales, right by an expression, decoys sampled from a list,
+  pictures from the circuit blocks
+- **model** (A1) over a box frame, its options by swaps
+- **explore** (A19): a value check with a slider on a part's field through an expression, linked
+  parts, its plot and axes worked out from the values
+- **build** (A15) with its requirements and the choice it falls back to on a phone
+- **component** (A21) from a catalogue: the need as an expression, `most` and `best`, labels
+- **order** (A23): steps from the locales, free pairs, a start never already right
+- **fault** (A17) with its readings computed; **arrows** (A2) with given arrows drawn
+- **equivalent source:** a value of the source the network between A and B is equivalent to
+- maths: **probe** (substituted candidates), **rearrange** (a product formula solved for one
+  quantity, with steps), the **equation template** in symbols and in numbers
+- logic: **kv-neighbours**, **row setting**, **implicant** and **consensus** choices, the
+  minterm or maxterm choice, the operator and law choices from their tables, **gates** with
+  mutant decoys
+- **Workings:** a working of several steps chained across stations (power → energy → cost);
+  derived ones for a network's reduction (B7), the division steps (D8), the star resistors.
+
 ## Next
 
-The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
-today, the blocks and station kinds it needs; then the spec, the JSON Schemas and the examples
-(B1 Ohm, D26 KV map, one Formelsammlung chapter), with a test that validates them.
+The steps are milestone M21 in [PLAN.md](../PLAN.md). The inventory above is done; next the
+spec, the JSON Schemas and the examples (B1 Ohm, D26 KV map, one Formelsammlung chapter), with a
+test that validates them.
