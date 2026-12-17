@@ -64,7 +64,8 @@ expressions in one dialect, parsed and evaluated by the engine (M21.3):
 | `values` | – | the values, drawn and derived, in order |
 | `nice` | – | values redrawn until they have few digits |
 | `require` | – | conditions the values must meet, redrawn until they do |
-| `tables` | – | constant tables of the lesson's own ([pack.md](pack.md) § Tables) |
+| `tables` | – | constant tables of the lesson's own ([§ Tables](#tables)) |
+| `pictures` | – | circuits derived for pictures ([§ Circuits for pictures](#circuits-for-pictures)) |
 | `circuit` | – | the circuit the sheet is drawn on |
 | `figure` | – | the figure: the circuit's options, or a logic figure |
 | `text` | – | the task's text, a key; default `text.{variant}` if that key exists, else `text` |
@@ -142,7 +143,8 @@ scenario's fields). A value is one of:
 | `draw: <range>` | one value of a range (`1..4 step 0.5`, `E12(100..10k)`, `scenario.current`) |
 | `is: <expression>` | a value worked out from the values above |
 
-and the further forms in [§ Picks](#picks) and the value blocks in [§ Blocks](#blocks).
+and the further forms in [§ Picks](#picks), [§ Item lists](#item-lists), [§ Tables](#tables),
+[§ Logic values](#logic-values) and [§ Numbers in bits](#numbers-in-bits).
 
 The options of every value:
 
@@ -211,7 +213,7 @@ numbers, as a fraction Quantus reads (`\frac{12}{10.5}`), never a rounded float.
 
 `series` and `parallel` nest inside a loop: `loop: [U, { parallel: [R1, { series: [R2, R3] }] }]`.
 The further topologies (`line`, `divider`, `bridge`, `two-loop`, `ladder`, `network`,
-`thevenin`, `star-delta`) are in [§ Circuit blocks](#circuit-blocks).
+`thevenin`) are in [§ Circuit blocks](#circuit-blocks).
 
 **Frames around several parts:**
 
@@ -425,6 +427,295 @@ One option is right, or with `multiple: true` any number. The build checks the e
 
 Weiterdenken: a list of stations after the parts, written as a part's. Each waits for the parts'
 stations unless its `after` says otherwise.
+
+## Scenarios that shape the task
+
+A scenario may decide more than numbers: in B4, B8, B11, B12, B22 and M1 it decides the shape of
+the task.
+
+```yaml
+scenarios:
+  strain-gauge:
+    r0: 120
+    strain: 0.0005..0.003 step 0.0005
+    values:
+      r_x: { is: scenario.r0 * (1 + 2 * scenario.strain), unit: Ω, symbol: R_x }
+  pt100:
+    temperature: 20..80 step 5
+    values:
+      r_x: { is: 100 + 0.385 * scenario.temperature, unit: Ω, symbol: R_x }
+  short:
+    short: true                       # a flag
+    variants: [currents]
+    circuit: { loop: [ … ] }
+    require: [i_k > 100 * fuse]
+```
+
+| Field | |
+|---|---|
+| `values` | its own values: one of the lesson's name takes its place, in the lesson's order; one the lesson lacks comes before the lesson's values |
+| `circuit` | its own circuit, in place of the lesson's |
+| `require`, `nice` | added to the lesson's |
+| `variants` | the variants it is drawn in; default all |
+| a flag | `true` or `false`, false where a scenario leaves it out; `when: scenario.short`, `when: not scenario.heating` |
+
+`scenario == short` compares the scenario's id. Stations that exclude each other by `when:` may
+share an id (one tendency per scenario in B4); the generic test checks no sheet has two
+stations of one id.
+
+## Picks
+
+| Form | Gives |
+|---|---|
+| `draw: 2..4` | a whole number from 2 to 4 (a range's step defaults to 1) |
+| `pick: [top, bottom]` | a word: a coin |
+| `pick: scenario.voltages, except: u1` | one item, not the value (or list of values) `except` names |
+| `chance: 0.4` | a flag, true with this probability |
+| `sample: scenario.devices, count: 2..4` | an item list of so many distinct items, in random order; `count` a number, range or expression |
+| `shuffle: [r1, r2, r3]` | the whole list in random order |
+| `first: scenario.shares, where: item > 0.3` | the first item, in the list's order, for which `where` holds; where none does, the values are drawn again |
+
+Distinct values are a `require`: `require: [n != m]`.
+
+## Item lists
+
+A list of items, each with its values, its part in the circuit, its line in Given and Asked, its
+words in the text, and a term in sums.
+
+```yaml
+scenarios:
+  kitchen:
+    devices:                                   # an item list: each item an id and its fields
+      - { id: kettle,  p: 2000 }
+      - { id: toaster, p: 800 }
+      - { id: radio,   p: 20 }
+values:
+  u:       { is: 230, unit: V, symbol: U }
+  devices: { sample: scenario.devices, count: 2..3 }
+  p:       { each: devices, is: item.p, unit: W, symbol: P_# }
+  i:       { each: devices, is: item.p / u, unit: A, symbol: I_# }
+  total:   { is: sum(i), unit: A, symbol: I }
+circuit:
+  loop:
+    - { id: U, kind: voltageSource, u: u }
+    - parallel: { each: devices, part: { id: R#, kind: resistor, r: u^2 / item.p, frame: device#, label: item } }
+```
+
+- **An item list** is a scenario field holding a list of maps, each with an `id`; its names are in
+  the locales under `scenario.<scenario>.<field>.<item>`. `sample` draws from it; `repeat: n`
+  makes `n` plain items (B4's equal lamps), each with only its number.
+- **`each: <list>`** makes a value one per item. In it, `item` is the item and `index` its number
+  from 1. Outside, the value is a list; `sum(i)` and `count(i)` read it whole, `devices.p` is the
+  list of the items' `p`.
+- **`#`** in an id, a symbol or a frame stands for the item's number: `R#` is `R1`, `R2`, …;
+  `P_#` is $P_1$, $P_2$, ….
+- **In the circuit**, `{ each: <list>, part: { … } }` stands for one part per item inside a
+  `series` or `parallel`; `{ repeat: n, part: { … } }` for `n` equal parts.
+- **In Given and Asked**, a list value is one line per item; equal values are grouped
+  (`R_1 = R_2 = R_3 = 47 Ω`). `{ of: p, leave-out: last }` gives every item but the last, `{ of: p,
+  only: last }` only the last (B5's unknown device).
+- **In texts**, `{devices|list}` names the items, `{p|list}` gives their values ([texts.md](texts.md)).
+- **In a formula**, `sum(p) / u` is written out in the Lösungsweg as
+  $\frac{P_1 + P_2 + P_3}{U}$.
+
+## Generated stations
+
+One station per item of a list: a star resistor per corner, a share per source, a number per
+asked base.
+
+```yaml
+- value:
+    each: corners
+    id: star-{item}
+    of: r_star
+    formula: item.left * item.right / (item.left + item.right + item.opposite)
+```
+
+- `each` names a list (an item list, a list value or a list of words); `as: <name>` calls the
+  item so instead of `item`.
+- `{item}` in the id and in keys is the item's id (or the word); `{index}` its number.
+- An `of` that names a list value asks the item's own value.
+- The stations follow one another in the list's order, each after the one before.
+
+## Tables
+
+Constant tables: materials, the catalogues of A21, the laws and operators with their texts. A
+pack's tables are files `tables/<id>.yaml`; a lesson may add its own under `tables:`.
+
+```yaml
+# tables/materials.yaml
+units: { rho: Ω*mm^2/m, alpha: 1/K }
+rows:
+  copper:    { rho: 0.0178, alpha: 0.0039 }
+  aluminium: { rho: 0.0282, alpha: 0.0040 }
+```
+
+- `rows` by id, each a map of numbers or words; `units` the unit of a field, for every row.
+- The names of rows are texts under `table.<id>.<row>` in the locales, other texts of a row
+  under `table.<id>.<row>.<field>`.
+- `pick: table.materials` gives a row; `{ row: table.materials, id: scenario.metal }` looks one
+  up by id. Its fields are read in expressions as `material.rho`.
+- A catalogue (A21) is a table whose rows have a `value`, the rating compared, in its `units`.
+
+## Units and money
+
+- **Units** are written as Quantus reads them, with SI prefixes: `V`, `A`, `Ω`, `W`, `Wh`,
+  `kWh`, `J`, `MJ`, `s`, `min`, `h`, `m`, `km`, `mm^2`, `g`, `kg`, `km/h`, `kg/m^3`, `°C`, `K`,
+  `Ω*mm^2/m`, `1/K`, `%`.
+- The app writes a unit in LaTeX itself; `unit-tex` overrides how it is shown
+  (`unit-tex: \tfrac{km}{h}`) while answers are still typed as `unit`.
+- **Money:** `€`, `ct`, and prices per unit as `€/kWh`, `€/kg`. Money is shown with two decimals;
+  a price per unit with as many as it has, at least two. An answer in money may carry €, EUR,
+  Euro, or be given in ct.
+- **`%`**: a plain ratio written in percent (0.05 is 5 %).
+- **A9's values** (`equation`) are handed to the engine in SI units, converted from each value's
+  unit: the lesson writes `s` in km and `t` in h; the app gives the engine `s · 1000` and
+  `t · 3600`.
+- **In texts** a value is written with at most four significant digits, trailing zeros dropped,
+  unless `digits` says otherwise; money as above.
+
+## Logic values
+
+Logic functions and what is derived from them are values too.
+
+| Form | Gives |
+|---|---|
+| `logic-function: { inputs, ones, dont-cares, min-primes, cyclic, require }` | a random function: `ones` and `dont-cares` how many rows (a number or range) |
+| `logic-rows: { inputs, ones: [1, 3, 5], dont-cares: [7] }` | a function from its rows |
+| `logic-expression: { inputs, expression }` | a function from an expression, LaTeX as Quantus's logic mode reads it (`c \land b \lor \lnot a`) |
+| `random-expression: { inputs, products: [2, 3], negate: 0.4 }` | an OR of products of the sizes given, inputs sampled, each negated with that chance; never constant |
+
+`inputs` lists the inputs, most significant first (`[c, b, a]`); row `k` is the number `k`.
+`require` lists what the function must have, by name, redrawn within the cap of `nice`:
+`cover-larger-than-cell`, `knf-blocks: 2`, `has-essentials`, `essentials-not-cover`,
+`prime-with-dash`, `more-primes-than-cover`, `has-consensus`, `minimal-cheaper`,
+`cofactors-differ: a` (both cofactors of input `a` non-constant and different).
+
+**Derived:** each a value, read by stations and texts.
+
+| Block | Gives |
+|---|---|
+| `minimal: f, form: dnf` | the minimal DNF (or KNF) as an expression; `.cover` its blocks |
+| `canonical: f, form: dnf` | the canonical DNF (KNF); `.short` as `Σm(…)` (`ΠM(…)`) |
+| `primes: f` / `essentials: f` | the prime implicants / the essential ones, as a list of patterns (`1-0`) and terms |
+| `minterm: f, row: r` / `maxterm: f, row: r` | the minterm or maxterm of a row |
+| `multiplied-out: e` | the expression multiplied out to a DNF |
+| `negations-in: e` | De Morgan applied until only inputs are negated |
+| `nand-only: f` / `nor-only: f` | the NAND-only / NOR-only form of the minimal form |
+| `cofactor: f, input: a, value: 1` | the function of the other inputs with `a` set |
+| `consensus: [p, q]` | the consensus of two products; `.decoy` a near miss |
+| `cost: e` | the gate-input cost; `.sum` written out |
+| `ones-count: f` | the number of rows that are 1 |
+| `value-at: f, row: r` | 0 or 1 |
+| `row-of: f, value: 1` | a random row, among those with the value if given |
+| `neighbours: f, row: r` | the rows one input apart in the KV map |
+| `mutants: e, count: 2` | expressions one change away (an operator swapped, a literal negated) that differ from `e` |
+| `table: operators, of: e` | the operator of an expression, as a row of the pack's operator table |
+
+## Numbers in bits
+
+| Block | Gives |
+|---|---|
+| `in-base: n, base: 2, places: 8` | the digits of `n` in a base, padded to `places`; `.expansion` as `1·2^3 + 0·2^2 + …` |
+| `word: n, representation: twos-complement, width: 8` | the word of `n`: `unsigned`, `sign-magnitude`, `ones-complement`, `twos-complement`, `gray`, `bcd` |
+| `columns: [x, y], operation: add, width: 8` | adding or subtracting two words column by column: `.carries`, `.result`, `.c`, `.v` |
+| `division-steps: n, base: 2` | the repeated division for the working (D8) |
+
+Grouping digits by 3 or 4 and `rwx` from bits are text formats ([texts.md](texts.md)).
+
+## Circuit blocks
+
+**Topologies,** besides `loop`, `series` and `parallel`:
+
+| Topology | Fields | Shape |
+|---|---|---|
+| `line` | `source`, `load`, `core` (the fields of one core), `inner` | a load on a cable: a core inset in the top and in the bottom wire (`L1`, `L2`), in open frames `out` and `back`; `inner` an inner resistance in the source's frame |
+| `divider` | `source`, `top`, `bottom`, `load` | `loop(source, series(parallel(bottom, load), top))`; `load` optional |
+| `bridge` | `source`, `arms` (four parts), `middle` | two dividers side by side; `middle` between their mid points `C`, `D`, else open there |
+| `two-loop` | `left`, `middle`, `right` | three branches side by side, each a list of parts; the middle one's ends `A` and `B` |
+| `ladder` | `source`, `rungs`, `r` | the R–2R ladder of `rungs` rungs |
+| `network` | `source`, `count`, `values` | a random series–parallel network of `count` resistors with values drawn from `values`; its parts `R1` … |
+| `thevenin` | `sources`, `above`, `middle`, `load` | one or two sources, the resistors above them, the middle branch, and the load between `A` and `B`; the network between A and B is every part but the load |
+
+Each topology's fields are parts (or lists of parts); the generic test solves every seed's
+circuit. Star–delta lessons use `bridge` with a `middle` and the value block `delta-of`.
+
+**Parts:**
+- a current source: `kind: currentSource` with `i`
+- `flipped: true`: drawn the other way round (an LED's drop as a source against the current)
+- rated parts: Quantus's fields `ratedU`, `ratedP`
+- `{ repeat: n, part: … }` and `{ each: list, part: … }`: [§ Item lists](#item-lists)
+
+**Frames:** `frame:` on a part is an open frame around it alone; `frames:` with `parts` around
+several; `box: true` hides the contents until A1 fills it; `terminals: [A, B]` names its
+terminals.
+
+**The delta of a bridge** (B23): `delta: { delta-of: circuit, side: side }` with `side` a picked
+word (`top`, `bottom`) gives the delta's `members` (three parts), its `corners` (three item
+names) and the arms `kept`.
+
+## Circuits for pictures
+
+Pictures of options are derived from the lesson's circuit:
+
+```yaml
+pictures:
+  opened:  { open: [U, R] }            # the wire between U and R cut
+  shorted: { bridge: R }               # R replaced by a wire
+  ideal:   { swap: { Ri: wire } }
+  current: { swap: { Uq: currentSource } }
+  side:    { arrange: parallel }       # the parts rearranged side by side
+  without: { remove: R2 }
+```
+
+An option or a model's option names one as `picture: opened`; `picture: circuit` is the lesson's
+own.
+
+## Station blocks
+
+A station block builds a registry kind from a few fields, working out its answer, its wrong
+options and its working.
+
+| Block | Builds | Fields | Works out |
+|---|---|---|---|
+| `milliamperes` | A14 | `of`, `part` | the same current asked in mA |
+| `explore` | A19 (value) | `of` or `quantity`, `part`, `slider: { part, field, also, range, start, template }`, `at` | the slider, the plot of the quantity over the slider's value, its axes rounded from the values; the answer at the slider's value `at` |
+| `equivalent-source` | value | `quantity` (`voltage`, `resistance`, `current`), `between: [A, B]` | the network between A and B, from the topology |
+| `set-up` | A6 on levels 1–2, A9 on 3–4 | `equation`, `wrong` | the choice of the equation with the wrong ones and their why; then the equation typed |
+| `probe` | A6 | `equation`, `of`, `step`, `count` | candidates `x + k · step` (k = ±1…±3, positive), `count` sampled, each with its substitution as the why |
+| `rearrange` | A9 | `formula` (`whole = a * b`), `for` | solved for `for`, with its steps; the value in numbers |
+| `kv-neighbours` | A6 | `row`, `inputs` | the neighbours, the decoys: the rows ±1, only those below |
+| `row-setting` | A6 | `row`, `inputs` | `c = 1, b = 0, a = 1`; decoys: the bits reversed, the last bit flipped |
+| `implicant` | A6 | `function` | a prime, a smaller implicant within a larger one, a term that is none and the 0 it covers |
+| `consensus` | A6 | `pair` | the consensus and its decoy |
+| `minterm`, `maxterm` | A6 | `function`, `row` | the term and a short decoy |
+| `operator` | A6 | `expression`, `table`, `count` | the right operator and `count` others sampled, each with where it is 1 |
+| `law` | A6 | `law`, `table`, `count` | the law and `count` others sampled, each with what it says |
+
+**Registry kinds with derived fields:**
+- `model` options by swaps: `{ id: ideal, swap: { Ri: wire }, why: … }`; `right: true` on the
+  frame's own contents.
+- `arrows` with `given: random`: the current arrows drawn, in random directions.
+- `fault` with `part: broken` and its `readings` computed.
+- `build` with `requirements: [{ part, quantity, min, max, text }]` (expressions, either bound
+  open), and `instead: { choice: … }` with pictures for a phone.
+- `component` with `catalogue` (a table, or a list of `{ when, table }`, the first that holds),
+  `need` (the least rating, an expression), `most` (the greatest), `best` (`smallest`, `largest`).
+- `order` with `steps` (ids; texts `<station>.step.<id>`), `free` pairs; its start shuffled and
+  never already right.
+- `gates` with `instead: choice`: the choice between the circuit and two of its `mutants`.
+
+**The equation template** (M1) is a value: `{ equation: { left: fee + price * x, right: total,
+unknown: x } }`. `set-up` and `probe` read it; texts show it in symbols (`\sym`) or in numbers.
+
+## Workings
+
+A value station's Lösungsweg is its `formula` worked out. `working:` adds to it:
+- a list of station ids: their lines come first (power → energy → cost);
+- `{ reduce: circuit }`: the network's reduction, merge by merge up the tree, then U, I, P down
+  it (B7);
+- `{ division: n, base: 2 }`: the division steps (D8);
+- `{ star: delta }`: the star resistors from the delta (B23).
 
 ## What the app derives
 

@@ -123,7 +123,7 @@ release.
 - [ ] 21.2 The spec
   - [x] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
         stations, `further`, hints, `when:`
-  - [ ] What the inventory found missing (design, "What is missing"): scenario values and
+  - [x] What the inventory found missing (design, "What is missing"): scenario values and
         circuit, scenario flags, `require`, levels per station, generated stations, item lists,
         picks, exact values, tables, units and money, the texts' grammar forms and lists
   - [ ] The Einführung: fixed values, spotlights, the steps the clips record

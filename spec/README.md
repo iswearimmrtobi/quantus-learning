@@ -10,7 +10,7 @@ design says why; this says exactly what.
 | [texts.md](texts.md) | text keys, placeholders, values in texts, grammar forms, lists |
 | [einfuehrung.md](einfuehrung.md) | an Einführung: fixed values, spotlights, clips |
 | [exam.md](exam.md) | an exam: parts drawn from lessons, `with`, `carry`, `continues` |
-| [pack.md](pack.md) | `pack.yaml`, tables, the locale files and their fallback |
+| [pack.md](pack.md) | `pack.yaml`, the locale files and their fallback |
 | [book.md](book.md) | the Formelsammlung: `book.yaml`, chapters, Markdown, blocks |
 | [schema/](schema/) | the JSON Schemas of every file, with [examples/](examples/) they validate |
 
@@ -20,7 +20,7 @@ A pack in this format:
 <pack>/
   pack.yaml               # pack.md
   locales/<language>.yaml # pack.md, texts.md
-  tables/<id>.yaml        # pack.md
+  tables/<id>.yaml        # lesson.md § Tables
   book/book.yaml          # book.md
   book/<chapter>.yaml
   book/<language>/<chapter>.md
