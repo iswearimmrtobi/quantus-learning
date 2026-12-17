@@ -14,6 +14,7 @@ import { formulaLatex, formulaNames, parseFormula, symKey } from './formula';
 import { FIELD_UNITS } from './layout';
 import { exampleOf, formOf, functionIn, tex as logicTex, type LogicValue } from './logic';
 import type { Locales } from './locales';
+import { pictureOf } from './pictures';
 import { scopeOf } from './scope';
 import { hasKey, perLanguage, textFor, textOf, type TextScope } from './texts';
 import type { NumberValue, Value } from './values';
@@ -339,7 +340,8 @@ const KINDS: Record<string, KindBuilder> = {
         const right = option.right === undefined ? false : typeof option.right === 'boolean' ? option.right : holds(option.right as string, drawn.values);
         const whyKey = typeof option.why === 'string' ? option.why : `${id}.why.${oid}`;
         const why = !right && hasKey(scope, whyKey) ? textFor(scope, whyKey) : undefined;
-        return { id: oid, text: textFor(scope, typeof option.text === 'string' ? option.text : `${id}.option.${oid}`), right, ...(why ? { why } : {}) };
+        const picture = typeof option.picture === 'string' ? pictureOf(option.picture, drawn) : undefined;
+        return { id: oid, text: textFor(scope, typeof option.text === 'string' ? option.text : `${id}.option.${oid}`), right, ...(why ? { why } : {}), ...(picture ? { picture } : {}) };
       });
     if (typeof fields.sample === 'number') {
       const wrong = drawn.random.shuffle(options.filter((o) => !o.right)).slice(0, fields.sample);

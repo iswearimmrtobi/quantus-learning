@@ -187,7 +187,7 @@ release.
         (`src/book/circuit.ts` has `loop`, `parallel` and drawn elements)
   - [x] Parts and frames: current, flipped and rated parts; open frames, box frames, named
         terminals
-  - [ ] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
+  - [x] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
   - [ ] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,
         explore, build with its fallback choice, component from a catalogue, order, fault,
         arrows with given arrows, the equivalent source

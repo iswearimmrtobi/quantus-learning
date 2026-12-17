@@ -1,0 +1,142 @@
+import { terminals, type EditorElement } from '@quantus/circuit/model';
+import { bridged } from '@sdk/circuit';
+import type { Data } from '../format/lesson';
+import { circuitSpec, drawCircuit } from './circuit';
+import { chosen, valueAt, type Drawn, type ValueForm } from './draw-values';
+import { evaluate } from './expression';
+import { normalised, type Entry } from './layout';
+import { number, word, type Value } from './values';
+
+/**
+ * Circuits for pictures (spec/lesson.md § Circuits for pictures): the lesson's circuit changed for
+ * an option's small picture: a wire cut, a part bridged, swapped for another kind, the parts side
+ * by side, a part left out. And the delta of a bridge (B23).
+ */
+
+const isMap = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
+const listOf = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : x === undefined ? [] : [String(x)]);
+
+/** The topology without the parts named, at any depth; a series or parallel left empty goes too. */
+function without(spec: Data, ids: string[]): Data {
+  const keep = (entry: unknown): unknown[] => {
+    if (!isMap(entry)) return [entry];
+    if (typeof entry.id === 'string' && typeof entry.kind === 'string') return ids.includes(entry.id) ? [] : [entry];
+    for (const key of ['series', 'parallel']) {
+      if (Array.isArray(entry[key])) {
+        const inner = (entry[key] as unknown[]).flatMap(keep);
+        return inner.length ? [{ ...entry, [key]: inner }] : [];
+      }
+    }
+    return [entry];
+  };
+  const out: Data = { ...spec };
+  for (const key of ['loop', 'parallel', 'branches']) if (Array.isArray(spec[key])) out[key] = (spec[key] as unknown[]).flatMap((x) => (key === 'branches' && Array.isArray(x) ? [x.flatMap(keep)] : keep(x)));
+  if (isMap(spec['two-loop'])) out['two-loop'] = Object.fromEntries(Object.entries(spec['two-loop']).map(([k, v]) => [k, (Array.isArray(v) ? v : [v]).flatMap(keep)]));
+  if (isMap(spec.bridge)) {
+    const b = spec.bridge;
+    const middle = b.middle === undefined ? [] : (Array.isArray(b.middle) ? b.middle : [b.middle]).flatMap(keep);
+    const { middle: _middle, ...rest } = b;
+    out.bridge = middle.length ? { ...rest, middle } : rest;
+  }
+  return out;
+}
+
+/** The parts of a loop (or a parallel) side by side: one parallel, the first closing on the rest. */
+function sideBySide(spec: Data): Data {
+  const entries = (spec.loop ?? spec.parallel) as Entry[] | undefined;
+  if (!entries) throw new Error('arrange: only a loop or a parallel is rearranged');
+  const parts = entries.flatMap(function flat(entry: Entry): Entry[] {
+    return Array.isArray(entry.series) ? (entry.series as Entry[]).flatMap(flat) : Array.isArray(entry.parallel) ? (entry.parallel as Entry[]).flatMap(flat) : [entry];
+  });
+  return { ...spec, loop: undefined, parallel: parts };
+}
+
+const key = (p: { x: number; y: number }) => `${p.x},${p.y}`;
+
+/** The pins of a part. */
+const pinsOf = (element: EditorElement) => Object.values(terminals(element)).filter((p): p is { x: number; y: number } => !!p).map(key);
+
+/** The elements with the wire between two parts cut: the first wire on the way from the one to the other. */
+function cut(elements: EditorElement[], [from, to]: [string, string]): EditorElement[] {
+  const a = elements.find((e) => e.id === from);
+  const b = elements.find((e) => e.id === to);
+  if (!a || !b) throw new Error(`open: no part ${!a ? from : to}`);
+  const wires = elements.filter((e) => e.kind === 'wire');
+  const goal = new Set(pinsOf(b));
+  // Breadth first from the first part's pins along wires only.
+  const seen = new Set(pinsOf(a));
+  const queue: { at: string; first?: EditorElement }[] = pinsOf(a).map((at) => ({ at }));
+  while (queue.length) {
+    const { at, first } = queue.shift()!;
+    if (goal.has(at) && first) return elements.filter((e) => e !== first);
+    for (const wire of wires) {
+      const ends = [key({ x: wire.x, y: wire.y }), key({ x: wire.x2!, y: wire.y2! })];
+      const k = ends.indexOf(at);
+      if (k < 0 || seen.has(ends[1 - k])) continue;
+      seen.add(ends[1 - k]);
+      queue.push({ at: ends[1 - k], first: first ?? wire });
+    }
+  }
+  throw new Error(`open: no wire between ${from} and ${to}`);
+}
+
+/** The picture a name gives: `circuit` the lesson's own, else one of its `pictures`. */
+export function pictureOf(name: string, drawn: Drawn): EditorElement[] {
+  const written = circuitSpec(drawn);
+  if (!written) throw new Error(`picture ${name}: the lesson has no circuit`);
+  if (name === 'circuit') return drawCircuit(written, drawn).elements;
+  const pictures = isMap(drawn.lesson.pictures) ? drawn.lesson.pictures : {};
+  const how = chosen(pictures[name], drawn, true);
+  if (!isMap(how)) throw new Error(`no picture ${name}`);
+  let spec = normalised(written);
+  if (how.remove !== undefined) spec = without(spec, listOf(how.remove));
+  if (how.arrange === 'parallel') spec = sideBySide(spec);
+  let elements = drawCircuit(spec, drawn).elements;
+  if (how.open !== undefined) elements = cut(elements, listOf(how.open) as [string, string]);
+  const bridgedIds = listOf(how.bridge);
+  const swaps = isMap(how.swap) ? (how.swap as Record<string, string>) : {};
+  return elements.map((element) => {
+    if (bridgedIds.includes(element.id) || swaps[element.id] === 'wire') return { ...element, ...bridged(element) } as EditorElement;
+    if (swaps[element.id]) return { ...element, kind: swaps[element.id] as EditorElement['kind'] };
+    return element;
+  });
+}
+
+/** The arms of a bridge: top left, bottom left, top right, bottom right; the top node A, the bottom B, the middle ones C and D. */
+const SIDES = {
+  top: { members: [0, 2], corners: ['A', 'C', 'D'], kept: [1, 3] },
+  bottom: { members: [1, 3], corners: ['B', 'C', 'D'], kept: [0, 2] },
+} as const;
+
+/** A part of a bridge as a value: its id, its resistance worked out. */
+function partValue(entry: Data, drawn: Drawn): Value {
+  const r = entry.r === undefined ? undefined : evaluate(entry.r as string | number, drawn.values);
+  return { kind: 'record', id: String(entry.id), fields: { id: word(String(entry.id)), ...(r && r.kind === 'number' ? { r: { ...r, unit: 'Ω' } } : {}) } };
+}
+
+export const PICTURE_FORMS: Record<string, ValueForm> = {
+  /** The delta of a bridge on a side: its three members, its corners, the arms kept. */
+  'delta-of': (spec, drawn) => {
+    const circuit = circuitSpec(drawn);
+    const b = circuit && isMap(circuit.bridge) ? circuit.bridge : undefined;
+    if (!b || !Array.isArray(b.arms) || b.middle === undefined) throw new Error('delta-of: the circuit is no bridge with a middle');
+    const written = String(chosen(spec.side, drawn) ?? 'top');
+    const named = valueAt(drawn, written);
+    const side = (named?.kind === 'word' ? named.word : written) as keyof typeof SIDES;
+    const picked = SIDES[side];
+    if (!picked) throw new Error(`delta-of: no side ${side}`);
+    const one = (x: unknown) => (Array.isArray(x) ? x[0] : x) as Data;
+    const arms = (b.arms as unknown[]).map(one);
+    const middle = one(b.middle);
+    return {
+      kind: 'record',
+      fields: {
+        side: word(side),
+        members: { kind: 'list', items: [...picked.members.map((k) => partValue(arms[k], drawn)), partValue(middle, drawn)] },
+        corners: { kind: 'list', items: picked.corners.map(word) },
+        kept: { kind: 'list', items: picked.kept.map((k) => partValue(arms[k], drawn)) },
+        count: number(3),
+      },
+    };
+  },
+};
