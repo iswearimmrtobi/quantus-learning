@@ -27,6 +27,7 @@ import { lessonsOf } from '../subjects';
 import { SHARED_INTRODUCTION } from '../einfuehrung';
 import { loadEngineForTests } from './engine';
 import { expectLanguages, textsIn } from './languages';
+import { CONTENT, YAML_SUBJECTS } from './yaml-packs';
 
 /** What the generator tests of a family share; for the tests only. */
 
@@ -431,8 +432,8 @@ const LOGIC_TYPES: string[] = ['truthTable', 'number', 'kvFill', 'kvBlocks', 'ex
 /** The seeds the fingerprints are recorded for (src/test/fingerprints.test.ts). */
 export const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 
-const SUBJECTS = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
+/** The packs of content/: TypeScript ones and those of the format 2 (./yaml-packs.ts). */
+const SUBJECTS = [...Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' })), ...YAML_SUBJECTS];
 
 /** What a family's tests may add to `familyTests`. */
 export interface FamilyExtra {
