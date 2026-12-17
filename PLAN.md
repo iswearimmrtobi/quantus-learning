@@ -161,7 +161,7 @@ release.
   - [x] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
         capped at 1000 tries, then an error card, which the generic test (`src/test/packs.test.ts`)
         fails on
-  - [ ] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
+  - [x] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
         parts
   - [ ] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
         their values bound to names
