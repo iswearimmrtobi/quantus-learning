@@ -160,6 +160,12 @@ values bound to value names (`R.r: r`).
 **Decoys:** a kind makes its own wrong options; a lesson whose kind's defaults don't fit may add
 `decoys: [u * i, i / u]` as expressions.
 
+**YAML, restricted:** YAML 1.2 core schema (so `no` stays a string), no anchors, aliases, merge keys
+or tags. Files stay simple, and the editor writes them back exactly.
+
+**Ranges are compact strings,** parsed and checked by the build and shown as fields in the editor:
+`1..4 step 0.5`, a list `[6, 9, 12]`, an E-series `E12(100..10k)`.
+
 **The same pattern for logic: D26 KV map** (replaces ~90 dense lines):
 ```yaml
 id: kv-map
@@ -185,7 +191,10 @@ parts:
 ## Scripts: TypeScript in QuickJS (v2.1, only for advanced lessons)
 
 Not part of v2: the official packs need no script, so the data format ships first. The editor never
-edits scripts; it opens them in the system's editor.
+edits scripts; it opens them in the system's editor. Fixed rules for when they come:
+- Official packs never use scripts; whatever an official lesson needs becomes an app block.
+- Scripts fill lesson slots only, never the Formelsammlung.
+- Each run has 200 ms, plus memory and stack limits; a host can switch scripts off (`allowScripts`).
 
 - **Where it plugs in:** a lesson names a script, `script: lessons/<id>.ts`. YAML slots then take
   values from it: `values: { groups: { script: groups } }`, `options: { script: wrongRows }`,
@@ -318,16 +327,19 @@ Je größer $R$, desto steiler die Gerade:
 
 {{ui-plot}}
 ````
+- **The Markdown is CommonMark without raw HTML:** paragraphs, lists, emphasis, links, `$…$`,
+  headings `##` (a topic) and `###` (a section, `{#id}` for `topic#section`). No images (they are
+  blocks), no footnotes.
 - A heading `## … {#id}` starts a topic; its text is the topic's title in that language.
 - A line `{{id}}` places a block of the chapter's YAML. A block that holds text of one language
   only (a table, an example) may instead be written inline as a fenced block (```` ```table ````).
 - Short texts inside a YAML block (a plot label, a quick check's question) are keys under
   `book.<chapter>.` in the pack's locales, as in lessons.
-- `[[topic]]` links another topic; `{term}` after a bold word marks a term for the glossary.
+- `[[topic]]` links another topic. `**Knoten**{term}` at a definition marks a term for the
+  glossary; its entry is the sentence around it.
 - Values and units are formatted per language as in lessons (`{230 V}` gives a decimal comma in
   German).
-- The build checks: every block placed in each language, every link and topic id known, LaTeX
-  renders (KaTeX at build time), every text present in the fallback language.
+- The build checks the book with the lessons (see "Build checks").
 
 ### Blocks (v1)
 
@@ -341,7 +353,7 @@ Je größer $R$, desto steiler die Gerade:
 | example, steps | a worked example, step by step |
 | plot | several curves (expressions over x, with params) and a legend, data series, marked points, horizontal and vertical lines; computed by the engine as `src/Graph.tsx` does. No shaded areas yet |
 | bode, phasor | from Quantus's `BodePlot`, `PhasorDiagram` |
-| geometry | points, lines, circles, angles, polygons in the object format of Quantus's `GeometryPlot` |
+| geometry | points, lines, circles, angles, polygons in the object format of Quantus's `GeometryPlot`, drawn in Quantus and stored as its objects |
 | circuit | a named topology or raw Quantus elements, with the figure's marks (arrows, frames, labels) |
 | logic | KV map, truth table, gate circuit (Quantus's `KvMap`, `LogicTable`, `LogicCircuit`) |
 | diagram | a block diagram: boxes at grid positions, arrows routed between them (signal, energy flow) |
@@ -349,7 +361,8 @@ Je größer $R$, desto steiler die Gerade:
 | side-by-side | a text next to a figure on wide screens, stacked on phones |
 | quick | "Kurz geprüft": an unscored check, `value` or `choice` only |
 
-Not in v1: video, shaded plot areas, timing diagrams (with sequential logic, M19).
+Not in v1: video, shaded plot areas, timing diagrams (with sequential logic, M19), symbols in a
+formula that show their name when tapped (the symbol table stands under the formula).
 
 ### Interactive, but fixed
 
@@ -377,23 +390,42 @@ Not in v1: video, shaded plot areas, timing diagrams (with sequential logic, M19
   checks.
 - **The Formelsammlung page** of a subject: the chapters in the book's order, the search, the
   glossary.
+- **Teachers:**
+  - The answer key and its print include the answers of the quick checks of linked topics.
+  - A shared link may set the book to "cards only" or "closed", as for a test lesson.
+  - The link builder prints the cards a lesson links as a one-page handout.
+- **Offline:** when the site becomes a PWA (13.5), the cached `pack.json` holds the book with its
+  images, so it works offline too.
+
+### The app's own book
+
+The shared Einführung T1/T2 belongs to the app, so the app has a small book of its own
+("Bedienung": the editor, arrows, units, the levels). Any pack links it as `app:<topic>`.
 
 ### Content
 
 The official chapters are written **from scratch**, one at a time, by the author with Claude, using
 new skills `create-topic` and `review-topic`; each chapter is approved before the next.
-Today's cards serve as notes only. Electrical comes first.
+Today's cards serve as notes only. Electrical comes first. **A subject leaves `debugOnly` only with
+its Formelsammlung written and reviewed** (maths and digital-intro included).
 
 ## Einführung and exams
 
 - **Einführung:** the same lesson format, with fixed values instead of draws.
-- **Exam:** one story (text key plus scenarios and values), its parts each naming a lesson's
-  stations. A later part takes an earlier result by name:
+- **Exam:** one story with **its own** scenarios, values and one continuous circuit (as the
+  Wohnmobil). Each part **takes a lesson's part** and binds that lesson's values to the exam's; it
+  may add or drop stations. A later part takes an earlier result by name:
   ```yaml
-  carry: { i_a: a.current }
+  parts:
+    a: { from: ohm#part.b, with: { u: u_bat, r: r_lamp } }
+    b:
+      from: power#part.b
+      with: { u: u_bat }
+      carry: { i: a.current }        # the learner's own a)
+      drop: [own]
   ```
-  As today, it is checked against the learner's own earlier value, so an earlier mistake is not
-  counted twice (Folgefehler). The full format is worked out against
+  As today, a carried value is the learner's own earlier answer, so an earlier mistake is not
+  counted twice (Folgefehler). The details are worked out against
   `content/electrical/exams/motorhome.ts`.
 
 ## The lesson editor
@@ -406,8 +438,9 @@ to work; it doesn't have to be pretty.
 - **Tauri,** in `editor/` in this repo, as Quantus's desktop is. The UI is the same Vite and React
   as the learner's app and reuses its components; the engine is the same **WebAssembly** build, so
   the editor behaves exactly as the site.
-- Released with the app (same version, same pack format), for **Linux and Windows**, unsigned,
-  from the GitHub release. UI in German and English, from the app's locales.
+- Released with the app (same version, same pack format), for **Linux and Windows**, unsigned
+  and without auto-update, from the GitHub release; it says when a newer release exists. UI in
+  German and English, from the app's locales. No macOS build.
 
 ### Files
 
@@ -416,7 +449,9 @@ to work; it doesn't have to be pretty.
 - It watches the folder and reloads files changed outside; if a file has unsaved edits too, it
   asks.
 - Undo and redo per file.
-- No git. **Export** builds the pack and writes a zip for a packs server.
+- No git. **Export** builds the pack and writes a zip for a packs server, **for a chosen app
+  version** (the school's): it fails, naming them, if the pack uses kinds or blocks that version
+  lacks.
 - The **official packs** of its version are built in, read-only: to browse, preview, copy a lesson
   from and link topics of.
 
@@ -430,7 +465,8 @@ to work; it doesn't have to be pretty.
   - **texts**: both languages side by side, missing ones marked, placeholders (`{u}`,
     `{device.acc}`) completed as you type
 - **Circuits and geometry are drawn** in the embedded Quantus editors; a part's value is bound to a
-  value name.
+  value name. Geometry needs Quantus's `GeometryView` to export and import its objects (a Quantus
+  task first); until then the editor has no geometry block.
 - **A new lesson starts as a copy** of an existing one, own or official, under a new id.
 - **Live preview:** the real worksheet beside the forms.
 
@@ -460,6 +496,23 @@ two ways:
 The packs server (`packs-server/`) accepts **folders and zips** in its mounted directory: a zip is
 unpacked, checked and built like a folder, keeping the last good build if it fails. There is no
 upload endpoint.
+
+- **A teacher pack is a subject of its own.** It may link official topics (`electrical:ohm`) but
+  can't add lessons to an official subject; not in v2.
+- **Updates** follow the official rule: a changed task resets saved sheets with the notice.
+- **An app older than the pack** refuses it with a clear message; the editor's export for a chosen
+  app version avoids that.
+
+## Build checks
+
+| Error: the pack isn't built | Warning: listed, the pack is built |
+|---|---|
+| schema violation, unknown kind or block, unknown format | a text missing in a language other than the fallback |
+| a broken link, topic id, alias or block reference | a lesson that links no topic |
+| LaTeX that doesn't render (KaTeX at build time) | |
+| a text missing in the fallback language | |
+| a block not placed in every language's Markdown | |
+| the generic test failing (seeds that don't solve, answers out of range) | |
 
 ## Loading and security
 
@@ -503,10 +556,7 @@ Fingerprints are accepted again, and saved sheets are reset with the existing no
 
 ## Open questions
 
-- Whether a geometry drawn in Quantus's `GeometryView` can be exported as objects; if not, the
-  editor's geometry block is typed, with a preview.
-- The Markdown details: how `{{id}}`, `{term}` and inline fenced blocks parse, and which Markdown
-  subset is allowed.
+- What Quantus's `GeometryView` needs to export and import its objects.
 - The exam format in full, against `content/electrical/exams/motorhome.ts`.
 - Scripts (v2.1): how QuickJS fits, once the data format has shipped.
 
