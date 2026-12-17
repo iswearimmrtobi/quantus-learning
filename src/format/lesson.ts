@@ -8,8 +8,7 @@ import type { DataPath } from './yaml';
 
 export type Data = Record<string, unknown>;
 
-/** Kinds written as a bare word, without fields. */
-export const BARE_KINDS = ['own', 'junctions', 'loops', 'balance'] as const;
+export { BARE_KINDS } from './kinds';
 
 export interface StationRef {
   kind: string;

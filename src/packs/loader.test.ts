@@ -5,6 +5,10 @@ import { NO_SUBJECT } from '../subjects';
 import { loadPacks, type Fetching } from './loader';
 import { ELECTRICAL } from '../../content/electrical/subject';
 import { bakeWorld, sceneOf } from '../world/bake';
+import { buildPack, type PackJson } from '../format/build';
+import { examplePack } from '../format/example-pack';
+import { FORMAT } from '../format/kinds';
+import { MAX_PACK_BYTES } from '../interpreter/pack';
 
 const subject = (id: string, version = '1'): Subject => ({ ...NO_SUBJECT, id, version, title: { en: id } });
 
@@ -21,6 +25,29 @@ function served(packs: Record<string, { subject: Subject; format?: number; manif
     module: async (url) => {
       const name = Object.keys(packs).find((n) => url === `https://x.test/${n}/pack.js`)!;
       return { default: packs[name].subject, format: packs[name].format ?? DATA_FORMAT };
+    },
+    text: async () => {
+      throw new Error('404');
+    },
+  };
+}
+
+/** The spec's electrical example, built; `change` alters its pack.json before it is served. */
+function servedData(change: (pack: PackJson) => unknown = (pack) => pack, size?: number): Fetching {
+  const built = buildPack(examplePack()).pack!;
+  const pack = JSON.stringify(change(JSON.parse(JSON.stringify(built))));
+  return {
+    json: async (url) => {
+      if (url.endsWith('config.json')) return { packs: ['electrical'] };
+      return { subject: 'electrical', title: { de: 'Elektrotechnik 1' }, version: '2.0.0', format: FORMAT, pack: 'pack.json' };
+    },
+    module: async () => {
+      throw new Error('a pack of the format 2 is no module');
+    },
+    text: async (url, limit) => {
+      expect(url).toBe('https://x.test/electrical/pack.json');
+      if ((size ?? pack.length) > limit) throw new Error('too large');
+      return pack;
     },
   };
 }
@@ -41,7 +68,7 @@ describe('the pack loader', () => {
   it('refuses a pack of another data format, by its manifest or its module', async () => {
     const packs = await loadPacks(
       'https://x.test/config.json',
-      served({ a: { subject: subject('a'), manifestFormat: DATA_FORMAT + 1 }, b: { subject: subject('b'), format: DATA_FORMAT + 1 }, c: { subject: subject('c') } }),
+      served({ a: { subject: subject('a'), manifestFormat: 99 }, b: { subject: subject('b'), format: 99 }, c: { subject: subject('c') } }),
     );
     expect(packs.subjects.map((s) => s.id)).toEqual(['c']);
     expect(packs.problems.map((p) => p.kind)).toEqual(['format', 'format']);
@@ -59,6 +86,7 @@ describe('the pack loader', () => {
         return { subject: 'electrical', title: ELECTRICAL.title, version: '1', format: DATA_FORMAT, world: 'world.json' };
       },
       module: async (url) => ({ default: url.includes('/a/') ? { ...ELECTRICAL } : { ...ELECTRICAL, id: 'other' }, format: DATA_FORMAT }),
+      text: async () => '',
     };
     const packs = await loadPacks('https://x.test/config.json', fetching);
     expect(asked).toContain('https://x.test/a/world.json');
@@ -81,5 +109,28 @@ describe('the pack loader', () => {
     const pages = await loadPacks('https://x.test/config.json', served({}, [], { hostedBy: 'github-pages' }));
     expect(pages.site).toEqual({ hostedBy: 'github-pages' });
     expect((await loadPacks('https://x.test/config.json', served({}, [], { hostedBy: 'elsewhere' }))).site).toEqual({});
+  });
+
+  it('loads a pack of the format 2 from its pack.json, as a subject', async () => {
+    const packs = await loadPacks('https://x.test/config.json', servedData());
+    expect(packs.problems).toEqual([]);
+    const [electrical] = packs.subjects;
+    expect(electrical).toMatchObject({ id: 'electrical', version: '2.0.0', title: { de: 'Elektrotechnik 1', en: 'Electrical engineering 1' }, world: 'schematic', languages: ['en', 'de'] });
+    expect(electrical.worksheets.map((w) => [w.id, w.family, w.given.map((g) => g.id)])).toEqual([['ohm', 'B1', ['ui', 'ur', 'ir']]]);
+    expect(electrical.worksheets[0].given[0].label).toEqual({ en: 'Voltage and current', de: 'Spannung und Strom' });
+    expect(electrical.introduction.map((w) => w.id)).toEqual(['intro-marking']);
+    expect(electrical.milestones[0]).toMatchObject({ id: 'basics', families: ['B1'], title: { de: 'Grundlagen' } });
+    expect(electrical.levels[3].name.de).toBe('4 Prüfung');
+  });
+
+  it('refuses a pack of the format 2 that is not valid, too large, or uses what this app lacks', async () => {
+    const problems = async (fetching: Fetching) => (await loadPacks('https://x.test/config.json', fetching)).problems;
+    const invalid = await problems(servedData((pack) => ({ ...pack, lessons: { ohm: { ...pack.lessons.ohm, family: 'b1' } } })));
+    expect(invalid).toEqual([{ kind: 'invalid', url: 'https://x.test/electrical/', title: { de: 'Elektrotechnik 1' }, detail: 'not valid: lessons/ohm.yaml' }]);
+    const newer = await problems(servedData((pack) => ({ ...pack, uses: { kinds: ['value', 'hologram'], blocks: ['formula', 'video'] } })));
+    expect(newer).toMatchObject([{ kind: 'newer', detail: 'hologram, video' }]);
+    expect(await problems(servedData((pack) => ({ ...pack, format: 3 })))).toMatchObject([{ kind: 'format', format: 3 }]);
+    expect(await problems(servedData(undefined, MAX_PACK_BYTES + 1))).toMatchObject([{ kind: 'import', detail: 'too large' }]);
+    expect(await problems(servedData((pack) => ({ ...pack, pack: { ...pack.pack, id: 'maths' } })))).toMatchObject([{ kind: 'mismatch', subject: 'maths' }]);
   });
 });

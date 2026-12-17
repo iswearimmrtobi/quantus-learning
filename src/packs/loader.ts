@@ -1,13 +1,20 @@
 import { DATA_FORMAT } from '@sdk/index';
 import type { Subject } from '@sdk/subject';
+import { FORMAT } from '../format/kinds';
+import { checkPack, MAX_PACK_BYTES, PackRefusal, subjectOf } from '../interpreter/pack';
 import type { Localized } from '../texts';
 import { rememberWorld, type BakedWorld } from '../world/bake';
 
 /**
  * The content packs, as the built site loads them: `config.json` next to the page lists their
- * URLs; each has a `manifest.json` and a `pack.js` (`npm run packs`). A pack of another data format
- * is refused; of two packs with the same subject, the later in the list wins.
+ * URLs; each has a `manifest.json`, and a `pack.js` (TypeScript, data format 1) or a `pack.json`
+ * (the format 2, spec/), as `npm run packs` builds them. A `pack.json` is fetched as data and
+ * checked again before the interpreter turns it into a subject. A pack of another format is
+ * refused; of two packs with the same subject, the later in the list wins.
  */
+
+/** The pack formats this app reads: TypeScript packs (`pack.js`) and packs as data (`pack.json`). */
+export const FORMATS = [DATA_FORMAT, FORMAT] as const;
 
 /**
  * Who runs this copy of the site, for the privacy notice and the footer. Not given, the notice
@@ -38,6 +45,8 @@ export interface Manifest {
   debugOnly?: boolean;
   /** Its world map drawn ahead (`world.json`), relative to the pack. */
   world?: string;
+  /** The format 2: the pack as data, relative to the pack (`pack.json`). */
+  pack?: string;
 }
 
 /** What a built `pack.js` exports. */
@@ -51,6 +60,8 @@ export type PackProblem =
   | { kind: 'config'; detail: string }
   | { kind: 'manifest' | 'import'; url: string; detail: string }
   | { kind: 'format'; url: string; title?: Localized; format: number }
+  /** A pack as data that is not valid (`invalid`), or uses kinds, blocks or languages this app lacks (`newer`). */
+  | { kind: 'invalid' | 'newer'; url: string; title?: Localized; detail: string }
   | { kind: 'mismatch'; url: string; title?: Localized; subject: string };
 
 /** A subject given by a pack listed earlier and replaced by a later one with the same id (debug mode notes it). */
@@ -71,7 +82,11 @@ export interface Packs {
 export interface Fetching {
   json(url: string): Promise<unknown>;
   module(url: string): Promise<PackModule>;
+  /** A text, refused if longer than `limit` bytes. */
+  text(url: string, limit: number): Promise<string>;
 }
+
+const TOO_LARGE = (limit: number) => new Error(`larger than ${Math.round(limit / 1024 / 1024)} MB`);
 
 const BROWSER: Fetching = {
   json: async (url) => {
@@ -80,6 +95,14 @@ const BROWSER: Fetching = {
     return response.json();
   },
   module: (url) => import(/* @vite-ignore */ url),
+  text: async (url, limit) => {
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    if (Number(response.headers.get('content-length') ?? 0) > limit) throw TOO_LARGE(limit);
+    const text = await response.text();
+    if (new TextEncoder().encode(text).length > limit) throw TOO_LARGE(limit);
+    return text;
+  },
 };
 
 const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -120,9 +143,10 @@ export async function loadPack(url: string, fetching: Fetching): Promise<{ subje
   } catch (error) {
     return { problem: { kind: 'manifest', url, detail: message(error) } };
   }
-  if (manifest.format !== DATA_FORMAT) return { problem: { kind: 'format', url, title: manifest.title, format: manifest.format } };
+  if (!(FORMATS as readonly number[]).includes(manifest.format)) return { problem: { kind: 'format', url, title: manifest.title, format: manifest.format } };
   // The world drawn ahead comes with the pack; without it the map is drawn on the page.
   const world = manifest.world ? fetching.json(new URL(manifest.world, url).href).catch(() => null) : Promise.resolve(null);
+  if (manifest.format === FORMAT) return loadData(url, manifest, world, fetching);
   let pack: PackModule;
   try {
     pack = await fetching.module(new URL('pack.js', url).href);
@@ -134,6 +158,29 @@ export async function loadPack(url: string, fetching: Fetching): Promise<{ subje
   const baked = (await world) as BakedWorld | null;
   if (baked) rememberWorld(pack.default, baked);
   return { subject: pack.default };
+}
+
+/** A pack of the format 2 at `url`: its `pack.json` fetched, checked and interpreted. */
+async function loadData(url: string, manifest: Manifest, world: Promise<unknown>, fetching: Fetching): Promise<{ subject: Subject } | { problem: PackProblem }> {
+  let data: unknown;
+  try {
+    data = JSON.parse(await fetching.text(new URL(manifest.pack ?? 'pack.json', url).href, MAX_PACK_BYTES));
+  } catch (error) {
+    return { problem: { kind: 'import', url, detail: message(error) } };
+  }
+  let subject: Subject;
+  try {
+    subject = subjectOf(checkPack(data));
+  } catch (error) {
+    if (!(error instanceof PackRefusal)) return { problem: { kind: 'import', url, detail: message(error) } };
+    const format = (data as { format?: unknown })?.format;
+    if (error.reason === 'format') return { problem: { kind: 'format', url, title: manifest.title, format: typeof format === 'number' ? format : NaN } };
+    return { problem: { kind: error.reason, url, title: manifest.title, detail: error.message } };
+  }
+  if (subject.id !== manifest.subject) return { problem: { kind: 'mismatch', url, title: manifest.title, subject: subject.id } };
+  const baked = (await world) as BakedWorld | null;
+  if (baked) rememberWorld(subject, baked);
+  return { subject };
 }
 
 /**

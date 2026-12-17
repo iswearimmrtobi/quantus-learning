@@ -1,6 +1,9 @@
 import MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
 import type { Issue } from './issues';
+import { INLINE_BLOCKS } from './kinds';
+
+export { INLINE_BLOCKS };
 
 /**
  * A chapter's Markdown checked (spec/book.md § The Markdown): CommonMark without raw HTML, images
@@ -9,8 +12,6 @@ import type { Issue } from './issues';
  * fenced inline blocks of the known kinds; `[[topic]]`, `**word**{term}`, `{230 V}` and `$…$`.
  */
 
-/** The kinds of a block written inline, as a fenced block. */
-export const INLINE_BLOCKS = ['note', 'pitfall', 'example', 'steps', 'table', 'formula', 'side-by-side'] as const;
 
 /** What a chapter's Markdown in one language holds, for the checks across files. */
 export interface ChapterText {

@@ -1,6 +1,5 @@
-import { DATA_FORMAT } from '@sdk/index';
 import { useLearnT, useLocalized } from '../texts';
-import type { PackProblem } from './loader';
+import { FORMATS, type PackProblem } from './loader';
 import { usePacks } from './store';
 
 /**
@@ -20,7 +19,10 @@ export function PackProblems({ debug }: { debug: boolean }) {
       case 'import':
         return t(`packs.problem.${problem.kind}`, { url: problem.url, detail: problem.detail });
       case 'format':
-        return t('packs.problem.format', { name: problem.title ? local(problem.title) : problem.url, url: problem.url, format: String(problem.format), app: String(DATA_FORMAT) });
+        return t('packs.problem.format', { name: problem.title ? local(problem.title) : problem.url, url: problem.url, format: String(problem.format), app: FORMATS.join(', ') });
+      case 'invalid':
+      case 'newer':
+        return t(`packs.problem.${problem.kind}`, { name: problem.title ? local(problem.title) : problem.url, url: problem.url, detail: problem.detail });
       case 'mismatch':
         return t('packs.problem.mismatch', { name: problem.title ? local(problem.title) : problem.url, url: problem.url, subject: problem.subject });
     }

@@ -568,6 +568,8 @@
     "packs.problem.manifest": "{url}: its manifest could not be read ({detail}).",
     "packs.problem.import": "{url}: the pack could not be loaded ({detail}).",
     "packs.problem.format": "{name} ({url}) was made for another version of this app: data format {format}, this app reads {app}. Update the pack or the app.",
+    "packs.problem.invalid": "{name} ({url}) is not a valid pack: {detail}.",
+    "packs.problem.newer": "{name} ({url}) uses {detail}, which this app does not know yet. Update the app.",
     "packs.problem.mismatch": "{name} ({url}) gives the subject \"{subject}\", not the one its manifest names.",
     "packs.override": "Test tools: {subject} from {by} replaces the one from {url}.",
     "logic.cell": "{column}, row {row}",

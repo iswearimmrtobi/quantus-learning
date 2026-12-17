@@ -568,6 +568,8 @@
     "packs.problem.manifest": "{url}: Sein Manifest ließ sich nicht lesen ({detail}).",
     "packs.problem.import": "{url}: Das Paket ließ sich nicht laden ({detail}).",
     "packs.problem.format": "{name} ({url}) ist für eine andere Version dieser App gemacht: Datenformat {format}, diese App liest {app}. Aktualisiere das Paket oder die App.",
+    "packs.problem.invalid": "{name} ({url}) ist kein gültiges Paket: {detail}.",
+    "packs.problem.newer": "{name} ({url}) verwendet {detail}, was diese App noch nicht kennt. Aktualisiere die App.",
     "packs.problem.mismatch": "{name} ({url}) liefert das Fach „{subject}“, nicht das, das sein Manifest nennt.",
     "packs.override": "Testwerkzeuge: {subject} aus {by} ersetzt das aus {url}.",
     "logic.cell": "{column}, Zeile {row}",

@@ -2,6 +2,7 @@ import { IssueError, type Issue } from './issues';
 
 export { formatIssue } from './issues';
 export { linkTargets } from './links';
+import { BLOCK_KINDS, FORMAT } from './kinds';
 import { scenariosOf, stationsOf, variantsOf, type Data } from './lesson';
 import { latexIssues } from './latex';
 import { linkIssues } from './links';
@@ -352,8 +353,7 @@ function checkExam(exam: PackFile, read: ReadPack, errors: Issue[]) {
   });
 }
 
-/** The pack format this app reads and the build writes. */
-export const FORMAT = 2;
+export { FORMAT };
 
 /**
  * A built pack, `pack.json`: the files of the pack as data, checked, in one document. The app
@@ -379,9 +379,6 @@ export interface PackJson {
     images: Record<string, string>;
   };
 }
-
-/** The kinds of a chapter's blocks: each block is one of them, with `card` and a quick check's fields besides. */
-const BLOCK_KINDS = ['formula', 'derivation', 'symbols', 'table', 'plot', 'bode', 'phasor', 'geometry', 'circuit', 'logic', 'diagram', 'image', 'quick'];
 
 const base64 = (bytes: Uint8Array) => {
   let binary = '';
