@@ -65,12 +65,13 @@ describe('the seed gallery', () => {
   });
 
   it('shows a lesson of a YAML pack, and in its cell why a sheet could not be drawn', () => {
-    const yaml = subjectOf(checkPack(JSON.parse(JSON.stringify(buildPack(examplePack(), 'electrical').pack))), DRAWING);
+    // A lesson that fails to draw (here: a require no draw meets but in ur) breaks no other cell.
+    const pack = JSON.parse(JSON.stringify(buildPack(examplePack(), 'electrical').pack));
+    pack.lessons.ohm.require = { by: 'variant', ur: [], else: ['u < 0'] };
+    const yaml = subjectOf(checkPack(pack), DRAWING);
     const ohm = yaml.worksheets.find((w) => w.id === 'ohm')!;
-    // A lesson that fails to draw (here: one the interpreter cannot draw yet) breaks no other cell.
-    const failing = { ...ohm, make: (...args: Parameters<typeof ohm.make>) => (args[1] === 'ur' ? lesson(ELECTRICAL, 'ohm').make(args[0], 'ur') : ohm.make(...args)) };
     host = document.body.appendChild(document.createElement('div'));
-    act(() => createRoot(host).render(<SeedGallery subject={yaml} lesson={failing} language="en" />));
+    act(() => createRoot(host).render(<SeedGallery subject={yaml} lesson={ohm} language="en" />));
     expect(host.querySelectorAll('thead th')).toHaveLength(1 + ohm.given.length);
     const errors = [...host.querySelectorAll('td.learn-gallery-error')];
     expect(errors).toHaveLength(GALLERY_SEEDS.length * (ohm.given.length - 1));

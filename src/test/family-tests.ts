@@ -181,7 +181,8 @@ const stationsOf = (stations: Station[]): Station[] => stations.flatMap((s) => [
 export function sheetChecks(worksheet: Worksheet) {
   const figure = circuitOf(worksheet);
   const stations = stationsOf([...worksheet.parts.flatMap((p) => p.stations), ...worksheet.further]);
-  const cards = new Set(worksheet.cards.map((c) => c.id));
+  // A sheet of the format 2 links the topics of the Formelsammlung it lists (`cards:`) instead of info cards.
+  const cards = new Set([...worksheet.cards.map((c) => c.id), ...(worksheet.topics ?? [])]);
 
   it('gives stations unique ids and builds only on stations that exist', () => {
     // A station offered instead takes the place, and the id, of the one it replaces.

@@ -1,0 +1,122 @@
+import type { Random } from '@sdk/random';
+import type { Part, Station, Worksheet } from '@sdk/model';
+import type { Localized } from '@sdk/text';
+import type { PackJson } from '../format/build';
+import { stationsOf, type Data, type StationRef } from '../format/lesson';
+import { circuitFigure } from './circuit';
+import { drawValues, type Drawn } from './draw-values';
+import { holds } from './expression';
+import { lessonLocales } from './lesson';
+import { localized, type Locales } from './locales';
+import { scopeOf } from './scope';
+import { buildStation, type StationContext } from './stations';
+import { hasKey, perLanguage, textFor, type TextScope } from './texts';
+
+/**
+ * A lesson of the format 2 drawn as a worksheet (spec/lesson.md): its values for the seed and the
+ * variant, its circuit, its text, its parts a), b), c) with their stations and Weiterdenken. A
+ * station waits for the stations of the parts before it that count, unless its `after` says
+ * otherwise; a value's `\sym{…}` that no Given or Asked names is written as its symbol.
+ */
+
+const isMap = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** The letters of the parts, in order. */
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
+
+/** The line under the title: the lesson's `intro`, else the pack's shared one, else the app's. */
+function introOf(scope: TextScope, data: Data): Localized {
+  if (typeof data.intro === 'string') return textFor(scope, data.intro);
+  return textFor(scope, hasKey(scope, 'common.intro') ? 'common.intro' : 'app.intro');
+}
+
+/** The task's text: `text` as written, else `text.<variant>` where it exists, else `text`. */
+function taskText(scope: TextScope, data: Data, drawn: Drawn): Localized {
+  if (typeof data.text === 'string') return textFor(scope, data.text);
+  return textFor(scope, hasKey(scope, `text.${drawn.variant}`) ? `text.${drawn.variant}` : 'text');
+}
+
+/** Whether a station counts: one that is optional (A11) never locks another. */
+const counts = (station: Station) => station.check.type !== 'own';
+
+/** The names Given and Asked give quantities, by key. */
+const namedKeys = (stations: Station[]) =>
+  new Set(stations.flatMap(({ check }) => (check.type === 'assign' ? check.symbols.map((s) => s.id) : check.type === 'asked' ? check.quantities.map((q) => q.id) : [])));
+
+/** Every text of a sheet with `\sym{key}` of a value no station names written as the value's symbol; workings and checks keep theirs. */
+function withSymbols<T>(node: T, symbols: Record<string, string>, named: Set<string>): T {
+  const fix = (x: unknown, key?: string): unknown => {
+    if (typeof x === 'string') return x.replace(/\\sym\{(\w+)\}/g, (whole, k: string) => (!named.has(k) && symbols[k] ? `{${symbols[k]}}` : whole));
+    if (Array.isArray(x)) return x.map((item) => fix(item));
+    if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'working' || k === 'check' || key === 'check' ? v : fix(v, k)]));
+    return x;
+  };
+  return fix(node) as T;
+}
+
+/** The symbols of the sheet's values by the key `\sym{…}` names them with. */
+const symbolsOf = (drawn: Drawn): Record<string, string> =>
+  Object.fromEntries(Object.entries(drawn.values).flatMap(([name, value]) => (value.kind === 'number' && value.symbol ? [[name, value.symbol]] : [])));
+
+/** Draws the lesson `id` for the seed's `random` in `variant`: its worksheet. */
+export function drawLesson(pack: PackJson, id: string, data: Data, random: Random, variant: string, einfuehrung: boolean): Worksheet {
+  const file = `${einfuehrung ? 'einfuehrung' : 'lessons'}/${id}.yaml`;
+  const drawn = drawValues(data, id, file, variant, random, pack.tables as Record<string, Data>);
+  const locales: Locales = lessonLocales(pack, data);
+  return sheetOf(drawn, locales, data);
+}
+
+/** The worksheet of what has been drawn. */
+export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
+  const scope = scopeOf(drawn, locales);
+  const figure = circuitFigure(drawn, locales);
+  const ctx: StationContext = { drawn, locales, scope, elements: figure?.circuit ?? [] };
+  const refs = stationsOf(data).filter((ref) => !ref.instead);
+  const build = (ref: StationRef) => buildStation(ref, ctx);
+
+  const parts: Part[] = [];
+  const before: Station[] = [];
+  const written = (Array.isArray(data.parts) ? data.parts : []) as Data[];
+  written.forEach((part, p) => {
+    if (part.when !== undefined && !holds(part.when as string, drawn.values)) return;
+    const earlier = before.filter(counts).map((s) => s.id);
+    const stations = refs
+      .filter((ref) => !ref.further && ref.path[1] === p)
+      .flatMap((ref) => build(ref) ?? [])
+      .map((station) => (station.after || !earlier.length ? station : { ...station, after: earlier }));
+    before.push(...stations);
+    const letter = LETTERS[parts.length];
+    const title = typeof part.title === 'string' ? textFor(scope, part.title) : undefined;
+    parts.push({
+      title: perLanguage(scope, (language) => `${letter})${title ? ` ${title[language] ?? Object.values(title)[0]}` : ''}`),
+      ...(typeof part.task === 'string' ? { task: textFor(scope, part.task) } : {}),
+      stations,
+    });
+  });
+  const all = before.filter(counts).map((s) => s.id);
+  const further = refs
+    .filter((ref) => ref.further)
+    .flatMap((ref) => build(ref) ?? [])
+    .map((station) => (station.after || !all.length ? station : { ...station, after: all }));
+
+  const stations = [...parts.flatMap((p) => p.stations), ...further];
+  const ids = stations.map((s) => s.id);
+  const twice = ids.find((sid, k) => ids.indexOf(sid) !== k);
+  if (twice) throw new Error(`two stations ${twice} on one sheet`);
+
+  const sheet: Worksheet = {
+    id: drawn.id,
+    family: data.family as string,
+    title: localized(locales, `${drawn.id}.title`) ?? { en: drawn.id },
+    intro: introOf(scope, data),
+    scenario: taskText(scope, data, drawn),
+    ...(figure ? { figure } : {}),
+    parts,
+    further,
+    cards: [],
+    ...(Array.isArray(data.cards) && data.cards.length ? { topics: data.cards as string[] } : {}),
+  };
+  return withSymbols(sheet, symbolsOf(drawn), namedKeys(stations));
+}
+
+export { isMap };

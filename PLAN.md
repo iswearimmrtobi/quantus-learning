@@ -166,7 +166,7 @@ release.
   - [ ] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
         their values bound to names
   - [ ] Logic values: `logic-function`, `row-of`, and the rest the inventory lists
-  - [ ] Stations: each registry kind built from its YAML; what the app derives (Lösungsweg from
+  - [x] Stations: each registry kind built from its YAML; what the app derives (Lösungsweg from
         `formula`, titles, decoys, shuffled options, `after` locks); `when:`, hints with cards,
         `further`
   - [ ] Figures: circuit, truth table, gate circuit

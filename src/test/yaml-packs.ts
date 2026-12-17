@@ -7,6 +7,7 @@ import { buildPack, formatIssue, linkTargets, readPack, type PackFiles } from '.
 import { DRAWING } from '../interpreter/draw';
 import type { Drawing } from '../interpreter/lesson';
 import { checkPack, subjectOf } from '../interpreter/pack';
+import { loadEngineNow } from './engine';
 
 /**
  * The packs of the format 2 in content/ for the tests: each folder with a `pack.yaml` and no
@@ -56,6 +57,9 @@ export function yamlSubjectsIn(content = CONTENT, drawing: Drawing = DRAWING): S
     return subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))), drawing);
   });
 }
+
+// Their lessons are drawn while the tests are collected, by the engine.
+loadEngineNow();
 
 /** The packs of the format 2 in content/, as the tests draw them. */
 export const YAML_SUBJECTS: Subject[] = yamlSubjectsIn();
