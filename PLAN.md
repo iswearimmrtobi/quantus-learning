@@ -212,7 +212,7 @@ release.
         mode reads `j` as a name, so the app cannot sweep one); then the block, Quantus's `BodePlot`
   - [x] Circuit (with marks) and logic blocks from Quantus's components
   - [x] Block diagrams on a grid
-  - [ ] Images: SVG sanitised, alt text and licence shown
+  - [x] Images: SVG sanitised, alt text and licence shown
   - [ ] Side-by-side on wide screens
   - [ ] Sliders driving plots and circuits; quick checks (value, choice), unscored
   - [ ] On a sheet: the card overlay, "Im Buch öffnen" in a side panel; cards only in exam mode

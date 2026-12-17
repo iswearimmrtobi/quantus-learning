@@ -127,6 +127,8 @@ describe('the pack loader', () => {
     const problems = async (fetching: Fetching) => (await loadPacks('https://x.test/config.json', fetching)).problems;
     const invalid = await problems(servedData((pack) => ({ ...pack, lessons: { ohm: { ...pack.lessons.ohm, family: 'b1' } } })));
     expect(invalid).toEqual([{ kind: 'invalid', url: 'https://x.test/electrical/', title: { de: 'Elektrotechnik 1' }, detail: 'not valid: lessons/ohm.yaml' }]);
+    const html = await problems(servedData((pack) => ({ ...pack, book: { ...pack.book!, images: { 'images/a.svg': 'data:text/html;base64,PHNjcmlwdD4=' } } })));
+    expect(html).toMatchObject([{ kind: 'invalid', detail: 'not valid: book/images' }]);
     const newer = await problems(servedData((pack) => ({ ...pack, uses: { kinds: ['value', 'hologram'], blocks: ['formula', 'video'] } })));
     expect(newer).toMatchObject([{ kind: 'newer', detail: 'hologram, video' }]);
     expect(await problems(servedData((pack) => ({ ...pack, format: 3 })))).toMatchObject([{ kind: 'format', format: 3 }]);

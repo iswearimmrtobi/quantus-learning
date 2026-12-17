@@ -10,6 +10,7 @@ import { localeIssues } from './locales';
 import { checkChapterMarkdown, type ChapterText } from './markdown';
 import { rangeIssues } from './ranges';
 import { schemaIssues, type SchemaName } from './schema';
+import { sanitizeSvg } from './svg';
 import { loadYaml, type Loaded } from './yaml';
 
 /**
@@ -412,14 +413,22 @@ const base64 = (bytes: Uint8Array) => {
 };
 const bytesOf = (content: string | Uint8Array) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
 
-/** An image of the book as a data URL, or why it is none: PNG by its signature, SVG by its root element. */
-function imageUrl(path: string, content: string | Uint8Array): string | Error {
+/**
+ * An image of the book as a data URL, or why it is none: PNG by its signature, SVG by its root
+ * element, made safe (./svg.ts); what was taken out of an SVG is in `removed`.
+ */
+function imageUrl(path: string, content: string | Uint8Array): { url: string; removed: string[] } | Error {
   const bytes = bytesOf(content);
   if (path.endsWith('.png')) {
     const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-    return png.every((b, i) => bytes[i] === b) ? `data:image/png;base64,${base64(bytes)}` : new Error('not a PNG image');
+    return png.every((b, i) => bytes[i] === b) ? { url: `data:image/png;base64,${base64(bytes)}`, removed: [] } : new Error('not a PNG image');
   }
-  if (path.endsWith('.svg')) return /<svg[\s>]/.test(new TextDecoder().decode(bytes)) ? `data:image/svg+xml;base64,${base64(bytes)}` : new Error('not an SVG image');
+  if (path.endsWith('.svg')) {
+    const text = new TextDecoder().decode(bytes);
+    if (!/<svg[\s>]/.test(text)) return new Error('not an SVG image');
+    const { svg, removed } = sanitizeSvg(text);
+    return { url: `data:image/svg+xml;base64,${base64(new TextEncoder().encode(svg))}`, removed };
+  }
   return new Error('an image is SVG or PNG');
 }
 
@@ -455,9 +464,12 @@ export function buildPack(files: PackFiles, id?: string, others?: Record<string,
           const line = chapter.lineOf(['topics', topic, 'blocks', block, 'image', 'file']);
           if (content === undefined) errors.push({ file: chapter.file, line, message: `the image book/${image} is missing` });
           else {
-            const url = imageUrl(image, content);
-            if (url instanceof Error) errors.push({ file: `book/${image}`, message: url.message });
-            else images[image] = url;
+            const made = imageUrl(image, content);
+            if (made instanceof Error) errors.push({ file: `book/${image}`, message: made.message });
+            else {
+              images[image] = made.url;
+              if (made.removed.length) warnings.push({ file: `book/${image}`, message: `removed from the image, as the app shows none of it: ${made.removed.join(', ')}` });
+            }
           }
         }
     for (const text of Object.values(read.book.texts)) for (const language of Object.values(text)) language.inline.forEach((kind) => blocks.add(kind));

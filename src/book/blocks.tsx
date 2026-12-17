@@ -3,6 +3,7 @@ import type { Data } from '../format/lesson';
 import { blockKind } from './model';
 import { useBookScope, type BookScope } from './scope';
 import { DIAGRAM_BLOCKS } from './diagram';
+import { IMAGE_BLOCKS } from './image';
 import { PLOT_BLOCKS } from './plots';
 import { TEXT_BLOCKS } from './text-blocks';
 
@@ -30,7 +31,7 @@ const FIGURE_BLOCKS: Record<string, BlockDraw> = {
   ),
 };
 
-const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS, ...FIGURE_BLOCKS, ...DIAGRAM_BLOCKS };
+const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS, ...FIGURE_BLOCKS, ...DIAGRAM_BLOCKS, ...IMAGE_BLOCKS };
 
 /** The block `id` of the current topic. */
 export function BlockView({ id }: { id: string }) {

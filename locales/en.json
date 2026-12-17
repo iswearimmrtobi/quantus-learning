@@ -418,6 +418,8 @@
     "formulas.open": "In the formula collection",
     "book.note": "Note",
     "book.pitfall": "Typical mistake",
+    "book.image.source": "Source:",
+    "book.image.licence": "Licence:",
     "hint.next": "Tip {n} of 3",
     "hint.all": "All tips shown",
     "hint.prompt": "Thought prompt",

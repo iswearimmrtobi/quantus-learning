@@ -60,6 +60,9 @@ export function checkPack(data: unknown): PackJson {
       check('book', { chapters: book.chapters }, 'book/book.yaml');
       if (book.symbols !== undefined) check('symbols', book.symbols, 'book/symbols.yaml');
       for (const [id, chapter] of Object.entries(book.chapter)) check('chapter', { topics: (chapter as Data)?.topics }, `book/${id}.yaml`);
+      // Images only as PNG or SVG data, shown through <img>: nothing a server sends there runs or loads.
+      const images = book.images ?? {};
+      if (!isMap(images) || Object.values(images).some((url) => typeof url !== 'string' || !/^data:image\/(png|svg\+xml);base64,[A-Za-z0-9+/=]*$/.test(url))) invalid.push('book/images');
     }
   }
   if (invalid.length) throw new PackRefusal('invalid', `not valid: ${invalid.join(', ')}`);

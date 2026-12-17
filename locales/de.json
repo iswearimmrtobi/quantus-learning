@@ -418,6 +418,8 @@
     "formulas.open": "In der Formelsammlung",
     "book.note": "Hinweis",
     "book.pitfall": "Typischer Fehler",
+    "book.image.source": "Quelle:",
+    "book.image.licence": "Lizenz:",
     "hint.next": "Tipp {n} von 3",
     "hint.all": "Alle Tipps gezeigt",
     "hint.prompt": "Denkanstoß",

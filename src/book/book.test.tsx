@@ -106,3 +106,22 @@ describe('derivationTex', () => {
     expect(derivationTex([{ step: 'x_{a=b} = 1' }, { step: 'y', reason: '50 % & more' }])).toBe('\\begin{aligned}x_{a=b} &= 1 \\\\ &y && \\text{50 \\% \\& more}\\end{aligned}');
   });
 });
+
+describe('an image of the book', () => {
+  it('shows the image through <img> with its alt text, its source and licence under it', () => {
+    const subject = exampleSubject();
+    const book = subjectBook(subject)!;
+    const power = findTopic(book, 'power')!;
+    power.blocks.photo = { image: { file: 'images/lamp.svg', alt: 'more.option.twice', source: 'https://example.org/lamp', licence: 'CC-BY-4.0' } };
+    power.body.en = [...power.body.en!, { kind: 'block', id: 'photo' }];
+    book.images['images/lamp.svg'] = 'data:image/svg+xml;base64,PHN2Zy8+';
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={subject} game={false} tab="formulas" />));
+    const figure = host.querySelector('#topic-power [data-block="photo"] figure')!;
+    expect(figure.querySelector('img')!.getAttribute('src')).toBe('data:image/svg+xml;base64,PHN2Zy8+');
+    expect(figure.querySelector('img')!.getAttribute('alt')).toBe('It doubles.');
+    expect(figure.querySelector('figcaption')!.textContent).toBe('Source: https://example.org/lamp · Licence: CC-BY-4.0');
+    expect(figure.querySelector('figcaption a')!.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});

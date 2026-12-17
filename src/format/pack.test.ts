@@ -57,4 +57,12 @@ describe('pack.json', () => {
     const unused = { ...examplePack(), 'book/images/old.png': PNG };
     expect(buildPack(unused, 'electrical').warnings).toEqual([{ file: 'book/images/old.png', message: 'no image block shows it' }]);
   });
+
+  it('takes out of an SVG what could run or reach out, and says what', () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="https://evil.example"><use href="#lamp"/></a><style>@import url(https://x.example/a.css); rect { fill: url(#g) }</style></svg>';
+    const built = buildPack(placed({ ...withImage('images/lamp.svg'), 'book/images/lamp.svg': svg }), 'electrical');
+    const served = atob(built.pack!.book!.images['images/lamp.svg'].split(',')[1]);
+    expect(served).toBe('<svg xmlns="http://www.w3.org/2000/svg"><a><use href="#lamp"/></a><style> rect { fill: url(#g) }</style></svg>');
+    expect(built.warnings).toEqual([{ file: 'book/images/lamp.svg', message: 'removed from the image, as the app shows none of it: scripts, event handlers, links outside the image, style imports' }]);
+  });
 });

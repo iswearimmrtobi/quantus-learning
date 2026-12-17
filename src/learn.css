@@ -4784,6 +4784,19 @@ details.learn-introduction > * + * {
 .learn-diagram-head.energy {
   fill: var(--learn-copper);
 }
+/* An image of the book, its source and licence under it. */
+.learn-book-image {
+  margin: 4px 0 8px;
+}
+.learn-book-image img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.learn-book-image figcaption {
+  font-size: 0.85em;
+  margin-top: 4px;
+}
 .learn-block .learn-logic-figure {
   max-width: 560px;
 }
