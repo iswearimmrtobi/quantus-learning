@@ -126,13 +126,14 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
 - [ ] 21.3 **(Q)** The expression dialect in the engine: arithmetic, `^`, comparisons, `and`/`or`,
       `sqrt abs min max round log exp sin cos`
 - [ ] 21.4 Loading and interpreting
-  - [ ] The pack build: YAML and Markdown to `pack.json`, every check (keys, links, ids, LaTeX,
-        known kinds and blocks), format and kinds named in the manifest
+  - [ ] The pack build: restricted YAML and CommonMark to `pack.json`, the build checks (errors
+        and warnings as in the design), format and kinds named in the manifest
   - [ ] The app loads `pack.json` with `fetch`, checks it against the schema, refuses what it doesn't
         know with a clear message
   - [ ] The lesson interpreter: lesson, seed and variant to a `Sheet` (values, scenarios, nice
         redraws capped, named topologies, drawn circuits with value bindings, decoys)
-  - [ ] Exams with `carry`, checked against the learner's own earlier values
+  - [ ] Exams: own scenarios and circuit, parts `from:` a lesson's part `with:` bound values,
+        `carry` checked against the learner's own earlier values
   - [ ] One generic test over every lesson (seeds solve, answers in range, fingerprints)
 - [ ] 21.5 The Formelsammlung in the app
   - [ ] Topics in chapters; the card as the blocks marked `card: true`
@@ -146,6 +147,8 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
   - [ ] Sliders driving plots and circuits; quick checks (value, choice), unscored
   - [ ] On a sheet: the card overlay, "Im Buch öffnen" in a side panel; cards only in exam mode
         and at level 4
+  - [ ] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
+        closed, the cards of a lesson printed as a handout
 - [ ] 21.6 Around the topics
   - [ ] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
   - [ ] Full-text search over topics
@@ -156,14 +159,16 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
   - [ ] Electrical in YAML
   - [ ] Maths in YAML
   - [ ] Digital-intro in YAML
+  - [ ] The Einführung in YAML, its clips recorded again (`npm run clips`)
   - [ ] The TypeScript format, the SDK's generator parts and the per-lesson tests removed;
         fingerprints accepted again
   - [ ] Skills, `docs/authoring.md` and CLAUDE.md rewritten for the new format
 - [ ] 21.8 The Formelsammlung written
   - [ ] Skills `create-topic` and `review-topic`
+  - [ ] The app's own book ("Bedienung") for the Einführung T1/T2
   - [ ] Electrical, chapter by chapter, each approved
-  - [ ] Maths
-  - [ ] Digital-intro
+  - [ ] Maths (before it leaves `debugOnly`)
+  - [ ] Digital-intro (before it leaves `debugOnly`)
 - [ ] 21.9 The packs server accepts pack zips in its mounted directory, built like folders
 - [ ] 21.10 The editor's skeleton: Tauri in `editor/`, the WASM engine, open a pack folder, keep
       YAML comments, watch for hand edits, undo per file, the official packs read-only
@@ -173,13 +178,15 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
   - [ ] Texts in both languages side by side, missing ones marked, placeholders completed
   - [ ] A new lesson as a copy of an existing one
   - [ ] The live preview: seed and variant, solving as a teacher
-- [ ] 21.12 Figures in the editor: circuits and geometry drawn in Quantus's editors, values bound
-      to names
+- [ ] 21.12 Figures in the editor
+  - [ ] Circuits drawn in Quantus's editor, values bound to names
+  - [ ] **(Q)** `GeometryView` exports and imports its objects
+  - [ ] Geometry drawn in Quantus's editor
 - [ ] 21.13 Editing the Formelsammlung: Markdown and the rendered chapter, block buttons, a visual
       editor per figure block
 - [ ] 21.14 Testing and export in the editor: the seed gallery, the generic test with errors at
-      their field, "task changed" warnings, zip export
-- [ ] 21.15 Editor releases for Linux and Windows in CI
+      their field, "task changed" warnings, zip export for a chosen app version
+- [ ] 21.15 Editor releases for Linux and Windows in CI, unsigned; a notice of newer releases
 - [ ] 21.16 (v2.1) Scripts in QuickJS: a spike for size and time, then the sandbox, its limits and
       `allowScripts`
 
@@ -188,6 +195,6 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
 Alongside the rest; finished last.
 
 - [ ] 13.4 Load the engine lazily, split the bundle
-- [ ] 13.5 Offline as a PWA
+- [ ] 13.5 Offline as a PWA, the Formelsammlung included
 - [ ] 13.6 A browser test of one worksheet in CI
 - [ ] 13.7 Repo visibility: GitHub Pages needs a paid plan for private repos; otherwise stay public
