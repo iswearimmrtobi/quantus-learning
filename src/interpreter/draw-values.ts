@@ -257,7 +257,8 @@ export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
     return { kind: 'list', items: Array.from({ length: n.value }, (_, k) => ({ kind: 'record', id: String(k + 1), fields: { index: number(k + 1) } })) };
   }
   if (!isMap(resolved)) return withOptions(evaluate(resolved as string | number, drawn.values), {});
-  const form = Object.keys(VALUE_FORMS).find((key) => key in resolved);
+  // Its form is its first field naming one: `neighbours: f, row: r` is no table's row.
+  const form = Object.keys(resolved).find((key) => key in VALUE_FORMS);
   if (!form) throw new Error(`the value ${name}: no form this app knows (${Object.keys(resolved).join(', ')})`);
   return withOptions(VALUE_FORMS[form](resolved, drawn, name), resolved);
 }

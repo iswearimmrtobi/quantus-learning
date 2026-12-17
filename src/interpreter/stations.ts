@@ -1,3 +1,5 @@
+import { formatOf, intOf, representationOf } from './bits';
+import { wordBits, writeNumber } from '@sdk/bits';
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Axis, Change, ChoiceOption, Check, ExpressionForm, GateKind, Named, Plot, Quantity } from '@sdk/checks';
 import type { Hint, Station, StationKind, WorkingStep } from '@sdk/model';
@@ -492,7 +494,30 @@ const LOGIC_KINDS: Record<string, KindBuilder> = {
     };
   },
 };
-Object.assign(KINDS, LOGIC_KINDS);
+/** The number stations: A26 a number written in a format, A35 a row of bits added or subtracted. */
+const NUMBER_KINDS: Record<string, KindBuilder> = {
+  number: (fields, { drawn }) => {
+    const format = formatOf(fields.format, drawn);
+    const n = intOf(fields.value, drawn);
+    const from = isMap(fields.from) ? formatOf(fields.from, drawn) : undefined;
+    return {
+      kind: 'A26',
+      check: { type: 'number', value: String(n), format, ...(from ? { from: { digits: writeNumber(n, from), format: from } } : {}) },
+    };
+  },
+  'bit-row': (fields, { drawn }) => {
+    const width = fields.width === undefined ? 8 : intOf(fields.width, drawn);
+    const representation = representationOf(fields.representation ?? 'twos-complement') as 'unsigned' | 'twosComplement';
+    const bits = (x: unknown) => {
+      const named = typeof x === 'string' ? valueAt(drawn, x) : undefined;
+      return named?.kind === 'digits' && named.base === 2 ? named.digits.padStart(width, '0') : wordBits(intOf(x, drawn), width, representation);
+    };
+    const asked = (Array.isArray(fields.asked) ? fields.asked : ['carries', 'result', 'flags']) as ('carries' | 'result' | 'flags')[];
+    return { kind: 'A35', check: { type: 'bitRow', a: bits(fields.a), b: bits(fields.b), operation: (fields.operation as 'add' | 'subtract') ?? 'add', width, representation, asked } };
+  },
+};
+
+Object.assign(KINDS, LOGIC_KINDS, NUMBER_KINDS);
 
 /** SI factors of the units A9 converts (the lesson writes s in km, the engine takes m). */
 const SI: Record<string, number> = { km: 1000, mm: 0.001, cm: 0.01, h: 3600, min: 60, kWh: 3.6e6, Wh: 3600, MJ: 1e6, kJ: 1000, g: 0.001, 'km/h': 1 / 3.6, mA: 0.001, kΩ: 1000, MΩ: 1e6, mV: 0.001, kV: 1000, kW: 1000, mW: 0.001, '%': 0.01 };

@@ -1,4 +1,5 @@
 import type { LogicValue } from './logic';
+import type { DigitsValue } from './bits';
 
 /**
  * The values of a sheet as the interpreter holds them while it draws (spec/lesson.md § Values):
@@ -50,7 +51,7 @@ export interface RecordValue {
   names?: string;
 }
 
-export type Value = NumberValue | WordValue | ListValue | RecordValue | LogicValue;
+export type Value = NumberValue | WordValue | ListValue | RecordValue | LogicValue | DigitsValue;
 
 export const number = (value: number, more: Omit<NumberValue, 'kind' | 'value'> = {}): NumberValue => ({ kind: 'number', value, ...more });
 export const word = (w: string): WordValue => ({ kind: 'word', word: w });
@@ -69,6 +70,9 @@ export function toJson(value: Value): unknown {
     case 'logic':
       // A function as its rows that are 1.
       return value.function.values.flatMap((bit, row) => (bit === '1' ? [row] : []));
+    case 'digits':
+      // Digits as the number they stand for.
+      return value.value;
   }
 }
 
@@ -95,7 +99,7 @@ export function fieldOf(value: Value | undefined, path: string[]): Value | undef
   let at = value;
   for (const step of path) {
     if (!at) return undefined;
-    if (at.kind === 'record') at = at.fields[step];
+    if (at.kind === 'record' || at.kind === 'digits') at = at.fields?.[step];
     else if (at.kind === 'list') {
       const items = at.items.map((item) => fieldOf(item, [step]));
       if (items.some((item) => !item)) return undefined;

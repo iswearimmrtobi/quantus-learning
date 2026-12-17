@@ -1,3 +1,4 @@
+import { digitsTex, rwx } from './bits';
 import type { Language, Localized } from '@sdk/text';
 import english from '../../locales/en.json';
 import german from '../../locales/de.json';
@@ -284,6 +285,10 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
     const cares = value.function.values.flatMap((bit, row) => (bit === '-' ? [row] : []));
     return `$\\Sigma m(${rows.join(', ')})${cares.length ? ` + d(${cares.join(', ')})` : ''}$`;
   }
+  if (value.kind === 'digits' && (filter === 'rwx' || filter?.startsWith('group'))) {
+    if (filter === 'rwx') return `\`${rwx(value.digits)}\``;
+    return `$${digitsTex(value, Number(filter.split(':')[1] ?? 4))}$`;
+  }
   switch (filter) {
     case 'count':
       return value.kind === 'list' ? String(value.items.length) : '1';
@@ -317,6 +322,8 @@ function one(scope: TextScope, value: Value, language: string, form?: string): s
       return joined(value.items.map((item) => one(scope, item, language, form)), language);
     case 'logic':
       return `$${logicTex(value)}$`;
+    case 'digits':
+      return `$${digitsTex(value)}$`;
   }
 }
 

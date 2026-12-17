@@ -178,7 +178,7 @@ release.
   - [x] Generated stations; item lists in values, circuit, Given, Asked, texts and sums
   - [x] Picks: integers, coins, distinct values, samples, the first meeting a condition
   - [x] Exact values into the circuit; tables and lookups; units and money
-  - [ ] Numbers in bits: `digits`, `word` in each representation, `columns`
+  - [x] Numbers in bits: `digits`, `word` in each representation, `columns`
   - [ ] Logic functions from expressions, rows and random draws, with their requires
   - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
         cost, neighbours, mutants and the rest of the design's list
