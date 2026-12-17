@@ -8,18 +8,19 @@ import { SHARED_INTRODUCTION } from '../einfuehrung';
 import { fingerprint } from '../worksheet/fingerprint';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 import { lessonsOf } from '../subjects';
+import { CONTENT, YAML_SUBJECTS } from './yaml-packs';
 
 /**
  * The tasks the seeds give, as fingerprints, kept per pack in content/<subject>/fingerprints.json
- * (the app's shared Einführung in src/einfuehrung/fingerprints.json):
+ * (the app's shared Einführung in src/einfuehrung/fingerprints.json), for packs of either format:
  * a lesson or exam whose task changes fails here until the change is accepted with
  * `npm run fingerprints`, so no task changes by accident under a link a course already uses.
  * Wording is not part of a fingerprint.
  */
-const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
 const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 const UPDATE = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_FINGERPRINTS === '1';
-const SUBJECTS = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
+/** The packs of content/, TypeScript ones and those of the format 2 (YAML, ./yaml-packs.ts) alike. */
+const SUBJECTS = [...Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' })), ...YAML_SUBJECTS];
 
 /** Every task the seeds give of `lessons` and `exams`, by its link: each lesson in each variant, each exam with each part. */
 function current({ lessons, exams = [] }: { lessons: readonly WorksheetGenerator[]; exams?: Subject['exams'] }): Record<string, string> {
