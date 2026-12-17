@@ -137,3 +137,33 @@ describe('the topologies written shorter', () => {
     await solve(figure.circuit);
   });
 });
+
+describe('parts and frames', () => {
+  const drawn = (circuit: object) => drawValues({ ...PACK.lessons.ohm, circuit }, 'ohm', 'lessons/ohm.yaml', 'ui', new Random('x'));
+
+  it('draws a current source, a part flipped, a rated part, open and box frames with named terminals', async () => {
+    const figure = circuitFigure(
+      drawn({
+        loop: [
+          { id: 'I', kind: 'currentSource', i: 0.5, frame: 'feed', terminals: ['A', 'B'] },
+          { id: 'U2', kind: 'voltageSource', u: 2, flipped: true },
+          { id: 'L', kind: 'resistor', ratedU: 'u', ratedP: 6, frame: 'lamp', box: true },
+          { id: 'R', kind: 'resistor', r: 'r' },
+        ],
+      }),
+      LOCALES,
+    )!;
+    const byId = Object.fromEntries(figure.circuit.map((e) => [e.id, e]));
+    expect(byId.I.i).toMatch(/A$/);
+    expect(byId.L.ratedU).toMatch(/V$/);
+    expect(byId.L.ratedP).toMatch(/W$/);
+    expect(byId.L).not.toHaveProperty('box');
+    expect(figure.frames.find((f) => f.id === 'feed')!.terminals.map((t) => t.name)).toEqual(['A', 'B']);
+    expect(figure.frames.find((f) => f.id === 'lamp')).toMatchObject({ closed: true });
+    expect(figure.frames.find((f) => f.id === 'feed')).not.toHaveProperty('closed');
+    const plain = circuitFigure(drawn({ loop: [{ id: 'U2', kind: 'voltageSource', u: 2 }, { id: 'R', kind: 'resistor', r: 'r' }] }), LOCALES)!;
+    const turned = circuitFigure(drawn({ loop: [{ id: 'U2', kind: 'voltageSource', u: 2, flipped: true }, { id: 'R', kind: 'resistor', r: 'r' }] }), LOCALES)!;
+    expect(turned.circuit.find((e) => e.id === 'U2')!.rotation).not.toBe(plain.circuit.find((e) => e.id === 'U2')!.rotation);
+    expect((await api.solveKirchhoff(toKirchhoffRequest(figure.circuit))).error).toBeFalsy();
+  });
+});

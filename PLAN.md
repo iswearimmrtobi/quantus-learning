@@ -185,7 +185,7 @@ release.
   - [x] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
         random `network`, `thevenin`; repeated parts; the book's circuit blocks drawing them too
         (`src/book/circuit.ts` has `loop`, `parallel` and drawn elements)
-  - [ ] Parts and frames: current, flipped and rated parts; open frames, box frames, named
+  - [x] Parts and frames: current, flipped and rated parts; open frames, box frames, named
         terminals
   - [ ] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
   - [ ] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,

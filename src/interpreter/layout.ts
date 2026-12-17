@@ -15,7 +15,7 @@ import type { Data } from '../format/lesson';
 export const FIELD_UNITS: Record<string, string> = { u: 'V', i: 'A', r: 'Ω', internalResistance: 'Ω', p: 'W', c: 'F', l: 'H', f: 'Hz', ratedU: 'V', ratedP: 'W' };
 
 /** Fields of a part in a topology that are not the element's. */
-export const PART_KEYS = new Set(['id', 'kind', 'frame', 'label', 'card', 'open', 'flipped']);
+export const PART_KEYS = new Set(['id', 'kind', 'frame', 'label', 'card', 'open', 'flipped', 'box', 'terminals']);
 
 /** A frame as written: around one part (`frame:`) or several (`frames:`), its label key and topic. */
 export interface FrameSpec {
@@ -165,7 +165,16 @@ export function framesOf(written: Data): FrameSpec[] {
   const spec = normalised(written);
   const own: FrameSpec[] = partEntries(spec).flatMap((entry) =>
     typeof entry.frame === 'string'
-      ? [{ id: entry.frame, parts: [entry.id as string], ...(entry.label !== undefined ? { label: entry.label as FrameSpec['label'] } : {}), ...(typeof entry.card === 'string' ? { card: entry.card } : {}) }]
+      ? [
+          {
+            id: entry.frame,
+            parts: [entry.id as string],
+            ...(entry.label !== undefined ? { label: entry.label as FrameSpec['label'] } : {}),
+            ...(typeof entry.card === 'string' ? { card: entry.card } : {}),
+            ...(entry.box === true ? { box: true } : {}),
+            ...(Array.isArray(entry.terminals) ? { terminals: entry.terminals as [string, string] } : {}),
+          },
+        ]
       : [],
   );
   return [...own, ...((spec.frames ?? []) as unknown as FrameSpec[])];
@@ -195,7 +204,7 @@ function seriesOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: Fram
 }
 
 function netOf(entry: Entry, partOf: (entry: Entry) => Part, frames: FrameSpec[]): Net {
-  if (isPart(entry)) return part(partOf(entry), typeof entry.frame === 'string' ? { id: entry.frame } : undefined);
+  if (isPart(entry)) return part(partOf(entry), typeof entry.frame === 'string' ? { id: entry.frame, ...(Array.isArray(entry.terminals) ? { terminals: entry.terminals as [string, string] } : {}) } : undefined);
   if (Array.isArray(entry.series)) {
     const nets = seriesOf(entry.series as Entry[], partOf, frames);
     return nets.length === 1 ? nets[0] : series(nets);
