@@ -697,6 +697,30 @@ two decoy circuits of every A34 gates station.
 | Exam greenhouse (D36, D20, D36) | as kept | **exam scenarios**: one of three rules picked, handed to both lessons as their scenario | parts a) and c) are **one sheet**: c) keeps other stations of a)'s drawn sheet |
 | Exam combination lock (D29, D31, D32) | as kept | the exam draws the **function**: 4–5 digits of 0–9 as its ones, 10–15 don't cares, redrawn until it has 3 primes and an essential | `with:` for a **logic value**: D31 and D32 take the exam's function instead of drawing one; D29 gets it as its scenario's ones |
 
+### The Einführung: the app's T1/T2 and the packs'
+
+| Lesson | Stations | Values | Beyond the design |
+|---|---|---|---|
+| T1 first steps (app) | choice, value in €, A14 in g, choice, A22 change in € | price and mass in steps, the cost rounded to cents, a 10 € note | level 1, `welcome`, `learn`, its own `intro` line; the cards `rate` and `units` |
+| T2 typing (app) | given (decoy v), asked, A9 with values, value in h, value in km/h | picks from lists, an integer speed, **require** an integer distance | level 2; A9's values in SI units (`s · 1000`, `t · 3600`): the app derives them from the values' units; the cards `speed` and `units` |
+
+What every Einführung (T1–T6 of the app and the packs) needs beyond a lesson:
+- **Its values are drawn today,** from the seed, like a lesson's; the format above plans fixed
+  values. The clips (`scripts/record-clips.mjs`) are recorded on the seed `clip` and type the
+  values it draws (`5.20 €`, `s = 45 km`, `126 W` in B1 Ohm, which one clip is recorded on),
+  and point at stations by their place on the sheet. **Fixed values** make the clips stable;
+  the spec fixes them at the values the clips record today, so the clips needn't change.
+- `level` (the lesson shows at its own), `ownTools` (no station takes its tool), `learn` (one
+  point each), `welcome` (paragraphs), its own `intro` line.
+- **Spotlights** per station id, the generated `draw` station (A27) included: a place on the
+  page (`task`, `figure`, `tool-current` … `next`, 24 places), its text, `from` and `until` a
+  moment (`grabbed`, `placed`, `chosen`, `checked`, `done`), `marks` (shown once the figure has
+  that many of the learner's marks). T1 shares one spotlight across every station (`next`, from
+  `done`): the spec needs a way to say it once.
+- **Clips** on a station (`clips: [current-arrows, erase-zoom, frame-card]`), by the clip's id.
+- **The app's cards** `rate`, `units`, `speed` become topics of the app's book, linked as
+  `app:rate`; the packs' T3–T6 link their own topics.
+
 ## Next
 
 The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
