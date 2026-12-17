@@ -4797,6 +4797,21 @@ details.learn-introduction > * + * {
   font-size: 0.85em;
   margin-top: 4px;
 }
+/* Side by side: the figure left, the text beside it where the page is wide; stacked on a phone. */
+.learn-book-topic {
+  container-type: inline-size;
+}
+.learn-block-side-by-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@container (min-width: 640px) {
+  .learn-block-side-by-side {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
 .learn-block .learn-logic-figure {
   max-width: 560px;
 }

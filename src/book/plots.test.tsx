@@ -7,6 +7,10 @@ import { loadEngineForTests } from '../test/engine';
 import { exampleSubject } from './example';
 import { computePlot } from './plots';
 
+
+// MathLive needs a browser; a circuit block loads the editor that brings it.
+vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
+
 beforeAll(async () => {
   await loadEngineForTests();
 });

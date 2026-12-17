@@ -7,6 +7,10 @@ import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
 import { proseHtml } from './markdown';
 import { derivationTex } from './text-blocks';
 
+
+// MathLive needs a browser; a circuit block loads the editor that brings it.
+vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
+
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
@@ -123,5 +127,16 @@ describe('an image of the book', () => {
     expect(figure.querySelector('img')!.getAttribute('alt')).toBe('It doubles.');
     expect(figure.querySelector('figcaption')!.textContent).toBe('Source: https://example.org/lamp · Licence: CC-BY-4.0');
     expect(figure.querySelector('figcaption a')!.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+});
+
+describe('side by side', () => {
+  it('puts the figure in one column and the text in the other', () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    const side = host.querySelector('#topic-power .learn-block-side-by-side')!;
+    expect(side.querySelector('.learn-side-figure [data-block="lamp"]')).not.toBeNull();
+    expect(side.querySelector('.learn-side-text')!.textContent).toMatch(/voltage/);
   });
 });

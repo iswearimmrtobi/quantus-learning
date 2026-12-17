@@ -147,6 +147,23 @@ export function InlineBlock({ block, markdown, scope }: { block: string; markdow
         <Katex latex={markdown} display />
       </div>
     );
+  if (block === 'side-by-side') {
+    const parts = placed(markdown);
+    return (
+      <div className="learn-block learn-block-side-by-side">
+        {parts.filter((p) => p.block).map((p) => (
+          <div key={p.block} className="learn-side-figure">
+            <BlockView id={p.block!} />
+          </div>
+        ))}
+        <div className="learn-side-text">
+          {parts.filter((p) => !p.block).map((p, k) => (
+            <Prose key={k} markdown={p.markdown} env={scope.env} />
+          ))}
+        </div>
+      </div>
+    );
+  }
   const label = LABELS[block];
   const body = placed(markdown).map((part, k) => (part.block ? <BlockView key={k} id={part.block} /> : <Prose key={k} markdown={part.markdown} env={scope.env} />));
   return label ? (
