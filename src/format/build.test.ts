@@ -14,7 +14,7 @@ describe('the pack build reads a pack', () => {
     expect(Object.keys(read!.einfuehrung)).toEqual(['intro-marking']);
     expect(Object.keys(read!.locales)).toEqual(['de', 'en']);
     expect(Object.keys(read!.tables)).toEqual(['materials']);
-    expect(Object.keys(read!.book!.chapters)).toEqual(['basic-circuit']);
+    expect(Object.keys(read!.book!.chapters)).toEqual(['basics', 'basic-circuit']);
     expect(Object.keys(read!.book!.markdown['basic-circuit'])).toEqual(['de', 'en']);
   });
 
@@ -96,6 +96,6 @@ parts:
 describe('the spec examples', () => {
   it('read as packs, but for what their excerpts lack', () => {
     const { errors } = readPack(filesOf('spec/examples/digital-intro'), 'digital-intro');
-    expect(errors).toEqual([{ file: 'pack.yaml', line: 11, message: 'no lesson of the pack is of the family D25' }]);
+    expect(errors.filter((e) => !/no topic/.test(e.message))).toEqual([{ file: 'pack.yaml', line: 11, message: 'no lesson of the pack is of the family D25' }]);
   });
 });

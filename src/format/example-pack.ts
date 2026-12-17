@@ -31,6 +31,13 @@ builds-on:
 milestones:
   - { id: basics, sign: Ω, families: [B1] }
 `;
+  // The topics the example's lessons link besides those of its chapter, in a chapter before it.
+  files['book/book.yaml'] = 'chapters: [basics, basic-circuit]\n';
+  files['book/basics.yaml'] = 'topics:\n  quantities: {}\n  units: {}\n  arrows: {}\n  junction: { aliases: [node] }\n  loop: {}\n';
+  const basics = (title: string, names: string[]) =>
+    `# ${title}\n\n${['quantities', 'units', 'arrows', 'junction', 'loop'].map((id, i) => `## ${names[i]} {#${id}}\n\n…\n`).join('\n')}`;
+  files['book/de/basics.md'] = basics('Grundlagen', ['Größen', 'Einheiten', 'Zählpfeile', 'Knoten', 'Masche']);
+  files['book/en/basics.md'] = basics('Basics', ['Quantities', 'Units', 'Reference arrows', 'Junction', 'Loop']);
   return files;
 }
 

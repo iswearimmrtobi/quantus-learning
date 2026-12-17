@@ -1,5 +1,7 @@
 import { IssueError, type Issue } from './issues';
 import { scenariosOf, stationsOf, variantsOf, type Data } from './lesson';
+import { latexIssues } from './latex';
+import { linkIssues } from './links';
 import { localeIssues } from './locales';
 import { checkChapterMarkdown, type ChapterText } from './markdown';
 import { rangeIssues } from './ranges';
@@ -63,10 +65,11 @@ const idsIn = (files: PackFiles, folder: string, extension = '.yaml') =>
     .map((path) => path.slice(folder.length + 1, -extension.length));
 
 /**
- * Reads and checks the pack in `files`. `id`, if given, is the id its folder says it has. Every
- * problem is listed, as far as the files can be read at all.
+ * Reads and checks the pack in `files`. `id`, if given, is the id its folder says it has; `others`
+ * the link targets of the packs built with it (`linkTargets`), by id. Every problem is listed, as
+ * far as the files can be read at all.
  */
-export function readPack(files: PackFiles, id?: string): BuildResult {
+export function readPack(files: PackFiles, id?: string, others?: Record<string, string[]>): BuildResult {
   const errors: Issue[] = [];
   const warnings: Issue[] = [];
   const used = new Set<string>();
@@ -147,6 +150,10 @@ export function readPack(files: PackFiles, id?: string): BuildResult {
     errors.push(...texts.errors);
     warnings.push(...texts.warnings);
   }
+  errors.push(...latexIssues(read));
+  const links = linkIssues(read, others);
+  errors.push(...links.errors);
+  warnings.push(...links.warnings);
   return { read, errors, warnings };
 }
 
