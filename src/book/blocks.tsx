@@ -5,6 +5,7 @@ import { useBookScope, type BookScope } from './scope';
 import { DIAGRAM_BLOCKS } from './diagram';
 import { IMAGE_BLOCKS } from './image';
 import { PLOT_BLOCKS } from './plots';
+import type { QuickSpec } from './quick';
 import { TEXT_BLOCKS } from './text-blocks';
 
 /**
@@ -12,8 +13,8 @@ import { TEXT_BLOCKS } from './text-blocks';
  * texts are keys under `book.<chapter>.` in the pack's locales.
  */
 
-/** How a kind of block is drawn: from its fields, in the scope of its topic; `block` the whole block (`card` and a quick check's fields). */
-export type BlockDraw = (fields: Data, scope: BookScope, block: Data) => ReactNode;
+/** How a kind of block is drawn: from its fields, in the scope of its topic; `block` the whole block (`card` and a quick check's fields), `id` its id. */
+export type BlockDraw = (fields: Data, scope: BookScope, block: Data, id: string) => ReactNode;
 
 /** Circuits and logic figures come with the Quantus editor: loaded when a topic shows one. */
 const FigureBlock = lazy(() => import('./figures'));
@@ -31,7 +32,19 @@ const FIGURE_BLOCKS: Record<string, BlockDraw> = {
   ),
 };
 
-const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS, ...FIGURE_BLOCKS, ...DIAGRAM_BLOCKS, ...IMAGE_BLOCKS };
+/** A quick check comes with the checking of stations: loaded when a topic has one; never on a card. */
+const QuickCheck = lazy(() => import('./quick'));
+
+const QUICK_BLOCKS: Record<string, BlockDraw> = {
+  quick: (_fields, scope, block, id) =>
+    scope.card ? null : (
+      <Suspense fallback={null}>
+        <QuickCheck block={block as unknown as QuickSpec} id={id} scope={scope} />
+      </Suspense>
+    ),
+};
+
+const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS, ...FIGURE_BLOCKS, ...DIAGRAM_BLOCKS, ...IMAGE_BLOCKS, ...QUICK_BLOCKS };
 
 /** The block `id` of the current topic. */
 export function BlockView({ id }: { id: string }) {
@@ -42,7 +55,7 @@ export function BlockView({ id }: { id: string }) {
   const draw = KINDS[kind];
   return (
     <div className={`learn-block learn-block-${kind}`} data-block={id}>
-      {draw ? draw(block[kind] as Data, scope, block) : null}
+      {draw ? draw(block[kind] as Data, scope, block, id) : null}
     </div>
   );
 }

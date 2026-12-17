@@ -7,6 +7,7 @@ import { bookCircuit } from './circuit';
 import { exampleSubject } from './example';
 import { route, lines } from './diagram';
 import { logicFigure } from './figures';
+import { stopsOf } from './interactive';
 
 // MathLive needs a browser.
 vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
@@ -91,5 +92,78 @@ describe('a block diagram', () => {
   it('puts a long text on two lines', () => {
     expect(lines('Netzteil')).toEqual(['Netzteil']);
     expect(lines('Gleichrichter mit Glättung')).toEqual(['Gleichrichter', 'mit Glättung']);
+  });
+});
+
+describe('sliders and quick checks', () => {
+  /** The example's Formelsammlung, rendered, the circuit and checks loaded. */
+  async function page() {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    await act(async () => root.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    await settle();
+    return { host, done: () => (act(() => root.unmount()), host.remove()) };
+  }
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+  /** Sets a field as typing or dragging would. */
+  const set = (input: HTMLInputElement, value: string) =>
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+  it('stops a slider at its range’s values, or a hundred steps across it', () => {
+    expect(stopsOf({ range: '1..24', value: 12 })).toHaveLength(24);
+    expect(stopsOf({ range: 'E12(100..1k)', value: 470 })).toContain(470);
+    expect(stopsOf({ value: 3 })).toEqual([3]);
+  });
+
+  it('solves the circuit anew as its slider moves', async () => {
+    const { host, done } = await page();
+    const lamp = host.querySelector('#topic-power [data-block="lamp"]')!;
+    const slider = lamp.querySelector<HTMLInputElement>('input[type="range"]')!;
+    expect(slider.getAttribute('aria-valuetext')).toBe('u = 12 V');
+    expect(lamp.textContent).toContain('I = 500mA');
+    set(slider, '23');
+    await settle();
+    await settle();
+    expect(lamp.textContent).toContain('I = 1A');
+    done();
+  });
+
+  it('moves a plot’s curve with its slider', async () => {
+    const { host, done } = await page();
+    const plot = host.querySelector('#topic-ohm [data-block="ui-plot"]')!;
+    // The y axis fits the curve, so a line through 0 looks the same: its ticks tell.
+    const ticks = () => [...plot.querySelectorAll('.learn-graph-tick')].map((t) => t.textContent).join(' ');
+    const before = ticks();
+    set(plot.querySelector<HTMLInputElement>('input[type="range"]')!, '0');
+    await settle();
+    expect(ticks()).not.toBe(before);
+    done();
+  });
+
+  it('checks a value like a value station, and a choice by its right options; nothing is kept', async () => {
+    const { host, done } = await page();
+    const value = host.querySelector('#topic-ohm [data-block="check"]')!;
+    const verdict = async (typed: string) => {
+      set(value.querySelector<HTMLInputElement>('input[type="text"]')!, typed);
+      await act(async () => value.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+      await settle();
+      return value.querySelector('.learn-book-verdict')?.textContent;
+    };
+    expect(await verdict('255 mA')).toBe('Right!');
+    expect(await verdict('0.255')).toMatch(/unit is missing/);
+    expect(await verdict('2 A')).toBe('Not quite. Try again.');
+    const choice = host.querySelector('#topic-power [data-block="more"]')!;
+    const radios = [...choice.querySelectorAll<HTMLInputElement>('input[type="radio"]')];
+    expect(radios).toHaveLength(3);
+    act(() => radios[1].click());
+    await act(async () => choice.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    expect(choice.querySelector('.learn-book-verdict')!.textContent).toBe('Right!');
+    act(() => radios[0].click());
+    await act(async () => choice.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+    expect(choice.querySelector('.learn-book-verdict')!.textContent).toBe('Not quite. Try again.');
+    done();
   });
 });

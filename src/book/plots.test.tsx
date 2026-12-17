@@ -10,6 +10,7 @@ import { computePlot } from './plots';
 
 // MathLive needs a browser; a circuit block loads the editor that brings it.
 vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
 beforeAll(async () => {
   await loadEngineForTests();

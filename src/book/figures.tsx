@@ -7,7 +7,8 @@ import { logic, outputName } from '../engine/logic';
 import type { Aids } from '../settings';
 import { EMPTY_DRAWING, toLearnerRequest, type Drawing } from '../worksheet/drawing';
 import { bookCircuit } from './circuit';
-import { paramValues, type Params } from './evaluate';
+import type { Params } from './evaluate';
+import { WithSliders } from './interactive';
 import { useWorkedOut } from './plots';
 import { blockText, type BookScope } from './scope';
 
@@ -101,5 +102,11 @@ export function LogicBlock({ spec }: { spec: Data }) {
 
 /** A circuit or logic block, loaded with the editor only when a topic has one. */
 export default function FigureBlock({ kind, fields, scope }: { kind: 'circuit' | 'logic'; fields: Data; scope: BookScope }) {
-  return kind === 'circuit' ? <CircuitFigure spec={fields} values={paramValues(fields.params as Params)} scope={scope} /> : <LogicBlock spec={fields} />;
+  return kind === 'circuit' ? (
+    <WithSliders params={fields.params as Params} scope={scope}>
+      {(values) => <CircuitFigure spec={fields} values={values} scope={scope} />}
+    </WithSliders>
+  ) : (
+    <LogicBlock spec={fields} />
+  );
 }

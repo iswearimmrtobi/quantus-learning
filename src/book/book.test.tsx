@@ -10,6 +10,7 @@ import { derivationTex } from './text-blocks';
 
 // MathLive needs a browser; a circuit block loads the editor that brings it.
 vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

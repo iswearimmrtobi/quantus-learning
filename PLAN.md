@@ -214,7 +214,7 @@ release.
   - [x] Block diagrams on a grid
   - [x] Images: SVG sanitised, alt text and licence shown
   - [x] Side-by-side on wide screens
-  - [ ] Sliders driving plots and circuits; quick checks (value, choice), unscored
+  - [x] Sliders driving plots and circuits; quick checks (value, choice), unscored
   - [ ] On a sheet: the card overlay, "Im Buch öffnen" in a side panel; cards only in exam mode
         and at level 4
   - [ ] Teachers: quick-check answers in the answer key, a link setting the book to cards only or

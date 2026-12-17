@@ -4,7 +4,8 @@ import { PhasorDiagram, type Phasor } from '@quantus/components/PhasorDiagram';
 import type { Data } from '../format/lesson';
 import { ticks } from '../Graph';
 import { unitTex } from '../interpreter/format';
-import { bounds, evaluate, paramValues, samples, type Params } from './evaluate';
+import { bounds, evaluate, samples, type Params } from './evaluate';
+import { WithSliders } from './interactive';
 import { blockText, type BookScope } from './scope';
 
 /**
@@ -222,8 +223,16 @@ export function PhasorFigure({ spec, values, scope }: { spec: { phasors: { label
   return <div className="learn-phasor">{phasors && phasors.every((p) => Number.isFinite(p.magnitude) && Number.isFinite(p.degrees)) ? <PhasorDiagram phasors={phasors} height={260} /> : null}</div>;
 }
 
-/** The figures of plots as blocks; the params at the values they are written with. */
+/** The figures of plots as blocks, their params on sliders where they have one. */
 export const PLOT_BLOCKS = {
-  plot: (fields: Data, scope: BookScope) => <PlotFigure spec={fields as unknown as PlotSpec} values={paramValues(fields.params as Params)} scope={scope} />,
-  phasor: (fields: Data, scope: BookScope) => <PhasorFigure spec={fields as unknown as Parameters<typeof PhasorFigure>[0]['spec']} values={paramValues(fields.params as Params)} scope={scope} />,
+  plot: (fields: Data, scope: BookScope) => (
+    <WithSliders params={fields.params as Params} scope={scope}>
+      {(values) => <PlotFigure spec={fields as unknown as PlotSpec} values={values} scope={scope} />}
+    </WithSliders>
+  ),
+  phasor: (fields: Data, scope: BookScope) => (
+    <WithSliders params={fields.params as Params} scope={scope}>
+      {(values) => <PhasorFigure spec={fields as unknown as Parameters<typeof PhasorFigure>[0]['spec']} values={values} scope={scope} />}
+    </WithSliders>
+  ),
 };

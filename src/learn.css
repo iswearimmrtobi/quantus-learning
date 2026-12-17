@@ -4812,6 +4812,57 @@ details.learn-introduction > * + * {
     align-items: start;
   }
 }
+/* Sliders under a figure; a quick check set apart, its verdict under it. */
+.learn-book-sliders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 6px 0 4px;
+}
+.learn-book-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 220px;
+}
+.learn-book-slider input {
+  flex: 1;
+  min-height: 32px;
+}
+.learn-book-quick {
+  padding: 10px 14px;
+  border: 1px dashed var(--learn-line);
+  border-radius: var(--learn-radius);
+}
+.learn-book-quick p {
+  margin: 0 0 8px;
+}
+.learn-book-quick form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+}
+.learn-book-quick input[type='text'] {
+  min-height: 36px;
+  padding: 0 10px;
+  max-width: 220px;
+}
+.learn-book-options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.learn-book-verdict {
+  margin: 8px 0 0;
+  color: var(--learn-red);
+}
+.learn-book-verdict.right {
+  color: var(--learn-green);
+}
 .learn-block .learn-logic-figure {
   max-width: 560px;
 }
