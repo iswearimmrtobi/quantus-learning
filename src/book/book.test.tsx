@@ -1,0 +1,93 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { buildPack } from '../format/build';
+import { examplePack } from '../format/example-pack';
+import { checkPack, subjectOf } from '../interpreter/pack';
+import { LessonList } from '../LessonList';
+import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
+import { proseHtml } from './markdown';
+
+/** The spec's electrical example as the app gets it: built, checked, made a subject with its book. */
+export function exampleSubject() {
+  const built = buildPack(examplePack(), 'electrical');
+  if (!built.pack) throw new Error(built.errors.map((e) => e.message).join('; '));
+  return subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))));
+}
+
+beforeAll(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal('matchMedia', (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }));
+  Element.prototype.scrollIntoView = vi.fn();
+});
+
+let host: HTMLElement;
+let root: Root | undefined;
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+});
+
+describe('the book of a pack', () => {
+  const subject = exampleSubject();
+  const book = subjectBook(subject)!;
+
+  it('has the chapters in order, each its topics with their titles per language', () => {
+    expect(book.chapters.map((c) => c.id)).toEqual(['basics', 'basic-circuit']);
+    const circuit = book.chapters[1];
+    expect(circuit.title).toEqual({ de: 'Grundstromkreis', en: expect.any(String) });
+    expect(circuit.topics.map((t) => t.id)).toEqual(['ohm', 'power']);
+    expect(circuit.topics[0].title.de).toBe('Ohmsches Gesetz');
+    expect(circuit.topics[0].needs).toEqual(['quantities']);
+    expect(findTopic(book, 'node')?.id).toBe('junction');
+  });
+
+  it('cuts a topic into prose, blocks, sections and inline blocks; its card holds those marked card', () => {
+    const ohm = findTopic(book, 'ohm')!;
+    const pieces = piecesOf(book, ohm, 'de');
+    expect(pieces.map((p) => (p.kind === 'block' ? p.id : p.kind === 'inline' ? p.block : p.kind))).toEqual(['prose', 'law', 'symbols', 'prose', 'ui-plot', 'section', 'solve', 'pitfall', 'check']);
+    const card = piecesOf(book, ohm, 'de', true);
+    expect(card.map((p) => (p.kind === 'block' ? p.id : p.kind === 'inline' ? p.block : p.kind))).toEqual(['law', 'symbols', 'ui-plot', 'pitfall']);
+  });
+
+  it('reads a chapter without a fence of another kind breaking it', () => {
+    const parsed = parseChapter('# T\n\nIntro.\n\n## A {#a}\n\nText.\n\n```note card\nA *note*.\n```\n\n{{x}}\n');
+    expect(parsed.title).toBe('T');
+    expect(parsed.intro).toEqual([{ kind: 'prose', markdown: 'Intro.' }]);
+    expect(parsed.topics[0].pieces).toEqual([
+      { kind: 'prose', markdown: 'Text.' },
+      { kind: 'inline', block: 'note', markdown: 'A *note*.', card: true },
+      { kind: 'block', id: 'x' },
+    ]);
+  });
+
+  it('writes prose with LaTeX, terms, values per language and topic links; raw HTML stays text', () => {
+    const env = { language: 'de', topic: (ref: string) => (ref === 'ohm' ? { href: '#/x', title: 'Ohm' } : undefined) };
+    const html = proseHtml('Ein **Widerstand**{term} bei {0.5 mA}, $U = R I$, siehe [[ohm]] und [[nowhere|da]]. <b>x</b>', env);
+    expect(html).toContain('class="learn-term"');
+    expect(html).toContain('data-term="Widerstand"');
+    expect(html).not.toContain('{term}');
+    expect(html).toContain('class="learn-value"');
+    expect(html).toContain('0{,}5');
+    expect(html).toContain('class="katex"');
+    expect(html).toContain('<a class="learn-topic-link" href="#/x">Ohm</a>');
+    expect(html).toContain('<span class="learn-topic-link">da</span>');
+    expect(html).toContain('&lt;b&gt;');
+    expect(proseHtml('[Quelle](https://example.org)', env)).toContain('target="_blank" rel="noopener noreferrer"');
+  });
+
+  it('is the Formelsammlung page of the subject: chapters, topics, prose, a topic a link names marked', () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={subject} game={false} tab="formulas" card="ohm" />));
+    expect([...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id)).toEqual(['chapter-basics', 'chapter-basic-circuit']);
+    const ohm = host.querySelector('#topic-ohm')!;
+    expect(ohm.getAttribute('aria-current')).toBe('true');
+    expect(ohm.querySelector('h3')!.textContent).toBe("Ohm's law");
+    expect(ohm.querySelector('.learn-term')!.textContent).toBe('resistor');
+    expect(ohm.querySelector('a.learn-topic-link')!.getAttribute('href')).toBe('#/electrical/formulas?card=quantities');
+    expect(ohm.querySelector('#topic-ohm-solved-for')).not.toBeNull();
+    expect(ohm.querySelectorAll('[data-block]')).toHaveLength(5);
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+});

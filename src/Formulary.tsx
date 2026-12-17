@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BookPage } from './book/BookView';
+import { subjectBook } from './book/model';
 import { CardBody } from './CardBody';
 import { formularyOf, searchText } from './formulary';
 import { routeHash } from './route';
@@ -8,9 +10,16 @@ import { useLearnT, useLocalized } from './texts';
 /**
  * A subject's Formelsammlung (`#/<subject>/formulas`): every info card of it in chapters, one per
  * milestone, each card whole (its further paragraphs and example unfolded) with the lessons that
- * practise it; a search over the cards, and printing. `card` scrolls to that card.
+ * practise it; a search over the cards, and printing. `card` scrolls to that card. A pack of the
+ * format 2 has a book instead (spec/book.md), shown as its chapters of topics.
  */
 export function Formulary({ subject, card }: { subject: Subject; card?: string }) {
+  const book = subjectBook(subject);
+  return book ? <BookPage subject={subject} book={book} card={card} /> : <Cards subject={subject} card={card} />;
+}
+
+/** The Formelsammlung of a TypeScript pack: its info cards in chapters, one per milestone. */
+function Cards({ subject, card }: { subject: Subject; card?: string }) {
   const t = useLearnT();
   const local = useLocalized();
   const [query, setQuery] = useState('');

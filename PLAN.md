@@ -203,7 +203,7 @@ release.
   - [x] `npm run new-lesson` and `new-subject` scaffold YAML; `npm run catalogue` lists the kinds'
         YAML fields
 - [ ] 21.7 The Formelsammlung in the app
-  - [ ] Topics in chapters; the card as the blocks marked `card: true`
+  - [x] Topics in chapters; the card as the blocks marked `card: true`
   - [ ] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
   - [ ] Plots by the engine: several curves and a legend, data series, marked points and lines;
         Bode and phasor

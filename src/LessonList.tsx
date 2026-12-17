@@ -3,6 +3,7 @@ import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
 import { Formulary } from './Formulary';
+import { subjectBook } from './book/model';
 import { routeHash, type StartTab } from './route';
 import { introductionOf, lessonsOf, SubjectContext, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
@@ -310,10 +311,10 @@ function Introduction({ subject, compact = false }: { subject: Subject; compact?
   );
 }
 
-/** The way to the subject's Formelsammlung, if it has cards. */
+/** The way to the subject's Formelsammlung, if it has cards or a book. */
 export function FormularyLink({ subject }: { subject: Subject }) {
   const t = useLearnT();
-  if (!subject.cards?.length) return null;
+  if (!subject.cards?.length && !subjectBook(subject)) return null;
   return (
     <a className="learn-formulary-link" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
       <span aria-hidden="true">∑</span> {t('formulas')}

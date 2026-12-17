@@ -6,6 +6,7 @@ import type { PackJson } from '../format/build';
 import { ALL_BLOCK_KINDS, FORMAT, STATION_KINDS } from '../format/kinds';
 import type { Data } from '../format/lesson';
 import { isValid, type SchemaName } from '../format/schema';
+import { bookOf, rememberBook } from '../book/model';
 import { localesOf, localized } from './locales';
 import { examGenerator, lessonGenerator, type Drawing } from './lesson';
 
@@ -79,7 +80,7 @@ export function checkPack(data: unknown): PackJson {
 const AIDS: Record<string, Aid> = { junctions: 'junctions', 'current-arrows': 'currentArrows', 'voltage-arrows': 'voltageArrows', loops: 'loops', working: 'working' };
 
 /**
- * The subject a checked pack gives: its texts, lessons, exams, map and badges; its lessons and
+ * The subject a checked pack gives: its texts, lessons, exams, map, badges and book; its lessons and
  * exams drawn by `drawing` (the interpreter, ./draw.ts), without which they list only.
  */
 export function subjectOf(pack: PackJson, drawing?: Drawing): Subject {
@@ -102,7 +103,7 @@ export function subjectOf(pack: PackJson, drawing?: Drawing): Subject {
   const worksheets = manifest.lessons.map((id) => lesson(id, pack.lessons[id], false));
   const familyOf = Object.fromEntries(Object.entries(pack.lessons).map(([id, data]) => [id, data.family as string]));
   const level = (n: number): LevelText => ({ name: say(`pack.levels.${n}.name`), meaning: say(`pack.levels.${n}.meaning`) });
-  return {
+  const subject: Subject = {
     id: manifest.id,
     version: manifest.version,
     title: say('pack.title'),
@@ -120,4 +121,7 @@ export function subjectOf(pack: PackJson, drawing?: Drawing): Subject {
     ...(manifest.aids ? { aids: manifest.aids.map((a) => AIDS[a]) } : {}),
     ...(manifest['debug-only'] ? { debugOnly: true } : {}),
   };
+  const book = bookOf(pack);
+  if (book) rememberBook(subject, book);
+  return subject;
 }
