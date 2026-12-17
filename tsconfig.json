@@ -31,5 +31,5 @@
       "react-dom/*": ["node_modules/@types/react-dom/*"]
     }
   },
-  "include": ["src", "sdk", "content"]
+  "include": ["src", "sdk", "content", "spec"]
 }

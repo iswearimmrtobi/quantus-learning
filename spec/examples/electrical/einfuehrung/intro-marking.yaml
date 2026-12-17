@@ -1,0 +1,93 @@
+# T3 Im Schaltbild zeichnen: current and voltage arrows, junctions, loops and the signs of the
+# rules, on a source with R1 feeding R2 and R3 in parallel. At level 2, where the editor draws no
+# aids; the learner chooses the tools. Fixed values: those the clips record (spec/einfuehrung.md).
+id: intro-marking
+family: T3
+cards: [arrows, junction, loop]
+level: 2
+own-tools: true
+intro: intro
+learn: learn
+variants:
+  any: {}
+
+values:
+  u:  { is: 12,  unit: V, symbol: U }
+  r1: { is: 220, unit: Ω, symbol: R_1 }
+  r2: { is: 820, unit: Ω, symbol: R_2 }
+  r3: { is: 680, unit: Ω, symbol: R_3 }
+
+circuit:
+  parallel:
+    - series:
+        - { id: V,  kind: voltageSource, u: u }
+        - { id: R1, kind: resistor, r: r1 }
+    - { id: R2, kind: resistor, r: r2 }
+    - { id: R3, kind: resistor, r: r3 }
+  frames:
+    - { id: supply, parts: [V, R1], label: frame.supply, card: quantities }
+
+figure:
+  caption: caption
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - arrows:
+          id: currents
+          currents: true
+          system: consumer
+          on-figure: true
+          clips: [current-arrows, erase-zoom, frame-card]
+          hints: [currents.hint.1, { text: currents.hint.2, card: arrows }, currents.hint.3]
+      - arrows:
+          id: voltages
+          voltages: true
+          system: consumer
+          on-figure: true
+          after: [currents]
+          hints: [voltages.hint.1, { text: voltages.hint.2, card: arrows }, { text: voltages.hint.3, card: arrows }]
+  - title: part.b
+    stations:
+      - junctions:
+          on-figure: true
+          hints: [junctions.hint.1, { text: junctions.hint.2, card: junction }, junctions.hint.3]
+      - loops:
+          on-figure: true
+          after: [junctions]
+          hints: [loops.hint.1, { text: loops.hint.2, card: loop }, loops.hint.3]
+  - title: part.c
+    stations:
+      - signs:
+          id: junction-signs
+          rule: junction
+          index: 0
+          after: [currents, junctions]
+          hints: [junction-signs.hint.1, { text: junction-signs.hint.2, card: junction }, junction-signs.hint.3]
+      - signs:
+          id: loop-signs
+          rule: loop
+          index: 0
+          after: [loops]
+          hints: [loop-signs.hint.1, { text: loop-signs.hint.2, card: loop }, loop-signs.hint.3]
+
+spotlights:
+  stations:
+    currents:
+      - { place: tool-current, until: chosen, text: spot.currents.tool }
+      - { place: figure, from: chosen, text: spot.currents.drag }
+      - { place: check, marks: 3, text: spot.currents.check }
+    voltages:
+      - { place: tool-voltage, until: chosen, text: spot.voltages.tool }
+      - { place: figure, from: chosen, text: spot.voltages.drag }
+    junctions:
+      - { place: tool-junction, until: chosen, text: spot.junctions.tool }
+      - { place: figure, from: chosen, text: spot.junctions.click }
+    loops:
+      - { place: tool-loop, until: chosen, text: spot.loops.tool }
+      - { place: zoom, from: chosen, text: spot.loops.zoom }
+    junction-signs:
+      - { place: input, text: spot.junction-signs }
+    loop-signs:
+      - { place: input, text: spot.loop-signs }

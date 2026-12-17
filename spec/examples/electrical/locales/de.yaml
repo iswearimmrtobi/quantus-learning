@@ -1,0 +1,245 @@
+pack:
+  title: Elektrotechnik 1
+  intro: Vom Ohmschen Gesetz bis zur Ersatzquelle, an echten Schaltungen. Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine.
+  levels:
+    1:
+      name: 1 Geführt
+      meaning: Der Editor zeichnet Pfeile, Knoten und Maschen; du ordnest zu, was der Text angibt.
+    2:
+      name: 2 Selbst rechnen
+      meaning: Du schreibst Gegebenes und Gesuchtes selbst auf und zeichnest die Hilfen selbst.
+    3:
+      name: 3 Selbst zeichnen
+      meaning: Dazu zeichnest du die Schaltung aus dem Text, benennst ihre Bauteile und rahmst sie ein.
+    4:
+      name: 4 Prüfung
+      meaning: Wie 3, ohne Hinweise, ohne Sperren und ohne Lösung.
+  milestones:
+    basics:
+      title: Grundlagen
+      how: Schließe Stromkreis, Ohmsches Gesetz, Energie, Reihenschaltung, Leitungen und Parallelschaltung ab.
+
+table:
+  materials:
+    copper: { nom: Kupfer, gender: n }
+    aluminium: { nom: Aluminium, gender: n }
+    steel: { nom: Stahl, gender: m }
+
+ohm:
+  title: Ohmsches Gesetz
+  summary: Spannung, Strom und Widerstand einer Last, mit U = R·I.
+  variants: { ui: Spannung und Strom, ur: Spannung und Widerstand, ir: Strom und Widerstand }
+  scenario:
+    cutter:
+      setting: Ein Styroporschneider schmilzt sich mit einem heißen Draht durch einen Block Styropor.
+      source: Netzteil
+      device: { nom: der Heizdraht, acc: den Heizdraht, at: am Heizdraht, gender: m }
+    toaster:
+      setting: Ein Toaster bräunt zwei Scheiben Brot mit seinem Heizelement.
+      source: Steckdose
+      device: { nom: das Heizelement, acc: das Heizelement, at: am Heizelement, gender: n }
+    rear-window:
+      setting: Die feinen Drähte der Heckscheibenheizung eines Autos befreien die beschlagene Scheibe.
+      source: Autobatterie
+      device: { nom: die Heckscheibenheizung, acc: die Heckscheibenheizung, at: an der Heckscheibenheizung, gender: f }
+    blanket:
+      setting: Eine Heizdecke hält auf einer Winterfahrt den Beifahrer warm.
+      source: Bordsteckdose
+      device: { nom: die Heizdecke, acc: die Heizdecke, at: an der Heizdecke, gender: f }
+    soldering:
+      setting: Ein Lötkolben heizt seine Spitze mit einem Heizelement, das seine Station speist.
+      source: Lötstation
+      device: { nom: das Heizelement, acc: das Heizelement, at: am Heizelement, gender: n }
+    breadboard:
+      setting: Auf einem Steckbrett hängt ein Bauteil an einem Labornetzteil; es verhält sich wie ein Widerstand.
+      source: Labornetzteil
+      device: { nom: das Bauteil, acc: das Bauteil, at: am Bauteil, gender: n }
+  text:
+    ui: "{setting} {device.nom|capital} liegt an {u} und nimmt einen Strom von {i} auf."
+    ur: "{setting} {device.nom|capital} hat einen Widerstand von {r} und liegt an {u}."
+    ir: "{setting} {device.nom|capital} hat einen Widerstand von {r}; es fließt ein Strom von {i}."
+  part:
+    a: Gegeben und gesucht
+    b: Berechnung
+    c: Weniger Spannung
+  task:
+    given: Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.
+    calculate:
+      r: Berechnen Sie den Widerstand.
+      i: Berechnen Sie den Strom durch {device.acc}.
+      u: Berechnen Sie die Spannung {device.at}.
+  hint:
+    given:
+      unit: Sieh dir die Einheit jedes Werts an.
+      quantities: Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand.
+      prefix: "Ein Vorsatz wie m oder k ändert die Größe nicht: mA ist immer noch ein Strom."
+    law: Welches Gesetz verbindet Spannung, Strom und Widerstand?
+    solved-for: Das ohmsche Gesetz, nach der gesuchten Größe umgestellt.
+  question:
+    r: Welchen Widerstand hat {device.nom}?
+    i: Welcher Strom fließt durch {device.acc}?
+    u: Welche Spannung liegt {device.at}?
+  lower:
+    title: Wenn die Spannung sinkt
+    question: Die Spannung {device.at} sinkt auf {lower}. Steigt, sinkt oder bleibt jede Größe?
+    caption: Überlege, was die kleinere Spannung an der Last ändert.
+    hint:
+      1: Welche der beiden Größen gehört zur Last selbst, egal welche Spannung sie bekommt?
+      2: Der Widerstand eines Heizdrahts oder Widerstands bleibt; mit weniger Spannung fließt weniger Strom.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: Der Zähler wird kleiner."
+    solution: $\sym{r}$ bleibt, und $\sym{i} = \frac{\sym{u}}{\sym{r}}$ sinkt im selben Verhältnis wie die Spannung.
+  double:
+    title: Doppelter Widerstand
+    question: Bei derselben Spannung wird die Last gegen eine mit doppeltem Widerstand getauscht. Welcher Strom fließt jetzt?
+    hint:
+      1: Was bleibt gleich, und was verdoppelt sich?
+      2: Die Spannung bleibt; der Widerstand verdoppelt sich.
+    solution: "Der halbe Strom: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
+
+intro-marking:
+  title: Im Schaltbild zeichnen
+  summary: Strom- und Spannungspfeile, Knoten und Maschen ins Schaltbild zeichnen.
+  variants: { any: Quelle und drei Widerstände }
+  intro: Pfeile, Knoten und Maschen zeichnest du mit den Werkzeugen über dem Bild.
+  learn:
+    - Wie du mit den Werkzeugen über dem Bild Strom- und Spannungspfeile zeichnest
+    - Wie du Knoten und Maschen markierst
+    - Wie die Vorzeichen in Knoten- und Maschenregel aus deinen Markierungen folgen
+    - Wie du Markierungen wegnimmst und zoomst
+  text: Eine Quelle mit {u} und $R_1 = \val{r1}$ speist zwei parallele Widerstände, $R_2 = \val{r2}$ und $R_3 = \val{r3}$.
+  caption: Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen. Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.
+  frame:
+    supply: Quelle
+  part:
+    a: Pfeile
+    b: Knoten und Maschen
+    c: Vorzeichen
+  task:
+    a: Ein Klick auf eine Markierung nimmt sie weg, mit jedem Werkzeug; „Radieren“ nimmt alles weg, worüber du ziehst. + und − über dem Bild, oder das Mausrad, zoomen; „Alles“ zeigt wieder die ganze Zeichnung.
+  currents:
+    title: Strompfeile
+    question: "Wähle „Strom I“ und zieh entlang eines Bauteils in Stromrichtung: Ein Pfeil erscheint. Gib jedem der drei Zweige einen. Ziehst du andersherum noch einmal, dreht sich der Pfeil um."
+    caption: Zieh entlang eines Bauteils in Stromrichtung.
+    hint:
+      1: In welche Richtung verlässt der Strom die Quelle?
+      2: "Jede Richtung zählt, solange ein Zweig einen Strom hat: Das Vorzeichen des Ergebnisses zeigt die wirkliche."
+      3: "Drei Zweige: die Quelle mit $R_1$, dann $R_2$, dann $R_3$. Gib jedem einen Pfeil, an einem seiner Bauteile."
+    solution: Ein Strompfeil in jedem Zweig, in beliebiger Richtung.
+  voltages:
+    title: Spannungspfeile
+    question: "Jetzt „Spannung U“: Zieh entlang jedes Bauteils, um ihm einen Spannungspfeil zu geben, im Verbraucherzählpfeilsystem: am Widerstand mit seinem Strompfeil, an der Quelle gegen ihn."
+    caption: Zieh entlang jedes Bauteils für seinen Spannungspfeil.
+    hint:
+      1: Wie viele Bauteile gibt es? Jedes bekommt einen Spannungspfeil.
+      2: "Verbraucherzählpfeilsystem: Am Widerstand zeigt der Spannungspfeil mit dem Strompfeil."
+      3: An der Quelle zeigt er gegen ihren Strompfeil.
+    solution: An jedem Widerstand mit seinem Strompfeil, an der Quelle gegen ihn.
+  junctions:
+    title: Knoten
+    question: Wähle „Knoten“ und klick jeden Punkt an, an dem drei oder mehr Leitungen zusammenkommen.
+    hint:
+      1: Wo teilt sich der Strom?
+      2: Ein Knoten verbindet mindestens drei Leitungen.
+      3: Oben und unten, wo die drei Zweige zusammenkommen.
+    solution: Die zwei Punkte, an denen die drei Zweige zusammenkommen.
+  loops:
+    title: Maschen
+    question: Wähle „Masche“ und zeichne einen Kreis in ein Fenster der Zeichnung, in die Richtung, in die die Masche umlaufen soll. Zeichne einen in jedes der beiden Fenster.
+    hint:
+      1: Wie viele Fenster hat die Zeichnung?
+      2: Jedes Fenster ist eine Masche.
+      3: Ein Kreis links, einer rechts; die Richtung wählst du.
+    solution: Eine Masche in jedem der beiden Fenster.
+  junction-signs:
+    title: Vorzeichen in einer Knotenregel
+    question: "Am oberen Knoten: Ein Strom, dessen Pfeil hineinzeigt, zählt $+$, einer, der hinauszeigt, $-$."
+    hint:
+      1: Welche Pfeile zeigen in den Knoten hinein?
+      2: "Hinein: $+$; hinaus: $-$."
+      3: Die Summe ist null.
+    solution: "In deinen Pfeilen lautet die Regel:"
+  loop-signs:
+    title: Vorzeichen in einer Maschenregel
+    question: "Dein erster Umlauf $M_1$: Eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, eine dagegen $-$."
+    hint:
+      1: Geh in Pfeilrichtung um die Masche.
+      2: "Mit dem Umlauf: $+$; dagegen: $-$."
+      3: Die Summe über den ganzen Umlauf ist null.
+    solution: "In deinen Pfeilen lautet die Regel:"
+  spot:
+    currents:
+      tool: Wähle zuerst dieses Werkzeug.
+      drag: Zieh entlang jedes Bauteils, auf ihm beginnend.
+      check: "Drei Pfeile: Prüfe sie hier."
+    voltages:
+      tool: Nimm jetzt dieses Werkzeug.
+      drag: Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils.
+    junctions:
+      tool: Das ist das Werkzeug für Knoten.
+      click: Klick dort, wo drei oder mehr Leitungen zusammenkommen.
+    loops:
+      tool: Das ist das Werkzeug für Maschen.
+      zoom: Hier zoomen; „Alles“ zeigt die ganze Zeichnung.
+    junction-signs: Wähle + oder − für jeden Strom.
+    loop-signs: Wähle + oder − für jede Spannung.
+
+motorhome:
+  title: Wohnmobil
+  story: Eine Familie ist mit dem Wohnmobil unterwegs. Solange es steht, versorgt die Bordbatterie alles an Bord; tagsüber lädt ein Solarmodul auf dem Dach sie nach.
+  task:
+    a: "Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Dachlüfters."
+    b: Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?
+    c: "Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?"
+    d: Wie lange reicht die volle Batterie über Nacht?
+    e: "Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln."
+  scenario:
+    a:
+      setting: In einem Wohnmobil wird der Dachlüfter von der Bordbatterie versorgt.
+      source: { nom: die Bordbatterie, acc: die Bordbatterie, at: an der Bordbatterie, gender: f }
+      load: { nom: der Dachlüfter, acc: den Dachlüfter, at: am Dachlüfter, gender: m }
+    b:
+      setting: In einem Wohnmobil steht der Kühlschrank hinten, an einem Kabel von der Bordbatterie vorne.
+      source: Bordbatterie
+      load: { nom: der Kühlschrank, acc: den Kühlschrank, at: am Kühlschrank, gender: m }
+    c:
+      setting: In einem Wohnmobil hängen die Geräte an Bord nebeneinander an der Bordbatterie.
+      source: Bordbatterie
+      loads: Bordnetz
+      devices:
+        fridge: Kühlschrank
+        water-pump: Wasserpumpe
+        interior-lights: Innenbeleuchtung
+        heating-fan: Heizungsgebläse
+        television: Fernseher
+        phone-charger: Handy-Ladegerät
+    d:
+      setting: "Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse werden von der Bordbatterie versorgt."
+      source: Bordbatterie
+      device: Bordnetz
+      name: { nom: das Bordnetz, acc: das Bordnetz, at: am Bordnetz, gender: n }
+    e:
+      setting: Auf einem Wohnmobil lädt ein Solarmodul auf dem Dach die Bordbatterie, während der Kühlschrank an beiden läuft.
+      sources:
+        solar-panel: { nom: das Solarmodul, gender: n }
+        battery: { nom: die Bordbatterie, gender: f }
+      load: Kühlschrank
+  text:
+    b: "{setting} Die Bordbatterie aus a) hat $\\sym{u_q} = \\val{u}$ und $\\sym{r_i}$ aus a). {load.nom|capital} nimmt {p} auf; das Kabel aus {metal} ist {length} lang und hat {area} Querschnitt."
+
+book:
+  symbols:
+    U: Spannung
+    I: Strom
+    R: Widerstand
+    P: Leistung
+  basic-circuit:
+    ui-curve: U über I
+    operating-point: Arbeitspunkt
+    check:
+      ohm: Welcher Strom fließt bei 12 V durch 47 Ω?
+      double-voltage: Die Spannung an einem Widerstand verdoppelt sich. Wie ändert sich seine Leistung?
+    more:
+      option:
+        twice: Sie verdoppelt sich.
+        four-times: Sie vervierfacht sich.
+        same: Sie bleibt gleich.

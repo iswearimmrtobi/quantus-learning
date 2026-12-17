@@ -28,3 +28,9 @@ A pack in this format:
   lessons/<id>.yaml       # lesson.md
   exams/<id>.yaml         # exam.md
 ```
+
+`npx vitest run spec` checks that every schema compiles, that every example is valid YAML as
+restricted and valid against its schema, that each chapter's Markdown places all its topics and
+blocks, and that the schemas refuse what they must. The examples are excerpts of packs: each file
+is valid alone, but the cross-file checks of the build (M21.4) would miss the lessons the
+Wohnmobil names.

@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/einfuehrung.schema.json",
+  "title": "An Einführung (spec/einfuehrung.md)",
+  "allOf": [
+    {
+      "$ref": "lesson.schema.json#/$defs/lessonBody"
+    }
+  ],
+  "properties": {
+    "variants": {
+      "type": "object",
+      "maxProperties": 1
+    },
+    "scenarios": false,
+    "level": {
+      "$ref": "common.schema.json#/$defs/level"
+    },
+    "own-tools": {
+      "type": "boolean"
+    },
+    "intro": {
+      "$ref": "common.schema.json#/$defs/key"
+    },
+    "welcome": {
+      "$ref": "common.schema.json#/$defs/key"
+    },
+    "learn": {
+      "$ref": "common.schema.json#/$defs/key"
+    },
+    "spotlights": {
+      "type": "object",
+      "properties": {
+        "every": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/spotlight"
+          }
+        },
+        "stations": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/spotlight"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "spotlight": {
+      "type": "object",
+      "properties": {
+        "place": {
+          "enum": [
+            "task",
+            "figure",
+            "frame-label",
+            "tools",
+            "tool-current",
+            "tool-voltage",
+            "tool-junction",
+            "tool-loop",
+            "tool-erase",
+            "zoom",
+            "try",
+            "question",
+            "input",
+            "check",
+            "tips",
+            "solution",
+            "clip",
+            "slider",
+            "chips",
+            "new-task",
+            "given",
+            "palette",
+            "canvas",
+            "next"
+          ]
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "from": {
+          "$ref": "#/$defs/moment"
+        },
+        "until": {
+          "$ref": "#/$defs/moment"
+        },
+        "marks": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "place",
+        "text"
+      ],
+      "additionalProperties": false
+    },
+    "moment": {
+      "enum": [
+        "grabbed",
+        "placed",
+        "chosen",
+        "checked",
+        "done"
+      ]
+    }
+  }
+}

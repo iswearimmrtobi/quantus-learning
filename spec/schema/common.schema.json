@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/common.schema.json",
+  "title": "Shared definitions of the pack format 2",
+  "$defs": {
+    "id": {
+      "description": "An id of a lesson, scenario, variant, station, topic or block: kebab-case.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "templateId": {
+      "description": "An id that may hold {item} or {index} (generated stations) or # (item numbers).",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*([{][a-z_]+[}][a-z0-9-]*)*$"
+    },
+    "word": {
+      "description": "A word: a variant, a scenario, a picked word.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "valueName": {
+      "description": "A value's name, as expressions use it.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "partId": {
+      "description": "A circuit part: a Quantus element id; # stands for an item's number.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_#]*$"
+    },
+    "key": {
+      "description": "A text key, relative to the lesson, exam or chapter, or common.… / app.…; {name} writes a word value.",
+      "type": "string",
+      "pattern": "^([a-z0-9]|[{][a-z_][a-z0-9_.]*[}])([a-z0-9_-]|[{][a-z_][a-z0-9_.]*[}])*([.]([a-z0-9_-]|[{][a-z_][a-z0-9_.]*[}])+)*$"
+    },
+    "keys": { "type": "array", "items": { "$ref": "#/$defs/key" } },
+    "expression": {
+      "description": "An expression in the dialect of lesson.md § Expressions, or a plain number or flag.",
+      "type": ["string", "number", "boolean"]
+    },
+    "range": {
+      "description": "A compact range (1..4 step 0.5, E12(100..10k)), a list, or the name of a field holding one.",
+      "anyOf": [
+        { "type": "string", "pattern": "^-?[0-9.]+(e-?[0-9]+)?[pnuµmkMG]?\\.\\.-?[0-9.]+(e-?[0-9]+)?[pnuµmkMG]?( step [0-9.]+(e-?[0-9]+)?)?$" },
+        { "type": "string", "pattern": "^E(6|12|24|48|96)\\([0-9.]+[pnuµmkMG]?\\.\\.[0-9.]+[pnuµmkMG]?\\)$" },
+        { "type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_-]*)*$" },
+        { "type": "array", "items": { "type": ["number", "string", "boolean"] } }
+      ]
+    },
+    "count": {
+      "description": "A number, a range or an expression.",
+      "type": ["integer", "string"]
+    },
+    "topicRef": {
+      "description": "A topic of the Formelsammlung: ohm, ohm#solved-for, electrical:ohm, app:units.",
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9-]*:)?[a-z][a-z0-9-]*(#[a-z][a-z0-9-]*)?$"
+    },
+    "unit": {
+      "description": "A unit as Quantus reads it.",
+      "type": "string",
+      "minLength": 1
+    },
+    "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "language": { "type": "string", "pattern": "^[a-z]{2}$" },
+    "latex": { "type": ["string", "number"] }
+  }
+}

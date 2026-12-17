@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/symbols.schema.json",
+  "title": "book/symbols.yaml (spec/book.md)",
+  "type": "object",
+  "additionalProperties": {
+    "type": "object",
+    "properties": {
+      "unit": {
+        "$ref": "common.schema.json#/$defs/unit"
+      }
+    },
+    "additionalProperties": false
+  }
+}

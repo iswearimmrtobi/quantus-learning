@@ -133,7 +133,7 @@ release.
   - [x] `pack.yaml` and the locales: placeholders, grammar forms, `|list`, `|capital`, fallback
   - [x] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
-  - [ ] JSON Schemas for all of it, with the examples (B1 Ohm, D26 KV map, the Wohnmobil, one
+  - [x] JSON Schemas for all of it, with the examples (B1 Ohm, D26 KV map, the Wohnmobil, one
         chapter) and a test that validates them
 - [ ] 21.3 **(Q)** The expression dialect in the engine
   - [ ] Parser and evaluator in `quantus-core`: numbers, names, `+ - * / ^`, comparisons,

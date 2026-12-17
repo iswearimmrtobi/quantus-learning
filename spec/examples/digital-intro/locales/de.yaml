@@ -1,0 +1,46 @@
+pack:
+  title: Digitaltechnik 1
+  intro: Von Aussagen und Gattern über Zahlen in Bits bis zur minimalen Schaltung.
+  levels:
+    1:
+      name: 1 Geführt
+      meaning: Mit Hinweisen und Auswahl.
+    2:
+      name: 2 Selbst rechnen
+      meaning: Du schreibst die Ausdrücke selbst.
+    3:
+      name: 3 Selbst bauen
+      meaning: Dazu baust du die Schaltungen selbst.
+    4:
+      name: 4 Prüfung
+      meaning: Ohne Hinweise, ohne Sperren und ohne Lösung.
+  milestones:
+    minimising:
+      title: Minimieren
+      how: Schließe das KV-Diagramm ab.
+
+kv-map:
+  title: Das KV-Diagramm
+  summary: Nachbarn, die sich in einem Eingang unterscheiden, und eine Tabelle ins Diagramm eingetragen.
+  variants: { three: Drei Eingänge, four: Vier Eingänge }
+  text: Eine Funktion $f$ von {inputs|list}, durch ihre Tabelle im Bild gegeben. $f$ ist 1 in den Zeilen {f|ones}.
+  caption: Die Wahrheitstabelle von $f$.
+  part:
+    a: Nachbarn
+    b: Das Diagramm
+  neighbours:
+    title: Die Nachbarn von Zeile {row}
+    question: Welche Zellen des KV-Diagramms sind die Nachbarn von Zeile {row}?
+    hint:
+      1: Schreib {row} binär mit {n} Bits.
+      2: "Ein Nachbar hat einen Eingang umgedreht: ein Bit geändert."
+      3: "$\\val{row} = \\val{bits}$: Dreh jedes Bit der Reihe nach um."
+    solution: "Die Zeilen {near|list}: je ein Bit von {bits} umgedreht."
+  fill:
+    title: Von der Tabelle ins Diagramm
+    question: "Trag $f$ ins KV-Diagramm ein: Jede Zelle bekommt den Wert der Zeile, deren Nummer sie zeigt."
+    hint:
+      1: Such die Zelle mit der Nummer jeder Zeile, die 1 ist.
+      2: Die Balken am Rand zeigen, wo ein Eingang 1 ist.
+      3: 1 in den Zellen {f|ones}, 0 in allen anderen.
+    solution: 1 in den Zellen {f|ones}.

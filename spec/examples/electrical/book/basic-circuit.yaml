@@ -1,0 +1,42 @@
+# Grundstromkreis: one source, one load. Prose in book/<language>/basic-circuit.md; short texts
+# under book.basic-circuit.* in the locales.
+topics:
+  ohm:
+    needs: [quantities]
+    blocks:
+      law:     { formula: U = R \cdot I, card: true }
+      symbols: { symbols: [U, R, I], card: true }
+      ui-plot:
+        card: true
+        plot:
+          x: { name: I, unit: A, range: 0..2 }
+          y: { name: U, unit: V }
+          params: { r: { range: 10..100, value: 47, unit: Ω, slider: true } }
+          curves: [{ y: r * x, label: ui-curve }]
+          points: [{ at: [1, r], label: operating-point }]
+      solve:
+        derivation:
+          - { step: U = R \cdot I }
+          - { step: "I = \\frac{U}{R}", reason: "| : R" }
+      check: { quick: value, question: check.ohm, expect: 12 / 47, unit: A, tolerance: 0.01 }
+
+  power:
+    needs: [ohm]
+    blocks:
+      law:     { formula: P = U \cdot I, card: true }
+      symbols: { symbols: [P, U, I], card: true }
+      lamp:
+        circuit:
+          loop:
+            - { id: U, kind: voltageSource, u: u }
+            - { id: R, kind: resistor, r: r }
+          params:
+            u: { range: 1..24, value: 12, unit: V, slider: true }
+            r: { value: 24, unit: Ω }
+          marks:
+            arrows: [{ part: R, kind: current, forward: true }, { part: R, kind: voltage, forward: true }]
+          solved: true
+      more:
+        quick: choice
+        question: check.double-voltage
+        options: [{ id: twice, right: false }, { id: four-times, right: true }, { id: same, right: false }]

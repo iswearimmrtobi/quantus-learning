@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/exam.schema.json",
+  "title": "An exam (spec/exam.md)",
+  "type": "object",
+  "required": [
+    "id",
+    "parts"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/language"
+      },
+      "minItems": 1
+    },
+    "values": {
+      "$ref": "lesson.schema.json#/$defs/values"
+    },
+    "require": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/expression"
+      }
+    },
+    "nice": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/valueName"
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "$ref": "common.schema.json#/$defs/valueName"
+            },
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "maxProperties": 1
+          }
+        ]
+      }
+    },
+    "scenarios": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "additionalProperties": {
+        "$ref": "lesson.schema.json#/$defs/scenario"
+      },
+      "minProperties": 1
+    },
+    "parts": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/part"
+      },
+      "minProperties": 1
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "part": {
+      "type": "object",
+      "properties": {
+        "lesson": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/id"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/id"
+              },
+              "minItems": 1
+            }
+          ]
+        },
+        "scenario": {
+          "anyOf": [
+            {
+              "const": "exam"
+            },
+            {
+              "$ref": "lesson.schema.json#/$defs/scenario"
+            }
+          ]
+        },
+        "stations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/templateId"
+          },
+          "minItems": 1
+        },
+        "asked": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/valueName"
+          },
+          "minItems": 1
+        },
+        "with": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^(scenario\\.)?[a-z][a-z0-9_-]*$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^([a-z]|exam)\\."
+          }
+        },
+        "carry": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/valueName"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z]\\.[a-z][a-z0-9-]*$"
+          }
+        },
+        "continues": {
+          "type": "string",
+          "pattern": "^[a-z]$"
+        },
+        "same": {
+          "type": "string",
+          "pattern": "^[a-z]$"
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "task": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/expression"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "stations"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "lesson"
+          ],
+          "not": {
+            "required": [
+              "same"
+            ]
+          }
+        },
+        {
+          "required": [
+            "same"
+          ],
+          "properties": {
+            "lesson": false,
+            "variant": false,
+            "scenario": false,
+            "with": false,
+            "carry": false,
+            "continues": false
+          }
+        }
+      ]
+    }
+  }
+}

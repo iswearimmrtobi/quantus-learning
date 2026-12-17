@@ -1,0 +1,46 @@
+pack:
+  title: Digital technology 1
+  intro: From statements and gates through numbers in bits to the minimal circuit.
+  levels:
+    1:
+      name: 1 Guided
+      meaning: With hints and choices.
+    2:
+      name: 2 Work it out
+      meaning: You write the expressions yourself.
+    3:
+      name: 3 Build it
+      meaning: On top of that you build the circuits yourself.
+    4:
+      name: 4 Exam
+      meaning: No hints, no locks and no solution.
+  milestones:
+    minimising:
+      title: Minimising
+      how: Finish the KV map.
+
+kv-map:
+  title: The KV map
+  summary: Neighbours one input apart, and a table entered into the map.
+  variants: { three: Three inputs, four: Four inputs }
+  text: A function $f$ of {inputs|list}, given by its table in the figure. $f$ is 1 in the rows {f|ones}.
+  caption: The truth table of $f$.
+  part:
+    a: Neighbours
+    b: The map
+  neighbours:
+    title: The neighbours of row {row}
+    question: Which cells of the KV map are the neighbours of row {row}?
+    hint:
+      1: Write {row} in binary with {n} bits.
+      2: "A neighbour has one input turned over: one bit changed."
+      3: "$\\val{row} = \\val{bits}$: turn over each bit in turn."
+    solution: "The rows {near|list}: one bit of {bits} turned over each."
+  fill:
+    title: From the table into the map
+    question: "Enter $f$ into the KV map: each cell takes the value of the row whose number it shows."
+    hint:
+      1: Find the cell with the number of each row that is 1.
+      2: The bars at the edge show where each input is 1.
+      3: 1 in the cells {f|ones}, 0 in all others.
+    solution: 1 in the cells {f|ones}.

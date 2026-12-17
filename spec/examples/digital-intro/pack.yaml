@@ -1,0 +1,14 @@
+# An excerpt of the digital-intro pack: the KV map only.
+id: digital-intro
+format: 2
+version: 2.0.0
+licence: CC-BY-4.0
+languages: [de, en]
+fallback: de
+world: circuit
+lessons: [kv-map]
+builds-on:
+  D26: [D25]
+milestones:
+  - { id: minimising, sign: ⊞, families: [D26] }
+debug-only: true

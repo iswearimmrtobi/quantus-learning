@@ -55,7 +55,7 @@ topics:
       solve:
         derivation:
           - { step: U = R \cdot I }
-          - { step: I = \frac{U}{R}, reason: "| : R" }
+          - { step: "I = \\frac{U}{R}", reason: "| : R" }
       check: { quick: value, question: check.ohm, expect: 12 / 47, unit: A }
 ```
 
@@ -133,7 +133,7 @@ CommonMark without raw HTML, with these rules:
 | `logic` | `kv-map`, `truth-table` or `gate-circuit`, each `{ inputs, ones, dont-cares }` or `{ inputs, expression }` | Quantus's `KvMap`, `LogicTable`, `LogicCircuit` |
 | `diagram` | `boxes: [{ id, at: [column, row], text }]`, `arrows: [{ from, to, kind, label }]` | a block diagram on a grid; `kind` `signal` or `energy` |
 | `image` | `file`, `alt` (a key), `source`, `licence` | an SVG (sanitised) or PNG of the pack; `alt`, `source` and `licence` required and shown |
-| `quick` | `value` or `choice`; `question`, `expect`, `unit`, `tolerance`, `options: [{ id, right }]` | "Kurz geprüft": checked like a station, never scored or saved |
+| `quick` | `value` or `choice`; `question`, `expect`, `unit`, `tolerance`, `options: [{ id, right }]` (texts `<block>.option.<id>`) | "Kurz geprüft": checked like a station, never scored or saved |
 | `note`, `pitfall`, `example`, `steps`, `side-by-side` | inline only | a note, a typical mistake, a worked example, steps, a text beside a figure |
 
 Every block takes `card: true`.

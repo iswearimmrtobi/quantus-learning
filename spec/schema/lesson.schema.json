@@ -1,0 +1,3689 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/lesson.schema.json",
+  "title": "A lesson (spec/lesson.md)",
+  "$ref": "#/$defs/lessonBody",
+  "unevaluatedProperties": false,
+  "$defs": {
+    "lessonBody": {
+      "type": "object",
+      "required": [
+        "id",
+        "family",
+        "parts"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "family": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]+$"
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/topicRef"
+          }
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/language"
+          },
+          "minItems": 1
+        },
+        "variants": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/variant"
+          },
+          "minProperties": 1
+        },
+        "scenarios": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/scenario"
+          },
+          "minProperties": 1
+        },
+        "values": {
+          "$ref": "#/$defs/values"
+        },
+        "nice": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/valueName"
+                  },
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "$ref": "common.schema.json#/$defs/valueName"
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "minProperties": 1,
+                    "maxProperties": 1
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "common.schema.json#/$defs/word"
+                }
+              },
+              "propertyNames": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  {
+                    "const": "else"
+                  }
+                ]
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/valueName"
+                    },
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "$ref": "common.schema.json#/$defs/valueName"
+                      },
+                      "additionalProperties": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "minProperties": 1,
+                      "maxProperties": 1
+                    }
+                  ]
+                }
+              },
+              "minProperties": 1
+            }
+          ]
+        },
+        "require": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/expression"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "common.schema.json#/$defs/word"
+                }
+              },
+              "propertyNames": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  {
+                    "const": "else"
+                  }
+                ]
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                }
+              },
+              "minProperties": 1
+            }
+          ]
+        },
+        "tables": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "table.schema.json"
+          }
+        },
+        "pictures": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/picture"
+          }
+        },
+        "circuit": {
+          "$ref": "#/$defs/circuit"
+        },
+        "figure": {
+          "$ref": "#/$defs/figure"
+        },
+        "text": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sheetPart"
+          },
+          "minItems": 1
+        },
+        "further": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/station"
+          }
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "properties": {
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/partId"
+          }
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "properties": {
+        "values": {
+          "$ref": "#/$defs/values"
+        },
+        "circuit": {
+          "$ref": "#/$defs/circuit"
+        },
+        "require": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/expression"
+          }
+        },
+        "nice": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/valueName"
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "minProperties": 1,
+                "maxProperties": 1
+              }
+            ]
+          }
+        },
+        "variants": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "minItems": 1
+        }
+      },
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9_-]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": [
+                    "number",
+                    "string",
+                    "boolean"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "common.schema.json#/$defs/valueName"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/valueDef"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "by": {
+                "$ref": "common.schema.json#/$defs/word"
+              }
+            },
+            "propertyNames": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/word"
+                },
+                {
+                  "const": "else"
+                }
+              ]
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/valueDef"
+            },
+            "minProperties": 1
+          }
+        ]
+      }
+    },
+    "valueDef": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "$ref": "common.schema.json#/$defs/unit"
+        },
+        "unit-tex": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "except": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/expression"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/expression"
+              }
+            }
+          ]
+        },
+        "count": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "where": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "each": {
+          "type": "string"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "form": {
+          "enum": [
+            "dnf",
+            "knf"
+          ]
+        },
+        "row": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "common.schema.json#/$defs/word"
+        },
+        "value": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "base": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 2,
+          "maximum": 36
+        },
+        "places": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "representation": {
+          "enum": [
+            "unsigned",
+            "sign-magnitude",
+            "ones-complement",
+            "twos-complement",
+            "gray",
+            "bcd"
+          ]
+        },
+        "width": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "minimum": 1,
+          "maximum": 64
+        },
+        "operation": {
+          "enum": [
+            "add",
+            "subtract"
+          ]
+        },
+        "side": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "of": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "pick": {
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "draw": {
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "is": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "sample": {
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "shuffle": {
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "chance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "first": {
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "repeat": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "logic-function": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              ]
+            },
+            "ones": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/count"
+                },
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/count"
+                  }
+                }
+              ]
+            },
+            "dont-cares": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/count"
+                },
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/count"
+                  }
+                }
+              ]
+            },
+            "min-primes": {
+              "type": "integer"
+            },
+            "cyclic": {
+              "type": "boolean"
+            },
+            "require": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {},
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "inputs"
+          ],
+          "additionalProperties": false
+        },
+        "logic-rows": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              ]
+            },
+            "ones": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "dont-cares": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "inputs",
+            "ones"
+          ],
+          "additionalProperties": false
+        },
+        "logic-expression": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              ]
+            },
+            "expression": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "inputs",
+            "expression"
+          ],
+          "additionalProperties": false
+        },
+        "random-expression": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              ]
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 1
+            },
+            "negate": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "inputs",
+            "products"
+          ],
+          "additionalProperties": false
+        },
+        "minimal": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "canonical": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "primes": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "essentials": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "minterm": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "maxterm": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "multiplied-out": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "negations-in": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "nand-only": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "nor-only": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "cofactor": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "consensus": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/valueName"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "cost": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "ones-count": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "value-at": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "row-of": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "neighbours": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "mutants": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "table": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "in-base": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "word": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/expression"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "division-steps": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "delta-of": {
+          "type": "string"
+        },
+        "equation": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "common.schema.json#/$defs/expression"
+            },
+            "right": {
+              "$ref": "common.schema.json#/$defs/expression"
+            },
+            "unknown": {
+              "$ref": "common.schema.json#/$defs/valueName"
+            }
+          },
+          "required": [
+            "left",
+            "right",
+            "unknown"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "pick"
+          ]
+        },
+        {
+          "required": [
+            "draw"
+          ]
+        },
+        {
+          "required": [
+            "is"
+          ]
+        },
+        {
+          "required": [
+            "sample"
+          ]
+        },
+        {
+          "required": [
+            "shuffle"
+          ]
+        },
+        {
+          "required": [
+            "chance"
+          ]
+        },
+        {
+          "required": [
+            "first"
+          ]
+        },
+        {
+          "required": [
+            "repeat"
+          ]
+        },
+        {
+          "required": [
+            "row"
+          ]
+        },
+        {
+          "required": [
+            "logic-function"
+          ]
+        },
+        {
+          "required": [
+            "logic-rows"
+          ]
+        },
+        {
+          "required": [
+            "logic-expression"
+          ]
+        },
+        {
+          "required": [
+            "random-expression"
+          ]
+        },
+        {
+          "required": [
+            "minimal"
+          ]
+        },
+        {
+          "required": [
+            "canonical"
+          ]
+        },
+        {
+          "required": [
+            "primes"
+          ]
+        },
+        {
+          "required": [
+            "essentials"
+          ]
+        },
+        {
+          "required": [
+            "minterm"
+          ]
+        },
+        {
+          "required": [
+            "maxterm"
+          ]
+        },
+        {
+          "required": [
+            "multiplied-out"
+          ]
+        },
+        {
+          "required": [
+            "negations-in"
+          ]
+        },
+        {
+          "required": [
+            "nand-only"
+          ]
+        },
+        {
+          "required": [
+            "nor-only"
+          ]
+        },
+        {
+          "required": [
+            "cofactor"
+          ]
+        },
+        {
+          "required": [
+            "consensus"
+          ]
+        },
+        {
+          "required": [
+            "cost"
+          ]
+        },
+        {
+          "required": [
+            "ones-count"
+          ]
+        },
+        {
+          "required": [
+            "value-at"
+          ]
+        },
+        {
+          "required": [
+            "row-of"
+          ]
+        },
+        {
+          "required": [
+            "neighbours"
+          ]
+        },
+        {
+          "required": [
+            "mutants"
+          ]
+        },
+        {
+          "required": [
+            "table"
+          ]
+        },
+        {
+          "required": [
+            "in-base"
+          ]
+        },
+        {
+          "required": [
+            "word"
+          ]
+        },
+        {
+          "required": [
+            "columns"
+          ]
+        },
+        {
+          "required": [
+            "division-steps"
+          ]
+        },
+        {
+          "required": [
+            "delta-of"
+          ]
+        },
+        {
+          "required": [
+            "equation"
+          ]
+        }
+      ]
+    },
+    "circuit": {
+      "type": "object",
+      "properties": {
+        "loop": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 1
+        },
+        "parallel": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/node"
+          },
+          "minItems": 2
+        },
+        "line": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "load": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "core": {
+              "type": "object",
+              "properties": {},
+              "additionalProperties": {
+                "$ref": "common.schema.json#/$defs/expression"
+              }
+            },
+            "inner": {
+              "$ref": "#/$defs/circuitPart"
+            }
+          },
+          "required": [
+            "source",
+            "load",
+            "core"
+          ],
+          "additionalProperties": false
+        },
+        "divider": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "top": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "bottom": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "load": {
+              "$ref": "#/$defs/circuitPart"
+            }
+          },
+          "required": [
+            "source",
+            "top",
+            "bottom"
+          ],
+          "additionalProperties": false
+        },
+        "bridge": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "arms": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "middle": {
+              "$ref": "#/$defs/circuitPart"
+            }
+          },
+          "required": [
+            "source",
+            "arms"
+          ],
+          "additionalProperties": false
+        },
+        "two-loop": {
+          "type": "object",
+          "properties": {
+            "left": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              }
+            },
+            "middle": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              }
+            },
+            "right": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              }
+            }
+          },
+          "required": [
+            "left",
+            "middle",
+            "right"
+          ],
+          "additionalProperties": false
+        },
+        "ladder": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "rungs": {
+              "$ref": "common.schema.json#/$defs/count"
+            },
+            "r": {
+              "$ref": "common.schema.json#/$defs/expression"
+            }
+          },
+          "required": [
+            "source",
+            "rungs",
+            "r"
+          ],
+          "additionalProperties": false
+        },
+        "network": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "count": {
+              "$ref": "common.schema.json#/$defs/count"
+            },
+            "values": {
+              "$ref": "common.schema.json#/$defs/range"
+            }
+          },
+          "required": [
+            "source",
+            "count",
+            "values"
+          ],
+          "additionalProperties": false
+        },
+        "thevenin": {
+          "type": "object",
+          "properties": {
+            "sources": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              },
+              "minItems": 1,
+              "maxItems": 2
+            },
+            "above": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/circuitPart"
+              }
+            },
+            "middle": {
+              "$ref": "#/$defs/circuitPart"
+            },
+            "load": {
+              "$ref": "#/$defs/circuitPart"
+            }
+          },
+          "required": [
+            "sources",
+            "load"
+          ],
+          "additionalProperties": false
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "bind": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*\\.[A-Za-z]+$"
+          },
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/expression"
+          }
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/frame"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "loop"
+          ]
+        },
+        {
+          "required": [
+            "parallel"
+          ]
+        },
+        {
+          "required": [
+            "line"
+          ]
+        },
+        {
+          "required": [
+            "divider"
+          ]
+        },
+        {
+          "required": [
+            "bridge"
+          ]
+        },
+        {
+          "required": [
+            "two-loop"
+          ]
+        },
+        {
+          "required": [
+            "ladder"
+          ]
+        },
+        {
+          "required": [
+            "network"
+          ]
+        },
+        {
+          "required": [
+            "thevenin"
+          ]
+        },
+        {
+          "required": [
+            "elements"
+          ]
+        }
+      ]
+    },
+    "node": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/circuitPart"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "series": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "#/$defs/eachPart"
+                },
+                {
+                  "$ref": "#/$defs/repeatPart"
+                }
+              ]
+            }
+          },
+          "required": [
+            "series"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "parallel": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  },
+                  "minItems": 1
+                },
+                {
+                  "$ref": "#/$defs/eachPart"
+                },
+                {
+                  "$ref": "#/$defs/repeatPart"
+                }
+              ]
+            }
+          },
+          "required": [
+            "parallel"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/eachPart"
+        },
+        {
+          "$ref": "#/$defs/repeatPart"
+        }
+      ]
+    },
+    "circuitPart": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/partId"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "frame": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*#?$"
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "card": {
+          "$ref": "common.schema.json#/$defs/topicRef"
+        },
+        "open": {
+          "type": "boolean"
+        },
+        "flipped": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {
+        "$ref": "common.schema.json#/$defs/expression"
+      }
+    },
+    "eachPart": {
+      "type": "object",
+      "properties": {
+        "each": {
+          "type": "string"
+        },
+        "part": {
+          "$ref": "#/$defs/circuitPart"
+        }
+      },
+      "required": [
+        "each",
+        "part"
+      ],
+      "additionalProperties": false
+    },
+    "repeatPart": {
+      "type": "object",
+      "properties": {
+        "repeat": {
+          "$ref": "common.schema.json#/$defs/count"
+        },
+        "part": {
+          "$ref": "#/$defs/circuitPart"
+        }
+      },
+      "required": [
+        "repeat",
+        "part"
+      ],
+      "additionalProperties": false
+    },
+    "frame": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*#?$"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/partId"
+          }
+        },
+        "label": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "card": {
+          "$ref": "common.schema.json#/$defs/topicRef"
+        },
+        "box": {
+          "type": "boolean"
+        },
+        "terminals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "open": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "picture": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "open": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/partId"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "bridge": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/partId"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/partId"
+              }
+            }
+          ]
+        },
+        "swap": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/partId"
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "arrange": {
+          "enum": [
+            "series",
+            "parallel"
+          ]
+        },
+        "remove": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/partId"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/partId"
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
+    "figure": {
+      "type": "object",
+      "properties": {
+        "caption": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "draw-note": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "truth-table": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "kv-map": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "gate-circuit": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        },
+        "expression": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sheetPart": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "task": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "stations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/station"
+          },
+          "minItems": 1
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/expression"
+        }
+      },
+      "required": [
+        "title",
+        "stations"
+      ],
+      "additionalProperties": false
+    },
+    "station": {
+      "anyOf": [
+        {
+          "enum": [
+            "own",
+            "junctions",
+            "loops",
+            "balance"
+          ]
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "given": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/valueName"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "leave-out": {
+                                "enum": [
+                                  "last",
+                                  "first"
+                                ]
+                              },
+                              "only": {
+                                "enum": [
+                                  "last",
+                                  "first"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "of"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/valueName"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "leave-out": {
+                                  "enum": [
+                                    "last",
+                                    "first"
+                                  ]
+                                },
+                                "only": {
+                                  "enum": [
+                                    "last",
+                                    "first"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "of"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/stationFields"
+                    }
+                  ],
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "of": {
+                                    "$ref": "common.schema.json#/$defs/valueName"
+                                  },
+                                  "leave-out": {
+                                    "enum": [
+                                      "last",
+                                      "first"
+                                    ]
+                                  },
+                                  "only": {
+                                    "enum": [
+                                      "last",
+                                      "first"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "of"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "$ref": "common.schema.json#/$defs/word"
+                            }
+                          },
+                          "propertyNames": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/word"
+                              },
+                              {
+                                "const": "else"
+                              }
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "of": {
+                                      "$ref": "common.schema.json#/$defs/valueName"
+                                    },
+                                    "leave-out": {
+                                      "enum": [
+                                        "last",
+                                        "first"
+                                      ]
+                                    },
+                                    "only": {
+                                      "enum": [
+                                        "last",
+                                        "first"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "of"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "minItems": 1
+                          },
+                          "minProperties": 1
+                        }
+                      ]
+                    },
+                    "decoys": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "values"
+                  ]
+                }
+              ]
+            },
+            "asked": {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/valueName"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "leave-out": {
+                                "enum": [
+                                  "last",
+                                  "first"
+                                ]
+                              },
+                              "only": {
+                                "enum": [
+                                  "last",
+                                  "first"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "of"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "minItems": 1
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/valueName"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "leave-out": {
+                                  "enum": [
+                                    "last",
+                                    "first"
+                                  ]
+                                },
+                                "only": {
+                                  "enum": [
+                                    "last",
+                                    "first"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "of"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "minItems": 1
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/stationFields"
+                    }
+                  ],
+                  "properties": {
+                    "values": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "of": {
+                                    "$ref": "common.schema.json#/$defs/valueName"
+                                  },
+                                  "leave-out": {
+                                    "enum": [
+                                      "last",
+                                      "first"
+                                    ]
+                                  },
+                                  "only": {
+                                    "enum": [
+                                      "last",
+                                      "first"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "of"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "$ref": "common.schema.json#/$defs/word"
+                            }
+                          },
+                          "propertyNames": {
+                            "anyOf": [
+                              {
+                                "$ref": "common.schema.json#/$defs/word"
+                              },
+                              {
+                                "const": "else"
+                              }
+                            ]
+                          },
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "of": {
+                                      "$ref": "common.schema.json#/$defs/valueName"
+                                    },
+                                    "leave-out": {
+                                      "enum": [
+                                        "last",
+                                        "first"
+                                      ]
+                                    },
+                                    "only": {
+                                      "enum": [
+                                        "last",
+                                        "first"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "of"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "minItems": 1
+                          },
+                          "minProperties": 1
+                        }
+                      ]
+                    }
+                  },
+                  "unevaluatedProperties": false,
+                  "required": [
+                    "values"
+                  ]
+                }
+              ]
+            },
+            "value": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "of": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "enum": [
+                    "current",
+                    "voltage",
+                    "power",
+                    "resistance"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "part": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "between": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "expected": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "formula": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "unit": {
+                  "$ref": "common.schema.json#/$defs/unit"
+                },
+                "change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "patternProperties": {
+                        "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "^[A-Za-z][A-Za-z0-9_#]*$": {
+                          "enum": [
+                            "remove",
+                            "bridge"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "required": [
+                        "by"
+                      ],
+                      "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                            "$ref": "common.schema.json#/$defs/expression"
+                          },
+                          "^[A-Za-z][A-Za-z0-9_#]*$": {
+                            "enum": [
+                              "remove",
+                              "bridge"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                },
+                "times": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "tolerance": {
+                  "type": "number"
+                },
+                "factor": {
+                  "type": "number"
+                },
+                "signed": {
+                  "type": "boolean"
+                },
+                "working": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/templateId"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reduce": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "reduce"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "division": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "base": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "division"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "star": {
+                          "$ref": "common.schema.json#/$defs/valueName"
+                        }
+                      },
+                      "required": [
+                        "star"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "own": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {},
+              "unevaluatedProperties": false
+            },
+            "choice": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "text": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      },
+                      "right": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "why": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      },
+                      "picture": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "when": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2
+                },
+                "multiple": {
+                  "type": "boolean"
+                },
+                "shuffle": {
+                  "type": "boolean"
+                },
+                "sample": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "options"
+              ]
+            },
+            "tendency": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "patternProperties": {
+                        "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "^[A-Za-z][A-Za-z0-9_#]*$": {
+                          "enum": [
+                            "remove",
+                            "bridge"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "required": [
+                        "by"
+                      ],
+                      "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                            "$ref": "common.schema.json#/$defs/expression"
+                          },
+                          "^[A-Za-z][A-Za-z0-9_#]*$": {
+                            "enum": [
+                              "remove",
+                              "bridge"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                },
+                "ask": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_#]*\\.(current|voltage|power|resistance)$"
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "change",
+                "ask"
+              ]
+            },
+            "model": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "frame": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      },
+                      "text": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      },
+                      "right": {
+                        "type": "boolean"
+                      },
+                      "why": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      },
+                      "swap": {
+                        "type": "object",
+                        "propertyNames": {
+                          "$ref": "common.schema.json#/$defs/partId"
+                        },
+                        "additionalProperties": {
+                          "type": "string"
+                        }
+                      },
+                      "picture": {
+                        "$ref": "common.schema.json#/$defs/id"
+                      }
+                    },
+                    "required": [
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 2
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "frame",
+                "options"
+              ]
+            },
+            "arrows": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "currents": {
+                  "type": "boolean"
+                },
+                "voltages": {
+                  "type": "boolean"
+                },
+                "system": {
+                  "enum": [
+                    "consumer",
+                    "generator"
+                  ]
+                },
+                "spans": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9]+-[A-Za-z0-9]+$"
+                  }
+                },
+                "given": {
+                  "anyOf": [
+                    {
+                      "const": "random"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "common.schema.json#/$defs/partId"
+                          },
+                          "forward": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "forward"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "junctions": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {},
+              "unevaluatedProperties": false
+            },
+            "loops": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {},
+              "unevaluatedProperties": false
+            },
+            "balance": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {},
+              "unevaluatedProperties": false
+            },
+            "signs": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "rule": {
+                  "enum": [
+                    "junction",
+                    "loop"
+                  ]
+                },
+                "index": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "rule",
+                "index"
+              ]
+            },
+            "equation": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "rules": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "junction",
+                      "loop"
+                    ]
+                  }
+                },
+                "expected": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/latex"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/latex"
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "definitions": {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "solved-for": {
+                  "type": "string"
+                }
+              },
+              "unevaluatedProperties": false
+            },
+            "table": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "rows": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  },
+                  "minItems": 1
+                },
+                "quantities": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "current",
+                      "voltage",
+                      "power",
+                      "resistance"
+                    ]
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "rows",
+                "quantities"
+              ]
+            },
+            "reduce": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "source": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "source"
+              ]
+            },
+            "fault": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "part": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "readings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_#]*\\.(current|voltage|power|resistance)$"
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "part",
+                "readings"
+              ]
+            },
+            "build": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "remove": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  }
+                },
+                "palette": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "part": {
+                        "$ref": "common.schema.json#/$defs/partId"
+                      },
+                      "quantity": {
+                        "enum": [
+                          "current",
+                          "voltage",
+                          "power",
+                          "resistance"
+                        ]
+                      },
+                      "min": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "max": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "text": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      }
+                    },
+                    "required": [
+                      "part",
+                      "quantity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "palette",
+                "requirements"
+              ]
+            },
+            "sketch": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "plot": {
+                  "type": "object"
+                },
+                "xs": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 1
+                },
+                "tolerance": {
+                  "type": "number"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "plot",
+                "xs"
+              ]
+            },
+            "component": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "catalogue": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "when": {
+                            "$ref": "common.schema.json#/$defs/expression"
+                          },
+                          "table": {
+                            "$ref": "common.schema.json#/$defs/id"
+                          }
+                        },
+                        "required": [
+                          "table"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                },
+                "need": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "most": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "best": {
+                  "enum": [
+                    "smallest",
+                    "largest"
+                  ]
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "catalogue"
+              ]
+            },
+            "order": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/id"
+                  },
+                  "minItems": 2
+                },
+                "free": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/id"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "steps"
+              ]
+            },
+            "truth-table": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/latex"
+                  }
+                },
+                "given": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function"
+              ]
+            },
+            "number": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "value": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "format": {
+                  "$ref": "#/$defs/numberFormat"
+                },
+                "from": {
+                  "$ref": "#/$defs/numberFormat"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "value",
+                "format"
+              ]
+            },
+            "kv-fill": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "given": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function"
+              ]
+            },
+            "kv-blocks": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "form": {
+                  "enum": [
+                    "dnf",
+                    "knf"
+                  ]
+                },
+                "minimal": {
+                  "type": "boolean"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "form"
+              ]
+            },
+            "expression": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "form": {
+                  "enum": [
+                    "any",
+                    "dnf",
+                    "knf",
+                    "canonical-dnf",
+                    "canonical-knf",
+                    "minimal-dnf",
+                    "minimal-knf",
+                    "nand-only",
+                    "nor-only"
+                  ]
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "form"
+              ]
+            },
+            "terms": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "form": {
+                  "enum": [
+                    "dnf",
+                    "knf"
+                  ]
+                },
+                "asked": {
+                  "enum": [
+                    "implicants",
+                    "primes",
+                    "essentials",
+                    "cover"
+                  ]
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "form",
+                "asked"
+              ]
+            },
+            "qmc-table": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function"
+              ]
+            },
+            "gates": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "palette": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "and",
+                      "or",
+                      "not",
+                      "nand",
+                      "nor",
+                      "xor",
+                      "xnor"
+                    ]
+                  },
+                  "minItems": 1
+                },
+                "max-gates": {
+                  "type": "integer"
+                },
+                "max-levels": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "palette"
+              ]
+            },
+            "bit-row": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "a": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "b": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "operation": {
+                  "enum": [
+                    "add",
+                    "subtract"
+                  ]
+                },
+                "width": {
+                  "type": "integer"
+                },
+                "representation": {
+                  "enum": [
+                    "unsigned",
+                    "twos-complement"
+                  ]
+                },
+                "asked": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "carries",
+                      "result",
+                      "flags"
+                    ]
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "a",
+                "b",
+                "operation",
+                "width",
+                "asked"
+              ]
+            },
+            "milliamperes": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "of": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "part": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "of"
+              ]
+            },
+            "explore": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "of": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "enum": [
+                    "current",
+                    "voltage",
+                    "power",
+                    "resistance"
+                  ]
+                },
+                "symbol": {
+                  "type": "string"
+                },
+                "part": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "between": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "expected": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "formula": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                },
+                "unit": {
+                  "$ref": "common.schema.json#/$defs/unit"
+                },
+                "change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "patternProperties": {
+                        "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "^[A-Za-z][A-Za-z0-9_#]*$": {
+                          "enum": [
+                            "remove",
+                            "bridge"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "required": [
+                        "by"
+                      ],
+                      "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                            "$ref": "common.schema.json#/$defs/expression"
+                          },
+                          "^[A-Za-z][A-Za-z0-9_#]*$": {
+                            "enum": [
+                              "remove",
+                              "bridge"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
+                },
+                "times": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "tolerance": {
+                  "type": "number"
+                },
+                "factor": {
+                  "type": "number"
+                },
+                "signed": {
+                  "type": "boolean"
+                },
+                "working": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/templateId"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reduce": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "reduce"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "division": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "base": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "division"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "star": {
+                          "$ref": "common.schema.json#/$defs/valueName"
+                        }
+                      },
+                      "required": [
+                        "star"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "slider": {
+                  "type": "object",
+                  "properties": {
+                    "part": {
+                      "$ref": "common.schema.json#/$defs/partId"
+                    },
+                    "field": {
+                      "type": "string"
+                    },
+                    "also": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/partId"
+                      }
+                    },
+                    "range": {
+                      "$ref": "common.schema.json#/$defs/range"
+                    },
+                    "start": {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    "template": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "unit": {
+                      "$ref": "common.schema.json#/$defs/unit"
+                    }
+                  },
+                  "required": [
+                    "part",
+                    "field",
+                    "range"
+                  ],
+                  "additionalProperties": false
+                },
+                "at": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "slider"
+              ]
+            },
+            "equivalent-source": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "quantity": {
+                  "enum": [
+                    "voltage",
+                    "resistance",
+                    "current"
+                  ]
+                },
+                "between": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "quantity"
+              ]
+            },
+            "set-up": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "equation": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "wrong": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "left": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "right": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "why": {
+                        "$ref": "common.schema.json#/$defs/key"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "equation",
+                "wrong"
+              ]
+            },
+            "probe": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "equation": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "of": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "step": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "equation",
+                "of"
+              ]
+            },
+            "rearrange": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "formula": {
+                  "type": "string"
+                },
+                "for": {
+                  "type": "string"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "formula",
+                "for"
+              ]
+            },
+            "kv-neighbours": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "row": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "inputs": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/word"
+                      },
+                      "minItems": 1
+                    },
+                    {
+                      "$ref": "common.schema.json#/$defs/valueName"
+                    }
+                  ]
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "row"
+              ]
+            },
+            "row-setting": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "row": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "inputs": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/word"
+                      },
+                      "minItems": 1
+                    },
+                    {
+                      "$ref": "common.schema.json#/$defs/valueName"
+                    }
+                  ]
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "row"
+              ]
+            },
+            "implicant": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function"
+              ]
+            },
+            "consensus": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "pair": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/valueName"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "pair"
+              ]
+            },
+            "minterm": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "row": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "row"
+              ]
+            },
+            "maxterm": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "function": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "row": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "function",
+                "row"
+              ]
+            },
+            "operator": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "expression": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "table": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "expression",
+                "table"
+              ]
+            },
+            "law": {
+              "type": "object",
+              "allOf": [
+                {
+                  "$ref": "#/$defs/stationFields"
+                }
+              ],
+              "properties": {
+                "law": {
+                  "$ref": "common.schema.json#/$defs/expression"
+                },
+                "table": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "count": {
+                  "type": "integer"
+                }
+              },
+              "unevaluatedProperties": false,
+              "required": [
+                "law",
+                "table"
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "stationFields": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/templateId"
+        },
+        "title": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "question": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "solution": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "caption": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "placeholder": {
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "hints": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/key"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "$ref": "common.schema.json#/$defs/key"
+                  },
+                  "card": {
+                    "$ref": "common.schema.json#/$defs/topicRef"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "cards": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/topicRef"
+          }
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/templateId"
+          }
+        },
+        "when": {
+          "$ref": "common.schema.json#/$defs/expression"
+        },
+        "levels": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/level"
+          },
+          "minItems": 1
+        },
+        "instead": {
+          "$ref": "#/$defs/station"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "desktop",
+              "tablet",
+              "phone"
+            ]
+          },
+          "minItems": 1
+        },
+        "on-figure": {
+          "type": "boolean"
+        },
+        "clips": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/id"
+          }
+        },
+        "each": {
+          "type": "string"
+        },
+        "as": {
+          "$ref": "common.schema.json#/$defs/valueName"
+        }
+      }
+    },
+    "numberFormat": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 36
+        },
+        "width": {
+          "type": "integer"
+        },
+        "representation": {
+          "enum": [
+            "unsigned",
+            "sign-magnitude",
+            "ones-complement",
+            "twos-complement",
+            "gray",
+            "bcd"
+          ]
+        }
+      },
+      "required": [
+        "base"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

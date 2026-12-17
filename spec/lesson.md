@@ -8,8 +8,10 @@ interpreter turns lesson, seed and variant into a worksheet.
 ## Conventions
 
 - **YAML, restricted:** YAML 1.2 core schema; no anchors, aliases, merge keys or tags. Strings
-  need no quotes unless YAML wants them (a leading `{`, `[`, `*`, `&`, `!`, `|`, `>`, `%`, `@`, a
-  `: ` or ` #` inside).
+  need no quotes unless YAML wants them: a leading `{`, `[`, `*`, `&`, `!`, `|`, `>`, `%`, `@`, a
+  `: ` or ` #` inside, and inside a flow map `{ … }` or list `[ … ]` any `,`, `{`, `}`, `[`, `]`
+  (a text with commas, LaTeX with braces). In double quotes a backslash is doubled
+  (`"I = \\frac{U}{R}"`); unquoted, it stays as it is.
 - **Keys and words are kebab-case** (`on-figure`, `kv-fill`, `dont-cares`). The registry's check
   types are camelCase in code (`kvFill`); the app maps the one to the other. Names Quantus owns
   stay as Quantus writes them: element kinds (`voltageSource`), element fields
@@ -102,7 +104,8 @@ scenarios:
 
 - One scenario is drawn per sheet, from all of them alike.
 - Its fields are data: numbers, words, flags (`true`, `false`), lists, ranges
-  ([§ Ranges](#ranges)), and item lists ([§ Item lists](#item-lists)). Expressions read them as
+  ([§ Ranges](#ranges)), item lists ([§ Item lists](#item-lists)), and maps of these
+  (`load: { resistance: E12(2.7..4.7) }`, read as `scenario.load.resistance`). Expressions read them as
   `scenario.<field>`; `scenario` alone is its id.
 - Its texts (setting, the names of its source and device) are in the locales under
   `scenario.<id>`, never in the YAML. A text placeholder reads them by name: `{setting}`,
@@ -212,6 +215,8 @@ numbers, as a fraction Quantus reads (`\frac{12}{10.5}`), never a rounded float.
 | `parallel: [a, b, …]` | branches side by side, each a part or a `series` |
 
 `series` and `parallel` nest inside a loop: `loop: [U, { parallel: [R1, { series: [R2, R3] }] }]`.
+A `parallel` may stand at the top of a circuit too: its branches close on each other, the source
+in one of them (`parallel: [{ series: [V, R1] }, R2, R3]`, the Einführung's T3).
 The further topologies (`line`, `divider`, `bridge`, `two-loop`, `ladder`, `network`,
 `thevenin`) are in [§ Circuit blocks](#circuit-blocks).
 
@@ -329,7 +334,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | `asked` | A28 | the values asked | their symbols; from level 2 |
 | `value` | A10, A14, A22 | see below | title, solution, Lösungsweg |
 | `own` | A11 | – | optional, counts for nothing |
-| `choice` | A6 | `options`, `multiple`, `shuffle` (default true) | the order |
+| `choice` | A6 | `options`, `multiple`, `shuffle` (default true), `sample` | the order; with `sample: n`, `n` of the wrong options |
 | `tendency` | A7 | `change`, `ask: [R.current, R.resistance]` | the right tendencies, by solving both circuits; the shuffled rows |
 | `model` | A1 | `frame` (a box frame), `options` | the pictures, placed in the frame |
 | `arrows` | A2 | `currents`, `voltages` (flags), `system` (`consumer`, `generator`), `spans` (terminal pairs `A-B`), `given: random` | the given arrows' random directions |
@@ -420,7 +425,8 @@ change: { R2: bridge }                     # replaced by a wire
 | `picture` | a picture of the circuit ([§ Circuits for pictures](#circuits-for-pictures)) |
 | `when` | the option is left out where false |
 
-One option is right, or with `multiple: true` any number. The build checks the expressions of
+One option is right, or with `multiple: true` any number. `sample: n` shows only `n` of the wrong
+options, sampled anew for every seed (D1's statements). The build checks the expressions of
 `right` leave one true per seed (or at least one with `multiple`).
 
 ## `further`

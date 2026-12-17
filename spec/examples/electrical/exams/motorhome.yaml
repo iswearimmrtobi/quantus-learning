@@ -1,0 +1,60 @@
+# Wohnmobil: a) the leisure battery modelled from two readings with the roof fan (B6); b) the
+# fridge on its cable, fed by the battery of a) (B3); c) every device on board: the total current
+# and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel charging the
+# battery of a) while the fridge of b) runs on its cable (B10). Texts under motorhome.*.
+id: motorhome
+
+parts:
+  a:
+    lesson: real-source
+    variant: terminal
+    scenario: { voltages: [12.6, 12.7, 12.8], inner: 0.01..0.05 step 0.005, current: 2..5 step 0.5, pair: parallel }
+    stations: [given, asked, drop, inner, load-resistance]
+    asked: [r_i, r_l]
+
+  b:
+    lesson: line
+    variant: cable
+    scenario: { voltages: [12], power: 40..70 step 5, metal: copper, length: 3..6 step 0.5, cross-sections: [1.5, 2.5], temperature: 20 }
+    with: { u: a.u_q }                 # the battery of a): its true open-circuit voltage
+    carry: { r_i: a.inner }            # the learner's own inner resistance from a) (Folgefehler)
+    continues: a                       # the drawing goes on from a): the battery stays, the fan goes
+    stations: [given, asked, model, core, current, drop, load-voltage]
+    asked: [du, u_l]
+    text: text.b
+
+  c:
+    lesson: parallel
+    variant: powers
+    scenario:
+      voltage: 12
+      fuse: 15
+      devices:
+        - { id: fridge,          power: 60 }
+        - { id: water-pump,      power: 50 }
+        - { id: interior-lights, power: 25 }
+        - { id: heating-fan,     power: 35 }
+        - { id: television,      power: 45 }
+        - { id: phone-charger,   power: 15 }
+    stations: [given, asked, branch-current, total-current, fuse]
+    asked: [i]
+
+  d:
+    lesson: energy
+    variant: power
+    scenario: { voltages: [12], power: 60..120 step 5, current: 5..10 step 0.5, price: 0.5..0.8 step 0.05, battery: 1000..1500 step 100, hours: 10..14, battery-powered: true }
+    stations: [given, asked, current, energy, lasts]
+    asked: [t]
+
+  e:
+    lesson: kirchhoff
+    variant: sources
+    scenario:
+      sources:
+        - { id: solar-panel, voltage: 18..21 step 0.5, resistance: E12(2.2..4.7) }
+        - { id: battery,     voltage: 12.6..12.8 step 0.1, resistance: E12(0.01..0.047) }
+      load: { resistance: E12(2.7..4.7) }
+    with: { u2: a.u_q, r3: b.r_l }
+    carry: { r2: a.inner, r_core: b.core }
+    continues: b
+    stations: [given, asked, junctions, loops, arrows, load-current, source-current, charging]

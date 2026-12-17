@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learn.tobifrosch.dev/schema/2/pack.schema.json",
+  "title": "pack.yaml (spec/pack.md)",
+  "type": "object",
+  "required": [
+    "id",
+    "format",
+    "version",
+    "licence",
+    "languages",
+    "fallback",
+    "world",
+    "lessons"
+  ],
+  "properties": {
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "format": {
+      "const": 2
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "licence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9.+-]+$"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/language"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "fallback": {
+      "$ref": "common.schema.json#/$defs/language"
+    },
+    "world": {
+      "enum": [
+        "islands",
+        "trail",
+        "circuit",
+        "plot",
+        "schematic"
+      ]
+    },
+    "aids": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "junctions",
+          "current-arrows",
+          "voltage-arrows",
+          "loops",
+          "working"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "einfuehrung": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "lessons": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "exams": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "builds-on": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Z][0-9]+$"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Z][0-9]+$"
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "sign": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][0-9]+$"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "sign",
+          "families"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "debug-only": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

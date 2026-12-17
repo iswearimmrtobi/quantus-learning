@@ -1,0 +1,245 @@
+pack:
+  title: Electrical engineering 1
+  intro: From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.
+  levels:
+    1:
+      name: 1 Guided
+      meaning: The editor draws arrows, junctions and loops; you pick what the text gives.
+    2:
+      name: 2 Calculate yourself
+      meaning: You write down what is given and asked and draw the aids yourself.
+    3:
+      name: 3 Draw yourself
+      meaning: On top of that you draw the circuit from the text, name its parts and frame them.
+    4:
+      name: 4 Exam
+      meaning: Like 3, with no hints, no locks and no solution.
+  milestones:
+    basics:
+      title: Basics
+      how: Finish the circuit, Ohm's law, energy, series connection, lines and parallel connection.
+
+table:
+  materials:
+    copper: copper
+    aluminium: aluminium
+    steel: steel
+
+ohm:
+  title: Ohm's law
+  summary: Voltage, current and resistance of one load, with U = R·I.
+  variants: { ui: Voltage and current, ur: Voltage and resistance, ir: Current and resistance }
+  scenario:
+    cutter:
+      setting: A hot-wire cutter melts its way through a block of foam.
+      source: Power supply
+      device: the heating wire
+    toaster:
+      setting: A toaster browns two slices of bread with its heating element.
+      source: Socket
+      device: the heating element
+    rear-window:
+      setting: The thin wires of a car’s rear-window heater clear the misted glass.
+      source: Car battery
+      device: the rear-window heater
+    blanket:
+      setting: A heated blanket keeps a passenger warm on a winter drive.
+      source: Socket in the car
+      device: the heated blanket
+    soldering:
+      setting: A soldering iron heats its tip with a heating element fed by its station.
+      source: Soldering station
+      device: the heating element
+    breadboard:
+      setting: On a breadboard a component of unknown kind hangs on a lab supply; it behaves like a resistor.
+      source: Lab supply
+      device: the component
+  text:
+    ui: "{setting} {device|capital} runs at {u} and draws a current of {i}."
+    ur: "{setting} {device|capital} has a resistance of {r} and runs at {u}."
+    ir: "{setting} {device|capital} has a resistance of {r}; a current of {i} flows through it."
+  part:
+    a: Given and asked
+    b: Calculation
+    c: Less voltage
+  task:
+    given: Name what is given and what is asked, with symbols.
+    calculate:
+      r: Calculate the resistance of {device}.
+      i: Calculate the current through {device}.
+      u: Calculate the voltage across {device}.
+  hint:
+    given:
+      unit: Look at the unit of each value.
+      quantities: Volts are a voltage, amperes a current, ohms a resistance.
+      prefix: "A prefix such as m or k does not change the quantity: mA is still a current."
+    law: Which law links voltage, current and resistance?
+    solved-for: Ohm's law, solved for what is asked.
+  question:
+    r: What resistance does {device} have?
+    i: What current flows through {device}?
+    u: What voltage is there across {device}?
+  lower:
+    title: If the voltage falls
+    question: The voltage across {device} falls to {lower}. Does each quantity rise, fall or stay?
+    caption: Think through what the lower voltage changes at the load.
+    hint:
+      1: Which of the two belongs to the load itself, whatever voltage it gets?
+      2: The resistance of a heating wire or a resistor stays; with less voltage, less current flows.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: the numerator is smaller."
+    solution: $\sym{r}$ stays, and $\sym{i} = \frac{\sym{u}}{\sym{r}}$ falls in the same ratio as the voltage.
+  double:
+    title: Twice the resistance
+    question: At the same voltage, the load is swapped for one with twice the resistance. What current flows now?
+    hint:
+      1: What stays the same, and what doubles?
+      2: The voltage stays; the resistance doubles.
+    solution: "Half the current: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
+
+intro-marking:
+  title: Marking the figure
+  summary: Draw current and voltage arrows, junctions and loops on the circuit.
+  variants: { any: Source and three resistors }
+  intro: "Arrows, junctions and loops: drawn with the tools above the figure."
+  learn:
+    - How to draw current and voltage arrows with the tools above the figure
+    - How to mark junctions and loops
+    - How the signs in the junction and loop rules follow from your marks
+    - How to take marks away and zoom
+  text: A source of {u} with $R_1 = \val{r1}$ feeds two resistors in parallel, $R_2 = \val{r2}$ and $R_3 = \val{r3}$.
+  caption: Choose a tool above the figure to draw on it. Tap the label of a frame to see what it stands for.
+  frame:
+    supply: Source
+  part:
+    a: Arrows
+    b: Junctions and loops
+    c: Signs
+  task:
+    a: A click on a mark takes it away, with any tool; “Erase” takes away all it is dragged across. + and − above the figure, or the mouse wheel, zoom; “Fit” shows the whole drawing again.
+  currents:
+    title: Current arrows
+    question: "Choose “Current I” and drag along a part the way the current flows: an arrow appears. Give each of the three branches one. Dragged again the other way, an arrow turns round."
+    caption: Drag along a part the way the current flows.
+    hint:
+      1: Which way does the current leave the source?
+      2: "Any direction counts, as long as one branch has one current: the sign of the result tells the real one."
+      3: "Three branches: the source with $R_1$, then $R_2$, then $R_3$. One arrow on a part of each."
+    solution: One current arrow in each branch, in any direction.
+  voltages:
+    title: Voltage arrows
+    question: "Now “Voltage U”: drag along each part to give it a voltage arrow, in the consumer system: at a resistor with its current arrow, at the source against it."
+    caption: Drag along each part for its voltage arrow.
+    hint:
+      1: How many parts are there? Each gets one voltage arrow.
+      2: "Consumer system: at a resistor the voltage arrow points with the current arrow."
+      3: At the source it points against its current arrow.
+    solution: At each resistor with its current arrow, at the source against it.
+  junctions:
+    title: Junctions
+    question: Choose “Junction” and click each point where three or more wires meet.
+    hint:
+      1: Where does the current split?
+      2: A junction joins at least three wires.
+      3: At the top and at the bottom, where the three branches meet.
+    solution: The two points where the three branches meet.
+  loops:
+    title: Loops
+    question: Choose “Loop” and draw a circle inside a window of the drawing, the way the loop is to turn. Draw one in each of the two windows.
+    hint:
+      1: How many windows does the drawing have?
+      2: Each window is a loop.
+      3: One circle on the left, one on the right; the direction is yours.
+    solution: One loop in each of the two windows.
+  junction-signs:
+    title: Signs in a junction rule
+    question: "At the top junction: a current whose arrow points in counts $+$, one pointing out $-$."
+    hint:
+      1: Which arrows point into the junction?
+      2: "In: $+$; out: $-$."
+      3: The sum is zero.
+    solution: "In your arrows the rule reads:"
+  loop-signs:
+    title: Signs in a loop rule
+    question: "Your first loop $M_1$: a voltage whose arrow points along the loop counts $+$, one against it $-$."
+    hint:
+      1: Go round the loop the way its arrow turns.
+      2: "Along the loop: $+$; against it: $-$."
+      3: The sum around the whole loop is zero.
+    solution: "In your arrows the rule reads:"
+  spot:
+    currents:
+      tool: Choose this tool first.
+      drag: Drag along each part, starting on it.
+      check: "Three arrows: check them here."
+    voltages:
+      tool: Now this tool.
+      drag: Drag along each part, the way its voltage arrow points.
+    junctions:
+      tool: The tool for junctions.
+      click: Click where three or more wires meet.
+    loops:
+      tool: The tool for loops.
+      zoom: Zoom here; “Fit” shows the whole drawing.
+    junction-signs: + or − for each current.
+    loop-signs: + or − for each voltage.
+
+motorhome:
+  title: Motorhome
+  story: A family travels in a motorhome. While it stands, the leisure battery supplies everything on board; by day a solar panel on the roof charges it.
+  task:
+    a: "Model the leisure battery from the two readings: its inner resistance, and the roof fan’s resistance."
+    b: The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage drops across the cable, and how much is left for the fridge?
+    c: "Every device on board is on: the total current, and does the fuse hold?"
+    d: How long does the full battery last the night?
+    e: "By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules."
+  scenario:
+    a:
+      setting: In a motorhome the roof fan runs off the leisure battery.
+      source: the leisure battery
+      load: the roof fan
+    b:
+      setting: In a motorhome the fridge stands at the back, on a cable from the leisure battery at the front.
+      source: Leisure battery
+      load: the fridge
+    c:
+      setting: In a motorhome the devices on board hang side by side on the leisure battery.
+      source: Leisure battery
+      loads: On board
+      devices:
+        fridge: fridge
+        water-pump: water pump
+        interior-lights: interior lights
+        heating-fan: heating fan
+        television: television
+        phone-charger: phone charger
+    d:
+      setting: "A motorhome stands overnight without shore power: the fridge, the lights and the heating fan run from the leisure battery."
+      source: Leisure battery
+      device: On-board loads
+      name: the on-board supply
+    e:
+      setting: On a motorhome a solar panel on the roof charges the leisure battery while the fridge runs from both.
+      sources:
+        solar-panel: the solar panel
+        battery: the leisure battery
+      load: fridge
+  text:
+    b: "{setting} The battery of a) has $\\sym{u_q} = \\val{u}$ and $\\sym{r_i}$ from a). {load|capital} takes {p}; the {metal} cable is {length} long with a cross-section of {area}."
+
+book:
+  symbols:
+    U: voltage
+    I: current
+    R: resistance
+    P: power
+  basic-circuit:
+    ui-curve: U over I
+    operating-point: operating point
+    check:
+      ohm: What current flows through 47 Ω at 12 V?
+      double-voltage: The voltage across a resistor doubles. How does its power change?
+    more:
+      option:
+        twice: It doubles.
+        four-times: It becomes four times as large.
+        same: It stays the same.

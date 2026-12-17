@@ -1,0 +1,34 @@
+# D26 Das KV-Diagramm: which rows are neighbours in the map (one input apart, around the edges
+# too), and a function's table entered into the map. Texts under kv-map.*.
+id: kv-map
+family: D26
+cards: [kv-map, row-index]
+
+variants:
+  three: { inputs: [c, b, a] }
+  four:  { inputs: [d, c, b, a] }
+
+values:
+  f:    { logic-function: { inputs: inputs, ones: { three: 3..5, four: 5..9 } } }
+  row:  { row-of: f }
+  n:    { is: count(inputs) }
+  bits: { in-base: row, base: 2, places: n }
+  near: { neighbours: f, row: row }
+
+text: text
+figure: { truth-table: f, caption: caption }
+
+parts:
+  - title: part.a
+    stations:
+      - kv-neighbours:
+          id: neighbours
+          row: row
+          inputs: inputs
+          hints: [neighbours.hint.1, { text: neighbours.hint.2, card: kv-map }, neighbours.hint.3]
+  - title: part.b
+    stations:
+      - kv-fill:
+          id: fill
+          function: f
+          hints: [fill.hint.1, { text: fill.hint.2, card: kv-map }, fill.hint.3]
