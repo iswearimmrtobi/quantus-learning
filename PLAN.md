@@ -112,36 +112,80 @@ After M11; each topic needs Quantus first. Lessons follow the family checklist.
 ## M21 Platform v2
 
 Lessons as data, the Formelsammlung as a book a subject can be learnt from, and a desktop lesson
-editor for teachers ([design/platform-v2.md](design/platform-v2.md)). Built in this order: the
-format, the Formelsammlung, the port of all packs in one release, then the editor.
+editor for teachers ([design/platform-v2.md](design/platform-v2.md)). It ships as **0.4.0**, with
+the editor. Built in this order: the format, the engine's expressions, the build, the interpreter
+and the book in the app, the port of every pack, the switch, the editor, the release. During the
+port, `dev` loads both formats, so lessons move one commit at a time with the tests green; the
+TypeScript format is removed before the release. Today's info cards come over as stopgap topics,
+so the release doesn't wait for the book. The book written anew, geometry and scripts follow the
+release.
 
-- [ ] 21.1 Inventory: for every lesson, Einführung and exam of today, the blocks and station kinds
-      it needs, and the ones still missing
+- [ ] 21.1 Inventory: for every lesson, Einführung and exam, the blocks and station kinds it needs,
+      and those still missing (written into the design)
+  - [ ] Electrical: 14 lessons, the Einführung T3–T5, the Wohnmobil
+  - [ ] Maths: M1, M2
+  - [ ] Digital-intro: 36 lessons, its Einführung, 3 exams
+  - [ ] The app's Einführung T1/T2: spotlights, clips, its cards
+  - [ ] The missing blocks and kinds entered as substeps of 21.5
 - [ ] 21.2 The spec
-  - [ ] The lesson, exam and pack format written out in full (exams as worked out in the design:
-        `lesson`, `variant`, `stations`, `with`, `carry`, `continues`)
+  - [ ] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
+        stations, `further`, hints, `when:`
+  - [ ] The Einführung: fixed values, spotlights, the steps the clips record
+  - [ ] The exam format (as in the design: `lesson`, `variant`, `stations`, `with`, `carry`,
+        `continues`)
+  - [ ] `pack.yaml` and the locales: placeholders, grammar forms, `|list`, `|capital`, fallback
   - [ ] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
-  - [ ] JSON Schemas for both, with the examples (B1 Ohm, D26 KV map, one chapter) and a test that
-        validates them
-- [ ] 21.3 **(Q)** The expression dialect in the engine: arithmetic, `^`, comparisons, `and`/`or`,
-      `sqrt abs min max round log exp sin cos`
-- [ ] 21.4 Loading and interpreting
-  - [ ] The pack build: restricted YAML and CommonMark to `pack.json`, the build checks (errors
-        and warnings as in the design), format and kinds named in the manifest
-  - [ ] The app loads `pack.json` with `fetch`, checks it against the schema, refuses what it doesn't
-        know with a clear message
-  - [ ] The lesson interpreter: lesson, seed and variant to a `Sheet` (values, scenarios, nice
-        redraws capped, named topologies, drawn circuits with value bindings, decoys)
+  - [ ] JSON Schemas for all of it, with the examples (B1 Ohm, D26 KV map, the Wohnmobil, one
+        chapter) and a test that validates them
+- [ ] 21.3 **(Q)** The expression dialect in the engine
+  - [ ] Parser and evaluator in `quantus-core`: numbers, names, `+ - * / ^`, comparisons,
+        `and`/`or`, `sqrt abs min max round log exp sin cos`, nothing else
+  - [ ] An API command for it; the match arm in `engine/src/lib.rs`; submodule bump
+- [ ] 21.4 The pack build
+  - [ ] Restricted YAML: the 1.2 core schema; anchors, aliases, merge keys and tags refused; errors
+        with file and line
+  - [ ] Compact ranges parsed: `1..4 step 0.5`, lists, `E12(100..10k)`
+  - [ ] Locales: every key used exists, missing texts listed per language, the fallback enforced
+  - [ ] The book's Markdown: CommonMark without raw HTML, `{#id}`, `{{id}}`, `{term}`,
+        `[[topic]]`, fenced inline blocks; every block placed in every language
+  - [ ] KaTeX at build time; links, topic ids and aliases resolved
+  - [ ] `pack.json`, naming its format and the kinds and blocks it uses; errors and warnings as in
+        the design's table
+  - [ ] `npm run packs` and the packs server build YAML packs
+- [ ] 21.5 The interpreter in the app
+  - [ ] Loading: `fetch` and the schema check again, size limits, a clear refusal for unknown
+        kinds, blocks or formats; on `dev` both formats side by side
+  - [ ] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
+        the shared texts of `common.ts` in the app's locales
+  - [ ] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
+        capped at 1000 tries, then an error card
+  - [ ] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
+        parts
+  - [ ] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
+        their values bound to names
+  - [ ] Logic values: `logic-function`, `row-of`, and the rest the inventory lists
+  - [ ] Stations: each registry kind built from its YAML; what the app derives (Lösungsweg from
+        `formula`, titles, decoys, shuffled options, `after` locks); `when:`, hints with cards,
+        `further`
+  - [ ] Figures: circuit, truth table, gate circuit
+  - [ ] The Einführung: fixed values, spotlights
   - [ ] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
-        bound values, `carry` checked against the learner's own earlier values
-  - [ ] One generic test over every lesson (seeds solve, answers in range, fingerprints)
-- [ ] 21.5 The Formelsammlung in the app
+        bound values, `carry` with the learner's own earlier values, `continues`
+  - [ ] (the missing blocks and kinds from 21.1, one substep each)
+- [ ] 21.6 Tests and tooling
+  - [ ] One generic test over every lesson and exam: 8 seeds solve, answers in range, keys and
+        links exist
+  - [ ] Fingerprints for YAML lessons and exams; `npm run fingerprints` takes both formats
+  - [ ] The seed gallery (`#/dev/…`) for YAML lessons
+  - [ ] `npm run new-lesson` and `new-subject` scaffold YAML; `npm run catalogue` lists the kinds'
+        YAML fields
+- [ ] 21.7 The Formelsammlung in the app
   - [ ] Topics in chapters; the card as the blocks marked `card: true`
   - [ ] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
   - [ ] Plots by the engine: several curves and a legend, data series, marked points and lines;
         Bode and phasor
-  - [ ] Geometry, circuit (with marks) and logic blocks from Quantus's components
+  - [ ] Circuit (with marks) and logic blocks from Quantus's components
   - [ ] Block diagrams on a grid
   - [ ] Images: SVG sanitised, alt text and licence shown
   - [ ] Side-by-side on wide screens
@@ -150,45 +194,128 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
         and at level 4
   - [ ] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
         closed, the cards of a lesson printed as a handout
-- [ ] 21.6 Around the topics
+- [ ] 21.8 Around the topics
   - [ ] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
   - [ ] Full-text search over topics
   - [ ] Print a chapter or its cards
   - [ ] Read marks, local
   - [ ] The generated glossary: topic titles, symbol names, marked terms, in both languages
-- [ ] 21.7 The port, in one release
-  - [ ] Electrical in YAML
-  - [ ] Maths in YAML
-  - [ ] Digital-intro in YAML
-  - [ ] The Einführung in YAML, its clips recorded again (`npm run clips`)
-  - [ ] The TypeScript format, the SDK's generator parts and the per-lesson tests removed;
-        fingerprints accepted again
-  - [ ] Skills, `docs/authoring.md` and CLAUDE.md rewritten for the new format
-- [ ] 21.8 The Formelsammlung written
+- [ ] 21.9 Port: electrical in YAML
+  - [ ] Today's cards as stopgap topics in `book/`, under the ids the lessons link
+  - [ ] B0 circuit
+  - [ ] B1 Ohm
+  - [ ] B2 energy
+  - [ ] B4 series
+  - [ ] B3 line
+  - [ ] B5 parallel
+  - [ ] B22 fuses
+  - [ ] B8 divider
+  - [ ] B11 Wheatstone
+  - [ ] B6 real source
+  - [ ] B7 mixed
+  - [ ] B10 Kirchhoff
+  - [ ] B23 star–delta
+  - [ ] B12 Thévenin
+  - [ ] The Einführung T3–T5: marking, working, drawing
+  - [ ] The Wohnmobil
+- [ ] 21.10 Port: maths in YAML
+  - [ ] Today's cards as stopgap topics
+  - [ ] M1 linear equations
+  - [ ] M2 rearranging
+- [ ] 21.11 Port: digital-intro in YAML
+  - [ ] Today's cards as stopgap topics
+  - [ ] Statements and gates: D1 statements, D2 operators, D3 more operators, D4 circuits,
+        D5 precedence, D6 expression table
+    - [ ] D1
+    - [ ] D2
+    - [ ] D3
+    - [ ] D4
+    - [ ] D5
+    - [ ] D6
+  - [ ] Numbers in bits: D7 place values, D8 to a base, D9 bin/oct/hex, D10 adding, D11
+        subtracting, D12 signed, D13 two's complement arithmetic, D14 Gray, D15 BCD
+    - [ ] D7
+    - [ ] D8
+    - [ ] D9
+    - [ ] D10
+    - [ ] D11
+    - [ ] D12
+    - [ ] D13
+    - [ ] D14
+    - [ ] D15
+  - [ ] Switching algebra: D16 row index, D17 laws, D18 simplifying, D19 De Morgan, D20 NAND
+        and NOR
+    - [ ] D16
+    - [ ] D17
+    - [ ] D18
+    - [ ] D19
+    - [ ] D20
+  - [ ] Normal forms: D21 DNF, D22 canonical DNF, D23 KNF, D24 canonical KNF, D25 switching
+        between them
+    - [ ] D21
+    - [ ] D22
+    - [ ] D23
+    - [ ] D24
+    - [ ] D25
+  - [ ] Minimising: D26 KV map, D27 KV to DNF, D28 KV to KNF, D29 don't cares, D30 implicants,
+        D31 Quine–McCluskey, D32 cover table, D33 Tison, D34 cost
+    - [ ] D26
+    - [ ] D27
+    - [ ] D28
+    - [ ] D29
+    - [ ] D30
+    - [ ] D31
+    - [ ] D32
+    - [ ] D33
+    - [ ] D34
+  - [ ] Designing: D35 Shannon, D36 design
+    - [ ] D35
+    - [ ] D36
+  - [ ] The Einführung: table, KV, gates, numbers
+  - [ ] The exams: combination lock, greenhouse, weather
+- [ ] 21.12 Port: the app's Einführung T1/T2 in YAML, its cards as the app's book ("Bedienung")
+      as stopgap topics, the clips recorded again (`npm run clips`)
+- [ ] 21.13 The switch
+  - [ ] The TypeScript format, the SDK's generator parts, the per-lesson tests and loading both
+        formats removed
+  - [ ] Fingerprints accepted again; saved sheets reset with the existing notice
+  - [ ] Skills, `docs/authoring.md`, `docs/hosting.md` and CLAUDE.md rewritten for the new format
+- [ ] 21.14 The editor's skeleton: Tauri in `editor/`, the WASM engine, open a pack folder, keep
+      YAML comments, watch for hand edits, undo per file, the official packs read-only
+- [ ] 21.15 Editing lessons
+  - [ ] Forms from the schema, each kind declaring its fields
+  - [ ] Values and scenarios as tables with sample draws
+  - [ ] Texts in both languages side by side, missing ones marked, placeholders completed
+  - [ ] Parts and stations: a list per part, a new station picked from the registry
+  - [ ] A new lesson as a copy of an existing one
+  - [ ] The live preview: seed and variant, solving as a teacher
+  - [ ] Circuits drawn in Quantus's editor, values bound to names
+  - [ ] Exams: parts picked from lessons, `with` and `carry` chosen from earlier parts' values
+- [ ] 21.16 Editing the Formelsammlung: Markdown and the rendered chapter, block buttons, a visual
+      editor per figure block (plot, circuit, diagram)
+- [ ] 21.17 Testing and export
+  - [ ] The seed gallery and the generic test in the editor, errors at their field, "task changed"
+        warnings
+  - [ ] The kinds and blocks of each app version published with its release
+  - [ ] Zip export for a chosen app version, naming what that version lacks
+  - [ ] The packs server accepts pack zips in its mounted directory, built like folders
+- [ ] 21.18 Editor releases for Linux and Windows in CI, unsigned; a notice of newer releases
+- [ ] 21.19 Release 0.4.0: the PR from `dev` into `master`, notes (saved sheets reset, packs in the
+      old format no longer load, the editor's download)
+
+After 0.4.0:
+
+- [ ] 21.20 The Formelsammlung written anew, replacing the stopgap topics under their ids
   - [ ] Skills `create-topic` and `review-topic`
   - [ ] The app's own book ("Bedienung") for the Einführung T1/T2
   - [ ] Electrical, chapter by chapter, each approved
   - [ ] Maths (before it leaves `debugOnly`)
   - [ ] Digital-intro (before it leaves `debugOnly`)
-- [ ] 21.9 The packs server accepts pack zips in its mounted directory, built like folders
-- [ ] 21.10 The editor's skeleton: Tauri in `editor/`, the WASM engine, open a pack folder, keep
-      YAML comments, watch for hand edits, undo per file, the official packs read-only
-- [ ] 21.11 Editing lessons
-  - [ ] Forms from the schema, each kind declaring its fields
-  - [ ] Values and scenarios as tables with sample draws
-  - [ ] Texts in both languages side by side, missing ones marked, placeholders completed
-  - [ ] A new lesson as a copy of an existing one
-  - [ ] The live preview: seed and variant, solving as a teacher
-- [ ] 21.12 Figures in the editor
-  - [ ] Circuits drawn in Quantus's editor, values bound to names
+- [ ] 21.21 Geometry
   - [ ] **(Q)** `GeometryView` exports and imports its objects
-  - [ ] Geometry drawn in Quantus's editor
-- [ ] 21.13 Editing the Formelsammlung: Markdown and the rendered chapter, block buttons, a visual
-      editor per figure block
-- [ ] 21.14 Testing and export in the editor: the seed gallery, the generic test with errors at
-      their field, "task changed" warnings, zip export for a chosen app version
-- [ ] 21.15 Editor releases for Linux and Windows in CI, unsigned; a notice of newer releases
-- [ ] 21.16 (v2.1) Scripts in QuickJS: a spike for size and time, then the sandbox, its limits and
+  - [ ] The geometry block in the Formelsammlung
+  - [ ] Geometry drawn in the editor
+- [ ] 21.22 (v2.1) Scripts in QuickJS: a spike for size and time, then the sandbox, its limits and
       `allowScripts`
 
 ## M13 Knowledge, look and reach
