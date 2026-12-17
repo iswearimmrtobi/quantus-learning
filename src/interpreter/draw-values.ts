@@ -148,9 +148,33 @@ export const VALUE_FORMS: Record<string, ValueForm> = {
   is: (spec, drawn) => evaluate(chosen(spec.is, drawn) as string | number, drawn.values),
 };
 
-/** One value drawn from its spec. */
+/** The items of a list a field names (`each: devices`): an item list, a list value, a list of words. */
+export function listItems(drawn: Drawn, source: unknown, what: string): Value[] {
+  return itemsOf(drawn, chosen(source, drawn), what);
+}
+
+/** `drawn` with the values of one item: `item` (or the name `as` gives) and `index`, from 1. */
+export const withItem = (drawn: Drawn, item: Value, index: number, as = 'item'): Drawn => ({ ...drawn, values: { ...drawn.values, [as]: item, index: number(index, { exact: String(index) }) } });
+
+/** `#` in an id, a symbol or a frame written as the item's number. */
+export const numbered = (text: string, index: number) => text.replace(/#/g, String(index));
+
+/** One value drawn from its spec; with `each:` one per item of a list, a list. */
 export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
   const resolved = chosen(spec, drawn, true);
+  if (isMap(resolved) && resolved.each !== undefined) {
+    const { each, as, ...one } = resolved;
+    const items = listItems(drawn, each, name).map((item, k) => {
+      const value = drawValue(one, withItem(drawn, item, k + 1, typeof as === 'string' ? as : 'item'), name);
+      return value.kind === 'number' && typeof one.symbol === 'string' ? { ...value, symbol: numbered(one.symbol, k + 1) } : value;
+    });
+    return { kind: 'list', items, ...(typeof one.unit === 'string' ? { unit: one.unit } : {}), ...(typeof one.symbol === 'string' ? { symbol: one.symbol } : {}) };
+  }
+  if (isMap(resolved) && resolved.repeat !== undefined) {
+    const n = evaluate(chosen(resolved.repeat, drawn) as string | number, drawn.values);
+    if (n.kind !== 'number') throw new Error(`the value ${name}: repeat is no number`);
+    return { kind: 'list', items: Array.from({ length: n.value }, (_, k) => ({ kind: 'record', id: String(k + 1), fields: { index: number(k + 1) } })) };
+  }
   if (!isMap(resolved)) return withOptions(evaluate(resolved as string | number, drawn.values), {});
   const form = Object.keys(VALUE_FORMS).find((key) => key in resolved);
   if (!form) throw new Error(`the value ${name}: no form this app knows (${Object.keys(resolved).join(', ')})`);
@@ -161,6 +185,7 @@ export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
 function withRangesDrawn(value: Value, random: Random): Value {
   if (value.kind === 'word' && looksLikeRange(value.word)) return number(random.pick(rangeValues(parseRange(value.word))));
   if (value.kind === 'record') return { ...value, fields: Object.fromEntries(Object.entries(value.fields).map(([k, v]) => [k, withRangesDrawn(v, random)])) };
+  if (value.kind === 'list') return { ...value, items: value.items.map((item) => withRangesDrawn(item, random)) };
   return value;
 }
 
@@ -190,13 +215,13 @@ const SCENARIO_KEYS = ['values', 'circuit', 'require', 'nice', 'variants'];
 const variantField = (x: unknown): Value => fromData(x);
 
 /** The scenario as a value: its id, its fields (ranges as words), flags it leaves out false. */
-function scenarioValue(namespace: string, id: string, data: Data, flags: string[]): Value {
+function scenarioValue(texts: string, id: string, data: Data, flags: string[]): Value {
   const fields: Record<string, Value> = {};
   for (const [key, field] of Object.entries(data)) {
     if (SCENARIO_KEYS.includes(key)) continue;
     // An item list: its items' names are texts of the scenario.
     if (Array.isArray(field) && field.every((item) => isMap(item) && typeof item.id === 'string'))
-      fields[key] = { kind: 'list', items: field.map((item) => fromData(item, `${namespace}.scenario.${id}.${key}.${(item as Data).id as string}`)) };
+      fields[key] = { kind: 'list', items: field.map((item) => fromData(item, `${texts}.${key}.${(item as Data).id as string}`)) };
     else fields[key] = fromData(field);
   }
   for (const flag of flags) fields[flag] ??= number(0);
@@ -243,7 +268,7 @@ export function drawValues(lesson: Data, id: string, file: string, variant: stri
 
   const fixed: Record<string, Value> = { variant: word(variant) };
   for (const [key, field] of Object.entries(variants[variant] ?? {})) fixed[key] = variantField(field);
-  if (scenario) fixed.scenario = scenarioValue(id, scenario.id, scenario.data, flagsOf(lesson));
+  if (scenario) fixed.scenario = scenarioValue(scenarioTexts ?? `${id}.scenario.${scenario.id}`, scenario.id, scenario.data, flagsOf(lesson));
   const lessonTables = isMap(lesson.tables) ? (lesson.tables as Record<string, Data>) : {};
   const allTables = { ...tables, ...lessonTables };
 

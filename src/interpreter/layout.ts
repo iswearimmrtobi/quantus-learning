@@ -20,7 +20,8 @@ export const PART_KEYS = new Set(['id', 'kind', 'frame', 'label', 'card', 'open'
 export interface FrameSpec {
   id: string;
   parts: string[];
-  label?: string;
+  /** A key, or the name of an item of an item list (`label: item`). */
+  label?: string | { names: string };
   card?: string;
   box?: boolean;
   terminals?: [string, string];
@@ -70,7 +71,7 @@ export function partEntries(spec: Data): Entry[] {
   const found: Entry[] = [];
   const visit = (entry: Entry) => {
     if (isPart(entry)) found.push(entry);
-    else for (const inner of ((entry.series ?? entry.parallel) as Entry[]) ?? []) visit(inner);
+    else for (const inner of listOf(entry.series ?? entry.parallel)) visit(inner);
   };
   for (const entry of allEntries(spec)) visit(entry);
   return found;
@@ -80,7 +81,7 @@ export function partEntries(spec: Data): Entry[] {
 export function framesOf(spec: Data): FrameSpec[] {
   const own: FrameSpec[] = partEntries(spec).flatMap((entry) =>
     typeof entry.frame === 'string'
-      ? [{ id: entry.frame, parts: [entry.id as string], ...(typeof entry.label === 'string' ? { label: entry.label } : {}), ...(typeof entry.card === 'string' ? { card: entry.card } : {}) }]
+      ? [{ id: entry.frame, parts: [entry.id as string], ...(entry.label !== undefined ? { label: entry.label as FrameSpec['label'] } : {}), ...(typeof entry.card === 'string' ? { card: entry.card } : {}) }]
       : [],
   );
   return [...own, ...((spec.frames ?? []) as unknown as FrameSpec[])];

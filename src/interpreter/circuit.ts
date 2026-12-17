@@ -7,10 +7,11 @@ import { chosen, type Drawn } from './draw-values';
 import { evaluate } from './expression';
 import { engineTex } from './format';
 import { FIELD_UNITS, framesOf, layOut, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
-import type { Locales } from './locales';
+import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import { textFor, textOf } from './texts';
-import type { NumberValue } from './values';
+import { listItems, numbered, withItem } from './draw-values';
+import { fieldOf, number, type NumberValue, type Value } from './values';
 
 /**
  * A lesson's circuit drawn for a sheet (spec/lesson.md § The circuit): its topology laid out, each
@@ -28,8 +29,54 @@ function fieldValue(expression: unknown, key: string, drawn: Drawn): string | un
   return engineTex({ ...value, ...(unit ? { unit } : {}) } as NumberValue);
 }
 
+/** The values an expanded part is worked out with: its item and index. */
+const ITEM = Symbol('item');
+type Expanded = Entry & { [ITEM]?: Drawn };
+
+/**
+ * The circuit's entries with `{ each: list, part }` and `{ repeat: n, part }` written out, one
+ * part per item, `#` in its id, frame and label its number, its fields worked out with the item.
+ */
+export function expanded(spec: Data, drawn: Drawn): Data {
+  const expand = (entry: unknown): Expanded[] => {
+    if (!isMap(entry)) return [];
+    if (entry.each !== undefined || entry.repeat !== undefined) {
+      const items: Value[] =
+        entry.each !== undefined
+          ? listItems(drawn, entry.each, 'each')
+          : Array.from({ length: Number((evaluate(chosen(entry.repeat, drawn) as string | number, drawn.values) as NumberValue).value) }, (_, k) => ({ kind: 'record', id: String(k + 1), fields: { index: number(k + 1) } }) as Value);
+      return items.flatMap((item, k) => {
+        const part = entry.part as Data;
+        const own = withItem(drawn, item, k + 1, typeof entry.as === 'string' ? entry.as : 'item');
+        const written: Expanded = Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' && ['id', 'frame', 'label'].includes(key) ? numbered(value, k + 1) : value]));
+        written[ITEM] = own;
+        // A label naming the item (`label: item`) is its name in the locales.
+        const as = typeof entry.as === 'string' ? entry.as : 'item';
+        if (typeof part.label === 'string' && part.label.split('.')[0] === as) {
+          const named = fieldOf(item, part.label.split('.').slice(1));
+          if (named?.kind === 'record' && named.names) written.label = { names: named.names };
+        }
+        return [written];
+      });
+    }
+    if (Array.isArray(entry.series)) return [{ ...entry, series: (entry.series as unknown[]).flatMap(expand) }];
+    if (entry.parallel !== undefined) return [{ ...entry, parallel: (Array.isArray(entry.parallel) ? entry.parallel : [entry.parallel]).flatMap(expand) }];
+    return [entry];
+  };
+  const list = (x: unknown) => (Array.isArray(x) ? x.flatMap(expand) : isMap(x) ? expand(x) : x);
+  const out: Data = { ...spec };
+  for (const key of ['loop', 'parallel']) if (spec[key] !== undefined) out[key] = list(spec[key]);
+  if (isMap(spec['two-loop'])) out['two-loop'] = Object.fromEntries(Object.entries(spec['two-loop']).map(([k, v]) => [k, list(v)]));
+  if (isMap(spec.bridge)) out.bridge = Object.fromEntries(Object.entries(spec.bridge).map(([k, v]) => [k, k === 'arms' && Array.isArray(v) ? v.map(list) : list(v)]));
+  return out;
+}
+
+/** The sheet's values a part is worked out with: its item's where it is one of an item list. */
+const valuesFor = (entry: Entry, drawn: Drawn): Drawn => (entry as Expanded)[ITEM] ?? drawn;
+
 /** A part as Quantus's element, its fields worked out. */
-export function partOf(entry: Entry, drawn: Drawn): Part {
+export function partOf(entry: Entry, sheet: Drawn): Part {
+  const drawn = valuesFor(entry, sheet);
   const fields: Record<string, string> = {};
   for (const [key, expression] of Object.entries(entry)) if (!PART_KEYS.has(key)) fields[key] = fieldValue(expression, key, drawn)!;
   return { id: entry.id as string, kind: entry.kind as Part['kind'], ...fields, ...(entry.flipped ? { flipped: true } : {}) };
@@ -60,8 +107,9 @@ function drawnCircuit(spec: Data, drawn: Drawn): LaidOut {
 }
 
 /** The circuit laid out for the sheet: a named topology, or one drawn in Quantus. */
-export function drawCircuit(spec: Data, drawn: Drawn): LaidOut {
-  if (Array.isArray(spec.elements)) return drawnCircuit(spec, drawn);
+export function drawCircuit(written: Data, drawn: Drawn): LaidOut {
+  if (Array.isArray(written.elements)) return drawnCircuit(written, drawn);
+  const spec = expanded(written, drawn);
   const laid = layOut(spec, (entry) => partOf(entry, drawn));
   if (!laid) throw new Error(`a circuit this app cannot lay out (${Object.keys(spec).join(', ')})`);
   return laid;
@@ -73,9 +121,9 @@ const ARTICLES = /^(the|a|an|der|die|das|den|dem|ein|eine|einen) /i;
  * A frame's label: the text at its key, a name as on a label: its `plain` form where it has one,
  * else its first form without its article, the first letter in capitals.
  */
-export function labelOf(key: string, drawn: Drawn, locales: Locales): Localized {
+export function labelOf(key: string | { names: string }, drawn: Drawn, locales: Locales): Localized {
   const scope = scopeOf(drawn, locales);
-  const text = textOf(scope, `${key}.plain`) ?? textFor(scope, key);
+  const text = typeof key !== 'string' ? (localized(locales, `${key.names}.plain`) ?? localized(locales, key.names) ?? { en: '' }) : (textOf(scope, `${key}.plain`) ?? textFor(scope, key));
   return Object.fromEntries(Object.entries(text).map(([language, t]) => [language, t.replace(ARTICLES, '').replace(/^\p{L}/u, (c) => c.toUpperCase())])) as Localized;
 }
 
@@ -88,8 +136,9 @@ function openParts(spec: Data, drawn: Drawn): string[] {
 
 /** The figure of a sheet with a circuit: the circuit, its frames labelled, what is open, the caption. */
 export function circuitFigure(drawn: Drawn, locales: Locales): CircuitFigure | undefined {
-  const spec = circuitSpec(drawn);
-  if (!spec) return undefined;
+  const written = circuitSpec(drawn);
+  if (!written) return undefined;
+  const spec = Array.isArray(written.elements) ? written : expanded(written, drawn);
   const laid = drawCircuit(spec, drawn);
   const scope = scopeOf(drawn, locales);
   const figure = isMap(drawn.lesson.figure) ? drawn.lesson.figure : {};

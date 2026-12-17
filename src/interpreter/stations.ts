@@ -241,6 +241,13 @@ const KINDS: Record<string, KindBuilder> = {
       } else if (value.kind !== 'number' || !value.from) items.push({ name, value });
     }
     const symbols: Named[] = items.map(({ name, value }) => ({ id: symKey(name), symbol: (value.kind === 'number' && value.symbol) || name }));
+    // Equal values the text gives once (R_1 = R_2 = R_3 = 47 Ω): one value, each of their names right.
+    const groups: { names: string[]; value: Value }[] = [];
+    for (const { name, value } of items) {
+      const same = groups.find((g) => g.value.kind === 'number' && value.kind === 'number' && g.value.value === value.value && g.value.unit === value.unit);
+      if (same) same.names.push(name);
+      else groups.push({ names: [name], value });
+    }
     const decoys = Array.isArray(fields.decoys) ? (fields.decoys as string[]).map((symbol) => ({ id: symbol.toLowerCase(), symbol })) : givenDecoys(drawn, new Set(symbols.map((s) => s.symbol[0])));
     return {
       kind: 'A5',
@@ -248,18 +255,21 @@ const KINDS: Record<string, KindBuilder> = {
       check: {
         type: 'assign',
         symbols: [...symbols, ...decoys.filter((d) => !symbols.some((s) => s.id === d.id || s.symbol === d.symbol))],
-        items: items.map(({ name, value }) => ({
+        items: groups.map(({ names, value }) => ({
           value: perLanguage(scope, (language) => (value.kind === 'number' ? valueTex(value, language) : '')),
-          answers: [symKey(name)],
+          answers: names.map(symKey),
           ...(value.kind === 'number' && isMoney(value.unit) ? { currency: true } : {}),
         })),
       },
     };
   },
   asked: (fields, { drawn }) => {
-    const quantities: Named[] = namesIn(fields.values, drawn).map((entry) => {
+    const quantities: Named[] = namesIn(fields.values, drawn).flatMap((entry) => {
       const name = valueName(isMap(entry) ? entry.of : entry, drawn);
-      return { id: symKey(name), symbol: symbolOf(name, drawn) };
+      const value = valueAt(drawn, name);
+      // A list value: a line for each item.
+      if (value?.kind === 'list') return value.items.map((item, k) => ({ id: `${symKey(name)}_${k + 1}`, symbol: (item.kind === 'number' && item.symbol) || (value.symbol ?? name).replace(/#/g, String(k + 1)) }));
+      return [{ id: symKey(name), symbol: symbolOf(name, drawn) }];
     });
     return { kind: 'A28', appTexts: 'app.asked', check: { type: 'asked', quantities }, placeholder: quantities[0]?.symbol };
   },

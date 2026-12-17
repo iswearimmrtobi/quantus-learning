@@ -65,7 +65,7 @@ export async function bookCircuit(spec: Data, values: Record<string, number>): P
     elements: laid.elements,
     frames: laid.frames.map((f) => {
       const own = byId.get(f.id);
-      return { id: f.id, label: '', members: f.members, terminals: f.terminals, ...(own?.box ? { closed: true } : {}), ...(own?.label ? { labelKey: own.label } : {}), ...(own?.card ? { card: own.card } : {}) };
+      return { id: f.id, label: '', members: f.members, terminals: f.terminals, ...(own?.box ? { closed: true } : {}), ...(typeof own?.label === 'string' ? { labelKey: own.label } : {}), ...(own?.card ? { card: own.card } : {}) };
     }),
   };
 }

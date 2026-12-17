@@ -7,7 +7,8 @@ import type { PackJson } from '../format/build';
 import { stationsOf, type Data, type StationRef } from '../format/lesson';
 import './forms';
 import { circuitFigure } from './circuit';
-import { drawValues, type Drawn } from './draw-values';
+import { drawValues, listItems, numbered, withItem, type Drawn } from './draw-values';
+import type { Value } from './values';
 import { holds } from './expression';
 import { lessonLocales } from './lesson';
 import { localized, type Locales } from './locales';
@@ -87,6 +88,47 @@ function logicFigure(drawn: Drawn, scope: TextScope): LogicFigure | undefined {
 export const symbolsOf = (drawn: Drawn): Record<string, string> =>
   Object.fromEntries(Object.entries(drawn.values).flatMap(([name, value]) => (value.kind === 'number' && value.symbol ? [[name, value.symbol]] : [])));
 
+/** An item's word in an id or a key: its id, the word it is, or its number. */
+const itemWord = (item: Value, index: number) => (item.kind === 'record' && item.id !== undefined ? item.id : item.kind === 'word' ? item.word : String(index));
+
+/**
+ * Generated stations (spec/lesson.md § Generated stations): one per item of the list `each`
+ * names, `item` (or `as`) and `index` its values, `{item}` and `{index}` in its id and keys; an
+ * `of` naming a list value asks the item's own; each after the one before.
+ */
+function generated(ref: StationRef, ctx: StationContext): Station[] {
+  const { each, as, ...fields } = ref.fields;
+  const name = typeof as === 'string' ? as : 'item';
+  const stations: Station[] = [];
+  const items = listItems(ctx.drawn, each, `${ref.kind} ${ref.id}`);
+  const count = items.length;
+  items.forEach((item, k) => {
+    const index = k + 1;
+    const drawn = withItem(ctx.drawn, item, index, name);
+    const own = { ...fields };
+    // A list value as long as the list stands for the item's own in `of` and `formula`: `p` is P_k.
+    const lists = Object.entries(ctx.drawn.values).filter(([, v]) => v.kind === 'list' && v.items.length === count && v.items.every((x) => x.kind === 'number'));
+    for (const [list, value] of lists) {
+      if (value.kind !== 'list') continue;
+      const one = value.items[k];
+      drawn.values[`${list}_${index}`] = one.kind === 'number' ? { ...one, symbol: one.symbol ?? (value.symbol ?? list).replace(/#/g, String(index)) } : one;
+    }
+    const mine = (name: string) => (lists.some(([list]) => list === name) ? `${name}_${index}` : name);
+    if (typeof fields.of === 'string') own.of = mine(fields.of);
+    if (typeof fields.formula === 'string') own.formula = fields.formula.replace(/(?<![.\w])([a-z_][a-z0-9_]*)(?![\w.(])/g, (name) => mine(name));
+    const word = itemWord(item, index);
+    const fill = (text: string) => text.replace(/\{item\}/g, word).replace(/\{index\}/g, String(index));
+    // A part or another word field names the item's: `R{index}`, `R#`.
+    for (const key of ['part', 'between', 'frame', 'source']) if (typeof own[key] === 'string') own[key] = numbered(fill(own[key] as string), index);
+    const id = /\{(item|index)\}/.test(ref.id) ? fill(ref.id) : `${ref.id}-${index}`;
+    const station = buildStation({ kind: ref.kind, fields: own, id }, { ...ctx, drawn, scope: scopeOf(drawn, ctx.locales) });
+    if (!station) return;
+    const before = stations[stations.length - 1];
+    stations.push(before && !station.after ? { ...station, after: [before.id] } : station);
+  });
+  return stations;
+}
+
 /** Draws the lesson `id` for the seed's `random` in `variant`: its worksheet. */
 export function drawLesson(pack: PackJson, id: string, data: Data, random: Random, variant: string, einfuehrung: boolean): Worksheet {
   const file = `${einfuehrung ? 'einfuehrung' : 'lessons'}/${id}.yaml`;
@@ -136,7 +178,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const logic = logicFigure(drawn, scope);
   const ctx: StationContext = { drawn, locales, scope, elements: figure?.circuit ?? [] };
   const refs = stationsOf(data).filter((ref) => !ref.instead);
-  const build = (ref: StationRef) => buildStation(ref, ctx);
+  const build = (ref: StationRef): Station[] => (ref.fields.each !== undefined ? generated(ref, ctx) : (buildStation(ref, ctx) ?? []) as Station[]);
 
   const parts: Part[] = [];
   const before: Station[] = [];
@@ -146,7 +188,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
     const earlier = before.filter(counts).map((s) => s.id);
     const stations = refs
       .filter((ref) => !ref.further && ref.path[1] === p)
-      .flatMap((ref) => build(ref) ?? [])
+      .flatMap(build)
       .map((station) => (station.after || !earlier.length ? station : { ...station, after: earlier }));
     before.push(...stations);
     const letter = LETTERS[parts.length];
@@ -160,7 +202,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const all = before.filter(counts).map((s) => s.id);
   const further = refs
     .filter((ref) => ref.further)
-    .flatMap((ref) => build(ref) ?? [])
+    .flatMap(build)
     .map((station) => (station.after || !all.length ? station : { ...station, after: all }));
 
   const stations = [...parts.flatMap((p) => p.stations), ...further];
