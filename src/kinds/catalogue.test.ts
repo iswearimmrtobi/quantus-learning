@@ -3,17 +3,22 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
+import lesson from '../../spec/schema/lesson.schema.json';
+import { BARE_KINDS, STATION_KINDS } from '../format/kinds';
 import { KINDS } from './index';
 
 /**
  * The station-kind catalogue of docs/authoring.md, generated from the registry (`KINDS`) and the
- * checks as sdk/checks.ts documents them (`CheckTypes`): a kind added, or its check's comment
- * changed, fails here until the doc is regenerated with `npm run catalogue`.
+ * checks as sdk/checks.ts documents them (`CheckTypes`), and the kinds of the format 2 with their
+ * YAML fields, from the lesson schema: a kind added, a field changed or its check's comment
+ * changed fails here until the doc is regenerated with `npm run catalogue`.
  */
 const ROOT = join(__dirname, '../..');
 const DOC = join(ROOT, 'docs/authoring.md');
 const START = '<!-- catalogue:start (npm run catalogue) -->';
 const END = '<!-- catalogue:end -->';
+const YAML_START = '<!-- yaml-kinds:start (npm run catalogue) -->';
+const YAML_END = '<!-- yaml-kinds:end -->';
 const UPDATE = process.env.UPDATE_CATALOGUE === '1';
 
 /** Each check type of `CheckTypes` with its comment and its fields, as sdk/checks.ts writes them. */
@@ -53,12 +58,55 @@ function catalogue(): string {
   ].join('\n');
 }
 
-it('the station-kind catalogue in docs/authoring.md is the registry\'s', () => {
+/** A part of the lesson schema, as read here. */
+interface Schema {
+  type?: string;
+  enum?: unknown[];
+  anyOf?: Schema[];
+  properties?: Record<string, Schema>;
+  required?: string[];
+}
+
+/** A YAML field: its name, `*` if required, its words if it takes only those. */
+function field(name: string, schema: Schema, required: string[]) {
+  const words = schema.enum ?? schema.anyOf?.find((s) => s.enum)?.enum;
+  return `\`${name}\`${required.includes(name) ? '*' : ''}${words ? ` (${words.map((w) => `\`${String(w)}\``).join(', ')})` : ''}`;
+}
+
+/**
+ * The kinds a lesson of the format 2 may write, with their YAML fields as the lesson schema has
+ * them: a registry kind under its check type in kebab-case, with its code; a station block
+ * (spec/lesson.md, "Station blocks") builds one of those.
+ */
+function yamlKinds(): string {
+  const kebab = (type: string) => type.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+  const codes = Object.fromEntries(Object.values(KINDS).map((kind) => [kebab(kind.type), kind.code]));
+  const kinds = (lesson.$defs.station.anyOf[1] as { properties: Record<string, Schema> }).properties;
+  const rows = STATION_KINDS.map((name) => {
+    const schema = kinds[name];
+    // A kind whose fields are one list may take the list itself (`given: [u, i]`).
+    const object = schema.type === 'object' ? schema : schema.anyOf?.find((s) => s.type === 'object' && s.properties);
+    const list = schema.anyOf?.some((s) => s !== object) ?? false;
+    const fields = Object.entries(object?.properties ?? {}).map(([key, value]) => field(key, value, object?.required ?? []));
+    const written = [(BARE_KINDS as readonly string[]).includes(name) ? 'alone, as a word' : '', list ? 'or the list itself' : ''].filter(Boolean).join('; ');
+    const code = codes[name] ?? 'block';
+    return { code, row: `| \`${name}\` | ${code} | ${cell(fields.join(', ') || '–')}${written ? ` (${written})` : ''} |` };
+  });
+  const number = (code: string) => (code === 'block' ? 1000 : Number(code.slice(1)));
+  rows.sort((a, b) => number(a.code) - number(b.code));
+  return ['| YAML kind | Code | Fields (`*` required) |', '|---|---|---|', ...rows.map((r) => r.row)].join('\n');
+}
+
+/** `doc` with what stands between `start` and `end` replaced by `table`. */
+function between(doc: string, start: string, end: string, table: string): string {
+  const [before, rest] = doc.split(start);
+  expect(rest, `docs/authoring.md has no ${start}`).toBeDefined();
+  return `${before}${start}\n${table}\n${rest.slice(rest.indexOf(end))}`;
+}
+
+it('the station-kind catalogue in docs/authoring.md is the registry\'s, and its YAML fields the lesson schema\'s', () => {
   const doc = readFileSync(DOC, 'utf8');
-  const [before, rest] = doc.split(START);
-  expect(rest, `docs/authoring.md has no ${START}`).toBeDefined();
-  const after = rest.slice(rest.indexOf(END));
-  const now = `${before}${START}\n${catalogue()}\n${after}`;
+  const now = between(between(doc, START, END, catalogue()), YAML_START, YAML_END, yamlKinds());
   if (UPDATE) writeFileSync(DOC, now);
   expect(readFileSync(DOC, 'utf8'), 'the catalogue changed; regenerate it with `npm run catalogue`').toBe(now);
 });

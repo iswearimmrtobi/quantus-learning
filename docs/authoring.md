@@ -232,6 +232,60 @@ with `npm run catalogue`; a test fails while it is out of date.
 | A35 | `bitRow` | logic | 1 | yes | A row of bits of `a` plus or minus `b` (binary, `width` bits) filled: the carries (borrows) into the columns, the result, and the flags c and v, as `asked`. Checked by Basis-N. | `{ a: string; b: string; operation: 'add' \| 'subtract'; width: number; representation: 'unsigned' \| 'twosComplement'; asked: ('carries' \| 'result' \| 'flags')[] }` |
 <!-- catalogue:end -->
 
+In a lesson of the format 2 (`lessons/<id>.yaml`, spec/lesson.md) a station is written as its
+kind with its fields: a registry kind under its check type in kebab-case, or a station block
+that builds one from fewer fields. Every kind also takes the fields every station has (`id`,
+`title`, `question`, `hints`, `after`, `when`, `levels` …, spec/lesson.md § Stations). The table
+is generated from the lesson schema (`spec/schema/lesson.schema.json`) by `npm run catalogue`.
+
+<!-- yaml-kinds:start (npm run catalogue) -->
+| YAML kind | Code | Fields (`*` required) |
+|---|---|---|
+| `model` | A1 | `frame`*, `options`* |
+| `arrows` | A2 | `currents`, `voltages`, `system` (`consumer`, `generator`), `spans`, `given` |
+| `junctions` | A3 | – (alone, as a word) |
+| `loops` | A4 | – (alone, as a word) |
+| `given` | A5 | `values`*, `decoys` (or the list itself) |
+| `choice` | A6 | `options`*, `multiple`, `shuffle`, `sample` |
+| `tendency` | A7 | `change`*, `ask`* |
+| `signs` | A8 | `rule`* (`junction`, `loop`), `index`* |
+| `equation` | A9 | `rules`, `expected`, `definitions`, `solved-for` |
+| `value` | A10 | `of`, `quantity` (`current`, `voltage`, `power`, `resistance`), `symbol`, `part`, `between`, `expected`, `formula`, `unit`, `change`, `times`, `tolerance`, `factor`, `signed`, `working` |
+| `own` | A11 | – (alone, as a word) |
+| `table` | A12 | `rows`*, `quantities`* |
+| `balance` | A13 | – (alone, as a word) |
+| `build` | A15 | `remove`, `palette`*, `requirements`* |
+| `reduce` | A16 | `source`* |
+| `fault` | A17 | `part`*, `readings`* |
+| `sketch` | A20 | `plot`*, `xs`*, `tolerance` |
+| `component` | A21 | `catalogue`*, `need`, `most`, `best` (`smallest`, `largest`) |
+| `order` | A23 | `steps`*, `free` |
+| `truth-table` | A25 | `function`*, `columns`, `given` |
+| `number` | A26 | `value`*, `format`*, `from` |
+| `asked` | A28 | `values`* (or the list itself) |
+| `kv-fill` | A29 | `function`*, `given` |
+| `kv-blocks` | A30 | `function`*, `form`* (`dnf`, `knf`), `minimal` |
+| `expression` | A31 | `function`*, `form`* (`any`, `dnf`, `knf`, `canonical-dnf`, `canonical-knf`, `minimal-dnf`, `minimal-knf`, `nand-only`, `nor-only`) |
+| `terms` | A32 | `function`*, `form`* (`dnf`, `knf`), `asked`* (`implicants`, `primes`, `essentials`, `cover`) |
+| `qmc-table` | A33 | `function`* |
+| `gates` | A34 | `function`*, `palette`*, `max-gates`, `max-levels` |
+| `bit-row` | A35 | `a`*, `b`*, `operation`* (`add`, `subtract`), `width`*, `representation` (`unsigned`, `twos-complement`), `asked`* |
+| `consensus` | block | `pair`* |
+| `equivalent-source` | block | `quantity`* (`voltage`, `resistance`, `current`), `between`, `symbol` |
+| `explore` | block | `of`, `quantity` (`current`, `voltage`, `power`, `resistance`), `symbol`, `part`, `between`, `expected`, `formula`, `unit`, `change`, `times`, `tolerance`, `factor`, `signed`, `working`, `slider`*, `at` |
+| `implicant` | block | `function`* |
+| `kv-neighbours` | block | `row`*, `inputs` |
+| `law` | block | `law`*, `table`*, `count` |
+| `maxterm` | block | `function`*, `row`* |
+| `milliamperes` | block | `of`*, `part` |
+| `minterm` | block | `function`*, `row`* |
+| `operator` | block | `expression`*, `table`*, `count` |
+| `probe` | block | `equation`*, `of`*, `step`, `count` |
+| `rearrange` | block | `formula`*, `for`* |
+| `row-setting` | block | `row`*, `inputs` |
+| `set-up` | block | `equation`*, `wrong`* |
+<!-- yaml-kinds:end -->
+
 The station `kind` (`A10`, `A14`, `A22` …) names the code the learner and the Protokoll see. The
 `check.type` decides how the station is asked and checked: `value` serves A10, A14 and A22, and
 `given` is A5 typed, on level 2 and up. A `value` check (`ValueCheck`) takes either a fixed
