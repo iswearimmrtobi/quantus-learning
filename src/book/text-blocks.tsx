@@ -2,7 +2,7 @@ import { Katex } from '@quantus/components/Katex';
 import type { Data } from '../format/lesson';
 import { unitTex } from '../interpreter/format';
 import { useLearnT, type LearnKey } from '../texts';
-import type { BlockDraw } from './blocks';
+import { BlockView, type BlockDraw } from './blocks';
 import { Prose } from './Prose';
 import { blockText, type BookScope } from './scope';
 
@@ -119,6 +119,25 @@ export const TEXT_BLOCKS: Record<string, BlockDraw> = {
 /** The label an inline block of this kind shows above it. */
 const LABELS: Record<string, LearnKey> = { note: 'book.note', pitfall: 'book.pitfall', example: 'card.example' };
 
+/** The Markdown of an inline block cut at the blocks of the topic it places (`{{id}}` alone on a line). */
+export function placed(markdown: string): { markdown: string; block?: string }[] {
+  const parts: { markdown: string; block?: string }[] = [];
+  let prose: string[] = [];
+  const flush = () => {
+    if (prose.join('').trim()) parts.push({ markdown: prose.join('\n') });
+    prose = [];
+  };
+  for (const line of markdown.split('\n')) {
+    const block = /^\{\{([a-z][a-z0-9-]*)\}\}$/.exec(line.trim());
+    if (block) {
+      flush();
+      parts.push({ markdown: '', block: block[1] });
+    } else prose.push(line);
+  }
+  flush();
+  return parts;
+}
+
 /** A block written inline, in the Markdown of one language. */
 export function InlineBlock({ block, markdown, scope }: { block: string; markdown: string; scope: BookScope }) {
   const t = useLearnT();
@@ -129,7 +148,7 @@ export function InlineBlock({ block, markdown, scope }: { block: string; markdow
       </div>
     );
   const label = LABELS[block];
-  const body = <Prose markdown={markdown} env={scope.env} />;
+  const body = placed(markdown).map((part, k) => (part.block ? <BlockView key={k} id={part.block} /> : <Prose key={k} markdown={part.markdown} env={scope.env} />));
   return label ? (
     <aside className={`learn-block learn-block-${block}`}>
       <strong className="learn-block-label">{t(label)}</strong>

@@ -4736,6 +4736,23 @@ details.learn-introduction > * + * {
 .learn-phasor {
   max-width: 320px;
 }
+/* A circuit of the book: the read-only editor at a fixed height, the caption under it. */
+.learn-book-circuit {
+  max-width: 560px;
+}
+.learn-book-circuit .schematic-stage {
+  height: 260px;
+  aspect-ratio: auto !important;
+}
+.learn-book-circuit.pending {
+  height: 260px;
+}
+.learn-book-circuit .learn-working:empty {
+  display: none;
+}
+.learn-block .learn-logic-figure {
+  max-width: 560px;
+}
 .learn-book-table,
 .learn-block-table table {
   border-collapse: collapse;

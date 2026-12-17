@@ -183,7 +183,8 @@ release.
   - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
         cost, neighbours, mutants and the rest of the design's list
   - [ ] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
-        random `network`, `thevenin`; repeated parts
+        random `network`, `thevenin`; repeated parts; the book's circuit blocks drawing them too
+        (`src/book/circuit.ts` has `loop`, `parallel` and drawn elements)
   - [ ] Parts and frames: current, flipped and rated parts; open frames, box frames, named
         terminals
   - [ ] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
@@ -209,7 +210,7 @@ release.
         phasor
   - [ ] **(Q)** Bode: the engine's frequency response of a transfer function in `s` (its analysis
         mode reads `j` as a name, so the app cannot sweep one); then the block, Quantus's `BodePlot`
-  - [ ] Circuit (with marks) and logic blocks from Quantus's components
+  - [x] Circuit (with marks) and logic blocks from Quantus's components
   - [ ] Block diagrams on a grid
   - [ ] Images: SVG sanitised, alt text and licence shown
   - [ ] Side-by-side on wide screens

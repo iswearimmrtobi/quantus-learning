@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import type { Data } from '../format/lesson';
 import { blockKind } from './model';
 import { useBookScope, type BookScope } from './scope';
@@ -13,7 +13,23 @@ import { TEXT_BLOCKS } from './text-blocks';
 /** How a kind of block is drawn: from its fields, in the scope of its topic; `block` the whole block (`card` and a quick check's fields). */
 export type BlockDraw = (fields: Data, scope: BookScope, block: Data) => ReactNode;
 
-const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS };
+/** Circuits and logic figures come with the Quantus editor: loaded when a topic shows one. */
+const FigureBlock = lazy(() => import('./figures'));
+
+const FIGURE_BLOCKS: Record<string, BlockDraw> = {
+  circuit: (fields, scope) => (
+    <Suspense fallback={<div className="learn-book-circuit pending" />}>
+      <FigureBlock kind="circuit" fields={fields} scope={scope} />
+    </Suspense>
+  ),
+  logic: (fields, scope) => (
+    <Suspense fallback={<div className="learn-logic-figure pending" />}>
+      <FigureBlock kind="logic" fields={fields} scope={scope} />
+    </Suspense>
+  ),
+};
+
+const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS, ...FIGURE_BLOCKS };
 
 /** The block `id` of the current topic. */
 export function BlockView({ id }: { id: string }) {

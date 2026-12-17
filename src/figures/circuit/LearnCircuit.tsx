@@ -62,6 +62,8 @@ interface Props {
   partNames?: Record<string, string>;
   /** Parts may be moved, changed in their inspector and taken out (Ausprobieren, on a copy). */
   editable?: boolean;
+  /** Without the working and the note that it is hidden, as a figure of the book. */
+  noWorking?: boolean;
 }
 
 const NONE: ReadonlySet<string> = new Set();
@@ -70,7 +72,7 @@ const NONE: ReadonlySet<string> = new Set();
  * The lesson's figure: the Quantus circuit editor in its embedded mode, with the Kirchhoff marks
  * the settings leave on (junctions, current and voltage arrows, loops) and the working below.
  */
-export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, advice, taps, draw, frameSize, partNames, editable = false }: Props) {
+export function LearnCircuit({ elements, onChange, aids, language, onSolved, frames, onTapFrame, caption, incomplete, values, marked, learner, drawing, wrong = NONE, advice, taps, draw, frameSize, partNames, editable = false, noWorking = false }: Props) {
   const t = useLearnT();
   const [solution, setSolution] = useState<Kirchhoff | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
@@ -213,7 +215,7 @@ export function LearnCircuit({ elements, onChange, aids, language, onSolved, fra
             </p>
           )}
           {(failure ?? solution?.error) && <p className="learn-failure">{failure ?? solution?.error}</p>}
-          {aids.working ? (
+          {noWorking ? null : aids.working ? (
             <KirchhoffWorking solution={solution} failure={failure} empty={elements.length === 0} stepsHidden={false} hover={hover} onHover={setHover} />
           ) : (
             <p className="learn-muted">{t('working.hidden')}</p>
