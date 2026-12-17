@@ -22,8 +22,8 @@ npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dep
 npm run clips        # re-records public/clips/ from the Einführung (Playwright Chromium, ffmpeg with VP9)
 npm test             # Vitest (jsdom); needs the engine built, the tests call it
 npm run fingerprints # accepts changed tasks: rewrites content/<subject>/fingerprints.json (and src/einfuehrung/'s)
-npm run new-lesson <subject> <id>   # scaffolds a lesson (generator, scenarios, test), registered in subject.ts
-npm run new-subject <id>            # scaffolds a pack: content/<id>/subject.ts, debugOnly
+npm run new-lesson <subject> <id>   # scaffolds a lesson in its pack's format: lessons/<id>.yaml and its texts, or generator, scenarios, test in subject.ts
+npm run new-subject <id>            # scaffolds a pack of the format 2: content/<id>/pack.yaml and locales, debug-only (--format 1: subject.ts)
 npm run catalogue    # regenerates the station-kind table in docs/authoring.md from the registry
 cargo test --manifest-path engine/Cargo.toml
 cargo test --manifest-path engine/Cargo.toml solves_a_one_loop_network   # a single test
