@@ -15,10 +15,10 @@ import {
   v,
   type Expr,
 } from '@sdk/logic';
-import { randomFunction } from '@sdk/logic';
+import { covers, essentials, minimalCover, primes, randomFunction, rowsOf as patternRows, type Pattern } from '@sdk/logic';
 import type { Data } from '../format/lesson';
 import { looksLikeRange, parseRange, rangeValues } from '../format/ranges';
-import { chosen, valueAt, type Drawn, type ValueForm } from './draw-values';
+import { chosen, Redraw, valueAt, type Drawn, type ValueForm } from './draw-values';
 import { evaluate } from './expression';
 import { number, word, type Value } from './values';
 
@@ -100,20 +100,111 @@ function randomProducts(drawn: Drawn, inputs: string[], sizes: number[], negate:
   throw new Error('random-expression: every draw was constant');
 }
 
+// ---------------------------------------------------------------------------------------------
+// What a function must have
+
+/** The consensus of two products as patterns: one input opposite, the rest merged; else none. */
+export function consensus(p: Pattern, q: Pattern): Pattern | undefined {
+  const opposite = [...p].flatMap((c, k) => (c !== '-' && q[k] !== '-' && c !== q[k] ? [k] : []));
+  if (opposite.length !== 1) return undefined;
+  return [...p].map((c, k) => (k === opposite[0] ? '-' : c === '-' ? q[k] : c)).join('');
+}
+
+/** The gate-input cost of an expression: each gate's inputs, a NOT one; inputs and constants none. */
+export function gateCost(e: Expr): number {
+  switch (e.op) {
+    case 'var':
+    case 'const':
+      return 0;
+    case 'not':
+      return 1 + gateCost(e.of);
+    default:
+      return e.of.length + e.of.reduce((n, x) => n + gateCost(x), 0);
+  }
+}
+
+/** The function of the other inputs with input `input` set to `value`. */
+export function cofactor(f: LogicFunction, input: string, value: 0 | 1): LogicFunction {
+  const k = f.inputs.indexOf(input);
+  if (k < 0) throw new Error(`cofactor: no input ${input}`);
+  const n = f.inputs.length;
+  const bit = 1 << (n - 1 - k);
+  const values = f.values.filter((_, row) => ((row & bit) !== 0) === (value === 1));
+  return { inputs: f.inputs.filter((x) => x !== input), ...(f.name ? { name: f.name } : {}), values };
+}
+
+const constantFunction = (f: LogicFunction) => !f.values.includes('1') || !f.values.includes('0');
+
+/** What `require` names a function must have (spec/lesson.md § Logic values), each a test of it. */
+const REQUIREMENTS: Record<string, (f: LogicFunction, argument: unknown) => boolean> = {
+  'cover-larger-than-cell': (f) => minimalCover(f).some((p) => p.includes('-')),
+  'knf-blocks': (f, n) => minimalCover(f, 'knf').length === Number(n),
+  'has-essentials': (f) => essentials(f).length > 0,
+  'essentials-not-cover': (f) => {
+    const all = essentials(f);
+    return all.length > 0 && !ones(f).every((row) => all.some((p) => covers(p, row)));
+  },
+  'prime-with-dash': (f) => primes(f).some((p) => p.includes('-')),
+  'more-primes-than-cover': (f) => primes(f).length > minimalCover(f).length,
+  'has-consensus': (f) => {
+    const all = primes(f);
+    const cover = minimalCover(f);
+    return all.some((p, i) => all.some((q, j) => {
+      if (j <= i) return false;
+      const c = consensus(p, q);
+      return !!c && all.some((r) => r !== p && r !== q && !cover.includes(r) && patternRows(c).every((row) => covers(r, row)));
+    }));
+  },
+  'minimal-cheaper': (f) => gateCost(minimalForm(f, 'dnf')) < gateCost(canonicalDnf(f)),
+  'cofactors-differ': (f, input) => {
+    const [low, high] = [cofactor(f, String(input), 0), cofactor(f, String(input), 1)];
+    return !constantFunction(low) && !constantFunction(high) && low.values.join('') !== high.values.join('');
+  },
+};
+
+/** The requirements as written: names, or a name with its argument (`knf-blocks: 2`). */
+function requirementsOf(field: unknown): [string, unknown][] {
+  const list = Array.isArray(field) ? field : field === undefined ? [] : [field];
+  return list.flatMap((entry) => (isMap(entry) ? Object.entries(entry) : [[String(entry), undefined] as [string, unknown]]));
+}
+
+/** Whether `f` has all it must. */
+function meets(f: LogicFunction, requirements: [string, unknown][]): boolean {
+  return requirements.every(([name, argument]) => {
+    const test = REQUIREMENTS[name];
+    if (!test) throw new Error(`require: no requirement ${name}`);
+    return test(f, argument);
+  });
+}
+
+/** A function given by its rows or an expression, which has what it must or is drawn again (its rows may be drawn values). */
+function fixed(value: LogicValue, o: Data, drawn: Drawn, name: string): LogicValue {
+  const requirements = requirementsOf(chosen(o.require, drawn));
+  if (!meets(value.function, requirements)) throw new Redraw(`${name} has not ${requirements.map(([r]) => r).join(', ')}`);
+  return value;
+}
+
+/** Draws for a function that meets its requirements: this many, then all values again. */
+const FUNCTION_TRIES = 200;
+
 /** The value forms of logic, by their key. */
 export const LOGIC_FORMS: Record<string, ValueForm> = {
   'logic-function': (spec, drawn, name) => {
     const o = (isMap(spec['logic-function']) ? spec['logic-function'] : {}) as Data;
     const inputs = inputsOf(o.inputs, drawn);
-    const f = randomFunction(drawn.random, {
-      inputs,
-      name,
-      ...(o.ones !== undefined ? { ones: boundsOf(o.ones, drawn) } : {}),
-      ...(o['dont-cares'] !== undefined ? { dontCares: drawn.random.int(...boundsOf(o['dont-cares'], drawn)) } : {}),
-      ...(o['min-primes'] !== undefined ? { minPrimes: intOf(o['min-primes'], drawn) } : {}),
-      ...(o.cyclic === true ? { cyclic: true } : {}),
-    });
-    return logicValue(f);
+    const requirements = requirementsOf(chosen(o.require, drawn));
+    for (let attempt = 0; attempt < FUNCTION_TRIES; attempt++) {
+      const f = randomFunction(drawn.random, {
+        inputs,
+        name,
+        ...(o.ones !== undefined ? { ones: boundsOf(o.ones, drawn) } : {}),
+        ...(o['dont-cares'] !== undefined ? { dontCares: drawn.random.int(...boundsOf(o['dont-cares'], drawn)) } : {}),
+        ...(o['min-primes'] !== undefined ? { minPrimes: intOf(o['min-primes'], drawn) } : {}),
+        ...(o.cyclic === true ? { cyclic: true } : {}),
+      });
+      if (meets(f, requirements)) return logicValue(f);
+    }
+    throw new Redraw(`${name}: no function of ${FUNCTION_TRIES} has ${requirements.map(([r]) => r).join(', ')}`);
   },
   'logic-rows': (spec, drawn, name) => {
     const o = spec['logic-rows'] as Data;
@@ -121,21 +212,26 @@ export const LOGIC_FORMS: Record<string, ValueForm> = {
     const values: LogicBit[] = Array(1 << inputs.length).fill('0');
     for (const row of rowsOf(o.ones, drawn)) values[row] = '1';
     for (const row of rowsOf(o['dont-cares'], drawn)) values[row] = '-';
-    return logicValue({ inputs, name, values });
+    return fixed(logicValue({ inputs, name, values }), o, drawn, name);
   },
   'logic-expression': (spec, drawn, name) => {
     const o = spec['logic-expression'] as Data;
     const inputs = inputsOf(o.inputs, drawn);
     const text = chosen(o.expression, drawn);
     const expr = parse(String(text));
-    return logicValue(functionOf(expr, inputs, name), expr);
+    return fixed(logicValue(functionOf(expr, inputs, name), expr), o, drawn, name);
   },
   'random-expression': (spec, drawn, name) => {
     const o = spec['random-expression'] as Data;
     const inputs = inputsOf(o.inputs, drawn);
     const sizes = (chosen(o.products, drawn) as unknown[]).map((size) => intOf(size, drawn));
-    const expr = randomProducts(drawn, inputs, sizes, typeof o.negate === 'number' ? o.negate : 0.3);
-    return logicValue(functionOf(expr, inputs, name), expr);
+    const requirements = requirementsOf(chosen(o.require, drawn));
+    for (let attempt = 0; attempt < FUNCTION_TRIES; attempt++) {
+      const expr = randomProducts(drawn, inputs, sizes, typeof o.negate === 'number' ? o.negate : 0.3);
+      const f = functionOf(expr, inputs, name);
+      if (meets(f, requirements)) return logicValue(f, expr);
+    }
+    throw new Redraw(`${name}: no expression of ${FUNCTION_TRIES} has ${requirements.map(([r]) => r).join(', ')}`);
   },
   'row-of': (spec, drawn) => {
     const f = functionAt(spec['row-of'], drawn);

@@ -179,7 +179,7 @@ release.
   - [x] Picks: integers, coins, distinct values, samples, the first meeting a condition
   - [x] Exact values into the circuit; tables and lookups; units and money
   - [x] Numbers in bits: `digits`, `word` in each representation, `columns`
-  - [ ] Logic functions from expressions, rows and random draws, with their requires
+  - [x] Logic functions from expressions, rows and random draws, with their requires
   - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
         cost, neighbours, mutants and the rest of the design's list
   - [ ] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,

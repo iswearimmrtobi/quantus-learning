@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { Random } from '@sdk/random';
-import { ones } from '@sdk/logic';
+import { canonicalDnf, covers, essentials, minimalCover, minimalForm, ones, parse, primes } from '@sdk/logic';
 import { loadEngineNow } from '../test/engine';
 import type { Data } from '../format/lesson';
 import { drawValues } from './draw-values';
 import './forms';
-import type { LogicValue } from './logic';
+import { cofactor, consensus, gateCost, type LogicValue } from './logic';
 import { sheetOf } from './sheet';
 import type { Locales } from './locales';
 
@@ -77,5 +77,38 @@ describe('logic values', () => {
     const table2 = sheetOf({ ...drawn, lesson: kv }, LOCALES, kv);
     expect(table2.logic).toMatchObject({ show: 'kmap', function: (drawn.values.f as LogicValue).function, caption: { en: 'Hint' } });
     expect(sheet.scenario.en).toMatch(/^\$.+\$ is 1 in [\d, and]+, \$\\Sigma m\(1, 3, 5\) \+ d\(7\)\$; row \$\d+\$\.$/);
+  });
+});
+
+describe('what a function must have', () => {
+  const draw = (require: unknown, seed: string, more: Data = {}) =>
+    drawValues({ id: 'r', family: 'D27', values: { f: { 'logic-function': { inputs: ['d', 'c', 'b', 'a'], ones: '5..9', require, ...more } } }, parts: [] }, 'r', 'lessons/r.yaml', 'default', new Random(seed)).values.f as LogicValue;
+
+  it('draws again until it has every requirement', () => {
+    for (const seed of ['1', '2', '3', '4']) {
+      const f = draw(['has-essentials', 'essentials-not-cover', 'prime-with-dash', { 'cofactors-differ': 'a' }], seed).function;
+      const all = essentials(f);
+      expect(all.length).toBeGreaterThan(0);
+      expect(ones(f).every((row) => all.some((p) => covers(p, row)))).toBe(false);
+      const [low, high] = [cofactor(f, 'a', 0), cofactor(f, 'a', 1)];
+      expect(low.values.join('')).not.toBe(high.values.join(''));
+      expect(minimalCover(draw([{ 'knf-blocks': 2 }], seed).function, 'knf').length).toBe(2);
+      const g = draw(['minimal-cheaper', 'more-primes-than-cover'], seed).function;
+      expect(gateCost(minimalForm(g, 'dnf'))).toBeLessThan(gateCost(canonicalDnf(g)));
+      expect(primes(g).length).toBeGreaterThan(minimalCover(g).length);
+      expect(draw(['has-consensus'], seed).kind).toBe('logic');
+    }
+  });
+
+  it('names a requirement it does not know, and a fixed function without what it must have', () => {
+    expect(() => draw(['blue'], '1')).toThrow(/no requirement blue/);
+    const rows = { id: 'r', family: 'D27', values: { f: { 'logic-rows': { inputs: ['b', 'a'], ones: [1, 2], require: ['cover-larger-than-cell'] } } }, parts: [] };
+    expect(() => drawValues(rows, 'r', 'lessons/r.yaml', 'default', new Random('1'))).toThrow(/no draw of 1000 met what it must/);
+  });
+
+  it('finds the consensus of two products and the cost of an expression', () => {
+    expect(consensus('11-', '0-1')).toBe('-11');
+    expect(consensus('11-', '00-')).toBeUndefined();
+    expect(gateCost(parse('a \\land b \\lor \\lnot c'))).toBe(2 + 2 + 1);
   });
 });
