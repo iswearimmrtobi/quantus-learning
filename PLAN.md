@@ -159,7 +159,8 @@ release.
   - [ ] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
         the shared texts of `common.ts` in the app's locales
   - [ ] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
-        capped at 1000 tries, then an error card
+        capped at 1000 tries, then an error card, which the generic test (`src/test/packs.test.ts`)
+        fails on
   - [ ] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
         parts
   - [ ] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
@@ -194,12 +195,12 @@ release.
         operator and law choices, gates with mutant decoys
   - [ ] Workings chained across stations; the derived ones (network reduction, division steps,
         star resistors)
-- [ ] 21.6 Tests and tooling
-  - [ ] One generic test over every lesson and exam: 8 seeds solve, answers in range, keys and
+- [x] 21.6 Tests and tooling
+  - [x] One generic test over every lesson and exam: 8 seeds solve, answers in range, keys and
         links exist
-  - [ ] Fingerprints for YAML lessons and exams; `npm run fingerprints` takes both formats
-  - [ ] The seed gallery (`#/dev/…`) for YAML lessons
-  - [ ] `npm run new-lesson` and `new-subject` scaffold YAML; `npm run catalogue` lists the kinds'
+  - [x] Fingerprints for YAML lessons and exams; `npm run fingerprints` takes both formats
+  - [x] The seed gallery (`#/dev/…`) for YAML lessons
+  - [x] `npm run new-lesson` and `new-subject` scaffold YAML; `npm run catalogue` lists the kinds'
         YAML fields
 - [ ] 21.7 The Formelsammlung in the app
   - [ ] Topics in chapters; the card as the blocks marked `card: true`
