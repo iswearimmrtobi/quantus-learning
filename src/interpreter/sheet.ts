@@ -3,6 +3,7 @@ import type { Part, Station, Worksheet } from '@sdk/model';
 import type { Localized } from '@sdk/text';
 import type { PackJson } from '../format/build';
 import { stationsOf, type Data, type StationRef } from '../format/lesson';
+import './forms';
 import { circuitFigure } from './circuit';
 import { drawValues, type Drawn } from './draw-values';
 import { holds } from './expression';

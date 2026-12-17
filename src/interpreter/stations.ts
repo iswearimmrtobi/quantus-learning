@@ -1,5 +1,5 @@
 import type { EditorElement } from '@quantus/circuit/model';
-import type { Axis, Change, ChoiceOption, Check, Named, Plot, Quantity } from '@sdk/checks';
+import type { Axis, Change, ChoiceOption, Check, ExpressionForm, GateKind, Named, Plot, Quantity } from '@sdk/checks';
 import type { Hint, Station, StationKind, WorkingStep } from '@sdk/model';
 import type { Device, Level } from '@sdk/subject';
 import type { Localized } from '@sdk/text';
@@ -10,6 +10,7 @@ import { evaluate, holds } from './expression';
 import { engineTex, valueTex } from './format';
 import { formulaLatex, formulaNames, parseFormula, symKey } from './formula';
 import { FIELD_UNITS } from './layout';
+import { exampleOf, formOf, functionIn, tex as logicTex, type LogicValue } from './logic';
 import type { Locales } from './locales';
 import { scopeOf } from './scope';
 import { hasKey, perLanguage, textFor, textOf, type TextScope } from './texts';
@@ -424,6 +425,64 @@ export function plotOf(spec: Data, drawn: Drawn): Plot {
   const axis = (a: Data): Axis => ({ symbol: String(a.symbol), unit: String(a.unit ?? ''), min: bound(a.min ?? 0), max: bound(a.max) });
   return { latex, x: axis(spec.x as Data), y: axis(spec.y as Data) };
 }
+
+/** A number a field gives: a number or an expression. */
+function numberOf(field: unknown, drawn: Drawn): number {
+  const value = evaluate(field as string | number, drawn.values);
+  if (value.kind !== 'number') throw new Error(`${String(field)} is no number`);
+  return value.value;
+}
+
+/** The logic function a station's field names. */
+const fnOf = (fields: Data, drawn: Drawn) => functionIn(valueAt(drawn, String(fields.function)), String(fields.function));
+
+/** The logic kinds (A25, A29–A34), each over the function its `function` names. */
+const LOGIC_KINDS: Record<string, KindBuilder> = {
+  'truth-table': (fields, { drawn }) => ({
+    kind: 'A25',
+    check: {
+      type: 'truthTable',
+      function: fnOf(fields, drawn),
+      ...(Array.isArray(fields.columns) ? { columns: (fields.columns as string[]).map((c) => ({ latex: c })) } : {}),
+      ...(Array.isArray(fields.given) ? { given: (fields.given as unknown[]).map(String) } : {}),
+    },
+  }),
+  'kv-fill': (fields, { drawn }) => ({
+    kind: 'A29',
+    check: { type: 'kvFill', function: fnOf(fields, drawn), ...(Array.isArray(fields.given) ? { given: (fields.given as unknown[]).map((r) => numberOf(r, drawn)) } : {}) },
+  }),
+  'kv-blocks': (fields, { drawn }) => ({
+    kind: 'A30',
+    check: { type: 'kvBlocks', function: fnOf(fields, drawn), form: (fields.form as 'dnf' | 'knf') ?? 'dnf', ...(fields.minimal === true ? { minimal: true } : {}) },
+  }),
+  expression: (fields, { drawn }) => {
+    const value = valueAt(drawn, String(fields.function)) as LogicValue;
+    const form = formOf(fields.form);
+    return { kind: 'A31', check: { type: 'expression', function: fnOf(fields, drawn), form: form as ExpressionForm, example: logicTex(exampleOf(value, form)) } };
+  },
+  terms: (fields, { drawn }) => ({
+    kind: 'A32',
+    check: { type: 'terms', function: fnOf(fields, drawn), form: (fields.form as 'dnf' | 'knf') ?? 'dnf', asked: (fields.asked as 'primes') ?? 'primes' },
+  }),
+  'qmc-table': (fields, { drawn }) => ({ kind: 'A33', check: { type: 'qmcTable', function: fnOf(fields, drawn) } }),
+  gates: (fields, { drawn }) => {
+    const value = valueAt(drawn, String(fields.function)) as LogicValue;
+    const palette = (Array.isArray(fields.palette) ? fields.palette : ['and', 'or', 'not']) as GateKind[];
+    const form = palette.includes('nand') && !palette.includes('and') ? 'nandOnly' : palette.includes('nor') && !palette.includes('or') ? 'norOnly' : 'any';
+    return {
+      kind: 'A34',
+      check: {
+        type: 'gates',
+        function: fnOf(fields, drawn),
+        palette,
+        ...(typeof fields['max-gates'] === 'number' ? { maxGates: fields['max-gates'] } : {}),
+        ...(typeof fields['max-levels'] === 'number' ? { maxLevels: fields['max-levels'] } : {}),
+        example: logicTex(exampleOf(value, form)),
+      },
+    };
+  },
+};
+Object.assign(KINDS, LOGIC_KINDS);
 
 /** SI factors of the units A9 converts (the lesson writes s in km, the engine takes m). */
 const SI: Record<string, number> = { km: 1000, mm: 0.001, cm: 0.01, h: 3600, min: 60, kWh: 3.6e6, Wh: 3600, MJ: 1e6, kJ: 1000, g: 0.001, 'km/h': 1 / 3.6, mA: 0.001, kΩ: 1000, MΩ: 1e6, mV: 0.001, kV: 1000, kW: 1000, mW: 0.001, '%': 0.01 };

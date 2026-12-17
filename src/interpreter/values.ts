@@ -1,3 +1,5 @@
+import type { LogicValue } from './logic';
+
 /**
  * The values of a sheet as the interpreter holds them while it draws (spec/lesson.md § Values):
  * numbers with their unit and symbol, words, lists and records (a table's row, an item of an item
@@ -46,7 +48,7 @@ export interface RecordValue {
   names?: string;
 }
 
-export type Value = NumberValue | WordValue | ListValue | RecordValue;
+export type Value = NumberValue | WordValue | ListValue | RecordValue | LogicValue;
 
 export const number = (value: number, more: Omit<NumberValue, 'kind' | 'value'> = {}): NumberValue => ({ kind: 'number', value, ...more });
 export const word = (w: string): WordValue => ({ kind: 'word', word: w });
@@ -62,6 +64,9 @@ export function toJson(value: Value): unknown {
       return value.items.map(toJson);
     case 'record':
       return { ...(value.id !== undefined ? { id: value.id } : {}), ...Object.fromEntries(Object.entries(value.fields).map(([k, v]) => [k, toJson(v)])) };
+    case 'logic':
+      // A function as its rows that are 1.
+      return value.function.values.flatMap((bit, row) => (bit === '1' ? [row] : []));
   }
 }
 

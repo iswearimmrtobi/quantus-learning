@@ -1,0 +1,76 @@
+import { describe, expect, it } from 'vitest';
+import { Random } from '@sdk/random';
+import { ones } from '@sdk/logic';
+import { loadEngineNow } from '../test/engine';
+import type { Data } from '../format/lesson';
+import { drawValues } from './draw-values';
+import './forms';
+import type { LogicValue } from './logic';
+import { sheetOf } from './sheet';
+import type { Locales } from './locales';
+
+loadEngineNow();
+
+const LESSON: Data = {
+  id: 'kv',
+  family: 'D26',
+  variants: { three: { inputs: ['c', 'b', 'a'] }, four: { inputs: ['d', 'c', 'b', 'a'] } },
+  values: {
+    f: { 'logic-function': { inputs: 'inputs', ones: { three: '3..5', four: '5..9' } } },
+    g: { 'logic-rows': { inputs: 'inputs', ones: [1, 3, 5], 'dont-cares': [7] } },
+    h: { 'logic-expression': { inputs: ['c', 'b', 'a'], expression: 'c \\land b \\lor \\lnot a' } },
+    e: { 'random-expression': { inputs: 'inputs', products: [2, 3], negate: 0.4 } },
+    row: { 'row-of': 'f', value: 1 },
+    at: { 'value-at': 'f', row: 'row' },
+    n: { 'ones-count': 'f' },
+    near: { neighbours: 'f', row: 'row' },
+  },
+  text: 'text',
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { 'kv-fill': { id: 'fill', function: 'f', hints: ['h', 'h', 'h'] } },
+        { expression: { id: 'dnf', function: 'f', form: 'minimal-dnf', hints: ['h', 'h', 'h'] } },
+        { gates: { id: 'gates', function: 'h', palette: ['and', 'or', 'not'], hints: ['h', 'h', 'h'] } },
+        { 'truth-table': { id: 'table', function: 'g', hints: ['h', 'h', 'h'] } },
+      ],
+    },
+  ],
+};
+const LOCALES: Locales = {
+  languages: ['en'],
+  fallback: 'en',
+  files: { en: { kv: { title: 'KV', text: '{f} is 1 in {f|ones}, {g|short}; row {row}.', part: 'Part', h: 'Hint', fill: { title: 'Fill', question: 'Fill it.' }, dnf: { title: 'DNF', question: 'Its DNF?' }, gates: { title: 'Gates', question: 'Build it.' }, table: { title: 'Table', question: 'Fill the table.' } } } },
+};
+
+describe('logic values', () => {
+  it('draws functions at random, from rows and from an expression, and reads rows of them', () => {
+    for (const seed of ['1', '2', '3', 'a', 'b']) {
+      const { values } = drawValues(LESSON, 'kv', 'lessons/kv.yaml', 'four', new Random(seed));
+      const f = (values.f as LogicValue).function;
+      expect(f.inputs).toEqual(['d', 'c', 'b', 'a']);
+      expect(ones(f).length).toBeGreaterThanOrEqual(5);
+      expect(ones(f).length).toBeLessThanOrEqual(9);
+      expect(values.at).toMatchObject({ kind: 'number', value: 1 });
+      expect(values.n).toMatchObject({ value: ones(f).length });
+      const row = (values.row as { value: number }).value;
+      expect(f.values[row]).toBe('1');
+      expect(values.near.kind === 'list' && values.near.items.map((item) => item.kind === 'number' && item.value)).toEqual([row ^ 8, row ^ 4, row ^ 2, row ^ 1].sort((p, q) => p - q));
+      expect((values.g as LogicValue).function.values).toEqual(['0', '1', '0', '1', '0', '1', '0', '-', '0', '0', '0', '0', '0', '0', '0', '0']);
+      expect((values.h as LogicValue).function.values).toEqual(['1', '0', '1', '0', '1', '0', '1', '1']);
+      expect((values.e as LogicValue).expr?.op).toBe('or');
+    }
+  });
+
+  it('builds the logic stations over them, with their examples, and writes them in texts', () => {
+    const drawn = drawValues(LESSON, 'kv', 'lessons/kv.yaml', 'three', new Random('x'));
+    const sheet = sheetOf(drawn, LOCALES, LESSON);
+    const [fill, dnf, gates, table] = sheet.parts[0].stations;
+    expect(fill).toMatchObject({ kind: 'A29', check: { type: 'kvFill' } });
+    expect(dnf).toMatchObject({ kind: 'A31', check: { type: 'expression', form: 'minimalDnf' } });
+    expect(gates).toMatchObject({ kind: 'A34', check: { type: 'gates', example: 'c \\land b \\lor \\lnot a' } });
+    expect(table).toMatchObject({ kind: 'A25' });
+    expect(sheet.scenario.en).toMatch(/^\$.+\$ is 1 in [\d, and]+, \$\\Sigma m\(1, 3, 5\) \+ d\(7\)\$; row \$\d+\$\.$/);
+  });
+});

@@ -4,6 +4,11 @@ import german from '../../locales/de.json';
 import { valueTex, numberTex } from './format';
 import { at, plain, textAt, type Locales } from './locales';
 import { fieldOf, type ListValue, type NumberValue, type Value } from './values';
+import { latex, minimalForm } from '@sdk/logic';
+import type { LogicValue } from './logic';
+
+/** A logic function as LaTeX: the expression it was made from, else its minimal DNF. */
+const logicTex = (value: LogicValue) => latex(value.expr ?? minimalForm(value.function, 'dnf'), 'logic');
 
 /**
  * The texts of a sheet (spec/texts.md): keys resolved, relative to the lesson or exam, to the
@@ -270,6 +275,12 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
     const items = value.kind === 'list' ? value.items : [value];
     return joined(items.map((item) => one(scope, item, language, form && form !== 'or' ? form : undefined)), language, kind);
   }
+  if (value.kind === 'logic' && (filter === 'short' || filter === 'ones')) {
+    const rows = value.function.values.flatMap((bit, row) => (bit === '1' ? [row] : []));
+    if (filter === 'ones') return joined(rows.map(String), language);
+    const cares = value.function.values.flatMap((bit, row) => (bit === '-' ? [row] : []));
+    return `$\\Sigma m(${rows.join(', ')})${cares.length ? ` + d(${cares.join(', ')})` : ''}$`;
+  }
   switch (filter) {
     case 'count':
       return value.kind === 'list' ? String(value.items.length) : '1';
@@ -300,6 +311,8 @@ function one(scope: TextScope, value: Value, language: string, form?: string): s
     }
     case 'list':
       return joined(value.items.map((item) => one(scope, item, language, form)), language);
+    case 'logic':
+      return `$${logicTex(value)}$`;
   }
 }
 

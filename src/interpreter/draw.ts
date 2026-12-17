@@ -1,4 +1,5 @@
 import type { Drawing } from './lesson';
+import './forms';
 import { drawLesson } from './sheet';
 
 /**
