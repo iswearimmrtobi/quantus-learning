@@ -1,6 +1,7 @@
 import { IssueError, type Issue } from './issues';
 import { scenariosOf, stationsOf, variantsOf, type Data } from './lesson';
 import { localeIssues } from './locales';
+import { checkChapterMarkdown, type ChapterText } from './markdown';
 import { rangeIssues } from './ranges';
 import { schemaIssues, type SchemaName } from './schema';
 import { loadYaml, type Loaded } from './yaml';
@@ -34,6 +35,8 @@ export interface ReadPack {
     chapters: Record<string, PackFile>;
     /** Each chapter's Markdown by language. */
     markdown: Record<string, Record<string, string>>;
+    /** What each chapter's Markdown holds, by language. */
+    texts: Record<string, Record<string, ChapterText>>;
     images: Record<string, Uint8Array | string>;
   };
 }
@@ -154,7 +157,7 @@ function readBook(files: PackFiles, load: (path: string, schema: SchemaName) => 
   const file = load('book/book.yaml', 'book');
   if (!file) return;
   const chapters = (file.data.chapters ?? []) as string[];
-  const book: NonNullable<ReadPack['book']> = { file, chapters: {}, markdown: {}, images: {} };
+  const book: NonNullable<ReadPack['book']> = { file, chapters: {}, markdown: {}, texts: {}, images: {} };
   read.book = book;
   if (files['book/symbols.yaml'] !== undefined) book.symbols = load('book/symbols.yaml', 'symbols') ?? undefined;
   for (const extra of idsIn(files, 'book').filter((name) => name !== 'book' && name !== 'symbols' && !chapters.includes(name))) {
@@ -174,12 +177,19 @@ function readBook(files: PackFiles, load: (path: string, schema: SchemaName) => 
       errors.push(...rangeIssues(loaded, path));
     }
     book.markdown[chapter] = {};
+    book.texts[chapter] = {};
+    const topics = Object.fromEntries(
+      Object.entries((loaded?.data.topics ?? {}) as Record<string, { blocks?: Record<string, unknown> }>).map(([id, topic]) => [id, Object.keys(topic?.blocks ?? {})]),
+    );
     for (const language of languages) {
       const markdown = `book/${language}/${chapter}.md`;
       used.add(markdown);
       const source = text(files, markdown);
       if (source === undefined) errors.push({ file: markdown, message: `the chapter "${chapter}" has no text in ${language}` });
-      else book.markdown[chapter][language] = source;
+      else {
+        book.markdown[chapter][language] = source;
+        book.texts[chapter][language] = checkChapterMarkdown(source, markdown, topics, errors);
+      }
     }
   });
   for (const path of inBook.filter((p) => p.startsWith('book/images/'))) {
