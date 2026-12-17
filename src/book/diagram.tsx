@@ -66,9 +66,11 @@ export function Diagram({ spec, scope }: { spec: DiagramSpec; scope: BookScope }
     <figure className="learn-diagram">
       <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={texts.join(', ')} style={{ maxWidth: width }}>
         <defs>
-          <marker id="learn-diagram-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" className="learn-diagram-head" />
-          </marker>
+          {(['signal', 'energy'] as const).map((kind) => (
+            <marker key={kind} id={`learn-diagram-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth={kind === 'energy' ? 4 : 7} markerHeight={kind === 'energy' ? 4 : 7} orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" className={`learn-diagram-head ${kind}`} />
+            </marker>
+          ))}
         </defs>
         {(spec.arrows ?? []).map((arrow, k) => {
           const [from, to] = [byId.get(arrow.from), byId.get(arrow.to)];
@@ -76,7 +78,7 @@ export function Diagram({ spec, scope }: { spec: DiagramSpec; scope: BookScope }
           const { points, label } = route(from.at, to.at);
           return (
             <g key={k} className={`learn-diagram-arrow ${arrow.kind ?? 'signal'}`}>
-              <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} markerEnd="url(#learn-diagram-head)" />
+              <polyline points={points.map((p) => `${p.x},${p.y}`).join(' ')} markerEnd={`url(#learn-diagram-${arrow.kind ?? 'signal'})`} />
               {arrow.label && (
                 <text x={label.x} y={label.y} textAnchor={from.at[1] === to.at[1] ? 'middle' : 'start'}>
                   {blockText(scope, arrow.label)}

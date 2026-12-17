@@ -4779,7 +4779,10 @@ details.learn-introduction > * + * {
   stroke-width: 4;
 }
 .learn-diagram-head {
-  fill: context-stroke;
+  fill: var(--learn-blue);
+}
+.learn-diagram-head.energy {
+  fill: var(--learn-copper);
 }
 .learn-block .learn-logic-figure {
   max-width: 560px;
