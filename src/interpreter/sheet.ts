@@ -1,4 +1,5 @@
-import type { Random } from '@sdk/random';
+import { Random } from '@sdk/random';
+import type { Level, Moment, Place, Spotlight } from '@sdk/subject';
 import type { LogicFigure, Part, Station, Worksheet } from '@sdk/model';
 import { latex } from '@sdk/logic';
 import type { Localized } from '@sdk/text';
@@ -12,7 +13,7 @@ import { lessonLocales } from './lesson';
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import { buildStation, type StationContext } from './stations';
-import { hasKey, perLanguage, textFor, type TextScope } from './texts';
+import { hasKey, listOf, perLanguage, textFor, type TextScope } from './texts';
 
 /**
  * A lesson of the format 2 drawn as a worksheet (spec/lesson.md): its values for the seed and the
@@ -89,9 +90,43 @@ const symbolsOf = (drawn: Drawn): Record<string, string> =>
 /** Draws the lesson `id` for the seed's `random` in `variant`: its worksheet. */
 export function drawLesson(pack: PackJson, id: string, data: Data, random: Random, variant: string, einfuehrung: boolean): Worksheet {
   const file = `${einfuehrung ? 'einfuehrung' : 'lessons'}/${id}.yaml`;
-  const drawn = drawValues(data, id, file, variant, random, pack.tables as Record<string, Data>);
+  // An Einführung is the same every time: what the app shuffles is shuffled from its id.
+  const drawn = drawValues(data, id, file, variant, einfuehrung ? new Random(id) : random, pack.tables as Record<string, Data>);
   const locales: Locales = lessonLocales(pack, data);
-  return sheetOf(drawn, locales, data);
+  const sheet = sheetOf(drawn, locales, data);
+  return einfuehrung ? withIntroduction(sheet, data, scopeOf(drawn, locales)) : sheet;
+}
+
+/** Places of the page as a lesson writes them, where the app names them otherwise. */
+const PLACES: Record<string, Place> = { 'frame-label': 'frameLabel', 'new-task': 'newTask' };
+
+/**
+ * An Einführung's own keys (spec/einfuehrung.md): its level, the learner's own tools, what it
+ * teaches and its welcome in the dialog it opens with, and the spotlights of its stations, those of
+ * `every` after each station's own.
+ */
+function withIntroduction(sheet: Worksheet, data: Data, scope: TextScope): Worksheet {
+  const spot = (written: Data): Spotlight => ({
+    place: PLACES[String(written.place)] ?? (written.place as Place),
+    text: textFor(scope, String(written.text)),
+    ...(written.from ? { from: written.from as Moment } : {}),
+    ...(written.until ? { until: written.until as Moment } : {}),
+    ...(typeof written.marks === 'number' ? { marks: written.marks } : {}),
+  });
+  const spec = isMap(data.spotlights) ? data.spotlights : {};
+  const every = ((spec.every ?? []) as Data[]).map(spot);
+  const own = (isMap(spec.stations) ? spec.stations : {}) as Record<string, Data[]>;
+  const ids = [...new Set([...Object.keys(own), ...(every.length ? [...sheet.parts.flatMap((p) => p.stations), ...sheet.further].map((s) => s.id) : [])])];
+  const spotlights = Object.fromEntries(ids.map((id) => [id, [...(own[id] ?? []).map(spot), ...every]]));
+  const learn = typeof data.learn === 'string' ? listOf(scope, data.learn) : [];
+  return {
+    ...sheet,
+    ...(typeof data.level === 'number' ? { level: data.level as Level } : {}),
+    ...(data['own-tools'] === true ? { ownTools: true } : {}),
+    ...(ids.length ? { spotlights } : {}),
+    ...(learn.length ? { learn } : {}),
+    ...(typeof data.welcome === 'string' ? { welcome: textFor(scope, data.welcome) } : {}),
+  };
 }
 
 /** The worksheet of what has been drawn. */
@@ -144,7 +179,8 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
     parts,
     further,
     cards: [],
-    ...(Array.isArray(data.cards) && data.cards.length ? { topics: data.cards as string[] } : {}),
+    // A sheet of the format 2 links topics of the book, never info cards.
+    topics: Array.isArray(data.cards) ? (data.cards as string[]) : [],
   };
   return withSymbols(sheet, symbolsOf(drawn), namedKeys(stations));
 }

@@ -170,7 +170,7 @@ release.
         `formula`, titles, decoys, shuffled options, `after` locks); `when:`, hints with cards,
         `further`
   - [x] Figures: circuit, truth table, gate circuit
-  - [ ] The Einführung: fixed values (those the clips record), spotlights, clips, `learn`,
+  - [x] The Einführung: fixed values (those the clips record), spotlights, clips, `learn`,
         `welcome`, `level`, `ownTools`
   - [ ] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
         bound values, `carry` with the learner's own earlier values, `continues`

@@ -39,3 +39,20 @@ describe('a lesson of the format 2 drawn as a worksheet', () => {
 });
 
 familyTests(OHM);
+
+describe('an Einführung of the format 2', () => {
+  const T3 = SUBJECT.introduction[0];
+  it('is the same every time, at its level, with its own tools, what it teaches and its spotlights', () => {
+    const sheet = makeSheet(T3, 'one', 'any');
+    expect(JSON.stringify(makeSheet(T3, 'two', 'any'))).toBe(JSON.stringify(sheet));
+    expect(sheet).toMatchObject({ level: 2, ownTools: true, family: 'T3' });
+    expect(sheet.learn?.[0].en).toBe('How to draw current and voltage arrows with the tools above the figure');
+    expect(sheet.intro.en).toBe('Arrows, junctions and loops: drawn with the tools above the figure.');
+    expect(sheet.spotlights?.currents.map((s) => s.place)).toEqual(['tool-current', 'figure', 'check']);
+    expect(sheet.spotlights?.currents[2]).toMatchObject({ marks: 3, text: { en: 'Three arrows: check them here.' } });
+    expect(sheet.parts[0].stations[0].clips).toEqual(['current-arrows', 'erase-zoom', 'frame-card']);
+    expect(sheet.figure?.frames[0]).toMatchObject({ id: 'supply', label: { en: 'Source' }, members: expect.arrayContaining(['V', 'R1']) });
+  });
+});
+
+familyTests(SUBJECT.introduction[0]);
