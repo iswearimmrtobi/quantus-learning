@@ -72,7 +72,7 @@ parts:
     lesson: ohm
     variant: [ur, iu]
     with: { u: a.u, i: exam.t, r: a.x }
-    carry: { lower: a.double, double: a.given }
+    carry: { lower: a.double, double: a.given, i: a.asks }
     continues: c
     stations: [given, lower, power]
     scenario: { voltages: [12], current: 1..2, colour: red }
@@ -85,8 +85,10 @@ parts:
       '8: the lesson ohm has no variant "iu"; it has ui, ur, ir',
       '12: the lesson ohm has no station "power"',
       '9: part a (ohm) has no value "x"',
+      '10: lower is in V, but the station double of part a asks A',
       '10: the lesson ohm has no value "double"',
       '10: part a has no value station "given"',
+      '10: i is in A, but the station asks of part a asks Ω',
       '13: the scenarios of ohm have no field "colour"',
       '15: no lesson "power" in the pack',
     ]);

@@ -252,10 +252,39 @@ function valuesOf(lesson: Data): Set<string> {
   return values;
 }
 
+const QUANTITY_UNITS: Record<string, string> = { current: 'A', voltage: 'V', power: 'W', resistance: 'Ω' };
+
+/** The unit of a lesson's value `name`, its scenarios' own included. */
+function unitOf(lesson: Data, name: string): string | undefined {
+  const own = ((lesson.values ?? {}) as Record<string, Data>)[name]?.unit;
+  if (typeof own === 'string') return own;
+  for (const scenario of Object.values(scenariosOf(lesson))) {
+    const unit = ((scenario?.values ?? {}) as Record<string, Data>)[name]?.unit;
+    if (typeof unit === 'string') return unit;
+  }
+  return undefined;
+}
+
+/**
+ * The units a value station asks its value in, over the variants it is drawn in: its `of`'s (a
+ * value, or a variant field naming one), else its quantity's.
+ */
+function stationUnits(lesson: Data, fields: Data, variant: unknown): string[] {
+  const all = variantsOf(lesson);
+  const drawn = typeof variant === 'string' ? [variant] : Array.isArray(variant) ? (variant as string[]) : Object.keys(all);
+  const units = new Set<string>();
+  for (const v of drawn) {
+    const of = typeof fields.of === 'string' ? (typeof all[v]?.[fields.of] === 'string' ? (all[v][fields.of] as string) : fields.of) : undefined;
+    const unit = of ? unitOf(lesson, of) : QUANTITY_UNITS[fields.quantity as string];
+    if (unit) units.add(unit);
+  }
+  return [...units];
+}
+
 /**
  * An exam's parts: the lesson, its variant and the stations kept exist; `with`, `carry`,
- * `continues` and `same` name earlier parts; a carry's station is a value station; an own
- * scenario has the lesson's scenario fields.
+ * `continues` and `same` name earlier parts; a carry's station is a value station whose value
+ * has the bound value's unit; an own scenario has the lesson's scenario fields.
  */
 function checkExam(exam: PackFile, read: ReadPack, errors: Issue[]) {
   const parts = (exam.data.parts ?? {}) as Record<string, Data>;
@@ -304,6 +333,11 @@ function checkExam(exam: PackFile, read: ReadPack, errors: Issue[]) {
         if (field === 'carry') {
           const station = stationsOf(before.data).find((s) => s.id === what);
           if (!station || station.kind !== 'value') say(at(field, name), `part ${from} has no value station "${what}"`);
+          else {
+            const unit = unitOf(lesson.data, name);
+            const theirs = stationUnits(before.data, station.fields, parts[from].variant);
+            if (unit && theirs.length && !theirs.every((u) => u === unit)) say(at(field, name), `${name} is in ${unit}, but the station ${what} of part ${from} asks ${theirs.join(' or ')}`);
+          }
         } else if (!valuesOf(before.data).has(what)) say(at(field, name), `part ${from} (${before.data.id}) has no value "${what}"`);
       });
     bound('with');
