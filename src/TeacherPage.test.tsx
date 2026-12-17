@@ -82,11 +82,23 @@ describe('the teacher\'s page', () => {
     expect(task()).toMatchObject({ kind: 'lesson', subject: 'maths', id: MATHS.worksheets[0].id });
   });
 
+  it('sets the Formelsammlung of the sheet in the link: open, only cards, or closed', () => {
+    show();
+    const single = ELECTRICAL.worksheets.find((w) => w.given.length === 1)!;
+    change(select(1), `lesson:${single.id}`);
+    expect(task().book).toBeUndefined();
+    change(select(2), 'cards');
+    expect(task().book).toBe('cards');
+    change(select(2), 'closed');
+    expect(task().book).toBe('closed');
+  });
+
   it('names the one variant of a lesson that has only one, and offers the variants of one that has several', () => {
     show();
     const single = ELECTRICAL.worksheets.find((w) => w.given.length === 1)!;
     change(select(1), `lesson:${single.id}`);
-    expect(select(2)).toBeUndefined();
+    // No select of the variant: the next is the Formelsammlung's.
+    expect([...select(2).options].map((o) => o.value)).toEqual(['', 'cards', 'closed']);
     expect(host.querySelector('.learn-teacher-given span')!.textContent).toBe(single.given[0].label.en);
     const several = ELECTRICAL.worksheets.find((w) => w.given.length > 2)!;
     change(select(1), `lesson:${several.id}`);
