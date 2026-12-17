@@ -243,9 +243,12 @@ export const numbered = (text: string, index: number) => text.replace(/#/g, Stri
 /** One value drawn from its spec; with `each:` one per item of a list, a list. */
 export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
   const resolved = chosen(spec, drawn, true);
-  if (isMap(resolved) && resolved.each !== undefined) {
-    const { each, as, ...one } = resolved;
-    const items = listItems(drawn, each, name).map((item, k) => {
+  // `repeat: n` with a form: one value per index, as `each` over 1 … n.
+  const repeated = isMap(resolved) && resolved.repeat !== undefined && Object.keys(resolved).some((key) => key in VALUE_FORMS);
+  if (isMap(resolved) && (resolved.each !== undefined || repeated)) {
+    const { each, repeat, as, ...one } = resolved;
+    const source = repeated ? Array.from({ length: (evaluate(chosen(repeat, drawn) as string | number, drawn.values) as NumberValue).value }, (_, k) => k + 1) : each;
+    const items = listItems(drawn, source, name).map((item, k) => {
       const value = drawValue(one, withItem(drawn, item, k + 1, typeof as === 'string' ? as : 'item'), name);
       return value.kind === 'number' && typeof one.symbol === 'string' ? { ...value, symbol: numbered(one.symbol, k + 1) } : value;
     });

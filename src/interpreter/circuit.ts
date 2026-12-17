@@ -6,11 +6,11 @@ import type { Data } from '../format/lesson';
 import { chosen, type Drawn } from './draw-values';
 import { evaluate } from './expression';
 import { engineTex } from './format';
-import { FIELD_UNITS, framesOf, layOut, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
+import { FIELD_UNITS, framesOf, layOut, normalised, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import { textFor, textOf } from './texts';
-import { listItems, numbered, withItem } from './draw-values';
+import { listItems, numbered, valueAt, withItem } from './draw-values';
 import { fieldOf, number, type NumberValue, type Value } from './values';
 
 /**
@@ -37,7 +37,8 @@ type Expanded = Entry & { [ITEM]?: Drawn };
  * The circuit's entries with `{ each: list, part }` and `{ repeat: n, part }` written out, one
  * part per item, `#` in its id, frame and label its number, its fields worked out with the item.
  */
-export function expanded(spec: Data, drawn: Drawn): Data {
+export function expanded(written: Data, drawn: Drawn): Data {
+  const spec = normalised(withNetworkValues(written, drawn));
   const expand = (entry: unknown): Expanded[] => {
     if (!isMap(entry)) return [];
     if (entry.each !== undefined || entry.repeat !== undefined) {
@@ -66,9 +67,19 @@ export function expanded(spec: Data, drawn: Drawn): Data {
   const list = (x: unknown) => (Array.isArray(x) ? x.flatMap(expand) : isMap(x) ? expand(x) : x);
   const out: Data = { ...spec };
   for (const key of ['loop', 'parallel']) if (spec[key] !== undefined) out[key] = list(spec[key]);
+  if (Array.isArray(spec.branches)) out.branches = (spec.branches as unknown[]).map(list);
   if (isMap(spec['two-loop'])) out['two-loop'] = Object.fromEntries(Object.entries(spec['two-loop']).map(([k, v]) => [k, list(v)]));
   if (isMap(spec.bridge)) out.bridge = Object.fromEntries(Object.entries(spec.bridge).map(([k, v]) => [k, k === 'arms' && Array.isArray(v) ? v.map(list) : list(v)]));
   return out;
+}
+
+/** A network's `values` naming a list value: its items, exactly. */
+function withNetworkValues(spec: Data, drawn: Drawn): Data {
+  if (!isMap(spec.network) || typeof spec.network.values !== 'string') return spec;
+  const value = valueAt(drawn, spec.network.values);
+  if (value?.kind !== 'list') return spec;
+  const values = value.items.map((item) => (item.kind === 'number' ? (item.exact ?? String(item.value)) : ''));
+  return { ...spec, network: { ...spec.network, values } };
 }
 
 /** The sheet's values a part is worked out with: its item's where it is one of an item list. */

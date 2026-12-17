@@ -1,6 +1,7 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
 import { bridge, ladder, loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
+import { Random } from '@sdk/random';
 import type { Data } from '../format/lesson';
 
 /**
@@ -53,8 +54,89 @@ export const topEntries = (spec: Data): Entry[] | undefined => (spec.loop ?? spe
 /** A field of a topology that is one part or a list of parts in series, as a list. */
 const listOf = (x: unknown): Entry[] => (Array.isArray(x) ? (x as Entry[]) : x && typeof x === 'object' ? [x as Entry] : []);
 
+const isMapData = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** A field holding one part, as that part; a number or an expression as a resistor `id` of that value. */
+function partField(x: unknown, id: string, more: Data = {}): Entry | undefined {
+  if (x === undefined || x === null) return undefined;
+  if (isMapData(x)) return { id, kind: 'resistor', ...x, ...more };
+  return { id, kind: 'resistor', r: x as string | number, ...more };
+}
+
+/** Sheet-wide: a seeded draw for a random network, so that the same values give the same shape wherever it is laid out. */
+function networkOf(n: Data): Entry {
+  const count = Number(n.count);
+  const values = (Array.isArray(n.values) ? n.values : [n.values]) as (string | number)[];
+  const random = new Random(`network:${count}:${values.join(',')}`);
+  const parts: Entry[] = Array.from({ length: count }, (_, k) => ({ id: `R${k + 1}`, kind: 'resistor', r: values.length === count ? values[k] : random.pick(values) }));
+  // Groups in series of groups in parallel, at most three deep; at the top one group at least in parallel.
+  const mixed = (list: Entry[], across: boolean, depth: number): Entry => {
+    if (list.length === 1) return list[0];
+    if (depth >= 2) return across ? { series: list } : { parallel: list };
+    const most = depth === 0 ? list.length - 1 : list.length;
+    const groups = Math.max(2, Math.min(most, random.int(2, 3)));
+    const cuts = random.shuffle(Array.from({ length: list.length - 1 }, (_, k) => k + 1)).slice(0, groups - 1).sort((a, b) => a - b);
+    const bounds = [0, ...cuts, list.length];
+    const nets = bounds.slice(1).map((end, k) => mixed(list.slice(bounds[k], end), !across, depth + 1));
+    return across ? { series: nets } : { parallel: nets };
+  };
+  return count === 1 ? parts[0] : mixed(parts, true, 0);
+}
+
+/**
+ * The topologies that are others written shorter (spec/lesson.md § Circuit blocks), written out:
+ * `divider`, `line`, `ladder` (R–2R) and `network` as a loop; `thevenin` as branches side by side.
+ * Laid out, framed and read as those; the same spec gives the same circuit each time.
+ */
+export function normalised(spec: Data): Data {
+  if (isMapData(spec.divider)) {
+    const d = spec.divider;
+    const bottom = listOf(d.bottom);
+    const lower = d.load ? [{ parallel: [{ series: bottom }, { series: listOf(d.load) }] }] : bottom;
+    return { ...spec, divider: undefined, loop: [...listOf(d.source), ...lower, ...listOf(d.top)] };
+  }
+  if (isMapData(spec.line)) {
+    const l = spec.line;
+    const [source, ...rest] = listOf(l.source);
+    const core = (l.core ?? {}) as Data;
+    const out = partField(core, 'L1', { frame: 'out' })!;
+    const back = partField(core, 'L2', { frame: 'back' })!;
+    const inner = partField(l.inner, 'Ri');
+    const sourceFrame = typeof source.frame === 'string' ? source.frame : 'source';
+    const { frame: _frame, label, card, ...bare } = source;
+    const frames: FrameSpec[] = inner ? [{ id: sourceFrame, parts: [String(source.id), 'Ri'], ...(label !== undefined ? { label: label as FrameSpec['label'] } : {}), ...(typeof card === 'string' ? { card } : {}) }] : [];
+    const first = inner ? bare : source;
+    // The right side runs from the bottom up: the back core, the load, the out core.
+    return { ...spec, line: undefined, loop: [first, ...(inner ? [inner] : []), ...rest, back, ...listOf(l.load), out], frames: [...frames, ...((spec.frames ?? []) as FrameSpec[])] };
+  }
+  if (isMapData(spec.ladder)) {
+    const l = spec.ladder;
+    const rungs = Number(l.rungs);
+    const r = l.r as string | number;
+    const twice = typeof r === 'number' ? 2 * r : `2 * (${r})`;
+    // From the far end: the last rung beside the termination, then each node a rung beside R and the rest.
+    let rest: Entry = { parallel: [{ id: `Rp${rungs}`, kind: 'resistor', r: twice }, { id: 'Rt', kind: 'resistor', r: twice }] };
+    for (let k = rungs - 1; k >= 1; k--) rest = { parallel: [{ id: `Rp${k}`, kind: 'resistor', r: twice }, { series: [{ id: `Rs${k}`, kind: 'resistor', r }, rest] }] };
+    return { ...spec, ladder: undefined, loop: [...listOf(l.source), rest] };
+  }
+  if (isMapData(spec.network)) {
+    const n = spec.network;
+    return { ...spec, network: undefined, loop: [...listOf(n.source), networkOf(n)] };
+  }
+  if (isMapData(spec.thevenin)) {
+    const t = spec.thevenin;
+    const sources = listOf(t.sources);
+    const above = listOf(t.above);
+    const branches = sources.map((source, k) => [...(above[k] ? [above[k]] : []), source]);
+    const [first, ...others] = branches;
+    return { ...spec, thevenin: undefined, branches: [first, ...(t.middle ? [listOf(t.middle)] : []), ...others, listOf(t.load)] };
+  }
+  return spec;
+}
+
 /** Every entry a topology holds at its top, whatever its shape. */
 function allEntries(spec: Data): Entry[] {
+  if (Array.isArray(spec.branches)) return (spec.branches as unknown[]).flatMap(listOf);
   if (spec['two-loop']) {
     const t = spec['two-loop'] as Data;
     return [...listOf(t.left), ...listOf(t.middle), ...listOf(t.right)];
@@ -67,7 +149,8 @@ function allEntries(spec: Data): Entry[] {
 }
 
 /** Every part entry of a topology, nested ones included, in order. */
-export function partEntries(spec: Data): Entry[] {
+export function partEntries(written: Data): Entry[] {
+  const spec = normalised(written);
   const found: Entry[] = [];
   const visit = (entry: Entry) => {
     if (isPart(entry)) found.push(entry);
@@ -78,7 +161,8 @@ export function partEntries(spec: Data): Entry[] {
 }
 
 /** The frames of a topology's parts (`frame:` on a part) and its own (`frames:`). */
-export function framesOf(spec: Data): FrameSpec[] {
+export function framesOf(written: Data): FrameSpec[] {
+  const spec = normalised(written);
   const own: FrameSpec[] = partEntries(spec).flatMap((entry) =>
     typeof entry.frame === 'string'
       ? [{ id: entry.frame, parts: [entry.id as string], ...(entry.label !== undefined ? { label: entry.label as FrameSpec['label'] } : {}), ...(typeof entry.card === 'string' ? { card: entry.card } : {}) }]
@@ -124,7 +208,8 @@ function netOf(entry: Entry, partOf: (entry: Entry) => Part, frames: FrameSpec[]
  * A loop's first entry stands on the left, the rest on the right; so do a parallel's branches, the
  * first closing on the others. A frame holding the first part holds the left side.
  */
-export function layOut(spec: Data, partOf: (entry: Entry) => Part): LaidOut | null {
+export function layOut(written: Data, partOf: (entry: Entry) => Part): LaidOut | null {
+  const spec = normalised(written);
   const shaped = shapes(spec, partOf);
   if (shaped) return withSpecs(shaped, framesOf(spec));
   const entries = topEntries(spec);
@@ -159,6 +244,7 @@ function runOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: FrameSp
  */
 function shapes(spec: Data, partOf: (entry: Entry) => Part): { elements: EditorElement[]; frames: { id: string; members: string[]; terminals: FrameTerminal[] }[] } | null {
   const multi = framesOf(spec).filter((f) => f.parts.length > 1);
+  if (Array.isArray(spec.branches)) return ladder((spec.branches as unknown[]).map((branch) => runOf(listOf(branch), partOf, multi)));
   if (spec['two-loop']) {
     const t = spec['two-loop'] as Data;
     return ladder([t.left, t.middle, t.right].map((side) => runOf(listOf(side), partOf, multi)));

@@ -70,3 +70,70 @@ describe('the further topologies', () => {
     expect(figure.frames[0]).toMatchObject({ id: 'load', members: ['R1'] });
   });
 });
+
+describe('the topologies written shorter', () => {
+  const drawn = (circuit: object, values: object = {}) => ({ ...drawValues({ ...PACK.lessons.ohm, circuit, values: { ...(PACK.lessons.ohm.values as object), ...values } }, 'ohm', 'lessons/ohm.yaml', 'ui', new Random('x')) });
+  const solve = async (elements: Parameters<typeof toKirchhoffRequest>[0]) => {
+    const solved = await api.solveKirchhoff(toKirchhoffRequest(elements));
+    expect(solved.error).toBeFalsy();
+    return solved;
+  };
+  const ids = (figure: ReturnType<typeof circuitFigure>) => figure!.circuit.filter((e) => e.kind !== 'wire').map((e) => e.id).sort();
+  const r = (id: string, value: number | string) => ({ id, kind: 'resistor', r: value });
+  const source = { id: 'U', kind: 'voltageSource', u: 'u', frame: 'source', label: 'scenario.source' };
+
+  it('lays out a divider with and without its load', async () => {
+    const bare = circuitFigure(drawn({ divider: { source, top: r('R1', 100), bottom: r('R2', 200) } }), LOCALES)!;
+    expect(ids(bare)).toEqual(['R1', 'R2', 'U']);
+    const loaded = circuitFigure(drawn({ divider: { source, top: r('R1', 100), bottom: r('R2', 200), load: r('RL', 1000) } }), LOCALES)!;
+    expect(ids(loaded)).toEqual(['R1', 'R2', 'RL', 'U']);
+    await solve(bare.circuit);
+    await solve(loaded.circuit);
+  });
+
+  it('lays out a load on a line, its cores in frames out and back, the inner resistance in the source’s frame', async () => {
+    const figure = circuitFigure(drawn({ line: { source, load: r('RL', 'r'), core: { r: 0.5 }, inner: 0.2 } }), LOCALES)!;
+    expect(ids(figure)).toEqual(['L1', 'L2', 'RL', 'Ri', 'U']);
+    expect(figure.frames.map((f) => [f.id, f.members.filter((m) => !/^W\d/.test(m)).sort()])).toEqual(
+      expect.arrayContaining([
+        ['out', ['L1']],
+        ['back', ['L2']],
+        ['source', ['Ri', 'U']],
+      ]),
+    );
+    await solve(figure.circuit);
+  });
+
+  it('lays out the R–2R ladder of its rungs', async () => {
+    const figure = circuitFigure(drawn({ ladder: { source, rungs: 3, r: 1000 } }), LOCALES)!;
+    expect(ids(figure)).toEqual(['Rp1', 'Rp2', 'Rp3', 'Rs1', 'Rs2', 'Rt', 'U']);
+    await solve(figure.circuit);
+  });
+
+  it('lays out a random network of its values, the same each time', async () => {
+    const spec = { network: { source, count: 5, values: 'rs' } };
+    const values = { rs: { repeat: 5, is: 100, unit: 'Ω' } };
+    const once = circuitFigure(drawn(spec, values), LOCALES)!;
+    expect(ids(once)).toEqual(['R1', 'R2', 'R3', 'R4', 'R5', 'U']);
+    expect(circuitFigure(drawn(spec, values), LOCALES)!.circuit).toEqual(once.circuit);
+    await solve(once.circuit);
+    const picked = circuitFigure(drawn({ network: { source, count: 4, values: [47, 100, 220] } }), LOCALES)!;
+    expect(ids(picked)).toEqual(['R1', 'R2', 'R3', 'R4', 'U']);
+    await solve(picked.circuit);
+  });
+
+  it('lays out a Thévenin network of one and of two sources, the load at the right', async () => {
+    const one = circuitFigure(drawn({ thevenin: { sources: [source], above: [r('R1', 100)], middle: r('R2', 200), load: r('RL', 'r') } }), LOCALES)!;
+    expect(ids(one)).toEqual(['R1', 'R2', 'RL', 'U']);
+    await solve(one.circuit);
+    const two = circuitFigure(drawn({ thevenin: { sources: [source, { id: 'U2', kind: 'voltageSource', u: 6 }], above: [r('R1', 100), r('R3', 47)], middle: r('R2', 200), load: r('RL', 'r') } }), LOCALES)!;
+    expect(ids(two)).toEqual(['R1', 'R2', 'R3', 'RL', 'U', 'U2']);
+    await solve(two.circuit);
+  });
+
+  it('repeats a part, numbered', async () => {
+    const figure = circuitFigure(drawn({ loop: [source, { repeat: 3, part: { id: 'R#', kind: 'resistor', r: 10 } }] }), LOCALES)!;
+    expect(ids(figure)).toEqual(['R1', 'R2', 'R3', 'U']);
+    await solve(figure.circuit);
+  });
+});

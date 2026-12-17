@@ -182,7 +182,7 @@ release.
   - [x] Logic functions from expressions, rows and random draws, with their requires
   - [x] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
         cost, neighbours, mutants and the rest of the design's list
-  - [ ] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
+  - [x] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
         random `network`, `thevenin`; repeated parts; the book's circuit blocks drawing them too
         (`src/book/circuit.ts` has `loop`, `parallel` and drawn elements)
   - [ ] Parts and frames: current, flipped and rated parts; open frames, box frames, named

@@ -53,6 +53,16 @@ describe('the circuit of a block', () => {
     const drawn = (await bookCircuit({ elements: [{ id: 'R1', kind: 'resistor', x: 0, y: 0, rotation: 0, r: '1' }], bind: { 'R1.r': 'r * 1000' } }, { r: 4.7 }))!;
     expect(drawn.elements[0].r).toBe('4700\\Omega');
   });
+
+  it('draws the topologies written shorter: a divider, the R–2R ladder, a Thévenin network', async () => {
+    const ids = (c: { elements: { id: string; kind: string }[] } | null) => c!.elements.filter((e) => e.kind !== 'wire').map((e) => e.id).sort();
+    const source = { id: 'U', kind: 'voltageSource', u: 'u' };
+    expect(ids(await bookCircuit({ divider: { source, top: { id: 'R1', kind: 'resistor', r: 1 }, bottom: { id: 'R2', kind: 'resistor', r: 2 }, load: { id: 'RL', kind: 'resistor', r: 10 } } }, { u: 5 }))).toEqual(['R1', 'R2', 'RL', 'U']);
+    const ladder = (await bookCircuit({ ladder: { source, rungs: 2, r: 'r' } }, { u: 5, r: 1 }))!;
+    expect(ids(ladder)).toEqual(['Rp1', 'Rp2', 'Rs1', 'Rt', 'U']);
+    expect(ladder.elements.find((e) => e.id === 'Rt')!.r).toBe('2\\Omega');
+    expect(ids(await bookCircuit({ thevenin: { sources: [source], above: [{ id: 'R1', kind: 'resistor', r: 1 }], middle: { id: 'R2', kind: 'resistor', r: 2 }, load: { id: 'RL', kind: 'resistor', r: 3 } } }, { u: 5 }))).toEqual(['R1', 'R2', 'RL', 'U']);
+  });
 });
 
 describe('the logic of a block', () => {
