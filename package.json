@@ -1,6 +1,6 @@
 {
   "name": "quantus-learning",
-  "version": "0.3.0-beta",
+  "version": "0.4.0-dev",
   "private": true,
   "description": "Learning electronics with Quantus: lessons and exercises on the Quantus engine, in the browser",
   "license": "MIT AND CC-BY-4.0",
