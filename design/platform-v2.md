@@ -601,6 +601,48 @@ Fingerprints are accepted again, and saved sheets are reset with the existing no
 - What Quantus's `GeometryView` needs to export and import its objects.
 - Scripts (v2.1): how QuickJS fits, once the data format has shipped.
 
+## Inventory (M21.1)
+
+What every lesson, Einführung and exam of today uses, read from its generator, and what the
+format above doesn't cover yet. The B1 Ohm and D26 KV map examples above are the baseline:
+`pick`, `draw`, `is`, `nice` per variant, scenario fields, a `loop` with frames, labels and
+cards, the stations `given`, `asked`, `value`, `tendency`, `milliamperes`, `own`, hints with
+cards, `when:`, `further`, the Lösungsweg from `formula`.
+
+**Every station check kind the lessons use is in the registry** (`src/kinds/`); A20 `sketch` is
+used by none. What is missing is never a check kind: it is
+- value blocks: draws, derived values, logic functions, numbers in bits
+- circuit blocks: topologies, frames, circuits for pictures
+- **station blocks**: a block that builds a registry kind from a few fields, working out its
+  answer, decoys and working (as `kv-neighbours` in the design builds the D26 choice)
+- features of the format itself.
+
+The missing pieces carry short names in **bold**; the consolidated list is at the end of this
+section.
+
+### Electrical
+
+| Lesson | Stations | Values and circuit | Beyond the design |
+|---|---|---|---|
+| B0 circuit | given, asked, 4 × choice, 2 × value, A22 choice | `loop`; the load open, its value `u / i` | **choice pictures** from the lesson's circuit: the loop opened at a wire, a part shorted by a wire |
+| B1 Ohm | as in the design | as in the design | – |
+| B2 energy | given, asked, value (power or current, resistance), value `expected` in kWh, MJ, €, battery time, A21, tendency with two changes, A22 × 2 | per scenario: hours of use from its own integer draws (`times · minutes · 365 / 60`) and a period text | **scenario values** (a scenario's own draws and `is:`), **scenario flags** in `when:` (`heating`, `battery`, `component`, `sells`), **require** (`0.5 ≤ kwh · price < 1000`), `nice` with 2 digits, **units** kWh, MJ, €, h, **rated parts** (`ratedU`, `ratedP`), a **working chain** across stations (power → energy → cost), **A21 catalogues** (breakers, storage) |
+| B3 line | given, asked, choice model with pictures, value core (`times: 2`), current, drop, load voltage, length, A22, A19 explore, A21 | **`line`**: a core resistor inset in the top and bottom wire, open frames out/back; an inner resistance in the source frame (exam) | a **table** of materials (ρ, α, name), `rho = rho20 · (1 + alpha · (T − 20))`, **require** (drop 1–15 %), **change several parts** (both cores), the **A19 explore** block (slider on a part field through an expression in `x`, linked parts, plot, axes rounded from the values), `drawNote`, A21 cross sections |
+| B4 series | given, asked, values (backwards for the variant "current"), tendency, A15 build with its choice, A21 | per scenario a different chain: n = 3–5 equal lamps, LED (a flipped source as the drop) + R, R1 + R2, load + cable | **scenario circuit** (shape and tendency per scenario), **repeated parts** (n equal lamps), **equal values grouped** in the text and Given (`R_1 = R_2 = R_3 = 47 Ω`), frames from the scenario filtered to the parts drawn, a **working over parts** (`R_1 + R_2 + …`), the **A15 build** block (start = the circuit less a part and its wires, a requirement ±2 %, its choice with pictures `parallel`, `without`), A21 catalogues by scenario |
+| B5 parallel | given, asked, value per branch, total, resistance, tendency (a part removed), A22 choice right by expression, A21 | 2–4 devices **sampled** from the scenario's list (name, power), each a rated branch | **item lists**: values, Given, Asked, text and working per item (`I = (P_1 + P_2 + …) / U`), the last item unknown in one variant; **choice right by expression** (`i < fuse`), the catalogue chosen by expression (`voltage < 50`) |
+| B22 fuses | given, asked, value, choice, A21 with `most` from a table and fixed options in mA, value with `factor` (estimate) and change `bridge` | per scenario a different circuit: a parallel list, series(loop resistance, one device), parallel(device, body 1 kΩ); constants 230 V, 1 kΩ | **scenario circuit**, **stations per scenario** (`when: scenario == short`), the variant "currents" rounds `p / 230` to 0.1 A first, **require** per scenario |
+| B8 divider | given, asked, A1 model, value onFigure, current, resistance (backwards), tendency, A22, A15 build, A19 explore | `divider`: loop(U, series(parallel(R2, RL?), R1)); per scenario draws (a pot's total × share), an optional load, its tendency | a **box frame** (contents hidden) with **A1 model swaps** (a part swapped for a wire), the output rounded to 0.1 V then R2 solved back exactly, **require** (share 10–90 %, the scenario's output range), **first of** a list meeting a condition (the target share), A15 with two requirements |
+| B11 Wheatstone | given, asked, values, tendency, choice by a **coin**, A19 explore | `bridge` without a middle part; U_D between the mid points | **scenario values** (strain gauge `r · (1 + 2ε)`, Pt100 `100 + 0.385 t`), a scenario text with a value placeholder, `round(x, 3)`, the variant "balance" sets `r2 = r1 · r4 / r3`, a **coin** (`random.chance(0.5)`) choosing one of two further questions |
+| B6 real source | given, asked, A1 model, choice, A2 arrows, A8 loop signs, values onFigure, A22, tendency (shuffled quantities), percent | loop(series(Uq, Ri) framed with terminals A, B, RL) | **box frame** + **A1 model swaps** (Uq for a current source, Ri for a wire), **require** (`ukl > 0.6 uq`), further by `scenario.pair`, unit % |
+| B7 mixed | given, asked, A16 reduce, value `between`, supply, A12 table, A22 change remove | a **random network** of n resistors from a list, or an R–2R **ladder** of k rungs; a voltage or current source by variant | the **network working** (merge steps up the tree, then U, I, P down it) derived, the first part in a parallel group as the one removed |
+| B10 Kirchhoff | given, asked, A3, A4, A2 (given arrows by chance), A8 × 2, A9 rules, values, A12, A13, choice right by sign | **`two-loop`** = three branches: source 1, load (terminals A, B, cable cores in the exam), source 2 | the node voltage; the variant "terminal" rounds `U_AB` to 3 digits and solves `U_q2` back as an **exact fraction** (so the interpreter hands exact expressions to elements), **random given arrows**, **grammar gender** of a source's name (das/die, sein/ihr) |
+| B23 star–delta | given, asked, choice (why with computed ratios), 3 × star value, A16, between, supply, values, A22 × 2 | `bridge` with middle R5, arms from lists; voltage or current source | a **coin** choosing the delta (top or bottom), from which its members, three corners and kept arms follow (**delta of a bridge**), **generated stations** (one value per corner), **require** (unbalanced, ratio outside 1/1.4…1.4) |
+| B12 Thévenin | given, asked, choice multiple with pictures, value of the **equivalent source** (voltage, current, resistance between A and B), A9 with values, shares by superposition, A23 order, value, A22 | per scenario: a voltage or current source, or two sources; the middle branch, the load, the scenario's resistors above | the **`thevenin`** topology with derived points A, B and the network's members and terminals (an open frame), **scenario formulas** and symbols (LaTeX) for A9 and the working, **generated stations** (a share per source), the **A23 order** block (steps from the locales, free pairs, start shuffled and never already right), a pick from a list excluding a value (`U2 ≠ U1`) |
+| T3 marking | A2 currents, A2 voltages, A3, A4, A8 × 2 | ladder(series(V, R1), R2, R3), E12 draws | see the Einführung below |
+| T4 working | A16, A17 fault, A19 slider, tendency, A22 | loop(U, parallel(R1, R2, R3)); 3 values **sampled distinct** from a list, a lamp picked as broken, a pick excluding a value | the **A17 fault** reading computed (the other lamps' currents) |
+| T5 drawing | 2 × value; A27 first at level 3 | loop(V, series(R1, lamp)); **require** (`r2` nice, `u − r1 i ≥ 0.3 u`, `r2 ≠ r1`) | `open`, `drawNote` |
+| Wohnmobil | as in the design | the lessons' pins: `u`, `ri`, `r2`, `r3` (exact), the cable | the exam texts naming earlier parts ("$R_3$ aus b)") |
+
 ## Next
 
 The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
