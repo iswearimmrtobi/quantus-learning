@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import { describe, expect, it } from 'vitest';
-import { isAlias, isNode, parseDocument, visit } from 'yaml';
+import { loadYaml } from '../src/format/yaml';
 
 /**
  * The pack format's JSON Schemas (spec/schema/) compile, and the examples (spec/examples/) are
@@ -41,17 +41,8 @@ function schemaOf(path: string): string | null {
   throw new Error(`no schema for ${path}`);
 }
 
-/** Parses restricted YAML: the core schema, and no anchors, aliases or tags. */
-function load(text: string, where = 'yaml'): unknown {
-  const doc = parseDocument(text, { schema: 'core', merge: false, uniqueKeys: true });
-  if (doc.errors.length) throw new Error(`${where}: ${doc.errors[0].message}`);
-  visit(doc, (_, node) => {
-    if (isAlias(node)) throw new Error(`${where}: an alias`);
-    if (isNode(node) && node.anchor) throw new Error(`${where}: an anchor`);
-    if (isNode(node) && node.tag) throw new Error(`${where}: a tag`);
-  });
-  return doc.toJS();
-}
+/** Parses restricted YAML (src/format/yaml.ts). */
+const load = (text: string, where = 'yaml'): unknown => loadYaml(text, where).data;
 
 const validator = ajv();
 const valid = (schema: string, data: unknown) => {
