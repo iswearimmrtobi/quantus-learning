@@ -4218,6 +4218,12 @@ details.learn-introduction > * + * {
   border-color: var(--learn-green);
   background: var(--learn-green-bg);
 }
+.learn-gallery td.learn-gallery-error {
+  border-color: var(--learn-red);
+  background: var(--learn-red-bg);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
 .learn-gallery-levels a.learn-gallery-wrong {
   border-color: var(--learn-red);
   background: var(--learn-red-bg);

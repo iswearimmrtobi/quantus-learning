@@ -7,7 +7,7 @@ import { LEVELS, type Level } from './settings';
 import type { Subject } from './subjects';
 import { useLocalized } from './texts';
 import { makeSheet } from './worksheet/sheet';
-import type { WorksheetGenerator } from './worksheet/model';
+import type { Worksheet, WorksheetGenerator } from './worksheet/model';
 import { layOut, optional, slotsOf, viewOf } from './worksheet/state';
 
 interface Props {
@@ -19,10 +19,23 @@ interface Props {
 /** A cell's key: seed, variant and level. */
 const keyOf = (seed: string, given: string, level: Level) => `${seed}|${given}|${level}`;
 
+/** A cell of the gallery: the sheet a seed draws in a variant, or why it could not be drawn. */
+type Cell = { given: string; worksheet: Worksheet; error?: undefined } | { given: string; worksheet?: undefined; error: string };
+
+/** The sheet `seed` draws in `given`; a lesson that fails to draw (a pack's lesson can) says why in its cell. */
+function drawCell(lesson: WorksheetGenerator, seed: string, given: string): Cell {
+  try {
+    return { given, worksheet: makeSheet(lesson, seed, given) };
+  } catch (error) {
+    return { given, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /**
  * The seed gallery (`#/dev/<subject>/lesson/<id>`, debug mode): the sheets a lesson draws, a row
  * per seed and a column per variant of Gegeben, each with its task card and a link to it on every
- * level; "Solve all" answers every station as the test tools would and marks what fails. A debug
+ * level; "Solve all" answers every station as the test tools would and marks what fails. A sheet
+ * that cannot be drawn shows why in its cell. A debug
  * tool, in English like the test tools.
  */
 export function SeedGallery({ subject, lesson, language }: Props) {
@@ -40,7 +53,7 @@ export function SeedGallery({ subject, lesson, language }: Props) {
   }, []);
 
   const sheets = useMemo(
-    () => seeds.map((seed) => ({ seed, cells: lesson.given.map((variant) => ({ given: variant.id, worksheet: makeSheet(lesson, seed, variant.id) })) })),
+    () => seeds.map((seed) => ({ seed, cells: lesson.given.map((variant) => drawCell(lesson, seed, variant.id)) })),
     [lesson, seeds],
   );
 
@@ -54,17 +67,20 @@ export function SeedGallery({ subject, lesson, language }: Props) {
     setSolving(true);
     setSolved({});
     for (const { seed, cells } of sheets)
-      for (const { given, worksheet } of cells)
+      for (const { given, worksheet } of cells) {
+        if (!worksheet) continue;
         for (const level of LEVELS) {
           const result = await solveSheet(worksheet, level, language);
           if (!live.current) return;
           setSolved((all) => ({ ...all, [keyOf(seed, given, level)]: result }));
         }
+      }
     setSolving(false);
   };
 
   const done = Object.values(solved);
   const failing = done.filter((s) => s.wrong.length).length;
+  const undrawn = sheets.reduce((n, { cells }) => n + cells.filter((c) => c.error).length, 0);
 
   return (
     <div className="learn-gallery">
@@ -92,6 +108,7 @@ export function SeedGallery({ subject, lesson, language }: Props) {
         <button type="button" onClick={() => void solveAll()} disabled={solving}>
           {solving ? `Solving… (${done.length}/${seeds.length * lesson.given.length * LEVELS.length})` : 'Solve all'}
         </button>
+        {undrawn > 0 && <span className="learn-gallery-undrawn">✗ {undrawn} not drawn</span>}
         {done.length > 0 && !solving && <span>{failing ? `✗ ${failing} sheet${failing > 1 ? 's' : ''} with a failing station` : '✓ all solved'}</span>}
         <a href={routeHash({ kind: 'lessons', subject: subject.id })}>Back to {local(subject.title)}</a>
       </form>
@@ -113,34 +130,40 @@ export function SeedGallery({ subject, lesson, language }: Props) {
                 <th>
                   <code>{seed}</code>
                 </th>
-                {cells.map(({ given, worksheet }) => (
-                  <td key={given}>
-                    <div className="learn-gallery-task">
-                      <Rich text={local(worksheet.scenario)} />
-                    </div>
-                    <div className="learn-gallery-levels">
-                      {LEVELS.map((level) => {
-                        const result = solved[keyOf(seed, given, level)];
-                        const count = slotsOf(layOut(worksheet, 'desktop', viewOf(level))).filter((slot) => slot.station && !optional(slot.station)).length;
-                        const mark = !result ? '' : result.wrong.length ? `✗${result.wrong.length}` : `✓${result.right.length}${result.byHand.length ? ` ✋${result.byHand.length}` : ''}`;
-                        const title = result
-                          ? [...result.wrong.map((w) => `✗ ${w.id}: ${w.why}`), ...(result.byHand.length ? [`✋ ${result.byHand.join(', ')}`] : [])].join('\n') || 'all right'
-                          : `${count} stations`;
-                        return (
-                          <a
-                            key={level}
-                            className={result?.wrong.length ? 'learn-gallery-wrong' : result ? 'learn-gallery-right' : undefined}
-                            href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id, seed, given, level })}
-                            title={title}
-                          >
-                            L{level} · {count}
-                            {mark && ` ${mark}`}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </td>
-                ))}
+                {cells.map(({ given, worksheet, error }) =>
+                  !worksheet ? (
+                    <td key={given} className="learn-gallery-error">
+                      ✗ {error}
+                    </td>
+                  ) : (
+                    <td key={given}>
+                      <div className="learn-gallery-task">
+                        <Rich text={local(worksheet.scenario)} />
+                      </div>
+                      <div className="learn-gallery-levels">
+                        {LEVELS.map((level) => {
+                          const result = solved[keyOf(seed, given, level)];
+                          const count = slotsOf(layOut(worksheet, 'desktop', viewOf(level))).filter((slot) => slot.station && !optional(slot.station)).length;
+                          const mark = !result ? '' : result.wrong.length ? `✗${result.wrong.length}` : `✓${result.right.length}${result.byHand.length ? ` ✋${result.byHand.length}` : ''}`;
+                          const title = result
+                            ? [...result.wrong.map((w) => `✗ ${w.id}: ${w.why}`), ...(result.byHand.length ? [`✋ ${result.byHand.join(', ')}`] : [])].join('\n') || 'all right'
+                            : `${count} stations`;
+                          return (
+                            <a
+                              key={level}
+                              className={result?.wrong.length ? 'learn-gallery-wrong' : result ? 'learn-gallery-right' : undefined}
+                              href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id, seed, given, level })}
+                              title={title}
+                            >
+                              L{level} · {count}
+                              {mark && ` ${mark}`}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </td>
+                  ),
+                )}
               </tr>
             ))}
           </tbody>

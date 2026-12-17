@@ -9,6 +9,10 @@ import { loadEngineForTests } from './test/engine';
 import { makeSheet } from './worksheet/sheet';
 import { ELECTRICAL } from '../content/electrical/subject';
 import { MATHS } from '../content/maths/subject';
+import { buildPack } from './format/build';
+import { examplePack } from './format/example-pack';
+import { DRAWING } from './interpreter/draw';
+import { checkPack, subjectOf } from './interpreter/pack';
 
 beforeAll(async () => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -58,5 +62,20 @@ describe('the seed gallery', () => {
     const links = [...host.querySelectorAll<HTMLAnchorElement>('.learn-gallery-levels a')];
     expect(links).toHaveLength(GALLERY_SEEDS.length * series.given.length * 4);
     expect(parseRoute(links[1].getAttribute('href')!)).toEqual({ kind: 'lesson', subject: 'electrical', id: 'series', seed: GALLERY_SEEDS[0], given: series.given[0].id, level: 2 });
+  });
+
+  it('shows a lesson of a YAML pack, and in its cell why a sheet could not be drawn', () => {
+    const yaml = subjectOf(checkPack(JSON.parse(JSON.stringify(buildPack(examplePack(), 'electrical').pack))), DRAWING);
+    const ohm = yaml.worksheets.find((w) => w.id === 'ohm')!;
+    // A lesson that fails to draw (here: one the interpreter cannot draw yet) breaks no other cell.
+    const failing = { ...ohm, make: (...args: Parameters<typeof ohm.make>) => (args[1] === 'ur' ? lesson(ELECTRICAL, 'ohm').make(args[0], 'ur') : ohm.make(...args)) };
+    host = document.body.appendChild(document.createElement('div'));
+    act(() => createRoot(host).render(<SeedGallery subject={yaml} lesson={failing} language="en" />));
+    expect(host.querySelectorAll('thead th')).toHaveLength(1 + ohm.given.length);
+    const errors = [...host.querySelectorAll('td.learn-gallery-error')];
+    expect(errors).toHaveLength(GALLERY_SEEDS.length * (ohm.given.length - 1));
+    expect(errors[0].textContent).toContain('lessons/ohm.yaml');
+    expect(host.querySelectorAll('.learn-gallery-levels')).toHaveLength(GALLERY_SEEDS.length);
+    expect(host.textContent).toContain(`✗ ${errors.length} not drawn`);
   });
 });
