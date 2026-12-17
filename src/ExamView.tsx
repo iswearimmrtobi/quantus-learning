@@ -36,7 +36,7 @@ interface Props {
   onExamMode(exam: boolean): void;
   /** The tab opened, by the part's letter, kept in the link. */
   onPart(letter: string): void;
-  /** The route that gives this exam again, for the teacher's link. */
+  /** The route that gives this exam again, for the teacher's link; its `book` sets what the parts open of the Formelsammlung. */
   route: Task;
 }
 
@@ -119,6 +119,7 @@ export function ExamView({ exam, examId, seed, view, teacher, debug, language, o
         // Each part is a worksheet of its own, with its own progress.
         key={part.letter}
         worksheet={sheet}
+        book={route.book}
         variants={[]}
         given={null}
         drawnGiven=""

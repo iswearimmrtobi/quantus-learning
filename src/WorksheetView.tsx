@@ -8,7 +8,7 @@ import { loadProgress, recordSheet, saveProgress, savedSheet } from './progress'
 import { fingerprint } from './worksheet/fingerprint';
 import { ProtocolView } from './ProtocolView';
 import { Rich } from './Rich';
-import { routeHash, type Task } from './route';
+import { routeHash, type BookMode, type Task } from './route';
 import { SheetEndDialog } from './SheetEndDialog';
 import { ShareLink } from './ShareLink';
 import { SheetControls } from './SheetControls';
@@ -68,6 +68,8 @@ interface Props {
   story?: ReactNode;
   /** In an exam: what follows the stations, its Protokoll. */
   after?: ReactNode;
+  /** The Formelsammlung as a teacher's link sets it: only cards, or closed (no cards at all). */
+  book?: BookMode;
 }
 
 /**
@@ -75,7 +77,7 @@ interface Props {
  * card and the figure on the left always in view, the stations on the right scrolling on their own;
  * on a narrow page the figure on top and the stations under it.
  */
-export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, teacher, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after }: Props) {
+export function WorksheetView({ worksheet: written, variants, given, drawnGiven, onGiven, view, teacher, debug, language, onNew, next = null, onNext, onOverview, progressKey, lesson, seed, route, inExam, story, after, book }: Props) {
   const t = useLearnT();
   const localized = useLocalized();
   const subject = useSubject();
@@ -119,7 +121,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   const circuitSheet = useCircuitSheet(written, states);
   const worksheet = circuitSheet.worksheet;
   /** What the sheet links as cards: its info cards and the topics of the book. */
-  const targets = useCardTargets(worksheet.cards, worksheet.topics);
+  const linked = useCardTargets(worksheet.cards, worksheet.topics);
+  const targets = book === 'closed' ? [] : linked;
   const start = inExam?.start;
   const layout = useMemo(() => layOut(withDrawStart(worksheet, start), device, view), [worksheet, device, view, start]);
   // The task card lists every part's sub-task, a), b), c), under the scenario, as on paper.
@@ -501,9 +504,9 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         />
       )}
       {sharing && <ShareLink route={route} level={view.level} teacher={teacher} onClose={() => setSharing(false)} />}
-      {card && (
+      {card && book !== 'closed' && (
         // In exam mode and at level 4 the cards stand alone, as a printed Formelsammlung.
-        <InfoCards cards={worksheet.cards} topics={worksheet.topics} open={card} onOpen={setCard} onClose={() => setCard(null)} cardsOnly={view.level === 4 || !!inExam?.points} />
+        <InfoCards cards={worksheet.cards} topics={worksheet.topics} open={card} onOpen={setCard} onClose={() => setCard(null)} cardsOnly={book === 'cards' || view.level === 4 || !!inExam?.points} />
       )}
     </div>
   );

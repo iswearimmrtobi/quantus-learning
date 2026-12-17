@@ -43,6 +43,15 @@ describe('routes', () => {
     expect(teacherLink('https://learn.example/', route, 3)).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=3');
   });
 
+  it('keeps what a teacher\'s link opens of the Formelsammlung: only cards, or nothing', () => {
+    const route = { kind: 'lesson' as const, subject: 'electrical', id: 'series', seed: '7' };
+    const link = teacherLink('https://learn.example/', route, 4, undefined, 'cards');
+    expect(link).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=4&book=cards');
+    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ ...route, level: 4, book: 'cards' });
+    expect(parseRoute('#/electrical/lesson/series?book=closed')).toMatchObject({ book: 'closed' });
+    expect(parseRoute('#/electrical/lesson/series?book=open')).not.toHaveProperty('book');
+  });
+
   it('reads an exam with its seed and level, and gives a teacher\'s link to it', () => {
     expect(parseRoute('#/electrical/exam/motorhome?seed=5&level=4')).toEqual({ kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5', level: 4 });
     expect(teacherLink('https://learn.example/', { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5' }, 4)).toBe('https://learn.example/#/electrical/exam/motorhome?seed=5&level=4');

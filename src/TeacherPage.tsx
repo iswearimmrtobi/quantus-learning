@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { newSeed } from '@sdk/random';
-import { routeHash, teacherLink, type Task, type TeacherTab } from './route';
+import { routeHash, teacherLink, type BookMode, type Task, type TeacherTab } from './route';
 import type { Aids, Level } from './settings';
 import { LevelChoice, useCopy } from './ShareLink';
 import { introductionOf, lessonsOf, type Subject } from './subjects';
@@ -81,6 +81,8 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
   const [level, setLevel] = useState<Level>(ownLevel);
   /** The aids the link sets; null: the level's own. */
   const [aids, setAids] = useState<Aids | null>(null);
+  /** What the sheet opens of the Formelsammlung; '' all of it. */
+  const [book, setBook] = useState<BookMode | ''>('');
   const [seed, setSeed] = useState(newSeed);
   const field = useRef<HTMLInputElement>(null);
   const [copied, copy] = useCopy(field);
@@ -122,9 +124,9 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     return seeds.map(({ group, seed: own }) => {
       const drawn = lesson ? drawLesson(lesson, own, fixed) : drawExam(examGenerator!, own);
       const route: Task = { kind, subject: subject.id, id, seed: own, given: lesson && !practising ? fixed : undefined, from: practising ? from.map((w) => w.family) : undefined };
-      return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level, lesson ? (aids ?? undefined) : undefined) };
+      return { group, drawn, link: teacherLink(location.origin + location.pathname, route, level, lesson ? (aids ?? undefined) : undefined, book || undefined) };
     });
-  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level, aids, practising, from]);
+  }, [subject, kind, id, lesson, examGenerator, cleanSeed, chosen, classSet, count, sameGiven, level, aids, practising, from, book]);
   const shown = groups[Math.min(groupIndex, groups.length - 1)] as Group | undefined;
   const drawn = shown?.drawn;
   const link = shown?.link ?? '';
@@ -138,7 +140,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     setFamilies(null);
   };
   /** The form as it is now, to save with the links. */
-  const form = (): LinkForm => ({ subject: subject.id, choice, given, level, aids, seed: cleanSeed, families, classSet: classSet ? { count, sameGiven } : null });
+  const form = (): LinkForm => ({ subject: subject.id, choice, given, level, aids, seed: cleanSeed, families, classSet: classSet ? { count, sameGiven } : null, book: book || null });
   const saveLinks = () => {
     const name = saveName.trim();
     if (!name || !drawn) return;
@@ -152,6 +154,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
     setGiven(from.given);
     setLevel(from.level);
     setAids(from.aids);
+    setBook(from.book ?? '');
     setSeed(from.seed);
     setFamilies(from.families);
     setClassSet(!!from.classSet);
@@ -266,6 +269,14 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
             />
           )}
           {subject && lesson && <AidsChoice subject={subject} level={level} aids={aids} onAids={setAids} />}
+          <label>
+            {t('formulas')}
+            <select value={book} onChange={(e) => setBook(e.target.value as BookMode | '')}>
+              <option value="">{t('teacher.book.open')}</option>
+              <option value="cards">{t('teacher.book.cards')}</option>
+              <option value="closed">{t('teacher.book.closed')}</option>
+            </select>
+          </label>
           <label>
             {t('teacher.seed')}
             <span className="learn-row">

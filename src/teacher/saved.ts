@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { BookMode } from '../route';
 import { LEVELS, type Aids, type Level } from '../settings';
 
 /** Where the teacher's saved links are kept. */
@@ -19,6 +20,8 @@ export interface LinkForm {
   families: string[] | null;
   /** The groups of a class set, and whether they share the variant; null: no class set. */
   classSet: { count: number; sameGiven: boolean } | null;
+  /** What the sheet opens of the Formelsammlung; null (or not there, saved before) all of it. */
+  book?: BookMode | null;
 }
 
 /** A link the teacher saved under a name. */

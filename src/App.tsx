@@ -251,6 +251,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 seed={seed!}
                 // Only a variant chosen is named: one named is not drawn from the seed, which gives another sheet.
                 route={{ ...route, seed: seed!, given: chosen ?? undefined }}
+                book={route.book}
               />
             ) : (
               <EngineWaiting />
