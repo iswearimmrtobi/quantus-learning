@@ -5,12 +5,13 @@ import type { Subject } from '../subjects';
 import { useLearnT } from '../texts';
 import type { WorksheetGenerator } from '../worksheet/model';
 import { AnswerKeyView } from './AnswerKeyView';
+import { CardsHandout } from './CardsHandout';
 import { QrCode } from './QrCode';
 import type { Drawn } from './task';
 import { TaskCard } from './TaskCard';
 
-/** What is printed: the tasks to hand out, the answer keys, or both, the keys after the tasks. */
-export type PrintWhat = 'tasks' | 'key' | 'both';
+/** What is printed: the tasks to hand out, the answer keys, or both, the keys after the tasks; or the cards the task links, as a handout. */
+export type PrintWhat = 'tasks' | 'key' | 'both' | 'cards';
 
 interface Props {
   /** A task each, with its link; with the group's letter in a class set. */
@@ -31,8 +32,9 @@ interface Props {
  */
 export function PrintSheets({ sheets, lesson, subject, level, what, onDone }: Props) {
   const t = useLearnT();
-  const keys = what !== 'tasks';
-  const waiting = useRef(keys ? sheets.length : 0);
+  const keys = what === 'key' || what === 'both';
+  const handout = what === 'cards';
+  const waiting = useRef(keys ? sheets.length : handout ? 1 : 0);
   const started = useRef(false);
 
   const print = () => {
@@ -52,13 +54,18 @@ export function PrintSheets({ sheets, lesson, subject, level, what, onDone }: Pr
 
   useEffect(() => {
     document.body.classList.add('learn-printing');
-    if (!keys) print();
+    if (!keys && !handout) print();
     return () => document.body.classList.remove('learn-printing');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return createPortal(
     <div className="learn-print">
-      {what !== 'key' &&
+      {handout && (
+        <section className="learn-print-page">
+          <CardsHandout drawn={sheets.map((s) => s.drawn)} subject={subject} onReady={ready} />
+        </section>
+      )}
+      {(what === 'tasks' || what === 'both') &&
         sheets.map(({ drawn, link, group }) => (
           <section key={`task-${group ?? ''}`} className="learn-print-page">
             <TaskCard drawn={drawn} lesson={lesson} level={level} group={group} />

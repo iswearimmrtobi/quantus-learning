@@ -217,7 +217,7 @@ release.
   - [x] Sliders driving plots and circuits; quick checks (value, choice), unscored
   - [x] On a sheet: the card overlay, "Im Buch öffnen" in a side panel; cards only in exam mode
         and at level 4
-  - [ ] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
+  - [x] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
         closed, the cards of a lesson printed as a handout
 - [ ] 21.8 Around the topics
   - [ ] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links

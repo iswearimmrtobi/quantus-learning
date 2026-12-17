@@ -637,6 +637,21 @@ body {
     height: 3.5cm;
     flex: none;
   }
+  /* The cards handout: two cards a row, none split across pages. */
+  .learn-teacher-handout {
+    columns: 2;
+    column-gap: 1cm;
+  }
+  .learn-teacher-handout h3 {
+    column-span: all;
+  }
+  .learn-teacher-handout .learn-formulary-card {
+    break-inside: avoid;
+    border: 1px solid #999;
+    background: none;
+    color: #000;
+    margin: 0 0 0.5cm;
+  }
 }
 
 /* The first visit: the notes, then a question a page, its choices as cards. */

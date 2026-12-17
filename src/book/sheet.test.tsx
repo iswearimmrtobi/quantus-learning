@@ -8,6 +8,7 @@ import { SubjectContext } from '../subjects';
 import { loadEngineForTests } from '../test/engine';
 import { WorksheetView } from '../WorksheetView';
 import { AnswerKeyView } from '../teacher/AnswerKeyView';
+import { CardsHandout, handoutOf } from '../teacher/CardsHandout';
 import { exampleSubject } from './example';
 import { linkedTopic } from './linked';
 import { quickAnswers } from './quickKey';
@@ -118,5 +119,21 @@ describe('the answer key of a sheet that links topics', () => {
     const quick = host.querySelector('.learn-teacher-quick')!;
     expect(quick.querySelector('h4')!.textContent).toBe('Quick checks in the topics it links');
     expect(quick.querySelectorAll('tr')).toHaveLength(2);
+  });
+});
+
+describe('the cards of a lesson as a handout', () => {
+  it('has each topic a task links once, as its card, with no way into the book', async () => {
+    const drawn = { title: { en: 'Lamp' }, scenario: { en: '' }, sheets: [{ worksheet: SHEET }] };
+    expect(handoutOf([drawn, drawn])).toEqual({ cards: [], topics: ['ohm', 'power'] });
+    host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    const ready = vi.fn();
+    await act(async () => root.render(<CardsHandout drawn={[drawn, drawn]} subject={exampleSubject()} onReady={ready} />));
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect([...host.querySelectorAll('article h4')].map((h) => h.textContent)).toEqual(["Ohm's law", 'Electrical power']);
+    expect(host.querySelector('[data-block="solve"]')).toBeNull();
+    expect(host.textContent).not.toContain('Open in the book');
+    expect(ready).toHaveBeenCalledOnce();
   });
 });

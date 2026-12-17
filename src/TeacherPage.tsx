@@ -356,6 +356,7 @@ function LinkBuilder({ subjects, level: ownLevel, debug = false }: Omit<Props, '
                   <option value="both">{t('teacher.print.both')}</option>
                   <option value="tasks">{t('teacher.print.tasks')}</option>
                   <option value="key">{t('teacher.print.key')}</option>
+                  <option value="cards">{t('teacher.print.cards')}</option>
                 </select>
                 <button type="button" onClick={() => setPrinting(true)} disabled={printing}>
                   {t('teacher.print')}
