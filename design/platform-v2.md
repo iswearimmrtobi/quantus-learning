@@ -804,5 +804,6 @@ What every Einführung (T1–T6 of the app and the packs) needs beyond a lesson:
 
 The steps are milestone M21 in [PLAN.md](../PLAN.md). The inventory above is done, and so is the
 spec: [spec/](../spec/README.md) says exactly what each file holds, with JSON Schemas and examples
-a test validates. Where the spec and the sketches above differ, the spec holds. Next the
-expression dialect in the engine (M21.3).
+a test validates. Where the spec and the sketches above differ, the spec holds. The engine
+parses the expression dialect (M21.3), and the pack build (`src/format/`, M21.4) checks a pack and
+writes its `pack.json` ([spec/pack.md](../spec/pack.md)). Next the interpreter in the app (M21.5).

@@ -140,20 +140,22 @@ release.
         `and`/`or`, `sqrt abs min max round floor ceil log exp sin cos`, `sum` over an item
         list, nothing else
   - [x] An API command for it; the match arm in `engine/src/lib.rs`; submodule bump
-- [ ] 21.4 The pack build
-  - [ ] Restricted YAML: the 1.2 core schema; anchors, aliases, merge keys and tags refused; errors
+- [x] 21.4 The pack build
+  - [x] Restricted YAML: the 1.2 core schema; anchors, aliases, merge keys and tags refused; errors
         with file and line
-  - [ ] Compact ranges parsed: `1..4 step 0.5`, lists, `E12(100..10k)`
-  - [ ] Locales: every key used exists, missing texts listed per language, the fallback enforced
-  - [ ] The book's Markdown: CommonMark without raw HTML, `{#id}`, `{{id}}`, `{term}`,
+  - [x] Compact ranges parsed: `1..4 step 0.5`, lists, `E12(100..10k)`
+  - [x] Locales: every key used exists, missing texts listed per language, the fallback enforced
+  - [x] The book's Markdown: CommonMark without raw HTML, `{#id}`, `{{id}}`, `{term}`,
         `[[topic]]`, fenced inline blocks; every block placed in every language
-  - [ ] KaTeX at build time; links, topic ids and aliases resolved
-  - [ ] `pack.json`, naming its format and the kinds and blocks it uses; errors and warnings as in
+  - [x] KaTeX at build time; links, topic ids and aliases resolved
+  - [x] `pack.json`, naming its format and the kinds and blocks it uses; errors and warnings as in
         the design's table
-  - [ ] `npm run packs` and the packs server build YAML packs
+  - [x] `npm run packs` and the packs server build YAML packs
 - [ ] 21.5 The interpreter in the app
   - [ ] Loading: `fetch` and the schema check again, size limits, a clear refusal for unknown
         kinds, blocks or formats; on `dev` both formats side by side
+  - [ ] The world map of a YAML pack drawn ahead by the build (`world.json`), as for TypeScript
+        packs
   - [ ] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
         the shared texts of `common.ts` in the app's locales
   - [ ] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
@@ -294,6 +296,8 @@ release.
   - [ ] The exams: combination lock, greenhouse, weather
 - [ ] 21.12 Port: the app's Einführung T1/T2 in YAML, its cards as the app's book ("Bedienung")
       as stopgap topics, the clips recorded again (`npm run clips`)
+  - [ ] The pack build checks `app.` keys against the app's locales and `app:` links against its
+        book (until then they pass unchecked)
 - [ ] 21.13 The switch
   - [ ] The TypeScript format, the SDK's generator parts, the per-lesson tests and loading both
         formats removed
