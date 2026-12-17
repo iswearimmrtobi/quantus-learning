@@ -1,0 +1,252 @@
+import type { Random } from '@sdk/random';
+import { isNice } from '@sdk/values';
+import { scenariosOf, variantsOf, type Data } from '../format/lesson';
+import { looksLikeRange, parseRange, rangeValues } from '../format/ranges';
+import { evaluate, holds } from './expression';
+import { significant } from './format';
+import { fieldOf, fromData, number, word, type NumberValue, type Value } from './values';
+
+/**
+ * Drawing a sheet's values (spec/lesson.md § Variants, § Scenarios, § Values, § `nice` and
+ * `require`): the scenario drawn for the variant, then each value in order, all of them again
+ * until what `nice` lists has few digits and every `require` holds, at most 1000 times.
+ */
+
+/** How often the values are drawn at most before the sheet is an error card. */
+export const MAX_TRIES = 1000;
+
+const isMap = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** Why a sheet could not be drawn: it names the lesson, the variant and the scenario. */
+export class DrawError extends Error {
+  constructor(
+    readonly where: { file: string; variant: string; scenario?: string },
+    readonly why: string,
+  ) {
+    super(`${where.file}, variant ${where.variant}${where.scenario ? `, scenario ${where.scenario}` : ''}: ${why}`);
+  }
+}
+
+/** What a sheet is drawn from and what has been drawn so far. */
+export interface Drawn {
+  /** The lesson (or exam) as data. */
+  lesson: Data;
+  /** Its id: the namespace of its texts. */
+  id: string;
+  /** Its file in the pack, for messages. */
+  file: string;
+  variant: string;
+  /** The scenario drawn, with its data; none where the lesson has none. */
+  scenario?: { id: string; data: Data };
+  /** Every value by name: the variant's fields, `variant`, `scenario` and the values drawn. */
+  values: Record<string, Value>;
+  random: Random;
+  /** The pack's tables by id, the lesson's own among them. */
+  tables: Record<string, Data>;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Switches
+
+/**
+ * A field as written for this sheet: a switch (`{ by: asks, r: …, i: … }`, or a map by variant)
+ * resolved to its entry. A field whose own value is a map is a switch only with `by:`.
+ */
+export function chosen(field: unknown, drawn: Drawn, mapValued = false): unknown {
+  if (!isMap(field)) return field;
+  if ('by' in field && typeof field.by === 'string') {
+    const by = drawn.values[field.by];
+    const key = by?.kind === 'word' ? by.word : by?.kind === 'record' ? by.id : by?.kind === 'number' ? String(by.value) : undefined;
+    if (key !== undefined && key in field && key !== 'by') return chosen(field[key], drawn, mapValued);
+    if ('else' in field) return chosen(field.else, drawn, mapValued);
+    throw new Error(`a switch by ${field.by} has no entry for ${key ?? 'its value'}`);
+  }
+  if (mapValued) return field;
+  const variants = Object.keys(variantsOf(drawn.lesson));
+  const keys = Object.keys(field);
+  if (keys.length && keys.every((k) => variants.includes(k) || k === 'else')) return chosen(drawn.variant in field ? field[drawn.variant] : field.else, drawn, mapValued);
+  return field;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Names
+
+/** The value at a dotted name (`scenario.voltages`, `material.rho`), or undefined. */
+export function valueAt(drawn: Drawn, name: string): Value | undefined {
+  const [first, ...rest] = name.split('.');
+  return fieldOf(drawn.values[first], rest);
+}
+
+/** A scenario field as written in the YAML (a range stays a string), by its dotted name. */
+function rawAt(drawn: Drawn, name: string): unknown {
+  const [first, ...rest] = name.split('.');
+  if (first !== 'scenario' || !drawn.scenario) return undefined;
+  let node: unknown = drawn.scenario.data;
+  for (const step of rest) node = isMap(node) ? node[step] : undefined;
+  return node;
+}
+
+/** What a field naming a list or a range gives to pick from: the items as values. */
+function itemsOf(drawn: Drawn, source: unknown, what: string): Value[] {
+  if (Array.isArray(source)) return source.map((item) => (typeof item === 'string' && drawn.values[item] ? drawn.values[item] : fromData(item)));
+  if (typeof source === 'number') return [number(source)];
+  if (typeof source !== 'string') throw new Error(`${what}: no list or range`);
+  if (looksLikeRange(source)) return rangeValues(parseRange(source)).map((x) => number(x));
+  const raw = rawAt(drawn, source);
+  if (typeof raw === 'string' && looksLikeRange(raw)) return rangeValues(parseRange(raw)).map((x) => number(x));
+  const value = valueAt(drawn, source);
+  if (!value) throw new Error(`${what}: no value ${source}`);
+  if (value.kind === 'list') return value.items;
+  if (value.kind === 'word' && looksLikeRange(value.word)) return rangeValues(parseRange(value.word)).map((x) => number(x));
+  return [value];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Values
+
+/** A value's options: unit, how the unit is shown, symbol, digits. */
+function withOptions(value: Value, spec: Data): Value {
+  if (value.kind === 'number') {
+    let v: NumberValue = value;
+    if (typeof spec.digits === 'number') {
+      const rounded = significant(v.value, spec.digits);
+      v = { ...v, value: rounded, exact: String(rounded), digits: spec.digits };
+    }
+    if (v.exact === undefined && Number.isFinite(v.value)) v = { ...v, exact: String(v.value) };
+    return {
+      ...v,
+      ...(typeof spec.unit === 'string' ? { unit: spec.unit } : {}),
+      ...(typeof spec['unit-tex'] === 'string' ? { unitTex: spec['unit-tex'] } : {}),
+      ...(typeof spec.symbol === 'string' ? { symbol: spec.symbol } : {}),
+    };
+  }
+  if (value.kind === 'list')
+    return {
+      ...value,
+      items: value.items.map((item) => withOptions(item, { ...spec, symbol: undefined })),
+      ...(typeof spec.unit === 'string' ? { unit: spec.unit } : {}),
+      ...(typeof spec.symbol === 'string' ? { symbol: spec.symbol } : {}),
+    };
+  return value;
+}
+
+/** One form of value: what it gives, from its spec and what is drawn so far. */
+export type ValueForm = (spec: Data, drawn: Drawn, name: string) => Value;
+
+/** The forms of a value by their key (`pick`, `draw`, `is` …); the blocks of later steps add theirs. */
+export const VALUE_FORMS: Record<string, ValueForm> = {
+  pick: (spec, drawn, name) => drawn.random.pick(itemsOf(drawn, chosen(spec.pick, drawn), name)),
+  draw: (spec, drawn, name) => drawn.random.pick(itemsOf(drawn, chosen(spec.draw, drawn), name)),
+  is: (spec, drawn) => evaluate(chosen(spec.is, drawn) as string | number, drawn.values),
+};
+
+/** One value drawn from its spec. */
+export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
+  const resolved = chosen(spec, drawn, true);
+  if (!isMap(resolved)) return withOptions(evaluate(resolved as string | number, drawn.values), {});
+  const form = Object.keys(VALUE_FORMS).find((key) => key in resolved);
+  if (!form) throw new Error(`the value ${name}: no form this app knows (${Object.keys(resolved).join(', ')})`);
+  return withOptions(VALUE_FORMS[form](resolved, drawn, name), resolved);
+}
+
+/** The values of a lesson in order, a scenario's own in place of the lesson's of the same name, its others first. */
+function valueSpecs(lesson: Data, scenario?: Data): [string, unknown][] {
+  const own = isMap(lesson.values) ? Object.entries(lesson.values) : [];
+  const theirs = scenario && isMap(scenario.values) ? scenario.values : {};
+  const names = new Set(own.map(([name]) => name));
+  return [...Object.entries(theirs).filter(([name]) => !names.has(name)), ...own.map(([name, spec]): [string, unknown] => [name, name in theirs ? theirs[name] : spec])];
+}
+
+/** Fields of a scenario that are no data of it. */
+const SCENARIO_KEYS = ['values', 'circuit', 'require', 'nice', 'variants'];
+
+/** A variant's field as a value: a number, a word (also the name of a value), a list. */
+const variantField = (x: unknown): Value => fromData(x);
+
+/** The scenario as a value: its id, its fields (ranges as words), flags it leaves out false. */
+function scenarioValue(namespace: string, id: string, data: Data, flags: string[]): Value {
+  const fields: Record<string, Value> = {};
+  for (const [key, field] of Object.entries(data)) {
+    if (SCENARIO_KEYS.includes(key)) continue;
+    // An item list: its items' names are texts of the scenario.
+    if (Array.isArray(field) && field.every((item) => isMap(item) && typeof item.id === 'string'))
+      fields[key] = { kind: 'list', items: field.map((item) => fromData(item, `${namespace}.scenario.${id}.${key}.${(item as Data).id as string}`)) };
+    else fields[key] = fromData(field);
+  }
+  for (const flag of flags) fields[flag] ??= number(0);
+  // `names` makes the scenario's id the word it stands for in expressions too.
+  return { kind: 'record', id, fields };
+}
+
+/** The scenarios a sheet of `variant` may draw: those whose `variants` include it. */
+export function scenariosFor(lesson: Data, variant: string): [string, Data][] {
+  return Object.entries(scenariosOf(lesson)).filter(([, data]) => !Array.isArray(data?.variants) || (data.variants as string[]).includes(variant));
+}
+
+/** The flags of a lesson's scenarios: fields one of them sets to true or false. */
+const flagsOf = (lesson: Data) => [...new Set(Object.values(scenariosOf(lesson)).flatMap((s) => Object.entries(s ?? {}).filter(([, v]) => typeof v === 'boolean').map(([k]) => k)))];
+
+/** A list of what must hold, or a switch of lists, for this sheet. */
+const listFor = (field: unknown, drawn: Drawn): unknown[] => {
+  const list = chosen(field, drawn);
+  return Array.isArray(list) ? list : list === undefined ? [] : [list];
+};
+
+/** The names `nice` lists with their digits, the lesson's and the scenario's. */
+function niceOf(drawn: Drawn): [string, number][] {
+  const entries = [...listFor(drawn.lesson.nice, drawn), ...listFor(drawn.scenario?.data.nice, drawn)];
+  return entries.flatMap((entry): [string, number][] => (typeof entry === 'string' ? [[entry, 3]] : isMap(entry) ? Object.entries(entry).map(([k, d]) => [k, Number(d)]) : []));
+}
+
+/** Whether a value has at most `digits` significant digits; a list's items each. */
+const niceValue = (value: Value | undefined, digits: number): boolean =>
+  !value ? true : value.kind === 'number' ? isNice(value.value, digits) : value.kind === 'list' ? value.items.every((item) => niceValue(item, digits)) : true;
+
+/**
+ * The scenario for `variant` and the values of a sheet: drawn again until `nice` and `require`
+ * hold. Throws a `DrawError` after `MAX_TRIES` draws, or where a value cannot be drawn.
+ */
+export function drawValues(lesson: Data, id: string, file: string, variant: string, random: Random, tables: Record<string, Data> = {}): Drawn {
+  const variants = variantsOf(lesson);
+  if (!(variant in variants)) throw new DrawError({ file, variant }, `no variant ${variant}`);
+  const scenarios = scenariosFor(lesson, variant);
+  if (Object.keys(scenariosOf(lesson)).length && !scenarios.length) throw new DrawError({ file, variant }, 'no scenario is drawn in this variant');
+  const [scenarioId, scenarioData] = scenarios.length ? random.pick(scenarios) : [undefined, undefined];
+  const scenario = scenarioId !== undefined ? { id: scenarioId, data: scenarioData ?? {} } : undefined;
+  const where = { file, variant, ...(scenario ? { scenario: scenario.id } : {}) };
+
+  const fixed: Record<string, Value> = { variant: word(variant) };
+  for (const [key, field] of Object.entries(variants[variant] ?? {})) fixed[key] = variantField(field);
+  if (scenario) fixed.scenario = scenarioValue(id, scenario.id, scenario.data, flagsOf(lesson));
+  const lessonTables = isMap(lesson.tables) ? (lesson.tables as Record<string, Data>) : {};
+  const allTables = { ...tables, ...lessonTables };
+
+  const specs = valueSpecs(lesson, scenario?.data);
+  let failed = '';
+  for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
+    const drawn: Drawn = { lesson, id, file, variant, scenario, values: { ...fixed }, random, tables: allTables };
+    try {
+      for (const [name, spec] of specs) drawn.values[name] = drawValue(spec, drawn, name);
+    } catch (error) {
+      throw new DrawError(where, error instanceof Error ? error.message : String(error));
+    }
+    const notNice = niceOf(drawn).filter(([name, digits]) => !niceValue(drawn.values[name], digits));
+    if (notNice.length) {
+      failed = `not nice: ${notNice.map(([name]) => name).join(', ')}`;
+      continue;
+    }
+    const requires = [...listFor(lesson.require, drawn), ...listFor(scenario?.data.require, drawn)];
+    let unmet: unknown;
+    try {
+      unmet = requires.find((condition) => !holds(condition as string, drawn.values));
+    } catch (error) {
+      throw new DrawError(where, error instanceof Error ? error.message : String(error));
+    }
+    if (unmet !== undefined) {
+      failed = `require ${String(unmet)} not met`;
+      continue;
+    }
+    return drawn;
+  }
+  throw new DrawError(where, `no draw of ${MAX_TRIES} met what it must (${failed})`);
+}

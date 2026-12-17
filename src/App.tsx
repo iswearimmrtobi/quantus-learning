@@ -88,6 +88,34 @@ function EngineWaiting() {
   );
 }
 
+/** What `make` makes, or why it could not: a sheet that cannot be drawn is shown as an error card. */
+function tried<T>(make: () => T): { made?: T; error?: string } {
+  try {
+    return { made: make() };
+  } catch (error) {
+    console.error(error);
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
+/** The error card of a sheet that cannot be drawn: why, with its seed, and a new task to try. */
+function DrawFailure({ message, seed, onNew }: { message: string; seed: string; onNew(): void }) {
+  const t = useLearnT();
+  return (
+    <div className="learn-loading learn-engine-failed learn-undrawn" role="alert">
+      <p>
+        <strong>{t('sheet.undrawn')}</strong>
+      </p>
+      <p>
+        <code>{t('sheet.undrawn.why', { seed, message })}</code>
+      </p>
+      <button className="learn-primary" onClick={onNew}>
+        {t('sheet.undrawn.new')}
+      </button>
+    </div>
+  );
+}
+
 /** The mode on, as a pill in the top bar: on a phone only its letter. */
 function ModePill({ mode, onClick }: { mode: 'teacher' | 'debug'; onClick(): void }) {
   const t = useLearnT();
@@ -151,10 +179,14 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   }, [generator, examGenerator, task, replace, progress, subject]);
   const chosen = route.kind === 'lesson' && generator?.given.some((v) => v.id === route.given) ? route.given! : null;
   /** The worksheet drawn from the seed, in the variant chosen, or else one drawn from it too. */
-  const drawn = useMemo(() => (generator && seed ? sheetOf(generator, seed, chosen ?? undefined) : undefined), [generator, seed, chosen]);
+  // A lesson of the format 2 is drawn by the engine, so only once it is loaded; one that cannot be drawn is an error card.
+  const attempt = useMemo(() => (generator && seed && ready ? tried(() => sheetOf(generator, seed, chosen ?? undefined)) : undefined), [generator, seed, chosen, ready]);
+  const drawn = attempt?.made;
   const worksheet = drawn?.worksheet;
   /** The exam drawn from the seed. */
-  const exam = useMemo(() => (examGenerator && seed ? makeExam(examGenerator, seed) : undefined), [examGenerator, seed]);
+  const examAttempt = useMemo(() => (examGenerator && seed && ready ? tried(() => makeExam(examGenerator, seed)) : undefined), [examGenerator, seed, ready]);
+  const exam = examAttempt?.made;
+  const undrawn = attempt?.error ?? examAttempt?.error;
   // A link that fixes the level brings its aids, not the learner's own.
   const fixed: { level?: Level; aids?: Aids } = task ?? {};
   // A lesson of the Einführung has its own level; a link that fixes one still wins.
@@ -200,6 +232,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <HomePage subjects={subjects} game={settings.game} debug={settings.debug} />
             ) : route.kind === 'teacher' ? (
               <TeacherPage tab={route.tab} subjects={subjects} level={settings.level} debug={settings.debug} />
+            ) : undrawn && seed && (route.kind === 'lesson' || route.kind === 'exam') ? (
+              <DrawFailure message={undrawn} seed={seed} onNew={() => go({ ...route, seed: newSeed() })} />
             ) : route.kind === 'exam' && examGenerator ? (
               exam && ready ? (
                 <ExamView

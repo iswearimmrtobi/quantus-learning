@@ -158,7 +158,7 @@ release.
         packs
   - [x] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
         the shared texts of `common.ts` in the app's locales
-  - [ ] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
+  - [x] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
         capped at 1000 tries, then an error card, which the generic test (`src/test/packs.test.ts`)
         fails on
   - [ ] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
