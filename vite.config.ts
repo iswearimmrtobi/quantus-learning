@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
+import { worldCode } from './scripts/world-code.mjs';
 
 const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
@@ -11,6 +12,8 @@ const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const quantusVersion = /^version\s*=\s*"([^"]+)"/m.exec(readFileSync(here('./quantus/Cargo.toml'), 'utf8'))?.[1] ?? '';
 /** This app's own version (package.json), for the footer. */
 const learningVersion: string = JSON.parse(readFileSync(here('./package.json'), 'utf8')).version;
+/** The code worlds are drawn with: a pack's baked world (world.json) is used only if drawn by the same. */
+const worldCodeHash = worldCode(here('.'));
 
 /** The fonts are served with the site, so their licences (SIL OFL) are too. */
 const fontLicences = (): Plugin => ({
@@ -64,14 +67,33 @@ const mathliveFonts = (): Plugin => {
   };
 };
 
+/**
+ * Quantus's `api.ts` calls `invoke` only inside its desktop shell and the engine server over HTTP
+ * otherwise (its web dev mode). Here every call goes to `invoke`, which is the WebAssembly engine;
+ * `shell.ts` still sees no shell, so the desktop-only plugins stay uncalled.
+ */
+const engineInBrowser = (): Plugin => {
+  const api = here('./quantus/desktop/src/api.ts');
+  const shellCheck = "const inShell = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;";
+  return {
+    name: 'engine-in-browser',
+    enforce: 'pre',
+    transform(code, id) {
+      if (id.split('?')[0] !== api) return;
+      if (!code.includes(shellCheck)) throw new Error(`quantus/desktop/src/api.ts no longer has the line this build rewrites:\n  ${shellCheck}`);
+      return code.replace(shellCheck, 'const inShell = true;');
+    },
+  };
+};
+
 // The Quantus frontend is used from the submodule as it is: its calls to Tauri go to the engine
 // compiled to WebAssembly instead (src/engine), and the desktop-only plugins are never called.
 export default defineConfig({
   // Relative to the page, so one build works at any path: the root of learn.tobifrosch.dev, a
   // folder of another server, a container. The routes are in the hash, so the page never moves.
   base: './',
-  plugins: [react(), fontLicences(), thirdPartyLicenses(), mathliveFonts()],
-  define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion) },
+  plugins: [engineInBrowser(), react(), fontLicences(), thirdPartyLicenses(), mathliveFonts()],
+  define: { __QUANTUS_VERSION__: JSON.stringify(quantusVersion), __LEARNING_VERSION__: JSON.stringify(learningVersion), __WORLD_CODE__: JSON.stringify(worldCodeHash) },
   resolve: {
     alias: {
       '@quantus': here('./quantus/desktop/src'),

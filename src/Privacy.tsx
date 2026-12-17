@@ -65,6 +65,7 @@ export function Privacy({ site = {}, onClose }: { site?: Site; onClose(): void }
       <section>
         <h3>{t('privacy.browser.title')}</h3>
         <p>{t('privacy.browser')}</p>
+        <p>{t('privacy.protocol')}</p>
       </section>
       <div className="learn-dialog-actions">
         <button ref={button} className="learn-primary" onClick={onClose}>

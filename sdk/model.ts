@@ -1,6 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { Frame } from '@quantus/schematic/frames';
-import type { Check, DrawnCircuit, Named, Plot } from '@sdk/checks';
+import type { Check, DrawnCircuit, LogicFunction, Named, Plot } from '@sdk/checks';
 import type { Random } from '@sdk/random';
 import type { Device, Level, Spotlight } from '@sdk/subject';
 import type { Language, Localized } from '@sdk/text';
@@ -20,6 +20,8 @@ export interface Worksheet {
   scenario: Localized;
   /** What the task is drawn as beside the task card; a sheet without one has only the task card. */
   figure?: Figure;
+  /** A logic function shown instead of a circuit (the digital pack): a gate circuit, a table or a KV map. */
+  logic?: LogicFigure;
   parts: Part[];
   /** Weiterdenken: variations after the parts. */
   further: Station[];
@@ -38,6 +40,23 @@ export interface Worksheet {
 
 /** The figures a worksheet may have. */
 export type Figure = CircuitFigure;
+
+/** The worksheet's logic figure, or null if it has none. */
+export const logicFigureOf = (worksheet: Worksheet): LogicFigure | null => worksheet.logic ?? null;
+
+/**
+ * A logic function shown (src/figures/logic): as a gate circuit drawn from `expression` with its
+ * switches to try, as its truth table or as its KV map. Read only: the stations ask about it.
+ */
+export interface LogicFigure {
+  kind: 'logic';
+  show: 'circuit' | 'table' | 'kmap';
+  /** The function: its inputs, most significant first, and its values for the table and the map. */
+  function: LogicFunction;
+  /** The circuit's expression, drawn gate by gate as it is written. */
+  expression?: string;
+  caption: Localized;
+}
 
 /** The worksheet's circuit figure, or null if it has none. */
 export const circuitOf = (worksheet: Worksheet): CircuitFigure | null => (worksheet.figure?.kind === 'circuit' ? worksheet.figure : null);
@@ -158,8 +177,17 @@ export type StationKind =
   | 'A21'
   | 'A22'
   | 'A23'
+  | 'A25'
+  | 'A26'
   | 'A27'
-  | 'A28';
+  | 'A28'
+  | 'A29'
+  | 'A30'
+  | 'A31'
+  | 'A32'
+  | 'A33'
+  | 'A34'
+  | 'A35';
 
 export type * from '@sdk/checks';
 
@@ -194,6 +222,39 @@ export interface Hint {
   card?: string;
 }
 
+/**
+ * One line of a Lösungsweg ("Show working"). A line worked out (`formula`) is calculated by the
+ * engine, the symbolic form first, then the values put in, then the result: the result becomes the
+ * value of `quantity` in the lines after it. A line written (`line`) is shown as it is, as a step
+ * of rearranging. `\sym{key}` in either is the quantity's name as the sheet has it.
+ */
+export type WorkingStep =
+  | {
+      /** What the line works out, above it. */
+      note?: Localized;
+      /** The quantity it works out, by key: `\sym{key}` in later lines takes its result. */
+      quantity: string;
+      /** The right side of its equation, LaTeX, its quantities as `\sym{key}`. */
+      formula: string;
+      /** The values put in, by key, LaTeX with units; the results of earlier lines need none. */
+      values?: Record<string, string>;
+      /** The names of quantities the sheet does not name, LaTeX (per language where it is a word) by key; else the key is the name. */
+      names?: Record<string, string | Localized>;
+      /** The unit the result is written in, as the station asks (`kWh`, `MJ`, `km/h`); a plain number is taken as in it; `%` for a plain ratio in percent, `€` for a plain number in euros. */
+      unit?: string;
+      line?: never;
+    }
+  | {
+      note?: Localized;
+      /** An equation as written, LaTeX, its quantities as `\sym{key}`. */
+      line: string;
+      names?: Record<string, string | Localized>;
+      unit?: never;
+      quantity?: never;
+      formula?: never;
+      values?: never;
+    };
+
 /** One interaction of a worksheet, as a card with its number, title, question and check. */
 export interface Station {
   /** Unique in the worksheet; locks and the Protokoll refer to it. */
@@ -206,6 +267,8 @@ export interface Station {
   hints: [Hint, Hint, Hint];
   /** How the solution is reached; the value itself comes from the engine. */
   solution: Localized;
+  /** The Lösungsweg, line by line, shown on "Show working" once the station is solved or its solution seen. */
+  working?: WorkingStep[];
   /** Info cards the question links. */
   cards?: string[];
   /** The stations it builds on, by id: it is locked until they are done. */
@@ -242,4 +305,17 @@ export interface InfoCard {
   /** A formula shown on its own line, LaTeX. */
   formula?: string;
   figure?: { elements: EditorElement[]; frames?: Frame[] };
+  /** What the formula's symbols stand for: the symbol in LaTeX, its name and its unit (LaTeX). */
+  symbols?: CardSymbol[];
+  /** Further paragraphs: a derivation, typical values, pitfalls; in the Formelsammlung, folded on a sheet. */
+  more?: Localized[];
+  /** One worked example. */
+  example?: Localized;
+}
+
+/** A row of an info card's legend, e.g. `U`, "Spannung", `\mathrm{V}`. */
+export interface CardSymbol {
+  symbol: string;
+  name: Localized;
+  unit?: string;
 }

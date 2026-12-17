@@ -13,6 +13,8 @@ import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
 import type { Answer, InfoCard, Verdict } from './worksheet/model';
 import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 import { ClipPlayer } from './ClipPlayer';
+import { WorkingDialog } from './WorkingDialog';
+import { hasWorking } from './worksheet/worked';
 
 interface Props {
   slot: Slot;
@@ -43,6 +45,7 @@ interface Props {
   /** In an exam's exam mode: the points it earned, shown instead of the badge. */
   points?: number;
   /** Test tools (dev server only): solve it, solve every station up to it, enter a wrong value. */
+  /** Teacher mode: solve the station, or all up to it; in debug mode also enter a wrong value. */
   test?: { onSolve(): void; onSolveUpTo(): void; onWrong?(): void };
   /** Open with its question and inputs, or closed to its heading line; the switch for it. */
   open: boolean;
@@ -123,6 +126,8 @@ export function feedback(verdict: Verdict, t: (key: LearnKey, values?: Record<st
     }
     case 'lines':
       return verdict.problems.map((p) => t(`lines.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
+    case 'logic':
+      return t(`logic.${verdict.key}` as LearnKey, verdict.values);
     case 'marks':
       return verdict.problems.map((p) => t(`marks.${p.key}${p.n === 1 ? '.one' : ''}` as LearnKey, { n: String(p.n ?? '') })).join(' ');
     default:
@@ -148,6 +153,8 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
   }, [open]);
   const [answer, setAnswer] = useState<Answer>(station ? answerFor(station.check, state.draft ?? state.answer) : '');
   const [shown, setShown] = useState<Verdict | null>(state.verdict);
+  /** "Show working" is open. */
+  const [showingWorking, setShowingWorking] = useState(false);
   /** The value the solution names, worked out once it is shown. */
   const [value, setValue] = useState<string | null>(null);
   useEffect(() => {
@@ -272,7 +279,7 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
           working={working}
           editor={editor}
         />
-        <button type="submit" disabled={locked || done}>
+        <button type="submit" className="learn-primary" disabled={locked || done}>
           {t('check')}
         </button>
       </form>
@@ -307,7 +314,13 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
               {state.solutionShown ? t('solution.shown') : solutionOffered(state) ? t('solution.show') : t('solution.later')}
             </button>
             <ClipPlayer clips={clipsOf(station)} language={language} />
+            {hasWorking(station) && (status === 'solved' || status === 'shown') && (
+              <button type="button" onClick={() => setShowingWorking(true)}>
+                {t('worked.show')}
+              </button>
+            )}
           </div>
+          {showingWorking && <WorkingDialog station={station} language={language} onClose={() => setShowingWorking(false)} />}
           {(state.hints > 0 || state.solutionShown) && (
             <ul className="learn-hints">
               {station.hints.slice(0, state.hints).map((hint, index) => (
@@ -332,12 +345,13 @@ export function StationCard({ slot, status, waitingFor, state, context, onChecke
         </>
       )}
       {test && (
-        <div className="learn-row learn-test">
-          <span>Test</span>
-          <button type="button" onClick={test.onSolve}>Solve</button>
-          <button type="button" onClick={test.onSolveUpTo}>Solve up to here</button>
+        <div className="learn-row learn-tools">
+          <span>{t('tools')}</span>
+          <button type="button" onClick={test.onSolve}>{t('tools.solve')}</button>
+          <button type="button" onClick={test.onSolveUpTo}>{t('tools.solveUpTo')}</button>
+          {/* Debug mode only. */}
           {test.onWrong && (
-            <button type="button" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
+            <button type="button" className="learn-test" title="Enters 1.2 × the right value, for a later exam part to carry" onClick={test.onWrong}>
               Wrong value
             </button>
           )}

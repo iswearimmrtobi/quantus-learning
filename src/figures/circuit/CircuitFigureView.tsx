@@ -84,6 +84,7 @@ export function CircuitFigureView({ state, caption, aids, language, onDraw, onCa
             learner={apart ? undefined : marks.learner}
             drawing={apart ? undefined : marks.drawn}
             wrong={marks.wrong}
+            advice={apart ? undefined : marks.advice}
             taps={apart ? undefined : marks.taps}
             draw={!apart && marks.tool ? { tool: marks.tool, onStroke: marks.onStroke } : undefined}
             frames={trying ? view.frames.map((f) => ({ ...f, members: f.members.filter((id) => trying.some((e) => e.id === id)) })) : view.frames}

@@ -1,14 +1,42 @@
 // Builds every content pack (content/<subject>/) into <out>/<subject>/pack.js, one ES module with
-// the SDK and the Quantus helpers it uses bundled in, and its manifest.json; then <out>/../config.json
-// listing them, unless told not to.
+// the SDK and the Quantus helpers it uses bundled in, its world map drawn ahead (world.json) and its
+// manifest.json; then <out>/../config.json listing them, unless told not to.
 //
 //   node scripts/build-packs.mjs [--content content] [--out dist/packs] [--no-config]
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { BAKE_ENTRY, worldAliases, worldCode } from './world-code.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+let baker = null;
+
+/** The app's world code (src/world/bake.ts), bundled once, to draw a subject's world with. */
+function worldBaker() {
+  baker ??= (async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'bake-'));
+    try {
+      const file = join(dir, 'bake.mjs');
+      await build({
+        entryPoints: [join(root, BAKE_ENTRY)],
+        bundle: true,
+        format: 'esm',
+        platform: 'neutral',
+        outfile: file,
+        logLevel: 'warning',
+        alias: worldAliases(root),
+        define: { __WORLD_CODE__: JSON.stringify(worldCode(root)) },
+      });
+      return await import(pathToFileURL(file).href);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  })();
+  return baker;
+}
 
 /** The packs in `content`: its folders with a `subject.ts`. */
 export const packsIn = (content) =>
@@ -58,7 +86,16 @@ export async function buildPack(content, id, out) {
     const pack = await import(`${pathToFileURL(file).href}?${Date.now()}`);
     const subject = pack.default;
     if (subject?.id !== id) throw new Error(`${id}/subject.ts must export the subject "${id}" by default, not "${subject?.id}"`);
-    const manifest = { subject: subject.id, title: subject.title, version: subject.version, format: pack.format, ...(subject.debugOnly ? { debugOnly: true } : {}) };
+    // The world map, laid out here once rather than on every learner's page.
+    writeFileSync(join(dir, 'world.json'), JSON.stringify((await worldBaker()).bakeWorld(subject)));
+    const manifest = {
+      subject: subject.id,
+      title: subject.title,
+      version: subject.version,
+      format: pack.format,
+      world: 'world.json',
+      ...(subject.debugOnly ? { debugOnly: true } : {}),
+    };
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     return manifest;
   } catch (error) {

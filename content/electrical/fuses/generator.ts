@@ -1,6 +1,6 @@
 import { loop, parallel, part, series } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import { amperes, drawUntil, engine, ohms, significant, stepped, volts, watts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
@@ -59,7 +59,7 @@ export function drawDevices(random: Random, scenario: Scenario, given: string): 
 
 const resistanceOf = (p: number) => `\\frac{${MAINS * MAINS}}{${p}}\\Omega`;
 
-const FUSE_CARD: InfoCard = {
+export const FUSE_CARD: InfoCard = {
   id: 'fuse',
   title: { en: 'Fuse and breaker', de: 'Sicherung und Leitungsschutzschalter' },
   body: [
@@ -79,7 +79,7 @@ const FUSE_CARD: InfoCard = {
   formula: 'I_B \\le I_n \\le I_Z \\qquad I_k = \\frac{U}{R_S}',
 };
 
-const RCD_CARD: InfoCard = {
+export const RCD_CARD: InfoCard = {
   id: 'rcd',
   title: { en: 'Residual current device (RCD)', de: 'Fehlerstromschutzschalter (FI, RCD)' },
   body: [
@@ -148,6 +148,13 @@ export function makeFuses(random: Random, given: string, scenario: Scenario): Sh
     de: ` ${given === 'currents' ? 'Eine Stromzange zeigt' : 'Es laufen'}: ${list('de')}, an $230\\,\\mathrm{V}$.${extra.de}`,
   };
 
+  // The working: each device's power or current under its number, as Gegeben names them.
+  const names = { U: 'U', I: 'I', RS: 'R_S', Ik: 'I_k', IK: 'I_K', RK: 'R_K', ...Object.fromEntries(d.devices.flatMap((x) => [[`I${x.symbol.slice(2)}`, `I_${x.symbol.slice(2)}`], [`P${x.symbol.slice(2)}`, `P_${x.symbol.slice(2)}`]])) };
+  const mains = volts(MAINS);
+  const totalWorking =
+    given === 'currents'
+      ? worked('I', d.devices.map((x) => `\\sym{I${x.symbol.slice(2)}}`).join(' + '), Object.fromEntries(d.devices.map((x) => [`I${x.symbol.slice(2)}`, amperes(x.i)])), { names })
+      : worked('I', `\\frac{${d.devices.map((x) => `\\sym{P${x.symbol.slice(2)}}`).join(' + ')}}{\\sym{U}}`, { U: mains, ...Object.fromEntries(d.devices.map((x) => [`P${x.symbol.slice(2)}`, watts(x.p)])) }, { names });
   const total = valueStation({
     id: 'total',
     title: { en: 'Current through the breaker', de: 'Strom durch den Schalter' },
@@ -159,6 +166,7 @@ export function makeFuses(random: Random, given: string, scenario: Scenario): Sh
       { text: { en: 'In the line every device’s current flows through: it sees their sum.', de: 'In der Leitung, durch die der Strom jedes Geräts fließt: Er sieht ihre Summe.' }, card: 'parallel' },
       given === 'currents' ? both('$I = I_1 + I_2 + \\dots$') : both('$I = \\frac{P_1 + P_2 + \\dots}{U}$'),
     ],
+    working: [totalWorking],
   });
 
   const stations: Station[] = [];
@@ -238,6 +246,7 @@ export function makeFuses(random: Random, given: string, scenario: Scenario): Sh
             { text: { en: 'Only the wiring, $R_S$.', de: 'Nur die Leitungen, $R_S$.' }, card: 'fuse' },
             both('$I_k = \\frac{U}{R_S}$'),
           ],
+          working: [worked('Ik', '\\frac{\\sym{U}}{\\sym{RS}}', { U: mains, RS: ohms(d.rs) }, { names })],
         }),
         {
           id: 'instant',
@@ -279,6 +288,7 @@ export function makeFuses(random: Random, given: string, scenario: Scenario): Sh
             both('$I_K \\approx \\frac{230\\,\\mathrm{V}}{1\\,\\mathrm{k\\Omega}}$'),
           ],
           solution: { en: 'About $0.2\\,\\mathrm{A}$: several times what is life-threatening.', de: 'Etwa $0{,}2\\,\\mathrm{A}$: ein Vielfaches dessen, was lebensgefährlich ist.' },
+          working: [worked('IK', '\\frac{\\sym{U}}{\\sym{RK}}', { U: mains, RK: ohms(BODY_OHMS) }, { names })],
         }),
         {
           id: 'what',

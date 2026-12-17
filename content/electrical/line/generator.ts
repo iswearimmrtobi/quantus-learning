@@ -1,12 +1,12 @@
 import { HALF, type EditorElement } from '@quantus/circuit/model';
 import { loop, part, series } from '@sdk/circuit';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import type { Random } from '@sdk/random';
 import { drawn, label } from '@sdk/scenarios';
 import { drawUntil, engine, num, ohms, significant, volts, watts } from '@sdk/values';
 import { both, capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
+import type { ChoiceOption, InfoCard, Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { CROSS_SECTIONS, componentStation } from '../components';
@@ -185,7 +185,7 @@ function cableText(d: Drawn, given: string, language: Language): string {
     : `Das Kabel ist $l = ${length}$ lang und hat zwei Adern aus ${metal}, je $A = ${area}$.${warm}`;
 }
 
-const LINE_CARD: InfoCard = {
+export const LINE_CARD: InfoCard = {
   id: 'line',
   title: { en: 'Line resistance', de: 'Leitungswiderstand' },
   body: [
@@ -203,9 +203,19 @@ const LINE_CARD: InfoCard = {
     },
   ],
   formula: 'R = \\frac{\\rho \\cdot l}{A} \\qquad \\Delta U = 2 R \\cdot I \\qquad U_L = U - \\Delta U',
+  symbols: [
+    { symbol: '\\rho', name: { en: 'specific resistance', de: 'spezifischer Widerstand' }, unit: '\\Omega\\,\\mathrm{mm^2}/\\mathrm{m}' },
+    { symbol: 'l', name: { en: 'length of the cable', de: 'Länge der Leitung' }, unit: '\\mathrm{m}' },
+    { symbol: 'A', name: { en: 'cross-section', de: 'Querschnitt' }, unit: '\\mathrm{mm^2}' },
+    { symbol: '\\Delta U', name: { en: 'voltage drop', de: 'Spannungsfall' }, unit: '\\mathrm{V}' },
+  ],
+  example: {
+    en: '$20\\,\\mathrm{m}$ of copper cable with $1.5\\,\\mathrm{mm^2}$ carrying $10\\,\\mathrm{A}$: a core has $R = \\frac{0.0172 \\cdot 20}{1.5}\\,\\Omega \\approx 0.229\\,\\Omega$, so $\\Delta U = 2 \\cdot 0.229\\,\\Omega \\cdot 10\\,\\mathrm{A} \\approx 4.6\\,\\mathrm{V}$.',
+    de: '$20\\,\\mathrm{m}$ Kupferleitung mit $1{,}5\\,\\mathrm{mm^2}$ und $10\\,\\mathrm{A}$: Eine Ader hat $R = \\frac{0{,}0172 \\cdot 20}{1{,}5}\\,\\Omega \\approx 0{,}229\\,\\Omega$, also $\\Delta U = 2 \\cdot 0{,}229\\,\\Omega \\cdot 10\\,\\mathrm{A} \\approx 4{,}6\\,\\mathrm{V}$.',
+  },
 };
 
-const TEMPERATURE_CARD: InfoCard = {
+export const TEMPERATURE_CARD: InfoCard = {
   id: 'temperature',
   title: { en: 'Temperature coefficient', de: 'Temperaturkoeffizient' },
   body: [
@@ -292,6 +302,59 @@ export function makeLine(random: Random, given: string, scenario: Scenario): She
  * `from`: the letter of the exam's part the battery's inner resistance $R_i$ was worked out in,
  * where `d` has one.
  */
+/**
+ * The working of the cable's stations: a core's resistance (or as measured), the load's from its
+ * rating, the current through the loop, the drop and what is left at the load; the length from a
+ * core measured; a core at −10 °C; the cable twice as long; the longest that keeps 97 %.
+ */
+export function lineWorking(d: Drawn, measured: boolean) {
+  const names = {
+    U: d.ri ? 'U_q' : 'U',
+    UN: 'U_N',
+    P: 'P',
+    l: 'l',
+    A: 'A',
+    rho: '\\rho',
+    rho20: '\\rho_{20}',
+    alpha: '\\alpha',
+    dT: '\\Delta T',
+    Rc: 'R_{\\mathrm{Ltg}}',
+    R20: 'R_{20}',
+    Rcold: 'R_{-10}',
+    RL: 'R_L',
+    Ri: 'R_i',
+    I: 'I',
+    dU: '\\Delta U',
+    UL: 'U_L',
+    ULn: "U_L'",
+    lmax: 'l_{\\mathrm{max}}',
+  };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const area = `${d.area}\\,\\mathrm{mm^2}`;
+  const perMetre = (rho: number) => `${rho}\\,\\Omega\\cdot\\mathrm{mm^2}/\\mathrm{m}`;
+  const rated = d.rated ? 'UN' : 'U';
+  const core: WorkingStep[] = measured ? [] : [line('Rc', '\\frac{\\sym{rho} \\cdot \\sym{l}}{\\sym{A}}', { rho: perMetre(d.rho), l: `${d.length}\\,\\mathrm{m}`, A: area })];
+  const rc = measured ? { Rc: ohms(d.core) } : {};
+  const ri = d.ri ? { Ri: ohms(d.ri) } : {};
+  const inner = d.ri ? '\\sym{Ri} + ' : '';
+  const load = line('RL', `\\frac{\\sym{${rated}}^2}{\\sym{P}}`, { [rated]: volts(d.rated ?? d.u), P: watts(d.p) });
+  const current: WorkingStep[] = [...core, load, line('I', `\\frac{\\sym{U}}{${inner}2 \\cdot \\sym{Rc} + \\sym{RL}}`, { U: volts(d.u), ...rc, ...ri })];
+  const alpha = METALS[d.metal].alpha;
+  return {
+    core,
+    current,
+    drop: [...current, line('dU', '2 \\cdot \\sym{Rc} \\cdot \\sym{I}', rc)],
+    atLoad: [...current, line('UL', '\\sym{RL} \\cdot \\sym{I}')],
+    length: [line('l', '\\frac{\\sym{Rc} \\cdot \\sym{A}}{\\sym{rho20}}', { Rc: ohms(d.core), A: area, rho20: perMetre(METALS[d.metal].rho) })],
+    cold: [
+      line('R20', '\\frac{\\sym{rho20} \\cdot \\sym{l}}{\\sym{A}}', { rho20: perMetre(METALS[d.metal].rho), l: `${d.length}\\,\\mathrm{m}`, A: area }),
+      line('Rcold', '\\sym{R20} \\cdot (1 + \\sym{alpha} \\cdot \\sym{dT})', { alpha: `${alpha}\\,\\frac{1}{\\mathrm{K}}`, dT: '-30\\,\\mathrm{K}' }),
+    ],
+    longer: [...core, load, line('ULn', `\\sym{U} \\cdot \\frac{\\sym{RL}}{${inner}4 \\cdot \\sym{Rc} + \\sym{RL}}`, { U: volts(d.u), ...rc, ...ri })],
+    longest: [load, line('lmax', '\\frac{0.03}{0.97} \\cdot \\sym{RL} \\cdot \\frac{\\sym{A}}{2 \\cdot \\sym{rho}}', { A: area, rho: perMetre(rhoAt(d.metal, d.temp)) })],
+  };
+}
+
 export function lineSheet(random: Random, given: string, scenario: Scenario, d: Drawn, from?: string): Sheet {
   const circuit = lineCircuit(d, given);
   const say = writer({ u: volts(d.u), p: watts(d.p), n: volts(d.rated ?? d.u) });
@@ -305,6 +368,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
         (v) => `${capital(scenario.load.de.nominative)} ist für $${v.p}$ bei $${v.u}$ ausgelegt; die Versorgung liefert $U = ${v.u}$.`,
       );
   const measured = given === 'measured';
+  const working = lineWorking(d, measured);
   // With a real battery, its inner resistance takes its share too.
   const currentFormula = d.ri ? '$I = \\frac{U_q}{R_i + 2R + R_L}$' : '$I = \\frac{U}{2R + R_L}$';
   const loadFormula = d.ri ? 'U_L = U_q - (R_i + 2R) \\cdot I' : 'U_L = U - 2R \\cdot I';
@@ -326,6 +390,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { en: `$R = \\frac{\\rho \\cdot l}{A}$ with $\\rho = ${rhoText('en')}$`, de: `$R = \\frac{\\rho \\cdot l}{A}$ mit $\\rho = ${rhoText('de')}$` },
     ],
     solution: { en: '$R = \\frac{\\rho \\cdot l}{A}$, for one core of length $l$.', de: '$R = \\frac{\\rho \\cdot l}{A}$, für eine Ader der Länge $l$.' },
+    working: working.core,
   });
   const current = valueStation({
     id: 'current',
@@ -348,6 +413,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { text: both(currentFormula), card: 'ohm' },
     ],
     solution: both(currentFormula),
+    working: working.current,
   });
   /** The drop across the whole cable, both cores: as an exam part asks it. */
   const drop = valueStation({
@@ -362,6 +428,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { text: { en: 'Each core is a resistor $R$ with the current $I$ through it: $R \\cdot I$; there are two.', de: 'Jede Ader ist ein Widerstand $R$, durch den $I$ fließt: $R \\cdot I$; es sind zwei.' }, card: 'line' },
       both('$\\Delta U = 2R \\cdot I$'),
     ],
+    working: working.drop,
   });
   const atLoad = valueStation({
     id: 'load-voltage',
@@ -378,6 +445,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       both(`$${loadFormula}$, or $R_L \\cdot I$.`),
     ],
     solution: both(`$${loadFormula} = R_L \\cdot I$`),
+    working: working.atLoad,
   });
   const rho20 = METALS[d.metal].rho;
   const length = valueStation({
@@ -394,6 +462,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
       { en: 'Solved for $l$: $l = \\frac{R \\cdot A}{\\rho}$.', de: 'Nach $l$ umgestellt: $l = \\frac{R \\cdot A}{\\rho}$.' },
     ],
     solution: { en: '$l = \\frac{R \\cdot A}{\\rho}$', de: '$l = \\frac{R \\cdot A}{\\rho}$' },
+    working: working.length,
   });
 
   const coreRho = rhoAt(d.metal, d.temp);
@@ -453,6 +522,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
               { en: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$', de: '$R_{-10} = R_{20} \\cdot (1 + \\alpha \\cdot (-30\\,\\mathrm{K}))$' },
             ],
             solution: { en: 'About 12 % less than at 20 °C, and much less than on the hot roof.', de: 'Etwa 12 % weniger als bei 20 °C, und viel weniger als auf dem heißen Dach.' },
+            working: working.cold,
           })
         : valueStation({
             id: 'longer',
@@ -472,6 +542,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
               { en: 'Work the current out again, with $4R + R_L$.', de: 'Rechne den Strom neu, mit $4R + R_L$.' },
             ],
             solution: { en: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$', de: '$U_L = U \\cdot \\frac{R_L}{4R + R_L}$' },
+            working: working.longer,
           }),
     ],
     cards: [LINE_CARD, TEMPERATURE_CARD, SERIES_CARD, OHM, QUANTITIES],
@@ -516,6 +587,7 @@ export function lineSheet(random: Random, given: string, scenario: Scenario, d: 
           { text: { en: 'Or work it out: across the cores may drop $\\frac{3}{97}$ of the voltage across the load, $2R = \\frac{0.03}{0.97} R_L$.', de: 'Oder rechne: An den Adern dürfen $\\frac{3}{97}$ der Spannung an der Last abfallen, $2R = \\frac{0{,}03}{0{,}97} R_L$.' }, card: 'line' },
         ],
         solution: { en: '$l = \\frac{0.03}{0.97} \\cdot R_L \\cdot \\frac{A}{2\\rho}$', de: '$l = \\frac{0{,}03}{0{,}97} \\cdot R_L \\cdot \\frac{A}{2\\rho}$' },
+        working: working.longest,
       }),
     );
   // The cross-section that keeps the drop within 3 % at this length: 2ρl/A ≤ 0.03/0.97 · R_L.

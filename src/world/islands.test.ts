@@ -25,7 +25,7 @@ describe('islands', () => {
     expect(scene.sand.length).toBeGreaterThanOrEqual(world.regions.length - 1);
     expect(scene.trees.length).toBeGreaterThan(20);
     expect(scene.bridges.length + scene.boats.length).toBeGreaterThan(0);
-    expect(scene.labels.map((l) => l.group).sort()).toEqual(['basics', 'networks']);
+    expect(scene.labels.map((l) => l.group).sort()).toEqual(['applications', 'basics', 'networks']);
   });
 
   it('is drawn quickly enough for a page', () => {

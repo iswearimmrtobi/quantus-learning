@@ -1,4 +1,4 @@
-import { givenStation, valueStation } from '@sdk/builders';
+import { givenStation, valueStation, worked } from '@sdk/builders';
 import type { Station, Worksheet, WorksheetGenerator } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { both, type Language } from '@sdk/text';
@@ -59,6 +59,8 @@ export function makeTyping(random: Random): Worksheet {
   const h = (x: number) => (l: Language) => `${num(x, l)}\\,\\mathrm{h}`;
   const [h1, h2, ht] = [h(t1), h(t2), h(t)];
   const kmh = `${v}\\,\\tfrac{\\mathrm{km}}{\\mathrm{h}}`;
+  const names = { s: 's', t: 't', t1: 't_1', t2: 't_2', v: 'v' };
+  const whole = worked('t', '\\sym{t1} + \\sym{t2}', { t1: `${t1}\\,\\mathrm{h}`, t2: `${t2}\\,\\mathrm{h}` }, { names, unit: 'h' });
   return {
     id: 'intro-typing',
     family: 'T2',
@@ -126,6 +128,7 @@ export function makeTyping(random: Random): Worksheet {
               { text: { en: 'Type v=s/, then t_1+t_2 below the line; the arrow key → leaves an index or the fraction.', de: 'Tippe v=s/, dann t_1+t_2 unter den Strich; die Pfeiltaste → verlässt einen Index oder den Bruch.' } },
             ],
             solution: { en: '$v = \\frac{s}{t_1 + t_2}$', de: '$v = \\frac{s}{t_1 + t_2}$' },
+            working: [{ line: 'v = \\frac{s}{t_{1} + t_{2}}' }],
           },
           valueStation({
             id: 'time',
@@ -141,6 +144,7 @@ export function makeTyping(random: Random): Worksheet {
               { en: '$t = t_1 + t_2$', de: '$t = t_1 + t_2$' },
             ],
             solution: both((l) => `$t = ${h1(l)} + ${h2(l)} = ${ht(l)}$`),
+            working: [whole],
           }),
           valueStation({
             id: 'speed',
@@ -156,6 +160,7 @@ export function makeTyping(random: Random): Worksheet {
               { en: '$v = \\frac{s}{t}$', de: '$v = \\frac{s}{t}$' },
             ],
             solution: both((l) => `$v = \\frac{${km(l)}}{${ht(l)}} = ${kmh}$`),
+            working: [whole, worked('v', '\\frac{\\sym{s}}{\\sym{t}}', { s: `${s}\\,\\mathrm{km}` }, { names, unit: 'km/h' })],
           }),
         ],
       },

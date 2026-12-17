@@ -114,6 +114,8 @@ export interface ChoiceOption {
   picture?: EditorElement[];
   /** A small graph shown with it, as when a curve is chosen in place of sketching one (A20 → A1). */
   plot?: Plot;
+  /** A gate circuit shown with it, drawn from an expression over `inputs`, as when one is chosen in place of building it on a phone (A34 → A6). */
+  logic?: { inputs: string[]; latex: string; output?: string };
   right?: boolean;
   /** Why it is wrong, shown when it is chosen. */
   why?: Localized;
@@ -203,6 +205,41 @@ export interface MethodStep {
  * in the catalogue (design/exercise-types.md § A). Each entry is one station kind of the registry
  * (src/kinds), which knows how to ask, check and solve it.
  */
+/** A row's value of a logic function: 0, 1 or don't care. */
+export type LogicBit = '0' | '1' | '-';
+
+/**
+ * A logic function as its truth table: the inputs most significant first (c, b, a), so row i is
+ * the number i; `values` holds one value per row. Named `name` (`f` if none).
+ */
+export interface LogicFunction {
+  inputs: string[];
+  name?: string;
+  values: LogicBit[];
+}
+
+/** An intermediate column of a truth table: an expression of the inputs, LaTeX, and its heading. */
+export interface TableColumn {
+  latex: string;
+  heading?: string;
+}
+
+/** How a word's bits stand for a number (Basis-N for a first course). */
+export type Representation = 'unsigned' | 'signMagnitude' | 'onesComplement' | 'twosComplement' | 'gray' | 'bcd';
+
+/** A number's format: base 2–36, word width 1–64 bits (none for any size), representation. */
+export interface NumberFormat {
+  base: number;
+  width?: number;
+  representation: Representation;
+}
+
+/** The form an expression is asked in (A31). */
+export type ExpressionForm = 'any' | 'dnf' | 'knf' | 'canonicalDnf' | 'canonicalKnf' | 'minimalDnf' | 'minimalKnf' | 'nandOnly' | 'norOnly';
+
+/** A gate of the palette of A34. */
+export type GateKind = 'and' | 'or' | 'not' | 'nand' | 'nor' | 'xor' | 'xnor';
+
 export interface CheckTypes {
   /** A10, A14, A22: a value with its unit. */
   value: ValueCheck;
@@ -290,6 +327,50 @@ export interface CheckTypes {
    * first of `expected` solved for it is the right answer shown.
    */
   equation: { rules?: ('junction' | 'loop')[]; expected?: string[]; definitions?: Record<string, string>; values?: Record<string, string>; solvedFor?: string };
+  /**
+   * A25: the output column of a truth table filled with 0, 1 or – (and the `columns` in between
+   * when asked); the cells of `given` (`column:row`) are filled already. Right cell by cell.
+   */
+  truthTable: { function: LogicFunction; columns?: TableColumn[]; given?: string[] };
+  /**
+   * A26: a number written in `format`: the decimal `value` (with a sign), checked by Basis-N, which
+   * reads the learner's digits in the format; `from` shows it in another format first.
+   */
+  number: { value: string; format: NumberFormat; from?: { digits: string; format: NumberFormat } };
+  /** A29: the function entered into an empty KV map, cell by cell; the rows of `given` are filled already. */
+  kvFill: { function: LogicFunction; given?: number[] };
+  /**
+   * A30: blocks drawn on the KV map over the 1s (`dnf`) or the 0s (`knf`); right if every block is
+   * one and they cover them all, with `minimal` only as a minimal set. Checked by Quantus.
+   */
+  kvBlocks: { function: LogicFunction; form: 'dnf' | 'knf'; minimal?: boolean };
+  /**
+   * A31: an expression, or a list of minterms or maxterms, for the function, in the `form` asked;
+   * checked by Quantus: equal (the rows where not), then the form. `example` is a right one.
+   */
+  expression: { function: LogicFunction; form: ExpressionForm; example: string };
+  /**
+   * A32: terms listed, products of the DNF (sums of the KNF): implicants, all prime implicants, all
+   * essential ones, or a cover of prime implicants; checked by Quantus term by term.
+   */
+  terms: { function: LogicFunction; form: 'dnf' | 'knf'; asked: 'implicants' | 'primes' | 'essentials' | 'cover' };
+  /**
+   * A33: the Quine–McCluskey table over the 1s and don't cares, round by round: each term's
+   * pattern (`1-0`) in its group and whether it combined; checked by Quantus round by round.
+   */
+  qmcTable: { function: LogicFunction };
+  /**
+   * A34: a gate circuit built in the Quantus logic editor with the gates of `palette`, its switches
+   * and its lamp named as the function's inputs and output; right if it is the function, within
+   * `maxGates` gates and `maxLevels` levels. `example` is an expression in the palette's gates
+   * (NAND as `\\uparrow`, NOR as `\\downarrow`), drawn as the solution.
+   */
+  gates: { function: LogicFunction; palette: GateKind[]; maxGates?: number; maxLevels?: number; example: string };
+  /**
+   * A35: a row of bits of `a` plus or minus `b` (binary, `width` bits) filled: the carries (borrows)
+   * into the columns, the result, and the flags c and v, as `asked`. Checked by Basis-N.
+   */
+  bitRow: { a: string; b: string; operation: 'add' | 'subtract'; width: number; representation: 'unsigned' | 'twosComplement'; asked: ('carries' | 'result' | 'flags')[] };
 }
 
 /** The type of a check: a station kind of the registry. */

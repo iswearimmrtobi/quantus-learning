@@ -46,15 +46,22 @@ content/<subject>/
   - `languages`, if not both
   - `introduction`, `worksheets` and `exams`
   - `buildsOn` (family → the families it builds on, the nearest only)
-  - `milestones` (badges for groups of families) and `world` (the map style)
+  - `milestones` (badges for groups of families) and `world` (the map style). Milestones whose
+    families follow each other in `worksheets` are also the chapters of the subject's page, and
+    only the one worked in is open: a long course should cover all its families this way. In game
+    mode they also cut the world map into pages of at most four milestones, as even as can be
+    (6 → 3 + 3, 7 → 4 + 3); a family in no milestone stands on the page of the chapter before it,
+    an exam on the page of its last family
   - `levels`: what the four levels are called and ask in this subject
   - `aids`: only for a subject with circuit figures
-- **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…`
-  digital. `A…` are the station kinds and `T…` the Einführung; no pack takes those. The app puts
-  its shared T1 and T2 (`src/einfuehrung/`) before every subject's own Einführung.
+- **Family codes**: one letter per subject, then a number: `B…` electrical, `M…` maths, `D…` the
+  digital pack `digital-intro`. `A…` are the station kinds and `T…` the Einführung; no pack takes
+  those. The app puts its shared T1 and T2 (`src/einfuehrung/`) before every subject's own
+  Einführung.
 - **Build**: `npm run packs` bundles each pack into `dist/packs/<subject>/pack.js` with its
-  `manifest.json`. In `npm run dev` the app imports `content/*` directly and reloads on every
-  edit. The app refuses a pack built for another data format (`DATA_FORMAT` in `sdk/index.ts`).
+  `manifest.json` and its world map laid out ahead (`world.json`, drawn by the app's
+  `src/world/bake.ts`; the app draws the map itself if that is missing or was drawn by other map
+  code). In `npm run dev` the app imports `content/*` directly and reloads on every edit. The app refuses a pack built for another data format (`DATA_FORMAT` in `sdk/index.ts`).
 - **Trust**: a pack is code and runs in the learner's browser like the app. Install only packs you
   trust.
 - **License**: everything in `content/` is CC BY 4.0 (`content/LICENSE.md`). The app, engine and
@@ -92,7 +99,13 @@ sheet (`Sheet` in `sdk/model.ts`):
 - `scenario`: the task card, the text a learner would get on paper. Values are LaTeX in `$…$`.
 - `parts`: a), b), c), each with a `title`, its sub-task `task` and its `stations`.
 - `further`: Weiterdenken, variations after the parts (A22).
-- `cards`: the info cards that hints and questions link by id.
+- `cards`: the info cards that hints and questions link by id. A card is an exported constant
+  (in the pack's `cards.ts` when several lessons share it) and is listed once in the subject's
+  `cards`, the index the Formelsammlung (`#/<subject>/formulas`) shows; `src/formulary.test.ts`
+  fails for a card a lesson links that the index lacks, or one no lesson links. Besides `body`,
+  `formula` and `figure` a card may give `symbols` (each symbol of the formula with its name and
+  unit), `more` (paragraphs the Formelsammlung shows and a sheet folds under "Mehr dazu") and an
+  `example` worked through with numbers. Ids are unique within a subject.
 - `figure`: a circuit figure (`{ kind: 'circuit', … }`), or none. A sheet without a figure shows
   only the task card, and works on every level.
 
@@ -134,6 +147,24 @@ Other kinds are written as plain objects: `{ id, kind: 'A6', title, question, ch
 - **`placeholder`**: an example answer. It must not give the answer away.
 - **Hints**: a thought prompt, then a hint, then the approach. Each may link an info card
   (`{ text, card: 'id' }`). The solution says how it is reached; the engine shows the value.
+- **`working`**: the Lösungsweg, shown in a dialog ("Show working") once the station is solved or
+  its solution shown, never on level 4. Every station worked out by a formula (a value, a table, a
+  balance, an equation the engine checks against an expected one) must have one. Each step is a
+  line the engine works out: `worked(quantity, formula, values, { names, unit, note })` from
+  `@sdk/builders`, with `formula` the right side in `\sym{key}`, `values` the amounts put in by
+  key (a result carries to the lines after it, by its quantity's key), `names` the symbols the
+  dialog writes (the learner's names win), and `unit` where the result is asked in one (`kWh`,
+  `km/h`; `%` or `€` for a plain number). A step `{ line, note }` is written as it is: an equation
+  to set up or rearrange. The tests work every working out and check that it ends at the
+  station's value, a table's working has a line for every cell, and an equation's last line
+  checks as right.
+
+  ```ts
+  working: [
+    worked('Rges', '\\sym{R1} + \\sym{R2}', { R1: ohms(r1), R2: ohms(r2) }, { names }),
+    worked('I', '\\frac{\\sym{U}}{\\sym{Rges}}', { U: volts(u) }, { names }),
+  ],
+  ```
 - **Texts** are `{ en, de }`. `both('…')` writes one text for both languages (a formula),
   `both((l) => …)` one per language. `num(x, l)` writes a number with the language's decimal
   separator. `capital` and `value` are in `@sdk/text`.
@@ -184,8 +215,17 @@ with `npm run catalogue`; a test fails while it is out of date.
 | A20 | `sketch` | core | 1 | – | A graph sketched by dragging a point at each of `xs` up or down; right if each lies within `tolerance` (a share of the y-axis's range) of the curve. | `{ plot: Plot; xs: number[]; tolerance: number }` |
 | A21 | `component` | core | 1 | yes | One of `options`, which must meet the requirement: its value at least `min` and at most `max`; with `best`, the smallest (or largest) of those that do. | `{ options: ComponentOption[]; min?: number; max?: number; best?: 'smallest' \| 'largest'; why: { low: Localized; high: Localized; best?: Localized } }` |
 | A23 | `order` | core | 1 | yes | The steps of a method put in order, `steps` as they belong; the pairs in `free` may stand either way round. `start` is the order shown at first. | `{ steps: MethodStep[]; free?: [string, string][]; start: string[] }` |
+| A25 | `truthTable` | logic | 1 | yes | The output column of a truth table filled with 0, 1 or – (and the `columns` in between when asked); the cells of `given` (`column:row`) are filled already. Right cell by cell. | `{ function: LogicFunction; columns?: TableColumn[]; given?: string[] }` |
+| A26 | `number` | logic | 1 | yes | A number written in `format`: the decimal `value` (with a sign), checked by Basis-N, which reads the learner's digits in the format; `from` shows it in another format first. | `{ value: string; format: NumberFormat; from?: { digits: string; format: NumberFormat } }` |
 | A27 | `draw` | circuit | 3 | – | The circuit drawn in an empty editor with the parts of `palette`; right if Quantus finds it is `circuit` and each of `frames` is drawn around the same parts, with its label. (in an editor, kept as a draft) | `{ circuit: EditorElement[]; frames: WorksheetFrame[]; palette: EditorKind[]; points?: Point[]; open?: string[]; note?: Localized; start?: DrawnCircuit }` |
 | A28 | `asked` | core | 2 | yes | The quantities asked, a line with a name each. | `{ quantities: Named[] }` |
+| A29 | `kvFill` | logic | 1 | yes | The function entered into an empty KV map, cell by cell; the rows of `given` are filled already. | `{ function: LogicFunction; given?: number[] }` |
+| A30 | `kvBlocks` | logic | 1 | yes | Blocks drawn on the KV map over the 1s (`dnf`) or the 0s (`knf`); right if every block is one and they cover them all, with `minimal` only as a minimal set. Checked by Quantus. | `{ function: LogicFunction; form: 'dnf' \| 'knf'; minimal?: boolean }` |
+| A31 | `expression` | logic | 1 | yes | An expression, or a list of minterms or maxterms, for the function, in the `form` asked; checked by Quantus: equal (the rows where not), then the form. `example` is a right one. | `{ function: LogicFunction; form: ExpressionForm; example: string }` |
+| A32 | `terms` | logic | 1 | yes | Terms listed, products of the DNF (sums of the KNF): implicants, all prime implicants, all essential ones, or a cover of prime implicants; checked by Quantus term by term. | `{ function: LogicFunction; form: 'dnf' \| 'knf'; asked: 'implicants' \| 'primes' \| 'essentials' \| 'cover' }` |
+| A33 | `qmcTable` | logic | 1 | yes | The Quine–McCluskey table over the 1s and don't cares, round by round: each term's pattern (`1-0`) in its group and whether it combined; checked by Quantus round by round. | `{ function: LogicFunction }` |
+| A34 | `gates` | logic | 1 | yes | A gate circuit built in the Quantus logic editor with the gates of `palette`, its switches and its lamp named as the function's inputs and output; right if it is the function, within `maxGates` gates and `maxLevels` levels. `example` is an expression in the palette's gates (NAND as `\\uparrow`, NOR as `\\downarrow`), drawn as the solution. (in an editor, kept as a draft) | `{ function: LogicFunction; palette: GateKind[]; maxGates?: number; maxLevels?: number; example: string }` |
+| A35 | `bitRow` | logic | 1 | yes | A row of bits of `a` plus or minus `b` (binary, `width` bits) filled: the carries (borrows) into the columns, the result, and the flags c and v, as `asked`. Checked by Basis-N. | `{ a: string; b: string; operation: 'add' \| 'subtract'; width: number; representation: 'unsigned' \| 'twosComplement'; asked: ('carries' \| 'result' \| 'flags')[] }` |
 <!-- catalogue:end -->
 
 The station `kind` (`A10`, `A14`, `A22` …) names the code the learner and the Protokoll see. The
@@ -243,6 +283,8 @@ every variant of Gegeben and a sweep of seeds it checks:
   - Gegeben offering only values the text writes, as it writes them
   - every info card linked is there
   - every question has a right option and explains every wrong one
+  - every station worked out by a formula has a `working`, which the engine works out in both
+    languages to the station's value, naming every quantity in it
 - **The engine works out every value asked.** With a figure, from the solved circuit. Without
   one, every station on every level is answered right by the solve tools, in each language.
 - **The higher levels**: Gegeben and Gesucht typed, the circuit drawn, all check as right.
@@ -266,7 +308,7 @@ for eight seeds.
 
 - **In a fingerprint**: the scenario id, the values, the circuit and frames, and the station ids,
   kinds and checks.
-- **Not in it**: titles, questions, hints, solutions and cards. Wording may change freely.
+- **Not in it**: titles, questions, hints, solutions, workings and cards. Wording may change freely.
 - A changed task fails the tests (`src/test/fingerprints.test.ts` and each lesson's `familyTests`)
   until it is accepted with `npm run fingerprints`. Commit the changed `fingerprints.json` with
   the change, and say in the PR why tasks changed.
@@ -300,10 +342,14 @@ Before a lesson is merged:
       family it builds on (`buildsOn`), not a detour inside it.
 - [ ] **No missing fundamentals.** Every idea a station asks for has been taught by this lesson
       or one it builds on, with an info card where it is new.
+- [ ] **Cards for the Formelsammlung.** A new card is in the subject's `cards`; a card with a
+      formula names its symbols and units, and a central one has an example that works out.
 - [ ] **Realistic scenarios.** The values are what real devices have, and the results are sensible.
 - [ ] **Hints in three stages**: a prompt that makes the learner think, a hint, then the
       approach. No hint gives the answer before the approach does. No placeholder gives it away.
 - [ ] **Every wrong option says why** it is wrong, about the idea and not "this is wrong".
+- [ ] **The working reads like the board.** One line per intermediate result, the symbols of the
+      hints and the figure, the values as the text gives them; open "Show working" on a few seeds.
 - [ ] **All four levels make sense** (seed gallery): level 1 guides, level 3 leaves the setting up
       to the learner, and level 4 works without hints.
 - [ ] **Texts in every declared language.** German uses "du" in questions and hints and "Sie" in

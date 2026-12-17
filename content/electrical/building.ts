@@ -1,6 +1,6 @@
 import type { EditorElement, EditorKind } from '@quantus/circuit/model';
 import type { Both } from '@sdk/text';
-import type { ChoiceOption, Hint, Plot, Requirement, Slider, Station, ValueCheck } from '@sdk/model';
+import type { ChoiceOption, Hint, Plot, Requirement, Slider, Station, ValueCheck, WorkingStep } from '@sdk/model';
 
 /** What the stations that work with the circuit (A15, A19) share across the families. */
 
@@ -29,7 +29,7 @@ interface Build {
 export const withoutWires = (elements: EditorElement[]) => elements.filter((e) => e.kind !== 'wire');
 
 /**
- * A15: build a circuit to its requirements in the full editor, on a desktop; on a tablet or a
+ * A15: build a circuit to its requirements in the full editor, on a desktop or a tablet; on a
  * phone, choose the one that meets them (A1).
  */
 export function buildStation(o: Build): Station {
@@ -38,7 +38,7 @@ export function buildStation(o: Build): Station {
     ...station,
     kind: 'A15',
     check: { type: 'build', start, palette, requirements, example },
-    devices: ['desktop'],
+    devices: ['desktop', 'tablet'],
     instead: {
       id: o.id,
       kind: 'A1',
@@ -62,6 +62,8 @@ interface Explore {
   /** What is asked once the learner has explored: a value read off. */
   check: ValueCheck;
   placeholder?: string;
+  /** How the value is worked out instead of read off. */
+  working?: WorkingStep[];
   hints: [Hint, Hint, Hint];
   solution: Both;
   cards?: string[];

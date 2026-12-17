@@ -73,7 +73,7 @@ describe.each(GIVEN.map((v) => [v.id] as const))('B4 given %s', (given) => {
     expect(built.length).toBeGreaterThan(0);
     for (const worksheet of built) {
       expect(slotsOf(layOut(worksheet, 'phone')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A1');
-      expect(slotsOf(layOut(worksheet, 'tablet')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A1');
+      expect(slotsOf(layOut(worksheet, 'tablet')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A15');
       expect(slotsOf(layOut(worksheet, 'desktop')).find((slot) => slot.id === 'build')?.station?.kind).toBe('A15');
     }
   });

@@ -1,6 +1,6 @@
 import { terminals } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import type { Point } from '@quantus/schematic/geometry';
 import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
@@ -8,7 +8,7 @@ import { amperes, drawUntil, engine, ohms, resistor, significant, stepped, volts
 import { writer, type Both } from '@sdk/text';
 import { outOfPlace } from '@sdk/checks';
 import { defineGenerator } from '@sdk/model';
-import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Sheet } from '@sdk/model';
+import type { Change, ChoiceOption, InfoCard, MethodStep, SourceQuantity, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { OHM, PARALLEL_CARD, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 import SCENARIOS, { type Scenario } from './scenarios';
@@ -103,7 +103,7 @@ const sourceCheck = (quantity: SourceQuantity, at: [Point, Point], network: stri
   ...(changes ? { changes } : {}),
 });
 
-const THEVENIN_CARD: InfoCard = {
+export const THEVENIN_CARD: InfoCard = {
   id: 'thevenin',
   title: { en: 'Equivalent voltage source (Thévenin)', de: 'Ersatzspannungsquelle (Thévenin)' },
   body: [
@@ -117,9 +117,25 @@ const THEVENIN_CARD: InfoCard = {
     },
   ],
   formula: 'I_L = \\frac{U_0}{R_i + R_L} \\qquad U_0 = R_i \\cdot I_k',
+  symbols: [
+    { symbol: 'U_0', name: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+    { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    { symbol: 'I_L', name: { en: 'load current', de: 'Laststrom' }, unit: '\\mathrm{A}' },
+  ],
+  more: [
+    {
+      en: '$R_i$ also follows from the open-circuit voltage and the short-circuit current, measured or worked out: $R_i = \\frac{U_0}{I_k}$.',
+      de: '$R_i$ folgt auch aus Leerlaufspannung und Kurzschlussstrom, gemessen oder berechnet: $R_i = \\frac{U_0}{I_k}$.',
+    },
+  ],
+  example: {
+    en: '$U_0 = 6\\,\\mathrm{V}$, $R_i = 200\\,\\Omega$ and a load of $100\\,\\Omega$: $I_L = \\frac{6\\,\\mathrm{V}}{300\\,\\Omega} = 20\\,\\mathrm{mA}$.',
+    de: '$U_0 = 6\\,\\mathrm{V}$, $R_i = 200\\,\\Omega$ und eine Last von $100\\,\\Omega$: $I_L = \\frac{6\\,\\mathrm{V}}{300\\,\\Omega} = 20\\,\\mathrm{mA}$.',
+  },
 };
 
-const NORTON_CARD: InfoCard = {
+export const NORTON_CARD: InfoCard = {
   id: 'norton',
   title: { en: 'Equivalent current source (Norton)', de: 'Ersatzstromquelle (Norton)' },
   body: [
@@ -129,9 +145,17 @@ const NORTON_CARD: InfoCard = {
     },
   ],
   formula: 'I_k = \\frac{U_0}{R_i} \\qquad I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}',
+  symbols: [
+    { symbol: 'I_k', name: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, unit: '\\mathrm{A}' },
+    { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+  ],
+  example: {
+    en: '$I_k = 30\\,\\mathrm{mA}$, $R_i = 200\\,\\Omega$, $R_L = 100\\,\\Omega$: $I_L = 30\\,\\mathrm{mA} \\cdot \\frac{200}{300} = 20\\,\\mathrm{mA}$, as from the Thévenin source with $U_0 = 6\\,\\mathrm{V}$.',
+    de: '$I_k = 30\\,\\mathrm{mA}$, $R_i = 200\\,\\Omega$, $R_L = 100\\,\\Omega$: $I_L = 30\\,\\mathrm{mA} \\cdot \\frac{200}{300} = 20\\,\\mathrm{mA}$, wie aus der Ersatzspannungsquelle mit $U_0 = 6\\,\\mathrm{V}$.',
+  },
 };
 
-const SUPERPOSITION_CARD: InfoCard = {
+export const SUPERPOSITION_CARD: InfoCard = {
   id: 'superposition',
   title: { en: 'Superposition', de: 'Überlagerung' },
   body: [
@@ -142,6 +166,40 @@ const SUPERPOSITION_CARD: InfoCard = {
   ],
   formula: "U_0 = U_0' + U_0''",
 };
+
+/**
+ * The working of the equivalent source, from the scenario's own formulas: $U_0$ or $I_k$, $R_i$,
+ * the load's current; each supply's share by superposition; the current through another load.
+ */
+export function theveninWorking(scenario: Scenario, v: Values, norton: boolean, otherLoad: number) {
+  const ids = Object.keys(scenario.symbols);
+  const names: Record<string, string> = { ...scenario.symbols, U0: 'U_0', Ik: 'I_k', Ri: 'R_i', IL: 'I_L', 'U0a': "U_0'", 'U0b': "U_0''", ILn: "I_L'", RLn: "R_L'" };
+  const amountOf = (id: string) => (id === 'Iq' ? amperes(v[id]) : id.startsWith('U') ? volts(v[id]) : ohms(v[id]));
+  const values = Object.fromEntries(ids.filter((id) => id !== LOAD).map((id) => [id, amountOf(id)]));
+  // The formula with `\\sym{…}` for each symbol, longest first, and a product written out.
+  const order = [...ids].sort((a, b) => scenario.symbols[b].length - scenario.symbols[a].length);
+  const symbolic = (formula: string) => {
+    let out = formula;
+    for (const id of order) {
+      const symbol = scenario.symbols[id].replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
+      out = out.replace(new RegExp(`${symbol}(?![_a-zA-Z])`, 'g'), `\\sym{${id}}`);
+    }
+    return out.replace(/(\\sym\{\w+\}|\)) (?=\\sym)/g, '$1 \\cdot ');
+  };
+  const line = (quantity: string, formula: string, more: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, { ...values, ...more }, { names });
+  const source = norton ? line('Ik', symbolic(scenario.formulas.current)) : line('U0', symbolic(scenario.formulas.voltage));
+  const inner = line('Ri', symbolic(scenario.formulas.resistance));
+  const through = (load: string) =>
+    norton ? `\\sym{Ik} \\cdot \\frac{\\sym{Ri}}{\\sym{Ri} + \\sym{${load}}}` : `\\frac{\\sym{U0}}{\\sym{Ri} + \\sym{${load}}}`;
+  return {
+    source: [source],
+    equation: [{ line: `${norton ? 'I_{k}' : 'U_{0}'} = ${scenario.formulas[norton ? 'current' : 'voltage']}` }] as WorkingStep[],
+    resistance: [inner],
+    load: [source, inner, line('IL', through(LOAD), { [LOAD]: ohms(v[LOAD]) })],
+    shares: [line('U0a', '\\sym{U1} \\cdot \\frac{\\sym{R2}}{\\sym{R1} + \\sym{R2}}'), line('U0b', '\\sym{U2} \\cdot \\frac{\\sym{R1}}{\\sym{R1} + \\sym{R2}}')],
+    other: [source, inner, line('ILn', through('RLn'), { RLn: ohms(otherLoad) })],
+  };
+}
 
 /** A1: what can replace the network, seen from A and B; both equivalent sources are right. */
 function modelStation(random: Random): Station {
@@ -251,6 +309,8 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
   const values = Object.fromEntries(ids.filter((id) => id !== LOAD).map((id) => [scenario.symbols[id], String(v[id])]));
 
   const asked: SourceQuantity = norton ? 'current' : 'voltage';
+  const otherLoad = significant(v[LOAD] * 2, 12);
+  const working = theveninWorking(scenario, v, norton, otherLoad);
   const first: Station = {
     id: 'source',
     kind: 'A10',
@@ -274,6 +334,7 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
           { text: { en: `$U_0 = ${scenario.formulas.voltage}$`, de: `$U_0 = ${scenario.formulas.voltage}$` } },
         ],
     solution: norton ? { en: `$I_k = ${scenario.formulas.current}$`, de: `$I_k = ${scenario.formulas.current}$` } : { en: `$U_0 = ${scenario.formulas.voltage}$`, de: `$U_0 = ${scenario.formulas.voltage}$` },
+    working: working.source,
   };
   const equation: Station = {
     id: 'equation',
@@ -289,6 +350,7 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
     cards: [norton ? 'norton' : 'thevenin'],
     hints: first.hints,
     solution: first.solution,
+    working: working.equation,
   };
   const resistance: Station = {
     id: 'resistance',
@@ -311,6 +373,7 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
       { text: { en: `$R_i = ${scenario.formulas.resistance}$`, de: `$R_i = ${scenario.formulas.resistance}$` } },
     ],
     solution: { en: `$R_i = ${scenario.formulas.resistance}$`, de: `$R_i = ${scenario.formulas.resistance}$` },
+    working: working.resistance,
   };
   const load = valueStation({
     id: 'load',
@@ -324,6 +387,7 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
       norton ? { en: '$I_k$ splits between $R_i$ and $R_L$.', de: '$I_k$ teilt sich auf $R_i$ und $R_L$ auf.' } : { en: '$U_0$ drives the current through $R_i$ and $R_L$ in series.', de: '$U_0$ treibt den Strom durch $R_i$ und $R_L$ in Reihe.' },
       norton ? { en: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$', de: '$I_L = I_k \\cdot \\frac{R_i}{R_i + R_L}$' } : { en: '$I_L = \\frac{U_0}{R_i + R_L}$', de: '$I_L = \\frac{U_0}{R_i + R_L}$' },
     ],
+    working: working.load,
   });
   // Superposition: each supply's share alone, the other replaced by a wire.
   const shares: Station[] = scenario.second
@@ -348,12 +412,12 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
             { text: { en: k === 0 ? "$U_0' = U_1 \\cdot \\frac{R_2}{R_1 + R_2}$" : "$U_0'' = U_2 \\cdot \\frac{R_1}{R_1 + R_2}$", de: k === 0 ? "$U_0' = U_1 \\cdot \\frac{R_2}{R_1 + R_2}$" : "$U_0'' = U_2 \\cdot \\frac{R_1}{R_1 + R_2}$" } },
           ],
           solution: { en: k === 0 ? "$U_0' = U_1 \\cdot \\frac{R_2}{R_1 + R_2}$" : "$U_0'' = U_2 \\cdot \\frac{R_1}{R_1 + R_2}$", de: k === 0 ? "$U_0' = U_1 \\cdot \\frac{R_2}{R_1 + R_2}$" : "$U_0'' = U_2 \\cdot \\frac{R_1}{R_1 + R_2}$" },
+          working: [working.shares[k]],
         };
       })
     : [];
   if (scenario.second) first.after = shares.map((s) => s.id);
 
-  const otherLoad = significant(v[LOAD] * 2, 12);
   // The sub-tasks as on paper, each under its part.
   const tasks: Both[] = [
     { en: 'Say what can replace the network, seen from A and B.', de: 'Geben Sie an, was das Netz, von A und B aus gesehen, ersetzen kann.' },
@@ -418,6 +482,7 @@ export function makeThevenin(random: Random, given: string, scenario: Scenario):
           { en: '$I_L = \\frac{U_0}{R_i + R_L}$ with the new $R_L$.', de: '$I_L = \\frac{U_0}{R_i + R_L}$ mit dem neuen $R_L$.' },
         ],
         solution: { en: '$I_L = \\frac{U_0}{R_i + R_L}$, the equivalent source as before.', de: '$I_L = \\frac{U_0}{R_i + R_L}$, mit der Ersatzquelle wie vorher.' },
+        working: working.other,
       }),
     ],
     cards: [THEVENIN_CARD, NORTON_CARD, SUPERPOSITION_CARD, SERIES_CARD, PARALLEL_CARD, OHM, QUANTITIES],

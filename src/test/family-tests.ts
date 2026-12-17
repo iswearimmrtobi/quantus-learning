@@ -12,7 +12,9 @@ import { Random } from '@sdk/random';
 import { api, type CircuitValue, type Kirchhoff } from '@quantus/api';
 import { toKirchhoffRequest, type EditorElement } from '@quantus/circuit/model';
 import { checkOrder, rightComponent, withRightModels } from '../worksheet/answers';
-import { checkBuild, checkDrawing, checkGiven, checkStation, curveAt, expectedOf, rightAnswer, tendencies, type Context } from '../check';
+import { balancesOf, checkBuild, checkDrawing, checkGiven, checkStation, curveAt, expectedOf, rightAnswer, tendencies, type Context } from '../check';
+import { workedOut } from '../worksheet/worked';
+import type { Expected } from '../kinds/core/numbers';
 import { filledDrawing, VALUES, type DrawnCircuit } from '../worksheet/draw';
 import { renameParts } from '../worksheet/rename';
 import { judgeAsked, plainName } from '../worksheet/lines';
@@ -198,7 +200,9 @@ export function sheetChecks(worksheet: Worksheet) {
   });
 
   // The Einführung teaches one thing at a time: Gegeben and Gesucht only where they are its topic.
-  it.skipIf(worksheet.family.startsWith('T'))('asks what is given and what is asked', () => {
+  // A logic or number task (the digital pack) names its variables in the task itself.
+  const logicTask = stations.some((s) => LOGIC_TYPES.includes(s.check.type));
+  it.skipIf(worksheet.family.startsWith('T') || logicTask)('asks what is given and what is asked', () => {
     expect(stations.some((s) => s.check.type === 'assign')).toBe(true);
     expect(stations.some((s) => s.check.type === 'asked')).toBe(true);
   });
@@ -323,12 +327,12 @@ export function sheetChecks(worksheet: Worksheet) {
     }
   });
 
-  it('works with the circuit as it asks: a circuit to build has one that does, offered instead off a desktop', async () => {
+  it('works with the circuit as it asks: a circuit to build has one that does, offered instead on a phone', async () => {
     for (const station of stations) {
       const { check } = station;
       if (check.type === 'build') {
         expect(await checkBuild(check, check.example), station.id).toEqual({ kind: 'right' });
-        expect(station.devices, station.id).toEqual(['desktop']);
+        expect(station.devices, station.id).toEqual(['desktop', 'tablet']);
         expect(station.instead, station.id).toBeTruthy();
       }
       if (check.type === 'component') expect(rightComponent(check), station.id).not.toBeNull();
@@ -351,16 +355,78 @@ export function sheetChecks(worksheet: Worksheet) {
     }
   });
 
+  it('gives a working to every station worked out by a formula', () => {
+    // A value, a table, a balance and an equation the engine checks against an expected formula.
+    const missing = stations.filter((s) => {
+      const type = s.check?.type;
+      return (type === 'value' || type === 'table' || type === 'balance' || (type === 'equation' && !s.check.rules)) && !s.working?.length;
+    });
+    expect(missing.map((s) => s.id)).toEqual([]);
+  });
+
+  const worked = stations.filter((s) => s.working?.length);
+  it.skipIf(!worked.length)('works out every working to what its station asks, naming every quantity in it', async () => {
+    const elements = figure ? withRightModels(worksheet) : [];
+    const solution = figure ? await api.solveKirchhoff(toKirchhoffRequest(elements)) : null;
+    const context: Context = { elements, solution };
+    const names = figureNames(worksheet);
+    /** Whether `a` and `b` are the same value, within `tolerance`. */
+    // As a value is checked: by its size, unless its sign counts.
+    const same = async (a: Expected | null | undefined, b: Expected | undefined, tolerance = 0.01, signed = false) => {
+      if (!a?.result || !b?.result) return false;
+      const ratio = await api.evaluate(`\\frac{${a.result}}{${b.result}}`).catch(() => null);
+      // A share in percent is a plain number too: 90 % over 0.9 is 100 %.
+      const r = Number(ratio?.value) / (ratio?.unit === '%' ? 100 : 1);
+      return ratio?.dimension === 'one' && Math.abs((signed ? r : Math.abs(r)) - 1) <= tolerance;
+    };
+    for (const station of worked) {
+      const working = station.working!;
+      const named = { ...Object.assign({}, ...working.map((step) => step.names ?? {})), ...names };
+      for (const step of working)
+        for (const [, key] of `${step.quantity ? `\\sym{${step.quantity}}` : ''}${step.formula ?? step.line}`.matchAll(/\\sym\{(\w+)\}/g))
+          expect(named[key], `${station.id}: \\sym{${key}} has no name`).toBeTruthy();
+      for (const language of LANGUAGES) {
+        const lines = await workedOut(working, names, language);
+        for (const line of lines) expect(line.error, `${station.id} ${language}`).toBeUndefined();
+      }
+      const lines = await workedOut(working, names, 'en');
+      const results = lines.flatMap((line) => (line.result ? [line.result] : []));
+      const { check } = station;
+      if (check.type === 'value') {
+        const value = await expectedOf(check, context);
+        expect(await same(value, results.at(-1), check.tolerance ?? 0.01, check.signed), `${station.id}: the working ends at ${results.at(-1)?.result}, not ${value?.result}`).toBe(true);
+      } else if (check.type === 'table' || check.type === 'balance') {
+        const asked =
+          check.type === 'table'
+            ? check.rows.flatMap((row) => check.quantities.map((quantity) => ({ part: row.part, quantity })))
+            : Object.values((await balancesOf(context))?.[0] ?? {}).map((expected) => ({ expected }));
+        expect(asked.length, station.id).toBeGreaterThan(0);
+        for (const cell of asked) {
+          const value = await expectedOf(cell as ValueCheck, context);
+          let found = false;
+          for (const result of results) if (await same(value, result)) found = true;
+          expect(found, `${station.id}: the working has no line for ${JSON.stringify(cell)}`).toBe(true);
+        }
+      } else if (check.type === 'equation' && !check.rules) {
+        const last = lines.at(-1)!.steps.at(-1)!.latex;
+        expect(await checkStation(check, last, context), `${station.id}: ${last}`).toMatchObject({ kind: 'right' });
+      }
+    }
+  });
+
   it('writes LaTeX with its backslashes in every text', () => {
     // Every text is in the lesson's languages: src/test/languages.test.ts.
     const prose = textsIn(worksheet).flatMap((t) => Object.values(t));
     // LaTeX that kept its backslashes: no `cdot` for `\\cdot`, no form feed for `\\f`, `$` in pairs.
-    const maths = [...worksheet.cards.flatMap((c) => (c.formula ? [c.formula] : [])), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
+    const maths = [...worksheet.cards.flatMap((c) => [...(c.formula ? [c.formula] : []), ...(c.symbols ?? []).flatMap((row) => [row.symbol, ...(row.unit ? [row.unit] : [])])]), ...prose.flatMap((t) => [...t.matchAll(/\$([^$]+)\$/g)].map((m) => m[1]))];
     for (const text of prose) expect(text, text).not.toMatch(/[\u0000-\u0008\u000b-\u001f]/);
     for (const math of maths) expect(math, math).not.toMatch(/(^|[^\\a-zA-Z{])(cdot|frac|mathrm|Omega|qquad|parallel|left|right|sqrt|approx|eta|gg|sym)\b/);
     for (const text of prose) expect((text.match(/\$/g) ?? []).length % 2, text).toBe(0);
   });
 }
+
+/** The check types of the logic and number kinds (src/kinds/logic/). */
+const LOGIC_TYPES: string[] = ['truthTable', 'number', 'kvFill', 'kvBlocks', 'expression', 'terms', 'qmcTable', 'gates', 'bitRow'];
 
 /** The seeds the fingerprints are recorded for (src/test/fingerprints.test.ts). */
 export const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];

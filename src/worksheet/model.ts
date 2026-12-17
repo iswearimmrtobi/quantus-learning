@@ -1,4 +1,5 @@
 import type { EditorElement } from '@quantus/circuit/model';
+import type { LogicPart } from '@quantus/logic/circuit';
 import type { Point } from '@quantus/schematic/geometry';
 import type { Quantity } from '@sdk/checks';
 import type { Localized } from '../texts';
@@ -58,7 +59,12 @@ export type Verdict =
   /** A21: the component chosen is too small, too large, or not the best of those that do. */
   | { kind: 'component'; why: Localized }
   /** The marks drawn on the figure: what is wrong with them, and which marks are (by `markKey`). */
-  | { kind: 'marks'; problems: Problem[]; wrong: string[] };
+  | { kind: 'marks'; problems: Problem[]; wrong: string[] }
+  /**
+   * The logic and number kinds (A25, A26, A29–A35): what is wrong, as a text key of `logic.*` with
+   * its values (LaTeX in `$…$`), and the items that are (cells, blocks, terms, bits), by key.
+   */
+  | { kind: 'logic'; key: string; values?: Record<string, string>; wrong: string[] };
 
 /**
  * What a right answer may carry: a name with another index than the figure's (`usual`), which is
@@ -78,5 +84,10 @@ export interface OwnAnswer {
  * A learner's answer: a value typed or a model chosen; the options chosen; the quantity chosen with
  * its value; a choice per item, by the item's key; or the marks drawn on the figure.
  */
-export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[] | DrawnCircuit;
+/** A34: a gate circuit built in the logic editor. */
+export interface LogicDrawing {
+  logic: LogicPart[];
+}
+
+export type Answer = string | string[] | OwnAnswer | Record<string, string> | Drawing | Reduction | EditorElement[] | DrawnCircuit | LogicDrawing;
 

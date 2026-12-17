@@ -32,6 +32,10 @@ pub fn run(store: &mut SessionStore, command: &str, mut args: Json) -> Result<St
         "set_settings" => answer(api::set_settings(store, take(&mut args, "settings")?)),
         "evaluate" => answer(api::evaluate(store, &take(&mut args, "request")?)),
         "calc" => answer(api::calc(store, &take(&mut args, "request")?)),
+        "delete_session" => {
+            let id: String = take(&mut args, "id")?;
+            ok(api::delete_session(store, &id))
+        }
         "solve_circuit" => answer(api::solve_circuit(&settings, &take(&mut args, "request")?)),
         "solve_kirchhoff" => answer(api::kirchhoff(&settings, &take(&mut args, "request")?)),
         "compare_circuits" => answer(api::compare_circuits(&settings, &take(&mut args, "request")?)),
@@ -39,6 +43,9 @@ pub fn run(store: &mut SessionStore, command: &str, mut args: Json) -> Result<St
         "sample_function" => answer(api::sample_function(&settings, &take(&mut args, "request")?)),
         "value_table" => answer(api::value_table(&settings, &take(&mut args, "request")?)),
         "solve_linear_system" => answer(api::linear_system(&settings, &take(&mut args, "request")?)),
+        "logic" => answer(api::logic(&settings, &take(&mut args, "request")?)),
+        // Not a desktop command: Basis-N for a first course (any base and width, the working).
+        "base_n_task" => answer(api::base_n_task(&settings, &take(&mut args, "request")?)),
         "constants" => ok(api::constants(settings.language)),
         "conversion_units" => ok(api::conversion_units(settings.language)),
         "theme" => {

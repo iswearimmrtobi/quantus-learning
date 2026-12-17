@@ -1,5 +1,5 @@
 import { makeExam, sheetOf } from './worksheet/sheet';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@quantus/api';
 import { I18nContext, makeTranslate } from '@quantus/i18n';
 import { useTheme } from '@quantus/theme';
@@ -15,8 +15,8 @@ import { routeHash, useRoute } from './route';
 import { Help } from './Help';
 import { HomePage } from './HomePage';
 import { Privacy } from './Privacy';
-import { SettingsPanel } from './SettingsPanel';
-import { aidsOf, levelAids, useLearnSettings, type Aids, type Level } from './settings';
+import { SettingsPanel, type Category } from './SettingsPanel';
+import { aidsOf, levelAids, teacherTools, useLearnSettings, type Aids, type Level } from './settings';
 import { useLearnT, useLocalized } from './texts';
 import { Onboarding } from './Onboarding';
 import { Welcome, welcomeSeen } from './Welcome';
@@ -29,8 +29,14 @@ import { useTestRevision } from './testing';
 export function App() {
   const [settings, setSettings] = useLearnSettings();
   const [ready, setReady] = useState(false);
+  /** Whether loading the engine failed, and how often it was tried: a new try loads it again. */
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const i18n = useMemo(() => ({ language: settings.language, t: makeTranslate(settings.language) }), [settings.language]);
   useTheme(settings.theme);
+  useEffect(() => {
+    document.documentElement.lang = settings.language;
+  }, [settings.language]);
 
   // The engine writes its steps and messages in the chosen language.
   useEffect(() => {
@@ -38,16 +44,59 @@ export function App() {
     void loadEngine()
       .then(() => api.settings())
       .then((engine) => api.saveSettings({ ...engine, language: settings.language }))
-      .then(() => current && setReady(true));
+      .then(
+        () => current && setReady(true),
+        (error: unknown) => {
+          console.error('The Quantus engine could not be loaded', error);
+          if (current) setFailed(true);
+        },
+      );
     return () => {
       current = false;
     };
-  }, [settings.language]);
+  }, [settings.language, attempt]);
+  const retry = () => {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <I18nContext.Provider value={i18n}>
-      <Shell ready={ready} settings={settings} onSettings={setSettings} />
+      <EngineContext.Provider value={{ failed: failed && !ready, retry }}>
+        <Shell ready={ready} settings={settings} onSettings={setSettings} />
+      </EngineContext.Provider>
     </I18nContext.Provider>
+  );
+}
+
+/** Whether the engine failed to load, and how to try again. */
+const EngineContext = createContext<{ failed: boolean; retry(): void }>({ failed: false, retry: () => {} });
+
+/** In place of what needs the engine: that it is loading, or that it failed, with a new try. */
+function EngineWaiting() {
+  const t = useLearnT();
+  const { failed, retry } = useContext(EngineContext);
+  if (!failed) return <p className="learn-muted learn-loading">{t('loading')}</p>;
+  return (
+    <div className="learn-loading learn-engine-failed" role="alert">
+      <p>{t('engine.failed')}</p>
+      <button className="learn-primary" onClick={retry}>
+        {t('engine.retry')}
+      </button>
+    </div>
+  );
+}
+
+/** The mode on, as a pill in the top bar: on a phone only its letter. */
+function ModePill({ mode, onClick }: { mode: 'teacher' | 'debug'; onClick(): void }) {
+  const t = useLearnT();
+  return (
+    <button type="button" className={`learn-pill learn-mode learn-mode-${mode}`} title={t('mode.on', { mode: t(`mode.${mode}`) })} onClick={onClick}>
+      <span className="learn-mode-long">{t(`mode.${mode}`)}</span>
+      <span className="learn-mode-short" aria-hidden="true">
+        {t(`mode.${mode}.short`)}
+      </span>
+    </button>
   );
 }
 
@@ -56,7 +105,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
   const [route, go, replace] = useRoute();
   /** Test tools (debug mode): a reset starts the page afresh. */
   const testRevision = useTestRevision();
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** The settings open, at the category shown first; false: closed. */
+  const [settingsOpen, setSettingsOpen] = useState<Category | false>(false);
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   /** The first visit's notes and questions, until they were closed once. */
   const [onboardingOpen, setOnboardingOpen] = useState(() => !welcomeSeen());
@@ -123,11 +173,18 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               <span>{t('title')}</span>
             </a>
             <span className="learn-pill learn-beta">{t('beta')}</span>
-            {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} />}
+            {/* Debug mode includes teacher mode: one pill says which is on, and opens where it is turned off. */}
+            {(settings.debug || settings.teacher) && <ModePill mode={settings.debug ? 'debug' : 'teacher'} onClick={() => setSettingsOpen('advanced')} />}
+            {subjects.length > 0 && <SubjectMenu subjects={subjects} current={route.kind === 'home' || route.kind === 'teacher' || !known ? undefined : subject} teacher={teacherTools(settings)} />}
             <span className="learn-spacer" />
+            {teacherTools(settings) && (
+              <a className="learn-teacher-link" href={routeHash({ kind: 'teacher' })} aria-current={route.kind === 'teacher' ? 'page' : undefined}>
+                {t('teacher.page')}
+              </a>
+            )}
             <button onClick={() => setHelpOpen(true)}>{t('help')}</button>
             <button className="learn-about" onClick={() => setWelcomeOpen(true)}>{t('about')}</button>
-            <button onClick={() => setSettingsOpen(true)}>{t('settings')}</button>
+            <button onClick={() => setSettingsOpen('general')}>{t('settings')}</button>
           </header>
           <main className="learn-main">
             {!packs ? (
@@ -136,12 +193,12 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               ready ? (
                 <SeedGallery key={`${subject.id}/${galleryLesson.id}`} subject={subject} lesson={galleryLesson} language={settings.language} />
               ) : (
-                <p className="learn-muted learn-loading">{t('loading')}</p>
+                <EngineWaiting />
               )
             ) : route.kind === 'home' || !known ? (
               <HomePage subjects={subjects} game={settings.game} debug={settings.debug} />
             ) : route.kind === 'teacher' ? (
-              <TeacherPage subjects={subjects} level={settings.level} debug={settings.debug} />
+              <TeacherPage tab={route.tab} subjects={subjects} level={settings.level} debug={settings.debug} />
             ) : route.kind === 'exam' && examGenerator ? (
               exam && ready ? (
                 <ExamView
@@ -150,6 +207,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                   examId={examGenerator.id}
                   seed={seed!}
                   view={view}
+                  teacher={teacherTools(settings)}
                   debug={settings.debug}
                   language={settings.language}
                   onNew={() => go({ ...route, seed: newSeed() })}
@@ -159,12 +217,13 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                   route={{ ...route, seed: seed! }}
                 />
               ) : (
-                <p className="learn-muted learn-loading">{t('loading')}</p>
+                <EngineWaiting />
               )
             ) : !generator || route.kind !== 'lesson' ? (
               <LessonList
                 subject={subject}
                 tab={route.kind === 'lessons' ? route.tab : undefined}
+                card={route.kind === 'lessons' ? route.card : undefined}
                 game={settings.game}
                 free={settings.freeOrder}
                 debug={settings.debug}
@@ -179,6 +238,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 drawnGiven={drawn!.given}
                 onGiven={(given) => go({ ...route, given: given ?? undefined })}
                 view={view}
+                teacher={teacherTools(settings)}
                 debug={settings.debug}
                 language={settings.language}
                 onNew={() => go({ ...route, seed: newSeed() })}
@@ -192,7 +252,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
                 route={{ ...route, seed: seed!, given: chosen ?? undefined }}
               />
             ) : (
-              <p className="learn-muted learn-loading">{t('loading')}</p>
+              <EngineWaiting />
             )}
           </main>
           <footer className="learn-footer">
@@ -201,8 +261,6 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
               Quantus
             </a>
             {__QUANTUS_VERSION__ && <span className="learn-muted"> {__QUANTUS_VERSION__}</span>}
-            {' · '}
-            <a href={routeHash({ kind: 'teacher' })}>{t('footer.teacher')}</a>
             {' · '}
             {t('footer.code')}{' '}
             <a href="https://github.com/iswearimmrtobi/quantus-learning/blob/master/LICENSE" target="_blank" rel="noreferrer">
@@ -233,6 +291,7 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
           {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
           {settingsOpen && (
             <SettingsPanel
+              initial={settingsOpen}
               settings={settings}
               aidsFixed={fixed.aids !== undefined || fixed.level !== undefined}
               onChange={onSettings}
@@ -261,7 +320,8 @@ function Shell({ ready, settings, onSettings }: { ready: boolean; settings: Retu
 }
 
 /** "Fächer ▾": the subjects, as links to their pages; closes when one is chosen. */
-export function SubjectMenu({ subjects, current }: { subjects: Subject[]; current?: Subject }) {
+/** The subjects to go to; in teacher mode also the teachers' page, there on a phone instead of in the top bar. */
+export function SubjectMenu({ subjects, current, teacher = false }: { subjects: Subject[]; current?: Subject; teacher?: boolean }) {
   const t = useLearnT();
   const local = useLocalized();
   const menu = useRef<HTMLDetailsElement>(null);
@@ -279,8 +339,18 @@ export function SubjectMenu({ subjects, current }: { subjects: Subject[]; curren
             <a href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current ? 'page' : undefined}>
               {local(subject.title)}
             </a>
+            {subject === current && (subject.cards?.length ?? 0) > 0 && (
+              <a className="learn-menu-sub" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
+                {t('formulas')}
+              </a>
+            )}
           </li>
         ))}
+        {teacher && (
+          <li className="learn-menu-teacher">
+            <a href={routeHash({ kind: 'teacher' })}>{t('teacher.page')}</a>
+          </li>
+        )}
       </ul>
     </details>
   );

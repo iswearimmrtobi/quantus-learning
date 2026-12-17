@@ -1,4 +1,4 @@
-import { valueStation } from '@sdk/builders';
+import { valueStation, worked } from '@sdk/builders';
 import type { Worksheet, WorksheetGenerator } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import type { Spotlight } from '@sdk/subject';
@@ -34,6 +34,9 @@ export function makeFirstSteps(random: Random): Worksheet {
   const mass = stepped(random, 1.2, 2.5, 0.1);
   const cost = Math.round(price * mass * 100) / 100;
   const change = Math.round((NOTE - cost) * 100) / 100;
+  // In euros and kilograms as plain numbers: the engine has no euro.
+  const names = { price: { en: '\\text{price}', de: '\\text{Kilopreis}' }, mass: 'm', cost: { en: '\\text{cost}', de: '\\text{Kosten}' }, note: { en: '\\text{note}', de: '\\text{Schein}' }, change: { en: '\\text{change}', de: '\\text{Wechselgeld}' } };
+  const paid = worked('cost', '\\sym{price} \\cdot \\sym{mass}', { price: String(price), mass: String(mass) }, { names, unit: '€' });
   const kg = (l: Language) => `${num(mass, l)}\\,\\mathrm{kg}`;
   const perKilo = (l: Language) => `${money(price, l).replace('\\,\\text{€}', '')}\\,\\tfrac{\\text{€}}{\\mathrm{kg}}`;
   return {
@@ -115,6 +118,7 @@ export function makeFirstSteps(random: Random): Worksheet {
               { en: 'cost = price per kilogram · mass', de: 'Kosten = Kilopreis · Masse' },
             ],
             solution: both((l) => `$${perKilo(l)} \\cdot ${kg(l)} = ${money(cost, l)}$`),
+            working: [paid],
           }),
           valueStation({
             id: 'grams',
@@ -134,6 +138,7 @@ export function makeFirstSteps(random: Random): Worksheet {
               { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' },
             ],
             solution: { en: 'Multiply the mass in kilograms by 1000.', de: 'Multipliziere die Masse in Kilogramm mit 1000.' },
+            working: [worked('mass', '\\sym{mass}', { mass: `${mass}\\,\\mathrm{kg}` }, { names, unit: 'g' })],
           }),
         ],
       },
@@ -186,6 +191,7 @@ export function makeFirstSteps(random: Random): Worksheet {
           { en: 'change = note − cost', de: 'Wechselgeld = Schein − Kosten' },
         ],
         solution: both((l) => `$${money(NOTE, l)} - ${money(cost, l)} = ${money(change, l)}$`),
+        working: [paid, worked('change', '\\sym{note} - \\sym{cost}', { note: String(NOTE) }, { names, unit: '€' })],
       }),
     ],
     cards: [RATE, UNITS],

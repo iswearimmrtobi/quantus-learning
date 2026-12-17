@@ -13,7 +13,7 @@ const TEMPLATES = join(root, 'scripts/templates');
 /** Letters no pack's families may take: T the Einführung, A the station kinds. */
 const RESERVED_LETTERS = ['A', 'T'];
 /** Names no subject may take as its id: the app's own pages (src/route.ts, RESERVED_NAMES). */
-export const RESERVED_NAMES = ['introduction', 'map-lab', 'teacher', 'dev'];
+export const RESERVED_NAMES = ['introduction', 'formulas', 'map-lab', 'teacher', 'dev'];
 const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 
 /** `linear-equations` → `LINEAR_EQUATIONS`. */
@@ -31,9 +31,12 @@ const sources = (dir) =>
 export const familiesOf = (content, subject) =>
   [...new Set(sources(join(content, subject)).flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/\bfamily: '([A-Z])(\d+)'/g)].map((m) => m[1] + m[2])))].sort();
 
-/** The letter of the pack's families: from its families, else from what its subject.ts says. */
+/**
+ * The letter of the pack's families: from its families, else from what its subject.ts says. The
+ * app's letters (T for the pack's own Einführung) do not count.
+ */
 function letterOf(content, subject) {
-  const letters = new Set(familiesOf(content, subject).map((f) => f[0]));
+  const letters = new Set(familiesOf(content, subject).map((f) => f[0]).filter((l) => !RESERVED_LETTERS.includes(l)));
   if (letters.size === 1) return [...letters][0];
   return readFileSync(join(content, subject, 'subject.ts'), 'utf8').match(/task families are ([A-Z])1\b/)?.[1];
 }

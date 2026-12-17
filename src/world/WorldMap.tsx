@@ -11,7 +11,8 @@ import { drawFog } from './fog';
 import { signOf, type Junction } from './junctions';
 import { route, START } from './layout';
 import type { Scene } from './scene';
-import { WorldView, type ViewHandle } from './WorldView';
+import { bake, bakeScale, BAKE_FROM, type Tile } from './raster';
+import { WorldView, ZOOM_MAX, type ViewHandle } from './WorldView';
 
 /** A topic as the map shows it. */
 export interface Place {
@@ -190,26 +191,19 @@ function CastleArt({ p, open, onClick }: { p: Point; open: boolean; onClick(even
   );
 }
 
-/**
- * A world's drawing, without what is interactive over it: its ground in its style, the walks
- * between its topics (drawn on from those `done`), the junctions, the props and the exams' art.
- * The map draws it under its markers; the start page draws it small on a subject's card.
- */
-export function WorldArt({
-  scene,
-  done,
-  castles,
-  groupTitle,
-  onChooseExam,
-}: {
+interface ArtProps {
   scene: Scene;
   done(family: string): boolean;
   castles: Castle[];
   groupTitle(group: string): string;
   onChooseExam?(event: React.MouseEvent, id: string): void;
-}) {
-  const t = useLearnT();
-  const { world } = scene;
+}
+
+const lit = (done: ArtProps['done']) => (w: Scene['walks'][number]) => w.from === START || done(w.from);
+
+/** Under the current: the ground in its style, the casings and the walks (drawn on from those `done`). */
+function GroundUnder({ scene, done, groupTitle }: Pick<ArtProps, 'scene' | 'done' | 'groupTitle'>) {
+  const on = lit(done);
   return (
     <>
       {scene.style === 'islands' && <IslandGround scene={scene} />}
@@ -224,16 +218,18 @@ export function WorldArt({
       </g>
       <g className="learn-w-walks">
         {scene.walks.map((w) => (
-          <path key={`${w.from}-${w.to}`} className={w.from === START || done(w.from) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
+          <path key={`${w.from}-${w.to}`} className={on(w) ? 'learn-w-walk learn-is-done' : 'learn-w-walk'} d={w.d} />
         ))}
       </g>
-      <g className="learn-w-flows">
-        {scene.walks
-          .filter((w) => w.from === START || done(w.from))
-          .map((w) => (
-            <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
-          ))}
-      </g>
+    </>
+  );
+}
+
+/** Over the current: the junctions and the props of the style. */
+function GroundOver({ scene, groupTitle }: Pick<ArtProps, 'scene' | 'groupTitle'>) {
+  const t = useLearnT();
+  return (
+    <>
       {scene.junctions.map((j, i) => (
         <JunctionArt key={i} j={j} style={scene.style} />
       ))}
@@ -242,7 +238,26 @@ export function WorldArt({
       {scene.style === 'circuit' && <CircuitProps scene={scene} />}
       {scene.style === 'plot' && <PlotProps scene={scene} />}
       {scene.style === 'schematic' && <SchematicProps scene={scene} />}
-      {world.exams.map((e) => {
+    </>
+  );
+}
+
+/** The current along the walks from what is done (shown in the styles that have one). */
+function Flows({ scene, done, mask }: Pick<ArtProps, 'scene' | 'done'> & { mask?: string }) {
+  return (
+    <g className="learn-w-flows" mask={mask && `url(#${mask})`} data-live="">
+      {scene.walks.filter(lit(done)).map((w) => (
+        <path key={`${w.from}-${w.to}`} className="learn-w-flow" d={w.d} />
+      ))}
+    </g>
+  );
+}
+
+/** The exams' art: castles, processors, theorems, meters. */
+function Exams({ scene, castles, onChooseExam }: Pick<ArtProps, 'scene' | 'castles' | 'onChooseExam'>) {
+  return (
+    <>
+      {scene.world.exams.map((e) => {
         const open = !castles.find((c) => c.id === e.id)?.waiting.length;
         // The castle itself opens its exam as its name on the map does (the button stays what keyboards and readers use).
         const choose = (event: React.MouseEvent) => onChooseExam?.(event, e.id);
@@ -252,6 +267,126 @@ export function WorldArt({
         return <CastleArt key={e.id} p={e} open={open} onClick={choose} />;
       })}
     </>
+  );
+}
+
+/**
+ * A world's drawing, without what is interactive over it: its ground in its style, the walks
+ * between its topics (drawn on from those `done`), the junctions, the props and the exams' art.
+ * The map draws it under its markers; the start page draws it small on a subject's card.
+ */
+export function WorldArt({ scene, done, castles, groupTitle, onChooseExam }: ArtProps) {
+  return (
+    <>
+      <GroundUnder scene={scene} done={done} groupTitle={groupTitle} />
+      <Flows scene={scene} done={done} />
+      <GroundOver scene={scene} groupTitle={groupTitle} />
+      <Exams scene={scene} castles={castles} onChooseExam={onChooseExam} />
+    </>
+  );
+}
+
+/** Where the current dips under what stands on its walks (in world units), in the styles that have a current. */
+const UNDER: Partial<Record<Scene['style'], { node: number; junction: number; start: number }>> = {
+  circuit: { node: 58, junction: 24, start: 38 },
+  plot: { node: 38, junction: 12, start: 0 },
+  schematic: { node: 36, junction: 13, start: 24 },
+};
+
+/** The current over a baked ground, kept off what the ground draws over it (chips, junctions). */
+function FlowMask({ id, scene }: { id: string; scene: Scene }) {
+  const under = UNDER[scene.style];
+  const { box } = scene;
+  return (
+    <mask id={id} maskUnits="userSpaceOnUse" x={box.x} y={box.y} width={box.width} height={box.height}>
+      <rect fill="#fff" x={box.x} y={box.y} width={box.width} height={box.height} />
+      {under &&
+        [
+          ...scene.world.nodes.map((n) => ({ ...n, r: under.node })),
+          ...scene.junctions.map((j) => ({ ...j, r: under.junction })),
+          ...(scene.start ? [{ ...scene.start, r: under.start }] : []),
+        ].map((c, i) => (
+          <circle key={i} fill="#000" cx={c.x} cy={c.y} r={c.r} />
+        ))}
+    </mask>
+  );
+}
+
+/** The bitmaps of a world's still art, per scene: by the walks lit and the colours, the last two kept. */
+const baked = new WeakMap<Scene, Map<string, Tile[]>>();
+/** Scenes too small to bake. */
+const small = new WeakSet<Scene>();
+
+/**
+ * The still art of the world: ground, walks, junctions, props. Drawn live at first; a big world is
+ * then baked into bitmaps (`bake`) in an idle moment and shown as those, again once the walks lit
+ * or the colours change. Tells (`onBaked`) whether the bitmaps are shown, so the current goes over them.
+ */
+function StillArt({ scene, done, groupTitle, onBaked }: Pick<ArtProps, 'scene' | 'done' | 'groupTitle'> & { onBaked(shown: boolean): void }) {
+  const holder = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const scheme = useColourScheme();
+  const [colours, setColours] = useState<string>();
+  useLayoutEffect(() => setColours(getComputedStyle(holder.current!).color), [scheme]);
+  const [, setBaked] = useState(0);
+  const key = `${scene.walks.filter(lit(done)).map((w) => `${w.from}-${w.to}`).join(',')}|${colours}`;
+  const tiles = colours === undefined ? undefined : baked.get(scene)?.get(key);
+
+  useLayoutEffect(() => {
+    onBaked(!!tiles);
+    const element = sheet.current!;
+    if (!tiles) return;
+    element.replaceChildren(
+      ...tiles.map((t) => {
+        Object.assign(t.canvas.style, { left: `${t.x}px`, top: `${t.y}px`, width: `${t.width}px`, height: `${t.height}px` });
+        return t.canvas;
+      }),
+    );
+    return () => element.replaceChildren();
+  });
+
+  useEffect(() => {
+    const element = svg.current;
+    if (tiles || !element || colours === undefined || small.has(scene)) return;
+    if (element.querySelectorAll('*').length < BAKE_FROM) return void small.add(scene);
+    let gone = false;
+    const idle = window.requestIdleCallback ?? ((call: () => void) => window.setTimeout(call, 200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => {
+      void bake(element, scene.box, bakeScale(scene.box, ZOOM_MAX, window.devicePixelRatio || 1)).then((made) => {
+        if (!made) return void small.add(scene);
+        let kept = baked.get(scene);
+        if (!kept) baked.set(scene, (kept = new Map()));
+        kept.set(key, made);
+        while (kept.size > 2) kept.delete(kept.keys().next().value!);
+        if (!gone) setBaked((n) => n + 1);
+      });
+    });
+    return () => {
+      gone = true;
+      cancel(handle);
+    };
+  }, [scene, key, tiles, colours]);
+
+  return (
+    <div ref={holder} className="learn-world-still" aria-hidden="true">
+      {!tiles && (
+        <svg
+          ref={svg}
+          className="learn-world-art"
+          width={scene.box.width}
+          height={scene.box.height}
+          viewBox={`${scene.box.x} ${scene.box.y} ${scene.box.width} ${scene.box.height}`}
+          style={{ left: scene.box.x, top: scene.box.y }}
+        >
+          <GroundUnder scene={scene} done={done} groupTitle={groupTitle} />
+          <Flows scene={scene} done={done} />
+          <GroundOver scene={scene} groupTitle={groupTitle} />
+        </svg>
+      )}
+      <div ref={sheet} />
+    </div>
   );
 }
 
@@ -363,6 +498,8 @@ export function WorldMap({
   }, [chosenExam]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const chosenNode = chosen ? node.get(chosen) : undefined;
+  const [stillBaked, setStillBaked] = useState(false);
+  const flowMask = `flows${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const wanted = new Set(chosenCastle?.families ?? []);
   return (
     <div className={`learn-world learn-world-${scene.style}`}>
@@ -449,6 +586,7 @@ export function WorldMap({
           </>
         }
       >
+        <StillArt scene={scene} done={done} groupTitle={groupTitle} onBaked={setStillBaked} />
         <svg
           className="learn-world-art"
           width={scene.box.width}
@@ -458,13 +596,13 @@ export function WorldMap({
           aria-hidden="true"
           onClick={() => (onChoose(undefined), onChooseExam(undefined))}
         >
-          <WorldArt
-            scene={scene}
-            done={done}
-            castles={castles}
-            groupTitle={groupTitle}
-            onChooseExam={(event, id) => (event.stopPropagation(), onChooseExam(chosenExam === id ? undefined : id))}
-          />
+          {stillBaked && (
+            <>
+              <FlowMask id={flowMask} scene={scene} />
+              <Flows scene={scene} done={done} mask={flowMask} />
+            </>
+          )}
+          <Exams scene={scene} castles={castles} onChooseExam={(event, id) => (event.stopPropagation(), onChooseExam(chosenExam === id ? undefined : id))} />
         </svg>
         <FogSheet scene={scene} place={place} castles={castles} />
         <svg

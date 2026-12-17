@@ -81,6 +81,23 @@ fn an_unknown_command_is_refused() {
 }
 
 #[test]
+fn works_out_a_formula_step_by_step_in_a_session_of_its_own() {
+    let mut store = SessionStore::new();
+    let request = json!({ "request": {
+        "latex": "\\frac{\\xi_{1}}{\\xi_{2}}",
+        "values": [{ "key": "\\xi_1", "latex": "12\\,\\mathrm{V}" }, { "key": "\\xi_2", "latex": "0{,}5\\,\\mathrm{A}" }],
+        "sessionId": "working"
+    } });
+    let answer: Value = serde_json::from_str(&run(&mut store, "calc", request).unwrap()).unwrap();
+    let kinds: Vec<_> = answer["steps"].as_array().unwrap().iter().map(|s| s["kind"].as_str().unwrap()).collect();
+    assert_eq!(kinds.first(), Some(&"symbolic"));
+    assert!(kinds.contains(&"substituted"), "{answer}");
+    assert_eq!(kinds.last(), Some(&"result"));
+    assert_eq!(answer["unit"], "Ω");
+    assert_eq!(run(&mut store, "delete_session", json!({ "id": "working" })).unwrap(), "true");
+}
+
+#[test]
 fn checks_a_typed_equation_and_names_the_term_that_is_off() {
     let expected = ["U_{V1} - U_{R1} - U_{R2} = 0"];
     let right = call("check_equation", json!({ "request": { "equation": "U_{V1} = U_{R1} + U_{R2}", "expected": expected } })).unwrap();
@@ -109,4 +126,42 @@ fn gives_the_equivalent_source_between_two_terminals() {
     let answer = call("solve_kirchhoff", request).unwrap();
     assert_eq!(answer["source"]["voltage"]["value"], "5", "{answer}");
     assert_eq!(answer["source"]["resistance"]["value"], "1");
+}
+
+#[test]
+fn works_out_a_logic_scene_and_checks_a_learners_form() {
+    let scene = json!({ "inputs": ["c", "b", "a"], "outputs": [{ "name": "f", "source": { "kind": "minterms", "latex": "\\sum m(1, 3, 6, 7)" } }] });
+    let answer = call("logic", json!({ "request": { "scene": scene } })).unwrap();
+    assert_eq!(answer["inputs"], json!(["c", "b", "a"]));
+    assert_eq!(answer["outputs"][0]["table"], json!(["0", "1", "0", "1", "0", "0", "1", "1"]));
+    let task = json!({ "kind": "checkExpression", "output": "f", "latex": "c \\land b \\lor \\lnot c \\land a", "form": "minimalDnf" });
+    let answer = call("logic", json!({ "request": { "scene": scene, "task": task } })).unwrap();
+    assert_eq!((&answer["task"]["equal"], &answer["task"]["formOk"]), (&json!(true), &json!(true)));
+    let task = json!({ "kind": "tison", "output": "f" });
+    let answer = call("logic", json!({ "request": { "scene": scene, "task": task } })).unwrap();
+    assert_eq!(answer["task"]["terms"].as_array().unwrap().len(), 3);
+}
+
+#[test]
+fn draws_an_expression_as_written() {
+    let scene = json!({ "inputs": ["b", "a"], "outputs": [{ "name": "f", "source": { "kind": "expression", "latex": "\\lnot (b \\land a)" } }] });
+    let task = json!({ "kind": "drawExpression", "output": "f" });
+    let answer = call("logic", json!({ "request": { "scene": scene, "task": task } })).unwrap();
+    let gates: Vec<&Value> = answer["task"]["circuit"]["netlist"]["elements"].as_array().unwrap().iter().filter(|e| e["kind"] == "gate").map(|e| &e["gate"]).collect();
+    assert_eq!(gates, [&json!("and"), &json!("not")]);
+}
+
+#[test]
+fn writes_numbers_in_any_base_and_representation() {
+    let write = |value: &str, format: Value| call("base_n_task", json!({ "request": { "task": { "kind": "write", "value": value, "format": format } } }));
+    assert_eq!(write("237", json!({ "base": 16 })).unwrap()["digits"], "ED");
+    assert_eq!(write("38", json!({ "base": 5 })).unwrap()["digits"], "123");
+    assert_eq!(write("-5", json!({ "base": 2, "width": 8, "representation": "twosComplement" })).unwrap()["digits"], "11111011");
+    assert_eq!(write("-5", json!({ "base": 2, "width": 8, "representation": "signMagnitude" })).unwrap()["digits"], "10000101");
+    assert_eq!(write("6", json!({ "base": 2, "width": 4, "representation": "gray" })).unwrap()["digits"], "0101");
+    assert_eq!(write("73", json!({ "base": 2, "width": 8, "representation": "bcd" })).unwrap()["digits"], "01110011");
+    assert!(write("300", json!({ "base": 2, "width": 8 })).unwrap_err()["error"].is_string());
+    let sum = call("base_n_task", json!({ "request": { "task": { "kind": "arithmetic", "a": "0110", "b": "0111", "operation": "add",
+        "format": { "base": 2, "width": 4, "representation": "twosComplement" } } } })).unwrap();
+    assert_eq!((&sum["digits"], &sum["carries"], &sum["carry"], &sum["overflow"]), (&json!("1101"), &json!("1100"), &json!(false), &json!(true)));
 }

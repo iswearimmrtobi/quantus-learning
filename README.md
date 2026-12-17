@@ -28,21 +28,26 @@
 
 ---
 
-Quantus Learning is a set of electronics worksheets for DC circuits. Every time a topic is opened it
-draws a new task with its own values, and the learner works through it station by station: what is
+Quantus Learning is a set of worksheets for electrical engineering, starting with DC circuits. Every
+time a topic is opened it draws a new task with its own values, and the learner works through it station by station: what is
 given and asked, the circuit, the equations, the result. The answers are checked by the
 [Quantus](https://github.com/iswearimmrtobi/quantus) engine, compiled to WebAssembly and running in
 the browser together with Quantus's own circuit editor: no server, no account, no cookies and no
 tracking.
 
-The site is in English and German, at **<https://learn.tobifrosch.dev>**.
+The site is in English and German, at **<https://learn.tobifrosch.dev>**. Each subject is a content
+pack of its own, so more subjects can be added, also by others on their own copy.
 
 ## ✨ Features
 
 ### 📚 Topics
 
+An **Einführung** comes first: the first steps on a sheet, then drawing a circuit, marking the
+figure and working with it, with short clips that show each move.
+
 | Topic | |
 |---|---|
+| **The circuit** | Closed and open loops, the ideal wire, short circuit, where a meter goes |
 | **Ohm's law and power** | Voltage, current, resistance and power of one part |
 | **Energy and cost** | The kilowatt-hour and what electricity costs |
 | **Line resistance and voltage drop** | A cable's resistance from material, length and cross-section; the temperature coefficient |
@@ -59,6 +64,16 @@ The site is in English and German, at **<https://learn.tobifrosch.dev>**.
 **Exam tasks** bring several topics together in a task from real life (a motorhome's electrics), in
 parts where later results build on earlier ones. A wrong result that is carried on correctly still
 counts.
+
+### 🧪 In preparation
+
+Two more subjects are written and visible with the test tools on, but not open yet:
+
+- **Einführung in die Digitaltechnik**: 36 topics from statements and gates through numbers in bits
+  (bases, two's complement, Gray, BCD), switching algebra and normal forms to KV maps,
+  Quine–McCluskey, Tison and designing a circuit from a rule in words; truth tables, KV maps and
+  gate circuits drawn and checked by Quantus's Logic mode; three exams
+- **Mathematics**: rearranging formulas and linear equations
 
 ### 🎚️ Levels
 
@@ -86,8 +101,29 @@ set one by one: whatever is off, the learner works out.
 - Stations open one after the other; three tips, then the solution
 - Info cards with the theory, and "Think further" variations at the end
 - A record of the session: working time, tries, tips, warnings, and points in exams
-- **Links for teachers** that give everyone the same task, values and level, for homework or a test
 - Progress stays in the browser and can be saved to and loaded from a file
+- **Game mode**, asked on the first visit with the language and level: the start page becomes a world
+  map with stars, points, levels and badges; off, it is a plain list of the topics
+- **Phones and tablets**: on a phone the sheet is one scroll under a pinned figure; on a tablet the
+  circuit is built and drawn in the editor, and the figure pans and zooms by touch
+
+### 🧑‍🏫 For teachers
+
+Turn on **teacher mode** in the settings (Advanced): "For teachers" appears in the top bar, a
+lesson's "Copy link" can fix the level, and every sheet gets buttons that solve a station, the
+stations up to it, or the whole sheet. Learners keep "Copy link" too, without the level, to work on
+a task together. At `#/teacher`, all in the browser, with no account:
+
+- **Links** that give everyone the same task, values and level, for homework or a test, with the
+  aids fixed or left to the level, a "Gemischte Übung" from the topics ticked, and a QR code to
+  show full screen in class
+- **An answer key** for the task as the link gives it: each station's solution and value, the right
+  choices, the circuit; printed with the task sheet, its link and QR code
+- **A class set**: a seed per group from one seed (`7b-A`, `7b-B` …), so neighbours have different
+  values; one page per group in print
+- **Results**: the record a learner copies ends in a result code; pasted into `#/teacher/results`,
+  the codes of a class give a table per task, the stations the class found hardest, and a CSV
+- **Saved links**, named, in the browser
 
 ## 🔨 Building
 
@@ -106,12 +142,17 @@ cargo install wasm-bindgen-cli --version 0.2.106 --locked
 npm install
 
 npm run dev          # builds the engine to WebAssembly, then starts the Vite dev server
-npm run build        # engine and site into dist/
+npm run build        # engine, site and content packs into dist/
+npm run packs        # only the content packs
 npm run typecheck    # needs the engine built (npm run engine)
 npm test             # Vitest; the tests call the engine
 cargo test --manifest-path engine/Cargo.toml
 npm run licenses     # THIRD-PARTY-LICENSES.md, after changing dependencies or the submodule
 ```
+
+> ✍️ **Writing lessons:** `npm run new-lesson <subject> <id>` and `npm run new-subject <id>` scaffold
+> them, `npm run fingerprints` accepts a changed task. See [`docs/authoring.md`](docs/authoring.md)
+> and [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 > 🐳 **Hosting your own copy:** a static zip, a single container, or a compose stack that builds
 > your own lesson packs without a new image. See [`docs/hosting.md`](docs/hosting.md).
@@ -134,12 +175,16 @@ Quantus's circuit editor and components run unchanged.
 | `quantus/` | Quantus as a git submodule (branch `dev`), used as it is |
 | `engine/` | Wraps `quantus-core` for WebAssembly: `invoke(command, args)` with the desktop app's command names |
 | `src/engine/` | The stand-ins for the Tauri imports |
-| `sdk/` | What lessons are written with: the worksheet and exam model, seeded random numbers, E-series values, networks laid out on the grid |
-| `content/electrical/` | The Elektrotechnik pack: one generator per topic, drawing scenario, values and circuit from the seed; its Einführung and exams |
+| `sdk/` | What lessons are written with: the worksheet, exam and subject model, seeded random numbers, E-series values, networks laid out on the grid, logic and numbers in any base |
+| `content/<subject>/` | A content pack (`electrical`, `digital-intro`, `maths`): one generator per topic, drawing scenario, values and circuit from the seed; its Einführung, exams and fingerprints |
+| `src/packs/` | Loads the packs that `config.json` lists |
+| `src/einfuehrung/` | The Einführung's first steps, shared by every subject |
+| `src/world/` | The game mode's world map |
 | `src/worksheet/` | Locks, hints, devices and the record of worksheets |
 | `src/check.ts`, `src/kinds/` | Checking every kind of station, with the diagnoses |
 | `src/exam/` | Exam tasks: carried results, points |
 | `locales/` | The app's English and German texts |
+| `packs-server/` | The container that builds and serves packs from a mounted `content/` |
 
 </details>
 
@@ -161,6 +206,7 @@ Updating Quantus: `git -C quantus pull origin dev`, then commit the new submodul
 | | |
 |---|---|
 | [`PLAN.md`](PLAN.md) | The roadmap, as checklists |
+| [`design/platform.md`](design/platform.md) | How the platform of subjects works: content packs, the station-kind registry, fingerprints, authoring, hosting |
 | [`design/exercise-types.md`](design/exercise-types.md) | The kinds of stations, the topics, exam tasks and levels |
 | [`design/layout.md`](design/layout.md) | The layout of a worksheet page |
 

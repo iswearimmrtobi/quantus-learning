@@ -17,6 +17,8 @@ export interface LearnSettings {
   custom: Aids | null;
   /** Game mode: the start page as a world map with stars, points, level and badges; off, a plain list of the topics. */
   game: boolean;
+  /** Teacher mode: the teachers' page in the header, links with a fixed level, solving a station or a sheet. */
+  teacher: boolean;
   /** The test tools on the pages: solve a station, a sheet or an exam part, reset them. */
   debug: boolean;
   /** Whether a topic may be started before the topics it builds on are done. */
@@ -32,6 +34,9 @@ export const levelAids = (level: Level): Aids => (level === 1 ? AIDS_ON : AIDS_O
 /** The aids the editor draws: those set by hand, else the level's. */
 export const aidsOf = (settings: Pick<LearnSettings, 'level' | 'custom'>): Aids => settings.custom ?? levelAids(settings.level);
 
+/** Whether the teachers' tools show: in teacher mode, and in debug mode, which includes it. */
+export const teacherTools = (settings: Pick<LearnSettings, 'teacher' | 'debug'>) => settings.teacher || settings.debug;
+
 const same = (a: Aids, b: Aids) => (Object.keys(a) as (keyof Aids)[]).every((aid) => a[aid] === b[aid]);
 
 const KEY = 'quantus-learning.settings';
@@ -43,6 +48,7 @@ export const DEFAULTS: LearnSettings = {
   level: 2,
   custom: null,
   game: true,
+  teacher: false,
   debug: false,
   freeOrder: true,
 };

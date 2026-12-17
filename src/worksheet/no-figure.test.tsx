@@ -126,6 +126,7 @@ describe('a worksheet without a figure', () => {
             drawnGiven="any"
             onGiven={() => {}}
             view={viewOf(level)}
+            teacher={false}
             debug={false}
             language="en"
             onNew={() => {}}
@@ -137,12 +138,44 @@ describe('a worksheet without a figure', () => {
         ),
       );
       expect(host.querySelector('.learn-columns.no-figure'), `level ${level}`).not.toBeNull();
+      expect(host.querySelector('.learn-splitter'), `level ${level}`).toBeNull();
       expect(host.querySelector('.learn-circuit')).toBeNull();
       expect(host.querySelector('.learn-figure-bar')).toBeNull();
       expect(host.querySelector('.learn-try')).toBeNull();
       expect(host.querySelector('.learn-taskcard')?.textContent).toContain('A car costs');
       expect(host.querySelectorAll('.learn-station')).toHaveLength(level === 1 ? 5 : 6);
     }
+    act(() => root.unmount());
+  });
+
+  it('offers teacher mode solving a station or the sheet, not the test tools', async () => {
+    host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
+    await act(async () =>
+      root.render(
+        <WorksheetView
+          worksheet={SHEET}
+          variants={[{ id: 'any', label: { en: 'Any' } }]}
+          given={null}
+          drawnGiven="any"
+          onGiven={() => {}}
+          view={viewOf(2)}
+          teacher={true}
+          debug={false}
+          language="en"
+          onNew={() => {}}
+          progressKey="test/hire/teacher"
+          lesson="hire"
+          seed="1"
+          route={{ kind: 'lesson', subject: 'maths', id: 'hire', seed: '1' }}
+        />,
+      ),
+    );
+    const buttons = [...host.querySelectorAll('.learn-tools button')].map((b) => b.textContent);
+    expect(buttons).toContain('Solve the sheet');
+    expect(buttons).toContain('Solve up to here');
+    expect(buttons).not.toContain('Wrong value');
+    expect(host.querySelector('.learn-test')).toBeNull();
     act(() => root.unmount());
   });
 });

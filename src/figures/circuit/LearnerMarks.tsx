@@ -150,6 +150,8 @@ interface Props {
   laid: Laid;
   /** Marks a check found wrong, by `markKey`: drawn red. */
   wrong: ReadonlySet<string>;
+  /** Marks of kinds no station asks for that are wrong, by `markKey`: drawn amber, a tip. */
+  advice?: ReadonlySet<string>;
   /** The loop pointed at, by its index, and where pointing at one goes. */
   hover?: number | null;
   onHover?(index: number | null): void;
@@ -158,10 +160,10 @@ interface Props {
 /**
  * The learner's marks in the Quantus look, in the worksheet's colours: current arrows copper,
  * voltage arrows blue, junction dots, loops along their meshes turning the way drawn, each in its
- * own colour; a wrong one red.
+ * own colour; a wrong one red, one wrong of a kind no station asks for amber.
  */
-export function LearnerMarks({ laid, wrong, hover = null, onHover }: Props) {
-  const cls = (base: string, key: string) => (wrong.has(key) ? `${base} wrong` : base);
+export function LearnerMarks({ laid, wrong, advice, hover = null, onHover }: Props) {
+  const cls = (base: string, key: string) => (wrong.has(key) ? `${base} wrong` : advice?.has(key) ? `${base} advice` : base);
   return (
     <g className="learn-marks">
       {laid.loops.map(({ key, at, clockwise, name, shape }, k) => {

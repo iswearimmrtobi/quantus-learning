@@ -1,11 +1,11 @@
 import { loop, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
-import { valueStation } from '@sdk/builders';
-import { amperes, drawUntil, engine, isNice, num, significant, volts, watts } from '@sdk/values';
+import { valueStation, worked } from '@sdk/builders';
+import { amperes, drawUntil, engine, isNice, num, significant, volts, watts, type Amount } from '@sdk/values';
 import { capital, join, writer, type Both, type Language } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, Named, Station, Variant, Sheet } from '@sdk/model';
+import type { InfoCard, Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { OHM, POWER, QUANTITIES, UNITS } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import { BREAKERS, componentStation } from '../components';
@@ -154,7 +154,7 @@ export const costOf = (d: Drawn) => `${energyOf(d)}\\cdot\\frac{${d.price}}{1\\,
 /** Home batteries by what they store, watt-hours. */
 const STORAGE = [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000];
 
-const ENERGY_CARD: InfoCard = {
+export const ENERGY_CARD: InfoCard = {
   id: 'energy',
   title: { en: 'Energy and the kilowatt-hour', de: 'Energie und die Kilowattstunde' },
   body: [
@@ -172,9 +172,18 @@ const ENERGY_CARD: InfoCard = {
     },
   ],
   formula: 'W = P \\cdot t \\qquad 1\\,\\mathrm{kWh} = 1000\\,\\mathrm{W} \\cdot 3600\\,\\mathrm{s} = 3{,}6\\,\\mathrm{MJ}',
+  symbols: [
+    { symbol: 'W', name: { en: 'energy', de: 'Energie' }, unit: '\\mathrm{kWh}' },
+    { symbol: 'P', name: { en: 'power', de: 'Leistung' }, unit: '\\mathrm{kW}' },
+    { symbol: 't', name: { en: 'time', de: 'Zeit' }, unit: '\\mathrm{h}' },
+  ],
+  example: {
+    en: 'A $2\\,\\mathrm{kW}$ heater for $3\\,\\mathrm{h}$: $W = 2\\,\\mathrm{kW} \\cdot 3\\,\\mathrm{h} = 6\\,\\mathrm{kWh}$.',
+    de: 'Ein Heizlüfter mit $2\\,\\mathrm{kW}$ für $3\\,\\mathrm{h}$: $W = 2\\,\\mathrm{kW} \\cdot 3\\,\\mathrm{h} = 6\\,\\mathrm{kWh}$.',
+  },
 };
 
-const COST_CARD: InfoCard = {
+export const COST_CARD: InfoCard = {
   id: 'cost',
   title: { en: 'What electricity costs', de: 'Was Strom kostet' },
   body: [
@@ -226,6 +235,49 @@ export function makeEnergy(random: Random, given: string, scenario: Scenario): S
 }
 
 /** The worksheet of `scenario` with the values `d` drawn for it, as an exam part takes it too. */
+/**
+ * The working of the energy stations: the power (or current) from what is given, the energy over
+ * the time it runs, its cost; the battery's time; the resistance of a heating element.
+ */
+export function energyWorking(d: Drawn, given: string, sells: boolean) {
+  const names = {
+    U: 'U',
+    I: 'I',
+    P: 'P',
+    R: 'R',
+    W: 'W',
+    WB: 'W_B',
+    t: 't',
+    hours: 't',
+    P2: "P'",
+    price: { en: '\\text{price}', de: '\\text{Preis}' },
+    cost: sells ? { en: '\\text{earnings}', de: '\\text{Ertrag}' } : { en: '\\text{cost}', de: '\\text{Kosten}' },
+    more: sells ? { en: '\\Delta\\text{earnings}', de: '\\Delta\\text{Ertrag}' } : { en: '\\Delta\\text{cost}', de: '\\Delta\\text{Kosten}' },
+    rise: { en: '\\Delta\\text{price}', de: '\\Delta\\text{Preis}' },
+  };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}, unit?: string): WorkingStep => worked(quantity, formula, values, { names, ...(unit ? { unit } : {}) });
+  const [u, hours, kwh] = [volts(d.u), `${d.use.hours}\\,\\mathrm{h}`, `${d.kwh}\\,\\mathrm{kWh}`];
+  /** The power, given or worked out. */
+  const power: WorkingStep[] =
+    given === 'current' ? [line('P', '\\sym{U} \\cdot \\sym{I}', { U: u, I: amperes(d.i) })] : given === 'meter' ? [line('P', '\\frac{\\sym{W}}{\\sym{hours}}', { W: kwh, hours })] : [];
+  const p: Record<string, Amount> = given === 'power' ? { P: watts(d.p) } : {};
+  /** The energy in kWh, given by the meter or worked out. */
+  const energy: WorkingStep[] = given === 'meter' ? [] : [...power, line('W', '\\sym{P} \\cdot \\sym{hours}', { ...p, hours }, 'kWh')];
+  const w: Record<string, string> = given === 'meter' ? { W: kwh } : {};
+  const resistance: WorkingStep[] =
+    given === 'current' ? [line('R', '\\frac{\\sym{U}}{\\sym{I}}', { U: u, I: amperes(d.i) })] : [...power, line('R', '\\frac{\\sym{U}^2}{\\sym{P}}', { U: u, ...p })];
+  return {
+    first: given === 'power' ? [line('I', '\\frac{\\sym{P}}{\\sym{U}}', { P: watts(d.p), U: u })] : power,
+    resistance,
+    energy,
+    joules: [...energy, line('W', '\\sym{W}', w, 'MJ')],
+    cost: [...energy, line('cost', '\\frac{\\sym{W}}{1\\,\\mathrm{kWh}} \\cdot \\sym{price}', { ...w, price: String(d.price) }, '€')],
+    more: [...energy, line('more', '\\frac{\\sym{W}}{1\\,\\mathrm{kWh}} \\cdot \\sym{rise}', { ...w, rise: String(sells ? 0.02 : 0.05) }, '€')],
+    lasts: [...power, line('t', '\\frac{\\sym{WB}}{\\sym{P}}', { WB: `${d.wh ?? 0}\\,\\mathrm{Wh}`, ...p }, 'h')],
+    double: [...resistance, line('P2', '\\frac{\\sym{U}^2}{2 \\cdot \\sym{R}}', { U: u })],
+  };
+}
+
 export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet {
   const { en, de } = namesOf(scenario);
   const circuit = loop(
@@ -242,6 +294,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
   const period = d.use.period;
   const hours = { en: hoursText(d.use.hours, 'en'), de: hoursText(d.use.hours, 'de') };
   const sells = !!scenario.sells;
+  const working = energyWorking(d, given, sells);
   const moneyWord = sells ? { en: 'earn', de: 'bringen' } : { en: 'cost', de: 'kosten' };
 
   const first: Station =
@@ -257,6 +310,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
             { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
             { en: '$I = \\frac{P}{U}$', de: '$I = \\frac{P}{U}$' },
           ],
+          working: working.first,
         })
       : valueStation({
           id: 'power',
@@ -277,6 +331,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
                   { text: { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' } },
                 ],
           solution: given === 'meter' ? { en: '$P = \\frac{W}{t}$', de: '$P = \\frac{W}{t}$' } : { en: '$P = U \\cdot I$', de: '$P = U \\cdot I$' },
+          working: working.first,
         });
 
   // The resistance of a heating element, from what is given and the power; not for a load that only acts like one.
@@ -296,6 +351,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
           { en: '$R = \\frac{U}{I} = \\frac{U^2}{P}$', de: '$R = \\frac{U}{I} = \\frac{U^2}{P}$' },
         ],
         solution: { en: '$R = \\frac{U^2}{P}$', de: '$R = \\frac{U^2}{P}$' },
+        working: working.resistance,
       })
     : null;
 
@@ -313,6 +369,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
       { en: '$W = P \\cdot t$; watts times hours, then divided by 1000 for kWh.', de: '$W = P \\cdot t$; Watt mal Stunden, dann durch 1000 für kWh.' },
     ],
     solution: { en: `$W = P \\cdot ${hours.en}$`, de: `$W = P \\cdot ${hours.de}$` },
+    working: working.energy,
   });
   const joules = valueStation({
     id: 'joules',
@@ -329,6 +386,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
       { text: { en: '$1\\,\\mathrm{kWh} = 3.6\\,\\mathrm{MJ}$', de: '$1\\,\\mathrm{kWh} = 3{,}6\\,\\mathrm{MJ}$' }, card: 'energy' },
     ],
     solution: { en: 'kWh times 3.6 gives MJ.', de: 'kWh mal 3,6 ergibt MJ.' },
+    working: working.joules,
   });
   const cost = valueStation({
     id: 'cost',
@@ -347,6 +405,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
       { en: 'Energy in kWh times the price.', de: 'Energie in kWh mal den Preis.' },
     ],
     solution: { en: 'Energy in kWh times the price per kWh.', de: 'Energie in kWh mal den Preis je kWh.' },
+    working: working.cost,
   });
 
   const lasts = valueStation({
@@ -363,6 +422,7 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
       { en: '$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$.', de: '$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$.' },
     ],
     solution: { en: '$t = \\frac{W_B}{P}$', de: '$t = \\frac{W_B}{P}$' },
+    working: working.lasts,
   });
 
   // The sub-tasks as on paper, each under its part.
@@ -415,8 +475,9 @@ export function energySheet(given: string, scenario: Scenario, d: Drawn): Sheet 
           { en: 'The kWh times the difference in price.', de: 'Die kWh mal den Preisunterschied.' },
         ],
         solution: { en: 'Energy in kWh times the rise in price.', de: 'Energie in kWh mal die Preiserhöhung.' },
+        working: working.more,
       }),
-      ...(resistance ? heatingFurther(d, exactR, en.object, de.object) : []),
+      ...(resistance ? heatingFurther(d, exactR, en.object, de.object, working.double) : []),
     ],
     cards: [ENERGY_CARD, COST_CARD, POWER, UNITS, OHM, QUANTITIES],
   };
@@ -452,7 +513,7 @@ function askedOf(d: Drawn, given: string, scenario: Scenario): Named[] {
  * with the resistance.
  */
 /** `en` and `de`: the device as an object (accusative). */
-function heatingFurther(d: Drawn, exactR: string, en: string, de: string): Station[] {
+function heatingFurther(d: Drawn, exactR: string, en: string, de: string, double: WorkingStep[]): Station[] {
   const lower = significant(d.u * 0.9, 3);
   // As a resistance, so a change of voltage leaves it.
   const asResistor = { r: exactR, ratedU: undefined, ratedP: undefined };
@@ -503,6 +564,7 @@ function heatingFurther(d: Drawn, exactR: string, en: string, de: string): Stati
         { text: { en: '$P = \\frac{U^2}{R}$: twice $R$ gives half the power.', de: '$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung.' }, card: 'power' },
       ],
       solution: { en: 'Half the power: $P = \\frac{U^2}{2R}$.', de: 'Die halbe Leistung: $P = \\frac{U^2}{2R}$.' },
+      working: double,
     }),
   ];
 }

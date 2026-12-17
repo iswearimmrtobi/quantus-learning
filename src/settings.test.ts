@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AIDS_OFF, AIDS_ON, aidsOf, DEFAULTS, migrate } from './settings';
 
-const defaults = { language: 'de', theme: 'system', level: 2 as const, custom: null, game: true, debug: false, freeOrder: true };
+const defaults = { language: 'de', theme: 'system', level: 2 as const, custom: null, game: true, teacher: false, debug: false, freeOrder: true };
 
 describe('levels', () => {
   it('draws all aids on level 1, none above, unless set by hand', () => {

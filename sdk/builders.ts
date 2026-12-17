@@ -4,12 +4,12 @@
  */
 import type { EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
-import type { Change, GivenValue, ModelOption, Named, Quantity, ValueCheck } from '@sdk/checks';
+import type { Change, Check, GivenValue, ModelOption, Named, Quantity, ValueCheck } from '@sdk/checks';
 import { turnedElements } from '@sdk/circuit';
-import type { Hint, Station } from '@sdk/model';
+import type { Hint, Station, WorkingStep } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { both, type Localized } from '@sdk/text';
-import { PLACEHOLDER } from '@sdk/values';
+import { engine, PLACEHOLDER, type Amount } from '@sdk/values';
 
 /** A stage of help as written: a formula alike in both languages, a text, or a text with the info card it links. */
 export type HintText = string | Localized | Hint;
@@ -56,7 +56,7 @@ export function tendencyStation(
 }
 
 /** A14: a current worked out (of `part`), given in milliamperes. */
-export const milliamperes = (part: string, after: string[]): Station => ({
+export const milliamperes = (part: string, after: string[], working?: WorkingStep[]): Station => ({
   id: 'milliamperes',
   kind: 'A14',
   title: { en: 'The current in milliamperes', de: 'Der Strom in Milliampere' },
@@ -71,7 +71,18 @@ export const milliamperes = (part: string, after: string[]): Station => ({
     { en: 'Move the decimal point three places to the right.', de: 'Schiebe das Komma um drei Stellen nach rechts.' },
   ),
   solution: { en: 'Multiply the value in amperes by 1000.', de: 'Multipliziere den Wert in Ampere mit 1000.' },
+  ...(working ? { working } : {}),
 });
+
+/**
+ * A line of a station's working: `quantity` (a key, as `\\sym{key}`) worked out from `formula`
+ * (its right side, the quantities as `\\sym{key}`) with `values`, each an amount or LaTeX the
+ * engine reads; the results of earlier lines need none.
+ */
+export function worked(quantity: string, formula: string, values: { [key: string]: Amount | string | undefined } = {}, more: { note?: Localized; names?: Record<string, string | Localized>; unit?: string } = {}): WorkingStep {
+  const read = Object.fromEntries(Object.entries(values).flatMap(([key, value]) => (value === undefined ? [] : [[key, typeof value === 'string' ? value : engine(value)]])));
+  return { ...more, quantity, formula, ...(Object.keys(read).length ? { values: read } : {}) };
+}
 
 /** A value the text gives (LaTeX, per language where it has a decimal comma) and its quantity. */
 export interface Given extends Named {
@@ -152,4 +163,53 @@ export function modelChoice(random: Random, inside: EditorElement[], terminals: 
     return { ...spec, elements, terminals: terminals?.map((t) => ({ ...t, part: to(t.part)?.id ?? t.part })) };
   });
   return random.shuffle(turn ? options.map((o) => ({ ...o, picture: turnedElements(o.elements, turn) })) : options);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The logic and number stations of the digital pack (A25, A26, A29–A35).
+
+/** The code of each logic and number kind. */
+const LOGIC_CODES = { truthTable: 'A25', number: 'A26', kvFill: 'A29', kvBlocks: 'A30', expression: 'A31', terms: 'A32', qmcTable: 'A33', gates: 'A34', bitRow: 'A35' } as const;
+
+export type LogicKind = keyof typeof LOGIC_CODES;
+
+/**
+ * A station of a logic or number kind: a truth table, a number in a base, a KV map, blocks on it,
+ * an expression, terms, a Quine–McCluskey table, a gate circuit or a bit row.
+ */
+export function logicStation<T extends LogicKind>(type: T, o: Common & { check: Omit<Extract<Check, { type: T }>, 'type'>; solution: Localized }): Station {
+  const { check, hints: help, ...rest } = o;
+  return { ...rest, kind: LOGIC_CODES[type], check: { type, ...check } as unknown as Check, hints: hints(...help) };
+}
+
+/**
+ * A34 on desktop and tablet, and on a phone instead the choice of the right circuit among
+ * `others` (two expressions that are not the function), drawn as gate circuits.
+ */
+export function gatesStation(random: Random, o: Common & { check: Omit<Check<'gates'>, 'type'>; others: [string, string]; solution: Localized }): Station {
+  const { others, ...rest } = o;
+  const station = logicStation('gates', rest);
+  const f = o.check.function;
+  const output = f.name ?? 'f';
+  const options = random.shuffle([
+    { id: 'right', latex: o.check.example, right: true },
+    { id: 'other1', latex: others[0], right: false },
+    { id: 'other2', latex: others[1], right: false },
+  ]).map((option, k) => ({
+    id: option.id,
+    text: { en: `Circuit ${k + 1}`, de: `Schaltung ${k + 1}` },
+    logic: { inputs: f.inputs, latex: option.latex, output },
+    right: option.right,
+    ...(option.right ? {} : { why: { en: 'Try its switches: in some row its lamp is not the function.', de: 'Probier ihre Schalter: In einer Zeile ist ihre Lampe nicht die Funktion.' } }),
+  }));
+  return {
+    ...station,
+    devices: ['desktop', 'tablet'],
+    instead: {
+      ...station,
+      kind: 'A6',
+      question: { en: 'Which of these circuits is it?', de: 'Welche dieser Schaltungen ist es?' },
+      check: { type: 'choice', options },
+    },
+  };
 }

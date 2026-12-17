@@ -1,12 +1,12 @@
 import { frameLayouts } from '@quantus/schematic/frames';
-import { modelChoice, valueStation } from '@sdk/builders';
+import { modelChoice, valueStation, worked } from '@sdk/builders';
 import { FRAME_KIT, loop, part, series, wireFor, type Circuit, type LaidFrame } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawn, label } from '@sdk/scenarios';
 import { amperes, drawUntil, engine, isNice, ohms, significant, volts } from '@sdk/values';
 import { capital, writer, type Both, type Language, type Say } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, ModelOption, Named, Station, Variant, Sheet } from '@sdk/model';
+import type { InfoCard, ModelOption, Named, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { ARROWS_CARD, LOOP_CARD, OHM, QUANTITIES } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, type Given } from '../common';
 import SCENARIOS, { type Scenario } from './scenarios';
@@ -90,8 +90,8 @@ function circuitOf(values: Values) {
 /** A battery of 12 V with 50 mΩ inside, feeding 2 Ω, for the cards. */
 const EXAMPLE = circuitOf({ uq: 12, ri: 0.05, rl: 2, i: 0, ukl: 0, ik: 0 }).elements;
 
-/** The info cards: the real source, open circuit and short circuit, power; and Ohm's law. */
-export const CARDS: InfoCard[] = [
+/** Its own info cards: the real source, open circuit and short circuit, power and efficiency. */
+export const SOURCE_CARDS: InfoCard[] = [
   {
     id: 'real-source',
     title: { en: 'Real voltage source', de: 'Reale Spannungsquelle' },
@@ -106,6 +106,16 @@ export const CARDS: InfoCard[] = [
       },
     ],
     formula: 'U_{\\mathrm{Kl}} = U_q - R_i \\cdot I \\qquad I = \\frac{U_q}{R_i + R_L}',
+    symbols: [
+      { symbol: 'U_q', name: { en: 'source voltage', de: 'Quellenspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'R_i', name: { en: 'inner resistance', de: 'Innenwiderstand' }, unit: '\\Omega' },
+      { symbol: 'U_{\\mathrm{Kl}}', name: { en: 'terminal voltage', de: 'Klemmenspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    ],
+    example: {
+      en: 'A $12\\,\\mathrm{V}$ battery with $R_i = 50\\,\\mathrm{m\\Omega}$ on $2\\,\\Omega$: $I = \\frac{12\\,\\mathrm{V}}{2.05\\,\\Omega} \\approx 5.85\\,\\mathrm{A}$, and $U_{\\mathrm{Kl}} \\approx 11.71\\,\\mathrm{V}$.',
+      de: 'Eine Batterie mit $12\\,\\mathrm{V}$ und $R_i = 50\\,\\mathrm{m\\Omega}$ an $2\\,\\Omega$: $I = \\frac{12\\,\\mathrm{V}}{2{,}05\\,\\Omega} \\approx 5{,}85\\,\\mathrm{A}$, und $U_{\\mathrm{Kl}} \\approx 11{,}71\\,\\mathrm{V}$.',
+    },
     figure: { elements: EXAMPLE },
   },
   {
@@ -126,9 +136,17 @@ export const CARDS: InfoCard[] = [
       },
     ],
     formula: 'I_k = \\frac{U_q}{R_i} \\qquad R_i = \\frac{U_q}{I_k} = \\frac{U_0 - U_{\\mathrm{Kl}}}{I}',
+    symbols: [
+      { symbol: 'U_0', name: { en: 'open-circuit voltage', de: 'Leerlaufspannung' }, unit: '\\mathrm{V}' },
+      { symbol: 'I_k', name: { en: 'short-circuit current', de: 'Kurzschlussstrom' }, unit: '\\mathrm{A}' },
+    ],
+    example: {
+      en: 'Without a load $12.6\\,\\mathrm{V}$, with $5\\,\\mathrm{A}$ still $12.1\\,\\mathrm{V}$: $R_i = \\frac{0.5\\,\\mathrm{V}}{5\\,\\mathrm{A}} = 100\\,\\mathrm{m\\Omega}$, and $I_k = \\frac{12.6\\,\\mathrm{V}}{100\\,\\mathrm{m\\Omega}} = 126\\,\\mathrm{A}$.',
+      de: 'Ohne Last $12{,}6\\,\\mathrm{V}$, mit $5\\,\\mathrm{A}$ noch $12{,}1\\,\\mathrm{V}$: $R_i = \\frac{0{,}5\\,\\mathrm{V}}{5\\,\\mathrm{A}} = 100\\,\\mathrm{m\\Omega}$, und $I_k = \\frac{12{,}6\\,\\mathrm{V}}{100\\,\\mathrm{m\\Omega}} = 126\\,\\mathrm{A}$.',
+    },
   },
   {
-    id: 'power',
+    id: 'efficiency',
     title: { en: 'Power and efficiency', de: 'Leistung und Wirkungsgrad' },
     body: [
       {
@@ -142,11 +160,10 @@ export const CARDS: InfoCard[] = [
     ],
     formula: '\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}',
   },
-  LOOP_CARD,
-  ARROWS_CARD,
-  OHM,
-  QUANTITIES,
 ];
+
+/** The info cards of its sheet: its own, then the loop, arrows, Ohm's law and the quantities. */
+export const CARDS: InfoCard[] = [...SOURCE_CARDS, LOOP_CARD, ARROWS_CARD, OHM, QUANTITIES];
 
 /** What happens, and what the task gives as it would be on paper. */
 function scenarioText(scenario: Scenario, given: string, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>) {
@@ -420,11 +437,49 @@ const ASKED: Record<string, Named[]> = {
 };
 
 /** The calculations come after what is asked is named (A28, from level 2). */
+/**
+ * The working of the real source: the inner resistance and the load as the variant gives them or
+ * works them out, the current, the terminal voltage, the load's power; short circuit, a second
+ * battery and the efficiency.
+ */
+export function realWorking(v: Values, given: string) {
+  const names = { Uq: 'U_q', Ri: 'R_i', RL: 'R_L', I: 'I', Ukl: 'U_{\\mathrm{Kl}}', Ik: 'I_k', PL: 'P_L', Ui: 'U_i', In: "I'", eta: '\\eta' };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const [uq, ri, rl, i, ukl, ik] = [volts(v.uq), ohms(v.ri), ohms(v.rl), amperes(v.i), volts(v.ukl), amperes(v.ik)];
+  const terminal = given === 'terminal';
+  const inner: WorkingStep[] =
+    given === 'short' ? [line('Ri', '\\frac{\\sym{Uq}}{\\sym{Ik}}', { Uq: uq, Ik: ik })] : terminal ? [line('Ri', '\\frac{\\sym{Uq} - \\sym{Ukl}}{\\sym{I}}', { Uq: uq, Ukl: ukl, I: i })] : [];
+  const riValue = inner.length ? {} : { Ri: ri };
+  const load: WorkingStep[] = terminal ? [line('RL', '\\frac{\\sym{Ukl}}{\\sym{I}}', { Ukl: ukl, I: i })] : [];
+  const rlValue = terminal ? {} : { RL: rl };
+  const current: WorkingStep[] = [...inner, line('I', '\\frac{\\sym{Uq}}{\\sym{Ri} + \\sym{RL}}', { Uq: uq, ...riValue, ...rlValue })];
+  const atTerminals = [...current, line('Ukl', '\\sym{RL} \\cdot \\sym{I}', rlValue)];
+  const twice = (k: string) => `2 \\cdot \\sym{${k}}`;
+  return {
+    current,
+    terminal: atTerminals,
+    inner,
+    drop: [line('Ui', '\\sym{Uq} - \\sym{Ukl}', { Uq: uq, Ukl: ukl })],
+    load,
+    power: [...atTerminals, line('PL', '\\sym{Ukl} \\cdot \\sym{I}')],
+    short: [...inner, line('Ik', '\\frac{\\sym{Uq}}{\\sym{Ri}}', { Uq: uq, ...riValue })],
+    pair: (inSeries: boolean): WorkingStep[] => [
+      ...inner,
+      ...load,
+      inSeries
+        ? line('In', `\\frac{${twice('Uq')}}{${twice('Ri')} + \\sym{RL}}`, { Uq: uq, ...riValue, ...rlValue })
+        : line('In', '\\frac{\\sym{Uq}}{\\frac{\\sym{Ri}}{2} + \\sym{RL}}', { Uq: uq, ...riValue, ...rlValue }),
+    ],
+    efficiency: [...inner, ...load, worked('eta', '\\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}', { ...riValue, ...rlValue }, { names, unit: '%' })],
+  };
+}
+
 const afterAsked = ([first, ...rest]: Station[]): Station[] => [{ ...first, after: [...(first.after ?? []), 'asked'] }, ...rest];
 
 /** The stations of part b), as the variant asks: from the model to the load, or back from the measurements. */
-function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
+function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>, values: Values): Station[] {
   const { en, de } = namesOf(scenario);
+  const working = realWorking(values, given);
   const current = (after: string): Station => (valueStation({
     id: 'current',
     title: { en: 'Current $\\sym{I}$', de: 'Strom $\\sym{I}$' },
@@ -443,6 +498,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\sym{I} = \\frac{${v.uq}}{${v.ri} + ${v.rl}}$`,
     ),
+    working: working.current,
   }));
   const terminal = valueStation({
     id: 'terminal-voltage',
@@ -460,6 +516,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, or $\\sym{RL} \\cdot \\sym{I}$.`,
       (v) => `$\\sym{Ukl} = ${v.uq} - ${v.ri} \\cdot \\sym{I}$, oder $\\sym{RL} \\cdot \\sym{I}$.`,
     ),
+    working: working.terminal,
   });
   const inner = (after: string, fromShort: boolean): Station => (valueStation({
     id: 'inner',
@@ -488,6 +545,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{Ri} = \\frac{${v.uq} - ${v.ukl}}{${v.i}}$`,
         ),
+        working: working.inner,
   }));
 
   if (given === 'terminal')
@@ -508,6 +566,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
           (v) => `$U_i = ${v.uq} - ${v.ukl}$`,
         ),
+        working: working.drop,
       }),
       inner('drop', false),
       valueStation({
@@ -526,6 +585,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
           (v) => `$\\sym{RL} = \\frac{${v.ukl}}{${v.i}}$`,
         ),
+        working: working.load,
       }),
     ];
   if (given === 'short') return [inner('loop-signs', true), current('inner'), terminal];
@@ -538,13 +598,14 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
       question: { en: `What power does ${en.load} draw?`, de: `Welche Leistung nimmt ${de.load} auf?` },
       check: { part: RL, quantity: 'power' },
       after: ['terminal-voltage'],
-      cards: ['power'],
+      cards: ['efficiency'],
       hints: [
-        { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'power' },
+        { text: { en: 'Power is voltage times current.', de: 'Leistung ist Spannung mal Strom.' }, card: 'efficiency' },
         { en: 'Take the voltage across the load, not $\\sym{Uq}$.', de: 'Nimm die Spannung an der Last, nicht $\\sym{Uq}$.' },
         { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I} = \\sym{RL} \\cdot \\sym{I}^2$' },
       ],
       solution: { en: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$', de: '$\\sym{PL} = \\sym{Ukl} \\cdot \\sym{I}$' },
+      working: working.power,
     }),
   ];
 }
@@ -552,6 +613,7 @@ function calculations(given: string, scenario: Scenario, say: Say<'uq' | 'ri' | 
 /** Weiterdenken: short circuit, a cold battery, a second battery, load matching, efficiency. */
 function further(random: Random, given: string, scenario: Scenario, values: Values, say: Say<'uq' | 'ri' | 'rl' | 'i' | 'ukl' | 'ik'>): Station[] {
   const { en, de } = namesOf(scenario);
+  const working = realWorking(values, given);
   const stations: Station[] = [];
   // Where the datasheet gives the short-circuit current, asking for it again says nothing new.
   if (given !== 'short')
@@ -575,6 +637,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
         en: 'Only $\\sym{Ri}$ limits it: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, many times the current with the load.',
         de: 'Nur $\\sym{Ri}$ begrenzt ihn: $\\sym{Ik} = \\frac{\\sym{Uq}}{\\sym{Ri}}$, ein Vielfaches des Stroms mit Last.',
       },
+      working: working.short,
     }));
   stations.push({
     id: 'cold',
@@ -655,6 +718,7 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
           (v) => `The same voltage behind half the inner resistance: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; a little more than before.`,
           (v) => `Dieselbe Spannung hinter halbem Innenwiderstand: $\\sym{I} = \\frac{${v.uq}}{${v.ri} / 2 + ${v.rl}}$; etwas mehr als vorher.`,
         ),
+        working: working.pair(inSeries),
   }));
   stations.push({
     id: 'matching',
@@ -694,10 +758,10 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
         },
       ]),
     },
-    cards: ['power'],
+    cards: ['efficiency'],
     hints: [
       { text: { en: 'What is $P_L$ at the two extremes, $\\sym{RL} = 0$ and $\\sym{RL}$ very large?', de: 'Wie groß ist $P_L$ an den beiden Enden, $\\sym{RL} = 0$ und $\\sym{RL}$ sehr groß?' } },
-      { text: { en: 'Both give zero; the most lies in between.', de: 'Beide ergeben null; das Größte liegt dazwischen.' }, card: 'power' },
+      { text: { en: 'Both give zero; the most lies in between.', de: 'Beide ergeben null; das Größte liegt dazwischen.' }, card: 'efficiency' },
       { text: { en: 'The maximum lies where $\\sym{RL}$ equals the inner resistance: load matching.', de: 'Das Maximum liegt dort, wo $\\sym{RL}$ gleich dem Innenwiderstand ist: Leistungsanpassung.' } },
     ],
     solution: {
@@ -717,16 +781,17 @@ function further(random: Random, given: string, scenario: Scenario, values: Valu
     check: { expected: `\\frac{${plain(values.rl)}}{${plain(values.ri)}+${plain(values.rl)}}\\cdot 100\\,\\%` },
     placeholder: '50%',
     after: ['model'],
-    cards: ['power'],
+    cards: ['efficiency'],
     hints: [
       { en: 'What power does the battery convert, and what power does the load absorb?', de: 'Welche Leistung setzt die Batterie um, welche nimmt die Last auf?' },
-      { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'power' },
+      { text: { en: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ and $P_L = \\sym{Ukl} \\cdot \\sym{I}$.', de: '$P_q = \\sym{Uq} \\cdot \\sym{I}$ und $P_L = \\sym{Ukl} \\cdot \\sym{I}$.' }, card: 'efficiency' },
       { en: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$', de: '$\\eta = \\frac{P_L}{P_q} = \\frac{\\sym{Ukl}}{\\sym{Uq}} = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}}$' },
     ],
     solution: say(
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
       (v) => `$\\eta = \\frac{\\sym{RL}}{\\sym{Ri} + \\sym{RL}} = \\frac{${v.rl}}{${v.ri} + ${v.rl}}$`,
     ),
+    working: working.efficiency,
   }));
   return stations;
 }
@@ -816,7 +881,7 @@ export function realSourceSheet(random: Random, given: string, scenario: Scenari
         ],
       },
       { title: { en: 'b) Arrows and the loop rule', de: 'b) Zählpfeile und Maschenregel' }, task: tasks[1], stations: arrowsAndLoop(scenario) },
-      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...afterAsked(calculations(given, scenario, say)), ownStation(['model'])] },
+      { title: { en: 'c) Calculation', de: 'c) Berechnung' }, task: tasks[2], stations: [...afterAsked(calculations(given, scenario, say, values)), ownStation(['model'])] },
     ],
     further: further(random, given, scenario, values, say),
     cards: CARDS,

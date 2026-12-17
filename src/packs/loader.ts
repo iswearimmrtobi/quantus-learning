@@ -1,6 +1,7 @@
 import { DATA_FORMAT } from '@sdk/index';
 import type { Subject } from '@sdk/subject';
 import type { Localized } from '../texts';
+import { rememberWorld, type BakedWorld } from '../world/bake';
 
 /**
  * The content packs, as the built site loads them: `config.json` next to the page lists their
@@ -35,6 +36,8 @@ export interface Manifest {
   version: string;
   format: number;
   debugOnly?: boolean;
+  /** Its world map drawn ahead (`world.json`), relative to the pack. */
+  world?: string;
 }
 
 /** What a built `pack.js` exports. */
@@ -118,6 +121,8 @@ export async function loadPack(url: string, fetching: Fetching): Promise<{ subje
     return { problem: { kind: 'manifest', url, detail: message(error) } };
   }
   if (manifest.format !== DATA_FORMAT) return { problem: { kind: 'format', url, title: manifest.title, format: manifest.format } };
+  // The world drawn ahead comes with the pack; without it the map is drawn on the page.
+  const world = manifest.world ? fetching.json(new URL(manifest.world, url).href).catch(() => null) : Promise.resolve(null);
   let pack: PackModule;
   try {
     pack = await fetching.module(new URL('pack.js', url).href);
@@ -126,6 +131,8 @@ export async function loadPack(url: string, fetching: Fetching): Promise<{ subje
   }
   if (pack.format !== DATA_FORMAT) return { problem: { kind: 'format', url, title: manifest.title, format: pack.format } };
   if (pack.default?.id !== manifest.subject) return { problem: { kind: 'mismatch', url, title: manifest.title, subject: String(pack.default?.id) } };
+  const baked = (await world) as BakedWorld | null;
+  if (baked) rememberWorld(pack.default, baked);
   return { subject: pack.default };
 }
 

@@ -67,7 +67,7 @@ export function drawStation(worksheet: Worksheet): Station {
       ...(figure.drawNote ? { note: figure.drawNote } : {}),
       ...(figure.drawStart ? { start: figure.drawStart } : {}),
     },
-    devices: ['desktop'],
+    devices: ['desktop', 'tablet'],
     hints: [
       { text: { en: 'Which real things does the text name? Each becomes a frame.', de: 'Welche echten Dinge nennt der Text? Jedes wird ein Rahmen.' } },
       circuit.some((e) => e.ratedP)

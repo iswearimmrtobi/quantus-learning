@@ -59,14 +59,33 @@ The figure pinned at the top (about half the height), the stations scrolling und
 - No footer on a worksheet: the screen is the worksheet's (the footer is on the lesson list).
 - Info cards: the navigation becomes a row of buttons.
 
-On a phone (< 600 px) the figure can be pinch-zoomed and panned; stations that are not offered on
-the device are replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
+On a phone (< 600 px) the screen is too short for two panes, so the page is one scroll:
+
+- The header in one row: the title (cut off if it must), "Neue Aufgabe" as an icon, and "⋯", a menu
+  with "Gegeben", "Infokarten" and "Link kopieren" (in an exam: Übung/Prüfung and the link; the level chosen in teacher mode).
+  Nothing scrolls sideways.
+- The header scrolls away; the task, folded to its line, and the figure stay pinned at the top
+  (about 45 % of the height, an editor about 70 %), the stations scroll under them in the page's
+  one scroll. A station brought into view stops under the pinned figure, not behind it.
+- "Ganz zeigen" opens the whole task over the figure, not pushing it down.
+- The figure's controls are small: the tools by their symbol (the chosen one with its name too),
+  the zoom −, + and Fit without the percentage, in the drawing's bottom right corner.
+
+The figure can be pinch-zoomed and panned; stations that are not offered on the device are
+replaced or skipped as in [exercise-types.md § F](exercise-types.md#f-devices).
 
 ## The start page as a world map
 
 In game mode (the setting "Spielmodus", on by default), a subject's start page is the world map,
 with stars, level and badges. With it off, the page is a list of the topics as cards, the path and
-progress beside them; there is no map then and no toggle between the two.
+progress beside them; there is no map then and no toggle between the two. When the subject's
+milestones follow its order, the cards are in chapters, one per milestone: only the one the path is
+in is open, a finished one folds to its line with a ✓. The teachers' page groups its lessons the
+same way. The world map then comes in pages of at most four milestones, balanced (6 → 3 + 3,
+7 → 4 + 3), each drawn as a world of its own (`src/world/pages.ts`): round ‹ › buttons at the
+map's foot, between them a pill with the page's milestones and "Seite 1 von 2" (only the number on
+a phone). The map opens on the page the learner goes on in; a topic chosen on an exam's card that
+stands on another page turns to it. An exam stands on the page of its last family.
 
 The site's start page (`#/`) has a card per subject with its topics done. In game mode each card is
 topped by its world in small (the subject's style, the walks drawn on from what is done, a dot per
@@ -106,7 +125,12 @@ in orange, *(nächste Station)*, until the learner opens it.
 - **Open**: the question in muted text, then the inputs, then one feedback box: green when right,
   red with the diagnosis when not; empty boxes are hidden. Below: "Tipp 1 von 3" (each tip opens
   the next stage), "Lösung (nach 3 Tipps oder 3 Versuchen)".
+- "Lösungsweg zeigen", once a station worked out by a formula is solved or its solution shown
+  (never on level 4): a dialog with the working line by line, the formula, the values put in and
+  the result, worked out by the engine in the sheet's names.
 - Value inputs: number field, unit select (or typed unit), "Prüfen"; 44 px touch targets.
+- "Prüfen" is the one filled button; the tips, the solution, the working and "Zeig mir, wie" are small, quiet
+  buttons (muted text, no border until hovered, 32 px), so help does not outweigh trying.
 
 ## The figure
 
@@ -189,7 +213,18 @@ As in the example:
 
 An overlay with the card list on the left and the card on the right (stacked on a phone):
 text, a small figure (drawn by the Quantus editor), formulas in KaTeX. Linked from hints and
-station texts ("Infokarte: Maschenregel").
+station texts ("Infokarte: Maschenregel"). A card may name its formula's symbols (a small table),
+say more and work an example; on a sheet those two fold under "Mehr dazu".
+
+## Formelsammlung
+
+`#/<subject>/formulas`, linked from the subject's page (on the map beside the Einführung, in the
+list under the intro), from the subject menu and from every card ("In der Formelsammlung",
+`?card=<id>` scrolls to it and marks it): all the subject's cards, each whole, in chapters, one
+per milestone (a card in the first milestone with a family that links it; the rest under
+"Weiteres"), and under each card the lessons that practise it. The chapters on the left, sticky;
+a search over titles, texts and symbols; "Drucken" prints the cards in two columns without the
+app's bar.
 
 ## Protokoll
 

@@ -6,8 +6,12 @@ import init, { invoke as engineInvoke } from './pkg/quantus_learning_engine.js';
 
 let ready: Promise<unknown> | null = null;
 
-/** Loads the engine once; the first call waits for it. */
-export const loadEngine = () => (ready ??= init());
+/** Loads the engine once; the first call waits for it. A load that failed is tried afresh by the next call. */
+export const loadEngine = () =>
+  (ready ??= init().catch((error: unknown) => {
+    ready = null;
+    throw error;
+  }));
 
 export async function invoke<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
   await loadEngine();

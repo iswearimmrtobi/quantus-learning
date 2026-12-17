@@ -1,4 +1,4 @@
-import { givenStation, hints, valueStation, type Given } from '@sdk/builders';
+import { givenStation, hints, valueStation, worked, type Given } from '@sdk/builders';
 import { defineGenerator, type Sheet, type Station, type Variant } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
@@ -244,6 +244,17 @@ export function makeLinear(random: Random, _given: string, scenario: Scenario): 
   const right = both((l) => inNumbers(task, task.equation, l));
   const given: Given[] = task.values.map((v) => ({ id: v.key, symbol: v.symbol, value: both((l) => written(v, l)), ...(v.money ? { currency: true } : {}) }));
 
+  // The numbers alone, as the equation is written without units; the result then in the unit asked.
+  const names = { x: 'x', ...Object.fromEntries(task.values.map((v) => [v.key, v.symbol])) };
+  const plainUnit = unit.replace(/\\mathrm\{([^}]*)\}\^\{(\d)\}/g, '$1^$2').replace(/\\mathrm\{([^}]*)\}/g, '$1');
+  const working = {
+    setup: [{ line: inSymbols(task, task.equation) }],
+    solve: [
+      { line: inSymbols(task, task.equation) },
+      worked('x', fill(task.solved, (key) => `\\sym{${key}}`), Object.fromEntries(task.values.map((v) => [v.key, String(v.value)])), { names, unit: plainUnit }),
+    ],
+  };
+
   const choose: Station = {
     id: 'setup-choice',
     kind: 'A6',
@@ -282,6 +293,7 @@ export function makeLinear(random: Random, _given: string, scenario: Scenario): 
     cards: ['setup'],
     hints: SETUP_HINTS(task),
     solution: right,
+    working: working.setup,
   };
 
   const solve = valueStation({
@@ -299,6 +311,7 @@ export function makeLinear(random: Random, _given: string, scenario: Scenario): 
       both((l) => `$x = ${side(task, task.solved, l)}$`),
     ],
     solution: both((l) => `$${right[l]} \\;\\Rightarrow\\; x = ${side(task, task.solved, l)} = ${figure(task.x, l)}\\,${unit}$`),
+    working: working.solve,
   });
 
   // Other results a classmate might have: a few steps off, all above zero.

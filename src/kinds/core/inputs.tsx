@@ -2,6 +2,7 @@ import { Katex } from '@quantus/components/Katex';
 import { MathField } from '@quantus/components/MathField';
 import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from '../../Graph';
+import { LogicPicture } from '../../figures/logic/LogicPicture';
 import { Rich } from '../../Rich';
 import { TypedLines } from '../../TypedLines';
 import { useLearnT, useLocalized } from '../../texts';
@@ -79,7 +80,7 @@ export function ChoiceInput({ id, check, answer: chosen, onAnswer, disabled }: I
   const t = useLearnT();
   const local = useLocalized();
   return (
-    <div className={check.options.some((o) => o.picture || o.plot) ? 'learn-options pictures choices' : 'learn-options'} role={check.multiple ? 'group' : 'radiogroup'} aria-label={t('answer')}>
+    <div className={check.options.some((o) => o.picture || o.plot || o.logic) ? 'learn-options pictures choices' : 'learn-options'} role={check.multiple ? 'group' : 'radiogroup'} aria-label={t('answer')}>
       {check.options.map((option) => (
         <label key={option.id} className={chosen.includes(option.id) ? 'chosen' : undefined}>
           <input
@@ -91,6 +92,7 @@ export function ChoiceInput({ id, check, answer: chosen, onAnswer, disabled }: I
           />
           {option.picture && <CircuitPicture elements={option.picture} alt={local(option.text)} />}
           {option.plot && <Graph plot={option.plot} label={local(option.text)} small />}
+          {option.logic && <LogicPicture inputs={option.logic.inputs} latex={option.logic.latex} output={option.logic.output} alt={local(option.text)} small />}
           <span>
             <Rich text={local(option.text)} />
           </span>

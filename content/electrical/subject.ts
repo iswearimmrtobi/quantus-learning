@@ -1,21 +1,24 @@
 import { defineSubject, type WorksheetGenerator } from '@sdk/index';
+import type { InfoCard } from '@sdk/model';
+import { ARROWS_CARD, LOOP_CARD, OHM, PARALLEL_CARD, POWER, QUANTITIES, SERIES_CARD, UNITS } from './cards';
 import { EXAMS } from './exams';
-import { DIVIDER } from './divider/generator';
-import { CIRCUIT } from './circuit/generator';
-import { ENERGY } from './energy/generator';
-import { FUSES } from './fuses/generator';
+import { DIVIDER, DIVIDER_CARD, LOADED_DIVIDER_CARD } from './divider/generator';
+import { CIRCUIT, CIRCUIT_CARD } from './circuit/generator';
+import { COST_CARD, ENERGY, ENERGY_CARD } from './energy/generator';
+import { FUSE_CARD, FUSES, RCD_CARD } from './fuses/generator';
 import { DRAWING } from './einfuehrung/drawing';
 import { MARKING } from './einfuehrung/marking';
 import { WORKING } from './einfuehrung/working';
-import { KIRCHHOFF } from './kirchhoff/generator';
-import { LINE } from './line/generator';
-import { MIXED } from './mixed/generator';
+import { JUNCTION_CARD, KIRCHHOFF } from './kirchhoff/generator';
+import { LINE, LINE_CARD, TEMPERATURE_CARD } from './line/generator';
+import { EQUIVALENT, MIXED } from './mixed/generator';
 import { OHM_LAW } from './ohm/generator';
 import { PARALLEL } from './parallel/generator';
-import { REAL_SOURCE } from './real-source/generator';
+import { REAL_SOURCE, SOURCE_CARDS } from './real-source/generator';
 import { SERIES } from './series/generator';
-import { THEVENIN } from './thevenin/generator';
-import { WHEATSTONE } from './wheatstone/generator';
+import { NORTON_CARD, SUPERPOSITION_CARD, THEVENIN, THEVENIN_CARD } from './thevenin/generator';
+import { BRIDGE, WHEATSTONE } from './wheatstone/generator';
+import { STAR_DELTA, STAR_DELTA_CARD } from './star-delta/generator';
 
 /**
  * Every worksheet, one per task family, in the order they are learnt (design/exercise-types.md
@@ -34,6 +37,7 @@ export const WORKSHEETS: WorksheetGenerator[] = [
   REAL_SOURCE,
   MIXED,
   KIRCHHOFF,
+  STAR_DELTA,
   THEVENIN,
 ];
 
@@ -74,13 +78,43 @@ const BUILDS_ON: Record<string, string[]> = {
   B19: ['B21'],
   B20: ['B19'],
   B22: ['B5', 'B3'],
+  B23: ['B10'],
 };
 
 /** Electrical engineering: the official pack, as its tab and start page show it. */
+/** The info cards, in the order they are learnt: the Formelsammlung lists them so within a chapter. */
+export const CARDS: InfoCard[] = [
+  QUANTITIES,
+  UNITS,
+  CIRCUIT_CARD,
+  OHM,
+  POWER,
+  ENERGY_CARD,
+  COST_CARD,
+  SERIES_CARD,
+  LINE_CARD,
+  TEMPERATURE_CARD,
+  PARALLEL_CARD,
+  FUSE_CARD,
+  RCD_CARD,
+  DIVIDER_CARD,
+  LOADED_DIVIDER_CARD,
+  BRIDGE,
+  ...SOURCE_CARDS,
+  EQUIVALENT,
+  JUNCTION_CARD,
+  LOOP_CARD,
+  ARROWS_CARD,
+  STAR_DELTA_CARD,
+  THEVENIN_CARD,
+  NORTON_CARD,
+  SUPERPOSITION_CARD,
+];
+
 export const ELECTRICAL = defineSubject({
   id: 'electrical',
   version: '1.0.0',
-  title: { en: 'Electrical engineering', de: 'Elektrotechnik' },
+  title: { en: 'Electrical engineering 1', de: 'Elektrotechnik 1' },
   intro: {
     en: "From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine.",
     de: 'Vom Ohmschen Gesetz bis zur Ersatzquelle, an echten Schaltungen. Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine.',
@@ -88,6 +122,7 @@ export const ELECTRICAL = defineSubject({
   introduction: INTRODUCTION,
   worksheets: WORKSHEETS,
   exams: EXAMS,
+  cards: CARDS,
   buildsOn: BUILDS_ON,
   world: 'schematic',
   levels: [
@@ -114,15 +149,31 @@ export const ELECTRICAL = defineSubject({
       id: 'basics',
       sign: 'Ω',
       title: { en: 'Basics', de: 'Grundlagen' },
-      how: { en: "Finish the circuit, Ohm's law, series and parallel connection.", de: 'Schließe Stromkreis, Ohmsches Gesetz, Reihen- und Parallelschaltung ab.' },
-      families: ['B0', 'B1', 'B4', 'B5'],
+      how: {
+        en: "Finish the circuit, Ohm's law, energy, series connection, lines and parallel connection.",
+        de: 'Schließe Stromkreis, Ohmsches Gesetz, Energie, Reihenschaltung, Leitungen und Parallelschaltung ab.',
+      },
+      families: ['B0', 'B1', 'B2', 'B4', 'B3', 'B5'],
+    },
+    {
+      id: 'applications',
+      sign: '⏚',
+      title: { en: 'In practice', de: 'In der Praxis' },
+      how: {
+        en: 'Finish fuses, the voltage divider, the Wheatstone bridge and the real source.',
+        de: 'Schließe Sicherungen, Spannungsteiler, Wheatstone-Brücke und reale Quelle ab.',
+      },
+      families: ['B22', 'B8', 'B11', 'B6'],
     },
     {
       id: 'networks',
       sign: 'Σ',
       title: { en: 'Networks', de: 'Netzwerke' },
-      how: { en: "Finish mixed networks and Kirchhoff's rules.", de: 'Schließe gemischte Schaltungen und Kirchhoffsche Regeln ab.' },
-      families: ['B7', 'B10'],
+      how: {
+        en: "Finish mixed networks, Kirchhoff's rules, star–delta and the equivalent source.",
+        de: 'Schließe gemischte Schaltungen, Kirchhoffsche Regeln, Stern-Dreieck und Ersatzquelle ab.',
+      },
+      families: ['B7', 'B10', 'B23', 'B12'],
     },
   ],
 });

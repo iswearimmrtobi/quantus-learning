@@ -1,6 +1,6 @@
 import { Random } from '@sdk/random';
 import { mapLayout } from '../worksheet/map';
-import { boxAround, distance, lerp, polylineCrossings, segmentDistance, segmentsCross, smoothCurve, type Box, type Point } from './geometry';
+import { boxAround, distance, lerp, nearSegment, polylineCrossings, segmentDistance, segmentsCross, smoothCurve, type Box, type Point } from './geometry';
 
 /** The usual distance between two topics on the map, in world units. */
 export const SPACING = 170;
@@ -88,6 +88,8 @@ const ATTEMPTS = 8;
 export const CLEAR = SPACING * 0.45;
 /** Two walks from or to the same place may meet this near it. */
 const JOIN = 40;
+/** How far apart two families may be to swap places while untangling: one far away would pull every line across the map. */
+const SWAP_REACH = SPACING * 3;
 
 /**
  * The world's layout: the families placed along a seeded spine by their depth in what builds on
@@ -340,9 +342,9 @@ function place(
       let troubles = 0;
       for (const q of parents) {
         for (const [a, b] of lines) if (a !== q && b !== q && segmentsCross(p, nodes[q], nodes[a], nodes[b])) troubles++;
-        for (const k of placed) if (k !== q && segmentDistance(nodes[k], p, nodes[q]) < CLEAR) troubles++;
+        for (const k of placed) if (k !== q && nearSegment(nodes[k], p, nodes[q], CLEAR)) troubles++;
       }
-      for (const [a, b] of lines) if (segmentDistance(p, nodes[a], nodes[b]) < CLEAR) troubles++;
+      for (const [a, b] of lines) if (nearSegment(p, nodes[a], nodes[b], CLEAR)) troubles++;
       for (const q of parents) {
         for (const [a, b] of lines) if (a === q || b === q) if (narrow(nodes[q], p, nodes[a === q ? b : a])) troubles++;
         for (const r of parents) if (r < q && narrow(p, nodes[q], nodes[r])) troubles++;
@@ -393,17 +395,21 @@ function untangle(
   const incident = new Map(active.map((i) => [i, edges.filter(([a, b]) => a === i || b === i)]));
   const crossing = ([a, b]: readonly [number, number], [c, d]: readonly [number, number]) =>
     a !== c && a !== d && b !== c && b !== d && segmentsCross(nodes[a], nodes[b], nodes[c], nodes[d]) !== null;
-  const near = (k: number, [a, b]: readonly [number, number]) => k !== a && k !== b && segmentDistance(nodes[k], nodes[a], nodes[b]) < CLEAR;
+  const near = (k: number, [a, b]: readonly [number, number]) => k !== a && k !== b && nearSegment(nodes[k], nodes[a], nodes[b], CLEAR);
   const fork = (e: readonly [number, number], f: readonly [number, number]) => {
     const at = sharedEnd(e, f);
     return at >= 0 && narrow(nodes[at], nodes[e[0] === at ? e[1] : e[0]], nodes[f[0] === at ? f[1] : f[0]]);
   };
-  /** The troubles node `i` is part of: its lines crossing others or forking too narrowly, running past a node, or others running past it. */
-  const troubles = (i: number) => {
+  /**
+   * The troubles node `i` is part of: its lines crossing others or forking too narrowly, running
+   * past a node, or others running past it. Counted only up to `cap` where more would not matter.
+   */
+  const troubles = (i: number, cap = Infinity) => {
     let count = 0;
     for (const e of incident.get(i)!) {
       for (const f of edges) if (f !== e && (crossing(e, f) || fork(e, f))) count++;
       for (const k of active) if (near(k, e)) count++;
+      if (count >= cap) return count;
     }
     for (const e of edges) if (near(i, e)) count++;
     return count;
@@ -417,9 +423,11 @@ function untangle(
     });
     return { count, involved };
   };
+  // The regions stay as they are: each node's mates are found once.
+  const matesOf = new Map(active.map((i) => [i, active.filter((k) => k !== i && nodes[k].region === nodes[i].region)]));
   const fits = (i: number) => {
     const n = nodes[i];
-    const mates = active.filter((k) => k !== i && nodes[k].region === n.region);
+    const mates = matesOf.get(i)!;
     return active.every((k) => k === i || distance(nodes[k], n) >= minimum(nodes[k], n) * 0.97) && (!mates.length || mates.some((k) => distance(nodes[k], n) <= SPACING * 2.2));
   };
   let state = all();
@@ -443,21 +451,29 @@ function untangle(
             spots.push({ x: other.x + Math.cos(turn + (k / 16) * Math.PI * 2) * radius, y: other.y + Math.sin(turn + (k / 16) * Math.PI * 2) * radius });
           }
       }
+      // A spot is counted only if it keeps the distances, and only as far as it could still be the best.
       for (const spot of spots) {
         Object.assign(n, spot);
-        const score = troubles(i);
-        if (score < before && (!best || score < best.score) && fits(i)) best = { score, apply: () => Object.assign(n, spot) };
+        if (!fits(i)) continue;
+        const score = troubles(i, best ? best.score : before);
+        if (score < before && (!best || score < best.score)) best = { score, apply: () => Object.assign(n, spot) };
       }
       Object.assign(n, home);
       for (const k of active) {
-        if (k === i) continue;
+        if (k === i || distance(nodes[k], home) > SWAP_REACH) continue;
         const m = nodes[k];
         const there = { x: m.x, y: m.y };
+        Object.assign(n, there);
+        Object.assign(m, home);
+        const swapped = fits(i) && fits(k);
+        Object.assign(n, home);
+        Object.assign(m, there);
+        if (!swapped) continue;
         const sum = before + troubles(k);
         Object.assign(n, there);
         Object.assign(m, home);
         const score = troubles(i) + troubles(k);
-        if (fits(i) && fits(k) && score < sum && (!best || score - sum + before < best.score))
+        if (score < sum && (!best || score - sum + before < best.score))
           best = { score: score - sum + before, apply: () => (Object.assign(n, there), Object.assign(m, home)) };
         Object.assign(n, home);
         Object.assign(m, there);

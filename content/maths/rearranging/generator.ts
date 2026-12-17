@@ -1,4 +1,4 @@
-import { givenStation, hints, valueStation } from '@sdk/builders';
+import { givenStation, hints, valueStation, worked } from '@sdk/builders';
 import { defineGenerator, type Sheet, type Station, type Variant } from '@sdk/model';
 import type { Random } from '@sdk/random';
 import { drawn } from '@sdk/scenarios';
@@ -51,6 +51,15 @@ function rearranged(scenario: Scenario, asked: string): { right: string; steps: 
   };
 }
 
+/** A quantity's unit as a line of working writes its result: `km/h`, `cm^3`; none for Ω, which is written by itself. */
+const unitOf = (unit: string) => {
+  const plain = unit
+    .replace(/\\[td]?frac\{(.*)\}\{(.*)\}/, '$1/$2')
+    .replace(/\\mathrm\{([^}]*)\}\^\{(\d)\}/g, '$1^$2')
+    .replace(/\\mathrm\{([^}]*)\}/g, '$1');
+  return /[\\{}]/.test(plain) ? undefined : plain;
+};
+
 export function makeRearranging(random: Random, _given: string, scenario: Scenario): Sheet {
   const ask = random.pick(scenario.asks);
   const [a, b] = scenario.factors;
@@ -67,6 +76,15 @@ export function makeRearranging(random: Random, _given: string, scenario: Scenar
   /** The value asked, as the two given make it: the right side in numbers, with their units. */
   const inNumbers = (l: Language) => fill(right, (key) => written(values[key], quantity(key), l));
 
+  const names = Object.fromEntries(quantities.map((q) => [q.key, q.symbol]));
+  const unit = unitOf(asked.unit);
+  const working = {
+    rearrange: [{ line: formula }, { note: steps, line: solved }],
+    insert: [
+      worked(asked.key, fill(right, (key) => `\\sym{${key}}`), Object.fromEntries(given.map((q) => [q.key, `${values[q.key]}\\,${q.unit}`])), { names, ...(unit ? { unit } : {}) }),
+    ],
+  };
+
   const rearrange: Station = {
     id: 'rearrange',
     kind: 'A9',
@@ -82,6 +100,7 @@ export function makeRearranging(random: Random, _given: string, scenario: Scenar
       both(`$${solved}$`),
     ),
     solution: both(`$${solved}$`),
+    working: working.rearrange,
   };
 
   const insert = valueStation({
@@ -98,6 +117,7 @@ export function makeRearranging(random: Random, _given: string, scenario: Scenar
       both((l) => `$${asked.symbol} = ${inNumbers(l)}$`),
     ],
     solution: both((l) => `$${asked.symbol} = ${inNumbers(l)} = ${written(values[asked.key], asked, l)}$`),
+    working: working.insert,
   });
 
   return {

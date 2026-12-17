@@ -34,6 +34,15 @@ describe('routes', () => {
     expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ kind: 'lesson', subject: 'electrical', id: 'series', seed: '7', given: 'current', level: 4 });
   });
 
+  it('makes a teacher\'s link with the aids chosen, or the level\'s', () => {
+    const route = { kind: 'lesson' as const, subject: 'electrical', id: 'series', seed: '7' };
+    const chosen = { ...AIDS_OFF, loops: true };
+    const link = teacherLink('https://learn.example/', route, 3, chosen);
+    expect(link).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=3&aids=loops');
+    expect(parseRoute(link.slice(link.indexOf('#')))).toEqual({ ...route, level: 3, aids: chosen });
+    expect(teacherLink('https://learn.example/', route, 3)).toBe('https://learn.example/#/electrical/lesson/series?seed=7&level=3');
+  });
+
   it('reads an exam with its seed and level, and gives a teacher\'s link to it', () => {
     expect(parseRoute('#/electrical/exam/motorhome?seed=5&level=4')).toEqual({ kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5', level: 4 });
     expect(teacherLink('https://learn.example/', { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '5' }, 4)).toBe('https://learn.example/#/electrical/exam/motorhome?seed=5&level=4');
@@ -55,8 +64,13 @@ describe('routes', () => {
     // The Einführung had a tab of its own; it is the top of the subject's page now.
     expect(parseRoute('#/electrical/introduction')).toEqual({ kind: 'lessons', subject: 'electrical' });
     expect(parseRoute('#/digital/map-lab')).toEqual({ kind: 'lessons', subject: 'digital', tab: 'map-lab' });
+    expect(parseRoute('#/electrical/formulas')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'formulas' });
+    expect(parseRoute('#/electrical/formulas?card=ohm')).toEqual({ kind: 'lessons', subject: 'electrical', tab: 'formulas', card: 'ohm' });
+    expect(parseRoute('#/formulas')).toEqual({ kind: 'home' });
     expect(parseRoute('#/lesson/series?seed=1')).toEqual({ kind: 'home' });
     expect(parseRoute('#/teacher')).toEqual({ kind: 'teacher' });
+    expect(parseRoute('#/teacher/results')).toEqual({ kind: 'teacher', tab: 'results' });
+    expect(parseRoute('#/teacher/other')).toEqual({ kind: 'home' });
   });
 
   it('writes what it reads', () => {
@@ -73,7 +87,10 @@ describe('routes', () => {
       { kind: 'exam', subject: 'electrical', id: 'motorhome', seed: '7', level: 4 },
       { kind: 'lesson', subject: 'maths', id: 'linear-equations', seed: '1' },
       { kind: 'lessons', subject: 'digital', tab: 'map-lab' },
+      { kind: 'lessons', subject: 'electrical', tab: 'formulas' },
+      { kind: 'lessons', subject: 'electrical', tab: 'formulas', card: 'loaded-divider' },
       { kind: 'teacher' },
+      { kind: 'teacher', tab: 'results' },
     ];
     for (const route of routes) expect(parseRoute(routeHash(route))).toEqual(route);
     expect(routeHash(routes[5])).toBe('#/electrical/lesson/kirchhoff-rules?seed=a+b&aids=currentArrows,working');

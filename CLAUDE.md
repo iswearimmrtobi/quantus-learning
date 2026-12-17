@@ -15,7 +15,7 @@ npm install
 
 npm run dev          # builds the engine to WASM (npm run engine), then the Vite dev server
 npm run build        # engine + site + packs into dist/
-npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json) and dist/config.json
+npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json, world.json) and dist/config.json
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
 npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dependencies or the submodule
@@ -66,8 +66,8 @@ docker compose up -d && docker compose exec packs rebuild                 # app 
   against the engine, `einfuehrung/` and `exams/`. Content imports only `@sdk/…` and `@quantus/…`;
   its tests may reach into the app as `@app/…`. The app imports content only through the loader
   (`src/packs/`: `config.json` lists pack URLs, `npm run dev` imports `content/*` directly).
-  Family codes carry the subject's letter (B electrical, M maths); `debugOnly` packs show only
-  with the test tools on.
+  Family codes carry the subject's letter (B electrical, M maths, D the digital pack
+  `digital-intro`); `debugOnly` packs show only with the test tools on.
 - **Fingerprints**: each pack's `fingerprints.json` records the task (scenario, values, circuit,
   station ids, kinds and checks; not the wording) every lesson and exam draws for 8 seeds. A changed
   task fails the tests until accepted with `npm run fingerprints`; a saved sheet that no longer
@@ -79,7 +79,8 @@ docker compose up -d && docker compose exec packs rebuild                 # app 
   engine's `answer / expected`, a dimensionless ≈1 is right, else a diagnosis; tendencies and
   variations by solving the changed circuit), the optional figure (`src/figures/circuit/`), the
   shared Einführung T1/T2 (`src/einfuehrung/`), routes (`#/` the start page with a card per subject, `#/<subject>` a subject's page, `#/<subject>/lesson|exam/<id>`,
-  `#/teacher` the link builder, `#/dev/<subject>/lesson/<id>` the seed gallery in debug mode), settings in local storage (`src/settings.ts`: language, theme, and
+  `#/teacher` the link builder, in the top bar in teacher mode (`src/teacher/`: answer key, print, class sets, saved links), `#/teacher/results` the result codes pasted in, `#/dev/<subject>/lesson/<id>` the seed gallery in debug mode), settings in local storage (`src/settings.ts`: language, theme, teacher mode (the teachers' page, the
+  level in a shared link, solving; debug mode includes it), and
   the "aids" the editor draws — whatever is off the learner works out), and the app's own en/de
   texts (`locales/*.json`, read by `src/texts.ts`; Quantus components bring theirs from
   `quantus/locales`).
@@ -106,9 +107,9 @@ Engine features (equation checking, learner-chosen loops, component frames, …)
 
 ## Planning docs
 
-- `PLAN.md`: the roadmap as checklists; tick items off as they are done.
-- `PLATFORM.md`: the move to a multi-subject platform (content packs, station-kind registry,
-  authoring tools, self-hosting), as checklists. That work happens on the branch `platform`.
+- `PLAN.md`: the roadmap as checklists, only the open work; finished steps are removed.
+- `design/platform.md`: how the platform works: app and content packs, the station-kind registry,
+  subjects, fingerprints, the authoring surface, hosting.
 - `design/exercise-types.md`: station kinds (A…), task families (B…, M…), exam tasks, devices.
 - `design/layout.md`: the worksheet page layout.
 - `example.html` (local only, not in the repo) is the reference worksheet the plan refers to.

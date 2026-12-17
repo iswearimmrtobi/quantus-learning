@@ -65,8 +65,14 @@ Then:
      `check.expected` (LaTeX with units) or a part's quantity on the figure. Equations:
      `{ type: 'equation', expected, solvedFor? }`. Concepts: `choice`, with a `why` on every
      wrong option.
+   - Every station worked out by a formula (value, table, balance, equation with an expected
+     formula): a `working`, the Lösungsweg line by line with `worked(quantity, formula, values,
+     { names, unit })`, one line per intermediate result, in the symbols of the hints
+     (docs/authoring.md, Stations). The tests require it and check it ends at the station's value.
    - Every station: three hints (prompt → hint → approach), a solution, and info cards where a
-     new idea comes up (in the pack's `cards.ts`, listed in the sheet's `cards`).
+     new idea comes up (in the pack's `cards.ts`, listed in the sheet's `cards`). A new card also
+     goes into the subject's `cards` (the Formelsammlung's index), with `symbols` for its formula,
+     and `more` or an `example` where the topic deserves it; check every number of the example.
    - Every level: a station only for some levels takes `levels`. Look at the levels as the
      subject names them (`subject.levels`).
    - `summary` is at most 100 characters. Variants of Gegeben (`GIVEN`) are named in plain text,

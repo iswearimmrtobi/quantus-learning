@@ -6,10 +6,13 @@ import { useDevice } from './device';
 import { examProtocolText, partPoints, type PartPoints } from './exam/points';
 import type { Exam } from '@sdk/exam';
 import { savedSheet, sheetKey, useProgress } from './progress';
+import { resultLink, useLearnerName } from './teacher/learnerResult';
+import { encodeResult, resultMode, type ResultMode, type ResultTask } from './teacher/resultCode';
 import { fingerprint } from './worksheet/fingerprint';
 import { Rich } from './Rich';
 import type { Task } from './route';
 import { ShareLink } from './ShareLink';
+import { SheetControls } from './SheetControls';
 import { resetSheets } from './testing';
 import { useLearnT, useLocalized } from './texts';
 import { layOut, slotsOf, type View } from './worksheet/state';
@@ -22,7 +25,9 @@ interface Props {
   examId: string;
   seed: string;
   view: View;
-  /** The test tools shown: solve, reset. */
+  /** Teacher mode: the level fixed in the shared link, and solving a station or a part. */
+  teacher: boolean;
+  /** The test tools shown: reset. */
   debug: boolean;
   language: string;
   /** Draws a new exam. */
@@ -43,7 +48,7 @@ export const partKey = (subject: string, examId: string, seed: string, letter: s
  * worksheet: its own figure and stations, the story with every part's task as on paper folded in
  * its task card, the exam's Protokoll after its stations.
  */
-export function ExamView({ exam, examId, seed, view, debug, language, onNew, onExamMode, onPart, route }: Props) {
+export function ExamView({ exam, examId, seed, view, teacher, debug, language, onNew, onExamMode, onPart, route }: Props) {
   const t = useLearnT();
   const local = useLocalized();
   const [tab, setTab] = useState(() => Math.max(0, exam.parts.findIndex((p) => p.letter === route.part)));
@@ -85,7 +90,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           <h1>{local(exam.title)}</h1>
           <p className="learn-muted">{t('exam.intro')} {t(examMode ? 'exam.exam.note' : 'exam.practice.note')}</p>
         </div>
-        <div className="learn-controls">
+        <SheetControls onNew={onNew}>
           <div className="learn-segmented" role="group" aria-label={t('exam.mode')}>
             <button aria-pressed={!examMode} onClick={() => onExamMode(false)}>
               {t('exam.practice')}
@@ -94,16 +99,13 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
               {t('exam.exam')}
             </button>
           </div>
-          <button className="learn-primary" onClick={onNew}>
-            {t('newTask')}
-          </button>
           <button onClick={() => setSharing(true)}>{t('share')}</button>
           {debug && (
             <button className="learn-test" onClick={() => resetSheets(exam.parts.map((p) => partKey(subject.id, examId, seed, p.letter)))}>
               Test: reset exam
             </button>
           )}
-        </div>
+        </SheetControls>
       </header>
       <nav className="learn-exam-tabs" role="tablist" aria-label={t('exam.parts')}>
         {exam.parts.map((p, k) => (
@@ -122,6 +124,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
         drawnGiven=""
         onGiven={() => {}}
         view={view}
+        teacher={teacher}
         debug={debug}
         language={language}
         onNew={onNew}
@@ -154,7 +157,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
                 </button>
               </div>
             )}
-            <ExamProtocol title={local(exam.title)} parts={points} />
+            <ExamProtocol title={local(exam.title)} parts={points} task={{ kind: 'exam', subject: subject.id, id: examId, seed, level: view.level, fingerprint: prints.join('+') }} mode={resultMode(teacher, debug)} />
           </>
         }
       />
@@ -172,7 +175,7 @@ export function ExamView({ exam, examId, seed, view, debug, language, onNew, onE
           }}
         />
       )}
-      {sharing && <ShareLink route={route} level={view.level} onClose={() => setSharing(false)} />}
+      {sharing && <ShareLink route={route} level={view.level} teacher={teacher} onClose={() => setSharing(false)} />}
     </div>
   );
 }
@@ -201,15 +204,20 @@ function PartEndDialog({ letter, next, points, showPoints, onStay, onNext }: { l
   );
 }
 
-/** The exam's Protokoll: the points of each part and the total, copied as text for a teacher. */
-function ExamProtocol({ title, parts }: { title: string; parts: PartPoints[] }) {
+/**
+ * The exam's Protokoll: the points of each part and the total, copied as text for a teacher, with
+ * the exam's link and the result code their results page reads.
+ */
+function ExamProtocol({ title, parts, task, mode }: { title: string; parts: PartPoints[]; task: ResultTask; mode?: ResultMode }) {
   const t = useLearnT();
   const [copied, setCopied] = useState(false);
   const [fallback, setFallback] = useState<string | null>(null);
+  const [name, setName] = useLearnerName();
   const total = parts.reduce((sum, part) => sum + part.earned, 0);
   const max = parts.reduce((sum, part) => sum + part.max, 0);
   const copy = () => {
-    const text = examProtocolText(title, parts, t);
+    const code = encodeResult({ task, name, mode, parts: parts.map((part) => ({ letter: part.letter, points: part.rows.map((row) => row.points) })) });
+    const text = [...(name.trim() ? [t('protocol.name.line', { name: name.trim() })] : []), examProtocolText(title, parts, t), t('protocol.link', { link: resultLink(task) }), t('protocol.code', { code })].join('\n');
     navigator.clipboard.writeText(text).then(
       () => {
         setCopied(true);
@@ -257,7 +265,11 @@ function ExamProtocol({ title, parts }: { title: string; parts: PartPoints[] }) 
         </table>
       </div>
       <p className="learn-muted">{t('exam.protocol.rule')}</p>
-      <div className="learn-row">
+      <div className="learn-row learn-sheet-end">
+        <label className="learn-protocol-name">
+          {t('protocol.name')}
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="off" spellCheck={false} title={t('protocol.name.hint')} />
+        </label>
         <button onClick={copy}>{copied ? t('protocol.copied') : t('protocol.copy')}</button>
       </div>
       {fallback && <pre className="learn-protocol-text">{fallback}</pre>}

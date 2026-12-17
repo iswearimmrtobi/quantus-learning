@@ -3,6 +3,8 @@ import { DATA_FORMAT } from '@sdk/index';
 import type { Subject } from '@sdk/subject';
 import { NO_SUBJECT } from '../subjects';
 import { loadPacks, type Fetching } from './loader';
+import { ELECTRICAL } from '../../content/electrical/subject';
+import { bakeWorld, sceneOf } from '../world/bake';
 
 const subject = (id: string, version = '1'): Subject => ({ ...NO_SUBJECT, id, version, title: { en: id } });
 
@@ -43,6 +45,25 @@ describe('the pack loader', () => {
     );
     expect(packs.subjects.map((s) => s.id)).toEqual(['c']);
     expect(packs.problems.map((p) => p.kind)).toEqual(['format', 'format']);
+  });
+
+  it('brings the world its manifest names, and loads a pack whose world is not there', async () => {
+    const world = JSON.parse(JSON.stringify(bakeWorld(ELECTRICAL)));
+    const asked: string[] = [];
+    const fetching: Fetching = {
+      json: async (url) => {
+        asked.push(url);
+        if (url.endsWith('config.json')) return { packs: ['a', 'b'] };
+        if (url.endsWith('a/world.json')) return world;
+        if (url.endsWith('b/world.json')) throw new Error('404');
+        return { subject: 'electrical', title: ELECTRICAL.title, version: '1', format: DATA_FORMAT, world: 'world.json' };
+      },
+      module: async (url) => ({ default: url.includes('/a/') ? { ...ELECTRICAL } : { ...ELECTRICAL, id: 'other' }, format: DATA_FORMAT }),
+    };
+    const packs = await loadPacks('https://x.test/config.json', fetching);
+    expect(asked).toContain('https://x.test/a/world.json');
+    expect(packs.problems.map((p) => p.kind)).toEqual(['mismatch']);
+    expect(sceneOf(packs.subjects[0])).toBe(world.scenes[0]);
   });
 
   it('says so for a pack not there and for a config not there', async () => {

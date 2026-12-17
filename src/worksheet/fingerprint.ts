@@ -4,7 +4,7 @@ import type { Worksheet } from './model';
  * What a task's wording is made of: free to change without the task changing. Texts in a language
  * (`{ en, de }`) are left out wherever they are; these keys hold only explanation or links to it.
  */
-const WORDING = new Set(['hints', 'solution', 'placeholder', 'cards', 'frameCards', 'clips', 'spotlights', 'learn', 'welcome', 'caption']);
+const WORDING = new Set(['hints', 'solution', 'working', 'placeholder', 'cards', 'frameCards', 'clips', 'spotlights', 'learn', 'welcome', 'caption']);
 
 const LANGUAGES = new Set(['en', 'de']);
 

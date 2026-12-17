@@ -14,6 +14,8 @@ export const CATEGORIES = ['general', 'learning', 'game', 'progress', 'advanced'
 export type Category = (typeof CATEGORIES)[number];
 
 interface Props {
+  /** The category shown first. */
+  initial?: Category;
   settings: LearnSettings;
   /** The route sets the aids; the saved ones apply again elsewhere. */
   aidsFixed: boolean;
@@ -24,9 +26,9 @@ interface Props {
 }
 
 /** The settings as a dialog: the categories in a sidebar, the chosen one beside them. */
-export function SettingsPanel({ settings, aidsFixed, onChange, onClose, onOnboarding }: Props) {
+export function SettingsPanel({ initial = 'general', settings, aidsFixed, onChange, onClose, onOnboarding }: Props) {
   const t = useLearnT();
-  const [category, setCategory] = useState<Category>('general');
+  const [category, setCategory] = useState<Category>(initial);
   const set = (patch: Partial<LearnSettings>) => onChange({ ...settings, ...patch });
   return (
     <Modal labelledBy="settings-title" className="learn-settings" onClose={onClose}>
@@ -106,14 +108,24 @@ export function SettingsPanel({ settings, aidsFixed, onChange, onClose, onOnboar
             </>
           )}
           {category === 'advanced' && (
-            <fieldset>
-              <legend>{t('debug')}</legend>
-              <p className="learn-muted">{t('debug.hint')}</p>
-              <label className="learn-check">
-                <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
-                {t('debug.show')}
-              </label>
-            </fieldset>
+            <>
+              <fieldset>
+                <legend>{t('teacherMode')}</legend>
+                <p className="learn-muted">{t('teacherMode.hint')}</p>
+                <label className="learn-check">
+                  <input type="checkbox" checked={settings.teacher} onChange={(e) => set({ teacher: e.target.checked })} />
+                  {t('teacherMode.show')}
+                </label>
+              </fieldset>
+              <fieldset>
+                <legend>{t('debug')}</legend>
+                <p className="learn-muted">{t('debug.hint')}</p>
+                <label className="learn-check">
+                  <input type="checkbox" checked={settings.debug} onChange={(e) => set({ debug: e.target.checked })} />
+                  {t('debug.show')}
+                </label>
+              </fieldset>
+            </>
           )}
         </section>
       </div>

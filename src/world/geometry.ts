@@ -12,7 +12,12 @@ export interface Box {
   height: number;
 }
 
-export const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
+// Math.hypot is several times slower than the square root, and the layout measures millions of distances.
+export const distance = (a: Point, b: Point) => {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.sqrt(dx * dx + dy * dy);
+};
 export const lerp = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 
 /** Rounds a coordinate for an SVG path: a tenth of a unit is fine enough. */
@@ -40,12 +45,20 @@ export function resample(points: Point[], step: number): Point[] {
 }
 
 /** The distance from `p` to the segment `a`–`b`. */
+/** Whether `p` is nearer than `limit` to the segment from `a` to `b`. */
+export function nearSegment(p: Point, a: Point, b: Point, limit: number): boolean {
+  if (p.x < Math.min(a.x, b.x) - limit || p.x > Math.max(a.x, b.x) + limit || p.y < Math.min(a.y, b.y) - limit || p.y > Math.max(a.y, b.y) + limit) return false;
+  return segmentDistance(p, a, b) < limit;
+}
+
 export function segmentDistance(p: Point, a: Point, b: Point): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length2 = dx * dx + dy * dy;
   const t = length2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2)) : 0;
-  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+  const ex = p.x - a.x - t * dx;
+  const ey = p.y - a.y - t * dy;
+  return Math.sqrt(ex * ex + ey * ey);
 }
 
 /**
@@ -177,6 +190,9 @@ export const ringArea = (ring: Point[]) => ring.reduce((sum, p, i) => {
 
 /** Where the segments `a`–`b` and `c`–`d` cross, or null if they do not. */
 export function segmentsCross(a: Point, b: Point, c: Point, d: Point): Point | null {
+  // Apart in x or in y: they cannot cross (most pairs on a map, and far cheaper to see).
+  if (Math.max(a.x, b.x) < Math.min(c.x, d.x) || Math.max(c.x, d.x) < Math.min(a.x, b.x)) return null;
+  if (Math.max(a.y, b.y) < Math.min(c.y, d.y) || Math.max(c.y, d.y) < Math.min(a.y, b.y)) return null;
   const r = { x: b.x - a.x, y: b.y - a.y };
   const s = { x: d.x - c.x, y: d.y - c.y };
   const denominator = r.x * s.y - r.y * s.x;
@@ -189,17 +205,29 @@ export function segmentsCross(a: Point, b: Point, c: Point, d: Point): Point | n
 /** Where two polylines cross (a point per crossing, at least `near` apart), apart from within `near` of any of `except`. */
 export function polylineCrossings(a: Point[], b: Point[], except: Point[] = [], near = 0): Point[] {
   const bounds = (points: Point[]) => {
-    let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
-    for (const p of points) [x0, y0, x1, y1] = [Math.min(x0, p.x), Math.min(y0, p.y), Math.max(x1, p.x), Math.max(y1, p.y)];
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const p of points) {
+      if (p.x < x0) x0 = p.x;
+      if (p.x > x1) x1 = p.x;
+      if (p.y < y0) y0 = p.y;
+      if (p.y > y1) y1 = p.y;
+    }
     return { x0, y0, x1, y1 };
   };
   const [ba, bb] = [bounds(a), bounds(b)];
   if (ba.x1 < bb.x0 || bb.x1 < ba.x0 || ba.y1 < bb.y0 || bb.y1 < ba.y0) return [];
   const found: Point[] = [];
-  for (let i = 1; i < a.length; i++)
+  for (let i = 1; i < a.length; i++) {
+    const [p, q] = [a[i - 1], a[i]];
+    // A piece of `a` beside all of `b` crosses none of it.
+    if (Math.max(p.x, q.x) < bb.x0 || Math.min(p.x, q.x) > bb.x1 || Math.max(p.y, q.y) < bb.y0 || Math.min(p.y, q.y) > bb.y1) continue;
     for (let j = 1; j < b.length; j++) {
-      const p = segmentsCross(a[i - 1], a[i], b[j - 1], b[j]);
-      if (p && except.every((s) => distance(s, p) > near) && found.every((q) => distance(q, p) > near)) found.push(p);
+      const at = segmentsCross(p, q, b[j - 1], b[j]);
+      if (at && except.every((s) => distance(s, at) > near) && found.every((f) => distance(f, at) > near)) found.push(at);
     }
+  }
   return found;
 }

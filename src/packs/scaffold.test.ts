@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -37,6 +37,15 @@ describe('a new lesson', () => {
     expect(subject).toContain("import { PERCENT } from './percent/generator';");
     expect(subject).toContain('[LINEAR_EQUATIONS, REARRANGING, PERCENT]');
     expect(familiesOf(content, 'maths')).toEqual(['M1', 'M2', 'M3']);
+  });
+
+  it('takes the pack\'s letter beside the T of its own Einführung', () => {
+    mkdirSync(join(content, 'circuits/einfuehrung'), { recursive: true });
+    writeFileSync(join(content, 'circuits/subject.ts'), "import { OHM } from './ohm';\n\nexport const WORKSHEETS: WorksheetGenerator[] = [OHM];\n");
+    writeFileSync(join(content, 'circuits/ohm.ts'), "export const OHM = { family: 'B1' };\nexport const LINE = { family: 'B3' };\n");
+    writeFileSync(join(content, 'circuits/einfuehrung/marking.ts'), "export const MARKING = { family: 'T3' };\n");
+    expect(newLesson(content, 'circuits', 'star-delta').family).toBe('B4');
+    expect(() => newSubject(content, 'buildings', { letter: 'B' })).toThrow(/taken by the pack "circuits"/);
   });
 
   it('refuses an id or a family taken, and a pack not there', () => {

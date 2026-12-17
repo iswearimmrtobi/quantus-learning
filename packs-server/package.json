@@ -1,6 +1,6 @@
 {
   "name": "quantus-learning-packs",
-  "version": "0.0.1-dev",
+  "version": "0.3.0-beta",
   "private": true,
   "description": "The packs container: builds mounted content packs and serves them (see docs/hosting.md)",
   "license": "MIT",

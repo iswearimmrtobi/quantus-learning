@@ -1,11 +1,11 @@
 import { bridge, part } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { drawn, label } from '@sdk/scenarios';
-import { tendencyStation, valueStation } from '@sdk/builders';
+import { tendencyStation, valueStation, worked } from '@sdk/builders';
 import { drawUntil, E12, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { InfoCard, Station, Variant, Sheet } from '@sdk/model';
+import type { InfoCard, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
 import { exploreStation, sliderStep } from '../building';
@@ -135,9 +135,24 @@ export const bridgeVoltage = (d: Drawn) =>
 /** The value of R2 that balances the bridge: R1 R4 / R3. */
 export const balancingValue = (d: Drawn) => `\\frac{${r(d.r1)}\\cdot ${r(d.r4)}}{${r(d.r3)}}`;
 
+/** The working of the bridge: the unknown $R_4$ at balance; the two lower voltages and their difference; $R_2$ at balance. */
+export function bridgeWorking(d: Drawn) {
+  const names = { U: 'U', R1: 'R_1', R2: 'R_2', R3: 'R_3', R4: 'R_4', U3: 'U_3', U4: 'U_4', UD: 'U_D', R2n: 'R_2' };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const [u, r1, r2, r3, r4] = [volts(d.u), ohms(d.r1), ohms(d.r2), ohms(d.r3), ohms(d.r4)];
+  const left = line('U3', '\\sym{U} \\cdot \\frac{\\sym{R3}}{\\sym{R1} + \\sym{R3}}', { U: u, R1: r1, R3: r3 });
+  return {
+    unknown: [line('R4', '\\frac{\\sym{R2} \\cdot \\sym{R3}}{\\sym{R1}}', { R1: r1, R2: r2, R3: r3 })],
+    left: [left],
+    bridge: [left, line('U4', '\\sym{U} \\cdot \\frac{\\sym{R4}}{\\sym{R2} + \\sym{R4}}', { U: u, R2: r2, R4: r4 }), line('UD', '\\sym{U3} - \\sym{U4}')],
+    explore: [line('R2n', '\\frac{\\sym{R1} \\cdot \\sym{R4}}{\\sym{R3}}', { R1: r1, R3: r3, R4: r4 })],
+  };
+}
+
 export function makeWheatstone(random: Random, given: string, scenario: Scenario): Sheet {
   const balance = given === 'balance';
   const drawn = bridgeFor(random, scenario, given);
+  const working = bridgeWorking(drawn);
   const supply = part({ id: SOURCE, kind: 'voltageSource', u: engine(volts(drawn.u)) });
   const resistorOf = (id: string, value: number) => part({ id, kind: 'resistor', r: r(value) });
   const circuit = bridge(
@@ -182,6 +197,7 @@ export function makeWheatstone(random: Random, given: string, scenario: Scenario
             both('$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, solved for $R_4$.'),
           ],
           solution: both('$R_4 = \\frac{R_2 R_3}{R_1}$'),
+          working: working.unknown,
         }),
       ]
     : [
@@ -196,6 +212,7 @@ export function makeWheatstone(random: Random, given: string, scenario: Scenario
             { text: { en: 'Its voltage splits in the ratio of the resistances.', de: 'Seine Spannung teilt sich im Verhältnis der Widerstände.' }, card: 'series' },
             both('$U_3 = U \\cdot \\frac{R_3}{R_1 + R_3}$'),
           ],
+          working: working.left,
         }),
         valueStation({
           id: 'bridge-voltage',
@@ -210,6 +227,7 @@ export function makeWheatstone(random: Random, given: string, scenario: Scenario
             { text: { en: 'The meter shows the difference between the two lower voltages.', de: 'Das Messgerät zeigt den Unterschied der beiden unteren Spannungen.' }, card: 'bridge' },
             both('$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$'),
           ],
+          working: working.bridge,
         }),
       ];
 
@@ -374,6 +392,7 @@ function exploreBridge(drawn: Drawn, after: string): Station {
       { text: { en: 'Read $R_2$ there; it is $\\frac{R_1 R_4}{R_3}$.', de: 'Lies dort $R_2$ ab; es ist $\\frac{R_1 R_4}{R_3}$.' } },
     ],
     solution: { en: '$U_D = 0$ at $R_2 = \\frac{R_1 R_4}{R_3}$.', de: '$U_D = 0$ bei $R_2 = \\frac{R_1 R_4}{R_3}$.' },
+    working: bridgeWorking(drawn).explore,
   });
 }
 
@@ -391,6 +410,14 @@ export const BRIDGE: InfoCard = {
     },
   ],
   formula: 'U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right) \\qquad R_1 R_4 = R_2 R_3',
+  symbols: [
+    { symbol: 'U_D', name: { en: 'bridge voltage', de: 'Brückenspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'U', name: { en: 'supply voltage', de: 'Versorgungsspannung' }, unit: '\\mathrm{V}' },
+  ],
+  example: {
+    en: '$R_1 = R_2 = R_3 = 1\\,\\mathrm{k\\Omega}$, $R_4 = 1.2\\,\\mathrm{k\\Omega}$ on $10\\,\\mathrm{V}$: $U_D = 10\\,\\mathrm{V} \\cdot \\left(\\frac{1}{2} - \\frac{1.2}{2.2}\\right) \\approx -0.45\\,\\mathrm{V}$.',
+    de: '$R_1 = R_2 = R_3 = 1\\,\\mathrm{k\\Omega}$, $R_4 = 1{,}2\\,\\mathrm{k\\Omega}$ an $10\\,\\mathrm{V}$: $U_D = 10\\,\\mathrm{V} \\cdot \\left(\\frac{1}{2} - \\frac{1{,}2}{2{,}2}\\right) \\approx -0{,}45\\,\\mathrm{V}$.',
+  },
   figure: {
     elements: bridge(
       part({ id: 'U', kind: 'voltageSource', u: '10V' }),

@@ -1,12 +1,12 @@
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { frameAround, frameLayouts } from '@quantus/schematic/frames';
-import { modelChoice, tendencyStation, valueStation } from '@sdk/builders';
+import { modelChoice, tendencyStation, valueStation, worked } from '@sdk/builders';
 import { FRAME_KIT, loop, parallel, part, series, wireFor } from '@sdk/circuit';
 import type { Random } from '@sdk/random';
 import { amperes, drawUntil, engine, isNice, ohms, resistor, significant, stepped, volts } from '@sdk/values';
 import { both, writer, type Both } from '@sdk/text';
 import { defineGenerator } from '@sdk/model';
-import type { Change, ChoiceOption, ModelOption, Station, Variant, Sheet } from '@sdk/model';
+import type { Change, ChoiceOption, InfoCard, ModelOption, Station, Variant, Sheet, WorkingStep } from '@sdk/model';
 import { buildStation, exploreStation, sliderStep, withoutWires } from '../building';
 import { OHM, QUANTITIES, SERIES_CARD } from '../cards';
 import { askedStation, CAPTION, givenStation, INTRO, ownStation, PLACEHOLDER } from '../common';
@@ -183,9 +183,50 @@ function models(random: Random, inside: EditorElement[], frameTerminals: ModelOp
   ], 3);
 }
 
+/**
+ * The working of the divider's stations: the lower half (with the load in parallel), the output,
+ * the current; with the output given, the lower resistor from it.
+ */
+function dividerWorking(d: Divider) {
+  const names = { U: 'U', R1: 'R_1', R2: 'R_2', RL: 'R_L', Rp: 'R_2 \\parallel R_L', U2: 'U_2', I1: 'I_1', IL: 'I_L', Un: "U'", U2n: "U_2'" };
+  const line = (quantity: string, formula: string, values: Parameters<typeof worked>[2] = {}): WorkingStep => worked(quantity, formula, values, { names });
+  const [u, r1, r2, rl] = [volts(d.u), ohms(d.r1), ohms(d.r2), ohms(d.rl ?? 0)];
+  const output: WorkingStep[] = d.rl
+    ? [line('Rp', '\\frac{\\sym{R2} \\cdot \\sym{RL}}{\\sym{R2} + \\sym{RL}}', { R2: r2, RL: rl }), line('U2', '\\sym{U} \\cdot \\frac{\\sym{Rp}}{\\sym{R1} + \\sym{Rp}}', { U: u, R1: r1 })]
+    : [line('U2', '\\sym{U} \\cdot \\frac{\\sym{R2}}{\\sym{R1} + \\sym{R2}}', { U: u, R1: r1, R2: r2 })];
+  /** With the output given, it is put in; else worked out first. */
+  const current = (outputGiven: boolean): WorkingStep[] => [
+    ...(outputGiven ? [] : output),
+    line('I1', '\\frac{\\sym{U} - \\sym{U2}}{\\sym{R1}}', { U: u, R1: r1, ...(outputGiven ? { U2: volts(outputOf(d)) } : {}) }),
+  ];
+  return {
+    output,
+    current,
+    lower: [
+      ...current(true),
+      d.rl
+        ? line('R2', '\\frac{\\sym{U2}}{\\sym{I1} - \\frac{\\sym{U2}}{\\sym{RL}}}', { U2: volts(outputOf(d)), RL: rl })
+        : line('R2', '\\frac{\\sym{U2}}{\\sym{I1}}', { U2: volts(outputOf(d)) }),
+    ],
+    load: [...output, line('IL', '\\frac{\\sym{U2}}{\\sym{RL}}', { RL: rl })],
+    /** A19: the lower resistor that gives the output `target`; with the load, from the lower half. */
+    explore: (target: number): WorkingStep[] => {
+      const values = { U: u, R1: r1, U2: volts(target) };
+      const half = '\\sym{R1} \\cdot \\frac{\\sym{U2}}{\\sym{U} - \\sym{U2}}';
+      return d.rl ? [line('Rp', half, values), line('R2', '\\frac{1}{\\frac{1}{\\sym{Rp}} - \\frac{1}{\\sym{RL}}}', { RL: rl })] : [line('R2', half, values)];
+    },
+    /** A higher supply: the output keeps its share. */
+    supply: (outputGiven: boolean, higher: number): WorkingStep[] => [
+      ...(outputGiven ? [] : output),
+      line('U2n', '\\sym{U2} \\cdot \\frac{\\sym{Un}}{\\sym{U}}', { U: u, Un: volts(higher), ...(outputGiven ? { U2: volts(outputOf(d)) } : {}) }),
+    ],
+  };
+}
+
 /** The value stations as the variant asks: the output and the current, or the lower resistor. */
 function calculations(d: Divider, given: string): Station[] {
   const lowerHalf = d.rl ? 'R_2 \\parallel R_L' : 'R_2';
+  const working = dividerWorking(d);
   const output = valueStation({
     id: 'output',
     title: { en: 'Output voltage $U_2$', de: 'Ausgangsspannung $U_2$' },
@@ -205,6 +246,7 @@ function calculations(d: Divider, given: string): Station[] {
       },
       both(`$U_2 = U \\cdot \\frac{${lowerHalf}}{R_1 + ${lowerHalf}}$`),
     ],
+    working: working.output,
   });
   const current = valueStation({
     id: 'current',
@@ -220,6 +262,7 @@ function calculations(d: Divider, given: string): Station[] {
       { text: both('$I_1 = \\frac{U - U_2}{R_1}$'), card: 'ohm' },
     ],
     solution: both('$I_1 = \\frac{U - U_2}{R_1}$'),
+    working: working.current(given === 'output'),
   });
   if (given === 'output')
     return [
@@ -243,6 +286,7 @@ function calculations(d: Divider, given: string): Station[] {
               { text: both('$R_2 = \\frac{U_2}{I_1}$') },
             ],
         solution: both(d.rl ? '$R_2 = \\frac{U_2}{I_1 - \\frac{U_2}{R_L}}$' : '$R_2 = \\frac{U_2}{I_1}$'),
+        working: working.lower,
       }),
     ];
   const stations = [output, current];
@@ -260,6 +304,7 @@ function calculations(d: Divider, given: string): Station[] {
         { text: { en: 'The output voltage, as across $R_2$.', de: 'Die Ausgangsspannung, wie an $R_2$.' }, card: 'loaded-divider' },
         both('$I_L = \\frac{U_2}{R_L}$'),
       ],
+      working: working.load,
     }));
   return stations;
 }
@@ -405,47 +450,13 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
           { en: 'One and a half times the supply, one and a half times the output.', de: 'Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.' },
         ],
         solution: { en: 'The output grows in proportion: $1.5 \\cdot U_2$.', de: 'Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$.' },
+        working: dividerWorking(d).supply(given === 'output', significant(d.u * 1.5, 12)),
       }),
     ],
     cards: [
       QUANTITIES,
-      {
-        id: 'divider',
-        title: { en: 'Voltage divider', de: 'Spannungsteiler' },
-        body: [
-          {
-            en: 'Two resistors in series share the supply voltage in the ratio of their resistances. The output is the voltage across the lower one.',
-            de: 'Zwei Widerstände in Reihe teilen sich die Versorgungsspannung im Verhältnis ihrer Widerstände. Der Ausgang ist die Spannung am unteren.',
-          },
-          {
-            en: 'A sensor whose resistance changes (an NTC with heat, an LDR with light) turns into a voltage a microcontroller can read this way.',
-            de: 'Ein Sensor, dessen Widerstand sich ändert (ein NTC mit der Wärme, ein LDR mit dem Licht), wird so zu einer Spannung, die ein Mikrocontroller lesen kann.',
-          },
-        ],
-        formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
-        figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
-      },
-      {
-        id: 'loaded-divider',
-        title: { en: 'Loaded divider and current divider', de: 'Belasteter Teiler und Stromteiler' },
-        body: [
-          {
-            en: 'A load $R_L$ across the output lies in parallel with $R_2$: together they are smaller than $R_2$, so the output sags. The larger $R_L$ against $R_2$, the less it sags.',
-            de: 'Eine Last $R_L$ am Ausgang liegt parallel zu $R_2$: Zusammen sind sie kleiner als $R_2$, also sinkt die Ausgangsspannung. Je größer $R_L$ gegenüber $R_2$, desto weniger sinkt sie.',
-          },
-          {
-            en: 'The current from $R_1$ splits between $R_2$ and $R_L$ in the inverse ratio of their resistances: more flows through the smaller one. That is the current divider.',
-            de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ im umgekehrten Verhältnis ihrer Widerstände auf: Durch den kleineren fließt mehr. Das ist der Stromteiler.',
-          },
-        ],
-        formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
-        figure: {
-          elements: loop(
-            part({ id: 'U', kind: 'voltageSource', u: '10V' }),
-            series([parallel([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'RL', kind: 'resistor', r: '10k\\Omega' })]), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })]),
-          ).elements,
-        },
-      },
+      DIVIDER_CARD,
+      LOADED_DIVIDER_CARD,
       SERIES_CARD,
       OHM,
     ],
@@ -457,6 +468,75 @@ export function makeDivider(random: Random, given: string, scenario: Scenario): 
   });
   return sheet;
 }
+
+export const DIVIDER_CARD: InfoCard = {
+  id: 'divider',
+  title: { en: 'Voltage divider', de: 'Spannungsteiler' },
+  body: [
+    {
+      en: 'Two resistors in series share the supply voltage in the ratio of their resistances. The output is the voltage across the lower one.',
+      de: 'Zwei Widerstände in Reihe teilen sich die Versorgungsspannung im Verhältnis ihrer Widerstände. Der Ausgang ist die Spannung am unteren.',
+    },
+    {
+      en: 'A sensor whose resistance changes (an NTC with heat, an LDR with light) turns into a voltage a microcontroller can read this way.',
+      de: 'Ein Sensor, dessen Widerstand sich ändert (ein NTC mit der Wärme, ein LDR mit dem Licht), wird so zu einer Spannung, die ein Mikrocontroller lesen kann.',
+    },
+  ],
+  formula: 'U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}',
+  symbols: [
+    { symbol: 'U', name: { en: 'supply voltage', de: 'Versorgungsspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'U_2', name: { en: 'output voltage', de: 'Ausgangsspannung' }, unit: '\\mathrm{V}' },
+    { symbol: 'R_1', name: { en: 'upper resistor', de: 'oberer Widerstand' }, unit: '\\Omega' },
+    { symbol: 'R_2', name: { en: 'lower resistor', de: 'unterer Widerstand' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'The output depends only on the ratio of $R_1$ and $R_2$, not on their size: $1\\,\\mathrm{k\\Omega}$ and $3\\,\\mathrm{k\\Omega}$ divide like $10\\,\\mathrm{k\\Omega}$ and $30\\,\\mathrm{k\\Omega}$. Larger resistors draw less current, but sag more under a load.',
+      de: 'Der Ausgang hängt nur vom Verhältnis von $R_1$ und $R_2$ ab, nicht von ihrer Größe: $1\\,\\mathrm{k\\Omega}$ und $3\\,\\mathrm{k\\Omega}$ teilen wie $10\\,\\mathrm{k\\Omega}$ und $30\\,\\mathrm{k\\Omega}$. Größere Widerstände ziehen weniger Strom, geben unter Last aber stärker nach.',
+    },
+  ],
+  example: {
+    en: '$U = 12\\,\\mathrm{V}$, $R_1 = 4.7\\,\\mathrm{k\\Omega}$, $R_2 = 2.2\\,\\mathrm{k\\Omega}$: $U_2 = 12\\,\\mathrm{V} \\cdot \\frac{2.2}{6.9} \\approx 3.83\\,\\mathrm{V}$.',
+    de: '$U = 12\\,\\mathrm{V}$, $R_1 = 4{,}7\\,\\mathrm{k\\Omega}$, $R_2 = 2{,}2\\,\\mathrm{k\\Omega}$: $U_2 = 12\\,\\mathrm{V} \\cdot \\frac{2{,}2}{6{,}9} \\approx 3{,}83\\,\\mathrm{V}$.',
+  },
+  figure: { elements: loop(part({ id: 'U', kind: 'voltageSource', u: '10V' }), series([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })])).elements },
+};
+
+export const LOADED_DIVIDER_CARD: InfoCard = {
+  id: 'loaded-divider',
+  title: { en: 'Loaded divider and current divider', de: 'Belasteter Teiler und Stromteiler' },
+  body: [
+    {
+      en: 'A load $R_L$ across the output lies in parallel with $R_2$: together they are smaller than $R_2$, so the output sags. The larger $R_L$ against $R_2$, the less it sags.',
+      de: 'Eine Last $R_L$ am Ausgang liegt parallel zu $R_2$: Zusammen sind sie kleiner als $R_2$, also sinkt die Ausgangsspannung. Je größer $R_L$ gegenüber $R_2$, desto weniger sinkt sie.',
+    },
+    {
+      en: 'The current from $R_1$ splits between $R_2$ and $R_L$ in the inverse ratio of their resistances: more flows through the smaller one. That is the current divider.',
+      de: 'Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ im umgekehrten Verhältnis ihrer Widerstände auf: Durch den kleineren fließt mehr. Das ist der Stromteiler.',
+    },
+  ],
+  formula: 'U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}',
+  symbols: [
+    { symbol: 'R_L', name: { en: 'load', de: 'Last' }, unit: '\\Omega' },
+    { symbol: 'R_2 \\parallel R_L', name: { en: '$R_2$ and the load in parallel', de: '$R_2$ und die Last parallel' }, unit: '\\Omega' },
+  ],
+  more: [
+    {
+      en: 'A load of at least ten times $R_2$ lowers the output by less than a tenth.',
+      de: 'Eine Last von mindestens dem Zehnfachen von $R_2$ senkt den Ausgang um weniger als ein Zehntel.',
+    },
+  ],
+  example: {
+    en: '$U = 10\\,\\mathrm{V}$, $R_1 = R_2 = 1\\,\\mathrm{k\\Omega}$, $R_L = 10\\,\\mathrm{k\\Omega}$: $R_2 \\parallel R_L \\approx 909\\,\\Omega$, so $U_2 \\approx 4.76\\,\\mathrm{V}$ in place of $5\\,\\mathrm{V}$.',
+    de: '$U = 10\\,\\mathrm{V}$, $R_1 = R_2 = 1\\,\\mathrm{k\\Omega}$, $R_L = 10\\,\\mathrm{k\\Omega}$: $R_2 \\parallel R_L \\approx 909\\,\\Omega$, also $U_2 \\approx 4{,}76\\,\\mathrm{V}$ statt $5\\,\\mathrm{V}$.',
+  },
+  figure: {
+    elements: loop(
+      part({ id: 'U', kind: 'voltageSource', u: '10V' }),
+      series([parallel([part({ id: 'R2', kind: 'resistor', r: '1k\\Omega' }), part({ id: 'RL', kind: 'resistor', r: '10k\\Omega' })]), part({ id: 'R1', kind: 'resistor', r: '1k\\Omega' })]),
+    ).elements,
+  },
+};
 
 /** The input a divider without a load of its own feeds: a microcontroller's or a meter's, ohms. */
 const INPUT = 10e6;
@@ -596,6 +676,7 @@ function exploreDivider(d: Divider, after: string[]): Station {
     solution: d.rl
       ? { en: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, solved for $R_2$.', de: '$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$, nach $R_2$ aufgelöst.' }
       : { en: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$', de: '$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$' },
+    working: dividerWorking(d).explore(significant(f * d.u, 12)),
   });
 }
 

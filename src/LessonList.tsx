@@ -2,41 +2,49 @@ import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from
 import type { ExamGenerator } from '@sdk/exam';
 import { badges, CLEAN_FOR_THREE, levelOf, points, stars, type Badge } from './game';
 import { cleanOf, finished, loadProgress, markLesson, saveProgress, useProgress, type Progress, type SheetProgress } from './progress';
+import { Formulary } from './Formulary';
 import { routeHash, type StartTab } from './route';
 import { introductionOf, lessonsOf, SubjectContext, useSubject, type Subject } from './subjects';
 import { useLearnT, useLocalized } from './texts';
 import { examWaitsFor, familiesDone, waitsFor } from './worksheet/families';
 import type { WorksheetGenerator } from './worksheet/model';
+import { chaptersOf, openChapter } from './worksheet/chapters';
 import { learningPath, type Step } from './worksheet/path';
 import { PackProblems } from './packs/PackProblems';
 import { PRACTICE_ID } from './practice';
 import { WORLD_STYLES, type WorldStyle } from './world/scene';
-import { worldInput } from './world/seed';
-import { makeScene } from './world/styles/index';
+import { sceneOf } from './world/bake';
 import { MapLab } from './world/MapLab';
 import { ExamCard } from './world/ExamCard';
 import { WorldMap } from './world/WorldMap';
+import { WorldPager } from './world/WorldPager';
+import { pageOfExam, pageOfFamily, pagesOf } from './world/pages';
 
 /**
- * The start page of a subject: in game mode its world map; without, the list of its topics. In
- * debug mode `tab` may open the Map lab instead.
+ * The start page of a subject: in game mode its world map; without, the list of its topics.
+ * `tab` may open its Formelsammlung instead, in debug mode the Map lab.
  */
 export function LessonList({
   subject,
   game,
   tab,
+  card,
   free = true,
   debug = false,
 }: {
   subject: Subject;
   game: boolean;
   tab?: StartTab;
+  /** The card the Formelsammlung scrolls to. */
+  card?: string;
   /** Whether a topic may be started before those it builds on are done. */
   free?: boolean;
   debug?: boolean;
 }) {
   const page =
-    tab === 'map-lab' && debug ? (
+    tab === 'formulas' ? (
+      <Formulary key={subject.id} subject={subject} card={card} />
+    ) : tab === 'map-lab' && debug ? (
       <MapLab subject={subject} />
     ) : game ? (
       <MapPage key={subject.id} subject={subject} debug={debug} free={free} />
@@ -74,11 +82,23 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
   const stateOf = (family: string): TopicState => (done.has(family) ? 'done' : waitsFor(family, done, worksheets, subject.buildsOn).length ? 'waiting' : 'open');
   const next = steps.find((s) => s.kind !== 'repeat')?.lesson;
   const player = worksheets.find((w) => w.id === next)?.family ?? worksheets.find((w) => stateOf(w.family) === 'open')?.family;
+  // The map in pages of a few milestones: at first the one the learner goes on in.
+  const pages = useMemo(() => pagesOf(subject), [subject]);
+  const [page, setPage] = useState(() => pageOfFamily(pages, player));
+  const onPage = pages.length > 1 ? new Set(pages[page].families) : null;
+  const shown = onPage ? worksheets.filter((w) => onPage.has(w.family)) : worksheets;
+  const shownExams = onPage ? exams.filter((e) => pageOfExam(pages, subject, e.families) === page) : exams;
   const [style, setStyle] = useState<WorldStyle>(subject.world);
-  const scene = useMemo(() => makeScene(style, worldInput(subject)), [style, subject]);
+  const scene = useMemo(() => sceneOf(subject, style, page), [style, subject, page]);
   const [chosen, setChosen] = useState<string>();
   const [chosenExam, setChosenExam] = useState<string>();
-  const chooseTopic = (family: string | undefined) => (setChosen(family), family && setChosenExam(undefined));
+  const turnTo = (to: number) => (setPage(to), setChosen(undefined), setChosenExam(undefined));
+  // A topic of another page (from an exam's card) turns to its page.
+  const chooseTopic = (family: string | undefined) => {
+    if (family && onPage && !onPage.has(family)) setPage(pageOfFamily(pages, family));
+    setChosen(family);
+    if (family) setChosenExam(undefined);
+  };
   const chooseExam = (id: string | undefined) => (setChosenExam(id), id && setChosen(undefined));
   const narrow = useMedia('(max-width: 720px)');
   // On a phone the panel would hide the map: folded at first.
@@ -112,16 +132,18 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
       <PackProblems debug={debug} />
       <div className="learn-world-stage">
         <WorldMap
-          subject={subject.id}
+          // Each page its own map, the token's last stand kept apart.
+          key={page}
+          subject={page ? `${subject.id}#${page + 1}` : subject.id}
           scene={scene}
-          places={worksheets.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
-          castles={exams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
+          places={shown.map((w) => ({ family: w.family, title: local(w.title), state: stateOf(w.family), stars: stars(progress.lessons[w.id]) }))}
+          castles={shownExams.map((e) => ({ id: e.id, title: local(e.title), waiting: examWaitsFor(e.families, done, worksheets) }))}
           chosen={chosen}
           onChoose={chooseTopic}
           chosenExam={chosenExam}
           onChooseExam={chooseExam}
           examCard={narrow ? undefined : examCard}
-          player={player}
+          player={player && onPage && !onPage.has(player) ? undefined : player}
           game
           card={narrow ? undefined : card}
           inset={hud && !narrow ? 340 : 0}
@@ -130,6 +152,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
             return milestone ? `${milestone.sign} ${local(milestone.title)}` : group;
           }}
         />
+        <WorldPager pages={pages} page={page} onPage={turnTo} inset={hud && !narrow ? 340 : 0} />
         <aside className={hud ? 'learn-world-hud' : 'learn-world-hud learn-is-folded'}>
           <button type="button" className="learn-world-hud-toggle" aria-expanded={hud} onClick={() => setHud(!hud)} title={t(hud ? 'map.hud.hide' : 'map.hud.show')}>
             <span aria-hidden="true">{hud ? '›' : '‹'}</span>
@@ -138,6 +161,7 @@ function MapPage({ subject, debug, free }: { subject: Subject; debug: boolean; f
           {hud && (
             <div className="learn-world-hud-body">
               <Introduction subject={subject} compact />
+              <FormularyLink subject={subject} />
               <Path steps={steps} practice={done.size ? worksheets.filter((w) => done.has(w.family)).map((w) => w.family) : []} />
               <ProgressPanel progress={progress} subject={subject} done={done.size} game />
             </div>
@@ -185,6 +209,7 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
           <header className="learn-start-lead">
             <h1>{local(subject.title)}</h1>
             <p>{local(subject.intro)}</p>
+            <FormularyLink subject={subject} />
             {debug && (
               <p className="learn-muted">
                 <MapLabLink subject={subject} />
@@ -195,7 +220,7 @@ function SubjectPage({ subject, free, debug }: { subject: Subject; free: boolean
           <section className="learn-start-section learn-start-topics">
             <h2>{t('lessons.topics')}</h2>
             <p className="learn-muted">{t(free ? 'topics.intro' : 'topics.intro.locked')}</p>
-            <TopicList worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} />
+            <Chapters worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} steps={steps} />
           </section>
           {exams.length > 0 && (
             <section className="learn-start-section learn-start-exams">
@@ -282,6 +307,17 @@ function Introduction({ subject, compact = false }: { subject: Subject; compact?
         </ul>
       )}
     </details>
+  );
+}
+
+/** The way to the subject's Formelsammlung, if it has cards. */
+export function FormularyLink({ subject }: { subject: Subject }) {
+  const t = useLearnT();
+  if (!subject.cards?.length) return null;
+  return (
+    <a className="learn-formulary-link" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
+      <span aria-hidden="true">∑</span> {t('formulas')}
+    </a>
   );
 }
 
@@ -448,13 +484,71 @@ type TopicState = 'done' | 'open' | 'waiting';
  * worksheet (the one left unfinished, if any); one that waits for others, unless
  * the order is free, shown locked.
  */
+/**
+ * The subject's families in chapters, one per milestone (`chaptersOf`): only the one the learner
+ * works in is open, a finished one folds to its line with a ✓. A subject whose milestones cover no
+ * family lists them as one grid.
+ */
+function Chapters({
+  worksheets,
+  progress,
+  done,
+  free,
+  stateOf,
+  steps,
+}: {
+  worksheets: WorksheetGenerator[];
+  progress: Progress;
+  done: Set<string>;
+  free: boolean;
+  stateOf(family: string): TopicState;
+  steps: Step[];
+}) {
+  const subject = useSubject();
+  const t = useLearnT();
+  const local = useLocalized();
+  const chapters = chaptersOf(worksheets, subject.milestones);
+  const current = openChapter(chapters, done, steps);
+  const list = (lessons: WorksheetGenerator[]) => (
+    <TopicList lessons={lessons} worksheets={worksheets} progress={progress} done={done} free={free} stateOf={stateOf} />
+  );
+  if (chapters.length === 1 && !chapters[0].milestone) return list(worksheets);
+  return (
+    <div className="learn-chapters">
+      {chapters.map((chapter, at) => {
+        const finished = chapter.lessons.filter((l) => done.has(l.family)).length;
+        const total = chapter.lessons.length;
+        const count = t('chapter.count', { done: String(finished), total: String(total) });
+        return (
+          <details key={chapter.milestone?.id ?? `other-${at}`} className="learn-introduction learn-chapter" open={at === current || undefined}>
+            <summary>
+              <span className="learn-introduction-title">
+                {chapter.milestone ? `${chapter.milestone.sign} ${local(chapter.milestone.title)}` : t('chapter.other')}
+                {finished === total && ' ✓'}
+              </span>
+              <span className="learn-muted">{count}</span>
+            </summary>
+            <span className="learn-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={finished} aria-label={count}>
+              <span style={{ width: `${(100 * finished) / total}%` }} />
+            </span>
+            {list(chapter.lessons)}
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The cards of `lessons`, some of the subject's `worksheets`. */
 function TopicList({
+  lessons,
   worksheets,
   progress,
   done,
   free,
   stateOf,
 }: {
+  lessons: WorksheetGenerator[];
   worksheets: WorksheetGenerator[];
   progress: Progress;
   done: Set<string>;
@@ -466,7 +560,7 @@ function TopicList({
   const local = useLocalized();
   return (
     <ul className="learn-card-grid learn-topic-list">
-      {worksheets.map((lesson) => {
+      {lessons.map((lesson) => {
         const state = stateOf(lesson.family);
         const waiting = waitsFor(lesson.family, done, worksheets, subject.buildsOn);
         const locked = !free && waiting.length > 0;

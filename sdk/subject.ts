@@ -1,5 +1,5 @@
 import type { ExamGenerator } from '@sdk/exam';
-import type { WorksheetGenerator } from '@sdk/model';
+import type { InfoCard, WorksheetGenerator } from '@sdk/model';
 import { LANGUAGES, type Language, type Localized } from '@sdk/text';
 
 /**
@@ -22,6 +22,11 @@ export interface Subject {
   introduction: WorksheetGenerator[];
   worksheets: WorksheetGenerator[];
   exams: ExamGenerator[];
+  /**
+   * Its info cards, every one its lessons and exams link, in the order its Formelsammlung lists
+   * them within a chapter (the chapters follow the milestones of the lessons that link a card).
+   */
+  cards?: InfoCard[];
   /**
    * The task families each family builds on, only the nearest: what those build on is implied. A
    * family is offered, not forced, once those are done; one not named here builds on none.
