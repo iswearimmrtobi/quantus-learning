@@ -1,6 +1,6 @@
 import type { EditorElement } from '@quantus/circuit/model';
 import type { FrameTerminal } from '@quantus/schematic/frames';
-import { loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
+import { bridge, ladder, loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import type { Data } from '../format/lesson';
 
 /**
@@ -49,6 +49,22 @@ export const idsOf = (entry: Entry): string[] => (isPart(entry) ? [entry.id as s
 /** The entries of a topology at the top: a loop's, or a parallel's branches. */
 export const topEntries = (spec: Data): Entry[] | undefined => (spec.loop ?? spec.parallel) as Entry[] | undefined;
 
+/** A field of a topology that is one part or a list of parts in series, as a list. */
+const listOf = (x: unknown): Entry[] => (Array.isArray(x) ? (x as Entry[]) : x && typeof x === 'object' ? [x as Entry] : []);
+
+/** Every entry a topology holds at its top, whatever its shape. */
+function allEntries(spec: Data): Entry[] {
+  if (spec['two-loop']) {
+    const t = spec['two-loop'] as Data;
+    return [...listOf(t.left), ...listOf(t.middle), ...listOf(t.right)];
+  }
+  if (spec.bridge) {
+    const b = spec.bridge as Data;
+    return [...listOf(b.source), ...((b.arms ?? []) as unknown[]).flatMap(listOf), ...listOf(b.middle)];
+  }
+  return topEntries(spec) ?? [];
+}
+
 /** Every part entry of a topology, nested ones included, in order. */
 export function partEntries(spec: Data): Entry[] {
   const found: Entry[] = [];
@@ -56,7 +72,7 @@ export function partEntries(spec: Data): Entry[] {
     if (isPart(entry)) found.push(entry);
     else for (const inner of ((entry.series ?? entry.parallel) as Entry[]) ?? []) visit(inner);
   };
-  for (const entry of topEntries(spec) ?? []) visit(entry);
+  for (const entry of allEntries(spec)) visit(entry);
   return found;
 }
 
@@ -108,6 +124,8 @@ function netOf(entry: Entry, partOf: (entry: Entry) => Part, frames: FrameSpec[]
  * first closing on the others. A frame holding the first part holds the left side.
  */
 export function layOut(spec: Data, partOf: (entry: Entry) => Part): LaidOut | null {
+  const shaped = shapes(spec, partOf);
+  if (shaped) return withSpecs(shaped, framesOf(spec));
   const entries = topEntries(spec);
   if (!entries?.length) return null;
   const frames = framesOf(spec);
@@ -118,7 +136,38 @@ export function layOut(spec: Data, partOf: (entry: Entry) => Part): LaidOut | nu
   const leftNets = seriesOf(entries.slice(0, split), partOf, multi);
   const rightNets = spec.loop ? seriesOf(entries.slice(split), partOf, multi) : [netOf({ parallel: entries.slice(split) }, partOf, multi)];
   const side = (nets: Net[]) => (nets.length === 1 ? nets[0] : series(nets));
-  const laid = loop(side(leftNets), side(rightNets));
+  return withSpecs(loop(side(leftNets), side(rightNets)), frames);
+}
+
+/** The frames laid out, each with what was written of it. */
+function withSpecs(laid: { elements: EditorElement[]; frames: { id: string; members: string[]; terminals: FrameTerminal[] }[] }, frames: FrameSpec[]): LaidOut {
   const byId = new Map(frames.map((f) => [f.id, f]));
   return { elements: laid.elements, frames: laid.frames.map((f) => ({ id: f.id, members: f.members, terminals: f.terminals, ...(byId.has(f.id) ? { spec: byId.get(f.id) } : {}) })) };
+}
+
+/** A run of parts in series as one net, its frames of several parts placed. */
+function runOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: FrameSpec[]): Net {
+  const nets = seriesOf(entries, partOf, frames);
+  return nets.length === 1 ? nets[0] : series(nets);
+}
+
+/**
+ * The topologies besides a loop: `two-loop` (three branches side by side, each a list of parts,
+ * on the rails of Kirchhoff's rules) and `bridge` (a source and four arms, top left, bottom left,
+ * top right, bottom right, with a `middle` across or open there); null for a loop or a parallel.
+ */
+function shapes(spec: Data, partOf: (entry: Entry) => Part): { elements: EditorElement[]; frames: { id: string; members: string[]; terminals: FrameTerminal[] }[] } | null {
+  const multi = framesOf(spec).filter((f) => f.parts.length > 1);
+  if (spec['two-loop']) {
+    const t = spec['two-loop'] as Data;
+    return ladder([t.left, t.middle, t.right].map((side) => runOf(listOf(side), partOf, multi)));
+  }
+  if (spec.bridge) {
+    const b = spec.bridge as Data;
+    const arms = ((b.arms ?? []) as unknown[]).map((arm) => runOf(listOf(arm), partOf, multi));
+    if (arms.length !== 4) throw new Error('a bridge has four arms: top left, bottom left, top right, bottom right');
+    const middle = b.middle ? runOf(listOf(b.middle), partOf, multi) : null;
+    return bridge(runOf(listOf(b.source), partOf, multi), { topLeft: arms[0], bottomLeft: arms[1], topRight: arms[2], bottomRight: arms[3] }, middle);
+  }
+  return null;
 }

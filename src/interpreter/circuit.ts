@@ -1,3 +1,4 @@
+import type { EditorElement } from '@quantus/circuit/model';
 import type { Part } from '@sdk/circuit';
 import type { CircuitFigure, WorksheetFrame } from '@sdk/model';
 import type { Localized } from '@sdk/text';
@@ -5,7 +6,7 @@ import type { Data } from '../format/lesson';
 import { chosen, type Drawn } from './draw-values';
 import { evaluate } from './expression';
 import { engineTex } from './format';
-import { FIELD_UNITS, layOut, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
+import { FIELD_UNITS, framesOf, layOut, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
 import type { Locales } from './locales';
 import { scenarioKey, scopeOf } from './scope';
 import { textFor, textOf } from './texts';
@@ -40,8 +41,27 @@ export const circuitSpec = (drawn: Drawn): Data | undefined => {
   return isMap(spec) ? (chosen(spec, drawn, true) as Data) : undefined;
 };
 
-/** The circuit laid out for the sheet. */
+/**
+ * A circuit drawn in Quantus (`elements`, as Quantus saves them), each field `bind` names set to its
+ * value exactly; its frames around the parts they list.
+ */
+function drawnCircuit(spec: Data, drawn: Drawn): LaidOut {
+  const bind = isMap(spec.bind) ? spec.bind : {};
+  const elements = (spec.elements as EditorElement[]).map((element) => {
+    const bound: Record<string, string> = {};
+    for (const [target, expression] of Object.entries(bind)) {
+      const [id, field] = target.split('.');
+      if (id === element.id) bound[field] = fieldValue(expression, field, drawn)!;
+    }
+    return { ...element, ...bound };
+  });
+  for (const target of Object.keys(bind)) if (!elements.some((e) => e.id === target.split('.')[0])) throw new Error(`bind ${target}: no part ${target.split('.')[0]}`);
+  return { elements, frames: framesOf(spec).map((frame) => ({ id: frame.id, members: frame.parts, terminals: [], spec: frame })) };
+}
+
+/** The circuit laid out for the sheet: a named topology, or one drawn in Quantus. */
 export function drawCircuit(spec: Data, drawn: Drawn): LaidOut {
+  if (Array.isArray(spec.elements)) return drawnCircuit(spec, drawn);
   const laid = layOut(spec, (entry) => partOf(entry, drawn));
   if (!laid) throw new Error(`a circuit this app cannot lay out (${Object.keys(spec).join(', ')})`);
   return laid;

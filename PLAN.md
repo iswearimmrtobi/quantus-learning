@@ -163,7 +163,7 @@ release.
         fails on
   - [x] Circuits: the named topologies `loop`, `series`, `parallel`; frames, labels and cards on
         parts
-  - [ ] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
+  - [x] Circuits: `bridge`, `two-loop`, `star-delta`; drawn circuits stored as Quantus elements,
         their values bound to names
   - [ ] Logic values: `logic-function`, `row-of`, and the rest the inventory lists
   - [x] Stations: each registry kind built from its YAML; what the app derives (Lösungsweg from
