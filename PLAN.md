@@ -135,11 +135,11 @@ release.
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
   - [x] JSON Schemas for all of it, with the examples (B1 Ohm, D26 KV map, the Wohnmobil, one
         chapter) and a test that validates them
-- [ ] 21.3 **(Q)** The expression dialect in the engine
-  - [ ] Parser and evaluator in `quantus-core`: numbers, names, `+ - * / ^`, comparisons,
+- [x] 21.3 **(Q)** The expression dialect in the engine
+  - [x] Parser and evaluator in `quantus-core`: numbers, names, `+ - * / ^`, comparisons,
         `and`/`or`, `sqrt abs min max round floor ceil log exp sin cos`, `sum` over an item
         list, nothing else
-  - [ ] An API command for it; the match arm in `engine/src/lib.rs`; submodule bump
+  - [x] An API command for it; the match arm in `engine/src/lib.rs`; submodule bump
 - [ ] 21.4 The pack build
   - [ ] Restricted YAML: the 1.2 core schema; anchors, aliases, merge keys and tags refused; errors
         with file and line

@@ -165,3 +165,17 @@ fn writes_numbers_in_any_base_and_representation() {
         "format": { "base": 2, "width": 4, "representation": "twosComplement" } } } })).unwrap();
     assert_eq!((&sum["digits"], &sum["carries"], &sum["carry"], &sum["overflow"]), (&json!("1101"), &json!("1100"), &json!(false), &json!(true)));
 }
+
+#[test]
+fn works_out_an_expression_of_a_lesson_exactly() {
+    let values = json!({ "u": 12, "i": 10.5, "asks": "r" });
+    let answer = call("expression", json!({ "request": { "expression": "u / i", "values": values } })).unwrap();
+    assert_eq!((answer["value"]["exact"].as_str(), answer["value"]["latex"].as_str()), (Some("8/7"), Some("\\frac{8}{7}")));
+    let flag = call("expression", json!({ "request": { "expression": "asks == r and u > 5", "values": values } })).unwrap();
+    assert_eq!(flag["value"]["exact"], "1");
+    let parsed = call("expression", json!({ "request": { "expression": "sum(p) / u", "words": [] } })).unwrap();
+    assert_eq!(parsed["names"], json!(["p", "u"]));
+    assert!(parsed["value"].is_null());
+    let failure = call("expression", json!({ "request": { "expression": "u +", "values": {} } })).unwrap_err();
+    assert_eq!(failure["span"], json!({ "start": 3, "end": 3 }));
+}

@@ -270,7 +270,7 @@ dependencies = [
 
 [[package]]
 name = "quantus-core"
-version = "0.3.0"
+version = "0.4.0-dev"
 dependencies = [
  "astro-float",
  "dashu",
@@ -294,11 +294,11 @@ dependencies = [
 
 [[package]]
 name = "quantus-search"
-version = "0.3.0"
+version = "0.4.0-dev"
 
 [[package]]
 name = "quantus-texts"
-version = "0.3.0"
+version = "0.4.0-dev"
 dependencies = [
  "quantus-texts-macros",
  "serde",
@@ -306,14 +306,14 @@ dependencies = [
 
 [[package]]
 name = "quantus-texts-macros"
-version = "0.3.0"
+version = "0.4.0-dev"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "quantus-themes"
-version = "0.3.0"
+version = "0.4.0-dev"
 dependencies = [
  "toml",
 ]

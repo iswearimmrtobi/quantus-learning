@@ -46,6 +46,8 @@ pub fn run(store: &mut SessionStore, command: &str, mut args: Json) -> Result<St
         "logic" => answer(api::logic(&settings, &take(&mut args, "request")?)),
         // Not a desktop command: Basis-N for a first course (any base and width, the working).
         "base_n_task" => answer(api::base_n_task(&settings, &take(&mut args, "request")?)),
+        // Not a desktop command: the expression dialect of lessons as data (`spec/lesson.md`).
+        "expression" => answer(api::expression(&settings, &take(&mut args, "request")?)),
         "constants" => ok(api::constants(settings.language)),
         "conversion_units" => ok(api::conversion_units(settings.language)),
         "theme" => {
