@@ -26,6 +26,7 @@ const LESSON: Data = {
     near: { neighbours: 'f', row: 'row' },
   },
   text: 'text',
+  figure: { 'gate-circuit': 'h' },
   parts: [
     {
       title: 'part',
@@ -71,6 +72,10 @@ describe('logic values', () => {
     expect(dnf).toMatchObject({ kind: 'A31', check: { type: 'expression', form: 'minimalDnf' } });
     expect(gates).toMatchObject({ kind: 'A34', check: { type: 'gates', example: 'c \\land b \\lor \\lnot a' } });
     expect(table).toMatchObject({ kind: 'A25' });
+    expect(sheet.logic).toMatchObject({ kind: 'logic', show: 'circuit', expression: 'c \\land b \\lor \\lnot a', caption: { en: 'The gate circuit: try its switches.' } });
+    const kv = { ...LESSON, figure: { 'kv-map': 'f', caption: 'h' } };
+    const table2 = sheetOf({ ...drawn, lesson: kv }, LOCALES, kv);
+    expect(table2.logic).toMatchObject({ show: 'kmap', function: (drawn.values.f as LogicValue).function, caption: { en: 'Hint' } });
     expect(sheet.scenario.en).toMatch(/^\$.+\$ is 1 in [\d, and]+, \$\\Sigma m\(1, 3, 5\) \+ d\(7\)\$; row \$\d+\$\.$/);
   });
 });

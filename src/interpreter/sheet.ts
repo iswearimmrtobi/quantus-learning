@@ -1,5 +1,6 @@
 import type { Random } from '@sdk/random';
-import type { Part, Station, Worksheet } from '@sdk/model';
+import type { LogicFigure, Part, Station, Worksheet } from '@sdk/model';
+import { latex } from '@sdk/logic';
 import type { Localized } from '@sdk/text';
 import type { PackJson } from '../format/build';
 import { stationsOf, type Data, type StationRef } from '../format/lesson';
@@ -55,6 +56,32 @@ function withSymbols<T>(node: T, symbols: Record<string, string>, named: Set<str
   return fix(node) as T;
 }
 
+/** How each logic figure is shown, by its key in `figure:`. */
+const LOGIC_FIGURES = { 'truth-table': 'table', 'kv-map': 'kmap', 'gate-circuit': 'circuit' } as const;
+
+/**
+ * A logic figure (spec/lesson.md § The figure): a function as its truth table, its KV map, or the
+ * gates of an expression as it is written (`expression:` a value made from one, else the function's own).
+ */
+function logicFigure(drawn: Drawn, scope: TextScope): LogicFigure | undefined {
+  const figure = isMap(drawn.lesson.figure) ? drawn.lesson.figure : undefined;
+  const key = figure && (Object.keys(LOGIC_FIGURES) as (keyof typeof LOGIC_FIGURES)[]).find((k) => k in figure);
+  if (!figure || !key) return undefined;
+  const value = drawn.values[String(figure[key])];
+  if (value?.kind !== 'logic') throw new Error(`figure ${key}: ${String(figure[key])} is no logic function`);
+  const show = LOGIC_FIGURES[key];
+  const drawnFrom = typeof figure.expression === 'string' ? drawn.values[figure.expression] : value;
+  const expr = drawnFrom?.kind === 'logic' ? drawnFrom.expr : undefined;
+  if (show === 'circuit' && !expr) throw new Error('figure gate-circuit: no expression to draw');
+  return {
+    kind: 'logic',
+    show,
+    function: value.function,
+    ...(show === 'circuit' && expr ? { expression: latex(expr, 'logic') } : {}),
+    caption: textFor(scope, typeof figure.caption === 'string' ? figure.caption : `app.caption.${show}`),
+  };
+}
+
 /** The symbols of the sheet's values by the key `\sym{…}` names them with. */
 const symbolsOf = (drawn: Drawn): Record<string, string> =>
   Object.fromEntries(Object.entries(drawn.values).flatMap(([name, value]) => (value.kind === 'number' && value.symbol ? [[name, value.symbol]] : [])));
@@ -71,6 +98,7 @@ export function drawLesson(pack: PackJson, id: string, data: Data, random: Rando
 export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const scope = scopeOf(drawn, locales);
   const figure = circuitFigure(drawn, locales);
+  const logic = logicFigure(drawn, scope);
   const ctx: StationContext = { drawn, locales, scope, elements: figure?.circuit ?? [] };
   const refs = stationsOf(data).filter((ref) => !ref.instead);
   const build = (ref: StationRef) => buildStation(ref, ctx);
@@ -112,6 +140,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
     intro: introOf(scope, data),
     scenario: taskText(scope, data, drawn),
     ...(figure ? { figure } : {}),
+    ...(logic ? { logic } : {}),
     parts,
     further,
     cards: [],

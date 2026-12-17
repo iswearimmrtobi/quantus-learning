@@ -169,7 +169,7 @@ release.
   - [x] Stations: each registry kind built from its YAML; what the app derives (Lösungsweg from
         `formula`, titles, decoys, shuffled options, `after` locks); `when:`, hints with cards,
         `further`
-  - [ ] Figures: circuit, truth table, gate circuit
+  - [x] Figures: circuit, truth table, gate circuit
   - [ ] The Einführung: fixed values (those the clips record), spotlights, clips, `learn`,
         `welcome`, `level`, `ownTools`
   - [ ] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
