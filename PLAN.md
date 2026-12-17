@@ -43,26 +43,11 @@ teachers: answer key and print, class sets, result codes, a fuller link builder,
 
 ---
 
-## M14 Difficulty levels: the learner reads, names and draws
-
-- [ ] 14.9 A27 with devices given by operating values: drawn without working out R first (built and
-      tested; the browser checks remain)
-  - [ ] Checked in the browser: B2 by rating plate and by current at level 3
-  - [ ] Checked in the browser at level 3: B1 "voltage and current", B4 "current", B8 "output",
-        B10 "terminal voltage", each drawn with the open part blank
-- [ ] 14.10 Checked in the browser on B1 and B6 at every level
-- [ ] 14.11 Marks drawn with tools on the figure (toolbar, strokes, eraser, in the A27 editor too:
-      done)
-  - [ ] The figure keeps its scale while marks are drawn (it fits again when a label is added)
-  - [ ] Checked by touch on a real phone
-
 ## M10 Exam tasks
 
 An exam is a scenario told once in parts a), b), c) …, each a family's worksheet in that scenario,
 later parts carrying earlier results (design/exercise-types.md § E).
 
-- [ ] 10.5 Wohnmobil (B6, B3, B5, B2, B10; built, with generator tests)
-  - [ ] Checked in the browser, practice and exam mode
 - [ ] 10.6 Werkstatt (B6, B3, B8): the tool battery, the extension reel, the loaded divider of a sensor
 - [ ] 10.7 Fahrrad (needs B17 for the LED lights, M12.5)
 - [ ] 10.8 Smart Home (after M11)
@@ -132,8 +117,6 @@ Alongside the rest; finished last.
   - [ ] Maths: symbols, more and examples for its four cards
   - [ ] Digital: symbols, more and examples for its 31 cards
 - [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
-- [ ] 13.3 Phone (the worksheet on a phone, pinch-zoom, A15 and A27 on tablets: done)
-  - [ ] Tapping stations checked on real phones
 - [ ] 13.4 Load the engine lazily, split the bundle
 - [ ] 13.5 Offline as a PWA
 - [ ] 13.6 A browser test of one worksheet in CI
