@@ -1,6 +1,7 @@
 import { DATA_FORMAT } from '@sdk/index';
 import type { Subject } from '@sdk/subject';
 import { FORMAT } from '../format/kinds';
+import { DRAWING } from '../interpreter/draw';
 import { checkPack, MAX_PACK_BYTES, PackRefusal, subjectOf } from '../interpreter/pack';
 import type { Localized } from '../texts';
 import { rememberWorld, type BakedWorld } from '../world/bake';
@@ -170,7 +171,7 @@ async function loadData(url: string, manifest: Manifest, world: Promise<unknown>
   }
   let subject: Subject;
   try {
-    subject = subjectOf(checkPack(data));
+    subject = subjectOf(checkPack(data), DRAWING);
   } catch (error) {
     if (!(error instanceof PackRefusal)) return { problem: { kind: 'import', url, detail: message(error) } };
     const format = (data as { format?: unknown })?.format;

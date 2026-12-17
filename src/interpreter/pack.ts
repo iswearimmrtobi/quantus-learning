@@ -7,7 +7,7 @@ import { ALL_BLOCK_KINDS, FORMAT, STATION_KINDS } from '../format/kinds';
 import type { Data } from '../format/lesson';
 import { isValid, type SchemaName } from '../format/schema';
 import { localesOf, localized } from './locales';
-import { examGenerator, lessonGenerator } from './lesson';
+import { examGenerator, lessonGenerator, type Drawing } from './lesson';
 
 /**
  * A built pack of the format 2 (`pack.json`, spec/pack.md) as the app takes it: checked again, as
@@ -78,8 +78,11 @@ export function checkPack(data: unknown): PackJson {
 
 const AIDS: Record<string, Aid> = { junctions: 'junctions', 'current-arrows': 'currentArrows', 'voltage-arrows': 'voltageArrows', loops: 'loops', working: 'working' };
 
-/** The subject a checked pack gives: its texts, lessons, exams, map and badges. */
-export function subjectOf(pack: PackJson): Subject {
+/**
+ * The subject a checked pack gives: its texts, lessons, exams, map and badges; its lessons and
+ * exams drawn by `drawing` (the interpreter, ./draw.ts), without which they list only.
+ */
+export function subjectOf(pack: PackJson, drawing?: Drawing): Subject {
   const manifest = pack.pack as {
     id: string;
     version: string;
@@ -95,7 +98,7 @@ export function subjectOf(pack: PackJson): Subject {
   };
   const locales = localesOf(pack);
   const say = (key: string): Localized => localized(locales, key) ?? { en: '' };
-  const lesson = (id: string, data: Data, einfuehrung: boolean): WorksheetGenerator => lessonGenerator(pack, id, data, einfuehrung);
+  const lesson = (id: string, data: Data, einfuehrung: boolean): WorksheetGenerator => lessonGenerator(pack, id, data, einfuehrung, drawing);
   const worksheets = manifest.lessons.map((id) => lesson(id, pack.lessons[id], false));
   const familyOf = Object.fromEntries(Object.entries(pack.lessons).map(([id, data]) => [id, data.family as string]));
   const level = (n: number): LevelText => ({ name: say(`pack.levels.${n}.name`), meaning: say(`pack.levels.${n}.meaning`) });
@@ -107,7 +110,7 @@ export function subjectOf(pack: PackJson): Subject {
     intro: say('pack.intro'),
     introduction: (manifest.einfuehrung ?? []).map((id) => lesson(id, pack.einfuehrung[id], true)),
     worksheets,
-    exams: (manifest.exams ?? []).map((id): ExamGenerator => examGenerator(pack, id, pack.exams[id], familyOf)),
+    exams: (manifest.exams ?? []).map((id): ExamGenerator => examGenerator(pack, id, pack.exams[id], familyOf, drawing)),
     buildsOn: manifest['builds-on'] ?? {},
     milestones: (manifest.milestones ?? []).map(
       (m): Milestone => ({ id: m.id, sign: m.sign, families: m.families, title: say(`pack.milestones.${m.id}.title`), how: say(`pack.milestones.${m.id}.how`) }),

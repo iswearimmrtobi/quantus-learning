@@ -154,7 +154,7 @@ release.
 - [ ] 21.5 The interpreter in the app
   - [x] Loading: `fetch` and the schema check again, size limits, a clear refusal for unknown
         kinds, blocks or formats; on `dev` both formats side by side
-  - [ ] The world map of a YAML pack drawn ahead by the build (`world.json`), as for TypeScript
+  - [x] The world map of a YAML pack drawn ahead by the build (`world.json`), as for TypeScript
         packs
   - [ ] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
         the shared texts of `common.ts` in the app's locales

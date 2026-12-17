@@ -1,5 +1,6 @@
 import type { Subject } from '@sdk/subject';
 import { buildPack, formatIssue, type PackFiles } from '../format/build';
+import { DRAWING } from '../interpreter/draw';
 import { checkPack, subjectOf } from '../interpreter/pack';
 import type { PackProblem, Packs } from './loader';
 
@@ -23,7 +24,7 @@ export async function sourcePacks(): Promise<Packs> {
     }
     for (const warning of built.warnings) console.warn(`content/${id}: ${formatIssue(warning)}`);
     try {
-      subjects.push(subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack)))));
+      subjects.push(subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))), DRAWING));
     } catch (error) {
       problems.push({ kind: 'import', url: `content/${id}/`, detail: error instanceof Error ? error.message : String(error) });
     }

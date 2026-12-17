@@ -5,6 +5,9 @@ import { dirname, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { examplePack } from '../format/example-pack';
 import { isValid } from '../format/schema';
+import { checkPack, subjectOf } from '../interpreter/pack';
+import { pagesOf } from '../world/pages';
+import { worldSeed } from '../world/seed';
 // @ts-expect-error: a build script, plain JavaScript
 import { buildPack, linkTargetsIn, packsIn } from '../../scripts/build-packs.mjs';
 
@@ -45,10 +48,15 @@ describe('packs of the format 2', () => {
   it('build to pack.json and a manifest, checked against the packs built with them', async () => {
     const others = await linkTargetsIn(content);
     const manifest = await buildPack(content, 'electrical', out, others);
-    expect(manifest).toEqual({ subject: 'electrical', title: { de: 'Elektrotechnik 1', en: 'Electrical engineering 1' }, version: '2.0.0', format: 2, pack: 'pack.json', warnings: [] });
+    expect(manifest).toEqual({ subject: 'electrical', title: { en: 'Electrical engineering 1', de: 'Elektrotechnik 1' }, version: '2.0.0', format: 2, pack: 'pack.json', world: 'world.json', warnings: [] });
     expect(JSON.parse(readFileSync(join(out, 'electrical/manifest.json'), 'utf8'))).toEqual({ ...manifest, warnings: undefined });
     const pack = JSON.parse(readFileSync(join(out, 'electrical/pack.json'), 'utf8'));
     expect(isValid('lesson', pack.lessons.ohm)).toBe(true);
+    // The world drawn ahead, as the app would draw it for the subject the pack gives.
+    const world = JSON.parse(readFileSync(join(out, 'electrical/world.json'), 'utf8'));
+    const subject = subjectOf(checkPack(pack));
+    expect(world.seed).toBe(worldSeed(subject));
+    expect(world.scenes).toHaveLength(pagesOf(subject).length);
 
     expect((await buildPack(content, 'workshop', out, others)).warnings).toEqual([]);
     const alone = await buildPack(content, 'workshop', out, {});

@@ -2,7 +2,7 @@
 // <out>/../config.json listing them, unless told not to. A pack of TypeScript (subject.ts) becomes
 // pack.js, one ES module with the SDK and the Quantus helpers it uses bundled in, and its world map
 // drawn ahead (world.json); a pack of the format 2 (pack.yaml, spec/) is checked and becomes
-// pack.json (src/format/), its warnings listed.
+// pack.json (src/format/), its warnings listed, and its world is drawn ahead the same way.
 //
 //   node scripts/build-packs.mjs [--content content] [--out dist/packs] [--no-config]
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -42,14 +42,22 @@ function worldBaker() {
 
 let format = null;
 
-/** The pack build of the format 2 (src/format/build.ts), bundled once. */
+/**
+ * The pack build of the format 2 (src/format/build.ts), bundled once, with what lists a built
+ * pack's subject (src/interpreter/pack.ts) for its world map.
+ */
 function formatBuild() {
   format ??= (async () => {
     const dir = mkdtempSync(join(tmpdir(), 'format-'));
     try {
       const file = join(dir, 'build.mjs');
       await build({
-        entryPoints: [join(root, 'src/format/build.ts')],
+        stdin: {
+          contents: "export * from './src/format/build.ts';\nexport { subjectOf } from './src/interpreter/pack.ts';\n",
+          resolveDir: root,
+          loader: 'ts',
+        },
+        alias: { '@sdk': join(root, 'sdk') },
         bundle: true,
         format: 'esm',
         platform: 'node',
@@ -110,19 +118,23 @@ export async function linkTargetsIn(content) {
  * into the packs of `others` checked; returns its manifest and warnings. Throws with every error.
  */
 async function buildYamlPack(content, id, out, others) {
-  const { buildPack: buildFormat, formatIssue } = await formatBuild();
+  const { buildPack: buildFormat, formatIssue, subjectOf } = await formatBuild();
   const result = buildFormat(filesOf(join(content, id)), id, others);
   if (!result.pack) throw new Error(`${result.errors.length} error${result.errors.length === 1 ? '' : 's'}:\n  ${result.errors.map(formatIssue).join('\n  ')}`);
   const dir = join(out, id);
   mkdirSync(dir, { recursive: true });
   const { pack } = result;
   writeFileSync(join(dir, 'pack.json'), JSON.stringify(pack));
+  // The world map, laid out here once rather than on every learner's page, from the subject as the app lists it.
+  const subject = subjectOf(pack);
+  writeFileSync(join(dir, 'world.json'), JSON.stringify((await worldBaker()).bakeWorld(subject)));
   const manifest = {
     subject: id,
-    title: Object.fromEntries(Object.entries(pack.locales).map(([language, texts]) => [language, texts.pack?.title])),
+    title: subject.title,
     version: pack.pack.version,
     format: pack.format,
     pack: 'pack.json',
+    world: 'world.json',
     ...(pack.pack['debug-only'] ? { debugOnly: true } : {}),
   };
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
