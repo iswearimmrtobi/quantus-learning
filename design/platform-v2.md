@@ -643,6 +643,13 @@ section.
 | T5 drawing | 2 × value; A27 first at level 3 | loop(V, series(R1, lamp)); **require** (`r2` nice, `u − r1 i ≥ 0.3 u`, `r2 ≠ r1`) | `open`, `drawNote` |
 | Wohnmobil | as in the design | the lessons' pins: `u`, `ri`, `r2`, `r3` (exact), the cable | the exam texts naming earlier parts ("$R_3$ aus b)") |
 
+### Maths
+
+| Lesson | Stations | Values | Beyond the design |
+|---|---|---|---|
+| M1 linear equations | given (decoy x), asked, choice of the equation at levels 1–2, A9 setup with values at levels 3–4, value x, choice probe | four structures by `scenario.kind` (tariff, offers, mixing, meeting): drawn values, derived ones (a total in cents), an equation template `{fee} + {price}·{x} = {total}`, two wrong templates with their why, the solved form | **scenario values**; **require** (`round(100 · p · x) == 100 · p · x`, speeds differ, an integer distance); **money** (two decimals, €/unit, currency in Given); an **equation template** shown in symbols and in numbers from one expression; **levels per station** (`levels: [1, 2]`); the **probe** block: candidates `x + k · step` (k = ±1…±3, x > 0, two sampled), each with its substitution worked out as the why (left ≠ right) |
+| M2 rearranging | given (decoy the asked), asked, A9 `solvedFor`, value | a scenario is a formula `whole = a · b` in its usual form (`alone` says which stands alone), and a list of asks, one picked | the **rearranging** block: the formula solved for the asked quantity, with its steps, derived for a product (three cases); the value expected as the solved right side in numbers; units as LaTeX (`\tfrac{km}{h}`, `kg/m^3`) with a plain unit for the input |
+
 ## Next
 
 The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
