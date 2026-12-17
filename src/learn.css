@@ -4863,6 +4863,29 @@ details.learn-introduction > * + * {
 .learn-book-verdict.right {
   color: var(--learn-green);
 }
+/* A topic whole beside the sheet: a panel at the right edge, the sheet dimmed behind it. */
+.learn-book-panel-overlay {
+  padding: 0;
+  place-items: stretch end;
+}
+.learn-book-panel {
+  width: min(640px, 100vw);
+  height: 100%;
+  overflow: auto;
+  padding: 16px 22px 32px;
+  background: var(--learn-paper);
+  border-left: 1px solid var(--learn-line);
+  line-height: 1.55;
+}
+.learn-book-panel header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.learn-book-panel h2 {
+  margin: 0 0 10px;
+}
 .learn-block .learn-logic-figure {
   max-width: 560px;
 }

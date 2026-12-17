@@ -4,13 +4,13 @@ import { CircuitPicture } from '@quantus/circuit/picture';
 import { Graph } from './Graph';
 import { STATION_POINTS } from './exam/points';
 import { checkStation, solutionValue, type Context } from './check';
-import { CardLink } from './InfoCards';
+import { CardLink, type CardTarget } from './InfoCards';
 import { Rich } from './Rich';
 import { StationInput } from './StationInput';
 import { useLearnT, useLocalized, type LearnKey, type Localized } from './texts';
 import { changesOf } from './worksheet/answers';
 import { answerFor, clipsOf, kindOf, onFigure, ready } from './kinds/index';
-import type { Answer, InfoCard, Verdict } from './worksheet/model';
+import type { Answer, Verdict } from './worksheet/model';
 import { keepsDraft, solutionOffered, type Slot, type StationState, type Status } from './worksheet/state';
 import { ClipPlayer } from './ClipPlayer';
 import { WorkingDialog } from './WorkingDialog';
@@ -27,7 +27,8 @@ interface Props {
   onChecked(answer: Answer, verdict: Verdict): void;
   /** The station to work on next while another one is open: drawn in orange until opened. */
   next?: boolean;
-  cards: InfoCard[];
+  /** What the sheet links as cards (info cards and topics of the book), for the links' titles. */
+  cards: CardTarget[];
   onOpenCard(id: string): void;
   /** Opens the next hint. */
   onHint(): void;

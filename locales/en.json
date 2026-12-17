@@ -423,6 +423,8 @@
     "book.quick": "Quick check",
     "book.quick.wrong": "Not quite. Try again.",
     "book.quick.placeholder": "A value in {unit}",
+    "book.open": "Open in the book",
+    "book.back": "Back to the card",
     "hint.next": "Tip {n} of 3",
     "hint.all": "All tips shown",
     "hint.prompt": "Thought prompt",

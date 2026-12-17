@@ -423,6 +423,8 @@
     "book.quick": "Kurz geprüft",
     "book.quick.wrong": "Noch nicht. Versuchen Sie es noch einmal.",
     "book.quick.placeholder": "Ein Wert in {unit}",
+    "book.open": "Im Buch öffnen",
+    "book.back": "Zurück zur Karte",
     "hint.next": "Tipp {n} von 3",
     "hint.all": "Alle Tipps gezeigt",
     "hint.prompt": "Denkanstoß",

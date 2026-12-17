@@ -1,3 +1,4 @@
+import { subjectBook } from './book/model';
 import { makeExam, sheetOf } from './worksheet/sheet';
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@quantus/api';
@@ -339,7 +340,7 @@ export function SubjectMenu({ subjects, current, teacher = false }: { subjects: 
             <a href={routeHash({ kind: 'lessons', subject: subject.id })} aria-current={subject === current ? 'page' : undefined}>
               {local(subject.title)}
             </a>
-            {subject === current && (subject.cards?.length ?? 0) > 0 && (
+            {subject === current && ((subject.cards?.length ?? 0) > 0 || subjectBook(subject)) && (
               <a className="learn-menu-sub" href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })}>
                 {t('formulas')}
               </a>

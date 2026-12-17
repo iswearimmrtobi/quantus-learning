@@ -1,7 +1,9 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { InfoCards } from '../InfoCards';
 import { LessonList } from '../LessonList';
+import { SubjectContext } from '../subjects';
 import { exampleSubject } from './example';
 import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
 import { proseHtml } from './markdown';
@@ -139,5 +141,47 @@ describe('side by side', () => {
     const side = host.querySelector('#topic-power .learn-block-side-by-side')!;
     expect(side.querySelector('.learn-side-figure [data-block="lamp"]')).not.toBeNull();
     expect(side.querySelector('.learn-side-text')!.textContent).toMatch(/voltage/);
+  });
+});
+
+describe('a topic on a sheet', () => {
+  const subject = exampleSubject();
+  const show = (cardsOnly: boolean, open = 'ohm') => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() =>
+      root!.render(
+        <SubjectContext.Provider value={subject}>
+          <InfoCards cards={[]} topics={['ohm', 'power', 'nowhere']} open={open} onOpen={() => {}} onClose={() => {}} cardsOnly={cardsOnly} />
+        </SubjectContext.Provider>,
+      ),
+    );
+  };
+
+  it('opens as its card: the pieces marked card, the topics found listed', () => {
+    show(false);
+    expect([...host.querySelectorAll('.learn-cards nav button')].map((b) => b.textContent)).toEqual(["Ohm's law", 'Electrical power']);
+    const card = host.querySelector('.learn-cards article')!;
+    expect([...card.querySelectorAll('[data-block]')].map((b) => b.getAttribute('data-block'))).toEqual(['law', 'symbols', 'ui-plot']);
+    expect(card.querySelector('.learn-block-pitfall')).not.toBeNull();
+    expect(card.querySelector('#topic-ohm-solved-for')).toBeNull();
+  });
+
+  it('opens whole in a side panel from "Open in the book", and goes back to its card', () => {
+    show(false);
+    const open = [...host.querySelectorAll('.learn-cards button')].find((b) => b.textContent === 'Open in the book →')!;
+    act(() => (open as HTMLButtonElement).click());
+    const panel = host.querySelector('aside.learn-book-panel')!;
+    expect(panel.querySelector('h2')!.textContent).toBe("Ohm's law");
+    expect(panel.querySelector('[data-block="solve"]')).not.toBeNull();
+    expect(panel.querySelector('article > p.learn-muted a')!.getAttribute('href')).toBe('#/electrical/formulas?card=ohm');
+    act(() => panel.querySelector('button')!.click());
+    expect(host.querySelector('aside.learn-book-panel')).toBeNull();
+    expect(host.querySelector('.learn-cards')).not.toBeNull();
+  });
+
+  it('stays a card in exam mode and at level 4: no way into the book', () => {
+    show(true);
+    expect(host.textContent).not.toContain('Open in the book');
   });
 });

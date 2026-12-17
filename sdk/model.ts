@@ -26,6 +26,12 @@ export interface Worksheet {
   /** Weiterdenken: variations after the parts. */
   further: Station[];
   cards: InfoCard[];
+  /**
+   * The topics of the Formelsammlung it links (a pack of the format 2, spec/book.md): `ohm`,
+   * `ohm#solved-for`, `electrical:ohm`. Opened as their cards like `cards`; a station's, a hint's
+   * or a frame's card may name one.
+   */
+  topics?: string[];
   /** A lesson of the Einführung shows at its own level, with its aids, whatever the setting. */
   level?: Level;
   /** The learner chooses the tools above the figure: no station takes up its own. */

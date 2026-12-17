@@ -3,7 +3,7 @@ import { checkStation, expectedOf, rightAnswer, type Context } from './check';
 import type { Carried } from './exam/carried';
 import { stationPoints } from './exam/points';
 import { useDevice } from './device';
-import { InfoCards } from './InfoCards';
+import { InfoCards, useCardTargets } from './InfoCards';
 import { loadProgress, recordSheet, saveProgress, savedSheet } from './progress';
 import { fingerprint } from './worksheet/fingerprint';
 import { ProtocolView } from './ProtocolView';
@@ -118,6 +118,8 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
   /** The sheet in the learner's part names once they drew its circuit. */
   const circuitSheet = useCircuitSheet(written, states);
   const worksheet = circuitSheet.worksheet;
+  /** What the sheet links as cards: its info cards and the topics of the book. */
+  const targets = useCardTargets(worksheet.cards, worksheet.topics);
   const start = inExam?.start;
   const layout = useMemo(() => layOut(withDrawStart(worksheet, start), device, view), [worksheet, device, view, start]);
   // The task card lists every part's sub-task, a), b), c), under the scenario, as on paper.
@@ -267,7 +269,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         circuit.checked(slot, answer, verdict);
         if (verdict.kind !== 'unreadable') setChecks((c) => ({ checked: c.checked + 1, right: c.right + (verdict.kind === 'right' ? 1 : 0) }));
       }}
-      cards={worksheet.cards}
+      cards={targets}
       onOpenCard={setCard}
       previewing={circuit.preview === slot.id}
       onPreview={() => circuit.togglePreview(slot.id)}
@@ -317,7 +319,7 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
                 ))}
               </select>
             </label>
-            {worksheet.cards.length > 0 && <button onClick={() => setCard(worksheet.cards[0].id)}>{t('cards')}</button>}
+            {targets.length > 0 && <button onClick={() => setCard(targets[0].id)}>{t('cards')}</button>}
             <button onClick={() => setSharing(true)}>{t('share')}</button>
           </SheetControls>
         </header>
@@ -499,7 +501,10 @@ export function WorksheetView({ worksheet: written, variants, given, drawnGiven,
         />
       )}
       {sharing && <ShareLink route={route} level={view.level} teacher={teacher} onClose={() => setSharing(false)} />}
-      {card && <InfoCards cards={worksheet.cards} open={card} onOpen={setCard} onClose={() => setCard(null)} />}
+      {card && (
+        // In exam mode and at level 4 the cards stand alone, as a printed Formelsammlung.
+        <InfoCards cards={worksheet.cards} topics={worksheet.topics} open={card} onOpen={setCard} onClose={() => setCard(null)} cardsOnly={view.level === 4 || !!inExam?.points} />
+      )}
     </div>
   );
   const figureMarks = { ...circuit.figureMarks, language };
