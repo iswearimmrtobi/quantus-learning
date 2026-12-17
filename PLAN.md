@@ -127,7 +127,7 @@ release.
         circuit, scenario flags, `require`, levels per station, generated stations, item lists,
         picks, exact values, tables, units and money, the texts' grammar forms and lists
   - [x] The Einführung: fixed values, spotlights, the steps the clips record
-  - [ ] The exam format (as in the design: `lesson`, `variant`, `stations`, `with`, `carry`,
+  - [x] The exam format (as in the design: `lesson`, `variant`, `stations`, `with`, `carry`,
         `continues`), with exam values and scenarios, one sheet in two parts, `with` for logic
         values
   - [ ] `pack.yaml` and the locales: placeholders, grammar forms, `|list`, `|capital`, fallback
