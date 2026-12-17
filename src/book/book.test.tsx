@@ -1,20 +1,11 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { buildPack } from '../format/build';
-import { examplePack } from '../format/example-pack';
-import { checkPack, subjectOf } from '../interpreter/pack';
 import { LessonList } from '../LessonList';
+import { exampleSubject } from './example';
 import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
 import { proseHtml } from './markdown';
 import { derivationTex } from './text-blocks';
-
-/** The spec's electrical example as the app gets it: built, checked, made a subject with its book. */
-export function exampleSubject() {
-  const built = buildPack(examplePack(), 'electrical');
-  if (!built.pack) throw new Error(built.errors.map((e) => e.message).join('; '));
-  return subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))));
-}
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

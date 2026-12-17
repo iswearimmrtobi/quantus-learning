@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { Data } from '../format/lesson';
 import { blockKind } from './model';
 import { useBookScope, type BookScope } from './scope';
+import { PLOT_BLOCKS } from './plots';
 import { TEXT_BLOCKS } from './text-blocks';
 
 /**
@@ -12,7 +13,7 @@ import { TEXT_BLOCKS } from './text-blocks';
 /** How a kind of block is drawn: from its fields, in the scope of its topic; `block` the whole block (`card` and a quick check's fields). */
 export type BlockDraw = (fields: Data, scope: BookScope, block: Data) => ReactNode;
 
-const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS };
+const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS, ...PLOT_BLOCKS };
 
 /** The block `id` of the current topic. */
 export function BlockView({ id }: { id: string }) {

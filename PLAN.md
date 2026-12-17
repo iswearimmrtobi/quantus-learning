@@ -205,8 +205,10 @@ release.
 - [ ] 21.7 The Formelsammlung in the app
   - [x] Topics in chapters; the card as the blocks marked `card: true`
   - [x] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
-  - [ ] Plots by the engine: several curves and a legend, data series, marked points and lines;
-        Bode and phasor
+  - [x] Plots by the engine: several curves and a legend, data series, marked points and lines;
+        phasor
+  - [ ] **(Q)** Bode: the engine's frequency response of a transfer function in `s` (its analysis
+        mode reads `j` as a name, so the app cannot sweep one); then the block, Quantus's `BodePlot`
   - [ ] Circuit (with marks) and logic blocks from Quantus's components
   - [ ] Block diagrams on a grid
   - [ ] Images: SVG sanitised, alt text and licence shown
