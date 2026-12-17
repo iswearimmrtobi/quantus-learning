@@ -6,7 +6,9 @@ every number and equation is checked by the Quantus engine, and tasks are genera
 
 The exercise catalogue is [design/exercise-types.md](design/exercise-types.md) (station kinds A1–A35,
 task families B… and D…); the page is [design/layout.md](design/layout.md). How several
-subjects, content packs and self-hosting work is [design/platform.md](design/platform.md).
+subjects, content packs and self-hosting work is [design/platform.md](design/platform.md); the next
+pack format, the Formelsammlung as a book and the lesson editor are in
+[design/platform-v2.md](design/platform-v2.md).
 
 Engine features (checking equations, learner-chosen loops, comparing circuits, …) go into
 `quantus-core` in the Quantus repo first; this repo adds only UI and storage.
@@ -107,16 +109,84 @@ After M11; each topic needs Quantus first. Lessons follow the family checklist.
 - [ ] 19.7 **(Q)** VHDL in Quantus (read or written from a circuit); then lessons: entity and
       architecture, port map, testbench, processes
 
+## M21 Platform v2
+
+Lessons as data, the Formelsammlung as a book a subject can be learnt from, and a desktop lesson
+editor for teachers ([design/platform-v2.md](design/platform-v2.md)). Built in this order: the
+format, the Formelsammlung, the port of all packs in one release, then the editor.
+
+- [ ] 21.1 Inventory: for every lesson, Einführung and exam of today, the blocks and station kinds
+      it needs, and the ones still missing
+- [ ] 21.2 The spec
+  - [ ] The lesson, exam and pack format written out in full (exams' `carry` against the Wohnmobil)
+  - [ ] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
+        `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
+  - [ ] JSON Schemas for both, with the examples (B1 Ohm, D26 KV map, one chapter) and a test that
+        validates them
+- [ ] 21.3 **(Q)** The expression dialect in the engine: arithmetic, `^`, comparisons, `and`/`or`,
+      `sqrt abs min max round log exp sin cos`
+- [ ] 21.4 Loading and interpreting
+  - [ ] The pack build: YAML and Markdown to `pack.json`, every check (keys, links, ids, LaTeX,
+        known kinds and blocks), format and kinds named in the manifest
+  - [ ] The app loads `pack.json` with `fetch`, checks it against the schema, refuses what it doesn't
+        know with a clear message
+  - [ ] The lesson interpreter: lesson, seed and variant to a `Sheet` (values, scenarios, nice
+        redraws capped, named topologies, drawn circuits with value bindings, decoys)
+  - [ ] Exams with `carry`, checked against the learner's own earlier values
+  - [ ] One generic test over every lesson (seeds solve, answers in range, fingerprints)
+- [ ] 21.5 The Formelsammlung in the app
+  - [ ] Topics in chapters; the card as the blocks marked `card: true`
+  - [ ] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
+  - [ ] Plots by the engine: several curves and a legend, data series, marked points and lines;
+        Bode and phasor
+  - [ ] Geometry, circuit (with marks) and logic blocks from Quantus's components
+  - [ ] Block diagrams on a grid
+  - [ ] Images: SVG sanitised, alt text and licence shown
+  - [ ] Side-by-side on wide screens
+  - [ ] Sliders driving plots and circuits; quick checks (value, choice), unscored
+  - [ ] On a sheet: the card overlay, "Im Buch öffnen" in a side panel; cards only in exam mode
+        and at level 4
+- [ ] 21.6 Around the topics
+  - [ ] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
+  - [ ] Full-text search over topics
+  - [ ] Print a chapter or its cards
+  - [ ] Read marks, local
+  - [ ] The generated glossary: topic titles, symbol names, marked terms, in both languages
+- [ ] 21.7 The port, in one release
+  - [ ] Electrical in YAML
+  - [ ] Maths in YAML
+  - [ ] Digital-intro in YAML
+  - [ ] The TypeScript format, the SDK's generator parts and the per-lesson tests removed;
+        fingerprints accepted again
+  - [ ] Skills, `docs/authoring.md` and CLAUDE.md rewritten for the new format
+- [ ] 21.8 The Formelsammlung written
+  - [ ] Skills `create-topic` and `review-topic`
+  - [ ] Electrical, chapter by chapter, each approved
+  - [ ] Maths
+  - [ ] Digital-intro
+- [ ] 21.9 The packs server accepts pack zips in its mounted directory, built like folders
+- [ ] 21.10 The editor's skeleton: Tauri in `editor/`, the WASM engine, open a pack folder, keep
+      YAML comments, watch for hand edits, undo per file, the official packs read-only
+- [ ] 21.11 Editing lessons
+  - [ ] Forms from the schema, each kind declaring its fields
+  - [ ] Values and scenarios as tables with sample draws
+  - [ ] Texts in both languages side by side, missing ones marked, placeholders completed
+  - [ ] A new lesson as a copy of an existing one
+  - [ ] The live preview: seed and variant, solving as a teacher
+- [ ] 21.12 Figures in the editor: circuits and geometry drawn in Quantus's editors, values bound
+      to names
+- [ ] 21.13 Editing the Formelsammlung: Markdown and the rendered chapter, block buttons, a visual
+      editor per figure block
+- [ ] 21.14 Testing and export in the editor: the seed gallery, the generic test with errors at
+      their field, "task changed" warnings, zip export
+- [ ] 21.15 Editor releases for Linux and Windows in CI
+- [ ] 21.16 (v2.1) Scripts in QuickJS: a spike for size and time, then the sandbox, its limits and
+      `allowScripts`
+
 ## M13 Knowledge, look and reach
 
 Alongside the rest; finished last.
 
-- [ ] 13.1 Formelsammlung (the page, the index and its test: done): every card says enough
-  - [ ] Electrical: symbols for the circuit, cost, fuse, RCD, temperature, arrows, efficiency and
-        superposition cards, with an example where it helps
-  - [ ] Maths: symbols, more and examples for its four cards
-  - [ ] Digital: symbols, more and examples for its 31 cards
-- [ ] 13.2 Glossary in both languages, linked to the Quantus library search where it fits
 - [ ] 13.4 Load the engine lazily, split the bundle
 - [ ] 13.5 Offline as a PWA
 - [ ] 13.6 A browser test of one worksheet in CI
