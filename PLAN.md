@@ -131,7 +131,7 @@ release.
         `continues`), with exam values and scenarios, one sheet in two parts, `with` for logic
         values
   - [x] `pack.yaml` and the locales: placeholders, grammar forms, `|list`, `|capital`, fallback
-  - [ ] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
+  - [x] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
   - [ ] JSON Schemas for all of it, with the examples (B1 Ohm, D26 KV map, the Wohnmobil, one
         chapter) and a test that validates them
