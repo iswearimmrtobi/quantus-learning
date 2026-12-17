@@ -177,7 +177,7 @@ release.
   - [x] Scenario values and circuit, scenario flags, `require`, levels per station
   - [x] Generated stations; item lists in values, circuit, Given, Asked, texts and sums
   - [x] Picks: integers, coins, distinct values, samples, the first meeting a condition
-  - [ ] Exact values into the circuit; tables and lookups; units and money
+  - [x] Exact values into the circuit; tables and lookups; units and money
   - [ ] Numbers in bits: `digits`, `word` in each representation, `columns`
   - [ ] Logic functions from expressions, rows and random draws, with their requires
   - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,

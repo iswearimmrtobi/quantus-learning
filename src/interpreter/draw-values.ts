@@ -94,8 +94,32 @@ function rawAt(drawn: Drawn, name: string): unknown {
   return node;
 }
 
+/** A table's row as a value: its fields in the table's units, its name the text `table.<id>.<row>`. */
+function rowValue(drawn: Drawn, table: string, row: string): Value {
+  const data = drawn.tables[table];
+  if (!data) throw new Error(`no table ${table}`);
+  const rows = (data.rows ?? {}) as Record<string, Data>;
+  if (!(row in rows)) throw new Error(`the table ${table} has no row ${row}`);
+  const units = (data.units ?? {}) as Record<string, string>;
+  const fields = Object.fromEntries(
+    Object.entries(rows[row] ?? {}).map(([field, x]) => {
+      const value = fromData(x);
+      return [field, value.kind === 'number' ? { ...value, exact: String(value.value), ...(units[field] ? { unit: units[field] } : {}) } : value];
+    }),
+  );
+  return { kind: 'record', id: row, fields, names: `table.${table}.${row}` };
+}
+
+/** The rows of a table, in its order. */
+const rowsOf = (drawn: Drawn, table: string): Value[] => Object.keys(((drawn.tables[table] ?? {}).rows ?? {}) as Data).map((row) => rowValue(drawn, table, row));
+
 /** What a field naming a list or a range gives to pick from: the items as values. */
 function itemsOf(drawn: Drawn, source: unknown, what: string): Value[] {
+  if (typeof source === 'string' && source.startsWith('table.')) {
+    const table = source.slice('table.'.length);
+    if (!drawn.tables[table]) throw new Error(`${what}: no table ${table}`);
+    return rowsOf(drawn, table);
+  }
   if (Array.isArray(source)) return source.map((item) => (typeof item === 'string' && drawn.values[item] ? drawn.values[item] : fromData(item)));
   if (typeof source === 'number') return [number(source)];
   if (typeof source !== 'string') throw new Error(`${what}: no list or range`);
@@ -174,6 +198,14 @@ export const VALUE_FORMS: Record<string, ValueForm> = {
     const left = items.filter((item) => !except.some((x) => same(x, item)));
     if (!left.length) throw new Redraw(`${name}: nothing left to pick`);
     return drawn.random.pick(left);
+  },
+  row: (spec, drawn, name) => {
+    const table = String(chosen(spec.row, drawn)).replace(/^table\./, '');
+    const key = chosen(spec.id, drawn);
+    const id = typeof key === 'string' && !valueAt(drawn, key) && !/\./.test(key) ? key : evaluate(key as string, drawn.values);
+    const row = typeof id === 'string' ? id : id.kind === 'word' ? id.word : id.kind === 'record' ? id.id : String(id.kind === 'number' ? id.value : '');
+    if (!row) throw new Error(`${name}: no row to look up`);
+    return rowValue(drawn, table, row);
   },
   chance: (spec, drawn) => {
     const p = evaluate(chosen(spec.chance, drawn) as string | number, drawn.values);
