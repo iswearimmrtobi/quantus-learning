@@ -416,6 +416,8 @@
     "formulas.other": "Weiteres",
     "formulas.empty": "Keine Karte passt zu „{query}“.",
     "formulas.open": "In der Formelsammlung",
+    "book.note": "Hinweis",
+    "book.pitfall": "Typischer Fehler",
     "hint.next": "Tipp {n} von 3",
     "hint.all": "Alle Tipps gezeigt",
     "hint.prompt": "Denkanstoß",

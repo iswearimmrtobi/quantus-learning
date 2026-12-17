@@ -416,6 +416,8 @@
     "formulas.other": "More",
     "formulas.empty": "No card matches “{query}”.",
     "formulas.open": "In the formula collection",
+    "book.note": "Note",
+    "book.pitfall": "Typical mistake",
     "hint.next": "Tip {n} of 3",
     "hint.all": "All tips shown",
     "hint.prompt": "Thought prompt",

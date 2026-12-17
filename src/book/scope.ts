@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Language } from '@sdk/text';
+import { plain, textAt } from '../interpreter/locales';
 import type { ProseEnv } from './markdown';
 import type { Book, Topic } from './model';
 
@@ -15,3 +16,7 @@ export interface BookScope {
 
 export const ScopeContext = createContext<BookScope | null>(null);
 export const useBookScope = () => useContext(ScopeContext)!;
+
+/** The text of `key` (under `book.<chapter>.`) in the scope's language, else the fallback's; the key where none has it. */
+export const blockText = (scope: BookScope, key: string, under = `book.${scope.topic.chapter}.`): string =>
+  plain(textAt(scope.book.locales, `${under}${key}`, scope.language)) ?? key;

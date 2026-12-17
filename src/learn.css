@@ -4642,6 +4642,44 @@ details.learn-introduction > * + * {
 .learn-block {
   margin: 0 0 12px;
 }
+.learn-block-note,
+.learn-block-pitfall,
+.learn-block-example {
+  padding: 8px 12px;
+  border-left: 4px solid var(--learn-blue);
+  border-radius: var(--learn-radius);
+  background: var(--learn-blue-bg);
+}
+.learn-block-pitfall {
+  border-left-color: var(--learn-red);
+  background: var(--learn-red-bg);
+}
+.learn-block-example {
+  border-left-color: var(--learn-line);
+  background: var(--learn-sheet);
+}
+.learn-block-label {
+  display: block;
+  margin-bottom: 2px;
+}
+.learn-block .learn-prose > :last-child {
+  margin-bottom: 0;
+}
+.learn-book-table,
+.learn-block-table table {
+  border-collapse: collapse;
+  margin: 4px 0;
+}
+.learn-book-table :is(th, td),
+.learn-block-table :is(th, td) {
+  padding: 3px 12px;
+  border: 1px solid var(--learn-line);
+  text-align: left;
+}
+.learn-book-table th,
+.learn-block-table th {
+  background: var(--learn-sheet);
+}
 @media (max-width: 700px) {
   .learn-formulary {
     padding: 16px;

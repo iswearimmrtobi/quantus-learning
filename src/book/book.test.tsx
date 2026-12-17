@@ -7,6 +7,7 @@ import { checkPack, subjectOf } from '../interpreter/pack';
 import { LessonList } from '../LessonList';
 import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
 import { proseHtml } from './markdown';
+import { derivationTex } from './text-blocks';
 
 /** The spec's electrical example as the app gets it: built, checked, made a subject with its book. */
 export function exampleSubject() {
@@ -89,5 +90,28 @@ describe('the book of a pack', () => {
     expect(ohm.querySelector('#topic-ohm-solved-for')).not.toBeNull();
     expect(ohm.querySelectorAll('[data-block]')).toHaveLength(5);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+});
+
+describe('the blocks of text', () => {
+  const subject = exampleSubject();
+
+  it('draws formulas, derivations, symbol tables with names and units from the book, an inline pitfall', () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={subject} game={false} tab="formulas" />));
+    const ohm = host.querySelector('#topic-ohm')!;
+    expect(ohm.querySelector('[data-block="law"] .katex-display')).not.toBeNull();
+    const symbols = [...ohm.querySelectorAll('[data-block="symbols"] tr')].map((row) => row.querySelector('td')!.textContent);
+    expect(symbols).toEqual(['voltage', 'resistance', 'current']);
+    expect(ohm.querySelector('[data-block="symbols"] tr td:last-child .katex')).not.toBeNull();
+    expect(ohm.querySelector('[data-block="solve"] .katex-display')!.textContent).toMatch(/\|\s:\sR/);
+    expect(ohm.querySelector('aside.learn-block-pitfall')!.textContent).toContain('Typical mistake');
+  });
+});
+
+describe('derivationTex', () => {
+  it('aligns at the first = outside braces and escapes the reasons', () => {
+    expect(derivationTex([{ step: 'x_{a=b} = 1' }, { step: 'y', reason: '50 % & more' }])).toBe('\\begin{aligned}x_{a=b} &= 1 \\\\ &y && \\text{50 \\% \\& more}\\end{aligned}');
   });
 });

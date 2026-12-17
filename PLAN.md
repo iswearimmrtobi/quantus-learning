@@ -204,7 +204,7 @@ release.
         YAML fields
 - [ ] 21.7 The Formelsammlung in the app
   - [x] Topics in chapters; the card as the blocks marked `card: true`
-  - [ ] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
+  - [x] Text blocks: text, note, pitfall, formula, derivation, symbols, table, example, steps
   - [ ] Plots by the engine: several curves and a legend, data series, marked points and lines;
         Bode and phasor
   - [ ] Circuit (with marks) and logic blocks from Quantus's components

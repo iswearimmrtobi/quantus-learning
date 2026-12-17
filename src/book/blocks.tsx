@@ -1,22 +1,18 @@
 import type { ReactNode } from 'react';
 import type { Data } from '../format/lesson';
-import { plain, textAt } from '../interpreter/locales';
-import { useBookScope, type BookScope } from './scope';
 import { blockKind } from './model';
+import { useBookScope, type BookScope } from './scope';
+import { TEXT_BLOCKS } from './text-blocks';
 
 /**
  * The blocks of a topic's YAML (spec/book.md § Blocks), each drawn by its kind. A block's short
  * texts are keys under `book.<chapter>.` in the pack's locales.
  */
 
-/** The text of `key` (under `book.<chapter>.`) in the scope's language, else the fallback's; the key where none has it. */
-export const blockText = (scope: BookScope, key: string, under = `book.${scope.topic.chapter}.`): string =>
-  plain(textAt(scope.book.locales, `${under}${key}`, scope.language)) ?? key;
-
-/** How each kind of block is drawn: its fields, the scope it is drawn in. */
+/** How a kind of block is drawn: from its fields, in the scope of its topic; `block` the whole block (`card` and a quick check's fields). */
 export type BlockDraw = (fields: Data, scope: BookScope, block: Data) => ReactNode;
 
-const KINDS: Record<string, BlockDraw> = {};
+const KINDS: Record<string, BlockDraw> = { ...TEXT_BLOCKS };
 
 /** The block `id` of the current topic. */
 export function BlockView({ id }: { id: string }) {

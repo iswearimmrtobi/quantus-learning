@@ -7,7 +7,9 @@ import { useSubjects } from '../subjects';
 import { useLearnT, useLocalized } from '../texts';
 import { BlockView } from './blocks';
 import { findTopic, parseRef, piecesOf, subjectBook, type Book, type Piece, type Topic } from './model';
-import { inlineHtml, proseHtml, type ProseEnv } from './markdown';
+import type { ProseEnv } from './markdown';
+import { Prose } from './Prose';
+import { InlineBlock } from './text-blocks';
 import { ScopeContext, type BookScope } from './scope';
 
 /**
@@ -39,12 +41,6 @@ export function useProseEnv(book: Book): ProseEnv {
   );
 }
 
-/** Prose, written from its Markdown. */
-export function Prose({ markdown, env, inline = false }: { markdown: string; env: ProseEnv; inline?: boolean }) {
-  const html = useMemo(() => (inline ? inlineHtml(markdown, env) : proseHtml(markdown, env)), [markdown, env, inline]);
-  return inline ? <span dangerouslySetInnerHTML={{ __html: html }} /> : <div className="learn-prose" dangerouslySetInnerHTML={{ __html: html }} />;
-}
-
 /** One piece of a topic's text. */
 function PieceView({ piece, scope }: { piece: Piece; scope: BookScope }) {
   switch (piece.kind) {
@@ -59,11 +55,7 @@ function PieceView({ piece, scope }: { piece: Piece; scope: BookScope }) {
     case 'block':
       return <BlockView id={piece.id} />;
     case 'inline':
-      return (
-        <div className={`learn-block learn-block-${piece.block}`}>
-          <Prose markdown={piece.markdown} env={scope.env} />
-        </div>
-      );
+      return <InlineBlock block={piece.block} markdown={piece.markdown} scope={scope} />;
   }
 }
 
