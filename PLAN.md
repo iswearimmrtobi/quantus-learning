@@ -121,7 +121,7 @@ so the release doesn't wait for the book. The book written anew, geometry and sc
 release.
 
 - [ ] 21.2 The spec
-  - [ ] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
+  - [x] The lesson format in full: values, `nice`, variants, scenarios, circuit, figure, parts,
         stations, `further`, hints, `when:`
   - [ ] What the inventory found missing (design, "What is missing"): scenario values and
         circuit, scenario flags, `require`, levels per station, generated stations, item lists,
