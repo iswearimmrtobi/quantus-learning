@@ -148,7 +148,7 @@ value, so `task.calculate.{asks}` becomes `task.calculate.current`.
 `card:` names a topic of the Formelsammlung: `ohm`, a section of it `ohm#solved-for`, or another
 pack's `electrical:ohm`.
 
-**Expressions** (`is:`, `when:`, `formula:`, `change:`, decoys, plot curves, exam carries) are one
+**Expressions** (`is:`, `when:`, `formula:`, `change:`, decoys, plot curves) are one
 dialect everywhere, parsed by the engine: numbers and value names, `+ - * / ^`, comparisons,
 `and`/`or`, and the functions `sqrt abs min max round log exp sin cos`. Nothing else.
 
@@ -412,21 +412,63 @@ its Formelsammlung written and reviewed** (maths and digital-intro included).
 ## Einführung and exams
 
 - **Einführung:** the same lesson format, with fixed values instead of draws.
-- **Exam:** one story with **its own** scenarios, values and one continuous circuit (as the
-  Wohnmobil). Each part **takes a lesson's part** and binds that lesson's values to the exam's; it
-  may add or drop stations. A later part takes an earlier result by name:
+- **Exam:** one story told once, in parts a), b), c). Each part is a lesson drawn in a variant and
+  in a scenario of the exam's own, with only some of its stations. Its values may be bound to
+  earlier parts' values. There is no single exam circuit: each part draws its lesson's circuit,
+  and the circuits stay consistent through the bound values and `continues:`. The Wohnmobil
+  (`content/electrical/exams/motorhome.ts`) in this format:
   ```yaml
+  # exams/motorhome.yaml: texts under motorhome.* (title, story, task.<part>, scenario.<part>, text.<part>)
+  id: motorhome
   parts:
-    a: { from: ohm#part.b, with: { u: u_bat, r: r_lamp } }
+    a:
+      lesson: real-source
+      variant: terminal
+      scenario: { ... }               # the shape real-source's scenarios have
+      stations: [given, asked, drop, inner, load-resistance]
+      asked: [Ri, RL]
     b:
-      from: power#part.b
-      with: { u: u_bat }
-      carry: { i: a.current }        # the learner's own a)
-      drop: [own]
+      lesson: line
+      variant: cable
+      scenario: { ... }
+      with:  { u: a.uq }              # a)'s true value
+      carry: { ri: a.inner }          # the answer to a)'s station inner (Folgefehler)
+      continues: a                    # the drawing (A27) starts from a)'s
+      stations: [given, asked, model, core, current, drop, load-voltage]
+      asked: [dU, UL]
+      text: text.b                    # its own text; {ri} reads "$R_i$ aus a)"
+    c: { lesson: parallel, variant: powers, scenario: { ... }, stations: [given, asked, branch-current, total-current, fuse], asked: [I] }
+    d: { lesson: energy, variant: power, scenario: { hours: 10..14 }, stations: [given, asked, current, energy, lasts], asked: [t] }
+    e:
+      lesson: kirchhoff
+      variant: sources
+      scenario: { ... }
+      with:  { u2: a.uq, r3: b.rl }
+      carry: { r2: a.inner, r_core: b.core }
+      continues: b
+      stations: [given, asked, junctions, loops, arrows, load-current, source-current, charging]
   ```
-  As today, a carried value is the learner's own earlier answer, so an earlier mistake is not
-  counted twice (Folgefehler). The details are worked out against
-  `content/electrical/exams/motorhome.ts`.
+  - **`scenario:`** has the shape of the lesson's scenarios, and its texts are the exam's. The
+    lessons' `motorhome` scenarios (and energy's `motorhome` night) become the exam's own.
+  - **`stations:`** keeps stations by id from anywhere in the lesson, across its parts. The models
+    (A1) that complete the figure stay automatically, and `after` passes through the stations
+    left out. **`asked:`** narrows Gesucht (A28) to these quantities.
+  - **`with: { v: x.w }`:** the lesson value `v` is not drawn but takes part x's value `w`. The
+    `is:` values are recomputed from it, and `nice` redraws only the values still free.
+  - **`carry: { v: x.station }`:** like `with`, the true value being the expected answer of the
+    value station `station` of part x. If the learner's last answer there is a wrong value (not
+    solved, solution not seen), their own number is used and everything derived from `v` is
+    recomputed, so an earlier mistake doesn't count twice (Folgefehler). Elements bound to `v`
+    are open in A27, since no text gives them. One carry covers every element bound to the same
+    value (both cable cores).
+  - **`continues: x`:** the drawing (A27) starts from part x's as the learner left it.
+  - **`text:`** (optional) replaces the lesson's text. A placeholder of a carried value reads as
+    its symbol and the part it comes from ("$R_i$ aus a)"), not its number.
+  - The exam is offered once the lessons of its parts are done; the file doesn't list them.
+  - Build checks: the lesson, variant and stations exist; `with` and `carry` name values of the
+    lesson and only earlier parts; a carry's station is a value station with the value's unit;
+    the scenario fits the lesson's shape. The generic test and the fingerprints cover exams as
+    they cover lessons.
 
 ## The lesson editor
 
@@ -557,7 +599,6 @@ Fingerprints are accepted again, and saved sheets are reset with the existing no
 ## Open questions
 
 - What Quantus's `GeometryView` needs to export and import its objects.
-- The exam format in full, against `content/electrical/exams/motorhome.ts`.
 - Scripts (v2.1): how QuickJS fits, once the data format has shipped.
 
 ## Next

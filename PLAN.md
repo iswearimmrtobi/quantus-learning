@@ -118,7 +118,8 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
 - [ ] 21.1 Inventory: for every lesson, Einführung and exam of today, the blocks and station kinds
       it needs, and the ones still missing
 - [ ] 21.2 The spec
-  - [ ] The lesson, exam and pack format written out in full (exams' `carry` against the Wohnmobil)
+  - [ ] The lesson, exam and pack format written out in full (exams as worked out in the design:
+        `lesson`, `variant`, `stations`, `with`, `carry`, `continues`)
   - [ ] The Formelsammlung format: `book.yaml`, chapter YAML, the Markdown rules (`{#id}`,
         `{{id}}`, `{term}`, `[[topic]]`, inline blocks)
   - [ ] JSON Schemas for both, with the examples (B1 Ohm, D26 KV map, one chapter) and a test that
@@ -132,8 +133,8 @@ format, the Formelsammlung, the port of all packs in one release, then the edito
         know with a clear message
   - [ ] The lesson interpreter: lesson, seed and variant to a `Sheet` (values, scenarios, nice
         redraws capped, named topologies, drawn circuits with value bindings, decoys)
-  - [ ] Exams: own scenarios and circuit, parts `from:` a lesson's part `with:` bound values,
-        `carry` checked against the learner's own earlier values
+  - [ ] Exams: parts as lessons in a variant and the exam's own scenario, kept stations, `with:`
+        bound values, `carry` checked against the learner's own earlier values
   - [ ] One generic test over every lesson (seeds solve, answers in range, fingerprints)
 - [ ] 21.5 The Formelsammlung in the app
   - [ ] Topics in chapters; the card as the blocks marked `card: true`
