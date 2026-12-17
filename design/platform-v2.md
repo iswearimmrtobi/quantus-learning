@@ -650,6 +650,53 @@ section.
 | M1 linear equations | given (decoy x), asked, choice of the equation at levels 1–2, A9 setup with values at levels 3–4, value x, choice probe | four structures by `scenario.kind` (tariff, offers, mixing, meeting): drawn values, derived ones (a total in cents), an equation template `{fee} + {price}·{x} = {total}`, two wrong templates with their why, the solved form | **scenario values**; **require** (`round(100 · p · x) == 100 · p · x`, speeds differ, an integer distance); **money** (two decimals, €/unit, currency in Given); an **equation template** shown in symbols and in numbers from one expression; **levels per station** (`levels: [1, 2]`); the **probe** block: candidates `x + k · step` (k = ±1…±3, x > 0, two sampled), each with its substitution worked out as the why (left ≠ right) |
 | M2 rearranging | given (decoy the asked), asked, A9 `solvedFor`, value | a scenario is a formula `whole = a · b` in its usual form (`alone` says which stands alone), and a list of asks, one picked | the **rearranging** block: the formula solved for the asked quantity, with its steps, derived for a product (three cases); the value expected as the solved right side in numbers; units as LaTeX (`\tfrac{km}{h}`, `kg/m^3`) with a plain unit for the input |
 
+### Digital-intro
+
+Shared by the whole pack: inputs named `c, b, a` (most significant first), a choice built from
+one right text and wrong ones with their why, shuffled; a list joined per language
+(`|list`); and the **mutants** of an expression (an operator swapped, a literal negated) as the
+two decoy circuits of every A34 gates station.
+
+| Lesson | Stations | Values | Beyond the design |
+|---|---|---|---|
+| D1 statements | choice (right from the scenario, 2 wrong **sampled** from its list), choice 2ⁿ, A25 | variant 2 or 3 inputs; the scenario's rule for it, an expression | **logic from an expression**; plural by count ("one row", "3 rows") |
+| D2 operators | choice of the operator, A25 with columns, A34 | a sentence picked from the scenario's list, its operator | an **operator table** (names, where each is 1) in the app or pack; **between columns** = the negated literals of the expression |
+| D3 more operators | A25, choice (3 others sampled), A31 any, A31 dnf | the scenario's operator → its expression | the **minimal form** as the example |
+| D4 circuits | A31 any, A25 with the scenario's columns, A34 | two expressions of the scenario | logic **figure** `circuit` (switches to try) |
+| D5 precedence | choice, 2 × A26 (one bit), A31 any | an expression written without and with brackets; two rows **sampled distinct** | the value of f at a row; a row's setting as text (`c = 1, b = 0, a = 1`) |
+| D6 expression table | A25 with columns, A26 count | the scenario's expression and columns | the **count of ones** |
+| D7 place values | choice (top place value), A26 from digits, A26 next | base, places, a drawn value | **digit strings** (`inBase(value, base, places)`), the expansion `1·2^3 + 0·2^2 …` derived |
+| D8 to base | A23 order, A26 | a drawn value | the **division steps** derived for the working |
+| D9 bin/oct/hex | A26 per asked base (generated) | a value fixed by the scenario or `int(2^(bits−3), 2^bits − 1)` | digits grouped by 3 or 4, `rwx` from the bits, **generated stations** (one per asked base) |
+| D10, D11 adding, subtracting | A35 bit row, A26 from the result, choice right by the carry | width, two drawn numbers as words | the **columns** block (carries, result, c, v) |
+| D12 signed | A26 in the representation, A26 from a word, choice of the range | variant = representation; `n = −draw`, r drawn (0 → −1) | **words** in a representation (sign–magnitude, 1K, 2K), texts per representation |
+| D13 two's complement arithmetic | A35, A26, choice by v and c | operation from the scenario | the truth `x ± y`, the range |
+| D14 Gray | 2 × A26, A25, choice | n, m **distinct**; a **coin** picks one of two fixed expressions | Gray words |
+| D15 BCD | 2 × A26, choice | n, m distinct; an invalid word (a digit, then 10–15) and two valid ones sampled from 10–99 as decoys | BCD words |
+| D16 row index | A26, choice (decoys: bits reversed, last bit flipped), A25 | variant 3 or 4 inputs; rows shuffled; a **random function** | the **row setting** block with its decoys |
+| D17 laws | choice (3 laws sampled, why = what each says), A25 with columns, A31 in a form | the scenario: law, statement, left side, columns, what applying it gives | a **law table** (names, what each says) |
+| D18 simplifying | A23 order of the steps, choice the law of step k, A31 minimal DNF | the scenario's steps `{latex, law}`; k picked | step texts `= … (law)` |
+| D19 De Morgan | choice, A31 knf | a **random expression of a shape**: an OR of products of the sizes given, literals sampled, each negated by chance 0.4, never constant; a pair of inputs with `and`/`or` picked | **negations pushed in** derived |
+| D20 NAND and NOR | A31 nandOnly/norOnly, A34 with palette [nand] or [nor] | variant; the scenario's expression | the **NAND-only / NOR-only form** derived from the minimal form |
+| D21, D23 DNF, KNF | choice of a pattern in three sampled inputs, A23 (free pair), A31 | the scenario's expression, a `bars` flag | **multiplied out** derived; a hint by flag |
+| D22, D24 canonical DNF, KNF | A25, choice (the minterm or maxterm of a row, a short decoy), A31 | the scenario's expression; a row of its ones (zeros) | **minterm / maxterm** of a row |
+| D25 canonical switch | A26 count, A31 | variant direction; a random function (ones 5–6 or 2–3) | canonical forms and the short lists `Σm(…)`, `ΠM(…)` |
+| D26 KV map | choice of the neighbours, A29 | as in the design | the neighbours are an A6 **choice** today (right list, decoys: rows ±1, only those below), so `kv-neighbours` is a station block building it |
+| D27 KV to DNF | A30 minimal, A31 minimal DNF | the scenario's function by its ones | **logic from rows**; the minimal cover's blocks for the solution |
+| D28 KV to KNF | A30 knf, A31 minimal KNF | the scenario's ones, or a random function redrawn until its KNF cover has two blocks and one larger than a cell | **logic require** |
+| D29 don't cares | A29, A30, A31 | the scenario's ones and don't cares | `Σm(…) + d(…)` in the text |
+| D30 implicants | choice, A32 primes | a random function with `minPrimes: 3`, redrawn until a prime holds a `-` | the **implicant decoys**: a prime, a smaller implicant inside a larger one, a term that is not one and the 0 it covers |
+| D31 Quine–McCluskey | A33, A32 primes | a random function (4 inputs, ones 5–7, 2 don't cares, `minPrimes: 3`) | primes listed as patterns and terms |
+| D32 cover table | A23, A32 essentials or a choice (cyclic), A32 cover | variant; a random function `minPrimes: 4`, `cyclic`, redrawn until its essentials are not the whole cover | stations by variant |
+| D33 Tison | choice, A23, A32 primes | a random function redrawn until there are more primes than the cover and two cover products with a consensus | the **consensus** of a pair and its decoy |
+| D34 cost | 2 × A26, choice | a random function redrawn until the minimal form is cheaper than the canonical one | the **gate-input cost** and its sum written out |
+| D35 Shannon | 2 × A25, A31 any | variant (the first input or another); a random function redrawn until both cofactors are non-constant and differ | the **cofactors** (functions of the other inputs), their minimal forms, the expansion |
+| D36 design | A25, A30, A31, A34, A26 cost | the scenario's inputs, expression, output | minimal form, cover, cost |
+| Einführung T3 table, T4 KV, T5 gates, T6 numbers | A25 × 2; A29, A30; A34 with its two decoy expressions given; A26 × 2, A35 | a coin (`and` or `or`), a pick of three expressions, two of three products shuffled, integer draws | logic figures `circuit` and `table`; see the Einführung below |
+| Exam weather (D9, D12, D13) | stations kept per part | **exam values** (a temperature −40…−5, its byte, an offset) handed to each part's scenario as fixed values | **exam values**; a scenario field bound to one (`value`, `negative`, `read`) |
+| Exam greenhouse (D36, D20, D36) | as kept | **exam scenarios**: one of three rules picked, handed to both lessons as their scenario | parts a) and c) are **one sheet**: c) keeps other stations of a)'s drawn sheet |
+| Exam combination lock (D29, D31, D32) | as kept | the exam draws the **function**: 4–5 digits of 0–9 as its ones, 10–15 don't cares, redrawn until it has 3 primes and an essential | `with:` for a **logic value**: D31 and D32 take the exam's function instead of drawing one; D29 gets it as its scenario's ones |
+
 ## Next
 
 The steps are milestone M21 in [PLAN.md](../PLAN.md). First an inventory: for every lesson of
