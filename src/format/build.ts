@@ -142,6 +142,7 @@ export function readPack(files: PackFiles, id?: string, others?: Record<string, 
   }
 
   readBook(files, load, read, errors, used);
+  if (read.book) for (const chapter of Object.values(read.book.chapters)) checkDiagrams(chapter, errors);
 
   for (const path of Object.keys(files))
     if (!used.has(path) && !IGNORED.test(path)) warnings.push({ file: path, message: 'not a file of the pack format; it is not built' });
@@ -207,6 +208,30 @@ function readBook(files: PackFiles, load: (path: string, schema: SchemaName) => 
     used.add(path);
     book.images[path.slice('book/images/'.length)] = files[path];
   }
+}
+
+/** A diagram's boxes each in a cell of their own, ids unique; its arrows between two of its boxes. */
+function checkDiagrams(chapter: PackFile, errors: Issue[]) {
+  for (const [topic, body] of Object.entries((chapter.data.topics ?? {}) as Record<string, Data | null>))
+    for (const [block, fields] of Object.entries((body?.blocks ?? {}) as Record<string, Data>)) {
+      const diagram = fields?.diagram as { boxes?: { id: string; at: number[] }[]; arrows?: { from: string; to: string }[] } | undefined;
+      if (!diagram?.boxes) continue;
+      const at = (...path: (string | number)[]) => chapter.lineOf(['topics', topic, 'blocks', block, 'diagram', ...path]);
+      const ids = new Set<string>();
+      const cells = new Map<string, string>();
+      diagram.boxes.forEach((box, k) => {
+        if (ids.has(box.id)) errors.push({ file: chapter.file, line: at('boxes', k, 'id'), message: `two boxes of the diagram ${block} are called ${box.id}` });
+        ids.add(box.id);
+        const cell = String(box.at);
+        const other = cells.get(cell);
+        if (other) errors.push({ file: chapter.file, line: at('boxes', k, 'at'), message: `the boxes ${other} and ${box.id} of the diagram ${block} stand in the same cell [${cell}]` });
+        else cells.set(cell, box.id);
+      });
+      (diagram.arrows ?? []).forEach((arrow, k) => {
+        for (const end of ['from', 'to'] as const)
+          if (!ids.has(arrow[end])) errors.push({ file: chapter.file, line: at('arrows', k, end), message: `an arrow of the diagram ${block} names the box "${arrow[end]}", which it has not` });
+      });
+    }
 }
 
 /** Families are unique, and builds-on and milestones name families the pack has. */

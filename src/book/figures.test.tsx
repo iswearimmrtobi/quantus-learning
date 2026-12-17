@@ -5,6 +5,7 @@ import { LessonList } from '../LessonList';
 import { loadEngineForTests } from '../test/engine';
 import { bookCircuit } from './circuit';
 import { exampleSubject } from './example';
+import { route, lines } from './diagram';
 import { logicFigure } from './figures';
 
 // MathLive needs a browser.
@@ -77,5 +78,18 @@ describe('a circuit block on the page', () => {
     expect(block.querySelector('.learn-working .learn-muted')).toBeNull();
     act(() => root.unmount());
     host.remove();
+  });
+});
+
+describe('a block diagram', () => {
+  it('routes arrows straight in a row or column, else across the middle between the columns', () => {
+    expect(route([0, 0], [1, 0]).points).toEqual([{ x: 154, y: 57 }, { x: 190, y: 57 }]);
+    expect(route([0, 0], [0, 1]).points).toEqual([{ x: 92, y: 81 }, { x: 92, y: 123 }]);
+    expect(route([0, 0], [2, 1]).points).toEqual([{ x: 154, y: 57 }, { x: 252, y: 57 }, { x: 252, y: 147 }, { x: 350, y: 147 }]);
+  });
+
+  it('puts a long text on two lines', () => {
+    expect(lines('Netzteil')).toEqual(['Netzteil']);
+    expect(lines('Gleichrichter mit Glättung')).toEqual(['Gleichrichter', 'mit Glättung']);
   });
 });

@@ -4750,6 +4750,37 @@ details.learn-introduction > * + * {
 .learn-book-circuit .learn-working:empty {
   display: none;
 }
+/* A block diagram: boxes on a grid, thin signal arrows, broad energy arrows. */
+.learn-diagram {
+  margin: 4px 0 8px;
+}
+.learn-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.learn-diagram-box rect {
+  fill: var(--learn-paper);
+  stroke: var(--learn-ink);
+  stroke-width: 1.5;
+}
+.learn-diagram-box text,
+.learn-diagram-arrow text {
+  font-size: 13px;
+  fill: var(--learn-ink);
+}
+.learn-diagram-arrow polyline {
+  fill: none;
+  stroke: var(--learn-blue);
+  stroke-width: 1.5;
+}
+.learn-diagram-arrow.energy polyline {
+  stroke: var(--learn-copper);
+  stroke-width: 4;
+}
+.learn-diagram-head {
+  fill: context-stroke;
+}
 .learn-block .learn-logic-figure {
   max-width: 560px;
 }

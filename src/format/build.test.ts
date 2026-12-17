@@ -101,3 +101,25 @@ describe('the spec examples', () => {
     expect(errors.filter((e) => !/no topic/.test(e.message))).toEqual([{ file: 'pack.yaml', line: 11, message: 'no lesson of the pack is of the family D25' }]);
   });
 });
+
+describe('the diagrams of the book', () => {
+  /** The example with a diagram in the topic quantities, placed in both languages. */
+  const withDiagram = (diagram: string) => {
+    let files = edit(examplePack(), 'book/basics.yaml', (t) => t.replace('  quantities: {}', `  quantities:\n    blocks:\n      chain:\n        diagram: ${diagram}`));
+    for (const language of ['de', 'en']) files = edit(files, `book/${language}/basics.md`, (t) => t.replace('{#quantities}\n\n…\n', '{#quantities}\n\n…\n\n{{chain}}\n'));
+    return files;
+  };
+
+  it('takes boxes in cells of their own and arrows between them', () => {
+    expect(errorsOf(withDiagram('{ boxes: [{ id: a, at: [0, 0], text: a }, { id: b, at: [1, 0], text: b }], arrows: [{ from: a, to: b }] }'))).toEqual([]);
+  });
+
+  it('refuses two boxes in one cell, a box twice, and an arrow to no box', () => {
+    const messages = errorsOf(withDiagram('{ boxes: [{ id: a, at: [0, 0], text: a }, { id: a, at: [0, 0], text: b }], arrows: [{ from: a, to: c }] }')).map((e) => e.message);
+    expect(messages).toEqual([
+      'two boxes of the diagram chain are called a',
+      'the boxes a and a of the diagram chain stand in the same cell [0,0]',
+      'an arrow of the diagram chain names the box "c", which it has not',
+    ]);
+  });
+});
