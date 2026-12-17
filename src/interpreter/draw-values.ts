@@ -95,7 +95,7 @@ function rawAt(drawn: Drawn, name: string): unknown {
 }
 
 /** A table's row as a value: its fields in the table's units, its name the text `table.<id>.<row>`. */
-function rowValue(drawn: Drawn, table: string, row: string): Value {
+export function rowValue(drawn: Drawn, table: string, row: string): Value {
   const data = drawn.tables[table];
   if (!data) throw new Error(`no table ${table}`);
   const rows = (data.rows ?? {}) as Record<string, Data>;

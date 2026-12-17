@@ -180,7 +180,7 @@ release.
   - [x] Exact values into the circuit; tables and lookups; units and money
   - [x] Numbers in bits: `digits`, `word` in each representation, `columns`
   - [x] Logic functions from expressions, rows and random draws, with their requires
-  - [ ] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
+  - [x] Logic derived: minimal and canonical forms, primes, essentials, cofactors, consensus,
         cost, neighbours, mutants and the rest of the design's list
   - [ ] Topologies: `line`, `divider`, `bridge` with and without middle, `two-loop`, `ladder`,
         random `network`, `thevenin`; repeated parts; the book's circuit blocks drawing them too

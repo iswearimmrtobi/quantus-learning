@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Random } from '@sdk/random';
-import { canonicalDnf, covers, essentials, minimalCover, minimalForm, ones, parse, primes } from '@sdk/logic';
+import { canonicalDnf, covers, latex, essentials, minimalCover, minimalForm, ones, parse, primes } from '@sdk/logic';
 import { loadEngineNow } from '../test/engine';
 import type { Data } from '../format/lesson';
 import { drawValues } from './draw-values';
@@ -110,5 +110,65 @@ describe('what a function must have', () => {
     expect(consensus('11-', '0-1')).toBe('-11');
     expect(consensus('11-', '00-')).toBeUndefined();
     expect(gateCost(parse('a \\land b \\lor \\lnot c'))).toBe(2 + 2 + 1);
+  });
+});
+
+describe('derived logic values', () => {
+  const LESSON: Data = {
+    id: 'd',
+    family: 'D28',
+    tables: { operators: { rows: { and: { gate: 'and' }, or: { gate: 'or' }, not: { gate: 'not' } } } },
+    values: {
+      f: { 'logic-rows': { inputs: ['c', 'b', 'a'], ones: [1, 3, 5, 6, 7] } },
+      e: { 'logic-expression': { inputs: ['c', 'b', 'a'], expression: '\\lnot (c \\land b) \\land a' } },
+      p: { 'logic-expression': { inputs: ['c', 'b', 'a'], expression: 'c \\land b' } },
+      q: { 'logic-expression': { inputs: ['c', 'b', 'a'], expression: '\\lnot c \\land a' } },
+      min: { minimal: 'f', form: 'dnf' },
+      minK: { minimal: 'f', form: 'knf' },
+      can: { canonical: 'f' },
+      pr: { primes: 'f' },
+      ess: { essentials: 'f' },
+      mt: { minterm: 'f', row: 5 },
+      mx: { maxterm: 'f', row: 2 },
+      out: { 'multiplied-out': 'e' },
+      neg: { 'negations-in': 'e' },
+      nand: { 'nand-only': 'f' },
+      nor: { 'nor-only': 'f' },
+      cof: { cofactor: 'f', input: 'c', value: 0 },
+      con: { consensus: ['p', 'q'] },
+      cost: { cost: 'min' },
+      mut: { mutants: 'min', count: 2 },
+      op: { table: 'operators', of: 'e' },
+    },
+    parts: [],
+  };
+  const { values } = drawValues(LESSON, 'd', 'lessons/d.yaml', 'default', new Random('1'), LESSON.tables as Record<string, Data>);
+  const ex = (name: string) => latex((values[name] as LogicValue).expr!, 'logic');
+  const fn = (name: string) => (values[name] as LogicValue).function.values.join('');
+  const f = fn('f');
+
+  it('gives the forms of a function, each the same function', () => {
+    for (const name of ['min', 'minK', 'can', 'nand', 'nor']) expect(fn(name)).toBe(f);
+    expect(ex('min')).toBe(latex(minimalForm((values.f as LogicValue).function), 'logic'));
+    expect((values.min as LogicValue).fields?.cover).toMatchObject({ kind: 'list' });
+    expect((values.can as LogicValue).fields?.short).toEqual({ kind: 'word', word: '$\\Sigma m(1, 3, 5, 6, 7)$' });
+    expect((values.pr as { items: LogicValue[] }).items.map((t) => (t.fields?.pattern as { word: string }).word).sort()).toEqual(['--1', '11-']);
+    expect((values.ess as { items: unknown[] }).items).toHaveLength(2);
+    expect(ex('mt')).toBe(latex(parse('c \\land \\lnot b \\land a'), 'logic'));
+    expect(ex('mx')).toBe(latex(parse('c \\lor \\lnot b \\lor a'), 'logic'));
+  });
+
+  it('works on expressions: multiplied out, negations in, cofactors, consensus, cost, mutants, its operator', () => {
+    expect(fn('out')).toBe(fn('e'));
+    expect(fn('neg')).toBe(fn('e'));
+    expect(ex('neg')).not.toContain('\\overline{c');
+    expect(fn('cof')).toBe('0101');
+    expect(ex('con')).toBe(latex(parse('b \\land a'), 'logic'));
+    expect(latex(((values.con as LogicValue).fields!.decoy as LogicValue).expr!, 'logic')).toBe(latex(parse('c \\land b \\land a'), 'logic'));
+    expect(values.cost).toMatchObject({ value: 4, fields: { sum: { word: '2 + 2' } } });
+    const mutants = (values.mut as { items: LogicValue[] }).items;
+    expect(mutants).toHaveLength(2);
+    for (const m of mutants) expect(m.function.values.join('')).not.toBe(f);
+    expect(values.op).toMatchObject({ kind: 'record', id: 'and' });
   });
 });

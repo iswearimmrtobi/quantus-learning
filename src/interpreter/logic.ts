@@ -15,10 +15,10 @@ import {
   v,
   type Expr,
 } from '@sdk/logic';
-import { covers, essentials, minimalCover, primes, randomFunction, rowsOf as patternRows, type Pattern } from '@sdk/logic';
+import { covers, essentials, maxterm, minimalCover, minterm, multipliedOut, negationsIn, primes, randomFunction, rowsOf as patternRows, termOf, variables, type Pattern } from '@sdk/logic';
 import type { Data } from '../format/lesson';
 import { looksLikeRange, parseRange, rangeValues } from '../format/ranges';
-import { chosen, Redraw, valueAt, type Drawn, type ValueForm } from './draw-values';
+import { chosen, Redraw, rowValue, valueAt, type Drawn, type ValueForm } from './draw-values';
 import { evaluate } from './expression';
 import { number, word, type Value } from './values';
 
@@ -33,12 +33,14 @@ export interface LogicValue {
   kind: 'logic';
   function: LogicFunction;
   expr?: Expr;
+  /** What else it has: a minimal form's `.cover`, a canonical form's `.short`, a term's `.pattern`. */
+  fields?: Record<string, Value>;
 }
 
 const isMap = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
 
 /** A function as a value. */
-export const logicValue = (f: LogicFunction, expr?: Expr): LogicValue => ({ kind: 'logic', function: f, ...(expr ? { expr } : {}) });
+export const logicValue = (f: LogicFunction, expr?: Expr, fields?: Record<string, Value>): LogicValue => ({ kind: 'logic', function: f, ...(expr ? { expr } : {}), ...(fields ? { fields } : {}) });
 
 /** The logic function a value holds. */
 export function functionIn(value: Value | undefined, what: string): LogicFunction {
@@ -250,6 +252,159 @@ export const LOGIC_FORMS: Record<string, ValueForm> = {
     const row = intOf(spec.row, drawn);
     const n = f.inputs.length;
     return { kind: 'list', items: f.inputs.map((_, k) => row ^ (1 << (n - 1 - k))).sort((p, q) => p - q).map((r) => number(r)) };
+  },
+};
+
+// ---------------------------------------------------------------------------------------------
+// Derived values
+
+/** The expression a value stands for: its own, else its function's minimal DNF. */
+function exprAt(field: unknown, drawn: Drawn): { expr: Expr; f: LogicFunction } {
+  const value = valueAt(drawn, String(field));
+  if (value?.kind !== 'logic') throw new Error(`${String(field)} is no logic value`);
+  return { expr: value.expr ?? minimalForm(value.function, 'dnf'), f: value.function };
+}
+
+/** A form as written: `dnf` or `knf`. */
+const dnfOrKnf = (x: unknown): 'dnf' | 'knf' => (x === 'knf' ? 'knf' : 'dnf');
+
+/** An expression as a value over `inputs`. */
+const exprValue = (expr: Expr, inputs: string[], fields?: Record<string, Value>) => logicValue(functionOf(expr, inputs), expr, fields);
+
+/** Terms as a list: each its expression, `.pattern` its pattern. */
+const termsValue = (patterns: Pattern[], inputs: string[], form: 'dnf' | 'knf'): Value => ({
+  kind: 'list',
+  items: patterns.map((p) => exprValue(termOf(p, inputs, form), inputs, { pattern: word(p) })),
+});
+
+/** The pattern of a product (or a sum, for a KNF) of literals over `inputs`. */
+export function patternOf(e: Expr, inputs: string[], form: 'dnf' | 'knf' = 'dnf'): Pattern {
+  const literals = e.op === (form === 'dnf' ? 'and' : 'or') ? (e as { of: Expr[] }).of : [e];
+  const pattern = inputs.map(() => '-');
+  for (const l of literals) {
+    const [name, positive] = l.op === 'var' ? [l.name, true] : l.op === 'not' && l.of.op === 'var' ? [l.of.name, false] : [undefined, false];
+    if (name === undefined) throw new Error(`${tex(e)} is no ${form === 'dnf' ? 'product' : 'sum'} of inputs`);
+    pattern[inputs.indexOf(name)] = positive === (form === 'dnf') ? '1' : '0';
+  }
+  return pattern.join('');
+}
+
+/** The gate inputs of an expression written out, gate by gate: `2 + 2 + 3`. */
+function costSum(e: Expr): string[] {
+  switch (e.op) {
+    case 'var':
+    case 'const':
+      return [];
+    case 'not':
+      return ['1', ...costSum(e.of)];
+    default:
+      return [...e.of.flatMap(costSum), String(e.of.length)];
+  }
+}
+
+/** The expressions one change away from `e`: an AND for an OR (or back), a literal negated. */
+function mutationsOf(e: Expr): Expr[] {
+  switch (e.op) {
+    case 'var':
+      return [not(e)];
+    case 'const':
+      return [{ op: 'const', value: !e.value }];
+    case 'not':
+      return e.of.op === 'var' ? [e.of] : mutationsOf(e.of).map((x) => not(x));
+    default: {
+      const swapped: Expr[] = e.op === 'and' ? [or(...e.of)] : e.op === 'or' ? [and(...e.of)] : [];
+      const inner = e.of.flatMap((x, k) => mutationsOf(x).map((m) => ({ ...e, of: e.of.map((y, j) => (j === k ? m : y)) }) as Expr));
+      return [...swapped, ...inner];
+    }
+  }
+}
+
+export const DERIVED_FORMS: Record<string, ValueForm> = {
+  minimal: (spec, drawn) => {
+    const f = functionAt(spec.minimal, drawn);
+    const form = dnfOrKnf(chosen(spec.form, drawn));
+    const cover = minimalCover(f, form);
+    return logicValue(f, minimalForm(f, form), { cover: termsValue(cover, f.inputs, form) });
+  },
+  canonical: (spec, drawn) => {
+    const f = functionAt(spec.canonical, drawn);
+    const form = dnfOrKnf(chosen(spec.form, drawn));
+    const rows = form === 'dnf' ? ones(f) : f.values.flatMap((bit, row) => (bit === '0' ? [row] : []));
+    const short = `${form === 'dnf' ? '\\Sigma m' : '\\Pi M'}(${rows.join(', ')})`;
+    return logicValue(f, form === 'dnf' ? canonicalDnf(f) : canonicalKnf(f), { short: word(`$${short}$`) });
+  },
+  primes: (spec, drawn) => {
+    const f = functionAt(spec.primes, drawn);
+    const form = dnfOrKnf(chosen(spec.form, drawn));
+    return termsValue(primes(f, form), f.inputs, form);
+  },
+  essentials: (spec, drawn) => {
+    const f = functionAt(spec.essentials, drawn);
+    const form = dnfOrKnf(chosen(spec.form, drawn));
+    return termsValue(essentials(f, form), f.inputs, form);
+  },
+  minterm: (spec, drawn) => {
+    const f = functionAt(spec.minterm, drawn);
+    return exprValue(minterm(f.inputs, intOf(spec.row, drawn)), f.inputs);
+  },
+  maxterm: (spec, drawn) => {
+    const f = functionAt(spec.maxterm, drawn);
+    return exprValue(maxterm(f.inputs, intOf(spec.row, drawn)), f.inputs);
+  },
+  'multiplied-out': (spec, drawn) => {
+    const { expr, f } = exprAt(spec['multiplied-out'], drawn);
+    return exprValue(multipliedOut(expr, dnfOrKnf(chosen(spec.form, drawn))), f.inputs);
+  },
+  'negations-in': (spec, drawn) => {
+    const { expr, f } = exprAt(spec['negations-in'], drawn);
+    return exprValue(negationsIn(expr), f.inputs);
+  },
+  'nand-only': (spec, drawn) => {
+    const f = functionAt(spec['nand-only'], drawn);
+    return logicValue(f, nandForm(minimalForm(f, 'dnf')));
+  },
+  'nor-only': (spec, drawn) => {
+    const f = functionAt(spec['nor-only'], drawn);
+    return logicValue(f, norForm(minimalForm(f, 'knf')));
+  },
+  cofactor: (spec, drawn) => {
+    const f = functionAt(spec.cofactor, drawn);
+    const g = cofactor(f, String(chosen(spec.input, drawn)), intOf(spec.value ?? 1, drawn) ? 1 : 0);
+    return logicValue(g, minimalForm(g, 'dnf'));
+  },
+  consensus: (spec, drawn) => {
+    const [p, q] = (chosen(spec.consensus, drawn) as unknown[]).map((x) => exprAt(x, drawn));
+    const inputs = p.f.inputs;
+    const [a, b] = [patternOf(p.expr, inputs), patternOf(q.expr, inputs)];
+    const c = consensus(a, b);
+    if (!c) throw new Redraw(`consensus: ${tex(p.expr)} and ${tex(q.expr)} have none`);
+    // The near miss: the opposite input kept as in the first.
+    const at = [...a].findIndex((x, k) => x !== '-' && b[k] !== '-' && x !== b[k]);
+    const decoy = [...c].map((x, k) => (k === at ? a[k] : x)).join('');
+    return exprValue(termOf(c, inputs), inputs, { decoy: exprValue(termOf(decoy, inputs), inputs) });
+  },
+  cost: (spec, drawn) => {
+    const { expr } = exprAt(spec.cost, drawn);
+    const n = gateCost(expr);
+    return number(n, { exact: String(n), fields: { sum: word(costSum(expr).join(' + ')) } });
+  },
+  mutants: (spec, drawn, name) => {
+    const { expr, f } = exprAt(spec.mutants, drawn);
+    const seen = new Set([f.values.join('')]);
+    const found: Expr[] = [];
+    for (const m of drawn.random.shuffle(mutationsOf(expr))) {
+      const key = functionOf(m, f.inputs).values.join('');
+      if (seen.has(key) || !variables(m).length) continue;
+      seen.add(key);
+      found.push(m);
+    }
+    const count = spec.count === undefined ? 2 : intOf(spec.count, drawn);
+    if (found.length < count) throw new Redraw(`${name}: ${found.length} of ${count} mutants`);
+    return { kind: 'list', items: found.slice(0, count).map((m) => exprValue(m, f.inputs)) };
+  },
+  table: (spec, drawn) => {
+    const { expr } = exprAt(spec.of, drawn);
+    return rowValue(drawn, String(chosen(spec.table, drawn)).replace(/^table\./, ''), expr.op === 'not' ? 'not' : expr.op);
   },
 };
 

@@ -23,6 +23,8 @@ export interface NumberValue {
   digits?: number;
   /** In an exam: the letter of the earlier part it is carried from; a text names it so, without its number. */
   from?: string;
+  /** What else a text reads of it (a cost's `.sum`). */
+  fields?: Record<string, Value>;
 }
 
 /** A word: a variant, a scenario's id, a picked word. */
@@ -99,7 +101,7 @@ export function fieldOf(value: Value | undefined, path: string[]): Value | undef
   let at = value;
   for (const step of path) {
     if (!at) return undefined;
-    if (at.kind === 'record' || at.kind === 'digits') at = at.fields?.[step];
+    if (at.kind === 'record' || at.kind === 'digits' || at.kind === 'logic' || at.kind === 'number') at = at.fields?.[step];
     else if (at.kind === 'list') {
       const items = at.items.map((item) => fieldOf(item, [step]));
       if (items.some((item) => !item)) return undefined;
