@@ -1,7 +1,49 @@
 # Texts
 
 Every text of a pack is in its locale files, one per language ([pack.md](pack.md)). Lessons,
-exams and the book name texts by key; a text names values and other texts by placeholder.
+exams and the book name texts by key; a text names values and other texts by placeholder. Texts
+are plain text with `$…$` for LaTeX: no HTML, no Markdown (the book's prose is Markdown,
+[book.md](book.md)).
+
+## Keys
+
+```yaml
+text: text.{variant}           # ohm.text.ui
+task: task.calculate.{asks}    # ohm.task.calculate.r
+title: common.part.given       # the pack's shared texts
+question: app.given.question   # the app's
+```
+
+- A key in a lesson is relative to the lesson: `hint.law` means `ohm.hint.law`; in an exam to
+  the exam; in a chapter's YAML to `book.<chapter>`.
+- `common.…` names the pack's shared texts, `app.…` the app's. Nothing else is looked up
+  elsewhere: a key is found where it says or not at all.
+- `{name}` inside a key writes a word value: the variant (`{variant}`), the scenario
+  (`{scenario}`), a variant field, a picked word, an item in a generated station (`{item}`).
+- Fields a station leaves out default to `<station>.<field>` ([lesson.md](lesson.md) § Stations).
+- The build fails on a key that exists in no language, and on `{name}` that isn't a word value.
+
+## Placeholders
+
+```yaml
+text:
+  ui: "{setting} {device.nom|capital} liegt an {u} und nimmt einen Strom von {i} auf."
+solution:
+  r: $\sym{r} = \frac{\val{u}}{\val{i}}$          # plain YAML: backslashes stay as they are
+```
+
+- **`{name}`** writes, looked up in this order:
+  1. a value of the sheet (formatted, below), a variant field, a scenario field;
+  2. a text of the drawn scenario (`{setting}` is `<lesson>.scenario.<id>.setting`);
+  3. in a generated station, `{item}` and `{index}`.
+- **`{name.form}`** writes a grammar form of a name; **`{name.field}`** a field of a value (a
+  table row's `{material.rho}`, an item's `{item.p}`).
+- **Filters** follow a `|` and may be chained (`{device.nom|capital}`): `capital` writes the first
+  letter in upper case; the others are below.
+- **Inside `$…$`** braces are LaTeX's, so placeholders are macros there: `\val{u}` writes a
+  value's LaTeX without the dollars, `\sym{u}` its symbol as the learner named it (as today's
+  `\sym`). Outside, `{u}` writes the value as math itself.
+- A literal `{` outside math is written `{{`.
 
 ## Grammar forms
 
