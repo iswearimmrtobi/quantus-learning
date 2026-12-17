@@ -8,8 +8,11 @@ WORKDIR /app
 COPY packs-server/package.json packs-server/package-lock.json ./
 RUN npm ci --omit=dev
 # What a pack is built with: the SDK and the Quantus helpers (and their texts, for the typecheck),
-# and the app's world code, which draws each pack's world map ahead (world.json).
+# and the app's world code, which draws each pack's world map ahead (world.json); for a pack of
+# the format 2, the pack build and the format's schemas.
 COPY scripts/build-packs.mjs scripts/world-code.mjs scripts/
+COPY src/format src/format
+COPY spec/schema spec/schema
 COPY sdk sdk
 COPY src/world src/world
 COPY src/worksheet/map.ts src/worksheet/

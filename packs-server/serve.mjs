@@ -1,5 +1,5 @@
 // Serves the built packs (PACKS_DIR, /srv/packs) on PORT (8080): /<subject>/manifest.json,
-// /<subject>/pack.js. The app's nginx proxies its /packs/ here. Always revalidated, so a rebuild
+// /<subject>/pack.js or pack.json. The app's nginx proxies its /packs/ here. Always revalidated, so a rebuild
 // shows on the next reload.
 import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';

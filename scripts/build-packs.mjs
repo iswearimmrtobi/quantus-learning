@@ -1,9 +1,11 @@
-// Builds every content pack (content/<subject>/) into <out>/<subject>/pack.js, one ES module with
-// the SDK and the Quantus helpers it uses bundled in, its world map drawn ahead (world.json) and its
-// manifest.json; then <out>/../config.json listing them, unless told not to.
+// Builds every content pack (content/<subject>/) into <out>/<subject>/ with its manifest.json, then
+// <out>/../config.json listing them, unless told not to. A pack of TypeScript (subject.ts) becomes
+// pack.js, one ES module with the SDK and the Quantus helpers it uses bundled in, and its world map
+// drawn ahead (world.json); a pack of the format 2 (pack.yaml, spec/) is checked and becomes
+// pack.json (src/format/), its warnings listed.
 //
 //   node scripts/build-packs.mjs [--content content] [--out dist/packs] [--no-config]
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -38,21 +40,113 @@ function worldBaker() {
   return baker;
 }
 
-/** The packs in `content`: its folders with a `subject.ts`. */
+let format = null;
+
+/** The pack build of the format 2 (src/format/build.ts), bundled once. */
+function formatBuild() {
+  format ??= (async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'format-'));
+    try {
+      const file = join(dir, 'build.mjs');
+      await build({
+        entryPoints: [join(root, 'src/format/build.ts')],
+        bundle: true,
+        format: 'esm',
+        platform: 'node',
+        outfile: file,
+        logLevel: 'warning',
+        // Its CommonJS dependencies (yaml) require Node's own modules.
+        banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
+      });
+      return await import(pathToFileURL(file).href);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  })();
+  return format;
+}
+
+/** The packs in `content`: its folders with a `subject.ts` or a `pack.yaml`. */
 export const packsIn = (content) =>
   readdirSync(content, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(content, entry.name, 'subject.ts')))
+    .filter((entry) => entry.isDirectory() && (existsSync(join(content, entry.name, 'subject.ts')) || existsSync(join(content, entry.name, 'pack.yaml'))))
     .map((entry) => entry.name)
     .sort();
 
+/** Whether the pack `id` of `content` is of the format 2 (a `pack.yaml`) rather than TypeScript. */
+export const isYamlPack = (content, id) => existsSync(join(content, id, 'pack.yaml')) && !existsSync(join(content, id, 'subject.ts'));
+
+/** The files of a pack folder by their path in it, as bytes; none of its dotfiles or node_modules. */
+function filesOf(dir) {
+  const files = {};
+  const walk = (at, prefix) => {
+    for (const name of readdirSync(at)) {
+      if (name.startsWith('.') || name === 'node_modules') continue;
+      const path = join(at, name);
+      if (statSync(path).isDirectory()) walk(path, `${prefix}${name}/`);
+      else files[`${prefix}${name}`] = new Uint8Array(readFileSync(path));
+    }
+  };
+  walk(dir, '');
+  return files;
+}
+
 /**
- * Builds the pack `id` of `content` into `<out>/<id>/` (pack.js and manifest.json) and returns its
- * manifest. Throws if the pack uses anything but sdk/, the Quantus helpers and its own files, or
- * does not export its subject.
+ * The topics each pack of the format 2 in `content` offers to links from other packs, by its id:
+ * what a pack's links into another are checked against. A pack that cannot be read offers none.
  */
-export async function buildPack(content, id, out) {
+export async function linkTargetsIn(content) {
+  const { readPack, linkTargets } = await formatBuild();
+  const targets = {};
+  for (const id of packsIn(content).filter((id) => isYamlPack(content, id))) {
+    const { read } = readPack(filesOf(join(content, id)), id);
+    if (read) targets[id] = linkTargets(read);
+  }
+  return targets;
+}
+
+/**
+ * Builds the pack `id` of the format 2 into `<out>/<id>/` (pack.json and manifest.json), its links
+ * into the packs of `others` checked; returns its manifest and warnings. Throws with every error.
+ */
+async function buildYamlPack(content, id, out, others) {
+  const { buildPack: buildFormat, formatIssue } = await formatBuild();
+  const result = buildFormat(filesOf(join(content, id)), id, others);
+  if (!result.pack) throw new Error(`${result.errors.length} error${result.errors.length === 1 ? '' : 's'}:\n  ${result.errors.map(formatIssue).join('\n  ')}`);
+  const dir = join(out, id);
+  mkdirSync(dir, { recursive: true });
+  const { pack } = result;
+  writeFileSync(join(dir, 'pack.json'), JSON.stringify(pack));
+  const manifest = {
+    subject: id,
+    title: Object.fromEntries(Object.entries(pack.locales).map(([language, texts]) => [language, texts.pack?.title])),
+    version: pack.pack.version,
+    format: pack.format,
+    pack: 'pack.json',
+    ...(pack.pack['debug-only'] ? { debugOnly: true } : {}),
+  };
+  writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  return { ...manifest, warnings: result.warnings.map(formatIssue) };
+}
+
+/**
+ * Builds the pack `id` of `content` into `<out>/<id>/` (pack.js or pack.json, and manifest.json)
+ * and returns its manifest, with the warnings of a pack of the format 2; `others` are the link
+ * targets of the packs built with it (`linkTargetsIn`). Throws if a TypeScript pack uses anything
+ * but sdk/, the Quantus helpers and its own files, or does not export its subject, and with the
+ * errors of a pack of the format 2.
+ */
+export async function buildPack(content, id, out, others) {
   const dir = join(out, id);
   rmSync(dir, { recursive: true, force: true });
+  if (isYamlPack(content, id)) {
+    try {
+      return await buildYamlPack(content, id, out, others);
+    } catch (error) {
+      rmSync(dir, { recursive: true, force: true });
+      throw error;
+    }
+  }
   mkdirSync(dir, { recursive: true });
   const file = join(dir, 'pack.js');
   try {
@@ -111,11 +205,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const out = option('--out', join(root, 'dist/packs'));
   const built = [];
   let failed = false;
+  const others = await linkTargetsIn(content);
   for (const id of packsIn(content)) {
     try {
-      const manifest = await buildPack(content, id, out);
+      const manifest = await buildPack(content, id, out, others);
       built.push(id);
       console.log(`packs/${id}: ${manifest.version}`);
+      for (const warning of manifest.warnings ?? []) console.warn(`packs/${id}: warning: ${warning}`);
     } catch (error) {
       failed = true;
       console.error(`packs/${id}: ${error.message}`);

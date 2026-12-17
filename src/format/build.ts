@@ -1,4 +1,7 @@
 import { IssueError, type Issue } from './issues';
+
+export { formatIssue } from './issues';
+export { linkTargets } from './links';
 import { scenariosOf, stationsOf, variantsOf, type Data } from './lesson';
 import { latexIssues } from './latex';
 import { linkIssues } from './links';

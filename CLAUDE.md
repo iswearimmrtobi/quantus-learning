@@ -15,7 +15,7 @@ npm install
 
 npm run dev          # builds the engine to WASM (npm run engine), then the Vite dev server
 npm run build        # engine + site + packs into dist/
-npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json, world.json) and dist/config.json
+npm run packs        # only the content packs -> dist/packs/<subject>/ (pack.js, manifest.json, world.json; pack.json for a pack.yaml) and dist/config.json
 npm run engine       # only the WASM engine -> src/engine/pkg/ (gitignored, needed before typecheck)
 npm run typecheck
 npm run licenses     # THIRD-PARTY-LICENSES.md (cargo-about); after changing dependencies or the submodule
@@ -60,6 +60,10 @@ docker compose up -d && docker compose exec packs rebuild                 # app 
   `valueStation` …), text helpers, `scenarios()`, seeded `Random`, E-series and battery values
   written exactly for Quantus, series/parallel networks laid out as a framed loop on the grid, and
   the data-format version.
+- `src/format/` is the pack build of the format 2 (`spec/`): restricted YAML, compact ranges, the
+  schema, locale, Markdown, KaTeX and link checks, and `pack.json`. Platform-neutral (it takes a
+  pack's files), so the app and the lesson editor reuse it; `scripts/build-packs.mjs` bundles it
+  for `npm run packs` and the packs server, which build a folder with a `pack.yaml` this way.
 - `content/<subject>/` is a content pack: `subject.ts` (its default export), one folder per task
   family with a `WorksheetGenerator` (`make(random, given)` drawing scenario, values and circuit
   from the URL's seed and the "Gegeben" variant) and its `*.test.ts` checking a sample of seeds

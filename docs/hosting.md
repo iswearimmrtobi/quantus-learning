@@ -93,8 +93,9 @@ Tags: `latest` and one per release (`2026-12-06.42`). To build the image from a 
 ## 4. The compose stack, with your own packs
 
 `compose.yaml` runs the app and a packs container. The packs container builds every pack in the
-mounted `./content/<subject>/` when it starts, typechecks and bundles it, and serves it; the app
-proxies `/packs/` to it. New lessons and subjects need no new image.
+mounted `./content/<subject>/` when it starts, typechecks and bundles it (a pack of the format 2,
+with a `pack.yaml`, it checks and builds to `pack.json`), and serves it; the app proxies `/packs/`
+to it. New lessons and subjects need no new image.
 
 ```sh
 git clone --recurse-submodules https://github.com/iswearimmrtobi/quantus-learning.git
@@ -114,7 +115,8 @@ docker compose exec packs rebuild electrical   # just this one
 and reload the page. A restart (`docker compose restart packs`) rebuilds every pack too. A new
 subject must also be added to `PACK_URLS` (then `docker compose up -d` to apply it).
 
-`rebuild` prints what went wrong for a pack that does not typecheck or bundle, and keeps serving
+`rebuild` prints what went wrong for a pack that does not typecheck or bundle, or for a pack of the
+format 2 every error with its file and line (and its warnings), and keeps serving
 the version built before, so a mistake never takes a subject offline. The packs container runs no
 tests: run `npm test` on your machine, or let CI do it in a pull request.
 

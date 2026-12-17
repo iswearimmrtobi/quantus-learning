@@ -1,7 +1,9 @@
 // Builds the mounted packs (CONTENT_DIR, /content/<subject>/) into the folder served (PACKS_DIR,
-// /srv/packs/<subject>/). Each pack is typechecked, then bundled into a fresh folder that takes
-// the served one's place only when both passed: a lesson with a mistake leaves its pack as it
-// was. Packs gone from the content are no longer served. The full tests run in CI, not here.
+// /srv/packs/<subject>/). A TypeScript pack is typechecked, then bundled; a pack of the format 2
+// (pack.yaml) is checked and built to pack.json, its links into the other mounted packs checked
+// too. Either goes into a fresh folder that takes the served one's place only when it passed: a
+// lesson with a mistake leaves its pack as it was. Packs gone from the content are no longer
+// served. The full tests run in CI, not here.
 //
 //   rebuild [subject…]     (inside the container: docker compose exec packs rebuild)
 import { execFileSync } from 'node:child_process';
@@ -9,7 +11,7 @@ import { existsSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPack, packsIn } from '../scripts/build-packs.mjs';
+import { buildPack, isYamlPack, linkTargetsIn, packsIn } from '../scripts/build-packs.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const content = resolve(process.env.CONTENT_DIR ?? '/content');
@@ -57,21 +59,23 @@ export async function rebuild(ids = []) {
   const fresh = mkdtempSync(join(tmpdir(), 'packs-'));
   let ok = true;
   try {
+    const others = await linkTargetsIn(content);
     for (const id of wanted) {
       if (!all.includes(id)) {
-        console.error(`packs/${id}: no pack ${join(content, id, 'subject.ts')}`);
+        console.error(`packs/${id}: no pack ${join(content, id, 'pack.yaml')} or ${join(content, id, 'subject.ts')}`);
         ok = false;
         continue;
       }
       try {
-        typecheck(id);
-        const manifest = await buildPack(content, id, fresh);
+        if (!isYamlPack(content, id)) typecheck(id);
+        const manifest = await buildPack(content, id, fresh, others);
         rmSync(join(served, id), { recursive: true, force: true });
         renameSync(join(fresh, id), join(served, id));
         console.log(`packs/${id}: ${manifest.version}`);
+        for (const warning of manifest.warnings ?? []) console.warn(`packs/${id}: warning: ${warning}`);
       } catch (error) {
         ok = false;
-        const kept = existsSync(join(served, id, 'pack.js')) ? ' (the version built before is still served)' : '';
+        const kept = existsSync(join(served, id, 'manifest.json')) ? ' (the version built before is still served)' : '';
         console.error(`packs/${id}${kept}: ${error.message}`);
       }
     }
