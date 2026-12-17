@@ -90,3 +90,43 @@ describe('scenarios that shape the task', () => {
     for (let k = 0; k < 20; k++) expect(draw('voltages', String(k)).scenario!.id).not.toBe('short');
   });
 });
+
+describe('picks', () => {
+  const LESSON = {
+    id: 'picks',
+    family: 'M9',
+    scenarios: { one: { voltages: [6, 9, 12, 24], shares: [0.1, 0.2, 0.35, 0.5], devices: [{ id: 'a', p: 1 }, { id: 'b', p: 2 }, { id: 'c', p: 3 }, { id: 'd', p: 4 }] } },
+    values: {
+      n: { draw: '2..4' },
+      side: { pick: ['top', 'bottom'] },
+      u1: { pick: 'scenario.voltages' },
+      u2: { pick: 'scenario.voltages', except: 'u1' },
+      heat: { chance: 0.4 },
+      some: { sample: 'scenario.devices', count: '2..3' },
+      order: { shuffle: ['u1', 'u2', 'n'] },
+      share: { first: 'scenario.shares', where: 'item > 0.3' },
+      big: { first: 'scenario.voltages', where: 'item > u1' },
+    },
+    parts: [],
+  };
+  it('draws whole numbers, coins, a pick other than another, flags, samples, shuffles and the first that fits', () => {
+    let heats = 0;
+    for (let k = 0; k < 60; k++) {
+      const { values } = drawValues(LESSON, 'picks', 'lessons/picks.yaml', 'default', new Random(String(k)));
+      const v = (name: string) => num(values[name]).value;
+      expect([2, 3, 4]).toContain(v('n'));
+      expect(['top', 'bottom']).toContain((values.side as { word: string }).word);
+      expect(v('u2')).not.toBe(v('u1'));
+      heats += v('heat');
+      const some = values.some as { items: { id: string }[] };
+      expect(some.items.length).toBeGreaterThanOrEqual(2);
+      expect(new Set(some.items.map((i) => i.id)).size).toBe(some.items.length);
+      expect((values.order as { items: { value: number }[] }).items.map((i) => i.value).sort()).toEqual([v('u1'), v('u2'), v('n')].sort());
+      expect(v('share')).toBe(0.35);
+      // u1 = 24 leaves nothing above it: drawn again.
+      expect(v('big')).toBeGreaterThan(v('u1'));
+    }
+    expect(heats).toBeGreaterThan(10);
+    expect(heats).toBeLessThan(40);
+  });
+});

@@ -138,12 +138,61 @@ function withOptions(value: Value, spec: Data): Value {
   return value;
 }
 
+/** Thrown where a value cannot be drawn from what is drawn above it: every value is drawn again. */
+export class Redraw extends Error {}
+
+/** Whether two values are the same: numbers by value, words by word, records by id. */
+const same = (a: Value, b: Value) =>
+  (a.kind === 'number' && b.kind === 'number' && a.value === b.value) || (a.kind === 'word' && b.kind === 'word' && a.word === b.word) || (a.kind === 'record' && b.kind === 'record' && a.id !== undefined && a.id === b.id);
+
+/** What `except` names: a value, a list of values, or an expression. */
+function exceptOf(field: unknown, drawn: Drawn): Value[] {
+  const list = Array.isArray(field) ? field : [field];
+  return list.flatMap((x) => {
+    const value = typeof x === 'string' && valueAt(drawn, x) ? valueAt(drawn, x)! : evaluate(x as string | number, drawn.values);
+    return value.kind === 'list' ? value.items : [value];
+  });
+}
+
+/** How many items `count` asks for: a number, a range (one drawn), an expression. */
+function countOf(field: unknown, drawn: Drawn, name: string): number {
+  const resolved = chosen(field, drawn);
+  if (typeof resolved === 'string' && looksLikeRange(resolved)) return drawn.random.pick(rangeValues(parseRange(resolved)));
+  const value = evaluate(resolved as string | number, drawn.values);
+  if (value.kind !== 'number') throw new Error(`${name}: count is no number`);
+  return value.value;
+}
+
 /** One form of value: what it gives, from its spec and what is drawn so far. */
 export type ValueForm = (spec: Data, drawn: Drawn, name: string) => Value;
 
 /** The forms of a value by their key (`pick`, `draw`, `is` …); the blocks of later steps add theirs. */
 export const VALUE_FORMS: Record<string, ValueForm> = {
-  pick: (spec, drawn, name) => drawn.random.pick(itemsOf(drawn, chosen(spec.pick, drawn), name)),
+  pick: (spec, drawn, name) => {
+    const items = itemsOf(drawn, chosen(spec.pick, drawn), name);
+    const except = spec.except === undefined ? [] : exceptOf(spec.except, drawn);
+    const left = items.filter((item) => !except.some((x) => same(x, item)));
+    if (!left.length) throw new Redraw(`${name}: nothing left to pick`);
+    return drawn.random.pick(left);
+  },
+  chance: (spec, drawn) => {
+    const p = evaluate(chosen(spec.chance, drawn) as string | number, drawn.values);
+    return number(p.kind === 'number' && drawn.random.chance(p.value) ? 1 : 0);
+  },
+  sample: (spec, drawn, name) => {
+    const items = itemsOf(drawn, chosen(spec.sample, drawn), name);
+    const count = countOf(spec.count, drawn, name);
+    if (count > items.length) throw new Error(`${name}: ${count} of ${items.length} items`);
+    return { kind: 'list', items: drawn.random.shuffle(items).slice(0, count) };
+  },
+  shuffle: (spec, drawn, name) => ({ kind: 'list', items: drawn.random.shuffle(itemsOf(drawn, chosen(spec.shuffle, drawn), name)) }),
+  first: (spec, drawn, name) => {
+    const items = itemsOf(drawn, chosen(spec.first, drawn), name);
+    const found = items.find((item, k) => holds(String(spec.where), { ...drawn.values, item, index: number(k + 1) }));
+    // Where none does, the values are drawn again.
+    if (!found) throw new Redraw(`${name}: no item where ${String(spec.where)}`);
+    return found;
+  },
   draw: (spec, drawn, name) => drawn.random.pick(itemsOf(drawn, chosen(spec.draw, drawn), name)),
   is: (spec, drawn) => evaluate(chosen(spec.is, drawn) as string | number, drawn.values),
 };
@@ -281,6 +330,10 @@ export function drawValues(lesson: Data, id: string, file: string, variant: stri
     try {
       for (const [name, spec] of specs) drawn.values[name] = bound.values?.[name] ? boundValue(bound.values[name], spec, drawn) : drawValue(spec, drawn, name);
     } catch (error) {
+      if (error instanceof Redraw) {
+        failed = error.message;
+        continue;
+      }
       throw new DrawError(where, error instanceof Error ? error.message : String(error));
     }
     const notNice = niceOf(drawn).filter(([name, digits]) => !bound.values?.[name] && !niceValue(drawn.values[name], digits));
