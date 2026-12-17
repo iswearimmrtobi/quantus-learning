@@ -563,6 +563,8 @@
     "order.up": "Nach oben",
     "order.down": "Nach unten",
     "explore.caption": "Die Schaltung mit dem Wert des Schiebereglers und ihren Werten; das Bauteil, das er einstellt, ist markiert.",
+    "app.list.and": "und",
+    "app.list.or": "oder",
     "packs.problem.title": "Ein Fach konnte nicht geladen werden",
     "packs.problem.config": "Die Liste der Fächer ließ sich nicht lesen: {detail}",
     "packs.problem.manifest": "{url}: Sein Manifest ließ sich nicht lesen ({detail}).",

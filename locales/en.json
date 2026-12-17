@@ -563,6 +563,8 @@
     "order.up": "Move up",
     "order.down": "Move down",
     "explore.caption": "The circuit with the slider’s value, and its values; the part it sets is marked.",
+    "app.list.and": "and",
+    "app.list.or": "or",
     "packs.problem.title": "A subject could not be loaded",
     "packs.problem.config": "The list of subjects could not be read: {detail}",
     "packs.problem.manifest": "{url}: its manifest could not be read ({detail}).",
