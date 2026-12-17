@@ -583,6 +583,7 @@
     "explore.caption": "Die Schaltung mit dem Wert des Schiebereglers und ihren Werten; das Bauteil, das er einstellt, ist markiert.",
     "app.list.and": "und",
     "app.list.or": "oder",
+    "app.exam.carried": "{symbol} aus {part})",
     "app.intro": "Löse die Aufgabe selbst und prüfe jeden Schritt hier. Hilfe gibt es in Stufen: erst ein Denkanstoß, dann ein Hinweis, dann der Ansatz.",
     "app.caption": "Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht.",
     "app.caption.table": "Die Wahrheitstabelle der Funktion.",

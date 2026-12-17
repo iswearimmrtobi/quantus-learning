@@ -43,11 +43,11 @@ function taskText(scope: TextScope, data: Data, drawn: Drawn): Localized {
 const counts = (station: Station) => station.check.type !== 'own';
 
 /** The names Given and Asked give quantities, by key. */
-const namedKeys = (stations: Station[]) =>
+export const namedKeys = (stations: Station[]) =>
   new Set(stations.flatMap(({ check }) => (check.type === 'assign' ? check.symbols.map((s) => s.id) : check.type === 'asked' ? check.quantities.map((q) => q.id) : [])));
 
 /** Every text of a sheet with `\sym{key}` of a value no station names written as the value's symbol; workings and checks keep theirs. */
-function withSymbols<T>(node: T, symbols: Record<string, string>, named: Set<string>): T {
+export function withSymbols<T>(node: T, symbols: Record<string, string>, named: Set<string>): T {
   const fix = (x: unknown, key?: string): unknown => {
     if (typeof x === 'string') return x.replace(/\\sym\{(\w+)\}/g, (whole, k: string) => (!named.has(k) && symbols[k] ? `{${symbols[k]}}` : whole));
     if (Array.isArray(x)) return x.map((item) => fix(item));
@@ -84,7 +84,7 @@ function logicFigure(drawn: Drawn, scope: TextScope): LogicFigure | undefined {
 }
 
 /** The symbols of the sheet's values by the key `\sym{…}` names them with. */
-const symbolsOf = (drawn: Drawn): Record<string, string> =>
+export const symbolsOf = (drawn: Drawn): Record<string, string> =>
   Object.fromEntries(Object.entries(drawn.values).flatMap(([name, value]) => (value.kind === 'number' && value.symbol ? [[name, value.symbol]] : [])));
 
 /** Draws the lesson `id` for the seed's `random` in `variant`: its worksheet. */

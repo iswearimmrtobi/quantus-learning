@@ -583,6 +583,7 @@
     "explore.caption": "The circuit with the slider’s value, and its values; the part it sets is marked.",
     "app.list.and": "and",
     "app.list.or": "or",
+    "app.exam.carried": "{symbol} from {part})",
     "app.intro": "Work it out yourself and check every step here. Help comes in stages: a thought prompt, then a hint, then the approach.",
     "app.caption": "Tap the label of a frame to see what it stands for.",
     "app.caption.table": "The truth table of the function.",

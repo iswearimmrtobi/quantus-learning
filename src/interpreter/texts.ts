@@ -42,7 +42,10 @@ export function resolveKey(scope: TextScope, key: string): string {
     if (value?.kind === 'number') return String(value.value);
     throw new Error(`the key ${key}: {${name}} is no word value`);
   });
-  return filled.startsWith('common.') || filled.startsWith('app.') ? filled : `${scope.namespace}.${filled}`;
+  if (filled.startsWith('common.') || filled.startsWith('app.')) return filled;
+  // `scenario.source`: a text of the drawn scenario, wherever its texts are (an exam's part has its own).
+  if (filled.startsWith('scenario.') && scope.scenario) return `${scope.scenario}.${filled.slice('scenario.'.length)}`;
+  return `${scope.namespace}.${filled}`;
 }
 
 /** The text at an absolute key in a language: the app's for `app.…`, else the pack's with its fallback. */
@@ -301,6 +304,7 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
 function one(scope: TextScope, value: Value, language: string, form?: string): string {
   switch (value.kind) {
     case 'number':
+      if (value.from) return (appText('app.exam.carried', language) ?? '{symbol} ({part})').replace('{symbol}', `$${value.symbol ?? ''}$`).replace('{part}', value.from);
       return `$${valueTex(value, language)}$`;
     case 'word':
       return value.word;

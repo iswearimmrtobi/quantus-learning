@@ -1,5 +1,6 @@
 import type { Drawing } from './lesson';
 import './forms';
+import { drawExam } from './exam';
 import { drawLesson } from './sheet';
 
 /**
@@ -8,7 +9,5 @@ import { drawLesson } from './sheet';
  */
 export const DRAWING: Drawing = {
   lesson: drawLesson,
-  exam: (_pack, id) => {
-    throw new Error(`exams/${id}.yaml: this app cannot draw exams of the format 2 yet`);
-  },
+  exam: drawExam,
 };

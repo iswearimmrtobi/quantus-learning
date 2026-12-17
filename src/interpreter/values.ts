@@ -20,6 +20,8 @@ export interface NumberValue {
   symbol?: string;
   /** Significant digits it was rounded to, and is shown with. */
   digits?: number;
+  /** In an exam: the letter of the earlier part it is carried from; a text names it so, without its number. */
+  from?: string;
 }
 
 /** A word: a variant, a scenario's id, a picked word. */

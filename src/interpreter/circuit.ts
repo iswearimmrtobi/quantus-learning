@@ -8,7 +8,7 @@ import { evaluate } from './expression';
 import { engineTex } from './format';
 import { FIELD_UNITS, framesOf, layOut, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
 import type { Locales } from './locales';
-import { scenarioKey, scopeOf } from './scope';
+import { scopeOf } from './scope';
 import { textFor, textOf } from './texts';
 import type { NumberValue } from './values';
 
@@ -75,8 +75,7 @@ const ARTICLES = /^(the|a|an|der|die|das|den|dem|ein|eine|einen) /i;
  */
 export function labelOf(key: string, drawn: Drawn, locales: Locales): Localized {
   const scope = scopeOf(drawn, locales);
-  const resolved = scenarioKey(drawn, key);
-  const text = textOf(scope, `${resolved}.plain`) ?? textFor(scope, resolved);
+  const text = textOf(scope, `${key}.plain`) ?? textFor(scope, key);
   return Object.fromEntries(Object.entries(text).map(([language, t]) => [language, t.replace(ARTICLES, '').replace(/^\p{L}/u, (c) => c.toUpperCase())])) as Localized;
 }
 

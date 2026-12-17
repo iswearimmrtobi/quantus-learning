@@ -43,6 +43,14 @@ export interface Drawn {
   random: Random;
   /** The pack's tables by id, the lesson's own among them. */
   tables: Record<string, Data>;
+  /** Where the drawn scenario's texts are, if not under the lesson (an exam's part: `motorhome.scenario.b`). */
+  scenarioTexts?: string;
+}
+
+/** Values an exam binds instead of drawing them (spec/exam.md § `with`, `carry`): lesson values and scenario fields. */
+export interface Bound {
+  values?: Record<string, Value>;
+  scenario?: Record<string, unknown>;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -149,6 +157,17 @@ export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
   return withOptions(VALUE_FORMS[form](resolved, drawn, name), resolved);
 }
 
+/** Bound scenario fields as data: a number value as its number. */
+const withNumbers = (fields: Record<string, unknown> | undefined): Data =>
+  Object.fromEntries(Object.entries(fields ?? {}).map(([k, v]) => [k, v && typeof v === 'object' && (v as Value).kind === 'number' ? (v as NumberValue).value : v]));
+
+/** A value bound by an exam, with the lesson value's unit and symbol where it has none of its own. */
+function boundValue(value: Value, spec: unknown, drawn: Drawn): Value {
+  const own = chosen(spec, drawn, true);
+  if (value.kind !== 'number' || !isMap(own)) return value;
+  return { ...value, ...(value.unit === undefined && typeof own.unit === 'string' ? { unit: own.unit } : {}), ...(typeof own.symbol === 'string' ? { symbol: own.symbol } : {}) };
+}
+
 /** The values of a lesson in order, a scenario's own in place of the lesson's of the same name, its others first. */
 function valueSpecs(lesson: Data, scenario?: Data): [string, unknown][] {
   const own = isMap(lesson.values) ? Object.entries(lesson.values) : [];
@@ -206,13 +225,13 @@ const niceValue = (value: Value | undefined, digits: number): boolean =>
  * The scenario for `variant` and the values of a sheet: drawn again until `nice` and `require`
  * hold. Throws a `DrawError` after `MAX_TRIES` draws, or where a value cannot be drawn.
  */
-export function drawValues(lesson: Data, id: string, file: string, variant: string, random: Random, tables: Record<string, Data> = {}): Drawn {
+export function drawValues(lesson: Data, id: string, file: string, variant: string, random: Random, tables: Record<string, Data> = {}, bound: Bound = {}, scenarioTexts?: string): Drawn {
   const variants = variantsOf(lesson);
   if (!(variant in variants)) throw new DrawError({ file, variant }, `no variant ${variant}`);
   const scenarios = scenariosFor(lesson, variant);
   if (Object.keys(scenariosOf(lesson)).length && !scenarios.length) throw new DrawError({ file, variant }, 'no scenario is drawn in this variant');
   const [scenarioId, scenarioData] = scenarios.length ? random.pick(scenarios) : [undefined, undefined];
-  const scenario = scenarioId !== undefined ? { id: scenarioId, data: scenarioData ?? {} } : undefined;
+  const scenario = scenarioId !== undefined ? { id: scenarioId, data: { ...(scenarioData ?? {}), ...withNumbers(bound.scenario) } } : undefined;
   const where = { file, variant, ...(scenario ? { scenario: scenario.id } : {}) };
 
   const fixed: Record<string, Value> = { variant: word(variant) };
@@ -224,13 +243,13 @@ export function drawValues(lesson: Data, id: string, file: string, variant: stri
   const specs = valueSpecs(lesson, scenario?.data);
   let failed = '';
   for (let attempt = 0; attempt < MAX_TRIES; attempt++) {
-    const drawn: Drawn = { lesson, id, file, variant, scenario, values: { ...fixed }, random, tables: allTables };
+    const drawn: Drawn = { lesson, id, file, variant, scenario, values: { ...fixed }, random, tables: allTables, ...(scenarioTexts ? { scenarioTexts } : {}) };
     try {
-      for (const [name, spec] of specs) drawn.values[name] = drawValue(spec, drawn, name);
+      for (const [name, spec] of specs) drawn.values[name] = bound.values?.[name] ? boundValue(bound.values[name], spec, drawn) : drawValue(spec, drawn, name);
     } catch (error) {
       throw new DrawError(where, error instanceof Error ? error.message : String(error));
     }
-    const notNice = niceOf(drawn).filter(([name, digits]) => !niceValue(drawn.values[name], digits));
+    const notNice = niceOf(drawn).filter(([name, digits]) => !bound.values?.[name] && !niceValue(drawn.values[name], digits));
     if (notNice.length) {
       failed = `not nice: ${notNice.map(([name]) => name).join(', ')}`;
       continue;

@@ -238,7 +238,7 @@ const KINDS: Record<string, KindBuilder> = {
         if (spec.only === 'first') list = list.slice(0, 1);
         for (const { item, k } of list)
           items.push({ name: `${name}_${k + 1}`, value: { ...(item as NumberValue), symbol: (item.kind === 'number' && item.symbol) || (value.symbol ?? name).replace(/#/g, String(k + 1)) } });
-      } else items.push({ name, value });
+      } else if (value.kind !== 'number' || !value.from) items.push({ name, value });
     }
     const symbols: Named[] = items.map(({ name, value }) => ({ id: symKey(name), symbol: (value.kind === 'number' && value.symbol) || name }));
     const decoys = Array.isArray(fields.decoys) ? (fields.decoys as string[]).map((symbol) => ({ id: symbol.toLowerCase(), symbol })) : givenDecoys(drawn, new Set(symbols.map((s) => s.symbol[0])));
