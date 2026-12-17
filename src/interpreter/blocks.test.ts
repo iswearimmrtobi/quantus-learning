@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { api } from '@quantus/api';
+import { toKirchhoffRequest } from '@quantus/circuit/model';
+import { Random } from '@sdk/random';
+import type { Station } from '@sdk/model';
+import { faultFits } from '../kinds/circuit/solve';
+import { withRightModels } from '../worksheet/answers';
+import { loadEngineNow } from '../test/engine';
+import { sheetChecks } from '../test/family-tests';
+import type { Data } from '../format/lesson';
+import { drawValues } from './draw-values';
+import './forms';
+import type { Locales } from './locales';
+import { sheetOf } from './sheet';
+
+loadEngineNow();
+
+const H = ['h', 'h', 'h'];
+
+const BATTERY: Data = {
+  id: 'battery',
+  family: 'B6',
+  tables: { fuses: { units: { value: 'A' }, rows: { f05: { value: 0.5 }, f063: { value: 0.63 }, f08: { value: 0.8 }, f1: { value: 1 }, f125: { value: 1.25 }, f16: { value: 1.6 }, f2: { value: 2 }, f25: { value: 2.5 }, f315: { value: 3.15 }, f4: { value: 4 } } } },
+  values: {
+    u0: { is: 12, unit: 'V', symbol: 'U_0' },
+    ri: { is: 0.5, unit: 'Ω', symbol: 'R_i' },
+    r: { draw: '4..10', unit: 'Ω', symbol: 'R' },
+    r2: { is: 10, unit: 'Ω', symbol: 'R_2' },
+    i: { is: 'u0 * r2 / (ri * (r + r2) + r * r2)', unit: 'A', symbol: 'I' },
+    broken: { pick: ['R', 'R2'] },
+  },
+  pictures: { opened: { open: ['R', 'R2'] } },
+  circuit: {
+    loop: [
+      { id: 'Uq', kind: 'voltageSource', u: 'u0' },
+      { id: 'Ri', kind: 'resistor', r: 'ri' },
+      { parallel: [{ id: 'R', kind: 'resistor', r: 'r' }, { id: 'R2', kind: 'resistor', r: 'r2' }] },
+    ],
+    frames: [{ id: 'battery', parts: ['Uq', 'Ri'], box: true, terminals: ['A', 'B'] }],
+  },
+  text: 'text',
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { given: ['u0', 'ri', 'r', 'r2'] },
+        { asked: ['i'] },
+        { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], hints: H } },
+        { fault: { id: 'fault', part: 'broken', readings: ['Uq.current', 'R2.voltage'], hints: H } },
+        { build: { id: 'build', remove: ['R2'], palette: ['resistor', 'wire'], requirements: [{ part: 'R', quantity: 'current', min: 0.5, max: 5 }], hints: H, instead: { choice: { options: [{ id: 'closed', right: true, picture: 'circuit' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
+        { component: { id: 'fuse', catalogue: [{ when: 'u0 > 100', table: 'nothing' }, { table: 'fuses' }], need: 'i', hints: H } },
+        { explore: { id: 'explore', of: 'i', part: 'R', slider: { part: 'R', field: 'r', range: '1..20', symbol: 'R' }, at: 'r', formula: 'u0 * r2 / (ri * (r + r2) + r * r2)', hints: H } },
+      ],
+    },
+  ],
+};
+
+const THEVENIN: Data = {
+  id: 'thevenin',
+  family: 'B20',
+  values: { u: { draw: '6..12', unit: 'V', symbol: 'U' }, r1: { is: 100, unit: 'Ω', symbol: 'R_1' }, r2: { is: 220, unit: 'Ω', symbol: 'R_2' }, rl: { is: 47, unit: 'Ω', symbol: 'R_L' } },
+  circuit: { thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 'u' }], above: [{ id: 'R1', kind: 'resistor', r: 'r1' }], middle: { id: 'R2', kind: 'resistor', r: 'r2' }, load: { id: 'RL', kind: 'resistor', r: 'rl' } } },
+  text: 'text',
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { given: ['u', 'r1', 'r2', 'rl'] },
+        { asked: [] },
+        { 'equivalent-source': { id: 'u0', quantity: 'voltage', between: ['A', 'B'], hints: H } },
+        { 'equivalent-source': { id: 'ri', quantity: 'resistance', hints: H } },
+        { 'equivalent-source': { id: 'ik', quantity: 'current', hints: H } },
+      ],
+    },
+  ],
+};
+
+const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
+const EN = {
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
+};
+// The checks read both languages: the same texts in each.
+const LOCALES: Locales = { languages: ['en', 'de'], fallback: 'en', files: { en: EN, de: EN } };
+
+const sheet = (lesson: Data, seed: string) => sheetOf(drawValues(lesson, lesson.id as string, `lessons/${lesson.id}.yaml`, 'default', new Random(seed), (lesson.tables ?? {}) as Record<string, Data>), LOCALES, lesson);
+const station = (stations: Station[], id: string) => stations.find((s) => s.id === id)!;
+
+describe('station blocks', () => {
+  const stations = sheet(BATTERY, '1').parts[0].stations;
+
+  it('makes the models of a box frame by swaps, one right', () => {
+    const check = station(stations, 'model').check;
+    if (check.type !== 'model') throw new Error();
+    expect(check.options.map((o) => o.id).sort()).toEqual(['current', 'ideal', 'real']);
+    const ideal = check.options.find((o) => o.id === 'ideal')!;
+    expect(ideal.elements.filter((e) => e.id !== 'W1').map((e) => e.kind).sort()).toEqual(['voltageSource', 'wire']);
+    expect(check.options.find((o) => o.id === 'current')!.elements.some((e) => e.kind === 'currentSource')).toBe(true);
+    expect(check.options.filter((o) => o.right).map((o) => o.id)).toEqual(['real']);
+  });
+
+  it('reads the meters with the part broken, so that the fault fits', async () => {
+    const s = sheet(BATTERY, '1');
+    const check = station(s.parts[0].stations, 'fault').check;
+    if (check.type !== 'fault') throw new Error();
+    expect(check.readings.map((r) => `${r.part}.${r.quantity}`)).toEqual(['Uq.current', 'R2.voltage']);
+    expect(await faultFits(check.part, check.readings, withRightModels(s))).toBe(true);
+  });
+
+  it('gives the build its start without the parts removed and wires, and requirements its example meets', async () => {
+    const check = station(stations, 'build').check;
+    if (check.type !== 'build') throw new Error();
+    expect(check.start.map((e) => e.id).sort()).toEqual(['R', 'Ri', 'Uq']);
+    expect(check.requirements[0]).toMatchObject({ part: 'R', quantity: 'current', min: '0.5A', max: '5A' });
+    const solved = await api.solveKirchhoff(toKirchhoffRequest(check.example));
+    expect(solved.error).toBeFalsy();
+  });
+
+  it('offers the ratings of the catalogue that holds around the least that does', () => {
+    const check = station(stations, 'fuse').check;
+    if (check.type !== 'component') throw new Error();
+    expect(check.options.length).toBe(5);
+    expect(check.best).toBe('smallest');
+    const right = check.options.filter((o) => o.value >= check.min!).sort((p, q) => p.value - q.value)[0];
+    expect(right.value).toBeGreaterThanOrEqual(check.min!);
+    expect(check.why.low.en).toBeTruthy();
+  });
+
+  it('explores a slider with the plot of the quantity over it, asked at a value', async () => {
+    const s = station(stations, 'explore');
+    expect(s.kind).toBe('A19');
+    expect(s.slider).toMatchObject({ part: 'R', field: 'r', min: 1, max: 20, step: 1 });
+    expect(s.plot!.y.max).toBeGreaterThanOrEqual(120 / 15.5);
+    // The plot is the current through R: at R = 10 Ω, 12 V · 10 Ω / (0.5 Ω · 20 Ω + 100 Ω²).
+    const at = await api.evaluate(s.plot!.latex.replace(/x/g, '10'));
+    expect(Number(at.value)).toBeCloseTo(120 / 110, 6);
+    expect(s.check).toMatchObject({ type: 'value', tolerance: 0.04 });
+  });
+
+  it('finds the equivalent source between the load’s terminals', () => {
+    const stations = sheet(THEVENIN, '1').parts[0].stations;
+    const [u0, ri, ik] = ['u0', 'ri', 'ik'].map((id) => station(stations, id));
+    for (const s of [u0, ri, ik]) {
+      expect(s.check).toMatchObject({ type: 'value', network: expect.arrayContaining(['R1', 'R2', 'U']) });
+      expect((s.check as { network: string[] }).network).not.toContain('RL');
+    }
+    expect(u0.check).toMatchObject({ source: 'voltage' });
+    expect(ri.title.en).toContain('R_i');
+  });
+});
+
+describe('battery sheets', () => {
+  for (const seed of ['1', '2', '3']) describe(`?seed=${seed}`, () => sheetChecks(sheet(BATTERY, seed)));
+});
+
+describe('thevenin sheets', () => {
+  for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(THEVENIN, seed)));
+});

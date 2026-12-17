@@ -188,7 +188,7 @@ release.
   - [x] Parts and frames: current, flipped and rated parts; open frames, box frames, named
         terminals
   - [x] Circuits for pictures (opened, shorted, swapped, rearranged); the delta of a bridge
-  - [ ] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,
+  - [x] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,
         explore, build with its fallback choice, component from a catalogue, order, fault,
         arrows with given arrows, the equivalent source
   - [ ] Station blocks for maths: probe, rearrange, the equation template

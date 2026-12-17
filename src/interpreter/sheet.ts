@@ -1,6 +1,6 @@
 import { Random } from '@sdk/random';
 import type { Level, Moment, Place, Spotlight } from '@sdk/subject';
-import type { LogicFigure, Part, Station, Worksheet } from '@sdk/model';
+import type { CircuitFigure, LogicFigure, Part, Station, Worksheet } from '@sdk/model';
 import { latex } from '@sdk/logic';
 import type { Localized } from '@sdk/text';
 import type { PackJson } from '../format/build';
@@ -13,6 +13,7 @@ import { holds } from './expression';
 import { lessonLocales } from './lesson';
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
+import './blocks';
 import { buildStation, type StationContext } from './stations';
 import { hasKey, listOf, perLanguage, textFor, type TextScope } from './texts';
 
@@ -171,6 +172,21 @@ function withIntroduction(sheet: Worksheet, data: Data, scope: TextScope): Works
   };
 }
 
+/**
+ * The figure with the frame of each model station (A1) a placeholder: closed, its parts and wires
+ * taken out, to be filled by the model chosen (the right one brings them back).
+ */
+function withPlaceholders(figure: CircuitFigure, stations: Station[]): CircuitFigure {
+  const frames = new Set(stations.flatMap((s) => [s, ...(s.instead ? [s.instead] : [])]).flatMap((s) => (s.check.type === 'model' ? [s.check.frame] : [])));
+  if (!frames.size) return figure;
+  const inside = new Set(figure.frames.filter((f) => frames.has(f.id)).flatMap((f) => f.members));
+  return {
+    ...figure,
+    circuit: figure.circuit.filter((e) => !inside.has(e.id)),
+    frames: figure.frames.map((f) => (frames.has(f.id) ? { ...f, members: [], closed: true } : f)),
+  };
+}
+
 /** The worksheet of what has been drawn. */
 export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const scope = scopeOf(drawn, locales);
@@ -210,13 +226,14 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const twice = ids.find((sid, k) => ids.indexOf(sid) !== k);
   if (twice) throw new Error(`two stations ${twice} on one sheet`);
 
+  const shown = figure ? withPlaceholders(figure, stations) : undefined;
   const sheet: Worksheet = {
     id: drawn.id,
     family: data.family as string,
     title: localized(locales, `${drawn.id}.title`) ?? { en: drawn.id },
     intro: introOf(scope, data),
     scenario: taskText(scope, data, drawn),
-    ...(figure ? { figure } : {}),
+    ...(shown ? { figure: shown } : {}),
     ...(logic ? { logic } : {}),
     parts,
     further,

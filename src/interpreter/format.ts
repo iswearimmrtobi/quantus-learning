@@ -23,7 +23,7 @@ const PREFIXES: [number, string][] = [
 export const significant = (x: number, digits: number) => (x === 0 ? 0 : Number(x.toPrecision(digits)));
 
 /** A plain number as text, without an exponent for the sizes a sheet has. */
-function plainString(x: number): string {
+export function plainString(x: number): string {
   if (Number.isInteger(x) && Math.abs(x) < 1e21) return x.toFixed(0);
   const text = String(x);
   if (!/e/.test(text)) return text;

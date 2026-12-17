@@ -53,9 +53,11 @@ interface KindResult {
   /** Without a solution key: the solution derived (a value's formula worked out). */
   derived?: Localized;
   hints?: Hint[];
+  /** More of the station: an explorer's slider and plot, the devices a kind is offered on. */
+  more?: Partial<Station>;
 }
 
-type KindBuilder = (fields: Data, ctx: StationContext, id: string) => KindResult;
+export type KindBuilder = (fields: Data, ctx: StationContext, id: string) => KindResult;
 
 // ---------------------------------------------------------------------------------------------
 // Values and quantities
@@ -72,7 +74,7 @@ export function quantityOfUnit(unit: string | undefined): Quantity | undefined {
 }
 
 /** The letter of a quantity. */
-const LETTER: Record<Quantity, string> = { voltage: 'U', current: 'I', resistance: 'R', power: 'P' };
+export const LETTER: Record<Quantity, string> = { voltage: 'U', current: 'I', resistance: 'R', power: 'P' };
 
 /** The value a field names: a word value holding a value's name (`of: asks`) stands for that value. */
 export function valueName(name: unknown, drawn: Drawn): string {
@@ -224,7 +226,7 @@ function givenDecoys(drawn: Drawn, taken: Set<string>): Named[] {
 /** Whether a unit is money. */
 const isMoney = (unit: string | undefined) => !!unit && (unit === '€' || unit === 'ct' || unit.startsWith('€/'));
 
-const KINDS: Record<string, KindBuilder> = {
+export const KINDS: Record<string, KindBuilder> = {
   given: (fields, { drawn, scope }) => {
     const entries = namesIn(fields.values, drawn);
     const items: { name: string; value: Value }[] = [];
@@ -522,7 +524,7 @@ const NUMBER_KINDS: Record<string, KindBuilder> = {
 Object.assign(KINDS, LOGIC_KINDS, NUMBER_KINDS);
 
 /** SI factors of the units A9 converts (the lesson writes s in km, the engine takes m). */
-const SI: Record<string, number> = { km: 1000, mm: 0.001, cm: 0.01, h: 3600, min: 60, kWh: 3.6e6, Wh: 3600, MJ: 1e6, kJ: 1000, g: 0.001, 'km/h': 1 / 3.6, mA: 0.001, kΩ: 1000, MΩ: 1e6, mV: 0.001, kV: 1000, kW: 1000, mW: 0.001, '%': 0.01 };
+export const SI: Record<string, number> = { km: 1000, mm: 0.001, cm: 0.01, h: 3600, min: 60, kWh: 3.6e6, Wh: 3600, MJ: 1e6, kJ: 1000, g: 0.001, 'km/h': 1 / 3.6, mA: 0.001, kΩ: 1000, MΩ: 1e6, mV: 0.001, kV: 1000, kW: 1000, mW: 0.001, '%': 0.01 };
 
 /** A value in SI units, as A9's `values` take it. */
 function siOf(value: NumberValue): string {
@@ -531,7 +533,7 @@ function siOf(value: NumberValue): string {
 }
 
 /** The station kinds this app builds. */
-export const BUILT_KINDS = Object.keys(KINDS);
+export const builtKinds = () => Object.keys(KINDS);
 
 // ---------------------------------------------------------------------------------------------
 // A station
@@ -605,6 +607,7 @@ export function buildStation(ref: Pick<StationRef, 'kind' | 'fields' | 'id'>, ct
     ...(made.working ? { working: made.working } : {}),
     ...(cards.length ? { cards } : {}),
     ...(Array.isArray(fields.after) ? { after: fields.after as string[] } : {}),
+    ...(made.more ?? {}),
     ...(Array.isArray(fields.devices) ? { devices: fields.devices as Device[] } : {}),
     ...(Array.isArray(fields.levels) ? { levels: fields.levels as Level[] } : {}),
     ...(instead ? { instead } : {}),

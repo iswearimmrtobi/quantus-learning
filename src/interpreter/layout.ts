@@ -129,7 +129,9 @@ export function normalised(spec: Data): Data {
     const above = listOf(t.above);
     const branches = sources.map((source, k) => [...(above[k] ? [above[k]] : []), source]);
     const [first, ...others] = branches;
-    return { ...spec, thevenin: undefined, branches: [first, ...(t.middle ? [listOf(t.middle)] : []), ...others, listOf(t.load)] };
+    // The load between A and B: in a frame of its own, A at the top, unless it has one.
+    const load = listOf(t.load).map((entry, _, all) => (all.length === 1 && isPart(entry) && entry.frame === undefined ? { ...entry, frame: 'load', terminals: ['A', 'B'] } : entry));
+    return { ...spec, thevenin: undefined, branches: [first, ...(t.middle ? [listOf(t.middle)] : []), ...others, load] };
   }
   return spec;
 }
