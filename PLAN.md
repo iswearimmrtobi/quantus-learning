@@ -156,7 +156,7 @@ release.
         kinds, blocks or formats; on `dev` both formats side by side
   - [x] The world map of a YAML pack drawn ahead by the build (`world.json`), as for TypeScript
         packs
-  - [ ] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
+  - [x] Texts: placeholders, values formatted per language, grammar forms, `|list`, `|capital`;
         the shared texts of `common.ts` in the app's locales
   - [ ] Values: `pick`, `draw`, E-series, `is:`, `digits`; variants and scenarios; `nice` redraws
         capped at 1000 tries, then an error card, which the generic test (`src/test/packs.test.ts`)

@@ -45,6 +45,10 @@ describe('the texts of a sheet', () => {
       '$47\\,\\mathrm{\\Omega}$, $47\\,\\mathrm{\\Omega}$ and $4{,}7\\,\\mathrm{k\\Omega}$ und $P_1 = P_2 = 47\\,\\mathrm{\\Omega}$ and $P_3 = 4.7\\,\\mathrm{k\\Omega}$'.replace('4{,}7', '4.7'),
     );
   });
+  it('take the shared texts of Given, Asked and Own from the app', () => {
+    expect(textOf(scope, 'app.given.title')).toEqual({ en: 'What is given?', de: 'Was ist gegeben?' });
+    expect(textOf(scope, 'app.own.hint.3')?.de).toBe('An jedem Widerstand verbindet das ohmsche Gesetz die drei.');
+  });
   it('reads scenario data as values', () => {
     expect(fromData({ id: 'kettle', p: 2000, flag: true })).toEqual({ kind: 'record', id: 'kettle', fields: { p: number(2000), flag: number(1) } });
   });
