@@ -314,3 +314,120 @@ function checkExam(exam: PackFile, read: ReadPack, errors: Issue[]) {
     }
   });
 }
+
+/** The pack format this app reads and the build writes. */
+export const FORMAT = 2;
+
+/**
+ * A built pack, `pack.json`: the files of the pack as data, checked, in one document. The app
+ * fetches it, checks it against the same schemas again and interprets it; it holds no code.
+ */
+export interface PackJson {
+  format: typeof FORMAT;
+  /** pack.yaml. */
+  pack: Data;
+  /** What it uses that an app must know: its station kinds and its book's blocks, sorted. */
+  uses: { kinds: string[]; blocks: string[] };
+  locales: Record<string, Data>;
+  tables: Record<string, Data>;
+  einfuehrung: Record<string, Data>;
+  lessons: Record<string, Data>;
+  exams: Record<string, Data>;
+  book?: {
+    chapters: string[];
+    symbols?: Data;
+    /** Each chapter's YAML and its Markdown by language. */
+    chapter: Record<string, { topics: Data; markdown: Record<string, string> }>;
+    /** Its images by path (`images/circuit.svg`), as data URLs. */
+    images: Record<string, string>;
+  };
+}
+
+/** The kinds of a chapter's blocks: each block is one of them, with `card` and a quick check's fields besides. */
+const BLOCK_KINDS = ['formula', 'derivation', 'symbols', 'table', 'plot', 'bode', 'phasor', 'geometry', 'circuit', 'logic', 'diagram', 'image', 'quick'];
+
+const base64 = (bytes: Uint8Array) => {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+const bytesOf = (content: string | Uint8Array) => (typeof content === 'string' ? new TextEncoder().encode(content) : content);
+
+/** An image of the book as a data URL, or why it is none: PNG by its signature, SVG by its root element. */
+function imageUrl(path: string, content: string | Uint8Array): string | Error {
+  const bytes = bytesOf(content);
+  if (path.endsWith('.png')) {
+    const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return png.every((b, i) => bytes[i] === b) ? `data:image/png;base64,${base64(bytes)}` : new Error('not a PNG image');
+  }
+  if (path.endsWith('.svg')) return /<svg[\s>]/.test(new TextDecoder().decode(bytes)) ? `data:image/svg+xml;base64,${base64(bytes)}` : new Error('not an SVG image');
+  return new Error('an image is SVG or PNG');
+}
+
+export interface PackBuild extends BuildResult {
+  /** The built pack: only where there are no errors. */
+  pack?: PackJson;
+}
+
+/**
+ * Builds the pack in `files` (see `readPack`): `pack.json` where nothing fails, with the errors
+ * and warnings of design/platform-v2.md § Build checks either way.
+ */
+export function buildPack(files: PackFiles, id?: string, others?: Record<string, string[]>): PackBuild {
+  const result: PackBuild = readPack(files, id, others);
+  const { read, errors, warnings } = result;
+  if (!read) return result;
+
+  const kinds = new Set<string>();
+  for (const lesson of [...Object.values(read.einfuehrung), ...Object.values(read.lessons)]) for (const station of stationsOf(lesson.data)) kinds.add(station.kind);
+  const blocks = new Set<string>();
+  const images: Record<string, string> = {};
+  if (read.book) {
+    const shown = new Set<string>();
+    for (const chapter of Object.values(read.book.chapters))
+      for (const [topic, body] of Object.entries((chapter.data.topics ?? {}) as Record<string, Data>))
+        for (const [block, fields] of Object.entries((body?.blocks ?? {}) as Record<string, Data>)) {
+          const kind = Object.keys(fields ?? {}).find((k) => BLOCK_KINDS.includes(k));
+          if (kind) blocks.add(kind);
+          const image = kind === 'image' ? ((fields.image as Data).file as string) : undefined;
+          if (!image) continue;
+          shown.add(image);
+          const content = read.book.images[image.slice('images/'.length)];
+          const line = chapter.lineOf(['topics', topic, 'blocks', block, 'image', 'file']);
+          if (content === undefined) errors.push({ file: chapter.file, line, message: `the image book/${image} is missing` });
+          else {
+            const url = imageUrl(image, content);
+            if (url instanceof Error) errors.push({ file: `book/${image}`, message: url.message });
+            else images[image] = url;
+          }
+        }
+    for (const text of Object.values(read.book.texts)) for (const language of Object.values(text)) language.inline.forEach((kind) => blocks.add(kind));
+    for (const image of Object.keys(read.book.images)) if (!shown.has(`images/${image}`)) warnings.push({ file: `book/images/${image}`, message: 'no image block shows it' });
+  }
+  if (errors.length) return result;
+
+  const data = (files: Record<string, PackFile>) => Object.fromEntries(Object.entries(files).map(([key, file]) => [key, file.data]));
+  result.pack = {
+    format: FORMAT,
+    pack: read.pack.data,
+    uses: { kinds: [...kinds].sort(), blocks: [...blocks].sort() },
+    locales: data(read.locales),
+    tables: data(read.tables),
+    einfuehrung: data(read.einfuehrung),
+    lessons: data(read.lessons),
+    exams: data(read.exams),
+    ...(read.book
+      ? {
+          book: {
+            chapters: (read.book.file.data.chapters ?? []) as string[],
+            ...(read.book.symbols ? { symbols: read.book.symbols.data } : {}),
+            chapter: Object.fromEntries(
+              Object.entries(read.book.chapters).map(([id, file]) => [id, { topics: (file.data.topics ?? {}) as Data, markdown: read.book!.markdown[id] ?? {} }]),
+            ),
+            images,
+          },
+        }
+      : {}),
+  };
+  return result;
+}

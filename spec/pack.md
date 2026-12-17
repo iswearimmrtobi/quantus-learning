@@ -101,3 +101,50 @@ caption, the default titles, questions and hints of Given, Asked and Own, and it
   where the pack's is not among them. The app shows it in its fallback where the learner's
   language is not one of them.
 - Extra keys, used by nothing, are warnings.
+
+## The built pack: `pack.json`
+
+The pack build (`src/format/`, run by `npm run packs` and the packs server) reads a pack folder,
+checks it, and writes one `pack.json` next to its `manifest.json`. It holds no code: the files of
+the pack as data, as the YAML reads.
+
+```json
+{
+  "format": 2,
+  "pack": { "id": "electrical", "format": 2, "version": "2.0.0", … },
+  "uses": { "kinds": ["given", "asked", "value", …], "blocks": ["formula", "plot", "pitfall", …] },
+  "locales": { "de": { … }, "en": { … } },
+  "tables": { "materials": { … } },
+  "einfuehrung": { "intro-marking": { … } },
+  "lessons": { "ohm": { … } },
+  "exams": { "motorhome": { … } },
+  "book": {
+    "chapters": ["basic-circuit"],
+    "symbols": { "U": { "unit": "V" }, … },
+    "chapter": { "basic-circuit": { "topics": { … }, "markdown": { "de": "# Grundstromkreis …", "en": "…" } } },
+    "images": { "images/lamp.svg": "data:image/svg+xml;base64,…" }
+  }
+}
+```
+
+- `uses` names the station kinds (and station blocks) of its lessons and the block kinds of its
+  book, the inline ones included: an app that lacks one refuses the pack, naming it.
+- Each part is valid against its schema of [schema/](schema/), which the app checks again.
+- Ranges, keys and Markdown stay as written; the app reads them with the same code.
+
+The build fails, and writes nothing, on an error; it lists warnings and builds:
+
+| Error | Warning |
+|---|---|
+| YAML beyond the restricted form; a file against its schema; an unknown kind or block; `format` other than 2 | a text missing in a language but the fallback (listed per language) |
+| a file not listed in `pack.yaml`, or listed without its file; an id other than its file's name | a text used by nothing |
+| a range that is none (bounds out of order, a step that does not divide the span) | a lesson that links no topic |
+| a family twice, or `builds-on` and `milestones` naming none of the pack | a link into a pack not built with this one (not checked) |
+| `after`, a spotlight or an exam part naming a station, variant, value or part that isn't there | a locale file of no language of the pack; a file of no kind of the format |
+| a key missing in the fallback language; `{name}` in a key that is no word value; a placeholder naming nothing; a grammar form missing in the fallback | an image no block shows |
+| the book's Markdown (raw HTML, images, footnotes, headings, topics out of order, a block not placed once) | |
+| LaTeX that KaTeX does not render | |
+| a link, topic id, alias or section that leads nowhere, or an id given twice | |
+| an image missing, or not the SVG or PNG it says | |
+
+The generic test over every lesson (M21.6) adds its seeds that don't solve.
