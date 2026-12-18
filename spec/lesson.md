@@ -754,6 +754,7 @@ equation, A9, have only what `working:` gives):
 
 So that a lesson doesn't write it:
 - the Lösungsweg of a value station and its solution text, from `formula` and the values
+- the Lösungsweg of an equation checked against `expected`: that equation, after what `working:` brings
 - station titles from the quantity ("Widerstand $R$") where the locales have none
 - Given's decoy symbols (U, I, R, P where the values are of those) and its lines per level
 - the shuffled options of choice and tendency stations, from the seed

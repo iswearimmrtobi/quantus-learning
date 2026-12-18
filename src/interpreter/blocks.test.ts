@@ -85,6 +85,7 @@ const THEVENIN: Data = {
         { 'equivalent-source': { id: 'ik', quantity: 'current', hints: H } },
         { 'equivalent-source': { id: 'formula', quantity: 'voltage', of: 'u0', formula: 'u * r2 / (r1 + r2)', hints: ['h', 'h', 'formula'] } },
         { 'equivalent-source': { id: 'share', quantity: 'voltage', change: { 'R1.r': 'r1 * 2' }, of: 'u0', formula: 'u * r2 / (2 * r1 + r2)', hints: H } },
+        { equation: { id: 'law', expected: ['U_{0} = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}'], hints: H } },
       ],
     },
   ],
@@ -93,7 +94,7 @@ const THEVENIN: Data = {
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
   battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['further-tendency', 'without', 'drawn', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
-  thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' }, formula: { question: 'The open-circuit voltage, by its formula?' }, share: { question: 'With R1 twice as large?' } },
+  thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' }, formula: { question: 'The open-circuit voltage, by its formula?' }, share: { question: 'With R1 twice as large?' }, law: { title: 'The law', question: 'The formula for U_0?' } },
 };
 // The checks read both languages: the same texts in each.
 const LOCALES: Locales = { languages: ['en', 'de'], fallback: 'en', files: { en: EN, de: EN } };
@@ -238,6 +239,11 @@ describe('station blocks', () => {
   it('changes the circuit first where an equivalent source says so', () => {
     const s = station(sheet(THEVENIN, '1').parts[0].stations, 'share');
     expect(s.check).toMatchObject({ source: 'voltage', changes: [{ part: 'R1' }] });
+  });
+
+  it('works out an equation checked against a formula by writing that formula', () => {
+    const s = station(sheet(THEVENIN, '1').parts[0].stations, 'law');
+    expect(s.working).toEqual([{ line: 'U_{0} = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}' }]);
   });
 });
 

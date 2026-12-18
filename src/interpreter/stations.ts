@@ -429,6 +429,8 @@ export const KINDS: Record<string, KindBuilder> = {
         values,
         ...(typeof fields['solved-for'] === 'string' ? { solvedFor: fields['solved-for'] } : {}),
       },
+      // Checked against a formula: that formula is its working, as written (B12's U_0).
+      ...(expected.length && !Array.isArray(fields.rules) ? { working: [{ line: expected[0] }] } : {}),
     };
   },
   table: (fields, { elements }) => {
