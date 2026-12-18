@@ -2773,11 +2773,7 @@
                   "minItems": 1
                 }
               },
-              "unevaluatedProperties": false,
-              "required": [
-                "rows",
-                "quantities"
-              ]
+              "unevaluatedProperties": false
             },
             "reduce": {
               "type": "object",
