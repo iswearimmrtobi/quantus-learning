@@ -171,18 +171,26 @@ function workingOf(of: string, formula: string, drawn: Drawn, unit?: string): Wo
   const tree = parseFormula(rightSide(formula));
   const values: Record<string, string> = {};
   const names: Record<string, string> = { [symKey(of)]: symbolOf(of, drawn) };
+  // Quantus knows no currency: with money in it, every value goes in as a plain number, the result in its own unit.
+  const unitOf = (name: string) => {
+    const value = valueAt(drawn, name);
+    return value?.kind === 'number' ? value.unit : value?.kind === 'list' ? value.unit : undefined;
+  };
+  const plain = [of, ...formulaNames(tree)].some((name) => isMoney(unitOf(name)));
+  const put = (value: Value) => (value.kind !== 'number' ? '' : plain ? (value.exact ?? String(value.value)) : engineOf(value));
   for (const name of formulaNames(tree)) {
     const value = valueAt(drawn, name);
     if (!value) continue;
-    if (value.kind === 'number') values[symKey(name)] = engineOf(value);
+    if (value.kind === 'number') values[symKey(name)] = put(value);
     else if (value.kind === 'list')
       value.items.forEach((item, k) => {
-        values[`${symKey(name)}_${k + 1}`] = engineOf(item);
+        values[`${symKey(name)}_${k + 1}`] = put(item);
         names[`${symKey(name)}_${k + 1}`] = (item.kind === 'number' && item.symbol) || (value.symbol ?? name).replace(/#/g, String(k + 1));
       });
     names[symKey(name)] = symbolOf(name, drawn);
   }
-  return { quantity: symKey(of), formula: symbolic(formula, drawn), ...(Object.keys(values).length ? { values } : {}), names, ...(unit ? { unit } : {}) };
+  const own = unit ?? (plain ? (isMoney(unitOf(of)) ? '€' : unitOf(of)) : undefined);
+  return { quantity: symKey(of), formula: symbolic(formula, drawn), ...(Object.keys(values).length ? { values } : {}), names, ...(own ? { unit: own } : {}) };
 }
 
 /** The solution a value station derives: its formula with the values put in. */
@@ -527,7 +535,7 @@ Object.assign(KINDS, LOGIC_KINDS, NUMBER_KINDS);
 export const SI: Record<string, number> = { km: 1000, mm: 0.001, cm: 0.01, h: 3600, min: 60, kWh: 3.6e6, Wh: 3600, MJ: 1e6, kJ: 1000, g: 0.001, 'km/h': 1 / 3.6, mA: 0.001, kΩ: 1000, MΩ: 1e6, mV: 0.001, kV: 1000, kW: 1000, mW: 0.001, '%': 0.01 };
 
 /** A value in SI units, as A9's `values` take it. */
-function siOf(value: NumberValue): string {
+export function siOf(value: NumberValue): string {
   const factor = (value.unit ? SI[value.unit] : undefined) ?? 1;
   return String(Number((value.value * factor).toPrecision(15)));
 }

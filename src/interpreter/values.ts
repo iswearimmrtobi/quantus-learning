@@ -51,6 +51,8 @@ export interface RecordValue {
   id?: string;
   fields: Record<string, Value>;
   names?: string;
+  /** An equation template (M1): its sides and unknown; texts write it in symbols or in numbers. */
+  equation?: { left: string; right: string; unknown: string };
 }
 
 export type Value = NumberValue | WordValue | ListValue | RecordValue | LogicValue | DigitsValue;

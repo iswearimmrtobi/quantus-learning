@@ -4,7 +4,7 @@
  * `formula`. Each name is written by the caller (as `\sym{…}` or as its value).
  */
 
-type Node =
+export type Node =
   | { op: 'number'; text: string }
   | { op: 'name'; name: string }
   | { op: 'word'; word: string }

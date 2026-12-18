@@ -14,6 +14,7 @@ import { lessonLocales } from './lesson';
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import './blocks';
+import { setUpParts } from './maths';
 import { buildStation, type StationContext } from './stations';
 import { hasKey, listOf, perLanguage, textFor, type TextScope } from './texts';
 
@@ -194,7 +195,12 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const logic = logicFigure(drawn, scope);
   const ctx: StationContext = { drawn, locales, scope, elements: figure?.circuit ?? [] };
   const refs = stationsOf(data).filter((ref) => !ref.instead);
-  const build = (ref: StationRef): Station[] => (ref.fields.each !== undefined ? generated(ref, ctx) : (buildStation(ref, ctx) ?? []) as Station[]);
+  const build = (ref: StationRef): Station[] => {
+    if (ref.fields.each !== undefined) return generated(ref, ctx);
+    // A set-up is two stations: the equation chosen on levels 1–2, typed on 3–4.
+    if (ref.kind === 'set-up') return setUpParts(ref.fields, ref.id).flatMap((part) => (buildStation({ ...ref, ...part }, ctx) ?? []) as Station[]);
+    return (buildStation(ref, ctx) ?? []) as Station[];
+  };
 
   const parts: Part[] = [];
   const before: Station[] = [];

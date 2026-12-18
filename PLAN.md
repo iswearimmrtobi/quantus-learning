@@ -191,7 +191,7 @@ release.
   - [x] Station blocks: choice (right by expression, sampled decoys, pictures), model with swaps,
         explore, build with its fallback choice, component from a catalogue, order, fault,
         arrows with given arrows, the equivalent source
-  - [ ] Station blocks for maths: probe, rearrange, the equation template
+  - [x] Station blocks for maths: probe, rearrange, the equation template
   - [ ] Station blocks for logic: kv-neighbours, row setting, implicant, consensus, minterm,
         operator and law choices, gates with mutant decoys
   - [ ] Workings chained across stations; the derived ones (network reduction, division steps,

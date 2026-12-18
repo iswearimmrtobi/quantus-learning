@@ -1,4 +1,5 @@
 import { digitsTex, rwx } from './bits';
+import { equationTex } from './equations';
 import type { Language, Localized } from '@sdk/text';
 import english from '../../locales/en.json';
 import german from '../../locales/de.json';
@@ -289,6 +290,7 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
     if (filter === 'rwx') return `\`${rwx(value.digits)}\``;
     return `$${digitsTex(value, Number(filter.split(':')[1] ?? 4))}$`;
   }
+  if (value.kind === 'record' && value.equation && (filter === 'numbers' || filter === 'symbols')) return one(scope, value, language, filter);
   switch (filter) {
     case 'count':
       return value.kind === 'list' ? String(value.items.length) : '1';
@@ -314,6 +316,7 @@ function one(scope: TextScope, value: Value, language: string, form?: string): s
     case 'word':
       return value.word;
     case 'record': {
+      if (value.equation) return `$${equationTex(value.equation, (name) => scope.lookup(name), language, form === 'numbers' ? 'numbers' : 'symbols')}$`;
       if (!value.names) return value.id ?? '';
       const node = inLanguage(scope, walk(textNode(scope, value.names), form ? [form] : []), language);
       return plain(node) ?? value.id ?? '';
