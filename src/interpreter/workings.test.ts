@@ -41,6 +41,7 @@ const NETWORK: Data = {
         { value: { id: 'p3', part: 'R3', quantity: 'power', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'power', of: 'p', formula: 'u * i', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'energy', of: 'w', formula: 'p * t', working: ['power'], hints: H } },
+        { table: { id: 'table', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'seen', of: 'rt', between: 'U', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'broken', of: 'rb', between: 'U', change: { R3: 'remove' }, working: { reduce: 'circuit' }, hints: H } },
         { number: { id: 'binary', value: 'n', format: { base: 2 }, working: { division: 'n', base: 2 }, hints: H } },
@@ -126,6 +127,7 @@ const EN = {
     energy: { question: 'The energy?' },
     binary: { title: 'Binary', question: 'In binary?' },
     seen: { question: 'What does the supply see?' },
+    table: { title: 'Table', question: 'Each resistor?' },
     broken: { question: 'And with R3 broken?' },
   },
   fed: { title: 'Fed', text: '{i0} into {r1}, {r2} and {r3}.', part: 'Part', h: 'Hint', supply: { question: 'The voltage?' }, p3: { title: 'P3', question: 'The power of R3?' } },
@@ -151,6 +153,10 @@ describe('workings', () => {
   it('ends at the resistance between the source’s terminals, and leaves a broken part out', () => {
     expect(station(stations, 'seen').working!.map((s) => s.quantity)).toEqual(['R_R2_R3', 'R_R1_R2_R3']);
     expect(station(stations, 'broken').working!.map((s) => s.quantity)).toEqual(['R_R1_R2']);
+  });
+
+  it('tables every resistor of the circuit where no rows are written, by its symbol', () => {
+    expect(station(stations, 'table').check).toMatchObject({ type: 'table', rows: [{ part: 'R1', symbol: 'R_{1}' }, { part: 'R2', symbol: 'R_{2}' }, { part: 'R3', symbol: 'R_{3}' }] });
   });
 
   it('goes down from the current of a current source', () => {

@@ -347,7 +347,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | `junctions`, `loops`, `balance` | A3, A4, A13 | – | – |
 | `signs` | A8 | `rule` (`junction`, `loop`), `index` | – |
 | `equation` | A9 | `rules`, `expected` (LaTeX), `definitions`, `solved-for` | `values`: every value with a symbol, in SI units from its unit |
-| `table` | A12 | `rows` (parts), `quantities` | the symbols |
+| `table` | A12 | `rows` (parts; default every resistor of the circuit), `quantities` (default voltage, current, power) | the symbols, $R_1$ … |
 | `reduce` | A16 | `source` | – |
 | `fault` | A17 | `part` (an expression or a pick), `readings: [U.current, R2.voltage]` | the readings, by solving the circuit with the part broken |
 | `build` | A15 | `remove`, `palette`, `requirements`; `circuit`: a picture to build into in place of the lesson's circuit | its start (the circuit less `remove`), its example |

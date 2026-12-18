@@ -425,8 +425,10 @@ export const KINDS: Record<string, KindBuilder> = {
       },
     };
   },
-  table: (fields) => {
-    const rows = ((fields.rows ?? []) as string[]).map((part) => ({ part, symbol: part }));
+  table: (fields, { elements }) => {
+    // Every resistor of the circuit where no rows are written; each by its symbol, R_{1}.
+    const parts = Array.isArray(fields.rows) ? (fields.rows as string[]) : elements.filter((e) => e.kind === 'resistor').map((e) => e.id).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const rows = parts.map((part) => ({ part, symbol: partSymbol(part, 'resistance') }));
     return { kind: 'A12', check: { type: 'table', rows, quantities: (fields.quantities ?? ['voltage', 'current', 'power']) as Quantity[] } };
   },
   reduce: (fields) => ({ kind: 'A16', check: { type: 'reduce', source: String(fields.source) } }),
