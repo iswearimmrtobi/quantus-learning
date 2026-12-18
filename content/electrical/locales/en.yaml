@@ -1673,3 +1673,179 @@ mixed:
     test-load:
       setting: "To test a power supply, load resistors are joined in series and in parallel into one test load."
       resistors: "The resistors: {rs|equations}."
+
+kirchhoff-rules:
+  title: "Kirchhoff's rules"
+  summary: "Two sources on one load: junction and loop rules."
+  variants:
+    sources: Both sources and the load
+    terminal: "One source, the load and its voltage"
+  text:
+    sources: "{setting} {source1.nom|capital} has {u1|equation} and an internal resistance {r1|equation}, {source2.nom} {u2|equation} and {r2|equation}; {load.nom} is {r3|equation}."
+    terminal: "{setting} {source1.nom|capital} has {u1|equation} and an internal resistance {r1|equation}, {source2.nom} an internal resistance {r2|equation}, {load.nom} {r3|equation}. A voltmeter across {load.acc} shows {u_ab|equation}."
+  part:
+    a: "Junctions, loops and arrows"
+    b: The rules
+    c: Calculation
+    d: Table and power balance
+  task:
+    a: "Mark the junctions and the loops, and draw the reference arrows."
+    b: Set up the junction and loop rules.
+    c:
+      sources: Calculate the current through the load and through the second source.
+      terminal: Calculate the source voltage of the second source and the current of the first.
+    d: "Give U, I and P of each resistor, and draw up the power balance."
+  junctions:
+    title: Mark the junctions
+    question: "Mark every junction of the circuit (Knoten) with the tool “Junction” above the figure: click it; a second click takes the mark away."
+    caption: Click the points where three or more lines meet.
+    hint:
+      1: "Where does a current split up, or come together?"
+      2: A junction joins at least three branches. A bend in a wire is none.
+      3: "Follow the top and the bottom wire: where does each branch join them?"
+    solution: The two junctions are where the middle branch meets the top and the bottom wire.
+  loops:
+    title: Draw the loops
+    question: "With the tool “Loop” above the figure, draw a circle in a mesh the way the loop turns; a click in the mesh takes it away. Draw as many independent loops as the circuit needs."
+    caption: Draw a circle in a mesh for its loop.
+    hint:
+      1: How many loop rules do you need besides the junction rules?
+      2: "Branches − junctions + 1: here three branches and two junctions."
+      3: The two windows of the drawing are independent; the outer loop follows from them.
+    solution: "One loop in each of the two meshes, turning either way."
+  arrows:
+    title: Reference arrows
+    question:
+      drawn: "The current arrows are drawn in directions chosen at random. With the tool “Voltage U”, drag along each part to give it a voltage arrow in the consumer system (Verbraucherzählpfeilsystem), and from one terminal of the frame around the load to the other for $U_{\\mathrm{AB}}$. Drawn again the other way, an arrow turns; a click takes it away."
+      all: "Give every branch a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem), and draw $U_{\\mathrm{AB}}$ from one terminal of the frame around the load to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away."
+    caption: Drag along the parts to draw arrows.
+    hint:
+      1: Does the direction of a current arrow have to be the real one?
+      2: "No: any direction will do, the sign of the result shows the real one. One branch, one current: its arrows must agree."
+      3: "Consumer system: at a resistor the voltage arrow points with the current arrow, at a source against it."
+    solution: "At each resistor the voltage arrow points with its current arrow, at each source against it."
+  junction-signs:
+    title: Signs in the junction rule
+    question: "The junction rule at the top junction, in your current arrows: a current flowing in counts $+$, one flowing out $-$. Set the signs."
+    hint:
+      1: "Look at the top junction: which of your arrows point towards it?"
+      2: "An arrow in a branch says which way its current is counted, all along the branch."
+      3: "Into the junction: $+$; out of it: $-$; the sum is zero."
+    solution: "In your arrows the rule reads:"
+  loop-signs:
+    title: Signs in a loop rule
+    question: "The loop rule of your first loop $M_1$, in your voltage arrows: a voltage whose arrow points along the loop counts $+$, one against it $-$. Set the signs."
+    hint:
+      1: Go round the loop in the direction of its arrow. Which voltage arrows do you meet head on?
+      2: "Along the loop: $+$; against it: $-$."
+      3: Start anywhere; the sum around the whole loop is zero.
+    solution: "In your arrows the rule reads:"
+  loop-equation:
+    title: Write a loop rule
+    question: "Write the loop rule of your other loop, or of the outer one, as an equation. Put Ohm’s law in where you like: $R_1 I_1$ for $U_{R1}$."
+    placeholder: "U_{{q2}} = R_2 I_2 + R_3 I_3"
+    hint:
+      1: Pick a loop and a direction to go round it; start at any part.
+      2: "A voltage whose arrow points along the loop counts $+$, against it $-$; all together give zero."
+      3: "At a resistor, $U = R I$ with the current of its branch; the sign follows your arrows."
+    solution: "One loop rule in your arrows:"
+  load-current:
+    title: Current through the load
+    question: "What current flows through {load.acc} $R_3$?"
+    hint:
+      1: "Three unknown currents: how many equations do you need?"
+      2: One junction rule and two loop rules; put Ohm’s law into the loop rules.
+      3: "Or with the voltage across the load: $\\frac{U_{q1} - U}{R_1} + \\frac{U_{q2} - U}{R_2} = \\frac{U}{R_3}$."
+  source-current:
+    second:
+      title: "Current of the second source"
+      question: "What current flows through {source2.nom}?"
+      hint:
+        1: You know the voltage across the load now.
+        2: The loop through the second source and the load gives the voltage across $R_2$.
+        3: "$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$"
+    first:
+      title: "Current of the first source"
+      question: "What current flows through {source1.nom}?"
+      hint:
+        1: What voltage is across $R_1$?
+        2: "The loop through the first source and the load: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$."
+        3: "$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$"
+  source-voltage:
+    title: "Source voltage $U_{q2}$"
+    question: "What source voltage does {source2.nom} have?"
+    hint:
+      1: "With $U_{\\mathrm{AB}}$ known, what do you know of each branch?"
+      2: "The load current is $\\frac{U_{\\mathrm{AB}}}{R_3}$, the first source’s from its own loop."
+      3: "$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$, $I_2 = I_3 - I_1$, $U_{q2} = U_{\\mathrm{AB}} + R_2 I_2$"
+  table:
+    title: Fill in the table
+    question: "Give voltage, current and power of each resistor, as magnitudes."
+    hint:
+      1: You know every current now. What follows at each resistor?
+      2: "Ohm’s law gives the voltage, $P = U I$ the power."
+      3: "$U = R I$, $P = U I = R I^2$"
+    solution: "Resistor by resistor:"
+  balance:
+    title: Power balance
+    question: "Show that the power the sources deliver equals the power absorbed. A source being charged counts either as delivering negative power, or among what absorbs power."
+    hint:
+      1: "Where does power come from, and where does it go?"
+      2: A source gives $U_q I$ when the current leaves its plus terminal; the resistors absorb what the table says.
+      3: "$U_{q1} I_1 + U_{q2} I_2 = P_{R1} + P_{R2} + P_{R3}$"
+    solution: "Both sides of the balance:"
+  charging:
+    title: "Does {source2.nom} deliver?"
+    question: "Does {source2.nom} deliver current to the circuit, or is it being charged?"
+    option:
+      delivers: "It delivers: the current leaves it at its plus terminal."
+      charged: "It is charged: the current enters it at its plus terminal."
+    why:
+      delivers: "About {i2_about} flow into its plus terminal: it is charged."
+      charged: "About {i2_about} leave its plus terminal: it delivers."
+    hint:
+      1: What does the sign of your current through the source say?
+      2: "Compare its direction with your arrow: positive means it flows as drawn."
+      3: A source delivers when the current leaves it at the plus terminal.
+    solution: "{delivers|1:The current leaves it at its plus terminal: it delivers.|else:The current enters it at its plus terminal: it is charged.}"
+  scenario:
+    jump-start:
+      setting: "A car with a flat battery is jump-started: jump leads join its battery to the charged battery of another car. The lights of the flat car are on."
+      source1: the charged battery
+      label1: Charged battery
+      source2: the flat battery
+      label2: Flat battery
+      load: the lights
+      label3: Lights
+    solar:
+      setting: On an allotment a solar panel charges a battery while a water pump runs from both.
+      source1: the solar panel
+      label1: Solar panel
+      source2: the battery
+      label2: Battery
+      load: the pump
+      label3: Pump
+    chargers:
+      setting: Two USB power supplies are joined to feed a long LED strip together.
+      source1: the power supply 1
+      label1: Power supply 1
+      source2: the power supply 2
+      label2: Power supply 2
+      load: the LED strip
+      label3: LED strip
+    camper:
+      setting: In a camper two batteries of different charge are wired in parallel; the fridge runs from them.
+      source1: the battery 1
+      label1: Battery 1
+      source2: the battery 2
+      label2: Battery 2
+      load: the fridge
+      label3: Fridge
+    motorhome:
+      setting: On a motorhome a solar panel on the roof charges the leisure battery while the fridge runs from both.
+      source1: the solar panel
+      label1: Solar panel
+      source2: the leisure battery
+      label2: Leisure battery
+      load: the fridge
+      label3: Fridge

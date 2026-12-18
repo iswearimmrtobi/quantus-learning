@@ -1897,3 +1897,224 @@ mixed:
     test-load:
       setting: "Um ein Netzteil zu prüfen, werden Lastwiderstände in Reihe und parallel zu einer Prüflast verschaltet."
       resistors: "Die Widerstände: {rs|equations}."
+
+kirchhoff-rules:
+  title: Kirchhoffsche Regeln
+  summary: "Zwei Quellen an einem Verbraucher: Knoten- und Maschenregel."
+  variants:
+    sources: Beide Quellen und der Verbraucher
+    terminal: "Eine Quelle, der Verbraucher und seine Spannung"
+  text:
+    sources: "{setting} {source1.nom|capital} hat {u1|equation} und einen Innenwiderstand {r1|equation}, {source2.nom} {u2|equation} und {r2|equation}; der Verbraucher ({label3}) ist {r3|equation}."
+    terminal: "{setting} {source1.nom|capital} hat {u1|equation} und einen Innenwiderstand {r1|equation}, {source2.nom} einen Innenwiderstand {r2|equation}, der Verbraucher ({label3}) {r3|equation}. Ein Spannungsmesser am Verbraucher zeigt {u_ab|equation}."
+  part:
+    a: "Knoten, Maschen und Pfeile"
+    b: Die Regeln
+    c: Berechnung
+    d: Tabelle und Leistungsbilanz
+  task:
+    a: "Markieren Sie die Knoten und die Maschen, und zeichnen Sie die Zählpfeile ein."
+    b: Stellen Sie die Knoten- und Maschenregeln auf.
+    c:
+      sources: Berechnen Sie den Strom durch den Verbraucher und durch die zweite Quelle.
+      terminal: Berechnen Sie die Quellenspannung der zweiten Quelle und den Strom der ersten.
+    d: "Geben Sie U, I und P jedes Widerstands an, und stellen Sie die Leistungsbilanz auf."
+  junctions:
+    title: Knoten markieren
+    question: "Markiere jeden Knoten der Schaltung mit dem Werkzeug „Knoten“ über dem Bild: klick ihn an; ein zweiter Klick nimmt die Markierung weg."
+    caption: "Klick die Punkte an, an denen drei oder mehr Leitungen zusammenkommen."
+    hint:
+      1: "Wo teilt sich ein Strom auf, oder wo fließt er zusammen?"
+      2: Ein Knoten verbindet mindestens drei Zweige. Ein Knick in einer Leitung ist keiner.
+      3: "Folge der oberen und der unteren Leitung: Wo schließt jeder Zweig an?"
+    solution: "Die beiden Knoten liegen, wo der mittlere Zweig an die obere und die untere Leitung stößt."
+  loops:
+    title: Maschen einzeichnen
+    question: "Zeichne mit dem Werkzeug „Masche“ über dem Bild einen Kreis in eine Masche, in ihrem Umlaufsinn; ein Klick in die Masche nimmt ihn weg. Zeichne so viele unabhängige Maschen, wie die Schaltung braucht."
+    caption: Zeichne einen Kreis in eine Masche für ihren Umlauf.
+    hint:
+      1: Wie viele Maschenregeln brauchst du neben den Knotenregeln?
+      2: "Zweige − Knoten + 1: hier drei Zweige und zwei Knoten."
+      3: Die beiden Fenster der Zeichnung sind unabhängig; der äußere Umlauf folgt aus ihnen.
+    solution: "Ein Umlauf in jeder der beiden Maschen, in beliebiger Richtung."
+  arrows:
+    title: Zählpfeile
+    question:
+      drawn: "Die Strompfeile sind in zufälligen Richtungen eingezeichnet. Zieh mit dem Werkzeug „Spannung U“ entlang jedes Bauteils, um ihm einen Spannungspfeil im Verbraucherzählpfeilsystem zu geben, und von einer Klemme des Rahmens um den Verbraucher zur anderen für $U_{\\mathrm{AB}}$. Andersherum gezogen dreht sich ein Pfeil um; ein Klick nimmt ihn weg."
+      all: "Gib jedem Zweig einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem, und zeichne $U_{\\mathrm{AB}}$ von einer Klemme des Rahmens um den Verbraucher zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg."
+    caption: "Zieh entlang der Bauteile, um Pfeile zu zeichnen."
+    hint:
+      1: Muss die Richtung eines Strompfeils die wirkliche sein?
+      2: "Nein: Jede Richtung geht, das Vorzeichen des Ergebnisses zeigt die wirkliche. Ein Zweig, ein Strom: Seine Pfeile müssen übereinstimmen."
+      3: "Verbraucherzählpfeilsystem: Am Widerstand zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn."
+    solution: "An jedem Widerstand zeigt der Spannungspfeil mit seinem Strompfeil, an jeder Quelle gegen ihn."
+  junction-signs:
+    title: Vorzeichen in der Knotenregel
+    question: "Die Knotenregel am oberen Knoten, in deinen Strompfeilen: ein zufließender Strom zählt $+$, ein abfließender $-$. Setze die Vorzeichen."
+    hint:
+      1: "Sieh dir den oberen Knoten an: Welche deiner Pfeile zeigen auf ihn zu?"
+      2: "Ein Pfeil in einem Zweig sagt, in welche Richtung sein Strom gezählt wird, den ganzen Zweig entlang."
+      3: "Zum Knoten hin: $+$; von ihm weg: $-$; die Summe ist null."
+    solution: "In deinen Pfeilen lautet die Regel:"
+  loop-signs:
+    title: Vorzeichen in einer Maschenregel
+    question: "Die Maschenregel deines ersten Umlaufs $M_1$, in deinen Spannungspfeilen: eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, eine dagegen $-$. Setze die Vorzeichen."
+    hint:
+      1: Geh in Richtung seines Pfeils um die Masche. Welchen Spannungspfeilen kommst du entgegen?
+      2: "Mit dem Umlauf: $+$; gegen ihn: $-$."
+      3: Fang irgendwo an; die Summe über den ganzen Umlauf ist null.
+    solution: "In deinen Pfeilen lautet die Regel:"
+  loop-equation:
+    title: Eine Maschenregel aufschreiben
+    question: "Schreibe die Maschenregel deines anderen Umlaufs oder des äußeren als Gleichung auf. Setze das ohmsche Gesetz ein, wo du willst: $R_1 I_1$ für $U_{R1}$."
+    placeholder: "U_{{q2}} = R_2 I_2 + R_3 I_3"
+    hint:
+      1: Wähle eine Masche und eine Umlaufrichtung; fang bei irgendeinem Bauteil an.
+      2: "Eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, dagegen $-$; zusammen ergeben alle null."
+      3: Am Widerstand ist $U = R I$ mit dem Strom seines Zweigs; das Vorzeichen folgt deinen Pfeilen.
+    solution: "Eine Maschenregel in deinen Pfeilen:"
+  load-current:
+    title: Strom durch den Verbraucher
+    question: "Welcher Strom fließt durch den Verbraucher ({label3}) $R_3$?"
+    hint:
+      1: "Drei unbekannte Ströme: Wie viele Gleichungen brauchst du?"
+      2: Eine Knotenregel und zwei Maschenregeln; setze das ohmsche Gesetz in die Maschenregeln ein.
+      3: "Oder mit der Spannung am Verbraucher: $\\frac{U_{q1} - U}{R_1} + \\frac{U_{q2} - U}{R_2} = \\frac{U}{R_3}$."
+  source-current:
+    second:
+      title: "Strom der zweiten Quelle"
+      question: "Welcher Strom fließt durch {source2.acc}?"
+      hint:
+        1: Die Spannung am Verbraucher kennst du jetzt.
+        2: Die Masche durch die zweite Quelle und den Verbraucher liefert die Spannung an $R_2$.
+        3: "$I_2 = \\frac{U_{q2} - R_3 I_3}{R_2}$"
+    first:
+      title: "Strom der ersten Quelle"
+      question: "Welcher Strom fließt durch {source1.acc}?"
+      hint:
+        1: Welche Spannung liegt an $R_1$?
+        2: "Die Masche durch die erste Quelle und den Verbraucher: $U_{q1} = U_{R1} + U_{\\mathrm{AB}}$."
+        3: "$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$"
+  source-voltage:
+    title: "Quellenspannung $U_{q2}$"
+    question: "Welche Quellenspannung hat {source2.nom}?"
+    hint:
+      1: "Mit $U_{\\mathrm{AB}}$ bekannt: Was weißt du über jeden Zweig?"
+      2: "Der Laststrom ist $\\frac{U_{\\mathrm{AB}}}{R_3}$, der der ersten Quelle folgt aus ihrer eigenen Masche."
+      3: "$I_1 = \\frac{U_{q1} - U_{\\mathrm{AB}}}{R_1}$, $I_2 = I_3 - I_1$, $U_{q2} = U_{\\mathrm{AB}} + R_2 I_2$"
+  table:
+    title: Tabelle ausfüllen
+    question: "Gib Spannung, Strom und Leistung jedes Widerstands an, jeweils dem Betrag nach."
+    hint:
+      1: Jetzt kennst du jeden Strom. Was folgt daraus an jedem Widerstand?
+      2: "Das ohmsche Gesetz liefert die Spannung, $P = U I$ die Leistung."
+      3: "$U = R I$, $P = U I = R I^2$"
+    solution: "Widerstand für Widerstand:"
+  balance:
+    title: Leistungsbilanz
+    question: "Zeige, dass die von den Quellen abgegebene Leistung gleich der aufgenommenen ist. Eine Quelle, die geladen wird, zählt entweder mit negativer abgegebener Leistung oder bei dem, was Leistung aufnimmt."
+    hint:
+      1: "Woher kommt Leistung, und wohin geht sie?"
+      2: "Eine Quelle gibt $U_q I$ ab, wenn der Strom ihren Pluspol verlässt; die Widerstände nehmen auf, was die Tabelle sagt."
+      3: "$U_{q1} I_1 + U_{q2} I_2 = P_{R1} + P_{R2} + P_{R3}$"
+    solution: "Beide Seiten der Bilanz:"
+  charging:
+    title: "Liefert {source2.nom}?"
+    question: "Gibt {source2.nom} Strom an die Schaltung ab, oder wird {source2.gender|n:es|else:sie} geladen?"
+    option:
+      delivers: "{source2.gender|n:Es|else:Sie} liefert: Der Strom verlässt {source2.gender|n:es|else:sie} an {source2.gender|n:seinem|else:ihrem} Pluspol."
+      charged: "{source2.gender|n:Es|else:Sie} wird geladen: Der Strom tritt an {source2.gender|n:seinem|else:ihrem} Pluspol ein."
+    why:
+      delivers: "Etwa {i2_about} fließen in {source2.gender|n:seinen|else:ihren} Pluspol hinein: {source2.gender|n:Es|else:Sie} wird geladen."
+      charged: "Etwa {i2_about} verlassen {source2.gender|n:seinen|else:ihren} Pluspol: {source2.gender|n:Es|else:Sie} liefert."
+    hint:
+      1: Was sagt das Vorzeichen deines Stroms durch die Quelle?
+      2: "Vergleiche seine Richtung mit deinem Pfeil: positiv heißt, er fließt wie gezeichnet."
+      3: "Eine Quelle liefert, wenn der Strom sie am Pluspol verlässt."
+    solution: "{delivers|1:Der Strom verlässt {source2.gender|n:es|else:sie} am Pluspol: {source2.gender|n:Es|else:Sie} liefert.|else:Der Strom tritt am Pluspol ein: {source2.gender|n:Es|else:Sie} wird geladen.}"
+  scenario:
+    jump-start:
+      setting: "Ein Auto mit leerer Batterie bekommt Starthilfe: Überbrückungskabel verbinden seine Batterie mit der geladenen Batterie eines anderen Autos. Das Licht des liegengebliebenen Autos ist an."
+      source1:
+        nom: die geladene Batterie
+        acc: die geladene Batterie
+        gender: f
+      label1: Geladene Batterie
+      source2:
+        nom: die leere Batterie
+        acc: die leere Batterie
+        gender: f
+      label2: Leere Batterie
+      load:
+        nom: das Licht
+        acc: das Licht
+        gender: n
+      label3: Licht
+    solar:
+      setting: "Im Schrebergarten lädt ein Solarmodul eine Batterie, während eine Wasserpumpe an beiden läuft."
+      source1:
+        nom: das Solarmodul
+        acc: das Solarmodul
+        gender: n
+      label1: Solarmodul
+      source2:
+        nom: die Batterie
+        acc: die Batterie
+        gender: f
+      label2: Batterie
+      load:
+        nom: die Pumpe
+        acc: die Pumpe
+        gender: f
+      label3: Pumpe
+    chargers:
+      setting: "Zwei USB-Netzteile werden zusammengeschaltet, um gemeinsam eine lange LED-Leiste zu versorgen."
+      source1:
+        nom: das Netzteil 1
+        acc: das Netzteil 1
+        gender: n
+      label1: Netzteil 1
+      source2:
+        nom: das Netzteil 2
+        acc: das Netzteil 2
+        gender: n
+      label2: Netzteil 2
+      load:
+        nom: die LED-Leiste
+        acc: die LED-Leiste
+        gender: f
+      label3: LED-Leiste
+    camper:
+      setting: Im Wohnmobil sind zwei unterschiedlich geladene Batterien parallel geschaltet; der Kühlschrank läuft an ihnen.
+      source1:
+        nom: die Batterie 1
+        acc: die Batterie 1
+        gender: f
+      label1: Batterie 1
+      source2:
+        nom: die Batterie 2
+        acc: die Batterie 2
+        gender: f
+      label2: Batterie 2
+      load:
+        nom: der Kühlschrank
+        acc: den Kühlschrank
+        gender: m
+      label3: Kühlschrank
+    motorhome:
+      setting: "Auf einem Wohnmobil lädt ein Solarmodul auf dem Dach die Bordbatterie, während der Kühlschrank an beiden läuft."
+      source1:
+        nom: das Solarmodul
+        acc: das Solarmodul
+        gender: n
+      label1: Solarmodul
+      source2:
+        nom: die Bordbatterie
+        acc: die Bordbatterie
+        gender: f
+      label2: Bordbatterie
+      load:
+        nom: der Kühlschrank
+        acc: den Kühlschrank
+        gender: m
+      label3: Kühlschrank

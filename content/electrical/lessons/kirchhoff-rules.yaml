@@ -1,0 +1,267 @@
+# B10 Kirchhoff's rules: two sources with their internal resistances feed one load side by side,
+# as when a car is jump-started, a solar panel charges a battery while a pump runs, or two
+# chargers share a load. The learner marks the junctions, draws the loops and the reference
+# arrows, sets the signs of the rules in them, then calculates. The task gives both sources and
+# the load, or the first source, the load and the voltage measured across it. The Wohnmobil exam
+# takes the sources variant. Texts under kirchhoff-rules.*.
+id: kirchhoff-rules
+family: B10
+cards: [quantities, junction, loop, arrows, ohm]
+
+variants:                      # "Gegeben"
+  sources: {}                  # both sources and the load
+  terminal: { open: [V2] }     # the first source, the load and the voltage across it
+
+scenarios:
+  jump-start:
+    source1: { voltage: 12.6..12.8 step 0.1, resistance: E12(0.01..0.02) }
+    source2: { voltage: 11.6..12 step 0.1,   resistance: E12(0.022..0.047) }
+    load:    { resistance: E12(1..2.2) }
+  solar:
+    source1: { voltage: 18..21 step 0.5,     resistance: E12(2.2..4.7) }
+    source2: { voltage: 12.2..12.8 step 0.1, resistance: E12(0.1..0.33) }
+    load:    { resistance: E12(3.3..8.2) }
+  chargers:
+    source1: { voltage: 5..5.2 step 0.05,    resistance: E12(0.15..0.47) }
+    source2: { voltage: 4.85..5.05 step 0.05, resistance: E12(0.22..0.68) }
+    load:    { resistance: E12(2.2..4.7) }
+  camper:
+    source1: { voltage: 12.6..12.9 step 0.1, resistance: E12(0.022..0.047) }
+    source2: { voltage: 12..12.4 step 0.1,   resistance: E12(0.033..0.082) }
+    load:    { resistance: E12(2.7..4.7) }
+  motorhome:
+    source1: { voltage: 18..21 step 0.5,     resistance: E12(2.2..4.7) }
+    source2: { voltage: 12.6..12.8 step 0.1, resistance: E12(0.01..0.047) }
+    load:    { resistance: E12(2.7..4.7) }
+
+values:
+  u1:   { draw: scenario.source1.voltage, unit: V, symbol: 'U_{q1}' }
+  r1:   { draw: scenario.source1.resistance, unit: Ω, symbol: R_1 }
+  u2d:  { draw: scenario.source2.voltage, unit: V }
+  r2:   { draw: scenario.source2.resistance, unit: Ω, symbol: R_2 }
+  r3:   { draw: scenario.load.resistance, unit: Ω, symbol: R_3 }
+  # The voltage across the load, the top rail against the bottom one; read off a voltmeter to three
+  # digits where it is given, the second source's voltage then what makes it so.
+  u0:   { is: (u1 / r1 + u2d / r2) / (1 / r1 + 1 / r2 + 1 / r3), unit: V }
+  u_ab:
+    by: variant
+    sources:  { is: u0, unit: V, symbol: 'U_{\mathrm{AB}}' }
+    terminal: { is: u0, digits: 3, unit: V, symbol: 'U_{\mathrm{AB}}' }
+  u2:
+    by: variant
+    sources:  { is: u2d, unit: V, symbol: 'U_{q2}' }
+    terminal: { is: u_ab + r2 * (u_ab / r3 - (u1 - u_ab) / r1), unit: V, symbol: 'U_{q2}' }
+  # Out of each source's plus terminal, and through the load.
+  i1:   { is: (u1 - u_ab) / r1, unit: A, symbol: I_1 }
+  i2:   { is: (u2 - u_ab) / r2, unit: A, symbol: I_2 }
+  i3:   { is: u_ab / r3, unit: A, symbol: I_3 }
+  # As magnitudes, for the table; the balance's two sides.
+  i1m:  { is: abs(i1), unit: A, symbol: '|I_1|' }
+  i2m:  { is: abs(i2), unit: A, symbol: '|I_2|' }
+  ur1:  { is: r1 * i1m, unit: V, symbol: 'U_{R1}' }
+  pr1:  { is: ur1 * i1m, unit: W, symbol: 'P_{R1}' }
+  ur2:  { is: r2 * i2m, unit: V, symbol: 'U_{R2}' }
+  pr2:  { is: ur2 * i2m, unit: W, symbol: 'P_{R2}' }
+  ur3:  { is: r3 * i3, unit: V, symbol: 'U_{R3}' }
+  pr3:  { is: ur3 * i3, unit: W, symbol: 'P_{R3}' }
+  p_gen:  { is: u1 * i1 + u2 * i2, unit: W, symbol: '\sum P_{\mathrm{gen}}' }
+  p_cons: { is: r1 * i1^2 + r2 * i2^2 + r3 * i3^2, unit: W, symbol: '\sum P_{\mathrm{cons}}' }
+  i2_about: { is: i2m, digits: 2, unit: A }
+  delivers: { is: i2 > 0 }     # a flag: the second source delivers, not charged
+  # Every other task the current arrows are drawn already, in directions of no meaning.
+  drawn_arrows: { chance: 0.4 }
+
+require:                       # both sources clearly deliver or clearly take current; the second stays near its range
+  - i3 > 0
+  - abs(i1) > 0.05 * i3
+  - abs(i2) > 0.05 * i3
+  - abs(u2 - u2d) < 0.5
+
+circuit:
+  two-loop:
+    left:   [{ id: V1, kind: voltageSource, u: u1 }, { id: R1, kind: resistor, r: r1 }]
+    middle: [{ id: R3, kind: resistor, r: r3 }]
+    right:  [{ id: V2, kind: voltageSource, u: u2 }, { id: R2, kind: resistor, r: r2 }]
+  frames:
+    - { id: source1, parts: [V1, R1], label: scenario.label1, card: arrows }
+    - { id: load, parts: [R3], terminals: [A, B], label: scenario.label3, card: arrows }
+    - { id: source2, parts: [V2, R2], label: scenario.label2, card: arrows }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: { sources: [u1, r1, u2, r2, r3], terminal: [u1, r1, r2, r3, u_ab] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { sources: [i3, i2], terminal: [u2, i1] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - junctions:
+          id: junctions
+          on-figure: true
+          caption: junctions.caption
+          hints: [junctions.hint.1, { text: junctions.hint.2, card: junction }, junctions.hint.3]
+      - loops:
+          id: loops
+          on-figure: true
+          after: [junctions]
+          caption: loops.caption
+          hints: [loops.hint.1, { text: loops.hint.2, card: loop }, loops.hint.3]
+      - arrows:
+          id: arrows
+          when: drawn_arrows
+          currents: true
+          voltages: true
+          system: consumer
+          spans: [A-B]
+          given: [R1, R3, R2]
+          on-figure: true
+          after: [loops]
+          question: arrows.question.drawn
+          caption: arrows.caption
+          hints: [arrows.hint.1, { text: arrows.hint.2, card: arrows }, { text: arrows.hint.3, card: arrows }]
+      - arrows:
+          id: arrows
+          when: not drawn_arrows
+          currents: true
+          voltages: true
+          system: consumer
+          spans: [A-B]
+          on-figure: true
+          after: [loops]
+          question: arrows.question.all
+          caption: arrows.caption
+          hints: [arrows.hint.1, { text: arrows.hint.2, card: arrows }, { text: arrows.hint.3, card: arrows }]
+
+  - title: part.b
+    task: task.b
+    stations:
+      - signs:
+          id: junction-signs
+          rule: junction
+          index: 0
+          after: [arrows, junctions]
+          hints: [junction-signs.hint.1, { text: junction-signs.hint.2, card: junction }, junction-signs.hint.3]
+      - signs:
+          id: loop-signs
+          rule: loop
+          index: 0
+          after: [arrows]
+          hints: [loop-signs.hint.1, { text: loop-signs.hint.2, card: loop }, loop-signs.hint.3]
+      - equation:
+          id: loop-equation
+          rules: [loop]
+          placeholder: loop-equation.placeholder
+          after: [loop-signs]
+          hints: [loop-equation.hint.1, { text: loop-equation.hint.2, card: loop }, { text: loop-equation.hint.3, card: ohm }]
+
+  - title: part.c
+    task: task.c.{variant}
+    stations:
+      # Both sources given: the load's current, then the second source's.
+      - value:
+          id: load-current
+          when: variant == sources
+          of: i3
+          part: R3
+          formula: u_ab / r3
+          after: [loop-signs]
+          working: [{ of: u_ab, formula: (u1 / r1 + u2 / r2) / (1 / r1 + 1 / r2 + 1 / r3) }]
+          hints: [load-current.hint.1, { text: load-current.hint.2, card: loop }, load-current.hint.3]
+      - value:
+          id: source-current
+          when: variant == sources
+          of: i2
+          part: R2
+          formula: (u2 - u_ab) / r2
+          after: [load-current]
+          title: source-current.second.title
+          question: source-current.second.question
+          working: [{ of: u_ab, formula: (u1 / r1 + u2 / r2) / (1 / r1 + 1 / r2 + 1 / r3) }]
+          hints: [source-current.second.hint.1, { text: source-current.second.hint.2, card: loop }, { text: source-current.second.hint.3, card: ohm }]
+
+      # The voltage measured: the second source's voltage, and the first source's current.
+      - value:
+          id: source-voltage
+          when: variant == terminal
+          of: u2
+          part: V2
+          formula: u_ab + r2 * i2
+          after: [loop-signs]
+          working: [{ of: i1, formula: (u1 - u_ab) / r1 }, { of: i3, formula: u_ab / r3 }, { of: i2, formula: i3 - i1 }]
+          hints: [source-voltage.hint.1, { text: source-voltage.hint.2, card: loop }, source-voltage.hint.3]
+      - value:
+          id: source-current
+          when: variant == terminal
+          of: i1
+          part: R1
+          formula: (u1 - u_ab) / r1
+          after: [loop-signs]
+          title: source-current.first.title
+          question: source-current.first.question
+          hints: [source-current.first.hint.1, { text: source-current.first.hint.2, card: loop }, { text: source-current.first.hint.3, card: ohm }]
+      - own:
+          after: [loop-signs]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.d
+    task: task.d
+    stations:
+      - table:
+          id: table
+          rows: [R1, R2, R3]
+          after: { sources: [load-current, source-current], terminal: [source-voltage, source-current] }
+          working:          # with both sources given, U_AB worked out first; measured, it is given
+            by: variant
+            sources:
+            - { of: u_ab, formula: (u1 / r1 + u2 / r2) / (1 / r1 + 1 / r2 + 1 / r3) }
+            - { of: i1m, formula: abs(u1 - u_ab) / r1 }
+            - { of: i2m, formula: abs(u2 - u_ab) / r2 }
+            - { of: i3, formula: u_ab / r3 }
+            - { of: ur1, formula: r1 * i1m }
+            - { of: pr1, formula: ur1 * i1m }
+            - { of: ur2, formula: r2 * i2m }
+            - { of: pr2, formula: ur2 * i2m }
+            - { of: ur3, formula: r3 * i3 }
+            - { of: pr3, formula: ur3 * i3 }
+            terminal:
+            - { of: i1m, formula: abs(u1 - u_ab) / r1 }
+            - { of: i2m, formula: abs(u2 - u_ab) / r2 }
+            - { of: i3, formula: u_ab / r3 }
+            - { of: ur1, formula: r1 * i1m }
+            - { of: pr1, formula: ur1 * i1m }
+            - { of: ur2, formula: r2 * i2m }
+            - { of: pr2, formula: ur2 * i2m }
+            - { of: ur3, formula: r3 * i3 }
+            - { of: pr3, formula: ur3 * i3 }
+          hints: [table.hint.1, { text: table.hint.2, card: ohm }, table.hint.3]
+      - balance:
+          id: balance
+          after: [table]
+          working:          # with both sources given, U_AB worked out first; measured, it is given
+            by: variant
+            sources:
+            - { of: u_ab, formula: (u1 / r1 + u2 / r2) / (1 / r1 + 1 / r2 + 1 / r3) }
+            - { of: i1, formula: (u1 - u_ab) / r1 }
+            - { of: i2, formula: (u2 - u_ab) / r2 }
+            - { of: i3, formula: u_ab / r3 }
+            - { of: p_gen, formula: u1 * i1 + u2 * i2 }
+            - { of: p_cons, formula: r1 * i1^2 + r2 * i2^2 + r3 * i3^2 }
+            terminal:
+            - { of: i1, formula: (u1 - u_ab) / r1 }
+            - { of: i2, formula: (u2 - u_ab) / r2 }
+            - { of: i3, formula: u_ab / r3 }
+            - { of: p_gen, formula: u1 * i1 + u2 * i2 }
+            - { of: p_cons, formula: r1 * i1^2 + r2 * i2^2 + r3 * i3^2 }
+          hints: [balance.hint.1, { text: balance.hint.2, card: arrows }, balance.hint.3]
+
+further:
+  - choice:
+      id: charging
+      after: { sources: [source-current], terminal: [source-voltage] }
+      options:
+        - { id: delivers, right: i2 > 0 }
+        - { id: charged, right: i2 <= 0 }
+      hints: [charging.hint.1, { text: charging.hint.2, card: arrows }, charging.hint.3]

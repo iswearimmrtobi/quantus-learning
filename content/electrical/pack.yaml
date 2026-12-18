@@ -9,7 +9,7 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-lessons: [circuit, ohm, energy, series, line, parallel, fuses, divider, wheatstone, real-source, mixed]
+lessons: [circuit, ohm, energy, series, line, parallel, fuses, divider, wheatstone, real-source, mixed, kirchhoff-rules]
 builds-on:
   B1: [B0]
   B2: [B1]
@@ -21,7 +21,8 @@ builds-on:
   B11: [B8]
   B6: [B5]
   B7: [B5]
+  B10: [B7, B6]
 milestones:
   - { id: basics, sign: Ω, families: [B0, B1, B2, B4, B3, B5] }
   - { id: applications, sign: ⏚, families: [B22, B8, B11, B6] }
-  - { id: networks, sign: Σ, families: [B7] }
+  - { id: networks, sign: Σ, families: [B7, B10] }

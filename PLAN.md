@@ -238,7 +238,7 @@ release.
   - [x] B11 Wheatstone
   - [x] B6 real source
   - [x] B7 mixed
-  - [ ] B10 Kirchhoff
+  - [x] B10 Kirchhoff
   - [ ] B23 star–delta
   - [ ] B12 Thévenin
   - [ ] The Einführung T3–T5: marking, working, drawing
