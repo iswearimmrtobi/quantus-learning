@@ -7,7 +7,7 @@ import type { PackJson } from '../format/build';
 import { stationsOf, type Data, type StationRef } from '../format/lesson';
 import './forms';
 import { circuitFigure } from './circuit';
-import { drawValues, listItems, numbered, withItem, type Drawn } from './draw-values';
+import { chosen, drawValues, listItems, numbered, withItem, type Drawn } from './draw-values';
 import type { Value } from './values';
 import { holds } from './expression';
 import { lessonLocales } from './lesson';
@@ -191,12 +191,13 @@ function withPlaceholders(figure: CircuitFigure, stations: Station[]): CircuitFi
 
 /**
  * `working:` naming stations: their lines first, in the order named (power, then energy, then
- * cost); in the sheet's order, so that a chain on a chain brings all of it.
+ * cost); in the sheet's order, so that a chain on a chain brings all of it. The list may be a
+ * switch (by variant: a variant without the station chains none).
  */
-function chainWorkings(refs: StationRef[], stations: Station[]) {
+function chainWorkings(refs: StationRef[], stations: Station[], drawn: Drawn) {
   const byId = new Map(stations.map((s) => [s.id, s]));
   for (const ref of refs) {
-    const chain = ref.fields.working;
+    const chain = chosen(ref.fields.working, drawn);
     if (!Array.isArray(chain)) continue;
     const station = byId.get(ref.id);
     if (!station) continue;
@@ -249,7 +250,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
     .map((station) => (station.after || !all.length ? station : { ...station, after: all }));
 
   const stations = [...parts.flatMap((p) => p.stations), ...further];
-  chainWorkings(refs, stations);
+  chainWorkings(refs, stations, drawn);
   const ids = stations.map((s) => s.id);
   const twice = ids.find((sid, k) => ids.indexOf(sid) !== k);
   if (twice) throw new Error(`two stations ${twice} on one sheet`);

@@ -98,6 +98,16 @@ describe('workings', () => {
     expect(energy.at(-1)!.quantity).toBe('w');
   });
 
+  it('chains the stations a switch names for the variant, none where it names none', () => {
+    const lesson = { ...NETWORK, variants: { chained: {}, alone: {} } } as Data;
+    const parts = structuredClone(lesson.parts) as Data[];
+    ((parts[0].stations as Data[])[4].value as Data).working = { chained: ['power'], alone: [] };
+    const energy = (variant: string) =>
+      station(sheetOf(drawValues({ ...lesson, parts }, 'network', 'lessons/network.yaml', variant, new Random('1')), LOCALES, { ...lesson, parts }).parts[0].stations, 'energy').working!;
+    expect(energy('chained').length).toBeGreaterThan(1);
+    expect(energy('alone').map((s) => s.quantity)).toEqual(['w']);
+  });
+
   it('divides a number by its base line by line', () => {
     const lines = station(stations, 'binary').working!.map((s) => s.line);
     expect(lines.at(-1)).toBe('1 = 0 \\cdot 2 + 1');
