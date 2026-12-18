@@ -1393,3 +1393,204 @@ wheatstone:
       sensor: the resistor under test
       cause: it warms up
       state: "The resistor under test is marked {r4|equation}."
+
+real-source:
+  title: Real voltage source
+  summary: "Batteries with an inner resistance: why the voltage drops under load."
+  variants:
+    source: "Source voltage, inner and load resistance"
+    terminal: "Voltage without and with load, current"
+    short: Open-circuit voltage and short-circuit current
+  text:
+    source: "{setting} {source.nom|capital} has an open-circuit voltage of {u_q} and an inner resistance of {r_i}; {load.nom} acts as a resistance of {r_l}."
+    terminal: "{setting} Without a load, a voltmeter {source.at} shows {u_q}. With {load.nom} running it shows {u_kl}, and {i} flow."
+    short: "{setting} The datasheet gives {source.acc} an open-circuit voltage of {u_q} and a short-circuit current of {i_k}; {load.nom} acts as a resistance of {r_l}."
+  part:
+    a: Equivalent circuit
+    b: Arrows and the loop rule
+    c: Calculation
+  task:
+    a: "Sketch an equivalent circuit of {source.acc}."
+    b: Draw the reference arrows and set up the loop rule.
+    c:
+      source: "Calculate the current, the terminal voltage and the power that {load.nom} draws."
+      terminal: "Calculate the inner resistance of {source.acc} and the resistance of {load.acc}."
+      short: "Calculate the inner resistance, then the current and the terminal voltage with {load.nom} connected."
+  given:
+    hint:
+      1: "Look at the unit of each value, and at the words around it in the text."
+      2: "Without a load no current flows through $R_i$: a voltmeter then shows $U_q$ itself. With the load it shows the terminal voltage $U_{\\mathrm{Kl}}$."
+      3: The short-circuit current $I_k$ flows only when the terminals are joined; with the load the current $I$ flows.
+  model:
+    title: What is inside the battery?
+    question: "The frame “{label}” is still empty. Which model fits {source.acc} as the task describes it?"
+    caption: Choose in “What is inside the battery?” what goes into the frame “?”.
+    option:
+      real: Source voltage $U_q$ with the inner resistance $R_i$ in series
+      ideal: Ideal voltage source $U_q$
+      current: Ideal current source
+      resistor: The inner resistance $R_i$ alone
+    why:
+      ideal: An ideal source would keep its voltage whatever the current. A real battery’s terminal voltage falls when current flows.
+      current: "A battery holds roughly its voltage, not its current: a smaller load draws more current from it."
+      resistor: A resistor alone drives no current; the battery needs a source voltage.
+    hint:
+      1: What happens to the voltage at the terminals when current flows?
+      2: "It falls a little: part of the voltage drops inside the battery."
+      3: "A source voltage with a resistor in series: $R_i \\cdot I$ drops across the resistor, more the more current flows."
+    solution: A source voltage $U_q$ with the inner resistance $R_i$ in series.
+  why-drop:
+    title: Why the voltage falls
+    question: "Why does the voltage {source.at} fall when {load.nom} runs?"
+    option:
+      inner: The current also flows through the inner resistance; the voltage that drops across it is missing at the terminals.
+      source-falls: The source voltage $U_q$ falls as soon as current flows.
+      load-first: The load uses up part of the voltage before it reaches the terminals.
+      empty: The battery is nearly empty.
+    why:
+      source-falls: In the model $U_q$ stays the same; only the drop across $R_i$ grows with the current.
+      load-first: "The load sits behind the terminals: the voltage across it is the terminal voltage."
+      empty: "A full battery also shows less under load: it is the drop across $R_i$, and it is back when the load is off."
+    hint:
+      1: Through which parts does the current flow on its way round?
+      2: "Also through $R_i$, inside the battery."
+      3: "$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I$: the more current, the larger the drop."
+    solution: The current also flows through $R_i$; the voltage $R_i \cdot I$ drops inside the battery and is missing at the terminals.
+  arrows:
+    title: Reference arrows
+    question: "Give the current a current arrow and every part a voltage arrow, in the consumer system (Verbraucherzählpfeilsystem); draw the terminal voltage $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$ from one terminal of the frame “{label}” to the other. Choose the tool above the figure and drag the way the arrow points; drawn again the other way it turns, a click takes it away."
+    caption: Drag along the parts to draw arrows.
+    hint:
+      1: How many currents does a circuit without junctions have?
+      2: "One: it flows through $U_q$, $R_i$ and the load alike, so one current arrow is enough. Its direction may be either; the sign of the result shows the real one."
+      3: "Consumer system: at a resistor the voltage arrow points with the current arrow, at the source against it."
+    solution: "At $R_i$ and the load the voltage arrow points with the current arrow, at $U_q$ against it."
+  loop-signs:
+    title: Signs in the loop rule
+    question: "The loop rule of the circuit, in your voltage arrows: a voltage whose arrow points along the loop counts $+$, one against it $-$. Set the signs."
+    hint:
+      1: Go round the loop in the direction of its arrow. Which voltage arrows do you meet head on?
+      2: "Along the loop: $+$; against it: $-$."
+      3: "Solved for the terminal voltage it reads $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: what drops across $R_i$ is missing at the terminals."
+    solution: "In your arrows the rule reads:"
+  drop:
+    title: Voltage across $R_i$
+    question: "How much voltage drops inside the battery, across $R_i$?"
+    hint:
+      1: Compare the two readings of the voltmeter.
+      2: What the terminals lose under load drops across $R_i$.
+      3: "$U_i = U_q - U_{\\mathrm{Kl}}$"
+  inner:
+    title: Inner resistance $R_i$
+    question: "What inner resistance does {source.acc} have?"
+    hint:
+      1: You know the voltage across $R_i$ and the current through it.
+      2: "Ohm's law at $R_i$."
+      3: "$R_i = \\frac{U_q - U_{\\mathrm{Kl}}}{I}$"
+    short:
+      hint:
+        1: What limits the current when the terminals are joined?
+        2: Only $R_i$; all of $U_q$ is across it.
+        3: "$R_i = \\frac{U_q}{I_k}$"
+  load-resistance:
+    title: Load resistance $R_L$
+    question: "What resistance does {load.nom} have?"
+    hint:
+      1: What voltage is across the load?
+      2: "The terminal voltage, with the current $I$ through it."
+      3: "$R_L = \\frac{U_{\\mathrm{Kl}}}{I}$"
+  current:
+    title: Current $I$
+    question: "What current flows through {load.acc}?"
+    caption: Follow the current from the battery through the load and back.
+    hint:
+      1: Which resistances does the current pass on its way round?
+      2: "$R_i$ and $R_L$ lie in series: their resistances add up."
+      3: "$I = \\frac{U_q}{R_i + R_L}$"
+  terminal-voltage:
+    title: "Terminal voltage $U_{\\mathrm{Kl}}$"
+    question: What voltage is there between the terminals A and B?
+    hint:
+      1: The terminal voltage is what is left of $U_q$ behind $R_i$.
+      2: It is also the voltage across the load.
+      3: "$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I = R_L \\cdot I$"
+  power-load:
+    title: Power of the load $P_L$
+    question: "What power does {load.nom} draw?"
+    hint:
+      1: Power is voltage times current.
+      2: "Take the voltage across the load, not $U_q$."
+      3: "$P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$"
+  short-circuit:
+    title: Short circuit
+    question: A spanner slips and joins the terminals A and B. What current flows now?
+    hint:
+      1: What is left of the circuit when A and B are joined?
+      2: Only $R_i$ limits the current.
+      3: "$I_k = \\frac{U_q}{R_i}$"
+  cold:
+    title: In the cold
+    question: "In the cold the battery’s inner resistance doubles. Does each quantity rise, fall or stay?"
+    hint:
+      1: What does a larger $R_i$ do to the current?
+      2: "The resistances in series grow: less current flows."
+      3: "$U_{\\mathrm{Kl}} = R_L \\cdot I$ and $P_L = R_L \\cdot I^2$ follow the current."
+    solution: "Less current flows, so $U_{\\mathrm{Kl}} = R_L \\cdot I$ and $P_L = R_L \\cdot I^2$ fall with it."
+  pair:
+    title: A second battery
+    question: "A second battery of the same kind is connected {pair|series:in series with|else:in parallel with} the first. What current flows through {load.acc} now?"
+    hint:
+      1: "{pair|series:What adds up when two sources are in series?|else:Two equal sources in parallel: what stays, what changes?}"
+      2: "{pair|series:Their source voltages add up, and so do their inner resistances.|else:The voltage stays $U_q$; the inner resistances lie in parallel, together $\\frac{R_i}{2}$.}"
+      3: "{pair|series:$I' = \\frac{2 U_q}{2 R_i + R_L}$|else:$I' = \\frac{U_q}{R_i / 2 + R_L}$}"
+  matching:
+    title: The most power
+    question: With which load resistance $R_L$ would the battery give the most power to its load?
+    option:
+      matched: "$R_L = R_i$"
+      small: "$R_L$ as small as possible"
+      large: "$R_L$ as large as possible"
+      same: It makes no difference.
+    why:
+      small: "At $R_L = 0$ the most current flows, but no voltage is left across the load: $P_L = 0$."
+      large: "Almost all of $U_q$ is across a very large $R_L$, but hardly any current flows: $P_L$ goes to zero."
+      same: "$P_L = R_L \\cdot I^2$ depends on $R_L$ both itself and through the current."
+    hint:
+      1: "What is $P_L$ at the two extremes, $R_L = 0$ and $R_L$ very large?"
+      2: Both give zero; the most lies in between.
+      3: "The maximum lies where $R_L$ equals the inner resistance: load matching."
+    solution: At $R_L = R_i$ (load matching); then half of the power stays in the battery as heat.
+  efficiency:
+    title: Efficiency
+    question: "What share of the power the battery converts reaches {load.to}? Give the efficiency $\\eta$ in percent."
+    placeholder: "50%"
+    hint:
+      1: "What power does the battery convert, and what power does the load absorb?"
+      2: "$P_q = U_q \\cdot I$ and $P_L = U_{\\mathrm{Kl}} \\cdot I$."
+      3: "$\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}$"
+  scenario:
+    motorhome:
+      setting: In a motorhome the roof fan runs off the leisure battery.
+      source: the leisure battery
+      label: Leisure battery
+      load: the roof fan
+    drill:
+      setting: A cordless drill drives a long screw into hard wood.
+      source: the battery pack
+      label: Battery pack
+      load: the motor
+    car:
+      setting: On a cold morning a car is started.
+      source: the car battery
+      label: Car battery
+      load: the starter motor
+    block:
+      setting: A small radio runs off a 9 V battery.
+      source: the 9 V battery
+      label: 9 V battery
+      load: the radio
+    ebike:
+      setting: An e-bike climbs a steep hill.
+      source: the battery
+      label: Battery
+      load: the motor

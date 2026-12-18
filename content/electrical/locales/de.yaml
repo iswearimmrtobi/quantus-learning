@@ -1567,3 +1567,254 @@ wheatstone:
         gender: m
       cause: er sich erwärmt
       state: "Der Prüfling trägt die Aufschrift {r4|equation}."
+
+real-source:
+  title: Reale Spannungsquelle
+  summary: "Batterien mit Innenwiderstand: warum die Spannung unter Last sinkt."
+  variants:
+    source: "Quellenspannung, Innen- und Lastwiderstand"
+    terminal: "Spannung ohne und mit Last, Strom"
+    short: Leerlaufspannung und Kurzschlussstrom
+  text:
+    source: "{setting} {source.nom|capital} hat eine Leerlaufspannung von {u_q} und einen Innenwiderstand von {r_i}; {load.nom} wirkt wie ein Widerstand von {r_l}."
+    terminal: "{setting} Ohne Last zeigt ein Voltmeter {source.at} {u_q}. Läuft {load.nom}, zeigt es {u_kl}, und es fließen {i}."
+    short: "{setting} Laut Datenblatt hat {source.nom} eine Leerlaufspannung von {u_q} und einen Kurzschlussstrom von {i_k}; {load.nom} wirkt wie ein Widerstand von {r_l}."
+  part:
+    a: Ersatzschaltbild
+    b: Zählpfeile und Maschenregel
+    c: Berechnung
+  task:
+    a: "Skizzieren Sie ein Ersatzschaltbild für {source.acc}."
+    b: "Zeichnen Sie die Zählpfeile ein, und stellen Sie die Maschenregel auf."
+    c:
+      source: "Berechnen Sie den Strom, die Klemmenspannung und die Leistung, die {load.nom} aufnimmt."
+      terminal: Berechnen Sie den Innenwiderstand der Quelle und den Lastwiderstand.
+      short: "Berechnen Sie den Innenwiderstand, dann Strom und Klemmenspannung, wenn {load.nom} angeschlossen ist."
+  given:
+    hint:
+      1: "Sieh dir die Einheit jedes Werts an, und die Worte um ihn herum im Text."
+      2: "Ohne Last fließt kein Strom durch $R_i$: Ein Voltmeter zeigt dann $U_q$ selbst. Mit Last zeigt es die Klemmenspannung $U_{\\mathrm{Kl}}$."
+      3: "Der Kurzschlussstrom $I_k$ fließt nur, wenn die Klemmen verbunden sind; mit Last fließt der Strom $I$."
+  model:
+    title: Was steckt in der Batterie?
+    question: "Der Rahmen „{label}“ ist noch leer. Welches Modell passt zum Aufgabentext?"
+    caption: "Wähle in „Was steckt in der Batterie?“, was in den Rahmen „?“ gehört."
+    option:
+      real: Quellenspannung $U_q$ mit dem Innenwiderstand $R_i$ in Reihe
+      ideal: Ideale Spannungsquelle $U_q$
+      current: Ideale Stromquelle
+      resistor: Der Innenwiderstand $R_i$ allein
+    why:
+      ideal: "Eine ideale Quelle hielte ihre Spannung bei jedem Strom. Bei einer realen Batterie sinkt die Klemmenspannung, wenn Strom fließt."
+      current: "Eine Batterie hält ungefähr ihre Spannung, nicht ihren Strom: Eine kleinere Last zieht mehr Strom aus ihr."
+      resistor: Ein Widerstand allein treibt keinen Strom; die Batterie braucht eine Quellenspannung.
+    hint:
+      1: "Was passiert mit der Spannung an den Klemmen, wenn Strom fließt?"
+      2: "Sie sinkt ein wenig: Ein Teil der Spannung fällt schon in der Batterie ab."
+      3: "Eine Quellenspannung mit einem Widerstand in Reihe: Am Widerstand fällt $R_i \\cdot I$ ab, umso mehr, je mehr Strom fließt."
+    solution: Eine Quellenspannung $U_q$ mit dem Innenwiderstand $R_i$ in Reihe.
+  why-drop:
+    title: Warum die Spannung sinkt
+    question: "Warum sinkt die Spannung {source.at}, wenn {load.nom} läuft?"
+    option:
+      inner: "Der Strom fließt auch durch den Innenwiderstand; die Spannung, die an ihm abfällt, fehlt an den Klemmen."
+      source-falls: "Die Quellenspannung $U_q$ sinkt, sobald Strom fließt."
+      load-first: "Die Last verbraucht einen Teil der Spannung, bevor sie an den Klemmen ankommt."
+      empty: Die Batterie ist fast leer.
+    why:
+      source-falls: Im Modell bleibt $U_q$ gleich; nur der Spannungsabfall an $R_i$ wächst mit dem Strom.
+      load-first: "Die Last liegt hinter den Klemmen: Die Spannung an ihr ist die Klemmenspannung."
+      empty: "Auch eine volle Batterie zeigt unter Last weniger: Es ist der Spannungsabfall an $R_i$, und er verschwindet, wenn die Last aus ist."
+    hint:
+      1: Durch welche Bauteile fließt der Strom auf seinem Weg?
+      2: "Auch durch $R_i$, in der Batterie."
+      3: "$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I$: Je mehr Strom, desto größer der Spannungsabfall."
+    solution: Der Strom fließt auch durch $R_i$; die Spannung $R_i \cdot I$ fällt in der Batterie ab und fehlt an den Klemmen.
+  arrows:
+    title: Zählpfeile
+    question: "Gib dem Strom einen Strompfeil und jedem Bauteil einen Spannungspfeil, im Verbraucherzählpfeilsystem; zeichne die Klemmenspannung $U_{\\mathrm{Kl}} = U_{\\mathrm{AB}}$ von einer Klemme des Rahmens „{label}“ zur anderen. Wähle das Werkzeug über dem Bild und zieh in Pfeilrichtung; andersherum gezogen dreht sich der Pfeil um, ein Klick nimmt ihn weg."
+    caption: "Zieh entlang der Bauteile, um Pfeile zu zeichnen."
+    hint:
+      1: Wie viele Ströme hat ein Stromkreis ohne Knoten?
+      2: "Einen: Er fließt durch $U_q$, $R_i$ und die Last gleichermaßen, also genügt ein Strompfeil. Seine Richtung ist frei; das Vorzeichen des Ergebnisses zeigt die wirkliche."
+      3: "Verbraucherzählpfeilsystem: Am Widerstand zeigt der Spannungspfeil mit dem Strompfeil, an der Quelle gegen ihn."
+    solution: "An $R_i$ und an der Last zeigt der Spannungspfeil mit dem Strompfeil, an $U_q$ gegen ihn."
+  loop-signs:
+    title: Vorzeichen in der Maschenregel
+    question: "Die Maschenregel des Stromkreises, in deinen Spannungspfeilen: eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, eine dagegen $-$. Setze die Vorzeichen."
+    hint:
+      1: Geh in Richtung des Umlaufpfeils um die Masche. Welchen Spannungspfeilen kommst du entgegen?
+      2: "Mit dem Umlauf: $+$; gegen ihn: $-$."
+      3: "Nach der Klemmenspannung aufgelöst heißt sie $U_{\\mathrm{Kl}} = U_q - U_{Ri}$: Was an $R_i$ abfällt, fehlt an den Klemmen."
+    solution: "In deinen Pfeilen lautet die Regel:"
+  drop:
+    title: Spannung an $R_i$
+    question: Wie viel Spannung fällt in der Batterie an $R_i$ ab?
+    hint:
+      1: Vergleiche die beiden Anzeigen des Voltmeters.
+      2: "Was die Klemmen unter Last verlieren, fällt an $R_i$ ab."
+      3: "$U_i = U_q - U_{\\mathrm{Kl}}$"
+  inner:
+    title: Innenwiderstand $R_i$
+    question: Welchen Innenwiderstand hat die Quelle?
+    hint:
+      1: Du kennst die Spannung an $R_i$ und den Strom durch ihn.
+      2: Das ohmsche Gesetz an $R_i$.
+      3: "$R_i = \\frac{U_q - U_{\\mathrm{Kl}}}{I}$"
+    short:
+      hint:
+        1: "Was begrenzt den Strom, wenn die Klemmen verbunden sind?"
+        2: Nur $R_i$; die ganze $U_q$ liegt an ihm.
+        3: "$R_i = \\frac{U_q}{I_k}$"
+  load-resistance:
+    title: Lastwiderstand $R_L$
+    question: "Welchen Widerstand hat {load.nom}?"
+    hint:
+      1: Welche Spannung liegt an der Last?
+      2: Die Klemmenspannung; durch die Last fließt der Strom $I$.
+      3: "$R_L = \\frac{U_{\\mathrm{Kl}}}{I}$"
+  current:
+    title: Strom $I$
+    question: "Welcher Strom fließt durch {load.acc}?"
+    caption: Folge dem Strom von der Batterie durch die Last und zurück.
+    hint:
+      1: Durch welche Widerstände muss der Strom auf seinem Weg?
+      2: "$R_i$ und $R_L$ liegen in Reihe: Ihre Widerstände addieren sich."
+      3: "$I = \\frac{U_q}{R_i + R_L}$"
+  terminal-voltage:
+    title: "Klemmenspannung $U_{\\mathrm{Kl}}$"
+    question: Welche Spannung liegt zwischen den Klemmen A und B?
+    hint:
+      1: "Die Klemmenspannung ist, was von $U_q$ hinter $R_i$ übrig bleibt."
+      2: Sie liegt auch an der Last.
+      3: "$U_{\\mathrm{Kl}} = U_q - R_i \\cdot I = R_L \\cdot I$"
+  power-load:
+    title: Leistung der Last $P_L$
+    question: "Welche Leistung nimmt {load.nom} auf?"
+    hint:
+      1: Leistung ist Spannung mal Strom.
+      2: "Nimm die Spannung an der Last, nicht $U_q$."
+      3: "$P_L = U_{\\mathrm{Kl}} \\cdot I = R_L \\cdot I^2$"
+  short-circuit:
+    title: Kurzschluss
+    question: Ein Schraubenschlüssel rutscht ab und verbindet die Klemmen A und B. Welcher Strom fließt jetzt?
+    hint:
+      1: "Was bleibt von der Schaltung, wenn A und B verbunden sind?"
+      2: Nur $R_i$ begrenzt den Strom.
+      3: "$I_k = \\frac{U_q}{R_i}$"
+  cold:
+    title: In der Kälte
+    question: "In der Kälte verdoppelt sich der Innenwiderstand der Batterie. Steigt, sinkt oder bleibt jede Größe?"
+    hint:
+      1: Was macht ein größeres $R_i$ mit dem Strom?
+      2: "Die Widerstände in Reihe wachsen: Es fließt weniger Strom."
+      3: "$U_{\\mathrm{Kl}} = R_L \\cdot I$ und $P_L = R_L \\cdot I^2$ folgen dem Strom."
+    solution: "Es fließt weniger Strom, also sinken $U_{\\mathrm{Kl}} = R_L \\cdot I$ und $P_L = R_L \\cdot I^2$ mit ihm."
+  pair:
+    title: Eine zweite Batterie
+    question: "Eine zweite, gleiche Batterie wird {pair|series:mit der ersten in Reihe|else:zur ersten parallel} geschaltet. Welcher Strom fließt jetzt durch {load.acc}?"
+    hint:
+      1: "{pair|series:Was addiert sich, wenn zwei Quellen in Reihe liegen?|else:Zwei gleiche Quellen parallel: Was bleibt, was ändert sich?}"
+      2: "{pair|series:Ihre Quellenspannungen addieren sich, und ihre Innenwiderstände auch.|else:Die Spannung bleibt $U_q$; die Innenwiderstände liegen parallel, zusammen $\\frac{R_i}{2}$.}"
+      3: "{pair|series:$I' = \\frac{2 U_q}{2 R_i + R_L}$|else:$I' = \\frac{U_q}{R_i / 2 + R_L}$}"
+  matching:
+    title: Die größte Leistung
+    question: Bei welchem Lastwiderstand $R_L$ gibt die Batterie die größte Leistung an die Last ab?
+    option:
+      matched: "$R_L = R_i$"
+      small: "$R_L$ so klein wie möglich"
+      large: "$R_L$ so groß wie möglich"
+      same: Das ist egal.
+    why:
+      small: "Bei $R_L = 0$ fließt der größte Strom, aber an der Last liegt keine Spannung mehr: $P_L = 0$."
+      large: "An einem sehr großen $R_L$ liegt fast die ganze $U_q$, aber es fließt kaum Strom: $P_L$ geht gegen null."
+      same: "$P_L = R_L \\cdot I^2$ hängt von $R_L$ ab, direkt und über den Strom."
+    hint:
+      1: "Wie groß ist $P_L$ an den beiden Enden, $R_L = 0$ und $R_L$ sehr groß?"
+      2: Beide ergeben null; das Größte liegt dazwischen.
+      3: "Das Maximum liegt dort, wo $R_L$ gleich dem Innenwiderstand ist: Leistungsanpassung."
+    solution: Bei $R_L = R_i$ (Leistungsanpassung); dann bleibt die Hälfte der Leistung als Wärme in der Batterie.
+  efficiency:
+    title: Wirkungsgrad
+    question: "Welcher Anteil der Leistung, die die Batterie umsetzt, kommt {load.to} an? Gib den Wirkungsgrad $\\eta$ in Prozent an."
+    placeholder: "50%"
+    hint:
+      1: "Welche Leistung setzt die Batterie um, welche nimmt die Last auf?"
+      2: "$P_q = U_q \\cdot I$ und $P_L = U_{\\mathrm{Kl}} \\cdot I$."
+      3: "$\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}$"
+  scenario:
+    motorhome:
+      setting: In einem Wohnmobil wird der Dachlüfter von der Bordbatterie versorgt.
+      source:
+        nom: die Bordbatterie
+        acc: die Bordbatterie
+        at: an der Bordbatterie
+        to: bei der Bordbatterie
+        gender: f
+      label: Bordbatterie
+      load:
+        nom: der Dachlüfter
+        acc: den Dachlüfter
+        at: am Dachlüfter
+        to: beim Dachlüfter
+        gender: m
+    drill:
+      setting: Ein Akkuschrauber dreht eine lange Schraube in Hartholz.
+      source:
+        nom: der Akku
+        acc: den Akku
+        at: am Akku
+        to: beim Akku
+        gender: m
+      label: Akku
+      load:
+        nom: der Motor
+        acc: den Motor
+        at: am Motor
+        to: beim Motor
+        gender: m
+    car:
+      setting: An einem kalten Morgen wird ein Auto gestartet.
+      source:
+        nom: die Autobatterie
+        acc: die Autobatterie
+        at: an der Autobatterie
+        to: bei der Autobatterie
+        gender: f
+      label: Autobatterie
+      load:
+        nom: der Anlasser
+        acc: den Anlasser
+        at: am Anlasser
+        to: beim Anlasser
+        gender: m
+    block:
+      setting: Ein kleines Radio läuft mit einem 9-V-Block.
+      source:
+        nom: der 9-V-Block
+        acc: den 9-V-Block
+        at: am 9-V-Block
+        to: beim 9-V-Block
+        gender: m
+      label: 9-V-Block
+      load:
+        nom: das Radio
+        acc: das Radio
+        at: am Radio
+        to: beim Radio
+        gender: n
+    ebike:
+      setting: Ein E-Bike fährt einen steilen Berg hinauf.
+      source:
+        nom: der Akku
+        acc: den Akku
+        at: am Akku
+        to: beim Akku
+        gender: m
+      label: Akku
+      load:
+        nom: der Motor
+        acc: den Motor
+        at: am Motor
+        to: beim Motor
+        gender: m

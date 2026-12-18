@@ -1,0 +1,272 @@
+# B6 Real sources (the example worksheet): a battery as a source voltage U_q behind an inner
+# resistance R_i, feeding a load R_L. Scenarios from a motorhome to an e-bike; the task gives the
+# battery's values, or what a voltmeter shows with and without the load, or its datasheet. The
+# Wohnmobil exam takes the terminal variant. Texts under real-source.*.
+id: real-source
+family: B6
+cards: [real-source, open-short, efficiency, loop, arrows, ohm, quantities]
+
+variants:                      # "Gegeben"
+  source: {}                   # source voltage, inner and load resistance
+  terminal: { open: [Ri, RL] } # the voltage without and with the load, and the current
+  short: { open: [Ri] }        # the datasheet's open-circuit voltage and short-circuit current
+
+scenarios:                     # pair: how a second battery of the kind is added
+  motorhome: { voltages: [12.6, 12.7, 12.8],   inner: 0.01..0.05 step 0.005,  current: 2..5 step 0.5,      pair: parallel }
+  drill:     { voltages: [18, 19, 20],         inner: 0.05..0.15 step 0.01,   current: 8..20,              pair: series }
+  car:       { voltages: [12.4, 12.6, 12.8],   inner: 0.005..0.015 step 0.001, current: 100..250 step 10,  pair: parallel }
+  block:     { voltages: [9, 9.2, 9.4, 9.5],   inner: 1..3 step 0.5,          current: 0.02..0.1 step 0.01, pair: series }
+  ebike:     { voltages: [36, 38, 40, 42],     inner: 0.1..0.3 step 0.02,     current: 5..15,              pair: parallel }
+
+values:
+  u_q:    { pick: scenario.voltages, unit: V, symbol: U_q }
+  r_i:    { draw: scenario.inner, unit: Ω, symbol: R_i }
+  i:      { draw: scenario.current, unit: A, symbol: I }
+  u_kl:   { is: u_q - r_i * i, unit: V, symbol: 'U_{\mathrm{Kl}}' }
+  r_l:    { is: u_kl / i, unit: Ω, symbol: R_L }
+  i_k:    { is: u_q / r_i, unit: A, symbol: I_k }
+  u_i:    { is: r_i * i, unit: V, symbol: U_i }
+  p_l:    { is: u_kl * i, unit: W, symbol: P_L }
+  r_cold: { is: 2 * r_i, unit: Ω }
+  # Two equal batteries act as one: in series twice the voltage and the inner resistance, in parallel half the inner resistance.
+  pair:   { is: scenario.pair }  # a word
+  i_pair:
+    by: pair
+    series:   { is: 2 * u_q / (2 * r_i + r_l), unit: A, symbol: "I'" }
+    parallel: { is: u_q / (r_i / 2 + r_l), unit: A, symbol: "I'" }
+  eta:    { is: r_l / (r_i + r_l), unit: '%', symbol: \eta }
+
+require:                       # the battery keeps most of its voltage under load
+  - u_kl > 0.6 * u_q
+nice:                          # the load, worked out from the voltmeter, may have four digits
+  source: [r_l]
+  terminal: [{ r_l: 4 }]
+  short: [r_l, i_k]
+
+circuit:
+  loop:
+    - series:
+        - { id: Uq, kind: voltageSource, u: u_q }
+        - { id: Ri, kind: resistor, r: r_i }
+    - { id: RL, kind: resistor, r: r_l, frame: load, label: scenario.load, card: ohm }
+  frames:
+    - { id: battery, parts: [Uq, Ri], box: true, label: scenario.label, card: real-source, terminals: [A, B] }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: { source: [u_q, r_i, r_l], terminal: [u_q, u_kl, i], short: [u_q, i_k, r_l] }
+          decoys: [U_q, R_i, R_L, I, 'U_{\mathrm{Kl}}', I_k]
+          hints: [given.hint.1, { text: given.hint.2, card: real-source }, { text: given.hint.3, card: open-short }]
+      - asked:
+          values: { source: [i, u_kl, p_l], terminal: [r_i, r_l], short: [r_i, i, u_kl] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - model:
+          id: model
+          frame: battery
+          turn: 3              # the battery stands in the figure; its pictures lie across, not drawn too narrow
+          caption: model.caption
+          options:
+            - { id: real, right: true }
+            - { id: ideal, swap: { Ri: wire } }
+            - { id: current, swap: { Uq: currentSource, Ri: wire } }
+            - { id: resistor, swap: { Uq: wire } }
+          hints:
+            - model.hint.1
+            - { text: model.hint.2, card: real-source }
+            - model.hint.3
+      - choice:
+          id: why-drop
+          after: [model]
+          options:
+            - { id: inner, right: true }
+            - { id: source-falls }
+            - { id: load-first }
+            - { id: empty }
+          hints:
+            - why-drop.hint.1
+            - { text: why-drop.hint.2, card: real-source }
+            - why-drop.hint.3
+
+  - title: part.b
+    task: task.b
+    stations:
+      - arrows:
+          id: arrows
+          currents: true
+          voltages: true
+          system: consumer
+          spans: [A-B]
+          on-figure: true
+          after: [model]
+          caption: arrows.caption
+          hints:
+            - arrows.hint.1
+            - { text: arrows.hint.2, card: arrows }
+            - { text: arrows.hint.3, card: arrows }
+      - signs:
+          id: loop-signs
+          rule: loop
+          index: 0
+          after: [arrows]
+          hints:
+            - loop-signs.hint.1
+            - { text: loop-signs.hint.2, card: loop }
+            - { text: loop-signs.hint.3, card: real-source }
+
+  - title: part.c
+    task: task.c.{variant}
+    stations:
+      # Back from the two readings: the drop inside, the inner resistance, the load.
+      - value:
+          id: drop
+          when: variant == terminal
+          of: u_i
+          part: Ri
+          formula: u_q - u_kl
+          after: [loop-signs, asked]
+          hints:
+            - drop.hint.1
+            - { text: drop.hint.2, card: real-source }
+            - drop.hint.3
+      - value:
+          id: inner
+          when: variant == terminal
+          of: r_i
+          part: Ri
+          formula: (u_q - u_kl) / i
+          after: [drop]
+          hints:
+            - inner.hint.1
+            - { text: inner.hint.2, card: ohm }
+            - { text: inner.hint.3, card: open-short }
+      - value:
+          id: load-resistance
+          when: variant == terminal
+          of: r_l
+          part: RL
+          formula: u_kl / i
+          after: [loop-signs, asked]
+          hints:
+            - load-resistance.hint.1
+            - { text: load-resistance.hint.2, card: ohm }
+            - load-resistance.hint.3
+
+      # From the datasheet: the inner resistance first.
+      - value:
+          id: inner
+          when: variant == short
+          of: r_i
+          part: Ri
+          formula: u_q / i_k
+          after: [loop-signs, asked]
+          hints:
+            - inner.short.hint.1
+            - { text: inner.short.hint.2, card: open-short }
+            - inner.short.hint.3
+
+      # Forward through the model to the load.
+      - value:
+          id: current
+          when: variant != terminal
+          of: i
+          part: RL
+          formula: u_q / (r_i + r_l)
+          on-figure: true
+          caption: current.caption
+          after: { short: [inner], else: [loop-signs, asked] }
+          working: { short: [inner], else: [] }
+          hints:
+            - current.hint.1
+            - { text: current.hint.2, card: real-source }
+            - current.hint.3
+      - value:
+          id: terminal-voltage
+          when: variant != terminal
+          of: u_kl
+          part: RL
+          formula: r_l * i
+          after: [current]
+          working: { short: [inner, current], else: [current] }
+          hints:
+            - terminal-voltage.hint.1
+            - { text: terminal-voltage.hint.2, card: real-source }
+            - terminal-voltage.hint.3
+      - value:
+          id: power-load
+          when: variant == source
+          of: p_l
+          part: RL
+          formula: u_kl * i
+          after: [terminal-voltage]
+          working: [current, terminal-voltage]
+          hints:
+            - { text: power-load.hint.1, card: efficiency }
+            - power-load.hint.2
+            - power-load.hint.3
+      - own:
+          after: [model]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+further:
+  # Where the datasheet gives the short-circuit current, asking for it again says nothing new.
+  - value:
+      id: short-circuit
+      when: variant != short
+      of: i_k
+      part: Ri
+      change: { RL.r: 0 }
+      formula: u_q / r_i
+      after: [model]
+      working: { terminal: [inner], else: [] }
+      hints:
+        - short-circuit.hint.1
+        - { text: short-circuit.hint.2, card: open-short }
+        - short-circuit.hint.3
+  - tendency:
+      id: cold
+      after: [model]
+      change: { Ri.r: r_cold }
+      ask: [RL.current, RL.voltage, RL.power]
+      symbols: { RL.current: I, RL.voltage: 'U_{\mathrm{Kl}}', RL.power: P_L }
+      hints:
+        - cold.hint.1
+        - { text: cold.hint.2, card: real-source }
+        - cold.hint.3
+  - value:
+      id: pair
+      of: i_pair
+      part: RL
+      change: { by: pair, series: { Uq.u: 2 * u_q, Ri.r: 2 * r_i }, parallel: { Ri.r: r_i / 2 } }
+      formula: { by: pair, series: 2 * u_q / (2 * r_i + r_l), parallel: u_q / (r_i / 2 + r_l) }
+      after: [model]
+      working: { terminal: [inner, load-resistance], short: [inner], else: [] }
+      hints:
+        - pair.hint.1
+        - { text: pair.hint.2, card: real-source }
+        - pair.hint.3
+  - choice:
+      id: matching
+      options:
+        - { id: matched, right: true }
+        - { id: small }
+        - { id: large }
+        - { id: same }
+      hints:
+        - matching.hint.1
+        - { text: matching.hint.2, card: efficiency }
+        - matching.hint.3
+  - value:
+      id: efficiency
+      of: eta
+      formula: r_l / (r_i + r_l)
+      placeholder: efficiency.placeholder
+      after: [model]
+      working: { terminal: [inner, load-resistance], short: [inner], else: [] }
+      hints:
+        - efficiency.hint.1
+        - { text: efficiency.hint.2, card: efficiency }
+        - efficiency.hint.3

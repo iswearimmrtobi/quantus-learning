@@ -236,7 +236,7 @@ release.
   - [x] B22 fuses
   - [x] B8 divider
   - [x] B11 Wheatstone
-  - [ ] B6 real source
+  - [x] B6 real source
   - [ ] B7 mixed
   - [ ] B10 Kirchhoff
   - [ ] B23 star–delta
