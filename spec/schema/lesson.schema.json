@@ -1467,76 +1467,171 @@
       "additionalProperties": false
     },
     "picture": {
-      "type": "object",
-      "properties": {
-        "from": {
-          "type": "string"
-        },
-        "open": {
-          "type": "array",
-          "items": {
-            "$ref": "common.schema.json#/$defs/partId"
-          },
-          "minItems": 2,
-          "maxItems": 2
-        },
-        "bridge": {
-          "anyOf": [
-            {
-              "$ref": "common.schema.json#/$defs/partId"
-            },
-            {
-              "type": "array",
-              "items": {
-                "$ref": "common.schema.json#/$defs/partId"
-              }
-            }
-          ]
-        },
-        "short": {
-          "anyOf": [
-            {
-              "$ref": "common.schema.json#/$defs/partId"
-            },
-            {
-              "type": "array",
-              "items": {
-                "$ref": "common.schema.json#/$defs/partId"
-              }
-            }
-          ]
-        },
-        "swap": {
+      "anyOf": [
+        {
           "type": "object",
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "open": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/partId"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "bridge": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  }
+                }
+              ]
+            },
+            "short": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  }
+                }
+              ]
+            },
+            "swap": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/partId"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "arrange": {
+              "enum": [
+                "series",
+                "parallel"
+              ]
+            },
+            "remove": {
+              "anyOf": [
+                {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  }
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "minProperties": 1
+        },
+        {
+          "type": "object",
+          "properties": {
+            "by": {
+              "$ref": "common.schema.json#/$defs/word"
+            }
+          },
           "propertyNames": {
-            "$ref": "common.schema.json#/$defs/partId"
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/word"
+              },
+              {
+                "const": "else"
+              }
+            ]
           },
           "additionalProperties": {
-            "type": "string"
-          }
-        },
-        "arrange": {
-          "enum": [
-            "series",
-            "parallel"
-          ]
-        },
-        "remove": {
-          "anyOf": [
-            {
-              "$ref": "common.schema.json#/$defs/partId"
-            },
-            {
-              "type": "array",
-              "items": {
-                "$ref": "common.schema.json#/$defs/partId"
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "open": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "bridge": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/partId"
+                    }
+                  }
+                ]
+              },
+              "short": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/partId"
+                    }
+                  }
+                ]
+              },
+              "swap": {
+                "type": "object",
+                "propertyNames": {
+                  "$ref": "common.schema.json#/$defs/partId"
+                },
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "arrange": {
+                "enum": [
+                  "series",
+                  "parallel"
+                ]
+              },
+              "remove": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/partId"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "common.schema.json#/$defs/partId"
+                    }
+                  }
+                ]
               }
-            }
-          ]
+            },
+            "additionalProperties": false,
+            "minProperties": 1
+          },
+          "minProperties": 1
         }
-      },
-      "additionalProperties": false,
-      "minProperties": 1
+      ]
     },
     "figure": {
       "type": "object",
@@ -2040,7 +2135,33 @@
                   "type": "string"
                 },
                 "part": {
-                  "$ref": "common.schema.json#/$defs/partId"
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/partId"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/$defs/partId"
+                      },
+                      "minProperties": 1
+                    }
+                  ]
                 },
                 "between": {
                   "$ref": "common.schema.json#/$defs/partId"
@@ -2666,10 +2787,39 @@
               ],
               "properties": {
                 "remove": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "common.schema.json#/$defs/partId"
-                  }
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/partId"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/partId"
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  ]
                 },
                 "palette": {
                   "type": "array",
