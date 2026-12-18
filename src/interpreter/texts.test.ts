@@ -17,6 +17,7 @@ const locales: Locales = {
         list: '{p|list} und {p|equations}',
         use: '{setting} {use}',
         which: '{scenario|toaster:Toast|else:Anderes}',
+        field: '{broken.r|symbol} bricht; {broken.r|equation}',
       },
     },
     en: { ohm: { scenario: { toaster: { setting: 'A toaster.', device: 'the heating element' } }, text: '{setting} {device.nom|capital} runs at {u}.' } },
@@ -30,6 +31,7 @@ const values: Record<string, Value> = {
   p: { kind: 'list', symbol: 'P_#', items: [number(47, { unit: 'Ω' }), number(47, { unit: 'Ω' }), number(4700, { unit: 'Ω' })] },
   variant: word('ui'),
   scenario: { kind: 'record', id: 'toaster', fields: {} },
+  broken: { kind: 'record', id: 'R3', fields: { r: number(40, { unit: 'Ω', symbol: 'R_{3}' }) } },
 };
 const scope: TextScope = { locales, namespace: 'ohm', lookup: (name) => values[name], scenario: 'ohm.scenario.toaster' };
 
@@ -51,6 +53,9 @@ describe('the texts of a sheet', () => {
     expect(textOf(scope, 'list')?.en).toBe(
       '$47\\,\\mathrm{\\Omega}$, $47\\,\\mathrm{\\Omega}$ and $4{,}7\\,\\mathrm{k\\Omega}$ und $P_1 = P_2 = 47\\,\\mathrm{\\Omega}$ and $P_3 = 4.7\\,\\mathrm{k\\Omega}$'.replace('4{,}7', '4.7'),
     );
+  });
+  it('write a field by its own symbol', () => {
+    expect(textOf(scope, 'field')?.de).toBe('$R_{3}$ bricht; $R_{3} = 40\\,\\mathrm{\\Omega}$');
   });
   it('take the shared texts of Given, Asked and Own from the app', () => {
     expect(textOf(scope, 'app.given.title')).toEqual({ en: 'What is given?', de: 'Was ist gegeben?' });

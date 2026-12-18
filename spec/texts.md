@@ -109,6 +109,7 @@ Parts numbered by `#` are lists too: `{lamps|list}` writes "$R_1$, $R_2$ und $R_
 | `{u\|number}` | without its unit |
 | `{u\|symbol}` | its symbol, as math: $U$ |
 | `{u\|equation}` | symbol and value: $U = 230\,\mathrm{V}$ |
+| `{broken.r\|symbol}` | a field's own symbol, as math: $R_{3}$ (a field has none of the sheet's) |
 | `{price}` | money with two decimals: $2{,}60\,\text{€}$ |
 | `{row\|setting}` | a logic row's setting: $c = 1,\ b = 0,\ a = 1$ |
 | `{f}` | a logic function's expression, as math; `{f\|short}` its list $\Sigma m(1, 3, 5)$ |

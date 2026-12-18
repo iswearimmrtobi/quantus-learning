@@ -167,8 +167,8 @@ function segments(text: string): string[] {
   return parts;
 }
 
-/** What a placeholder's name stands for: a value (with its name), or a text of the scenario. */
-type Found = { value: Value; name: string } | { node: unknown } | undefined;
+/** What a placeholder's name stands for: a value (with its name; `field` where it is a field of it, `broken.r`), or a text of the scenario. */
+type Found = { value: Value; name: string; field?: boolean } | { node: unknown } | undefined;
 
 /** The value or scenario text `path` names (`u`, `material.rho`, `device.acc`, `sources.battery.nom`). */
 function find(scope: TextScope, path: string[]): Found {
@@ -181,7 +181,7 @@ function find(scope: TextScope, path: string[]): Found {
       if (!next) break;
       value = next;
     }
-    if (k === rest.length) return { value: value!, name: first };
+    if (k === rest.length) return { value: value!, name: first, ...(rest.length ? { field: true } : {}) };
     // A record named in the locales: what is left is a grammar form of its name.
     if (value!.kind === 'record' && value!.names) return { node: walk(textNode(scope, value!.names), rest.slice(k)) };
     return undefined;
@@ -276,6 +276,8 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
   if (!('value' in found)) return render(scope, plain(inLanguage(scope, found.node, language)) ?? '', language);
   const { value, name } = found;
   const filter = filters[0];
+  // A field has no symbol of the sheet's: its own is written (`{broken.r|symbol}`, $R_{3}$).
+  const sym = found.field && value.kind === 'number' && value.symbol ? value.symbol : `\\sym{${name}}`;
   if (filter?.startsWith('list')) {
     const form = filter.split(':')[1];
     const kind = form === 'or' ? 'or' : 'and';
@@ -299,9 +301,9 @@ function written(scope: TextScope, found: NonNullable<Found>, filters: string[],
     case 'number':
       return value.kind === 'number' ? `$${numberTex(value.value, language, value.digits)}$` : one(scope, value, language);
     case 'symbol':
-      return `$\\sym{${name}}$`;
+      return `$${sym}$`;
     case 'equation':
-      return value.kind === 'number' ? `$\\sym{${name}} = ${valueTex(value, language)}$` : one(scope, value, language);
+      return value.kind === 'number' ? `$${sym} = ${valueTex(value, language)}$` : one(scope, value, language);
     case 'equations':
       return equations(value, name, language);
     default:
