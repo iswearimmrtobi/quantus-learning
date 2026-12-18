@@ -99,8 +99,9 @@ export function normalised(spec: Data): Data {
     const l = spec.line;
     const [source, ...rest] = listOf(l.source);
     const core = (l.core ?? {}) as Data;
-    const out = partField(core, 'L1', { frame: 'out' })!;
-    const back = partField(core, 'L2', { frame: 'back' })!;
+    // The cores' frames, labelled by the keys `out` and `back` where written.
+    const out = partField(core, 'L1', { frame: 'out', ...(typeof l.out === 'string' ? { label: l.out } : {}) })!;
+    const back = partField(core, 'L2', { frame: 'back', ...(typeof l.back === 'string' ? { label: l.back } : {}) })!;
     const inner = partField(l.inner, 'Ri');
     const sourceFrame = typeof source.frame === 'string' ? source.frame : 'source';
     const { frame: _frame, label, card, ...bare } = source;

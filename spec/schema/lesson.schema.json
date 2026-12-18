@@ -1058,6 +1058,12 @@
             },
             "inner": {
               "$ref": "#/$defs/circuitPart"
+            },
+            "out": {
+              "$ref": "common.schema.json#/$defs/key"
+            },
+            "back": {
+              "$ref": "common.schema.json#/$defs/key"
             }
           },
           "required": [

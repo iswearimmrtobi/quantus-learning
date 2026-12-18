@@ -642,7 +642,7 @@ Grouping digits by 3 or 4 and `rwx` from bits are text formats ([texts.md](texts
 
 | Topology | Fields | Shape |
 |---|---|---|
-| `line` | `source`, `load`, `core` (the fields of one core), `inner` | a load on a cable: a core inset in the top and in the bottom wire (`L1`, `L2`), in open frames `out` and `back`; `inner` an inner resistance in the source's frame |
+| `line` | `source`, `load`, `core` (the fields of one core), `inner`, `out`, `back` | a load on a cable: a core inset in the top and in the bottom wire (`L1`, `L2`), in open frames `out` and `back`, labelled by the keys `out` and `back`; `inner` an inner resistance in the source's frame |
 | `divider` | `source`, `top`, `bottom`, `load` | `loop(source, series(parallel(bottom, load), top))`; `load` optional |
 | `bridge` | `source`, `arms` (four parts), `middle` | two dividers side by side; `middle` between their mid points `C`, `D`, else open there |
 | `two-loop` | `left`, `middle`, `right` | three branches side by side, each a list of parts; the middle one's ends `A` and `B` |

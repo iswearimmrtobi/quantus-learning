@@ -92,7 +92,8 @@ describe('the topologies written shorter', () => {
   });
 
   it('lays out a load on a line, its cores in frames out and back, the inner resistance in the source’s frame', async () => {
-    const figure = circuitFigure(drawn({ line: { source, load: r('RL', 'r'), core: { r: 0.5 }, inner: 0.2 } }), LOCALES)!;
+    const figure = circuitFigure(drawn({ line: { source, load: r('RL', 'r'), core: { r: 0.5 }, inner: 0.2, out: 'scenario.source' } }), LOCALES)!;
+    expect(figure.frames.find((f) => f.id === 'out')!.label.en).toBe(figure.frames.find((f) => f.id === 'source')!.label.en);
     expect(ids(figure)).toEqual(['L1', 'L2', 'RL', 'Ri', 'U']);
     expect(figure.frames.map((f) => [f.id, f.members.filter((m) => !/^W\d/.test(m)).sort()])).toEqual(
       expect.arrayContaining([
