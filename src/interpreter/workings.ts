@@ -135,7 +135,12 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
     for (const child of n.series ?? []) down(child, { current });
     for (const child of n.parallel ?? []) down(child, { voltage });
   };
-  down(top, { [fed]: sourceKey });
+  // What the source gives, written down first where the network's parts take it as it is: the
+  // voltage across a network in parallel, the current through one in series.
+  if ((fed === 'voltage' && top.parallel) || (fed === 'current' && top.series)) {
+    line(top, fed, `\\sym{${sourceKey}}`);
+    down(top, { [fed]: key(top, fed) });
+  } else down(top, { [fed]: sourceKey });
 
   // Each line with the values it uses (only results carry over); to what the station asks, no further.
   const filled = steps.map((step) => {
@@ -146,7 +151,11 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
     return { ...step, values: own, names: { ...stepNames, ...step.names } };
   });
   // The resistance between the source's terminals: the merges, no further.
-  if (asked?.between !== undefined) return filled.slice(0, filled.findIndex((s) => s.quantity === top.key) + 1);
+  if (asked?.between !== undefined) {
+    // A network left one resistor (another broken): it is the resistance between the terminals.
+    if (top.part) return [{ quantity: 'R_net', formula: `\\sym{${top.key}}`, values: { [top.key]: values[top.key] }, names: { R_net: { en: 'R_{total}', de: 'R_{ges}' }, [top.key]: names[top.key] } }];
+    return filled.slice(0, filled.findIndex((s) => s.quantity === top.key) + 1);
+  }
   if (!asked?.part || !asked.quantity) return filled;
   const end = filled.findIndex((s) => s.quantity === (asked.part === String(source.id) ? key(top, asked.quantity!) : ofPart(asked.part!, asked.quantity!).key));
   if (end < 0) return filled;

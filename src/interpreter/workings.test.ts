@@ -75,6 +75,32 @@ const FED: Data = {
   ],
 };
 
+/** Two resistors in parallel on the supply: its voltage is theirs, and one broken leaves the other alone. */
+const SIDE: Data = {
+  id: 'side',
+  family: 'B7',
+  values: {
+    u: { draw: '6..24 step 6', unit: 'V', symbol: 'U' },
+    r2: { is: 100, unit: 'Ω', symbol: 'R_2' },
+    r3: { is: 150, unit: 'Ω', symbol: 'R_3' },
+    i: { is: 'u * (r2 + r3) / (r2 * r3)', unit: 'A', symbol: 'I' },
+    rb: { is: 'r2', unit: 'Ω', symbol: "R'" },
+  },
+  circuit: { loop: [{ id: 'U', kind: 'voltageSource', u: 'u' }, { parallel: [r('R2', 'r2'), r('R3', 'r3')] }] },
+  text: 'text',
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { given: ['u', 'r2', 'r3'] },
+        { asked: ['i'] },
+        { table: { id: 'table', working: { reduce: 'circuit' }, hints: H } },
+        { value: { id: 'broken', of: 'rb', between: 'U', change: { R3: 'remove' }, working: { reduce: 'circuit' }, hints: H } },
+      ],
+    },
+  ],
+};
+
 const BRIDGE: Data = {
   id: 'bridge',
   family: 'B23',
@@ -130,6 +156,7 @@ const EN = {
     table: { title: 'Table', question: 'Each resistor?' },
     broken: { question: 'And with R3 broken?' },
   },
+  side: { title: 'Side', text: '{u} on {r2} and {r3}.', part: 'Part', h: 'Hint', table: { title: 'Table', question: 'Each resistor?' }, broken: { question: 'And with R3 broken?' } },
   fed: { title: 'Fed', text: '{i0} into {r1}, {r2} and {r3}.', part: 'Part', h: 'Hint', supply: { question: 'The voltage?' }, p3: { title: 'P3', question: 'The power of R3?' } },
   random: { title: 'Random', text: '{u} on {rs|list}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
   ladder: { title: 'Ladder', text: '{u} on {r} and {r2}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
@@ -203,6 +230,15 @@ describe('workings', () => {
 
 describe('network sheets', () => {
   for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(NETWORK, seed)));
+});
+
+describe('a network in parallel on its supply', () => {
+  it('writes the supply voltage down as theirs, and one left alone as the resistance', () => {
+    const stations = sheet(SIDE, '1').parts[0].stations;
+    expect(station(stations, 'table').working![1]).toMatchObject({ quantity: 'U_R2_R3', formula: '\\sym{U_U}' });
+    expect(station(stations, 'broken').working!.map((s) => s.quantity)).toEqual(['R_net']);
+  });
+  for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(SIDE, seed)));
 });
 
 describe('current-fed sheets', () => {
