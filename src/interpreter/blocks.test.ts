@@ -71,7 +71,7 @@ const BATTERY: Data = {
 const THEVENIN: Data = {
   id: 'thevenin',
   family: 'B20',
-  values: { u: { draw: '6..12', unit: 'V', symbol: 'U' }, r1: { is: 100, unit: 'Ω', symbol: 'R_1' }, r2: { is: 220, unit: 'Ω', symbol: 'R_2' }, rl: { is: 47, unit: 'Ω', symbol: 'R_L' } },
+  values: { u: { draw: '6..12', unit: 'V', symbol: 'U' }, r1: { is: 100, unit: 'Ω', symbol: 'R_1' }, r2: { is: 220, unit: 'Ω', symbol: 'R_2' }, rl: { is: 47, unit: 'Ω', symbol: 'R_L' }, u0: { is: 'u * r2 / (r1 + r2)', unit: 'V', symbol: 'U_0' } },
   circuit: { thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 'u' }], above: [{ id: 'R1', kind: 'resistor', r: 'r1' }], middle: { id: 'R2', kind: 'resistor', r: 'r2' }, load: { id: 'RL', kind: 'resistor', r: 'rl' } } },
   text: 'text',
   parts: [
@@ -83,6 +83,7 @@ const THEVENIN: Data = {
         { 'equivalent-source': { id: 'u0', quantity: 'voltage', between: ['A', 'B'], hints: H } },
         { 'equivalent-source': { id: 'ri', quantity: 'resistance', hints: H } },
         { 'equivalent-source': { id: 'ik', quantity: 'current', hints: H } },
+        { 'equivalent-source': { id: 'formula', quantity: 'voltage', of: 'u0', formula: 'u * r2 / (r1 + r2)', hints: ['h', 'h', 'formula'] } },
       ],
     },
   ],
@@ -91,7 +92,7 @@ const THEVENIN: Data = {
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
   battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['further-tendency', 'without', 'drawn', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
-  thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
+  thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' }, formula: { question: 'The open-circuit voltage, by its formula?' } },
 };
 // The checks read both languages: the same texts in each.
 const LOCALES: Locales = { languages: ['en', 'de'], fallback: 'en', files: { en: EN, de: EN } };
@@ -224,6 +225,13 @@ describe('station blocks', () => {
     }
     expect(u0.check).toMatchObject({ source: 'voltage' });
     expect(ri.title.en).toContain('R_i');
+  });
+
+  it('works an equivalent source out by its formula where it has one, as a value station does', () => {
+    const s = station(sheet(THEVENIN, '1').parts[0].stations, 'formula');
+    expect(s.check).toMatchObject({ type: 'value', source: 'voltage' });
+    expect(s.working!.map((w) => w.quantity)).toEqual(['u0']);
+    expect(s.hints[2].text.en).toContain('\\frac');
   });
 });
 

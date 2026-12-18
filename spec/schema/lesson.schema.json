@@ -3929,6 +3929,38 @@
                 },
                 "symbol": {
                   "type": "string"
+                },
+                "of": {
+                  "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "formula": {
+                  "anyOf": [
+                    {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "$ref": "common.schema.json#/$defs/expression"
+                      },
+                      "minProperties": 1
+                    }
+                  ]
                 }
               },
               "unevaluatedProperties": false,

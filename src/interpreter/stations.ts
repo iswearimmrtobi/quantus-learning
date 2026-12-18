@@ -201,6 +201,11 @@ export function workingOf(of: string, formula: string, drawn: Drawn, unit?: stri
 }
 
 /** The solution a value station derives: its formula with the values put in. */
+/** What a formula gives a station: its working, the equation its hint `formula` shows, its solution. */
+export function formulaParts(key: string, formula: string, ctx: StationContext, unit?: string) {
+  return { working: [workingOf(key, formula, ctx.drawn, unit)], formula: `\\sym{${symKey(key)}} = ${symbolic(formula, ctx.drawn)}`, derived: derivedSolution(key, formula, ctx) };
+}
+
 function derivedSolution(of: string, formula: string, ctx: StationContext): Localized {
   const tree = parseFormula(rightSide(formula));
   return perLanguage(ctx.scope, (language) => {
@@ -351,7 +356,7 @@ export const KINDS: Record<string, KindBuilder> = {
       check,
       title,
       ...(quantity ? { placeholder: PLACEHOLDER[quantity] } : {}),
-      ...(formula ? { working: [workingOf(key, formula, drawn, unit)], formula: `\\sym{${symKey(key)}} = ${symbolic(formula, drawn)}`, derived: derivedSolution(key, formula, ctx) } : {}),
+      ...(formula ? formulaParts(key, formula, ctx, unit) : {}),
     };
   },
   choice: (fields, ctx, id) => {

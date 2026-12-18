@@ -14,10 +14,11 @@ import { parseRange, rangeValues } from '../format/ranges';
 import { circuitSpec, drawCircuit } from './circuit';
 import { chosen, valueAt } from './draw-values';
 import { evaluate, holds } from './expression';
+import { symKey } from './formula';
 import { engineTex, plainString, unitTex, valueTex } from './format';
 import { FIELD_UNITS } from './layout';
 import { localized } from './locales';
-import { KINDS, LETTER, SI, type KindBuilder, type StationContext } from './stations';
+import { formulaParts, KINDS, LETTER, SI, type KindBuilder, type StationContext } from './stations';
 import { hasKey, perLanguage, textFor } from './texts';
 import type { NumberValue } from './values';
 
@@ -323,9 +324,13 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     const load = new Set([...pa.frame, ...pb.frame]);
     // Every part and wire but the load's: the engine solves just these between A and B.
     const network = ctx.elements.filter((e) => !load.has(e.id)).map((e) => e.id);
+    // `of` a value and its `formula`: the working, the solution and the hint `formula` from it, as a value station's.
+    const of = typeof fields.of === 'string' ? fields.of : undefined;
+    const formula = typeof fields.formula === 'string' ? fields.formula : undefined;
     const symbol = typeof fields.symbol === 'string' ? fields.symbol : { voltage: 'U_0', resistance: 'R_i', current: 'I_k' }[quantity];
     const key = symbol.replace(/[^A-Za-z0-9]/g, '_');
-    const title = perLanguage(ctx.scope, (language) => `${textFor(ctx.scope, `app.quantity.${quantity}`)[language] ?? ''} $${symbol}$`);
+    const shown = of ? `\\sym{${symKey(of)}}` : symbol;
+    const title = perLanguage(ctx.scope, (language) => `${textFor(ctx.scope, `app.quantity.${quantity}`)[language] ?? ''} $${shown}$`);
     // Its working: the engine's value for it, until the reduction is written out step by step.
     const result = solveNow(ctx.elements.filter((e) => !load.has(e.id)), [pa.at, pb.at])?.source?.[quantity]?.result;
     if (!result) throw new Error(`equivalent-source: no ${quantity} between ${a} and ${b}`);
@@ -334,7 +339,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
       check: { type: 'value', source: quantity, at: [pa.at, pb.at], network },
       title,
       placeholder: PLACEHOLDER[quantity],
-      working: [{ quantity: key, formula: result, names: { [key]: symbol } }],
+      ...(of && formula ? formulaParts(of, formula, ctx) : { working: [{ quantity: key, formula: result, names: { [key]: symbol } }] }),
     };
   },
 };
