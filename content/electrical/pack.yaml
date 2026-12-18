@@ -1,0 +1,12 @@
+# Electrical engineering 1 in the format 2 (spec/), being ported (PLAN.md M21.9): beside subject.ts
+# until the switch, each lesson, exam and the book here taking the TypeScript one's place. Its
+# builds-on and milestones name the families ported so far.
+id: electrical
+format: 2
+version: 2.0.0
+licence: CC-BY-4.0
+languages: [en, de]
+fallback: de
+world: schematic
+aids: [junctions, current-arrows, voltage-arrows, loops, working]
+lessons: []

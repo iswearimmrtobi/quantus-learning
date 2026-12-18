@@ -1,0 +1,94 @@
+pack:
+  title: Elektrotechnik 1
+  intro: "Vom Ohmschen Gesetz bis zur Ersatzquelle, an echten Schaltungen. Jede Aufgabe wird mit eigenen Werten neu gezogen, und jede Antwort prüft die Quantus-Engine."
+  levels:
+    1:
+      name: 1 Geführt
+      meaning: "Der Editor zeichnet Pfeile, Knoten und Maschen; du ordnest zu, was der Text angibt."
+    2:
+      name: 2 Selbst rechnen
+      meaning: Du schreibst Gegebenes und Gesuchtes selbst auf und zeichnest die Hilfen selbst.
+    3:
+      name: 3 Selbst zeichnen
+      meaning: "Dazu zeichnest du die Schaltung aus dem Text, benennst ihre Bauteile und rahmst sie ein."
+    4:
+      name: 4 Prüfung
+      meaning: "Wie 3, ohne Hinweise, ohne Sperren und ohne Lösung."
+book:
+  basics:
+    quantities:
+      symbols:
+        1: Spannung
+        2: Strom
+        3: Widerstand
+        4: Ladung
+    ohm:
+      symbols:
+        1: Spannung
+        2: Widerstand
+        3: Strom
+    power:
+      symbols:
+        1: Leistung
+        2: Spannung
+        3: Strom
+        4: Widerstand
+        5: Energie
+        6: Zeit
+    energy:
+      symbols:
+        1: Energie
+        2: Leistung
+        3: Zeit
+    series:
+      symbols:
+        1: Strom
+        2: Spannung
+        3: Gesamtwiderstand
+    line:
+      symbols:
+        1: spezifischer Widerstand
+        2: Länge der Leitung
+        3: Querschnitt
+        4: Spannungsfall
+    parallel:
+      symbols:
+        1: Spannung
+        2: Strom
+        3: Gesamtwiderstand
+  applications:
+    divider:
+      symbols:
+        1: Versorgungsspannung
+        2: Ausgangsspannung
+        3: oberer Widerstand
+        4: unterer Widerstand
+    loaded-divider:
+      symbols:
+        1: Last
+        2: "$R_2$ und die Last parallel"
+    bridge:
+      symbols:
+        1: Brückenspannung
+        2: Versorgungsspannung
+    real-source:
+      symbols:
+        1: Quellenspannung
+        2: Innenwiderstand
+        3: Klemmenspannung
+        4: Last
+    open-short:
+      symbols:
+        1: Leerlaufspannung
+        2: Kurzschlussstrom
+  networks:
+    thevenin:
+      symbols:
+        1: Leerlaufspannung
+        2: Innenwiderstand
+        3: Last
+        4: Laststrom
+    norton:
+      symbols:
+        1: Kurzschlussstrom
+        2: Innenwiderstand

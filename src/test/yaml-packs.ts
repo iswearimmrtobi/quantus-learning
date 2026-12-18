@@ -39,13 +39,17 @@ export function packFilesIn(dir: string): PackFiles {
   return files;
 }
 
+/** The files of a pack without those of a pack being ported that are TypeScript's, as `npm run packs` leaves them out. */
+const portedFiles = (files: PackFiles): PackFiles =>
+  'subject.ts' in files ? Object.fromEntries(Object.entries(files).filter(([path]) => !path.endsWith('.ts') && path !== 'fingerprints.json')) : files;
+
 /**
  * The subject of each pack of the format 2 in `content`, built together (so links between them are
  * checked); throws with the build's errors of a pack that does not build.
  */
 export function yamlSubjectsIn(content = CONTENT, drawing: Drawing = DRAWING): Subject[] {
   const ids = yamlPacksIn(content);
-  const files = Object.fromEntries(ids.map((id) => [id, packFilesIn(join(content, id))]));
+  const files = Object.fromEntries(ids.map((id) => [id, portedFiles(packFilesIn(join(content, id)))]));
   const others: Record<string, string[]> = {};
   for (const id of ids) {
     const { read } = readPack(files[id], id);

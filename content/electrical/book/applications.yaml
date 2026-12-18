@@ -1,0 +1,131 @@
+# Stopgap topics: today's info cards of the chapter "In practice", come over as they are
+# until the book is written anew. Prose in book/<language>/applications.md; short texts under book.applications.* in the locales.
+topics:
+  fuse:
+    blocks:
+      formula: { formula: "I_B \\le I_n \\le I_Z \\qquad I_k = \\frac{U}{R_S}", card: true }
+  rcd:
+    blocks:
+      formula: { formula: "I_{\\Delta} = I_{\\mathrm{hin}} - I_{\\mathrm{zur\u00fcck}} \\qquad I_{\\Delta n} = 30\\,\\mathrm{mA}", card: true }
+  divider:
+    blocks:
+      formula: { formula: "U_2 = U \\cdot \\frac{R_2}{R_1 + R_2} \\qquad \\frac{U_1}{U_2} = \\frac{R_1}{R_2}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U", name: divider.symbols.1, unit: "V" }
+          - { symbol: "U_2", name: divider.symbols.2, unit: "V" }
+          - { symbol: "R_1", name: divider.symbols.3, unit: "\u03a9" }
+          - { symbol: "R_2", name: divider.symbols.4, unit: "\u03a9" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "U", "kind": "voltageSource", "u": "10V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "R2", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 180, "rotation": 3}
+            - {"id": "W1", "kind": "wire", "x": 200, "y": 140, "x2": 200, "y2": 80, "rotation": 0}
+            - {"id": "R1", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 40, "rotation": 3}
+            - {"id": "W2", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 220, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 200, "y": 220, "x2": 0, "y2": 220, "rotation": 0}
+  loaded-divider:
+    blocks:
+      formula: { formula: "U_2 = U \\cdot \\frac{R_2 \\parallel R_L}{R_1 + R_2 \\parallel R_L} \\qquad \\frac{I_2}{I_L} = \\frac{R_L}{R_2}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "R_L", name: loaded-divider.symbols.1, unit: "\u03a9" }
+          - { symbol: "R_2 \\parallel R_L", name: loaded-divider.symbols.2, unit: "\u03a9" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "U", "kind": "voltageSource", "u": "10V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "W1", "kind": "wire", "x": 200, "y": 340, "x2": 200, "y2": 280, "rotation": 0}
+            - {"id": "R2", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 240, "rotation": 3}
+            - {"id": "W2", "kind": "wire", "x": 200, "y": 200, "x2": 200, "y2": 140, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 200, "y": 340, "x2": 300, "y2": 340, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 200, "y": 140, "x2": 300, "y2": 140, "rotation": 0}
+            - {"id": "W5", "kind": "wire", "x": 300, "y": 340, "x2": 300, "y2": 280, "rotation": 0}
+            - {"id": "RL", "kind": "resistor", "r": "10k\\Omega", "x": 300, "y": 240, "rotation": 3}
+            - {"id": "W6", "kind": "wire", "x": 300, "y": 200, "x2": 300, "y2": 140, "rotation": 0}
+            - {"id": "W7", "kind": "wire", "x": 200, "y": 140, "x2": 200, "y2": 80, "rotation": 0}
+            - {"id": "R1", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 40, "rotation": 3}
+            - {"id": "W8", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W9", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 340, "rotation": 0}
+            - {"id": "W10", "kind": "wire", "x": 200, "y": 340, "x2": 0, "y2": 340, "rotation": 0}
+  bridge:
+    blocks:
+      formula: { formula: "U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right) \\qquad R_1 R_4 = R_2 R_3", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U_D", name: bridge.symbols.1, unit: "V" }
+          - { symbol: "U", name: bridge.symbols.2, unit: "V" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "U", "kind": "voltageSource", "u": "10V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "W1", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 240, "rotation": 0}
+            - {"id": "R1", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 40, "rotation": 1}
+            - {"id": "W2", "kind": "wire", "x": 200, "y": 80, "x2": 200, "y2": 120, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 200, "y": 120, "x2": 200, "y2": 160, "rotation": 0}
+            - {"id": "R3", "kind": "resistor", "r": "1k\\Omega", "x": 200, "y": 200, "rotation": 1}
+            - {"id": "R2", "kind": "resistor", "r": "1k\\Omega", "x": 400, "y": 40, "rotation": 1}
+            - {"id": "W4", "kind": "wire", "x": 400, "y": 80, "x2": 400, "y2": 120, "rotation": 0}
+            - {"id": "W5", "kind": "wire", "x": 400, "y": 120, "x2": 400, "y2": 160, "rotation": 0}
+            - {"id": "R4", "kind": "resistor", "r": "1.2k\\Omega", "x": 400, "y": 200, "rotation": 1}
+            - {"id": "W6", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W7", "kind": "wire", "x": 200, "y": 0, "x2": 400, "y2": 0, "rotation": 0}
+            - {"id": "W8", "kind": "wire", "x": 0, "y": 240, "x2": 200, "y2": 240, "rotation": 0}
+            - {"id": "W9", "kind": "wire", "x": 200, "y": 240, "x2": 400, "y2": 240, "rotation": 0}
+  real-source:
+    blocks:
+      formula: { formula: "U_{\\mathrm{Kl}} = U_q - R_i \\cdot I \\qquad I = \\frac{U_q}{R_i + R_L}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U_q", name: real-source.symbols.1, unit: "V" }
+          - { symbol: "R_i", name: real-source.symbols.2, unit: "\u03a9" }
+          - { symbol: "U_{\\mathrm{Kl}}", name: real-source.symbols.3, unit: "V" }
+          - { symbol: "R_L", name: real-source.symbols.4, unit: "\u03a9" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "Uq", "kind": "voltageSource", "u": "12V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "W1", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 140, "rotation": 0}
+            - {"id": "Ri", "kind": "resistor", "r": "50m\\Omega", "x": 0, "y": 180, "rotation": 1}
+            - {"id": "RL", "kind": "resistor", "r": "2\\Omega", "x": 200, "y": 40, "rotation": 3}
+            - {"id": "W2", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 200, "y": 80, "x2": 200, "y2": 220, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 200, "y": 220, "x2": 0, "y2": 220, "rotation": 0}
+  open-short:
+    blocks:
+      formula: { formula: "I_k = \\frac{U_q}{R_i} \\qquad R_i = \\frac{U_q}{I_k} = \\frac{U_0 - U_{\\mathrm{Kl}}}{I}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U_0", name: open-short.symbols.1, unit: "V" }
+          - { symbol: "I_k", name: open-short.symbols.2, unit: "A" }
+  efficiency:
+    blocks:
+      formula: { formula: "\\eta = \\frac{P_L}{P_q} = \\frac{U_{\\mathrm{Kl}}}{U_q} = \\frac{R_L}{R_i + R_L}", card: true }
+  loop:
+    blocks:
+      formula: { formula: "\\sum U = 0", card: true }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "V1", "kind": "voltageSource", "u": "12V", "x": 100, "y": 200, "rotation": 0}
+            - {"id": "R1", "kind": "resistor", "r": "100\\Omega", "x": 100, "y": 80, "rotation": 0}
+            - {"id": "R2", "kind": "resistor", "r": "200\\Omega", "x": 220, "y": 80, "rotation": 0}
+            - {"id": "W1", "kind": "wire", "x": 60, "y": 80, "x2": 60, "y2": 200, "rotation": 0}
+            - {"id": "W2", "kind": "wire", "x": 140, "y": 80, "x2": 180, "y2": 80, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 260, "y": 80, "x2": 260, "y2": 200, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 140, "y": 200, "x2": 260, "y2": 200, "rotation": 0}
+  arrows:
+    blocks:
+      formula: { formula: "P = U \\cdot I", card: true }

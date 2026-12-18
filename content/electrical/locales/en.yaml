@@ -1,0 +1,94 @@
+pack:
+  title: Electrical engineering 1
+  intro: "From Ohm's law to equivalent sources, on real circuits. Every task is drawn anew with its own values, and every answer is checked by the Quantus engine."
+  levels:
+    1:
+      name: 1 Guided
+      meaning: "The editor draws arrows, junctions and loops; you pick what the text gives."
+    2:
+      name: 2 Calculate yourself
+      meaning: You write down what is given and asked and draw the aids yourself.
+    3:
+      name: 3 Draw yourself
+      meaning: "On top of that you draw the circuit from the text, name its parts and frame them."
+    4:
+      name: 4 Exam
+      meaning: "Like 3, with no hints, no locks and no solution."
+book:
+  basics:
+    quantities:
+      symbols:
+        1: voltage
+        2: current
+        3: resistance
+        4: charge
+    ohm:
+      symbols:
+        1: voltage
+        2: resistance
+        3: current
+    power:
+      symbols:
+        1: power
+        2: voltage
+        3: current
+        4: resistance
+        5: energy
+        6: time
+    energy:
+      symbols:
+        1: energy
+        2: power
+        3: time
+    series:
+      symbols:
+        1: current
+        2: voltage
+        3: total resistance
+    line:
+      symbols:
+        1: specific resistance
+        2: length of the cable
+        3: cross-section
+        4: voltage drop
+    parallel:
+      symbols:
+        1: voltage
+        2: current
+        3: total resistance
+  applications:
+    divider:
+      symbols:
+        1: supply voltage
+        2: output voltage
+        3: upper resistor
+        4: lower resistor
+    loaded-divider:
+      symbols:
+        1: load
+        2: "$R_2$ and the load in parallel"
+    bridge:
+      symbols:
+        1: bridge voltage
+        2: supply voltage
+    real-source:
+      symbols:
+        1: source voltage
+        2: inner resistance
+        3: terminal voltage
+        4: load
+    open-short:
+      symbols:
+        1: open-circuit voltage
+        2: short-circuit current
+  networks:
+    thevenin:
+      symbols:
+        1: open-circuit voltage
+        2: inner resistance
+        3: load
+        4: load current
+    norton:
+      symbols:
+        1: short-circuit current
+        2: inner resistance

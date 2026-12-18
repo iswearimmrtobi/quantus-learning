@@ -226,7 +226,7 @@ release.
   - [x] Read marks, local
   - [x] The generated glossary: topic titles, symbol names, marked terms, in both languages
 - [ ] 21.9 Port: electrical in YAML
-  - [ ] Today's cards as stopgap topics in `book/`, under the ids the lessons link
+  - [x] Today's cards as stopgap topics in `book/`, under the ids the lessons link
   - [ ] B0 circuit
   - [ ] B1 Ohm
   - [ ] B2 energy

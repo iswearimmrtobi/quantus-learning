@@ -141,10 +141,14 @@ async function buildYamlPack(content, id, out, others) {
   return { ...manifest, warnings };
 }
 
+/** The files of a pack without those of a pack being ported that are TypeScript's: its code and its fingerprints. */
+const portedFiles = (files) =>
+  'subject.ts' in files ? Object.fromEntries(Object.entries(files).filter(([path]) => !path.endsWith('.ts') && path !== 'fingerprints.json')) : files;
+
 /** The files of the format 2 of the pack `id` built into `<out>/<id>/pack.json`; the pack and its warnings. Throws with every error. */
 async function writePackJson(content, id, out, others) {
   const { buildPack: buildFormat, formatIssue } = await formatBuild();
-  const result = buildFormat(filesOf(join(content, id)), id, others);
+  const result = buildFormat(portedFiles(filesOf(join(content, id))), id, others);
   if (!result.pack) throw new Error(`${result.errors.length} error${result.errors.length === 1 ? '' : 's'}:\n  ${result.errors.map(formatIssue).join('\n  ')}`);
   mkdirSync(join(out, id), { recursive: true });
   writeFileSync(join(out, id, 'pack.json'), JSON.stringify(result.pack));

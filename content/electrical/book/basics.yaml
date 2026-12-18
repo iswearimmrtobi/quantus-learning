@@ -1,0 +1,117 @@
+# Stopgap topics: today's info cards of the chapter "Basics", come over as they are
+# until the book is written anew. Prose in book/<language>/basics.md; short texts under book.basics.* in the locales.
+topics:
+  quantities:
+    blocks:
+      formula: { formula: "[U] = \\mathrm{V} \\qquad [I] = \\mathrm{A} \\qquad [R] = \\Omega = \\frac{\\mathrm{V}}{\\mathrm{A}}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U", name: quantities.symbols.1, unit: "V" }
+          - { symbol: "I", name: quantities.symbols.2, unit: "A" }
+          - { symbol: "R", name: quantities.symbols.3, unit: "\u03a9" }
+          - { symbol: "Q", name: quantities.symbols.4, unit: "C" }
+  units:
+    blocks:
+      formula: { formula: "\\mathrm{M} = 10^{6} \\quad \\mathrm{k} = 10^{3} \\quad \\mathrm{m} = 10^{-3} \\quad \\mu = 10^{-6}", card: true }
+  circuit:
+    blocks:
+      formula: { formula: "U_{\\text{Draht}} = 0 \\qquad U_L = U \\qquad I_L = I", card: true }
+  ohm:
+    blocks:
+      formula: { formula: "U = R \\cdot I \\qquad I = \\frac{U}{R} \\qquad R = \\frac{U}{I}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U", name: ohm.symbols.1, unit: "V" }
+          - { symbol: "R", name: ohm.symbols.2, unit: "\u03a9" }
+          - { symbol: "I", name: ohm.symbols.3, unit: "A" }
+  power:
+    blocks:
+      formula: { formula: "P = U \\cdot I = R \\cdot I^2 = \\frac{U^2}{R} \\qquad W = P \\cdot t", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "P", name: power.symbols.1, unit: "W" }
+          - { symbol: "U", name: power.symbols.2, unit: "V" }
+          - { symbol: "I", name: power.symbols.3, unit: "A" }
+          - { symbol: "R", name: power.symbols.4, unit: "\u03a9" }
+          - { symbol: "W", name: power.symbols.5, unit: "J" }
+          - { symbol: "t", name: power.symbols.6, unit: "s" }
+  energy:
+    blocks:
+      formula: { formula: "W = P \\cdot t \\qquad 1\\,\\mathrm{kWh} = 1000\\,\\mathrm{W} \\cdot 3600\\,\\mathrm{s} = 3{,}6\\,\\mathrm{MJ}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "W", name: energy.symbols.1, unit: "kWh" }
+          - { symbol: "P", name: energy.symbols.2, unit: "kW" }
+          - { symbol: "t", name: energy.symbols.3, unit: "h" }
+  cost:
+    blocks:
+      formula: { formula: "\\text{Kosten} = W \\cdot \\text{Preis} \\qquad 2\\,\\mathrm{kWh} \\cdot 0{,}35\\,\\tfrac{\\text{\u20ac}}{\\mathrm{kWh}} = 0{,}70\\,\\text{\u20ac}", card: true }
+  series:
+    blocks:
+      formula: { formula: "I = I_1 = I_2 \\qquad U = U_1 + U_2 \\qquad R_{\\mathrm{ges}} = R_1 + R_2", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "I", name: series.symbols.1, unit: "A" }
+          - { symbol: "U", name: series.symbols.2, unit: "V" }
+          - { symbol: "R_{\\mathrm{ges}}", name: series.symbols.3, unit: "\u03a9" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "U", "kind": "voltageSource", "u": "12V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "R1", "kind": "resistor", "r": "100\\Omega", "x": 200, "y": 320, "rotation": 3}
+            - {"id": "W1", "kind": "wire", "x": 200, "y": 280, "x2": 200, "y2": 220, "rotation": 0}
+            - {"id": "R2", "kind": "resistor", "r": "220\\Omega", "x": 200, "y": 180, "rotation": 3}
+            - {"id": "W2", "kind": "wire", "x": 200, "y": 140, "x2": 200, "y2": 80, "rotation": 0}
+            - {"id": "R3", "kind": "resistor", "r": "470\\Omega", "x": 200, "y": 40, "rotation": 3}
+            - {"id": "W3", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 360, "rotation": 0}
+            - {"id": "W5", "kind": "wire", "x": 200, "y": 360, "x2": 0, "y2": 360, "rotation": 0}
+  line:
+    blocks:
+      formula: { formula: "R = \\frac{\\rho \\cdot l}{A} \\qquad \\Delta U = 2 R \\cdot I \\qquad U_L = U - \\Delta U", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "\\rho", name: line.symbols.1, unit: "\u03a9*mm^2/m" }
+          - { symbol: "l", name: line.symbols.2, unit: "m" }
+          - { symbol: "A", name: line.symbols.3, unit: "mm^2" }
+          - { symbol: "\\Delta U", name: line.symbols.4, unit: "V" }
+  temperature:
+    blocks:
+      formula: { formula: "R_\\vartheta = R_{20} \\cdot \\left(1 + \\alpha \\cdot (\\vartheta - 20\\,\u00b0\\mathrm{C})\\right)", card: true }
+  parallel:
+    blocks:
+      formula: { formula: "U = U_1 = U_2 \\qquad I = I_1 + I_2 \\qquad \\frac{1}{R_{\\mathrm{ges}}} = \\frac{1}{R_1} + \\frac{1}{R_2}", card: true }
+      symbols:
+        card: true
+        symbols:
+          - { symbol: "U", name: parallel.symbols.1, unit: "V" }
+          - { symbol: "I", name: parallel.symbols.2, unit: "A" }
+          - { symbol: "R_{\\mathrm{ges}}", name: parallel.symbols.3, unit: "\u03a9" }
+      figure:
+        card: true
+        circuit:
+          elements:
+            - {"id": "U", "kind": "voltageSource", "u": "12V", "x": 0, "y": 40, "rotation": 1}
+            - {"id": "W1", "kind": "wire", "x": 200, "y": 200, "x2": 200, "y2": 140, "rotation": 0}
+            - {"id": "R1", "kind": "resistor", "r": "100\\Omega", "x": 200, "y": 100, "rotation": 3}
+            - {"id": "W2", "kind": "wire", "x": 200, "y": 60, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W3", "kind": "wire", "x": 200, "y": 200, "x2": 300, "y2": 200, "rotation": 0}
+            - {"id": "W4", "kind": "wire", "x": 200, "y": 0, "x2": 300, "y2": 0, "rotation": 0}
+            - {"id": "W5", "kind": "wire", "x": 300, "y": 200, "x2": 300, "y2": 140, "rotation": 0}
+            - {"id": "R2", "kind": "resistor", "r": "220\\Omega", "x": 300, "y": 100, "rotation": 3}
+            - {"id": "W6", "kind": "wire", "x": 300, "y": 60, "x2": 300, "y2": 0, "rotation": 0}
+            - {"id": "W7", "kind": "wire", "x": 300, "y": 200, "x2": 400, "y2": 200, "rotation": 0}
+            - {"id": "W8", "kind": "wire", "x": 300, "y": 0, "x2": 400, "y2": 0, "rotation": 0}
+            - {"id": "W9", "kind": "wire", "x": 400, "y": 200, "x2": 400, "y2": 140, "rotation": 0}
+            - {"id": "R3", "kind": "resistor", "r": "470\\Omega", "x": 400, "y": 100, "rotation": 3}
+            - {"id": "W10", "kind": "wire", "x": 400, "y": 60, "x2": 400, "y2": 0, "rotation": 0}
+            - {"id": "W11", "kind": "wire", "x": 0, "y": 0, "x2": 200, "y2": 0, "rotation": 0}
+            - {"id": "W12", "kind": "wire", "x": 0, "y": 80, "x2": 0, "y2": 200, "rotation": 0}
+            - {"id": "W13", "kind": "wire", "x": 200, "y": 200, "x2": 0, "y2": 200, "rotation": 0}
