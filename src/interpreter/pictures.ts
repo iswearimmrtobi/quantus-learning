@@ -5,6 +5,7 @@ import { circuitSpec, drawCircuit, expanded } from './circuit';
 import { chosen, valueAt, type Drawn, type ValueForm } from './draw-values';
 import { evaluate } from './expression';
 import { normalised, type Entry } from './layout';
+import { without as broken } from './workings';
 import { number, word, type Value } from './values';
 
 /**
@@ -197,8 +198,14 @@ export const PICTURE_FORMS: Record<string, ValueForm> = {
     };
   },
 
-  /** The resistance the source of a loop sees: its network's, worked out. */
-  'resistance-of': (_spec, drawn) => ({ ...number(resistanceOf(networkOfLoop(drawn, 'resistance-of'), drawn)), unit: 'Ω' }),
+  /** The resistance the source of a loop sees: its network's, worked out; `without` a part (a value naming it), as it is then. */
+  'resistance-of': (spec, drawn) => {
+    const named = spec.without === undefined ? undefined : valueAt(drawn, String(spec.without));
+    const removed = named?.kind === 'record' && named.id ? [named.id] : named?.kind === 'word' ? [named.word] : typeof spec.without === 'string' ? [spec.without] : [];
+    const network = broken(networkOfLoop(drawn, 'resistance-of'), removed);
+    if (!network) throw new Error('resistance-of: without it the network is open');
+    return { ...number(resistanceOf(network, drawn)), unit: 'Ω' };
+  },
 
   /** A part whose break leaves the loop's network joined, as a part: its id, its resistance; none where nothing is in parallel. */
   'parallel-part': (_spec, drawn) => {

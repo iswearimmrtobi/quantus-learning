@@ -103,7 +103,7 @@ describe('what a network shows its source', () => {
       { parallel: [{ id: 'R2', kind: 'resistor', r: 30 }, { series: [{ id: 'R3', kind: 'resistor', r: 40 }, { id: 'R4', kind: 'resistor', r: 20 }] }] },
     ],
   };
-  const values = { total: { 'resistance-of': 'circuit', unit: 'Ω', symbol: 'R' }, broken: { 'parallel-part': 'circuit' } };
+  const values = { total: { 'resistance-of': 'circuit', unit: 'Ω', symbol: 'R' }, broken: { 'parallel-part': 'circuit' }, left: { 'resistance-of': 'circuit', without: 'broken', unit: 'Ω' } };
 
   it('works out its resistance', () => {
     expect((drawn(network, {}, values).values.total as NumberValue).value).toBeCloseTo(30, 12);
@@ -113,5 +113,6 @@ describe('what a network shows its source', () => {
     const broken = drawn(network, {}, values).values.broken as RecordValue;
     expect(broken.id).toBe('R3');
     expect(broken.fields.r).toMatchObject({ value: 40, unit: 'Ω', symbol: 'R_{3}' });
+    expect((drawn(network, {}, values).values.left as NumberValue).value).toBeCloseTo(40, 12);
   });
 });

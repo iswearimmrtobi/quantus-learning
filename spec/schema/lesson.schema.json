@@ -811,6 +811,9 @@
         "resistance-of": {
           "type": "string"
         },
+        "without": {
+          "type": "string"
+        },
         "parallel-part": {
           "type": "string"
         },

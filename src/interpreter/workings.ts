@@ -49,7 +49,7 @@ export interface Asked {
 }
 
 /** `entry` without the parts `removed`: a group in series with one gone is open, one in parallel loses that branch. */
-function without(entry: Entry, removed: string[]): Entry | null {
+export function without(entry: Entry, removed: string[]): Entry | null {
   if (isPart(entry)) return removed.includes(String(entry.id)) ? null : entry;
   if (Array.isArray(entry.series)) {
     const kept = (entry.series as Entry[]).map((e) => without(e, removed));
