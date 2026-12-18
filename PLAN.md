@@ -192,7 +192,7 @@ release.
         explore, build with its fallback choice, component from a catalogue, order, fault,
         arrows with given arrows, the equivalent source
   - [x] Station blocks for maths: probe, rearrange, the equation template
-  - [ ] Station blocks for logic: kv-neighbours, row setting, implicant, consensus, minterm,
+  - [x] Station blocks for logic: kv-neighbours, row setting, implicant, consensus, minterm,
         operator and law choices, gates with mutant decoys
   - [ ] Workings chained across stations; the derived ones (network reduction, division steps,
         star resistors)

@@ -303,7 +303,7 @@ function costSum(e: Expr): string[] {
 }
 
 /** The expressions one change away from `e`: an AND for an OR (or back), a literal negated. */
-function mutationsOf(e: Expr): Expr[] {
+export function mutationsOf(e: Expr): Expr[] {
   switch (e.op) {
     case 'var':
       return [not(e)];

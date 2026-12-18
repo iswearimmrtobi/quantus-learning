@@ -55,6 +55,8 @@ interface KindResult {
   hints?: Hint[];
   /** More of the station: an explorer's slider and plot, the devices a kind is offered on. */
   more?: Partial<Station>;
+  /** `instead: choice`: the options of the choice offered on a phone instead. */
+  insteadChoice?: ChoiceOption[];
 }
 
 export type KindBuilder = (fields: Data, ctx: StationContext, id: string) => KindResult;
@@ -602,7 +604,11 @@ export function buildStation(ref: Pick<StationRef, 'kind' | 'fields' | 'id'>, ct
   const captionKey = key('caption');
   const placeholderKey = typeof fields.placeholder === 'string' ? fields.placeholder : undefined;
   const cards = Array.isArray(fields.cards) ? (fields.cards as string[]) : [...new Set(hints.flatMap((h) => (h.card ? [h.card] : [])))];
-  const instead = fields.instead !== undefined ? insteadOf(fields.instead, id, ctx) : undefined;
+  const instead: Station | undefined = made.insteadChoice
+    ? { id, kind: 'A6', title, question: textFor(scope, hasKey(scope, `${id}.instead.question`) ? `${id}.instead.question` : 'app.gates.question'), check: { type: 'choice', options: made.insteadChoice }, hints: hints as Station['hints'], solution }
+    : fields.instead !== undefined && typeof fields.instead !== 'string'
+      ? insteadOf(fields.instead, id, ctx)
+      : undefined;
 
   return {
     id,

@@ -14,6 +14,7 @@ import { lessonLocales } from './lesson';
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import './blocks';
+import './logicblocks';
 import { setUpParts } from './maths';
 import { buildStation, type StationContext } from './stations';
 import { hasKey, listOf, perLanguage, textFor, type TextScope } from './texts';
