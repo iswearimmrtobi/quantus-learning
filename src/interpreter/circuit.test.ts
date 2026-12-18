@@ -137,6 +137,12 @@ describe('the topologies written shorter', () => {
     await solve(figure.circuit);
   });
 
+  it('opens a part where its open expression holds', () => {
+    const open = (variant: string) => circuitFigure(drawValues({ ...PACK.lessons.ohm, circuit: { loop: [source, { repeat: 2, part: { id: 'R#', kind: 'resistor', r: 10, open: 'variant == ui' } }] } }, 'ohm', 'lessons/ohm.yaml', variant, new Random('x')), LOCALES)!.open;
+    expect(open('ui')).toEqual(expect.arrayContaining(['R1', 'R2']));
+    expect(open('ur') ?? []).not.toContain('R1');
+  });
+
   it('frames every part a repeated one was written out as', () => {
     const figure = circuitFigure(drawn({ loop: [source, { repeat: 3, part: { id: 'R#', kind: 'resistor', r: 10 } }], frames: [{ id: 'chain', parts: ['R#'], label: 'scenario.device' }] }), LOCALES)!;
     expect(figure.frames.find((f) => f.id === 'chain')?.members.filter((id) => id.startsWith('R'))).toEqual(['R1', 'R2', 'R3']);

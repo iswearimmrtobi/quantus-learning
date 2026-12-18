@@ -4,7 +4,7 @@ import type { CircuitFigure, WorksheetFrame } from '@sdk/model';
 import type { Localized } from '@sdk/text';
 import type { Data } from '../format/lesson';
 import { chosen, type Drawn } from './draw-values';
-import { evaluate } from './expression';
+import { evaluate, holds } from './expression';
 import { engineTex } from './format';
 import { FIELD_UNITS, framesOf, layOut, normalised, PART_KEYS, partEntries, type Entry, type LaidOut } from './layout';
 import { localized, type Locales } from './locales';
@@ -148,7 +148,9 @@ export function labelOf(key: string | { names: string }, drawn: Drawn, locales: 
 function openParts(spec: Data, drawn: Drawn): string[] {
   const variant = drawn.values.open;
   const fromVariant = variant?.kind === 'list' ? variant.items.flatMap((item) => (item.kind === 'word' ? [item.word] : [])) : variant?.kind === 'word' ? [variant.word] : [];
-  return [...new Set([...fromVariant, ...partEntries(spec).filter((entry) => entry.open === true).map((entry) => entry.id as string)])];
+  // A part's `open`: true, or an expression (`variant == current`) that holds.
+  const opened = (entry: Expanded) => entry.open === true || (typeof entry.open === 'string' && holds(entry.open, (entry[ITEM] ?? drawn).values));
+  return [...new Set([...fromVariant, ...partEntries(spec).filter(opened).map((entry) => entry.id as string)])];
 }
 
 /** The figure of a sheet with a circuit: the circuit, its frames labelled, what is open, the caption. */

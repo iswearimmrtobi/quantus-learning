@@ -200,7 +200,7 @@ circuit:
 | `frame` | an open frame of this id around the part alone |
 | `label` | the frame's label, a text key; a name with grammar forms shows its plain form |
 | `card` | the topic the frame's label opens |
-| `open` | the part is open in every variant: A27 accepts it without a value |
+| `open` | the part is open (A27 accepts it without a value): `true` in every variant, or where an expression holds (`variant == current`) |
 
 **A value reaches a part exactly:** a part's field gets the expression of its value over the drawn
 numbers, as a fraction Quantus reads (`\frac{12}{10.5}`), never a rounded float. A value with

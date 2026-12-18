@@ -1378,7 +1378,14 @@
           "$ref": "common.schema.json#/$defs/topicRef"
         },
         "open": {
-          "type": "boolean"
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/expression"
+            }
+          ]
         },
         "flipped": {
           "type": "boolean"
