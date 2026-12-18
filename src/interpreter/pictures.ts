@@ -9,8 +9,8 @@ import { number, word, type Value } from './values';
 
 /**
  * Circuits for pictures (spec/lesson.md § Circuits for pictures): the lesson's circuit changed for
- * an option's small picture: a wire cut, a part bridged, swapped for another kind, the parts side
- * by side, a part left out. And the delta of a bridge (B23).
+ * an option's small picture: a wire cut, a part bridged, a wire across a part, swapped for another
+ * kind, the parts side by side, a part left out. And the delta of a bridge (B23).
  */
 
 const isMap = (x: unknown): x is Data => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -40,6 +40,22 @@ function without(spec: Data, ids: string[]): Data {
   }
   return out;
 }
+
+/** The topology with a wire across each part named: the part in parallel with a stand-in, bridged once drawn. */
+function shortedAcross(spec: Data, ids: string[]): Data {
+  const across = (entry: unknown): unknown => {
+    if (!isMap(entry)) return entry;
+    if (typeof entry.id === 'string' && typeof entry.kind === 'string') return ids.includes(entry.id) ? { parallel: [entry, { id: shortOf(entry.id), kind: 'resistor' }] } : entry;
+    for (const key of ['series', 'parallel']) if (Array.isArray(entry[key])) return { ...entry, [key]: (entry[key] as unknown[]).map(across) };
+    return entry;
+  };
+  const out: Data = { ...spec };
+  for (const key of ['loop', 'parallel']) if (Array.isArray(spec[key])) out[key] = (spec[key] as unknown[]).map(across);
+  return out;
+}
+
+/** The id of the wire across a part. */
+const shortOf = (id: string) => `${id}_short`;
 
 /** The parts of a loop (or a parallel) side by side: one parallel, the first closing on the rest. */
 function sideBySide(spec: Data): Data {
@@ -91,9 +107,11 @@ export function pictureOf(name: string, drawn: Drawn): EditorElement[] {
   let spec = normalised(written);
   if (how.remove !== undefined) spec = without(spec, listOf(how.remove));
   if (how.arrange === 'parallel') spec = sideBySide(spec);
+  const shorts = listOf(how.short);
+  if (shorts.length) spec = shortedAcross(spec, shorts);
   let elements = drawCircuit(spec, drawn).elements;
   if (how.open !== undefined) elements = cut(elements, listOf(how.open) as [string, string]);
-  const bridgedIds = listOf(how.bridge);
+  const bridgedIds = [...listOf(how.bridge), ...shorts.map(shortOf)];
   const swaps = isMap(how.swap) ? (how.swap as Record<string, string>) : {};
   return elements.map((element) => {
     if (bridgedIds.includes(element.id) || swaps[element.id] === 'wire') return { ...element, ...bridged(element) } as EditorElement;

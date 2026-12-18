@@ -1434,6 +1434,19 @@
             }
           ]
         },
+        "short": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/partId"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/partId"
+              }
+            }
+          ]
+        },
         "swap": {
           "type": "object",
           "propertyNames": {

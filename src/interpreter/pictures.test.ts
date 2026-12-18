@@ -25,6 +25,7 @@ describe('circuits for pictures', () => {
   const pictures = {
     opened: { open: ['U', 'R2'] },
     shorted: { bridge: 'R' },
+    across: { short: 'R' },
     ideal: { swap: { Ri: 'wire' } },
     current: { swap: { U: 'currentSource' } },
     side: { arrange: 'parallel' },
@@ -48,6 +49,13 @@ describe('circuits for pictures', () => {
     expect(pictureOf('shorted', sheet).find((e) => e.id === 'R')!.kind).toBe('wire');
     expect(parts(pictureOf('ideal', sheet))).toEqual(['R2:resistor', 'R:resistor', 'U:voltageSource']);
     expect(parts(pictureOf('current', sheet))).toEqual(['R2:resistor', 'R:resistor', 'Ri:resistor', 'U:currentSource']);
+  });
+
+  it('lays a wire across a part, the part still drawn', () => {
+    const across = pictureOf('across', sheet);
+    expect(parts(across)).toEqual(parts(circuit));
+    expect(across.find((e) => e.id === 'R_short')!.kind).toBe('wire');
+    expect(wires(across)).toBeGreaterThan(wires(circuit));
   });
 
   it('puts the parts side by side, and leaves one out', () => {

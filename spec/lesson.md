@@ -667,7 +667,8 @@ Pictures of options are derived from the lesson's circuit:
 ```yaml
 pictures:
   opened:  { open: [U, R] }            # the wire between U and R cut
-  shorted: { bridge: R }               # R replaced by a wire
+  bridged: { bridge: R }               # R replaced by a wire
+  shorted: { short: R }                # a wire across R, R still drawn
   ideal:   { swap: { Ri: wire } }
   current: { swap: { Uq: currentSource } }
   side:    { arrange: parallel }       # the parts rearranged side by side
