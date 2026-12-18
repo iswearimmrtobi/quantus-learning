@@ -301,7 +301,9 @@ export const KINDS: Record<string, KindBuilder> = {
       const value = valueAt(drawn, name);
       // A list value: a line for each item.
       if (value?.kind === 'list') return value.items.map((item, k) => ({ id: `${symKey(name)}_${k + 1}`, symbol: (item.kind === 'number' && item.symbol) || (value.symbol ?? name).replace(/#/g, String(k + 1)) }));
-      return [{ id: symKey(name), symbol: symbolOf(name, drawn) }];
+      // `names`: the symbols also taken for it (B12's U_q for U_0).
+      const names = isMap(entry) && Array.isArray(entry.names) ? { names: entry.names.map(String) } : {};
+      return [{ id: symKey(name), symbol: symbolOf(name, drawn), ...names }];
     });
     return { kind: 'A28', appTexts: 'app.asked', check: { type: 'asked', quantities }, placeholder: quantities[0]?.symbol };
   },

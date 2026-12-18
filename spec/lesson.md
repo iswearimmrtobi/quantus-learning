@@ -338,7 +338,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | Kind | Code | Fields | The app derives |
 |---|---|---|---|
 | `given` | A5 | the values the text gives (a list or a switch); `decoys`: further symbols offered | each value with its symbol and unit; chips on level 1, typed lines from level 2; money typed with € |
-| `asked` | A28 | the values asked | their symbols; from level 2 |
+| `asked` | A28 | the values asked; `{ of: u0, names: [U_q] }` takes other symbols for one too (B12) | their symbols; from level 2 |
 | `value` | A10, A14, A22 | see below | title, solution, Lösungsweg |
 | `own` | A11 | – | optional, counts for nothing |
 | `choice` | A6 | `options`, `multiple`, `shuffle` (default true), `sample` | the order; with `sample: n`, `n` of the wrong options |

@@ -1976,6 +1976,13 @@
                                   "last",
                                   "first"
                                 ]
+                              },
+                              "names": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                },
+                                "minItems": 1
                               }
                             },
                             "required": [
@@ -2028,6 +2035,13 @@
                                     "last",
                                     "first"
                                   ]
+                                },
+                                "names": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  },
+                                  "minItems": 1
                                 }
                               },
                               "required": [
@@ -2077,6 +2091,13 @@
                                       "last",
                                       "first"
                                     ]
+                                  },
+                                  "names": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    },
+                                    "minItems": 1
                                   }
                                 },
                                 "required": [
@@ -2129,6 +2150,13 @@
                                         "last",
                                         "first"
                                       ]
+                                    },
+                                    "names": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "string"
+                                      },
+                                      "minItems": 1
                                     }
                                   },
                                   "required": [

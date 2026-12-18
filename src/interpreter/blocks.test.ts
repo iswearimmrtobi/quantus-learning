@@ -49,7 +49,7 @@ const BATTERY: Data = {
       title: 'part',
       stations: [
         { given: { values: ['u0', 'ri', 'r', 'r2'], decoys: ['I', 'P'] } },
-        { asked: ['i'] },
+        { asked: ['i', { of: 'u0', names: ['U_q'] }] },
         { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], turn: 3, hints: H } },
         { arrows: { id: 'arrows', currents: true, voltages: true, spans: ['A-B'], hints: H } },
         { arrows: { id: 'drawn', currents: true, voltages: true, given: ['Ri', 'R2'], hints: H } },
@@ -106,6 +106,10 @@ const station = (stations: Station[], id: string) => stations.find((s) => s.id =
 describe('station blocks', () => {
   const stations = sheet(BATTERY, '1').parts[0].stations;
   const sheetDrawn = drawnOf(BATTERY, '1');
+
+  it('takes other symbols for a value asked where its entry names them', () => {
+    expect(station(stations, 'asked').check).toMatchObject({ type: 'asked', quantities: [{ id: 'i' }, { id: 'u0', names: ['U_q'] }] });
+  });
 
   it('makes the models of a box frame by swaps, one right', () => {
     const check = station(stations, 'model').check;
