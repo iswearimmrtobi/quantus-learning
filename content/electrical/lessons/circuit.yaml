@@ -1,0 +1,132 @@
+# B0 The circuit: before any law, what a circuit is. Current flows only round a closed loop; an
+# ideal wire has the same potential at both ends, so no voltage lies across it, and the whole
+# voltage of the source lies across the load; the current is the same everywhere in the loop.
+# Open and short circuit, and where a meter goes. The task gives the source's voltage and the
+# current measured in the line; what the load gets is asked. Texts under circuit.* in the locales.
+id: circuit
+family: B0
+cards: [circuit, quantities]
+
+variants:
+  measured: {}
+
+scenarios:
+  torch:    { voltages: [3, 4.5], current: 0.2..0.5 step 0.05 }
+  bicycle:  { voltages: [6],      current: 0.1..0.4 step 0.05 }
+  doorbell: { voltages: [8, 12],  current: 0.5..1 step 0.1 }
+  railway:  { voltages: [12, 16], current: 0.05..0.1 step 0.01 }
+
+values:
+  u:   { pick: scenario.voltages, unit: V, symbol: U }
+  i:   { draw: scenario.current,  unit: A, symbol: I }
+  r:   { is: u / i,               unit: Ω }            # not given: the load is known by what it takes
+  u_l: { is: u,                   unit: V, symbol: U_L }
+  i_q: { is: i,                   unit: A, symbol: I_Q }
+
+nice: [{ i: 2 }]
+
+circuit:
+  loop:
+    - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: quantities }
+    - { id: R, kind: resistor,      r: r, frame: device, label: scenario.device, card: circuit, open: true }
+
+pictures:
+  opened:  { open: [U, R] }
+  shorted: { short: R }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: [u, i]
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: [u_l, i_q]
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+
+  - title: part.b
+    task: task.b
+    stations:
+      - choice:
+          id: closed
+          options:
+            - { id: closed, right: true, picture: circuit }
+            - { id: open, picture: opened }
+            - { id: shorted, picture: shorted }
+          hints:
+            - closed.hint.1
+            - { text: closed.hint.2, card: circuit }
+            - closed.hint.3
+      - choice:
+          id: wire
+          options:
+            - { id: zero, right: true }
+            - { id: full }
+            - { id: half }
+            - { id: length }
+          hints:
+            - wire.hint.1
+            - { text: wire.hint.2, card: circuit }
+            - wire.hint.3
+      - value:
+          id: voltage
+          of: u_l
+          part: R
+          formula: u
+          after: [wire]
+          hints:
+            - voltage.hint.1
+            - { text: voltage.hint.2, card: circuit }
+            - voltage.hint.3
+      - value:
+          id: current
+          of: i_q
+          part: U
+          formula: i
+          hints:
+            - current.hint.1
+            - { text: current.hint.2, card: circuit }
+            - current.hint.3
+
+  - title: part.c
+    stations:
+      - choice:
+          id: open
+          after: [voltage]
+          options:
+            - { id: gap, right: true }
+            - { id: lamp }
+            - { id: nothing }
+            - { id: up-to }
+          hints:
+            - open.hint.1
+            - { text: open.hint.2, card: circuit }
+            - open.hint.3
+      - choice:
+          id: short
+          after: [voltage]
+          options:
+            - { id: short, right: true }
+            - { id: brighter }
+            - { id: same }
+            - { id: none }
+          hints:
+            - short.hint.1
+            - { text: short.hint.2, card: circuit }
+            - short.hint.3
+
+further:
+  - choice:
+      id: meters
+      after: [voltage, current]
+      options:
+        - { id: right, right: true }
+        - { id: swapped }
+        - { id: both-line }
+        - { id: wire }
+      hints:
+        - meters.hint.1
+        - { text: meters.hint.2, card: circuit }
+        - meters.hint.3

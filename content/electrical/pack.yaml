@@ -9,4 +9,6 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-lessons: []
+lessons: [circuit]
+milestones:
+  - { id: basics, sign: Ω, families: [B0] }

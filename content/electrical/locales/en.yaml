@@ -14,6 +14,10 @@ pack:
     4:
       name: 4 Exam
       meaning: "Like 3, with no hints, no locks and no solution."
+  milestones:
+    basics:
+      title: Basics
+      how: "Finish the circuit, Ohm's law, energy, series connection, lines and parallel connection."
 book:
   basics:
     quantities:
@@ -92,3 +96,137 @@ book:
       symbols:
         1: short-circuit current
         2: inner resistance
+
+circuit:
+  title: The circuit
+  summary: Closed and open loop, the ideal wire and its one potential, the short circuit.
+  variants:
+    measured: Voltage of the source, current in the line
+  scenario:
+    torch:
+      setting: "A torch: a battery, a switch, a lamp, and the wires between them."
+      source: Battery
+      device: Lamp
+      load: lamp
+    bicycle:
+      setting: The rear light of a bicycle hangs on its battery pack by two thin wires.
+      source: Battery pack
+      device: Rear light
+      load: rear light
+    doorbell:
+      setting: A bell transformer feeds the doorbell through a long bell wire and the push button at the door.
+      source: Bell transformer
+      device: Doorbell
+      load: doorbell
+    railway:
+      setting: On a model railway a signal lamp hangs on the transformer by its two wires.
+      source: Transformer
+      device: Signal lamp
+      load: signal lamp
+  text: "{setting} The source gives {u}; an ammeter in the line reads {i}. Take the wires as ideal."
+  part:
+    a: Given and asked
+    b: The closed loop
+    c: Open and short
+  task:
+    a: Name what is given and what is asked, with symbols.
+    b: Give the voltage across the load and the current through the source.
+  closed:
+    title: Does the load work?
+    question: In which circuit does the {load} work?
+    option:
+      closed: A closed loop through the load
+      open: One wire is missing
+      shorted: A wire beside the load
+    why:
+      open: "The loop is open: no current can flow anywhere in it, not even in the part that is still joined."
+      shorted: "Both ends of the load are joined by wire: they are at the same potential, so the load gets no voltage. The current takes the wire, a short circuit."
+    hint:
+      1: Follow the current with your finger from one pole of the source. Do you get back to the other?
+      2: It must pass through the load on the way, and nothing may bypass it.
+      3: A wire across the load gives both its ends one potential.
+    solution: Only the closed loop through the load, with nothing beside it.
+  wire:
+    title: Across a wire
+    question: What voltage lies between the two ends of one of the wires?
+    option:
+      zero: $0\,\mathrm{V}$
+      full: "{u}"
+      half: Half the voltage of the source, one wire each way
+      length: It depends on how long the wire is
+    why:
+      full: That lies across the load. An ideal wire has the same potential at both ends.
+      half: "The wires hold nothing back, so nothing drops across them: the voltage is shared only by what holds the current back."
+      length: "Not for an ideal wire: long or short, it has no resistance, and both ends one potential. (Real cables come later.)"
+    hint:
+      1: A voltage is a difference of potential between two points.
+      2: "An ideal wire holds nothing back: what potential does its other end have?"
+      3: "The same: both ends belong to one node."
+    solution: "$0\\,\\mathrm{V}$: both ends of an ideal wire are at the same potential."
+  voltage:
+    title: Voltage at the load $U_L$
+    question: What voltage lies across the {load}?
+    hint:
+      1: Which points are joined to which pole of the source, by wire alone?
+      2: "Each end of the load is at the potential of one pole: the wires take nothing away."
+      3: So the load gets the whole voltage of the source.
+    solution: "$U_L = U$: the wires take no voltage."
+  current:
+    title: Current through the source $I_Q$
+    question: What current flows through the source itself?
+    hint:
+      1: Where could the current turn off on its way round?
+      2: "Nowhere: the loop has no branch, so the same current flows through every part."
+      3: The current measured in the line.
+    solution: "$I_Q = I$: in a loop without branches the current is the same everywhere."
+  open:
+    title: The loop is opened
+    question: The loop is opened at one place. What is true now?
+    option:
+      gap: No current flows; the whole {u} lies across the gap, none across the {load}.
+      lamp: No current flows; the {load} still has {u} across it.
+      nothing: No current flows, and there is no voltage anywhere.
+      up-to: Current still flows as far as the gap.
+    why:
+      lamp: "Without current the load holds nothing back: both its ends take the potential of the same pole. The difference now lies across the gap."
+      nothing: "The source still keeps its poles apart: its voltage lies across the gap, as a voltmeter there shows."
+      up-to: "Current flows only round a closed loop: opened at one place, it stops everywhere at once."
+    hint:
+      1: Can any current flow round an open loop?
+      2: "No current: the load holds nothing back, so its ends are at the potential of one pole."
+      3: The two sides of the gap are joined to the two poles.
+    solution: No current; the voltage of the source lies across the gap.
+  short:
+    title: A wire across the load
+    question: A bare wire touches both ends of the load. What happens?
+    option:
+      short: "The load gets no voltage and stops; a large current flows through the wire and the source: a short circuit."
+      brighter: The load works harder, since it now gets current by two ways.
+      same: "Nothing changes: the wire has no voltage across it."
+      none: No current flows any more.
+    why:
+      brighter: "The wire joins both ends of the load: one potential, no voltage across the load, so no current through it."
+      same: "Right, no voltage across the wire, and so none across the load beside it: the load stops."
+      none: The loop is still closed, through the wire; with nothing to hold it back, more current flows than before.
+    hint:
+      1: What potential do the two ends of the load have now?
+      2: "The same: a wire joins them. So what voltage lies across the load?"
+      3: And what holds the current back now, on its way round?
+    solution: "A short circuit: no voltage across the load, a large current through the wire; a fuse is there for this."
+  meters:
+    title: Measuring
+    question: How are the two meters put in, to measure the voltage across the load and the current through it?
+    option:
+      right: The voltmeter beside the load, to its two ends; the ammeter into the line, so the current flows through it.
+      swapped: The ammeter beside the load; the voltmeter into the line.
+      both-line: Both into the line, one after the other.
+      wire: The voltmeter to the two ends of a wire.
+    why:
+      swapped: "An ammeter has almost no resistance: beside the load it is a short circuit. A voltmeter in the line lets almost no current through."
+      both-line: "A voltage lies between two points: the voltmeter must touch both ends of the load."
+      wire: "Both ends of a wire are at one potential: it reads $0\\,\\mathrm{V}$."
+    hint:
+      1: A voltage lies between two points; a current flows through something.
+      2: So the voltmeter goes to both ends of the load, and the current must pass through the ammeter.
+      3: Voltmeter in parallel, ammeter in series.
+    solution: Voltmeter in parallel to the load, ammeter in series in the line.
