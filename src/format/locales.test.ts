@@ -20,6 +20,11 @@ describe('the locales', () => {
     expect(errors).toEqual([{ file: 'lessons/ohm.yaml', line: 60, message: 'the text ohm.hint.law is missing in de, the fallback' }]);
   });
 
+  it('refuse a key naming a group of texts, not one text', () => {
+    const { errors } = build(edit(examplePack(), 'lessons/ohm.yaml', (t) => t.replace('task: task.calculate.{asks}', 'task: task.calculate')));
+    expect(errors).toEqual([{ file: 'lessons/ohm.yaml', line: 52, message: expect.stringMatching(/^the key ohm\.task\.calculate names a group of texts, not one: /) }]);
+  });
+
   it('list the texts missing in another language, which shows the fallback', () => {
     const { errors, warnings } = build(en((t) => t.replace("    law: Which law links voltage, current and resistance?\n", '').replace('  title: Ohm\'s law\n', '')));
     expect(errors).toEqual([]);

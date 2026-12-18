@@ -282,6 +282,9 @@ export function localeIssues(read: ReadPack): { errors: Issue[]; warnings: Issue
       if (!reported.has(said))
         ctx.errors.push({ file: use.file, line: use.line, message: `the text ${use.key} is missing in ${fallback}, the fallback${others.length ? '' : ' language'}` });
       reported.add(said);
+    } else if (!leaves(getIn(read.locales[fallback]?.data, use.key), '').includes('')) {
+      // A key naming a group of texts (`question: { powers, total }`) would show its first.
+      ctx.errors.push({ file: use.file, line: use.line, message: `the key ${use.key} names a group of texts, not one: ${Object.keys(getIn(read.locales[fallback]?.data, use.key) as Data).join(', ')}` });
     }
     for (const language of others) if (getIn(read.locales[language]?.data, use.key) === undefined) missing.get(language)?.add(use.key);
   }
