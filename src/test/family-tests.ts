@@ -459,7 +459,9 @@ export function familyTests(generator: WorksheetGenerator, extra: FamilyExtra = 
   const shared = SHARED_INTRODUCTION.includes(generator);
   const subject = SUBJECTS.find((s) => lessonsOf(s).includes(generator));
   const languages = shared ? LANGUAGES : subject && languagesOf(subject, generator);
-  const prints = shared ? join(dirname(fileURLToPath(import.meta.url)), '../einfuehrung/fingerprints.json') : subject && join(CONTENT, subject.id, 'fingerprints.json');
+  // A lesson a YAML one of its id replaces (the port, 21.9) no longer sets its pack's tasks.
+  const replaced = !shared && !!subject && existsSync(join(CONTENT, subject.id, 'lessons', `${generator.id}.yaml`));
+  const prints = shared ? join(dirname(fileURLToPath(import.meta.url)), '../einfuehrung/fingerprints.json') : subject && !replaced ? join(CONTENT, subject.id, 'fingerprints.json') : undefined;
   const scenarios = (generator as Partial<Lesson<{ id: string }>>).scenarios ?? [];
 
   describe(`${generator.family} ${generator.id}`, () => {
