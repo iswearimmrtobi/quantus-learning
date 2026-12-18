@@ -144,7 +144,7 @@ scenario's fields). A value is one of:
 |---|---|
 | `pick: <list>` | one item of a list (a list, `scenario.<field>`, a variant field), all alike |
 | `draw: <range>` | one value of a range (`1..4 step 0.5`, `E12(100..10k)`, `scenario.current`) |
-| `is: <expression>` | a value worked out from the values above |
+| `is: <expression>` | a value worked out from the values above; a value named alone (`is: u2d`) is taken as written, a decimal staying one |
 
 and the further forms in [§ Picks](#picks), [§ Item lists](#item-lists), [§ Tables](#tables),
 [§ Logic values](#logic-values) and [§ Numbers in bits](#numbers-in-bits).

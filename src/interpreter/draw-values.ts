@@ -226,7 +226,13 @@ export const VALUE_FORMS: Record<string, ValueForm> = {
     return found;
   },
   draw: (spec, drawn, name) => drawn.random.pick(itemsOf(drawn, chosen(spec.draw, drawn), name)),
-  is: (spec, drawn) => evaluate(chosen(spec.is, drawn) as string | number, drawn.values),
+  is: (spec, drawn) => {
+    const expression = chosen(spec.is, drawn) as string | number;
+    // A value named alone is that value as it is written (11.6, not 58/5); its options are the spec's.
+    const named = typeof expression === 'string' ? drawn.values[expression.trim()] : undefined;
+    if (named?.kind === 'number') return number(named.value, named.exact !== undefined ? { exact: named.exact } : {});
+    return evaluate(expression, drawn.values);
+  },
 };
 
 /** The items of a list a field names (`each: devices`): an item list, a list value, a list of words. */

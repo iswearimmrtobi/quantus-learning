@@ -44,6 +44,14 @@ describe('drawing the values of a sheet', () => {
     expect(share.kind === 'list' && share.items.map((v) => num(v).value)).toEqual([0.2, 0.3, 0.5]);
   });
 
+  it('takes a value named alone as it is written, a decimal staying one', () => {
+    const values = { ...(OHM.values as object), d: { draw: '11.6..11.6', unit: 'V' }, same: { is: 'd', unit: 'V', symbol: 'U_2' }, worked: { is: 'd * 1', unit: 'V' } };
+    const { values: drawn } = drawValues({ ...OHM, values }, 'ohm', 'lessons/ohm.yaml', 'ui', new Random('x'));
+    expect(num(drawn.same).exact).toBe('11.6');
+    expect(num(drawn.same).symbol).toBe('U_2');
+    expect(num(drawn.worked).exact).toBe('58/5');
+  });
+
   it('gives up after so many draws, naming the lesson, variant and scenario', () => {
     const never = { ...OHM, require: ['u < 0'] };
     let error: unknown;
