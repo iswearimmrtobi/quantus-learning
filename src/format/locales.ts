@@ -94,6 +94,8 @@ function collectKeys(
     for (const [field, value] of Object.entries(node)) {
       const at = [...path, field];
       if (OPAQUE.has(field)) continue;
+      // A line's core frames are labelled by keys.
+      if (field === 'line' && isMap(value)) for (const end of ['out', 'back']) if (typeof value[end] === 'string') use(value[end] as string, [...at, end]);
       if (field === 'hints' && Array.isArray(value)) {
         // `formula`, alone or as `{ text: formula, card }`, is the station's formula, no key.
         value.forEach((hint, i) => (typeof hint === 'string' ? hint !== 'formula' && use(hint, [...at, i]) : !(isMap(hint) && hint.text === 'formula') && visit(hint, [...at, i])));
