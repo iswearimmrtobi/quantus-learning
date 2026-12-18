@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Katex } from '@quantus/components/Katex';
 import { useT } from '@quantus/i18n';
 import type { Language } from '@sdk/text';
 import { loadEngine } from '../engine/tauri-core';
@@ -7,6 +8,7 @@ import type { Subject } from '../subjects';
 import { useSubjects } from '../subjects';
 import { useLearnT, useLocalized } from '../texts';
 import { BlockView } from './blocks';
+import { glossaryOf, type GlossaryEntry } from './glossary';
 import { topicLinks, type TopicLinks } from './links';
 import { useReadMarks } from './read';
 import { searchBook } from './search';
@@ -125,6 +127,43 @@ function TopicLinksView({ subject, book, links }: { subject: Subject; book: Book
   );
 }
 
+/** The glossary of a book under its chapters: each entry with its symbol, the sentence defining it, the way to its topic. */
+function Glossary({ subject, book, entries }: { subject: Subject; book: Book; entries: GlossaryEntry[] }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const env = useProseEnv(book);
+  const title = (id: string) => local(findTopic(book, id)!.title);
+  return (
+    <section id="glossary" className="learn-formulary-chapter learn-book-glossary">
+      <h2>{t('book.glossary')}</h2>
+      <dl>
+        {entries.map((entry) => (
+          <div key={`${entry.label}|${entry.topic}`}>
+            <dt>
+              <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas', card: entry.topic })}>
+                <Prose markdown={entry.label} env={env} inline />
+              </a>
+              {entry.symbol && (
+                <>
+                  {' '}
+                  <Katex latex={entry.symbol} />
+                </>
+              )}
+            </dt>
+            <dd>
+              {entry.sentence && <Prose markdown={entry.sentence} env={env} inline />}
+              {entry.sentence && ' '}
+              {(entry.sentence || sortLabel(entry.label) !== sortLabel(title(entry.topic))) && <span className="learn-muted">→ {title(entry.topic)}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+const sortLabel = (label: string) => label.trim().toLowerCase();
+
 /** A subject's book as its Formelsammlung page; `card` (a topic link) marks and scrolls to that topic. */
 export function BookPage({ subject, book, card }: { subject: Subject; book: Book; card?: string }) {
   const t = useLearnT();
@@ -142,6 +181,10 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
   const chapters = printing
     ? book.chapters.filter((chapter) => chapter.id === printing.chapter).map((chapter) => ({ ...chapter, topics: printing.cards ? chapter.topics.filter(hasCard) : chapter.topics }))
     : book.chapters.map((chapter) => ({ ...chapter, topics: chapter.topics.filter((topic) => found.has(topic.id)) })).filter((chapter) => chapter.topics.length > 0);
+  // The glossary follows the search, and is not printed with a chapter.
+  const glossary = useMemo(() => glossaryOf(book, language as Language), [book, language]);
+  const needle = query.trim().toLowerCase();
+  const terms = printing ? [] : glossary.filter((entry) => !needle || `${entry.label} ${entry.sentence ?? ''}`.toLowerCase().includes(needle));
   useEffect(() => {
     if (!printing) return;
     // The circuits and the logic load apart; print once they are drawn, and show the page again after.
@@ -210,10 +253,17 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
                 </ol>
               </li>
             ))}
+            {terms.length > 0 && (
+              <li>
+                <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })} onClick={(e) => (e.preventDefault(), document.getElementById('glossary')?.scrollIntoView())}>
+                  {t('book.glossary')}
+                </a>
+              </li>
+            )}
           </ol>
         </nav>
         <div className="learn-formulary-cards">
-          {chapters.length === 0 && <p className="learn-muted">{t('book.search.empty', { query })}</p>}
+          {chapters.length === 0 && terms.length === 0 && <p className="learn-muted">{t('book.search.empty', { query })}</p>}
           {chapters.map((chapter) => {
             const intro = chapter.intro[language as Language] ?? chapter.intro[book.locales.fallback as Language] ?? [];
             return (
@@ -247,6 +297,7 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
               </section>
             );
           })}
+          {terms.length > 0 && <Glossary subject={subject} book={book} entries={terms} />}
         </div>
       </div>
     </div>

@@ -4651,6 +4651,20 @@ details.learn-introduction > * + * {
 .learn-book-read-tick {
   color: var(--learn-muted, inherit);
 }
+.learn-book-glossary dl {
+  margin: 0;
+}
+.learn-book-glossary dl > div {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--learn-line);
+  break-inside: avoid;
+}
+.learn-book-glossary dt {
+  font-weight: 600;
+}
+.learn-book-glossary dd {
+  margin: 2px 0 0;
+}
 .learn-book-print {
   margin: 0 0 12px;
 }

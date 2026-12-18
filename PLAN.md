@@ -219,12 +219,12 @@ release.
         and at level 4
   - [x] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
         closed, the cards of a lesson printed as a handout
-- [ ] 21.8 Around the topics
+- [x] 21.8 Around the topics
   - [x] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
   - [x] Full-text search over topics
   - [x] Print a chapter or its cards
   - [x] Read marks, local
-  - [ ] The generated glossary: topic titles, symbol names, marked terms, in both languages
+  - [x] The generated glossary: topic titles, symbol names, marked terms, in both languages
 - [ ] 21.9 Port: electrical in YAML
   - [ ] Today's cards as stopgap topics in `book/`, under the ids the lessons link
   - [ ] B0 circuit

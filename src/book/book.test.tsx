@@ -83,7 +83,7 @@ describe('the book of a pack', () => {
     host = document.body.appendChild(document.createElement('div'));
     root = createRoot(host);
     act(() => root!.render(<LessonList subject={subject} game={false} tab="formulas" card="ohm" />));
-    expect([...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id)).toEqual(['chapter-basics', 'chapter-basic-circuit']);
+    expect([...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id)).toEqual(['chapter-basics', 'chapter-basic-circuit', 'glossary']);
     const ohm = host.querySelector('#topic-ohm')!;
     expect(ohm.getAttribute('aria-current')).toBe('true');
     expect(ohm.querySelector('h3')!.textContent).toBe("Ohm's law");
@@ -116,6 +116,27 @@ describe('the search on the page', () => {
   });
 });
 
+describe('the glossary on the page', () => {
+  it('stands under the chapters, each entry linking its topic, and follows the search', () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    const glossary = host.querySelector('section#glossary')!;
+    expect(glossary.querySelector('h2')!.textContent).toBe('Glossary');
+    const resistor = [...glossary.querySelectorAll('dl > div')].find((d) => d.querySelector('dt')!.textContent === 'resistor')!;
+    expect(resistor.querySelector('dt a')!.getAttribute('href')).toBe('#/electrical/formulas?card=ohm');
+    expect(resistor.querySelector('dd .learn-term')!.textContent).toBe('resistor');
+    expect(resistor.querySelector('dd')!.textContent).toContain("→ Ohm's law");
+    expect([...host.querySelectorAll('.learn-formulary-nav > ol > li > a')].map((a) => a.textContent).at(-1)).toBe('Glossary');
+    const input = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'resistor');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect([...host.querySelectorAll('section#glossary dt')].map((dt) => dt.textContent)).toEqual(['resistor']);
+  });
+});
+
 describe('printing from the page', () => {
   it('prints one chapter whole, or only its cards, then shows the whole page again', async () => {
     host = document.body.appendChild(document.createElement('div'));
@@ -126,6 +147,7 @@ describe('printing from the page', () => {
       void 
       printed.push({
         chapters: [...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id),
+        // The glossary is not printed with a chapter.
         blocks: [...host.querySelectorAll('#topic-ohm [data-block]')].map((b) => b.getAttribute('data-block')!),
       }),
     );
@@ -142,7 +164,7 @@ describe('printing from the page', () => {
     await press('basic-circuit', 'Print the chapter');
     expect(printed[1].chapters).toEqual(['chapter-basic-circuit']);
     expect(printed[1].blocks).toContain('solve');
-    expect(host.querySelectorAll('section.learn-formulary-chapter')).toHaveLength(2);
+    expect(host.querySelectorAll('section.learn-formulary-chapter')).toHaveLength(3);
     print.mockRestore();
   });
 });
