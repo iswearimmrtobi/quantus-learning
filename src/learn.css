@@ -4636,6 +4636,21 @@ details.learn-introduction > * + * {
 .learn-book-topic {
   scroll-margin-top: 12px;
 }
+.learn-book-topic-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.learn-book-read {
+  flex: none;
+  font-size: 0.92em;
+  color: var(--learn-muted, inherit);
+  white-space: nowrap;
+}
+.learn-book-read-tick {
+  color: var(--learn-muted, inherit);
+}
 .learn-book-print {
   margin: 0 0 12px;
 }
@@ -4951,6 +4966,7 @@ details.learn-introduction > * + * {
 @media print {
   .learn-app:has(.learn-formulary) > :is(.learn-topbar, .learn-footer),
   .learn-formulary-tools,
+  .learn-book-read,
   .learn-formulary-nav,
   .learn-formulary-used,
   .learn-formulary-head .learn-muted {

@@ -8,6 +8,7 @@ import { useSubjects } from '../subjects';
 import { useLearnT, useLocalized } from '../texts';
 import { BlockView } from './blocks';
 import { topicLinks, type TopicLinks } from './links';
+import { useReadMarks } from './read';
 import { searchBook } from './search';
 import { findTopic, parseRef, piecesOf, subjectBook, type Book, type Piece, type Topic } from './model';
 import type { ProseEnv } from './markdown';
@@ -133,6 +134,7 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
   const target = card ? parseRef(card) : undefined;
   const current = target && findTopic(book, target.topic)?.id;
   const [query, setQuery] = useState('');
+  const [read, markRead] = useReadMarks(book.pack);
   const found = useMemo(() => searchBook(book, query, language as Language), [book, query, language]);
   /** What is being printed: one chapter, whole or only its cards; null prints what the page shows. */
   const [printing, setPrinting] = useState<{ chapter: string; cards: boolean } | null>(null);
@@ -197,6 +199,12 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
                   {chapter.topics.map((topic) => (
                     <li key={topic.id}>
                       <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas', card: topic.id })}>{local(topic.title)}</a>
+                      {read.has(topic.id) && (
+                        <span className="learn-book-read-tick" role="img" aria-label={t('book.read')}>
+                          {' '}
+                          ✓
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -224,9 +232,14 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
                 {!query.trim() && !printing?.cards && intro.map((piece, index) => piece.kind === 'prose' && <Prose key={index} markdown={piece.markdown} env={env} />)}
                 {chapter.topics.map((topic) => (
                   <article key={topic.id} id={topicAnchor(topic.id)} className="learn-formulary-card learn-book-topic" aria-current={topic.id === current ? 'true' : undefined}>
-                    <h3>
-                      <Prose markdown={local(topic.title)} env={env} inline />
-                    </h3>
+                    <header className="learn-book-topic-head">
+                      <h3>
+                        <Prose markdown={local(topic.title)} env={env} inline />
+                      </h3>
+                      <label className="learn-book-read">
+                        <input type="checkbox" checked={read.has(topic.id)} onChange={(e) => markRead(topic.id, e.target.checked)} /> {t('book.read')}
+                      </label>
+                    </header>
                     <TopicBody book={book} topic={topic} card={printing?.cards} />
                     {!printing?.cards && links?.get(topic.id) && <TopicLinksView subject={subject} book={book} links={links.get(topic.id)!} />}
                   </article>

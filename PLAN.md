@@ -223,7 +223,7 @@ release.
   - [x] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
   - [x] Full-text search over topics
   - [x] Print a chapter or its cards
-  - [ ] Read marks, local
+  - [x] Read marks, local
   - [ ] The generated glossary: topic titles, symbol names, marked terms, in both languages
 - [ ] 21.9 Port: electrical in YAML
   - [ ] Today's cards as stopgap topics in `book/`, under the ids the lessons link
