@@ -647,8 +647,8 @@ Grouping digits by 3 or 4 and `rwx` from bits are text formats ([texts.md](texts
 | `divider` | `source`, `top`, `bottom`, `load` | `loop(source, series(parallel(bottom, load), top))`; `load` optional |
 | `bridge` | `source`, `arms` (four parts), `middle` | two dividers side by side; `middle` between their mid points `C`, `D`, else open there |
 | `two-loop` | `left`, `middle`, `right` | three branches side by side, each a list of parts; the middle one's ends `A` and `B` |
-| `ladder` | `source`, `rungs`, `r` | the R–2R ladder of `rungs` rungs |
-| `network` | `source`, `count`, `values` | a random series–parallel network of `count` resistors with values drawn from `values`; its parts `R1` … |
+| `ladder` | `source`, `rungs`, `r` | the R–2R ladder of `rungs` rungs (an expression); its parts `Rs1` … along, `Rp1` … down, `Rt` the termination |
+| `network` | `source`, `count`, `values` | a random series–parallel network of `count` resistors (an expression) with values drawn from `values`, or a list value's items in order; its parts `R1` …, its shape the same for the same values |
 | `thevenin` | `sources`, `above`, `middle`, `load` | one or two sources, the resistors above them, the middle branch, and the load between `A` and `B`; the network between A and B is every part but the load |
 
 Each topology's fields are parts (or lists of parts); the generic test solves every seed's

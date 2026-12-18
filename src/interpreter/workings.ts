@@ -2,11 +2,11 @@ import type { Quantity } from '@sdk/checks';
 import type { WorkingStep } from '@sdk/model';
 import type { Localized } from '@sdk/text';
 import type { Data } from '../format/lesson';
-import { circuitSpec } from './circuit';
+import { circuitSpec, expanded } from './circuit';
 import { chosen, valueAt, type Drawn } from './draw-values';
 import { evaluate } from './expression';
 import { engineTex } from './format';
-import { normalised, type Entry } from './layout';
+import type { Entry } from './layout';
 import type { NumberValue, RecordValue } from './values';
 
 /**
@@ -48,7 +48,8 @@ export interface Asked {
 /** The reduction of the sheet's loop: the source on the left, the network on the right. */
 function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
   const written = circuitSpec(drawn);
-  const spec = written ? normalised(written) : undefined;
+  // Written out as laid: a network of drawn values, item lists, counts worked out.
+  const spec = written ? expanded(written, drawn) : undefined;
   const entries = spec?.loop as Entry[] | undefined;
   if (!entries || entries.length < 2) throw new Error('working reduce: the circuit is no loop of a source and a network');
   const [source, ...rest] = entries;

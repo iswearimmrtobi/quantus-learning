@@ -63,6 +63,29 @@ const BRIDGE: Data = {
   parts: [{ title: 'part', stations: [{ given: ['u', 'r1', 'r2', 'r3', 'r4', 'r5'] }, { asked: ['rd'] }, { value: { id: 'star', of: 'rd', working: { star: 'delta' }, hints: H } }] }],
 };
 
+/** A random network of a drawn count, and an R–2R ladder of drawn rungs: their reductions too. */
+const RANDOM: Data = {
+  id: 'random',
+  family: 'B7',
+  values: {
+    u: { is: 12, unit: 'V', symbol: 'U' },
+    n: { draw: '3..5' },
+    rs: { repeat: 'n', pick: [10, 22, 47], unit: 'Ω', symbol: 'R_#' },
+    i: { is: 0, unit: 'A', symbol: 'I' },
+  },
+  circuit: { network: { source: { id: 'U', kind: 'voltageSource', u: 'u' }, count: 'n', values: 'rs' } },
+  text: 'text',
+  parts: [{ title: 'part', stations: [{ given: ['u', 'rs'] }, { asked: ['i'] }, { value: { id: 'current', part: 'U', quantity: 'current', working: { reduce: 'circuit' }, hints: H } }] }],
+};
+const LADDER: Data = {
+  id: 'ladder',
+  family: 'B7',
+  values: { u: { is: 5, unit: 'V', symbol: 'U' }, k: { draw: '1..3' }, r: { is: 1000, unit: 'Ω', symbol: 'R' }, r2: { is: '2 * r', unit: 'Ω', symbol: 'R_p' }, i: { is: 0, unit: 'A', symbol: 'I' } },
+  circuit: { ladder: { source: { id: 'U', kind: 'voltageSource', u: 'u' }, rungs: 'k', r: 'r' } },
+  text: 'text',
+  parts: [{ title: 'part', stations: [{ given: ['u', 'r', 'r2'] }, { asked: ['i'] }, { value: { id: 'current', part: 'U', quantity: 'current', working: { reduce: 'circuit' }, hints: H } }] }],
+};
+
 const EN = {
   network: {
     title: 'Network',
@@ -74,6 +97,8 @@ const EN = {
     energy: { question: 'The energy?' },
     binary: { title: 'Binary', question: 'In binary?' },
   },
+  random: { title: 'Random', text: '{u} on {rs|list}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
+  ladder: { title: 'Ladder', text: '{u} on {r} and {r2}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
   bridge: { title: 'Bridge', text: '{u} on {r1}, {r2}, {r3}, {r4} and {r5}.', part: 'Part', h: 'Hint', star: { question: 'The star resistor at D?' } },
 };
 const LOCALES: Locales = { languages: ['en', 'de'], fallback: 'en', files: { en: EN, de: EN } };
@@ -132,4 +157,19 @@ describe('network sheets', () => {
 
 describe('bridge sheets', () => {
   for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(BRIDGE, seed)));
+});
+
+describe('a network of a drawn count, a ladder of drawn rungs', () => {
+  it('lays the count drawn out and reduces it', () => {
+    for (const seed of ['1', '2', '3']) {
+      const drawn = sheet(RANDOM, seed);
+      const parts = (drawn.figure as { circuit: { id: string }[] }).circuit.filter((e) => /^R\d$/.test(e.id));
+      const working = station(drawn.parts[0].stations, 'current').working!;
+      expect(working.filter((s) => s.quantity?.startsWith('R_')).length).toBe(parts.length - 1);
+    }
+  });
+  for (const seed of ['1', '2']) {
+    describe(`random ?seed=${seed}`, () => sheetChecks(sheet(RANDOM, seed)));
+    describe(`ladder ?seed=${seed}`, () => sheetChecks(sheet(LADDER, seed)));
+  }
 });

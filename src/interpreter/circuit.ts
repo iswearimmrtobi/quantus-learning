@@ -83,13 +83,19 @@ export function expanded(written: Data, drawn: Drawn): Data {
   return out;
 }
 
-/** A network's `values` naming a list value: its items, exactly. */
+/**
+ * A network's and a ladder's counts worked out (`count: n`, `rungs: scenario.rungs`), and a
+ * network's `values` naming a list value: its items, exactly.
+ */
 function withNetworkValues(spec: Data, drawn: Drawn): Data {
-  if (!isMap(spec.network) || typeof spec.network.values !== 'string') return spec;
-  const value = valueAt(drawn, spec.network.values);
-  if (value?.kind !== 'list') return spec;
+  const counted = (n: unknown) => (typeof n === 'string' ? (evaluate(n, drawn.values) as NumberValue).value : n);
+  if (isMap(spec.ladder)) return { ...spec, ladder: { ...spec.ladder, rungs: counted(spec.ladder.rungs) } };
+  if (!isMap(spec.network)) return spec;
+  const network: Data = { ...spec.network, count: counted(spec.network.count) };
+  const value = typeof network.values === 'string' ? valueAt(drawn, network.values) : undefined;
+  if (value?.kind !== 'list') return { ...spec, network };
   const values = value.items.map((item) => (item.kind === 'number' ? (item.exact ?? String(item.value)) : ''));
-  return { ...spec, network: { ...spec.network, values } };
+  return { ...spec, network: { ...network, values } };
 }
 
 /** The sheet's values a part is worked out with: its item's where it is one of an item list. */
