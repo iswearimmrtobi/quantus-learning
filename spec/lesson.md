@@ -341,7 +341,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | `value` | A10, A14, A22 | see below | title, solution, Lösungsweg |
 | `own` | A11 | – | optional, counts for nothing |
 | `choice` | A6 | `options`, `multiple`, `shuffle` (default true), `sample` | the order; with `sample: n`, `n` of the wrong options |
-| `tendency` | A7 | `change`, `ask: [R.current, R.resistance]` | the right tendencies, by solving both circuits; the shuffled rows |
+| `tendency` | A7 | `change`, `ask: [R.current, R.resistance]`; `symbols: { LED.voltage: U_F }` where a part's id gives none | the right tendencies, by solving both circuits; the shuffled rows |
 | `model` | A1 | `frame` (a box frame), `options` | the pictures, placed in the frame |
 | `arrows` | A2 | `currents`, `voltages` (flags), `system` (`consumer`, `generator`), `spans` (terminal pairs `A-B`), `given: random` | the given arrows' random directions |
 | `junctions`, `loops`, `balance` | A3, A4, A13 | – | – |

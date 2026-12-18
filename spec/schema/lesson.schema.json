@@ -2463,6 +2463,16 @@
                     "pattern": "^[A-Za-z][A-Za-z0-9_#]*\\.(current|voltage|power|resistance)$"
                   },
                   "minItems": 1
+                },
+                "symbols": {
+                  "type": "object",
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_#]*\\.(current|voltage|power|resistance)$"
+                  },
+                  "additionalProperties": {
+                    "$ref": "common.schema.json#/$defs/latex"
+                  },
+                  "minProperties": 1
                 }
               },
               "unevaluatedProperties": false,

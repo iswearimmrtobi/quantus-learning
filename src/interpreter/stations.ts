@@ -368,9 +368,11 @@ export const KINDS: Record<string, KindBuilder> = {
   tendency: (fields, ctx) => {
     const { drawn } = ctx;
     const changes = changesOf(chosen(fields.change, drawn, true), drawn);
+    // A symbol the part's id does not give (the LED's U_F): `symbols: { LED.voltage: U_F }`.
+    const own = isMap(fields.symbols) ? (fields.symbols as Record<string, string>) : {};
     const quantities = namesIn(fields.ask, drawn).map((entry) => {
       const [part, quantity] = String(entry).split('.') as [string, Quantity];
-      const symbol = partSymbol(part, quantity);
+      const symbol = own[String(entry)] ?? partSymbol(part, quantity);
       return { id: `${part}-${quantity}`, symbol, part, quantity };
     });
     return { kind: 'A7', appTexts: 'app.tendency', check: { type: 'tendency', changes, quantities: drawn.random.shuffle(quantities) } };
@@ -566,7 +568,7 @@ function hintOf(written: unknown, ctx: StationContext, formula: string | undefin
 const ownKey = (scope: TextScope, key: string) => (hasKey(scope, key) ? key : undefined);
 
 /** The fields of a station as written, each switch resolved; `change` and the like keep their maps. */
-const MAP_FIELDS = new Set(['change', 'slider', 'plot', 'definitions', 'pair', 'equation', 'readings', 'catalogue', 'format', 'from']);
+const MAP_FIELDS = new Set(['change', 'symbols', 'slider', 'plot', 'definitions', 'pair', 'equation', 'readings', 'catalogue', 'format', 'from']);
 function resolvedFields(fields: Data, drawn: Drawn): Data {
   const body = chosen(fields, drawn, true) as Data;
   return Object.fromEntries(Object.entries(body).map(([key, value]) => [key, key === 'instead' || key === 'hints' || key === 'options' ? value : chosen(value, drawn, MAP_FIELDS.has(key))]));
