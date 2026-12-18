@@ -104,7 +104,8 @@ export function pictureOf(name: string, drawn: Drawn): EditorElement[] {
   const pictures = isMap(drawn.lesson.pictures) ? drawn.lesson.pictures : {};
   const how = chosen(pictures[name], drawn, true);
   if (!isMap(how)) throw new Error(`no picture ${name}`);
-  let spec = normalised(written);
+  // A circuit of its own in place of the lesson's (B8's divider into the input it feeds).
+  let spec = normalised(isMap(how.circuit) ? how.circuit : written);
   if (how.remove !== undefined) spec = without(spec, listOf(how.remove));
   if (how.arrange === 'parallel') spec = sideBySide(spec);
   const shorts = listOf(how.short);

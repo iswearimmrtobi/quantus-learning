@@ -29,7 +29,11 @@ const BATTERY: Data = {
     i: { is: 'u0 * r2 / (ri * (r + r2) + r * r2)', unit: 'A', symbol: 'I' },
     broken: { pick: ['R', 'R2'] },
   },
-  pictures: { opened: { open: ['R', 'R2'] } },
+  pictures: {
+    opened: { open: ['R', 'R2'] },
+    // A circuit of its own: the battery on a lamp alone, with a meter's input across it.
+    lamp: { circuit: { loop: [{ id: 'Uq', kind: 'voltageSource', u: 'u0' }, { id: 'Ri', kind: 'resistor', r: 'ri' }, { parallel: [{ id: 'R', kind: 'resistor', r: 'r' }, { id: 'RM', kind: 'resistor', r: 1e6 }] }] } },
+  },
   circuit: {
     loop: [
       { id: 'Uq', kind: 'voltageSource', u: 'u0' },
@@ -49,6 +53,7 @@ const BATTERY: Data = {
         { fault: { id: 'fault', part: 'broken', readings: ['Uq.current', 'R2.voltage'], hints: H } },
         { tendency: { id: 'tendency', change: { 'R2.r': 'r2 * 2' }, ask: ['Uq.voltage', 'R2.current'], symbols: { 'Uq.voltage': 'U_q' }, hints: H } },
         { build: { id: 'build', remove: ['R2'], palette: ['resistor', 'wire'], requirements: [{ part: 'R', quantity: 'current', min: 0.5, max: 5 }], hints: H, instead: { choice: { options: [{ id: 'closed', right: true, picture: 'circuit' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
+        { build: { id: 'lamp', circuit: 'lamp', remove: ['R'], palette: ['resistor', 'wire'], requirements: [{ part: 'RM', quantity: 'voltage', min: 1 }], hints: H, instead: { choice: { id: 'build', options: [{ id: 'closed', right: true, picture: 'lamp' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
         { component: { id: 'fuse', catalogue: [{ when: 'u0 > 100', table: 'nothing' }, { table: 'fuses' }], need: 'i', hints: H } },
         { explore: { id: 'explore', of: 'i', part: 'R', slider: { part: 'R', field: 'r', range: '1..20', symbol: 'R' }, at: 'r', formula: 'u0 * r2 / (ri * (r + r2) + r * r2)', hints: H } },
         { explore: { id: 'reach', of: 'i', part: 'R', slider: { part: 'R', field: 'r', min: 1, max: 'r2 * 2', step: 'r2 / 10', template: '\\frac{{r2} \\cdot {x}}{10}' }, asks: 'i', formula: 'u0 * r2 / (ri * (r + r2) + r * r2)', hints: H } },
@@ -79,7 +84,7 @@ const THEVENIN: Data = {
 
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
-  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore', 'reach']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore', 'reach', 'lamp']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
   thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
 };
 // The checks read both languages: the same texts in each.
@@ -120,6 +125,15 @@ describe('station blocks', () => {
     if (check.type !== 'build') throw new Error();
     expect(check.start.map((e) => e.id).sort()).toEqual(['R', 'Ri', 'Uq']);
     expect(check.requirements[0]).toMatchObject({ part: 'R', quantity: 'current', min: '0.5A', max: '5A' });
+    const solved = await api.solveKirchhoff(toKirchhoffRequest(check.example));
+    expect(solved.error).toBeFalsy();
+  });
+
+  it('builds into a picture with a circuit of its own', async () => {
+    const check = station(stations, 'lamp').check;
+    if (check.type !== 'build') throw new Error();
+    expect(check.start.map((e) => e.id).sort()).toEqual(['RM', 'Ri', 'Uq']);
+    expect(check.example.some((e) => e.id === 'R2')).toBe(false);
     const solved = await api.solveKirchhoff(toKirchhoffRequest(check.example));
     expect(solved.error).toBeFalsy();
   });

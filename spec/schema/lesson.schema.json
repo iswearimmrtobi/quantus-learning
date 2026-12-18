@@ -1541,6 +1541,10 @@
                   }
                 }
               ]
+            },
+            "circuit": {
+              "$ref": "#/$defs/circuit",
+              "description": "A circuit of its own in place of the lesson's, changed as the rest says."
             }
           },
           "additionalProperties": false,
@@ -2877,6 +2881,10 @@
                     "additionalProperties": false
                   },
                   "minItems": 1
+                },
+                "circuit": {
+                  "$ref": "common.schema.json#/$defs/word",
+                  "description": "A picture to build into, in place of the lesson's circuit."
                 }
               },
               "unevaluatedProperties": false,

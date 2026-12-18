@@ -2,6 +2,7 @@ import type { CircuitValue, Kirchhoff } from '@quantus/api';
 import { GRID, terminals, toKirchhoffRequest, type EditorElement, type EditorKind } from '@quantus/circuit/model';
 import type { Point } from '@quantus/schematic/geometry';
 import { modelChoice, type ModelSpec } from '@sdk/builders';
+import { pictureOf } from './pictures';
 import type { ComponentOption, Quantity, Requirement, SourceQuantity } from '@sdk/checks';
 import { wireFor } from '@sdk/circuit';
 import type { Plot, Slider } from '@sdk/model';
@@ -128,7 +129,9 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
   /** A15: the circuit less `remove` without its wires to start from, the requirements, the circuit itself as the example. */
   build: (fields, ctx, id) => {
     const remove = words(fields.remove);
-    const start = ctx.elements.filter((e) => e.kind !== 'wire' && !remove.includes(e.id));
+    // Into the lesson's circuit, or into a picture of its own.
+    const elements = typeof fields.circuit === 'string' ? pictureOf(fields.circuit, ctx.drawn) : ctx.elements;
+    const start = elements.filter((e) => e.kind !== 'wire' && !remove.includes(e.id));
     const bound = (x: unknown, quantity: Quantity) => {
       if (x === undefined) return undefined;
       const value = evaluate(chosen(x, ctx.drawn) as string | number, ctx.drawn.values) as NumberValue;
@@ -146,7 +149,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     const palette = words(fields.palette) as EditorKind[];
     return {
       kind: 'A15',
-      check: { type: 'build', start, palette, requirements, example: ctx.elements },
+      check: { type: 'build', start, palette, requirements, example: elements },
       // The editor is not on a phone: the choice offered instead there.
       ...(fields.instead !== undefined ? { more: { devices: ['desktop', 'tablet'] } } : {}),
     };

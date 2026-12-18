@@ -350,7 +350,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | `table` | A12 | `rows` (parts), `quantities` | the symbols |
 | `reduce` | A16 | `source` | – |
 | `fault` | A17 | `part` (an expression or a pick), `readings: [U.current, R2.voltage]` | the readings, by solving the circuit with the part broken |
-| `build` | A15 | `remove`, `palette`, `requirements` | its start (the circuit less `remove`), its example |
+| `build` | A15 | `remove`, `palette`, `requirements`; `circuit`: a picture to build into in place of the lesson's circuit | its start (the circuit less `remove`), its example |
 | `sketch` | A20 | `plot`, `xs`, `tolerance` | – |
 | `component` | A21 | `catalogue`, `need`, `most`, `best` | options, labels, the why of each |
 | `order` | A23 | `steps`, `free` | a start never already right |
@@ -684,7 +684,8 @@ pictures:
 ```
 
 An option or a model's option names one as `picture: opened`; `picture: circuit` is the lesson's
-own.
+own. A picture with a `circuit` of its own (written as the lesson's) starts from that one instead,
+changed as the rest says: B8's divider into the input it feeds, a load the sheet's circuit has not.
 
 ## Station blocks
 
