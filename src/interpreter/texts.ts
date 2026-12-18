@@ -252,6 +252,7 @@ function choose(found: NonNullable<Found>, alternatives: string[], scope: TextSc
       const exact = options.find(([w]) => w === String(v.value));
       key = exact ? exact[0] : new Intl.PluralRules(language).select(v.value);
     } else if (v.kind === 'word') key = v.word;
+    else if (v.kind === 'record') key = v.id; // the scenario, a picked item
     else if (v.kind === 'list') key = new Intl.PluralRules(language).select(v.items.length);
   } else {
     const node = inLanguage(scope, found.node, language);
