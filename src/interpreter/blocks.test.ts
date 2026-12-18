@@ -51,6 +51,7 @@ const BATTERY: Data = {
         { given: ['u0', 'ri', 'r', 'r2'] },
         { asked: ['i'] },
         { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], turn: 3, hints: H } },
+        { arrows: { id: 'arrows', currents: true, voltages: true, spans: ['A-B'], hints: H } },
         { fault: { id: 'fault', part: 'broken', readings: ['Uq.current', 'R2.voltage'], hints: H } },
         { tendency: { id: 'tendency', change: { 'R2.r': 'r2 * 2' }, ask: ['Uq.voltage', 'R2.current'], symbols: { 'Uq.voltage': 'U_q' }, hints: H } },
         { build: { id: 'build', remove: ['R2'], palette: ['resistor', 'wire'], requirements: [{ part: 'R', quantity: 'current', min: 0.5, max: 5 }], hints: H, instead: { choice: { options: [{ id: 'closed', right: true, picture: 'circuit' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
@@ -86,7 +87,7 @@ const THEVENIN: Data = {
 
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
-  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
   thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
 };
 // The checks read both languages: the same texts in each.
@@ -107,6 +108,11 @@ describe('station blocks', () => {
     expect(check.options.find((o) => o.id === 'current')!.elements.some((e) => e.kind === 'currentSource')).toBe(true);
     expect(check.options.filter((o) => o.right).map((o) => o.id)).toEqual(['real']);
     expect(check.options.every((o) => o.picture && o.picture.length === o.elements.length)).toBe(true);
+  });
+
+  it('names a span between two terminals as the figure names it', () => {
+    const check = station(stations, 'arrows').check;
+    expect(check).toMatchObject({ type: 'arrows', spans: ['U_{\\mathrm{AB}}'] });
   });
 
   it('names a tendency by the symbols written, else by the part', () => {

@@ -389,7 +389,8 @@ export const KINDS: Record<string, KindBuilder> = {
         currents: fields.currents === true,
         voltages: fields.voltages === true,
         system: (fields.system as 'consumer' | 'generator') ?? 'consumer',
-        ...(Array.isArray(fields.spans) ? { spans: fields.spans as string[] } : {}),
+        // A span between two terminals, `A-B`, by the name the figure gives it.
+        ...(Array.isArray(fields.spans) ? { spans: (fields.spans as string[]).map((s) => s.replace(/^(\w+)-(\w+)$/, 'U_{\\mathrm{$1$2}}')) } : {}),
         ...(given ? { given } : {}),
       },
     };
