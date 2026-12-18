@@ -41,6 +41,12 @@ describe('the further topologies', () => {
   const solves = async (elements: Parameters<typeof toKirchhoffRequest>[0]) => expect((await api.solveKirchhoff(toKirchhoffRequest(elements))).error).toBeFalsy();
   const r = (id: string, value: number | string) => ({ id, kind: 'resistor', r: value });
 
+  it('stacks a list of parts above a source in series', async () => {
+    const figure = circuitFigure(drawn({ thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 12 }], above: [[r('Ra', 1), r('R1', 10)]], middle: r('R2', 22), load: r('RL', 8) } }), LOCALES)!;
+    expect(figure.circuit.filter((e) => e.kind !== 'wire').map((e) => e.id).sort()).toEqual(['R1', 'R2', 'RL', 'Ra', 'U']);
+    await solves(figure.circuit);
+  });
+
   it('frames a network across branches as laid, its terminals A and B where the load meets it', () => {
     const figure = circuitFigure(
       drawn({

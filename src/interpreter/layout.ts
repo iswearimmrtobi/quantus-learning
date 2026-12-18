@@ -127,8 +127,9 @@ export function normalised(spec: Data): Data {
   if (isMapData(spec.thevenin)) {
     const t = spec.thevenin;
     const sources = listOf(t.sources);
-    const above = listOf(t.above);
-    const branches = sources.map((source, k) => [...(above[k] ? [above[k]] : []), source]);
+    const above = (Array.isArray(t.above) ? t.above : listOf(t.above)) as unknown[];
+    // Above a source one part, or a list of them in series from the top (B12's amplifier: R_a, R_1).
+    const branches = sources.map((source, k) => [...listOf(above[k]), source]);
     const [first, ...others] = branches;
     // The load between A and B: in a frame of its own, A at the top, unless it has one.
     const load = listOf(t.load).map((entry, _, all) => (all.length === 1 && isPart(entry) && entry.frame === undefined ? { ...entry, frame: 'load', terminals: ['A', 'B'] } : entry));

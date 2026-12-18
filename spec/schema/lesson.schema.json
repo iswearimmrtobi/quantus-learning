@@ -1222,7 +1222,18 @@
             "above": {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/circuitPart"
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/circuitPart"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/circuitPart"
+                    },
+                    "minItems": 1
+                  }
+                ]
               }
             },
             "middle": {
