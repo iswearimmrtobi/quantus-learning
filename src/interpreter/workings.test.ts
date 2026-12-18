@@ -98,6 +98,13 @@ describe('workings', () => {
     expect(energy.at(-1)!.quantity).toBe('w');
   });
 
+  it('chains nothing for a station when: leaves out, though another has its id', () => {
+    const parts = structuredClone(NETWORK.parts) as Data[];
+    (parts[0].stations as Data[]).push({ value: { id: 'energy', when: 'n < 0', of: 'w', formula: 'p * t', working: ['nowhere'], hints: H } });
+    const energy = station(sheet({ ...NETWORK, parts }, '1').parts[0].stations, 'energy').working!;
+    expect(energy.at(-1)!.quantity).toBe('w');
+  });
+
   it('chains the stations a switch names for the variant, none where it names none', () => {
     const lesson = { ...NETWORK, variants: { chained: {}, alone: {} } } as Data;
     const parts = structuredClone(lesson.parts) as Data[];

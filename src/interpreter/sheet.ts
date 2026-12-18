@@ -199,6 +199,9 @@ function chainWorkings(refs: StationRef[], stations: Station[], drawn: Drawn) {
   for (const ref of refs) {
     const chain = chosen(ref.fields.working, drawn);
     if (!Array.isArray(chain)) continue;
+    // A station `when:` leaves out chains nothing, even onto another of its id.
+    const when = chosen(ref.fields.when, drawn);
+    if (when !== undefined && !holds(String(when), drawn.values)) continue;
     const station = byId.get(ref.id);
     if (!station) continue;
     const before = chain.flatMap((id) => {
