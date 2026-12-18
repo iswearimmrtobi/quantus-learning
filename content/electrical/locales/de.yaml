@@ -230,3 +230,76 @@ circuit:
       2: Also kommt der Spannungsmesser an beide Enden der Last, und der Strom muss durch den Strommesser.
       3: Spannungsmesser parallel, Strommesser in Reihe.
     solution: Spannungsmesser parallel zur Last, Strommesser in Reihe in der Leitung.
+
+ohm:
+  title: Ohmsches Gesetz
+  summary: Spannung, Strom und Widerstand einer Last, mit U = R·I.
+  variants: { ui: Spannung und Strom, ur: Spannung und Widerstand, ir: Strom und Widerstand }
+  scenario:
+    cutter:
+      setting: Ein Styroporschneider schmilzt sich mit einem heißen Draht durch einen Block Styropor.
+      source: Netzteil
+      device: { nom: der Heizdraht, acc: den Heizdraht, at: am Heizdraht, gender: m }
+    toaster:
+      setting: Ein Toaster bräunt zwei Scheiben Brot mit seinem Heizelement.
+      source: Steckdose
+      device: { nom: das Heizelement, acc: das Heizelement, at: am Heizelement, gender: n }
+    rear-window:
+      setting: Die feinen Drähte der Heckscheibenheizung eines Autos befreien die beschlagene Scheibe.
+      source: Autobatterie
+      device: { nom: die Heckscheibenheizung, acc: die Heckscheibenheizung, at: an der Heckscheibenheizung, gender: f }
+    blanket:
+      setting: Eine Heizdecke hält auf einer Winterfahrt den Beifahrer warm.
+      source: Bordsteckdose
+      device: { nom: die Heizdecke, acc: die Heizdecke, at: an der Heizdecke, gender: f }
+    soldering:
+      setting: Ein Lötkolben heizt seine Spitze mit einem Heizelement, das seine Station speist.
+      source: Lötstation
+      device: { nom: das Heizelement, acc: das Heizelement, at: am Heizelement, gender: n }
+    breadboard:
+      setting: Auf einem Steckbrett hängt ein Bauteil an einem Labornetzteil; es verhält sich wie ein Widerstand.
+      source: Labornetzteil
+      device: { nom: das Bauteil, acc: das Bauteil, at: am Bauteil, gender: n }
+  text:
+    ui: "{setting} {device.nom|capital} liegt an {u} und nimmt einen Strom von {i} auf."
+    ur: "{setting} {device.nom|capital} hat einen Widerstand von {r} und liegt an {u}."
+    ir: "{setting} {device.nom|capital} hat einen Widerstand von {r}; es fließt ein Strom von {i}."
+  part:
+    a: Gegeben und gesucht
+    b: Berechnung
+    c: Weniger Spannung
+  task:
+    given: Benennen Sie Gegebenes und Gesuchtes mit Formelzeichen.
+    calculate:
+      r: Berechnen Sie den Widerstand.
+      i: Berechnen Sie den Strom durch {device.acc}.
+      u: Berechnen Sie die Spannung {device.at}.
+  hint:
+    given:
+      unit: Sieh dir die Einheit jedes Werts an.
+      quantities: Volt ist eine Spannung, Ampere ein Strom, Ohm ein Widerstand.
+      prefix: "Ein Vorsatz wie m oder k ändert die Größe nicht: mA ist immer noch ein Strom."
+    law: Welches Gesetz verbindet Spannung, Strom und Widerstand?
+    solved-for: Das ohmsche Gesetz, nach der gesuchten Größe umgestellt.
+  question:
+    r: Welchen Widerstand hat {device.nom}?
+    i: Welcher Strom fließt durch {device.acc}?
+    u: Welche Spannung liegt {device.at}?
+  lower:
+    title: Wenn die Spannung sinkt
+    question: Die Spannung {device.at} sinkt auf {lower}. Steigt, sinkt oder bleibt jede Größe?
+    caption: Überlege, was die kleinere Spannung an der Last ändert.
+    hint:
+      1: Welche der beiden Größen gehört zur Last selbst, egal welche Spannung sie bekommt?
+      2: Der Widerstand eines Heizdrahts oder Widerstands bleibt; mit weniger Spannung fließt weniger Strom.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: Der Zähler wird kleiner."
+    solution: $\sym{r}$ bleibt, und $\sym{i} = \frac{\sym{u}}{\sym{r}}$ sinkt im selben Verhältnis wie die Spannung.
+  double:
+    title: Doppelter Widerstand
+    question: Bei derselben Spannung wird die Last gegen eine mit doppeltem Widerstand getauscht. Welcher Strom fließt jetzt?
+    hint:
+      1: Was bleibt gleich, und was verdoppelt sich?
+      2: Die Spannung bleibt; der Widerstand verdoppelt sich.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: der halbe Strom."
+    solution: "Der halbe Strom: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
+

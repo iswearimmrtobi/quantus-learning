@@ -230,3 +230,76 @@ circuit:
       2: So the voltmeter goes to both ends of the load, and the current must pass through the ammeter.
       3: Voltmeter in parallel, ammeter in series.
     solution: Voltmeter in parallel to the load, ammeter in series in the line.
+
+ohm:
+  title: Ohm's law
+  summary: Voltage, current and resistance of one load, with U = R·I.
+  variants: { ui: Voltage and current, ur: Voltage and resistance, ir: Current and resistance }
+  scenario:
+    cutter:
+      setting: A hot-wire cutter melts its way through a block of foam.
+      source: Power supply
+      device: the heating wire
+    toaster:
+      setting: A toaster browns two slices of bread with its heating element.
+      source: Socket
+      device: the heating element
+    rear-window:
+      setting: The thin wires of a car’s rear-window heater clear the misted glass.
+      source: Car battery
+      device: the rear-window heater
+    blanket:
+      setting: A heated blanket keeps a passenger warm on a winter drive.
+      source: Socket in the car
+      device: the heated blanket
+    soldering:
+      setting: A soldering iron heats its tip with a heating element fed by its station.
+      source: Soldering station
+      device: the heating element
+    breadboard:
+      setting: On a breadboard a component of unknown kind hangs on a lab supply; it behaves like a resistor.
+      source: Lab supply
+      device: the component
+  text:
+    ui: "{setting} {device|capital} runs at {u} and draws a current of {i}."
+    ur: "{setting} {device|capital} has a resistance of {r} and runs at {u}."
+    ir: "{setting} {device|capital} has a resistance of {r}; a current of {i} flows through it."
+  part:
+    a: Given and asked
+    b: Calculation
+    c: Less voltage
+  task:
+    given: Name what is given and what is asked, with symbols.
+    calculate:
+      r: Calculate the resistance of {device}.
+      i: Calculate the current through {device}.
+      u: Calculate the voltage across {device}.
+  hint:
+    given:
+      unit: Look at the unit of each value.
+      quantities: Volts are a voltage, amperes a current, ohms a resistance.
+      prefix: "A prefix such as m or k does not change the quantity: mA is still a current."
+    law: Which law links voltage, current and resistance?
+    solved-for: Ohm's law, solved for what is asked.
+  question:
+    r: What resistance does {device} have?
+    i: What current flows through {device}?
+    u: What voltage is there across {device}?
+  lower:
+    title: If the voltage falls
+    question: The voltage across {device} falls to {lower}. Does each quantity rise, fall or stay?
+    caption: Think through what the lower voltage changes at the load.
+    hint:
+      1: Which of the two belongs to the load itself, whatever voltage it gets?
+      2: The resistance of a heating wire or a resistor stays; with less voltage, less current flows.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{\\sym{r}}$: the numerator is smaller."
+    solution: $\sym{r}$ stays, and $\sym{i} = \frac{\sym{u}}{\sym{r}}$ falls in the same ratio as the voltage.
+  double:
+    title: Twice the resistance
+    question: At the same voltage, the load is swapped for one with twice the resistance. What current flows now?
+    hint:
+      1: What stays the same, and what doubles?
+      2: The voltage stays; the resistance doubles.
+      3: "$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: half the current."
+    solution: "Half the current: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
+
