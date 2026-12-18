@@ -1296,3 +1296,100 @@ divider:
       label: Level shifter
       load: ""
       feeds: "the input it feeds, {r_in|equation}"
+
+wheatstone:
+  title: Wheatstone bridge
+  summary: "A balanced bridge measures resistance precisely: find the unknown one."
+  variants:
+    measure: All four resistors
+    balance: "Balanced: R₂ read off"
+  text:
+    measure: "{setting} The bridge is fed with {u|equation}; {r1|equation}, {r2|equation}, {r3|equation}. {state}"
+    balance: "{setting} The bridge is fed with {u|equation}; {r1|equation}, {r3|equation}. $R_2$ is turned until the meter between the two midpoints shows nothing: at {r2|equation}."
+  caption: "Two dividers side by side: the bridge voltage lies between their midpoints."
+  part:
+    a: Calculation
+    b: The sensor changes
+    c: Balancing by hand
+  task:
+    a:
+      measure: Calculate the voltage across $R_3$ and the bridge voltage.
+      balance: Determine the resistance $R_4$ from the balanced bridge.
+    b: Say how the bridge reacts when the sensor changes.
+  left-middle:
+    title: Voltage across $R_3$
+    question: "What voltage is across $R_3$, the lower resistor of the left divider?"
+    hint:
+      1: The left arm is a voltage divider on its own.
+      2: Its voltage splits in the ratio of the resistances.
+  bridge-voltage:
+    title: Bridge voltage
+    question: What voltage does a meter between the two midpoints show?
+    hint:
+      1: Work out the right divider the same way.
+      2: The meter shows the difference between the two lower voltages.
+  unknown:
+    title: The unknown $R_4$
+    question: "The bridge is balanced. What resistance does {sensor} $R_4$ have?"
+    hint:
+      1: What does it mean that the meter between the midpoints shows nothing?
+      2: "Both midpoints are at the same potential: both dividers divide in the same ratio."
+      3: "$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, solved for $R_4$."
+  tendency:
+    title: When the sensor changes
+    question: "$R_4$ rises as {cause}. Does each quantity rise, fall or stay?"
+    hint:
+      1: "Which arm does the sensor sit in, and which arm does not notice it?"
+      2: "Each arm has the full supply voltage across it: the left one does not change at all."
+      3: "In the right arm a larger share of the voltage drops across a larger $R_4$, and less current flows."
+    solution: The left arm stays as it is; in the right one $U_4$ rises and $I_4$ falls.
+  explore:
+    title: Balance it by hand
+    question: "Turn the adjustable $R_2$ with the slider: the figure and the plot of the bridge voltage $U_D$ follow. At which $R_2$ is the bridge balanced?"
+    hint:
+      1: What does the meter between the midpoints show when the bridge is balanced?
+      2: "Zero: find where the curve crosses the axis."
+      3: "Read $R_2$ there; it is $\\frac{R_1 R_4}{R_3}$."
+  supply:
+    title: The supply sags
+    sags:
+      question: The supply voltage drops by a tenth. What happens to the bridge voltage?
+      solution: "The bridge voltage is proportional to the supply: it drops by a tenth."
+    ratio:
+      question: Does the balance of a bridge depend on the supply voltage?
+      solution: The balance needs only $R_1 R_4 = R_2 R_3$; the supply cancels out.
+    option:
+      tenth: It drops by a tenth too.
+      same: "It stays: the bridge compares only ratios."
+      zero: It goes to zero.
+      no: "No: only the ratios of the resistors count."
+      yes: "Yes: a larger voltage needs a larger $R_2$."
+    why:
+      same: "The balance point stays; but every voltage of the bridge, its difference too, is a share of the supply."
+      zero: Only equal ratios make it zero; a smaller supply only makes it smaller.
+      yes: Both dividers scale with the supply alike; their midpoints stay at the same potential.
+    hint:
+      1: Write the bridge voltage as a formula. Where does $U$ appear?
+      2: As a factor in front of everything.
+      3: "$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$"
+  scenario:
+    strain-gauge:
+      setting: "A strain gauge is glued to a crane hook. It sits in a bridge with two fixed resistors of its own size and an adjustable $R_2$; a load stretches it, and its resistance rises a little."
+      sensor: the strain gauge
+      cause: the load grows
+      state: "Under the load its resistance is {r4|equation}."
+    pt100:
+      setting: "A Pt100 platinum sensor measures the water temperature of a heating system. It sits in a bridge with two fixed resistors of $100\\,\\Omega$ and an adjustable $R_2$; its resistance rises by $0.385\\,\\Omega$ per kelvin."
+      sensor: the Pt100
+      cause: the water gets warmer
+      state: "At $\\val{t}\\,^\\circ\\mathrm{C}$ it has {r4|equation}."
+    ldr:
+      setting: "A street lamp switches on at dusk: a light-dependent resistor (LDR) sits in a bridge, whose voltage a comparator watches. In the dark the LDR’s resistance rises; the adjustable $R_2$ sets the light level at which it switches."
+      sensor: the LDR
+      cause: it gets darker
+      state: "Right now it has {r4|equation}."
+    test:
+      setting: "In the lab a resistor is checked in a Wheatstone bridge: two fixed resistors on the left, an adjustable decade resistor and the resistor under test on the right."
+      sensor: the resistor under test
+      cause: it warms up
+      state: "The resistor under test is marked {r4|equation}."

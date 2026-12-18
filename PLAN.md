@@ -235,7 +235,7 @@ release.
   - [x] B5 parallel
   - [x] B22 fuses
   - [x] B8 divider
-  - [ ] B11 Wheatstone
+  - [x] B11 Wheatstone
   - [ ] B6 real source
   - [ ] B7 mixed
   - [ ] B10 Kirchhoff

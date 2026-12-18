@@ -1454,3 +1454,116 @@ divider:
       label: Pegelwandler
       load: ""
       feeds: "dem Eingang, den er speist, {r_in|equation}"
+
+wheatstone:
+  title: Wheatstone-Brücke
+  summary: "Eine abgeglichene Brücke misst Widerstände genau: finde den unbekannten."
+  variants:
+    measure: Alle vier Widerstände
+    balance: "Abgeglichen: R₂ abgelesen"
+  text:
+    measure: "{setting} Die Brücke wird mit {u|equation} gespeist; {r1|equation}, {r2|equation}, {r3|equation}. {state}"
+    balance: "{setting} Die Brücke wird mit {u|equation} gespeist; {r1|equation}, {r3|equation}. $R_2$ wird verstellt, bis das Messgerät zwischen den beiden Mittelpunkten nichts mehr anzeigt: bei {r2|equation}."
+  caption: "Zwei Teiler nebeneinander: Die Brückenspannung liegt zwischen ihren Mittelpunkten."
+  part:
+    a: Berechnung
+    b: Der Sensor ändert sich
+    c: Von Hand abgleichen
+  task:
+    a:
+      measure: Berechnen Sie die Spannung an $R_3$ und die Brückenspannung.
+      balance: Bestimmen Sie aus dem Abgleich den Widerstand $R_4$.
+    b: "Geben Sie an, wie die Brücke reagiert, wenn sich der Sensor ändert."
+  left-middle:
+    title: Spannung an $R_3$
+    question: "Welche Spannung liegt an $R_3$, dem unteren Widerstand des linken Teilers?"
+    hint:
+      1: Der linke Zweig ist für sich ein Spannungsteiler.
+      2: Seine Spannung teilt sich im Verhältnis der Widerstände.
+  bridge-voltage:
+    title: Brückenspannung
+    question: Welche Spannung zeigt ein Messgerät zwischen den beiden Mittelpunkten?
+    hint:
+      1: Rechne den rechten Teiler genauso.
+      2: Das Messgerät zeigt den Unterschied der beiden unteren Spannungen.
+  unknown:
+    title: Der unbekannte $R_4$
+    question: "Die Brücke ist abgeglichen. Welchen Widerstand hat {sensor.nom} $R_4$?"
+    hint:
+      1: "Was bedeutet es, dass das Messgerät zwischen den Mittelpunkten nichts anzeigt?"
+      2: "Beide Mittelpunkte liegen auf gleichem Potenzial: Beide Teiler teilen im selben Verhältnis."
+      3: "$\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$, nach $R_4$ aufgelöst."
+  tendency:
+    title: Wenn sich der Sensor ändert
+    question: "$R_4$ steigt, wenn {cause}. Steigt, sinkt oder bleibt jede Größe?"
+    hint:
+      1: "In welchem Zweig sitzt der Sensor, und welcher Zweig merkt nichts davon?"
+      2: "An jedem Zweig liegt die volle Versorgungsspannung: Der linke ändert sich gar nicht."
+      3: "Im rechten Zweig fällt an einem größeren $R_4$ ein größerer Anteil der Spannung ab, und es fließt weniger Strom."
+    solution: "Der linke Zweig bleibt, wie er ist; im rechten steigt $U_4$, und $I_4$ sinkt."
+  explore:
+    title: Von Hand abgleichen
+    question: "Stelle den einstellbaren $R_2$ mit dem Schieberegler: Schaltbild und Diagramm der Brückenspannung $U_D$ folgen. Bei welchem $R_2$ ist die Brücke abgeglichen?"
+    hint:
+      1: "Was zeigt das Messgerät zwischen den Mittelpunkten, wenn die Brücke abgeglichen ist?"
+      2: "Null: Suche, wo die Kurve die Achse schneidet."
+      3: "Lies dort $R_2$ ab; es ist $\\frac{R_1 R_4}{R_3}$."
+  supply:
+    title: Die Versorgung sinkt
+    sags:
+      question: Die Versorgungsspannung sinkt um ein Zehntel. Was passiert mit der Brückenspannung?
+      solution: "Die Brückenspannung ist proportional zur Versorgung: Sie sinkt um ein Zehntel."
+    ratio:
+      question: Hängt der Abgleich einer Brücke von der Versorgungsspannung ab?
+      solution: Der Abgleich braucht nur $R_1 R_4 = R_2 R_3$; die Versorgung kürzt sich heraus.
+    option:
+      tenth: Sie sinkt auch um ein Zehntel.
+      same: "Sie bleibt: Die Brücke vergleicht nur Verhältnisse."
+      zero: Sie wird null.
+      no: "Nein: Nur die Verhältnisse der Widerstände zählen."
+      yes: "Ja: Eine größere Spannung braucht einen größeren $R_2$."
+    why:
+      same: "Der Abgleichpunkt bleibt; aber jede Spannung der Brücke, auch ihre Differenz, ist ein Anteil der Versorgung."
+      zero: Null wird sie nur bei gleichen Verhältnissen; eine kleinere Versorgung macht sie nur kleiner.
+      yes: Beide Teiler ändern sich mit der Versorgung gleich; ihre Mittelpunkte bleiben auf gleichem Potenzial.
+    hint:
+      1: Schreibe die Brückenspannung als Formel. Wo kommt $U$ vor?
+      2: Als Faktor vor dem ganzen Ausdruck.
+      3: "$U_D = U \\left(\\frac{R_3}{R_1 + R_3} - \\frac{R_4}{R_2 + R_4}\\right)$"
+  scenario:
+    strain-gauge:
+      setting: "Auf einen Kranhaken ist ein Dehnungsmessstreifen geklebt. Er sitzt mit zwei festen Widerständen seiner Größe und einem einstellbaren $R_2$ in einer Brücke; eine Last dehnt ihn, sein Widerstand steigt ein wenig."
+      sensor:
+        nom: der Dehnungsmessstreifen
+        acc: den Dehnungsmessstreifen
+        at: am Dehnungsmessstreifen
+        gender: m
+      cause: die Last wächst
+      state: "Unter der Last hat er {r4|equation}."
+    pt100:
+      setting: "Ein Platinsensor Pt100 misst die Wassertemperatur einer Heizung. Er sitzt mit zwei festen Widerständen von $100\\,\\Omega$ und einem einstellbaren $R_2$ in einer Brücke; sein Widerstand steigt um $0{,}385\\,\\Omega$ je Kelvin."
+      sensor:
+        nom: der Pt100
+        acc: den Pt100
+        at: am Pt100
+        gender: m
+      cause: das Wasser wärmer wird
+      state: "Bei $\\val{t}\\,^\\circ\\mathrm{C}$ hat er {r4|equation}."
+    ldr:
+      setting: "Eine Straßenlaterne schaltet in der Dämmerung ein: Ein Fotowiderstand (LDR) sitzt in einer Brücke, deren Spannung ein Komparator überwacht. Im Dunkeln steigt der Widerstand des LDR; mit dem einstellbaren $R_2$ wird die Helligkeit eingestellt, bei der sie schaltet."
+      sensor:
+        nom: der LDR
+        acc: den LDR
+        at: am LDR
+        gender: m
+      cause: es dunkler wird
+      state: "Gerade hat er {r4|equation}."
+    test:
+      setting: "Im Labor wird ein Widerstand in einer Wheatstone-Brücke geprüft: links zwei feste Widerstände, rechts ein einstellbarer Dekadenwiderstand und der Prüfling."
+      sensor:
+        nom: der Prüfling
+        acc: den Prüfling
+        at: am Prüfling
+        gender: m
+      cause: er sich erwärmt
+      state: "Der Prüfling trägt die Aufschrift {r4|equation}."

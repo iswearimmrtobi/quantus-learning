@@ -1,0 +1,193 @@
+# B11 Wheatstone bridge: two voltage dividers side by side on one supply, a sensor in one of them.
+# The voltage between their midpoints, the bridge voltage, is zero when the bridge is balanced and
+# tells how far the sensor is off. The task measures that voltage, or, as the bridge is meant to be
+# used, gives the reading of R2 at balance and asks for the unknown R4. Texts under wheatstone.*.
+id: wheatstone
+family: B11
+cards: [bridge, series, ohm, quantities]
+
+variants:                      # "Gegeben"
+  measure: {}                  # all four resistors: the bridge voltage asked
+  balance: { open: [R4] }      # balanced, R2 read off: the sensor R4 asked
+
+scenarios:
+  strain-gauge:                # gauge factor 2, a strain of 0.1 ‰ to 1 ‰
+    values:
+      u:      { draw: 5..10, unit: V, symbol: U }
+      r0:     { pick: [120, 350, 1000], unit: Ω }
+      strain: { draw: 0.0001..0.001 step 0.0001 }
+      r1:     { is: r0, unit: Ω, symbol: R_1 }
+      r2d:    { is: r0, unit: Ω }
+      r3:     { is: r0, unit: Ω, symbol: R_3 }
+      r4:     { is: 'round(r0 * (1 + 2 * strain), 3)', digits: 7, unit: Ω, symbol: R_4 }
+      r4_new: { is: 'round(r0 * (1 + 4 * strain), 3)', unit: Ω }
+  pt100:
+    values:
+      u:      { draw: 2..5, unit: V, symbol: U }
+      t:      { draw: 20..90 }
+      r1:     { is: 100, unit: Ω, symbol: R_1 }
+      r2d:    { is: 100, unit: Ω }
+      r3:     { is: 100, unit: Ω, symbol: R_3 }
+      r4:     { is: 100 + 0.385 * t, digits: 7, unit: Ω, symbol: R_4 }
+      r4_new: { is: 100 + 0.385 * (t + 10), unit: Ω }
+  ldr:
+    values:
+      u:      { draw: 5..12, unit: V, symbol: U }
+      fixed:  { draw: E12(1k..10k), unit: Ω }
+      r1:     { is: fixed, unit: Ω, symbol: R_1 }
+      r2d:    { is: fixed, unit: Ω }
+      r3:     { is: fixed, unit: Ω, symbol: R_3 }
+      r4:     { draw: E12(1k..10k), unit: Ω, symbol: R_4 }
+      r4_new: { is: 2 * r4, unit: Ω }
+  test:
+    values:
+      u:      { draw: 5..12, unit: V, symbol: U }
+      r1:     { draw: E12(100..1k), unit: Ω, symbol: R_1 }
+      r2d:    { draw: E12(100..1k), unit: Ω }
+      r3:     { draw: E12(100..1k), unit: Ω, symbol: R_3 }
+      r4:     { draw: E12(100..1k), unit: Ω, symbol: R_4 }
+      r4_new: { is: 'round(1.1 * r4, 3)', unit: Ω }
+
+values:
+  # At balance R2 is set where the bridge balances, a reading of six digits as a decade shows it.
+  r2:     { by: variant, measure: { is: r2d, unit: Ω, symbol: R_2 }, balance: { is: r1 * r4 / r3, digits: 6, unit: Ω, symbol: R_2 } }
+  u3:     { is: u * r3 / (r1 + r3), unit: V, symbol: U_3 }
+  ud:     { is: u * (r3 / (r1 + r3) - r4 / (r2d + r4)), unit: V, symbol: U_D }
+  r4_bal: { is: r2 * r3 / r1, unit: Ω, symbol: R_4 }
+  r2_bal: { is: r1 * r4 / r3, unit: Ω, symbol: R_2 }
+  # A19: R2 from half to one and a half times its balance, in round steps.
+  scale:  { is: 10 ^ floor(log(r2_bal) / log(10)) }
+  low:    { is: floor(0.5 * r2_bal / scale) * scale }
+  high:   { is: ceil(1.5 * r2_bal / scale) * scale }
+  sags:   { chance: 0.5 }      # the supply sags; else, whether the balance depends on it
+
+require:                       # out of balance, so there is a voltage to measure
+  - abs(ud) > 0.0001 * u
+
+circuit:
+  bridge:
+    source: { id: U, kind: voltageSource, u: u }
+    arms:
+      - { id: R1, kind: resistor, r: r1 }
+      - { id: R3, kind: resistor, r: r3 }
+      - { id: R2, kind: resistor, r: r2 }
+      - { id: R4, kind: resistor, r: r4, frame: sensor, label: scenario.sensor, card: bridge }
+
+figure:
+  caption: caption
+
+parts:
+  - title: part.a
+    task: task.a.{variant}
+    stations:
+      - given:
+          values: { measure: [u, r1, r2, r3, r4], balance: [u, r1, r2, r3] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { measure: [u3, ud], balance: [r4_bal] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+
+      # All four resistors: the left divider, then the voltage between the midpoints.
+      - value:
+          id: left-middle
+          when: variant == measure
+          of: u3
+          part: R3
+          formula: u * r3 / (r1 + r3)
+          hints:
+            - left-middle.hint.1
+            - { text: left-middle.hint.2, card: series }
+            - formula
+      - value:
+          id: bridge-voltage
+          when: variant == measure
+          of: ud
+          formula: u * (r3 / (r1 + r3) - r4 / (r2 + r4))
+          working: [left-middle]
+          after: [left-middle]
+          hints:
+            - bridge-voltage.hint.1
+            - { text: bridge-voltage.hint.2, card: bridge }
+            - formula
+
+      # Balanced: the unknown sensor.
+      - value:
+          id: unknown
+          when: variant == balance
+          of: r4_bal
+          part: R4
+          formula: r2 * r3 / r1
+          hints:
+            - unknown.hint.1
+            - { text: unknown.hint.2, card: bridge }
+            - unknown.hint.3
+      - own:
+          after: { measure: [left-middle], balance: [unknown] }
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.b
+    task: task.b
+    stations:
+      - tendency:
+          id: tendency
+          after: { measure: [left-middle], balance: [unknown] }
+          change: { R4.r: r4_new }
+          ask: [R4.voltage, R4.current, R3.voltage]
+          hints:
+            - tendency.hint.1
+            - { text: tendency.hint.2, card: bridge }
+            - tendency.hint.3
+
+  - title: part.c
+    when: variant == measure   # balancing by hand, where the task has not done it already
+    stations:
+      - explore:
+          id: explore
+          of: ud
+          part: R3
+          minus: R4
+          asks: r2_bal
+          tolerance: 0.02
+          formula: r1 * r4 / r3
+          after: [left-middle]
+          slider:
+            part: R2
+            field: r
+            symbol: R_2
+            min: low
+            max: high
+            step: scale / 10
+          hints:
+            - explore.hint.1
+            - { text: explore.hint.2, card: bridge }
+            - explore.hint.3
+
+further:
+  - choice:
+      id: supply
+      when: sags and variant == measure
+      after: [left-middle]
+      question: supply.sags.question
+      solution: supply.sags.solution
+      options:
+        - { id: tenth, right: true }
+        - { id: same }
+        - { id: zero }
+      hints:
+        - supply.hint.1
+        - { text: supply.hint.2, card: bridge }
+        - supply.hint.3
+  - choice:
+      id: supply
+      when: not sags or variant == balance
+      after: { measure: [left-middle], balance: [unknown] }
+      question: supply.ratio.question
+      solution: supply.ratio.solution
+      options:
+        - { id: 'no', right: true }
+        - { id: 'yes' }
+      hints:
+        - supply.hint.1
+        - { text: supply.hint.2, card: bridge }
+        - supply.hint.3
