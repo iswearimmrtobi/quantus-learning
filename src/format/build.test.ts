@@ -64,6 +64,28 @@ describe('the pack build reads a pack', () => {
     expect(errorsOf(files)).toEqual([expect.objectContaining({ message: 'after names "nodes", which is no station of the lesson' })]);
   });
 
+  it("checks a part's scenario of its lesson by id, and binds the part's own values", () => {
+    const files = {
+      ...examplePack(),
+      'pack.yaml': String(examplePack()['pack.yaml']) + 'exams: [check]\n',
+      'exams/check.yaml': `id: check
+parts:
+  a: { lesson: ohm, variant: ui, scenario: kettle, stations: [given] }
+  b:
+    lesson: ohm
+    variant: ur
+    scenario: toaster
+    values: { r_cord: { is: 0, unit: Ω } }
+    with: { r_cord: a.r, cord: a.r }
+    stations: [given]
+`,
+    };
+    expect(errorsOf(files).map((e) => `${e.line}: ${e.message}`)).toEqual([
+      '3: the lesson ohm has no scenario "kettle"',
+      '9: the lesson ohm has no value "cord"',
+    ]);
+  });
+
   it('checks the parts of an exam against their lessons', () => {
     const files = {
       ...examplePack(),

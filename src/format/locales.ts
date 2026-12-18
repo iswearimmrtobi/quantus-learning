@@ -144,12 +144,12 @@ function textsUnder(node: unknown, key: string, out: [string, string][] = []): [
  * a field, or a text of every scenario (`{setting}`), which must then exist; a grammar form a
  * text asks of a scenario's name must be one of its forms, or the name a plain string.
  */
-function checkPlaceholders(ctx: Context, missing: Map<string, Set<string>>, file: PackFile, ns: string, names: Set<string>, scenarioNs: string[], languages: string[]) {
+function checkPlaceholders(ctx: Context, missing: Map<string, Set<string>>, file: PackFile, ns: string, names: Set<string>, scenarioNs: string[], languages: string[], skip: string[] = []) {
   const locales = ctx.read.locales;
   const [fallback] = languages;
   const reported = new Set<string>();
   for (const language of languages) {
-    const texts = textsUnder(getIn(locales[language]?.data, ns), ns).filter(([key]) => !key.startsWith(`${ns}.scenario.`));
+    const texts = textsUnder(getIn(locales[language]?.data, ns), ns).filter(([key]) => !key.startsWith(`${ns}.scenario.`) && !skip.some((k) => key === k || key.startsWith(`${k}.`)));
     for (const [key, text] of texts)
       for (const { name, form } of placeholdersOf(text)) {
         if (names.has(name)) continue;
@@ -238,12 +238,15 @@ export function localeIssues(read: ReadPack): { errors: Issue[]; warnings: Issue
     const ns = exam.data.id as string;
     const languages = languagesOf(exam, read);
     const examScenarios = Object.keys((exam.data.scenarios ?? {}) as Data);
-    collectKeys(ctx, exam, ns, languages, new Map([['scenario', new Set(examScenarios)]]), []);
+    // A part's own circuit is read as its lesson's: collected below, not as the exam's keys.
+    const withoutCircuits = { ...exam, data: { ...exam.data, parts: Object.fromEntries(Object.entries((exam.data.parts ?? {}) as Record<string, Data>).map(([l, p]) => [l, isMap(p) ? { ...p, circuit: undefined } : p])) } };
+    collectKeys(ctx, withoutCircuits, ns, languages, new Map([['scenario', new Set(examScenarios)]]), []);
     require(`${ns}.title`, exam, ['id'], languages);
     require(`${ns}.story`, exam, ['id'], languages);
     const parts = (exam.data.parts ?? {}) as Record<string, Data>;
     const names = new Set<string>(Object.keys((exam.data.values ?? {}) as Data));
     const scenarioNs: string[] = [];
+    const ownTexts: string[] = [];
     for (const [letter, part] of Object.entries(parts)) {
       require(`${ns}.task.${letter}`, exam, ['parts', letter], languages);
       const lessonId = (part.same ? parts[part.same as string]?.lesson : part.lesson) as string;
@@ -253,9 +256,28 @@ export function localeIssues(read: ReadPack): { errors: Issue[]; warnings: Issue
       const own = isMap(part.scenario) ? [`scenario.${letter}`] : part.scenario === 'exam' ? examScenarios.map((s) => `scenario.${s}`) : [];
       scenarioNs.push(...own.map((s) => `${ns}.${s}`));
       for (const s of own) for (const label of scenarioLabels.get(lessonId) ?? []) require(`${ns}.${s}.${label}`, exam, ['parts', letter], languages);
+      // A scenario of the lesson by id: its texts the lesson's, which the part's text reads alone.
+      const named = typeof part.scenario === 'string' && part.scenario !== 'exam' ? `${lessonId}.scenario.${part.scenario}` : undefined;
+      if (named && typeof part.text === 'string' && lesson) {
+        ownTexts.push(`${ns}.${part.text}`);
+        placeholders.push([ctx, missing, exam, `${ns}.${part.text}`, new Set([...Object.keys((exam.data.values ?? {}) as Data), ...namesOf(lesson.data), ...Object.keys(isMap(part.values) ? part.values : {})]), [named], languages]);
+      }
+      // The labels of its own circuit: the lesson's keys, `scenario.…` the scenario's it draws.
+      const texts = named ?? (own.length === 1 ? `${ns}.${own[0]}` : undefined);
+      const labels = (node: unknown, path: DataPath): void => {
+        if (Array.isArray(node)) node.forEach((item, i) => labels(item, [...path, i]));
+        else if (isMap(node))
+          for (const [field, value] of Object.entries(node)) {
+            if (field === 'label' && typeof value === 'string') {
+              const key = value.startsWith('common.') || value.startsWith('app.') ? value : value.startsWith('scenario.') && texts ? `${texts}.${value.slice('scenario.'.length)}` : `${lessonId}.${value}`;
+              if (!key.startsWith('app.')) ctx.uses.push({ key, file: exam.file, line: exam.lineOf([...path, field]), languages });
+            } else labels(value, [...path, field]);
+          }
+      };
+      if (isMap(part.circuit)) labels(part.circuit, ['parts', letter, 'circuit']);
     }
     for (const key of ['task', 'scenario']) ctx.covered.add(`${ns}.${key}`);
-    placeholders.push([ctx, missing, exam, ns, names, scenarioNs, languages]);
+    placeholders.push([ctx, missing, exam, ns, names, scenarioNs, languages, ownTexts]);
   }
 
   if (read.book) {

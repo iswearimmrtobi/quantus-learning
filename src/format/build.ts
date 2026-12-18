@@ -345,7 +345,11 @@ function checkExam(exam: PackFile, read: ReadPack, errors: Issue[]) {
     ((part.stations ?? []) as string[]).forEach((id, i) => {
       if (!patterns.some((p) => p.test(id))) say(at('stations', i), `the lesson ${lessonId} has no station "${id}"`);
     });
-    const values = valuesOf(lesson.data);
+    // A scenario of the lesson named by id must exist; its values and the part's own may be bound too.
+    const named = typeof part.scenario === 'string' && part.scenario !== 'exam' ? scenariosOf(lesson.data)[part.scenario] : undefined;
+    if (typeof part.scenario === 'string' && part.scenario !== 'exam' && !named) say(at('scenario'), `the lesson ${lessonId} has no scenario "${part.scenario}"`);
+    const ownValues = (x: unknown) => (x && typeof x === 'object' && !Array.isArray(x) && (x as Data).values && typeof (x as Data).values === 'object' ? Object.keys((x as Data).values as Data) : []);
+    const values = new Set([...valuesOf(lesson.data), ...ownValues(named), ...ownValues(part)]);
     const fields = new Set(Object.values(scenariosOf(lesson.data)).flatMap((s) => Object.keys(s ?? {})));
     const bound = (field: 'with' | 'carry') =>
       Object.entries((part[field] ?? {}) as Record<string, string>).forEach(([name, source]) => {

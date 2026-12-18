@@ -139,7 +139,9 @@ export function drawExam(pack: PackJson, id: string, data: Data, random: Random)
       // A scenario of the lesson, by its id (the motorhome's): its texts the lesson's.
       const own = scenariosOf(lesson)[written.scenario];
       if (!own) throw new Error(`${where}: the lesson ${lessonId} has no scenario ${written.scenario}`);
-      scenarios = { [written.scenario]: own };
+      // The flags the lesson's other scenarios set, false here as in a draw of the lesson.
+      const flags = Object.values(scenariosOf(lesson)).flatMap((other) => Object.entries(other ?? {}).filter(([, v]) => typeof v === 'boolean').map(([k]) => k));
+      scenarios = { [written.scenario]: { ...Object.fromEntries(flags.map((flag) => [flag, false])), ...own } };
     }
 
     // `with`: values and scenario fields of earlier parts or the exam; `carry`: the value an earlier station asks.
@@ -178,7 +180,9 @@ export function drawExam(pack: PackJson, id: string, data: Data, random: Random)
     const lessonLocales2 = lessonLocales(pack, lesson);
     let sheet = sheetOf(drawn, lessonLocales2, data2);
     if (typeof written.text === 'string') {
-      const scope: TextScope = { locales, namespace: id, lookup: (name) => drawn.values[name], ...(scenarioTexts ? { scenario: scenarioTexts } : {}) };
+      // The scenario's texts: the exam's for its own, the lesson's for one named by id.
+      const texts = scenarioTexts ?? (drawn.scenario ? `${lessonId}.scenario.${drawn.scenario.id}` : undefined);
+      const scope: TextScope = { locales, namespace: id, lookup: (name) => drawn.values[name], ...(texts ? { scenario: texts } : {}) };
       sheet = { ...sheet, scenario: textFor(scope, written.text) };
     }
     const startsFrom = typeof written.continues === 'string' ? indexOf(written.continues) : undefined;
