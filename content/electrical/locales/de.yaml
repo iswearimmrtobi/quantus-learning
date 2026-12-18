@@ -490,3 +490,215 @@ energy:
       2: "Es fließt der halbe Strom, bei gleicher Spannung."
       3: "$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung."
     solution: "Die halbe Leistung: $P = \\frac{U^2}{2R}$."
+
+series:
+  title: Reihenschaltung
+  summary: "Bauteile hintereinander: ein Strom, die Spannungen addieren sich."
+  variants:
+    resistances: Versorgungsspannung und alle Bauteile
+    current: "Versorgungsspannung, Strom, alle Bauteile bis auf eins"
+    voltage: "Spannung an einem Bauteil, alle Bauteile"
+  scenario:
+    lights:
+      setting: "Eine Lichterkette hängt im Fenster, ihre Lämpchen eines hinter dem anderen."
+      source: Netzteil
+      frame: Lichterkette
+      known:
+        resistances: "Bekannt: {lamps|equations}."
+        current: "$R_1$ bis $R_{\\val{n}}$ sind gleich."
+        voltage: "Bekannt: {lamps|equations}."
+      breaks: Ein Lämpchen brennt durch
+      change:
+        question: "Das Lämpchen $R_2$ schließt innen kurz und leitet jetzt wie ein Draht. Steigt, sinkt oder bleibt jede Größe?"
+        hint:
+          1: Was passiert mit dem Gesamtwiderstand?
+          2: "Ein Lämpchen weniger hemmt: Der Gesamtwiderstand sinkt, und mehr Strom fließt."
+          3: "Die übrigen Lämpchen teilen sich die ganze Spannung: An jedem liegt mehr, $U_1 = R_1 \\cdot I$."
+        solution: "Alle steigen: weniger Gesamtwiderstand, mehr Strom, also mehr Spannung und Leistung an jedem übrigen Lämpchen."
+    led:
+      setting: Eine LED an einem Netzteil braucht einen Vorwiderstand $R_v$; an der LED selbst fällt eine feste Spannung $U_F$ ab.
+      source: Netzteil
+      frame: LED
+      known:
+        resistances: "Bekannt: {uf|equation}, {rx|equation}."
+        current: "Bekannt: {uf|equation}."
+        voltage: "Bekannt: {uf|equation}, {rx|equation}."
+      breaks: Die LED geht kaputt
+      change:
+        question: "Der Vorwiderstand $R_v$ wird gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?"
+        hint:
+          1: Welche Spannung bleibt bei jedem Strom gleich?
+          2: An der LED fällt $U_F$ ab; also liegt an $R_v$ immer $U - U_F$.
+          3: "$I = \\frac{U - U_F}{R_v}$: doppeltes $R_v$, halber Strom."
+        solution: "$U_F$ und $U_v = U - U_F$ bleiben; der Strom halbiert sich, und die LED wird dunkler."
+    heater:
+      setting: Eine Sitzheizung im Auto hat zwei Heizelemente in Reihe; auf der kleinen Stufe sind beide in Betrieb.
+      source: Bordnetz
+      frame: Sitzheizung
+      known:
+        resistances: "Bekannt: {rm|equation}, {rx|equation}."
+        current: "Bekannt: {rm|equation}."
+        voltage: "Bekannt: {rm|equation}, {rx|equation}."
+      breaks: Das Heizelement $R_1$ brennt durch
+      change:
+        question: "Für die große Stufe überbrückt ein Schalter $R_2$. Steigt, sinkt oder bleibt jede Größe?"
+        hint:
+          1: Was muss der Strom jetzt noch durchfließen?
+          2: "Nur $R_1$: weniger Widerstand, mehr Strom."
+          3: "An $R_1$ liegt jetzt die ganze Spannung: $P_1 = \\frac{U^2}{R_1}$."
+        solution: "Alle steigen: Nur $R_1$ bleibt, mit der ganzen Spannung; der Sitz wird wärmer."
+    cable:
+      setting: Eine Gartenlampe hängt am Ende eines langen Kabels; die beiden Adern des Kabels wirken zusammen wie ein Widerstand $R_K$.
+      source: Netzteil
+      frame: Lampe
+      known:
+        resistances: "Bekannt: {rm|equation}, {rx|equation}."
+        current: "Bekannt: {rm|equation}."
+        voltage: "Bekannt: {rm|equation}, {rx|equation}."
+      breaks: Eine Ader des Kabels bricht
+      change:
+        question: "Das Kabel wird gegen eines mit doppeltem Querschnitt getauscht: $R_K$ halbiert sich. Steigt, sinkt oder bleibt jede Größe?"
+        hint:
+          1: Was macht ein kleineres $R_K$ mit dem Gesamtwiderstand?
+          2: "Der Gesamtwiderstand sinkt etwas: Es fließt etwas mehr Strom."
+          3: "Über dem Kabel fällt $U_K = R_K \\cdot I$ ab: halber Widerstand bei kaum mehr Strom. An der Lampe liegt der Rest."
+        solution: Der Strom und die Spannung an der Lampe steigen; der Spannungsabfall über dem Kabel sinkt.
+  text:
+    resistances: "{setting} Es liegen {u|equation} an. {known.resistances}"
+    current: "{setting} Es liegen {u|equation} an, und es fließen {i|equation}. {known.current}"
+    voltage: "{setting} Ein Voltmeter an $\\sym{rm}$ zeigt {um}. {known.voltage}"
+  part:
+    a: Berechnung
+    b: Eine Änderung
+    c: Mit der Schaltung arbeiten
+  task:
+    a:
+      resistances: "Berechnen Sie den Gesamtwiderstand, den Strom und die Spannung an $\\sym{rm}$."
+      current: "Berechnen Sie die Spannung an $\\sym{rx}$ und seinen Widerstand."
+      voltage: Berechnen Sie den Strom und die Versorgungsspannung $U$.
+  total:
+    title: "Gesamtwiderstand $R_{\\mathrm{ges}}$"
+    question: Welchen Widerstand sieht die Versorgung?
+    hint:
+      1: Wie fassen sich Widerstände in Reihe zusammen?
+      2: Sie addieren sich.
+  current:
+    title: Strom $I$
+    question: Welcher Strom fließt durch die Reihenschaltung?
+    hint:
+      1: "Ein Strom fließt durch jedes Bauteil. Was treibt ihn, was hemmt ihn?"
+      2: "{scenario.drop|1:An der LED fällt $U_F$ der Versorgung ab; an $R_v$ liegt der Rest.|0:Der Gesamtwiderstand steht der Versorgungsspannung gegenüber.}"
+  metered:
+    hint:
+      1: "Du kennst die Spannung an $\\sym{rm}$ und seinen Widerstand."
+      2: In Reihe ist das der Strom durch jedes Bauteil.
+  voltage:
+    title: "Spannung an $\\sym{rm}$"
+    question: "Welche Spannung liegt an $\\sym{rm}$?"
+  measured:
+    hint:
+      1: Du kennst den Strom hindurch und seinen Widerstand.
+      2: Das ohmsche Gesetz an diesem Bauteil.
+  rest:
+    title: "Spannung an $\\sym{rx}$"
+    question: "Welche Spannung liegt an $\\sym{rx}$?"
+    hint:
+      1: Wie viel der Versorgungsspannung fällt an den anderen Bauteilen ab?
+      2: In Reihe ergeben die Spannungen zusammen $U$.
+  resistance:
+    title: "Widerstand $\\sym{rx}$"
+    question: "Welchen Widerstand hat $\\sym{rx}$?"
+    hint:
+      1: Du kennst die Spannung daran und den Strom hindurch.
+      2: Das ohmsche Gesetz an diesem Bauteil.
+  supply:
+    title: Versorgungsspannung $U$
+    question: Welche Spannung liefert die Versorgung?
+    hint:
+      1: Wie viel Spannung fällt an allen Bauteilen zusammen ab?
+      2: In Reihe ergeben die Spannungen zusammen die Versorgungsspannung.
+  tendency:
+    title: Was ändert sich?
+    caption: "Überlege, was die Änderung mit der Reihenschaltung macht, von der Versorgung aus."
+  build:
+    title: "Mit $\\sym{rx}$ aufbauen"
+    question: "Die Versorgung und die anderen Bauteile sind da. Ergänze $\\sym{rx}$ mit dem nötigen Wert, und verdrahte die Reihenschaltung."
+    requirement: "Es fließen {i|equation}, auf 2 % genau."
+    choose: "Welche Schaltung ergibt mit $\\sym{rx}$ den Strom $I$?"
+    option:
+      series: "$\\sym{rx}$ in Reihe mit dem Rest"
+      parallel: "$\\sym{rx}$ parallel zum Rest"
+      without: "Ohne $\\sym{rx}$"
+    why:
+      parallel: "Parallel hemmt $\\sym{rx}$ den Strom durch den Rest nicht: An jedem Zweig liegt die volle Versorgungsspannung."
+      without: "Ohne $\\sym{rx}$ ist der Strom größer als verlangt."
+    hint:
+      1: Welche Spannung bleibt für das fehlende Bauteil?
+      2: In Reihe führen alle Bauteile denselben Strom; die Spannungen ergeben zusammen $U$.
+      3: "$\\sym{rx} = \\frac{\\sym{ux}}{I}$, dann in Reihe mit den anderen zeichnen."
+    solution: "$\\sym{rx}$ in Reihe mit dem Rest, mit dem Wert, den die Aufgabe nennt oder ergibt."
+  adapter:
+    title: Das Netzteil
+    question: "Ein Steckernetzteil kauft man nach dem Strom, den es liefern kann. Welches ist das kleinste, das die Kette versorgt?"
+    why:
+      low: "Die Kette zieht mehr Strom, als es liefert."
+      high: "Der ginge, aber ein kleinerer reicht auch."
+      best: "Der ginge, aber ein kleinerer reicht auch."
+    hint:
+      1: Welchen Strom zieht die Kette?
+      2: Die Versorgungsspannung durch den Gesamtwiderstand.
+      3: Nimm das kleinste Netzteil mit mindestens diesem Strom.
+    solution: "Das kleinste Netzteil mit mindestens $I = \\frac{U}{R_{\\mathrm{ges}}}$."
+  rating:
+    title: Belastbarkeit von $R_v$
+    question: "Einen Widerstand kauft man nach der Leistung, die er verträgt. Welche Belastbarkeit ist die kleinste, die mindestens doppelt so groß ist wie die Leistung an $R_v$, damit er kühl bleibt?"
+    why:
+      low: "Weniger als das Doppelte der Leistung an $R_v$: Er würde zu heiß."
+      high: "Der ginge, aber ein kleinerer reicht auch."
+      best: "Der ginge, aber ein kleinerer reicht auch."
+    hint:
+      1: Welche Leistung wird in $R_v$ umgesetzt?
+      2: "$P_v = U_v \\cdot I$, mit $U_v = U - U_F$."
+      3: "Verdopple sie, und nimm die nächstgrößere Belastbarkeit."
+    solution: Die kleinste Belastbarkeit von mindestens $2 \cdot (U - U_F) \cdot I$.
+  fuse:
+    title: Die Sicherung der Sitzheizung
+    question: "Die Heizung bekommt eine eigene Flachsicherung. Sie muss auf beiden Stufen halten. Welche ist die kleinste, die das tut?"
+    why:
+      low: "Auf der großen Stufe zieht die Heizung mehr: Diese Sicherung würde durchbrennen."
+      high: "Der ginge, aber ein kleinerer reicht auch."
+      best: "Der ginge, aber ein kleinerer reicht auch."
+    hint:
+      1: Auf welcher Stufe fließt der größte Strom durch die Sicherung?
+      2: "Auf der großen Stufe ist $R_2$ überbrückt: Nur $R_1$ bleibt, also $I = \\frac{U}{R_1}$."
+      3: "Nimm die kleinste Sicherung, deren Nennstrom mindestens so groß ist."
+    solution: "Die kleinste Flachsicherung mit einem Nennstrom von mindestens $I = \\frac{U}{R_1}$ der großen Stufe."
+  supply-power:
+    title: Das Netzteil
+    question: "Ein Netzteil kauft man nach der Leistung, die es abgeben kann. Welches ist das kleinste, das Lampe und Kabel versorgt?"
+    why:
+      low: "Lampe und Kabel nehmen mehr Leistung auf, als es abgibt."
+      high: "Der ginge, aber ein kleinerer reicht auch."
+      best: "Der ginge, aber ein kleinerer reicht auch."
+    hint:
+      1: Welche Leistung gibt das Netzteil ab?
+      2: "Seine Spannung mal den Strom, den es treibt."
+      3: "$P = U \\cdot I$; nimm das kleinste Netzteil mit mindestens so viel."
+    solution: Das kleinste Netzteil mit mindestens $P = U \cdot I$.
+  break:
+    title: Eine Unterbrechung
+    question: "{breaks}. Was passiert?"
+    option:
+      off: "Nirgends fließt mehr Strom: Alles geht aus."
+      others-more: Die anderen Bauteile bekommen seinen Teil der Spannung und arbeiten stärker.
+      only-it: Nur dieses Bauteil fällt aus; der Rest läuft weiter.
+      more-current: "Der Strom steigt, weil ihn weniger hemmt."
+    why:
+      others-more: Dafür bräuchte es einen Strom; in einem offenen Kreis fließt keiner.
+      only-it: In Reihe gibt es nur einen Weg; mit einer Lücke darin steht der ganze Kreis.
+      more-current: "Eine Unterbrechung ist nicht weniger Widerstand, sondern ein unendlicher: Der Strom fällt auf null."
+    hint:
+      1: Wie viele Wege hat der Strom in einer Reihe?
+      2: "Nur einen, durch jedes Bauteil nacheinander."
+      3: Eine Lücke irgendwo auf diesem einen Weg stoppt den Strom überall.
+    solution: "Der Kreis ist offen: Es fließt kein Strom, und alle Bauteile gehen aus."

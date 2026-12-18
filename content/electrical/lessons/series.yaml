@@ -1,0 +1,376 @@
+# B4 Series: parts one after another on one source, the same current through all. Fairy lights,
+# an LED with its series resistor (the LED a fixed drop), a seat heater's two stages, a garden lamp
+# at the end of a long cable. The task gives the resistances, or the current and all but one, or
+# the voltage measured across one part. Each scenario draws its own chain: the part measured (rm),
+# the part the task may leave unknown (rx; the lamps of a chain all of them, the LED's resistor
+# both), and the LED's drop. Texts under series.* in the locales; a scenario's change, break and
+# what it needs bought are its own texts.
+id: series
+family: B4
+cards: [series, ohm, power, quantities]
+
+variants:                      # "Gegeben"
+  resistances: {}              # the supply voltage and every part
+  current: {}                  # the supply voltage, the current, all parts but one
+  voltage: {}                  # a part's voltage, every part
+
+scenarios:
+  lights:
+    same: true                 # the part measured is the unknown one
+    voltages: [12, 24]
+    part: E12(10..100)
+    current: 0.05..1 step 0.05
+    low: 0.05
+    high: 1
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: series, open: variant == voltage }
+        - { repeat: n, part: { id: R#, kind: resistor, r: rx, open: variant == current } }
+      frames:
+        - { id: lights, parts: [R#], label: scenario.frame, card: series }
+  led:
+    same: true
+    drop: true                 # a fixed voltage drops across the LED
+    voltages: [5, 9, 12]
+    part: E12(100..1000)
+    current: 0.005..0.025 step 0.001
+    low: 0.005
+    high: 0.025
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: series, open: variant == voltage }
+        - { id: Rv, kind: resistor, r: rx, open: variant == current }
+        - { id: LED, kind: voltageSource, u: uf, flipped: true, frame: led, label: scenario.frame, card: series }
+  heater:
+    voltages: [12, 13.8]
+    part: E12(1..6.8)
+    current: 0.5..8 step 0.1
+    low: 0.5
+    high: 8
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: series, open: variant == voltage }
+        - { id: R1, kind: resistor, r: rm }
+        - { id: R2, kind: resistor, r: rx, open: variant == current }
+      frames:
+        - { id: seat, parts: [R1, R2], label: scenario.frame, card: series }
+  cable:
+    voltages: [12, 24]
+    part: E12(4.7..33)
+    current: 0.3..5 step 0.1
+    low: 0.3
+    high: 5
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: series, open: variant == voltage }
+        - { id: RL, kind: resistor, r: rm, frame: lamp, label: scenario.frame, card: ohm }
+        - { id: RK, kind: resistor, r: rx, open: variant == current }
+
+values:
+  n:                           # the lamps of a chain
+    by: scenario
+    lights: { draw: 3..5, symbol: n }
+    else:   { is: 1 }
+  u0:  { pick: scenario.voltages }
+  uf:
+    by: scenario
+    led:  { pick: [2, 2.1, 3, 3.2], unit: V, symbol: U_F }
+    else: { is: 0, unit: V }
+  i_m: { draw: scenario.current }                  # what a meter shows
+  rm0: { draw: scenario.part }
+  rx0:
+    by: scenario
+    heater: { draw: E12(1..6.8) }
+    cable:  { draw: 0.2..2 step 0.1 }
+    else:   { is: rm0 }
+  beside: { is: rm0 * (1 - scenario.same) }         # the resistance beside the unknown parts
+  i:
+    by: variant
+    resistances: { is: (u0 - uf) / (beside + n * rx0), unit: A, symbol: I }
+    else:        { is: i_m, unit: A, symbol: I }
+  rxv:                         # the unknown parts share what the rest leaves of the supply
+    by: variant
+    current: { is: (u0 - uf - i * beside) / (i * n) }
+    else:    { is: rx0 }
+  rx:
+    by: scenario
+    lights: { is: rxv, unit: Ω, symbol: R_1 }
+    led:    { is: rxv, unit: Ω, symbol: R_v }
+    heater: { is: rxv, unit: Ω, symbol: R_2 }
+    cable:  { is: rxv, unit: Ω, symbol: R_K }
+  rm:
+    by: scenario
+    heater: { is: rm0, unit: Ω, symbol: R_1 }
+    cable:  { is: rm0, unit: Ω, symbol: R_L }
+    lights: { is: rx, unit: Ω, symbol: R_1 }
+    led:    { is: rx, unit: Ω, symbol: R_v }
+  lamps: { repeat: n, is: rx, unit: Ω, symbol: R_# }
+  rtot: { is: beside + n * rx, unit: Ω, symbol: 'R_{\mathrm{ges}}' }
+  u:
+    by: variant
+    voltage: { is: uf + i * rtot, unit: V, symbol: U }
+    else:    { is: u0, unit: V, symbol: U }
+  um:
+    by: scenario
+    lights: { is: rm * i, unit: V, symbol: U_1 }
+    led:    { is: rm * i, unit: V, symbol: U_v }
+    heater: { is: rm * i, unit: V, symbol: U_1 }
+    cable:  { is: rm * i, unit: V, symbol: U_L }
+  ux:
+    by: scenario
+    lights: { is: rx * i, unit: V, symbol: U_1 }
+    led:    { is: rx * i, unit: V, symbol: U_v }
+    heater: { is: rx * i, unit: V, symbol: U_2 }
+    cable:  { is: rx * i, unit: V, symbol: U_K }
+  pv:   { is: (u - uf) * i, unit: W }               # what the LED's resistor dissipates
+  high: { is: u / rm, unit: A }                     # the seat heater's high stage, R2 bridged
+
+require:
+  resistances: [i >= scenario.low and i <= scenario.high]
+  current: [rxv > 0]
+  voltage: [u > 0]
+nice:
+  current: [i]
+  voltage: [um]
+
+pictures:
+  side: { arrange: parallel }
+  without:
+    by: scenario
+    led:    { remove: Rv }
+    heater: { remove: R2 }
+    cable:  { remove: RK }
+
+parts:
+  - title: part.a
+    task: task.a.{variant}
+    stations:
+      - given:
+          when: scenario == lights
+          values: { resistances: [u, lamps], current: [u, i], voltage: [um, lamps] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          when: scenario == led
+          values: { resistances: [u, uf, rx], current: [u, i, uf], voltage: [um, uf, rx] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          when: not scenario.same
+          values: { resistances: [u, rm, rx], current: [u, i, rm], voltage: [um, rm, rx] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { resistances: [rtot, i, um], current: [ux, rx], voltage: [i, u] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+
+      # The resistances given: the total, the current, the voltage measured.
+      - value:
+          id: total
+          when: variant == resistances and scenario != led
+          of: rtot
+          formula: { by: scenario, lights: sum(lamps), else: rm + rx }
+          hints:
+            - { text: total.hint.1, card: series }
+            - total.hint.2
+            - formula
+      - value:
+          id: current
+          when: variant == resistances
+          of: i
+          part: { by: scenario, lights: R1, led: Rv, heater: R1, cable: RL }
+          formula: { by: scenario, led: (u - uf) / rx, else: u / rtot }
+          working: { by: scenario, led: [], else: [total] }
+          after: { by: scenario, led: [], else: [total] }
+          hints:
+            - current.hint.1
+            - { text: current.hint.2, card: series }
+            - { text: formula, card: ohm }
+      - value:
+          id: voltage
+          when: variant == resistances
+          of: um
+          part: { by: scenario, lights: R1, led: Rv, heater: R1, cable: RL }
+          formula: rm * i
+          working: [current]
+          after: [current]
+          hints:
+            - measured.hint.1
+            - { text: measured.hint.2, card: ohm }
+            - formula
+
+      # The current given: what is left for the unknown part, and its resistance.
+      - value:
+          id: voltage
+          when: variant == current
+          question: rest.question
+          title: rest.title
+          of: ux
+          part: { by: scenario, lights: R1, led: Rv, heater: R2, cable: RK }
+          formula: { by: scenario, lights: u / n, led: u - uf, else: u - rm * i }
+          hints:
+            - rest.hint.1
+            - { text: rest.hint.2, card: series }
+            - formula
+      - value:
+          id: resistance
+          when: variant == current
+          of: rx
+          part: { by: scenario, lights: R1, led: Rv, heater: R2, cable: RK }
+          formula: ux / i
+          working: [voltage]
+          after: [voltage]
+          hints:
+            - resistance.hint.1
+            - { text: resistance.hint.2, card: ohm }
+            - formula
+
+      # A voltage measured: the current, then the supply.
+      - value:
+          id: current
+          when: variant == voltage
+          of: i
+          part: { by: scenario, lights: R1, led: Rv, heater: R1, cable: RL }
+          formula: um / rm
+          hints:
+            - metered.hint.1
+            - { text: metered.hint.2, card: series }
+            - { text: formula, card: ohm }
+      - value:
+          id: supply
+          when: variant == voltage
+          of: u
+          part: U
+          formula: { by: scenario, lights: i * sum(lamps), led: i * rx + uf, else: i * (rm + rx) }
+          working: [current]
+          after: [current]
+          hints:
+            - supply.hint.1
+            - { text: supply.hint.2, card: series }
+            - formula
+      - own:
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.b
+    stations:
+      - tendency:
+          id: tendency
+          after: []
+          when: scenario == lights or scenario == heater
+          question: scenario.change.question
+          solution: scenario.change.solution
+          caption: tendency.caption
+          change: { R2.r: 0 }
+          ask: [R1.current, R1.voltage, R1.power]
+          symbols: { R1.current: I }
+          hints:
+            - scenario.change.hint.1
+            - { text: scenario.change.hint.2, card: series }
+            - scenario.change.hint.3
+      - tendency:
+          id: tendency
+          after: []
+          when: scenario == led
+          question: scenario.change.question
+          solution: scenario.change.solution
+          caption: tendency.caption
+          change: { Rv.r: 2 * rx }
+          ask: [Rv.current, LED.voltage, Rv.voltage]
+          symbols: { Rv.current: I, LED.voltage: U_F }
+          hints:
+            - scenario.change.hint.1
+            - { text: scenario.change.hint.2, card: series }
+            - scenario.change.hint.3
+      - tendency:
+          id: tendency
+          after: []
+          when: scenario == cable
+          question: scenario.change.question
+          solution: scenario.change.solution
+          caption: tendency.caption
+          change: { RK.r: 0.5 * rx }
+          ask: [RL.current, RL.voltage, RK.voltage]
+          symbols: { RL.current: I }
+          hints:
+            - scenario.change.hint.1
+            - { text: scenario.change.hint.2, card: series }
+            - scenario.change.hint.3
+
+  - title: part.c
+    stations:
+      - build:
+          when: scenario != lights
+          after: []
+          remove: { by: scenario, led: [Rv], heater: [R2], cable: [RK], else: [] }
+          palette: [resistor, wire]
+          requirements:
+            - { part: U, quantity: current, min: i * 0.98, max: i * 1.02, text: build.requirement }
+          hints:
+            - build.hint.1
+            - { text: build.hint.2, card: series }
+            - build.hint.3
+          instead:
+            choice:
+              id: build
+              question: build.choose
+              options:
+                - { id: series, right: true, picture: circuit }
+                - { id: parallel, picture: side }
+                - { id: without, picture: without }
+              hints:
+                - build.hint.1
+                - { text: build.hint.2, card: series }
+                - build.hint.3
+      - component:
+          id: adapter
+          after: []
+          when: scenario == lights
+          catalogue: supply-amps
+          need: i
+          hints:
+            - adapter.hint.1
+            - { text: adapter.hint.2, card: series }
+            - adapter.hint.3
+      - component:
+          id: rating
+          after: []
+          when: scenario == led
+          catalogue: resistor-watts
+          need: 2 * pv
+          hints:
+            - rating.hint.1
+            - { text: rating.hint.2, card: power }
+            - rating.hint.3
+      - component:
+          id: fuse
+          after: []
+          when: scenario == heater
+          catalogue: blade-fuses
+          need: high
+          hints:
+            - fuse.hint.1
+            - { text: fuse.hint.2, card: series }
+            - fuse.hint.3
+      - component:
+          id: supply-power
+          after: []
+          when: scenario == cable
+          catalogue: supply-watts
+          need: u * i
+          hints:
+            - supply-power.hint.1
+            - { text: supply-power.hint.2, card: power }
+            - supply-power.hint.3
+
+further:
+  - choice:
+      id: break
+      after: []
+      question: break.question
+      options:
+        - { id: off, right: true }
+        - { id: others-more }
+        - { id: only-it }
+        - { id: more-current }
+      hints:
+        - break.hint.1
+        - { text: break.hint.2, card: series }
+        - break.hint.3

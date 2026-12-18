@@ -1,0 +1,12 @@
+# Plug-in power supplies, by the current they can give.
+units: { value: A }
+rows:
+  a0-5: { value: 0.5 }
+  a1:   { value: 1 }
+  a1-5: { value: 1.5 }
+  a2:   { value: 2 }
+  a3:   { value: 3 }
+  a5:   { value: 5 }
+  a6-5: { value: 6.5 }
+  a10:  { value: 10 }
+  a15:  { value: 15 }

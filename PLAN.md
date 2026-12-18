@@ -230,7 +230,7 @@ release.
   - [x] B0 circuit
   - [x] B1 Ohm
   - [x] B2 energy
-  - [ ] B4 series
+  - [x] B4 series
   - [ ] B3 line
   - [ ] B5 parallel
   - [ ] B22 fuses
