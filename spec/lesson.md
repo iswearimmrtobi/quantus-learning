@@ -229,7 +229,7 @@ circuit:
     - { id: source, parts: [Uq, Ri], label: scenario.source, card: real-source, box: true, terminals: [A, B] }
 ```
 
-`parts` the parts it holds; `box: true` a box frame, its contents hidden behind a "?" until a
+`parts` the parts it holds (a repeated part's template, `R#`, every part it is written out as); `box: true` a box frame, its contents hidden behind a "?" until a
 model station (A1) fills it; `terminals` the names of its two terminals, top then bottom.
 
 **A circuit by variant:** where the variants are drawn on different circuits (a device by its

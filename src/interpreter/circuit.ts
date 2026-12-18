@@ -39,6 +39,8 @@ type Expanded = Entry & { [ITEM]?: Drawn };
  */
 export function expanded(written: Data, drawn: Drawn): Data {
   const spec = normalised(withNetworkValues(written, drawn));
+  // The ids each template (`R#`) was written out as, for the frames that name it.
+  const templates = new Map<string, string[]>();
   const expand = (entry: unknown): Expanded[] => {
     if (!isMap(entry)) return [];
     if (entry.each !== undefined || entry.repeat !== undefined) {
@@ -51,6 +53,7 @@ export function expanded(written: Data, drawn: Drawn): Data {
         const own = withItem(drawn, item, k + 1, typeof entry.as === 'string' ? entry.as : 'item');
         const written: Expanded = Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' && ['id', 'frame', 'label'].includes(key) ? numbered(value, k + 1) : value]));
         written[ITEM] = own;
+        if (typeof part.id === 'string') templates.set(part.id, [...(templates.get(part.id) ?? []), written.id as string]);
         // A label naming the item (`label: item`) is its name in the locales.
         const as = typeof entry.as === 'string' ? entry.as : 'item';
         if (typeof part.label === 'string' && part.label.split('.')[0] === as) {
@@ -70,6 +73,9 @@ export function expanded(written: Data, drawn: Drawn): Data {
   if (Array.isArray(spec.branches)) out.branches = (spec.branches as unknown[]).map(list);
   if (isMap(spec['two-loop'])) out['two-loop'] = Object.fromEntries(Object.entries(spec['two-loop']).map(([k, v]) => [k, list(v)]));
   if (isMap(spec.bridge)) out.bridge = Object.fromEntries(Object.entries(spec.bridge).map(([k, v]) => [k, k === 'arms' && Array.isArray(v) ? v.map(list) : list(v)]));
+  // A frame around a template (`parts: [R#]`) holds every part it was written out as.
+  if (Array.isArray(spec.frames))
+    out.frames = (spec.frames as Data[]).map((frame) => (Array.isArray(frame.parts) ? { ...frame, parts: (frame.parts as string[]).flatMap((id) => templates.get(id) ?? [id]) } : frame));
   return out;
 }
 
