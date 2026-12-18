@@ -263,10 +263,16 @@ function checkStations(lesson: PackFile, errors: Issue[]) {
   const stations = stationsOf(lesson.data);
   const patterns = stations.map((s) => idPattern(s.id));
   const exists = (id: string) => id === 'draw' || patterns.some((p) => p.test(id));
+  // `after` as a list, or a switch of lists: every id any of its entries names.
+  const named = (after: unknown, at: (string | number)[]): [string, (string | number)[]][] =>
+    Array.isArray(after)
+      ? after.map((id, i) => [String(id), [...at, i]])
+      : after && typeof after === 'object'
+        ? Object.entries(after).flatMap(([key, entry]) => (key === 'by' ? [] : named(entry, [...at, key])))
+        : [];
   for (const station of stations)
-    ((station.fields.after ?? []) as string[]).forEach((after, i) => {
-      if (!exists(after)) errors.push({ file: lesson.file, line: lesson.lineOf([...station.path, station.kind, 'after', i]), message: `after names "${after}", which is no station of the lesson` });
-    });
+    for (const [after, at] of named(station.fields.after, [...station.path, station.kind, 'after']))
+      if (!exists(after)) errors.push({ file: lesson.file, line: lesson.lineOf(at), message: `after names "${after}", which is no station of the lesson` });
   const spotlights = ((lesson.data.spotlights as Data | undefined)?.stations ?? {}) as Data;
   for (const id of Object.keys(spotlights))
     if (!exists(id)) errors.push({ file: lesson.file, line: lesson.lineOf(['spotlights', 'stations', id]), message: `a spotlight names "${id}", which is no station of the lesson` });

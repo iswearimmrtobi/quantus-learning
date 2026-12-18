@@ -59,6 +59,11 @@ describe('the pack build reads a pack', () => {
     expect(errorsOf(files).map((e) => e.message)).toEqual(['after names "nodes", which is no station of the lesson', 'a spotlight names "loop-sign", which is no station of the lesson']);
   });
 
+  it('checks every station a switch of after names', () => {
+    const files = edit(examplePack(), 'einfuehrung/intro-marking.yaml', (t) => t.replace('after: [junctions]', 'after: { by: variant, any: [junctions], else: [nodes] }'));
+    expect(errorsOf(files)).toEqual([expect.objectContaining({ message: 'after names "nodes", which is no station of the lesson' })]);
+  });
+
   it('checks the parts of an exam against their lessons', () => {
     const files = {
       ...examplePack(),

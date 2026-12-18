@@ -61,7 +61,9 @@ function askedBy(lesson: Data, station: string, drawn: Drawn): string {
 /** The parts of a circuit whose field reads `name`, as the carries that set them. */
 function carriesOf(lesson: Data, name: string, from: number, station: string): Carry[] {
   const circuit = isMap(lesson.circuit) ? lesson.circuit : {};
-  return partEntries(circuit).flatMap((entry) =>
+  // A circuit by variant: the parts of each of its circuits.
+  const circuits = typeof circuit.by === 'string' ? Object.entries(circuit).flatMap(([key, c]) => (key !== 'by' && isMap(c) ? [c] : [])) : [circuit];
+  const carries = circuits.flatMap((c) => partEntries(c)).flatMap((entry) =>
     Object.entries(entry).flatMap(([field, expression]) => {
       if (typeof expression !== 'string' || ['id', 'kind', 'frame', 'label', 'card'].includes(field)) return [];
       try {
@@ -71,6 +73,7 @@ function carriesOf(lesson: Data, name: string, from: number, station: string): C
       }
     }),
   );
+  return carries.filter((c, k) => carries.findIndex((d) => d.element === c.element && d.field === c.field) === k);
 }
 
 /** Draws the exam `id` for the seed's `random`. */

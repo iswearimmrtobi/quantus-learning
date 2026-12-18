@@ -232,6 +232,10 @@ circuit:
 `parts` the parts it holds; `box: true` a box frame, its contents hidden behind a "?" until a
 model station (A1) fills it; `terminals` the names of its two terminals, top then bottom.
 
+**A circuit by variant:** where the variants are drawn on different circuits (a device by its
+rating plate in one, by its resistance in the others), `circuit` is a switch of circuits:
+`{ by: variant, power: { loop: [ … ] }, else: { loop: [ … ] } }`.
+
 **A drawn circuit** (made in the editor's Quantus editor) is stored as Quantus elements, its parts'
 fields bound to values:
 

@@ -177,7 +177,33 @@
           }
         },
         "circuit": {
-          "$ref": "#/$defs/circuit"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/circuit"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "common.schema.json#/$defs/word"
+                }
+              },
+              "propertyNames": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  {
+                    "const": "else"
+                  }
+                ]
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/circuit"
+              },
+              "minProperties": 1
+            }
+          ]
         },
         "figure": {
           "$ref": "#/$defs/figure"
@@ -241,7 +267,33 @@
           "$ref": "#/$defs/values"
         },
         "circuit": {
-          "$ref": "#/$defs/circuit"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/circuit"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "common.schema.json#/$defs/word"
+                }
+              },
+              "propertyNames": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  {
+                    "const": "else"
+                  }
+                ]
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/circuit"
+              },
+              "minProperties": 1
+            }
+          ]
         },
         "require": {
           "type": "array",
@@ -2126,6 +2178,31 @@
                         "star"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/templateId"
+                        }
+                      },
+                      "minProperties": 1
                     }
                   ]
                 }
@@ -3207,6 +3284,31 @@
                         "star"
                       ],
                       "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/templateId"
+                        }
+                      },
+                      "minProperties": 1
                     }
                   ]
                 },
@@ -3625,10 +3727,39 @@
           }
         },
         "after": {
-          "type": "array",
-          "items": {
-            "$ref": "common.schema.json#/$defs/templateId"
-          }
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/templateId"
+              }
+            },
+            {
+              "type": "object",
+              "properties": {
+                "by": {
+                  "$ref": "common.schema.json#/$defs/word"
+                }
+              },
+              "propertyNames": {
+                "anyOf": [
+                  {
+                    "$ref": "common.schema.json#/$defs/word"
+                  },
+                  {
+                    "const": "else"
+                  }
+                ]
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/$defs/templateId"
+                }
+              },
+              "minProperties": 1
+            }
+          ]
         },
         "when": {
           "$ref": "common.schema.json#/$defs/expression"
