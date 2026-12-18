@@ -739,7 +739,9 @@ unknown: x } }`. `set-up` and `probe` read it; texts show it in symbols (`\sym`)
 A value station's Lösungsweg is its `formula` worked out. `working:` adds to it:
 - a list of station ids: their lines come first (power → energy → cost);
 - `{ reduce: circuit }`: the network's reduction, merge by merge up the tree, then U, I, P down
-  it (B7);
+  it from the source's voltage, or a current source's current, to what the station asks; for a
+  station `between` the source's terminals, the merges alone; a part the station's `change`
+  removes left out first (B7);
 - `{ division: n, base: 2 }`: the division steps (D8);
 - `{ star: delta }`: the star resistors from the delta (B23).
 

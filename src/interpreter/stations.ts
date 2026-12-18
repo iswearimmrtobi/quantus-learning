@@ -615,7 +615,9 @@ export function buildStation(ref: Pick<StationRef, 'kind' | 'fields' | 'id'>, ct
   if (hints.length !== 3) throw new Error(`the station ${id}: ${hints.length} hints, not three`);
 
   // A working the app derives (a reduction, a division, a star) comes before the station's own lines.
-  const asked = made.check.type === 'value' && made.check.part && made.check.quantity ? { part: made.check.part, quantity: made.check.quantity } : undefined;
+  const check = made.check.type === 'value' ? made.check : undefined;
+  const removed = (check?.changes ?? []).flatMap((c) => (c.remove ? [c.part] : []));
+  const asked = check?.part && check.quantity ? { part: check.part, quantity: check.quantity, removed } : check?.between ? { between: check.between, removed } : undefined;
   const working = [...derivedWorking(fields.working, ctx.drawn, asked), ...(made.working ?? [])];
 
   const solutionKey = key('solution');

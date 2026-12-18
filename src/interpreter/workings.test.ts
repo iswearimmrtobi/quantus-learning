@@ -27,6 +27,8 @@ const NETWORK: Data = {
     p: { is: 'u * i', unit: 'W', symbol: 'P' },
     w: { is: 'p * t', unit: 'Wh', symbol: 'W' },
     n: { draw: '20..60' },
+    rt: { 'resistance-of': 'circuit', unit: 'Ω', symbol: 'R' },
+    rb: { is: 'r1 + r2', unit: 'Ω', symbol: "R'" },
   },
   circuit: { loop: [{ id: 'U', kind: 'voltageSource', u: 'u' }, r('R1', 'r1'), { parallel: [r('R2', 'r2'), r('R3', 'r3')] }] },
   text: 'text',
@@ -39,7 +41,34 @@ const NETWORK: Data = {
         { value: { id: 'p3', part: 'R3', quantity: 'power', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'power', of: 'p', formula: 'u * i', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'energy', of: 'w', formula: 'p * t', working: ['power'], hints: H } },
+        { value: { id: 'seen', of: 'rt', between: 'U', working: { reduce: 'circuit' }, hints: H } },
+        { value: { id: 'broken', of: 'rb', between: 'U', change: { R3: 'remove' }, working: { reduce: 'circuit' }, hints: H } },
         { number: { id: 'binary', value: 'n', format: { base: 2 }, working: { division: 'n', base: 2 }, hints: H } },
+      ],
+    },
+  ],
+};
+
+/** The network fed by a current source: the reduction goes down from its current. */
+const FED: Data = {
+  ...NETWORK,
+  id: 'fed',
+  values: {
+    i0: { draw: '1..3', unit: 'A', symbol: 'I' },
+    r1: { draw: '10..50 step 10', unit: 'Ω', symbol: 'R_1' },
+    r2: { is: 100, unit: 'Ω', symbol: 'R_2' },
+    r3: { is: 150, unit: 'Ω', symbol: 'R_3' },
+    us: { is: 'i0 * (r1 + r2 * r3 / (r2 + r3))', unit: 'V', symbol: 'U' },
+  },
+  circuit: { loop: [{ id: 'U', kind: 'currentSource', i: 'i0' }, r('R1', 'r1'), { parallel: [r('R2', 'r2'), r('R3', 'r3')] }] },
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { given: ['i0', 'r1', 'r2', 'r3'] },
+        { asked: ['us'] },
+        { value: { id: 'supply', of: 'us', part: 'U', working: { reduce: 'circuit' }, hints: H } },
+        { value: { id: 'p3', part: 'R3', quantity: 'power', working: { reduce: 'circuit' }, hints: H } },
       ],
     },
   ],
@@ -96,7 +125,10 @@ const EN = {
     power: { question: 'The power?' },
     energy: { question: 'The energy?' },
     binary: { title: 'Binary', question: 'In binary?' },
+    seen: { question: 'What does the supply see?' },
+    broken: { question: 'And with R3 broken?' },
   },
+  fed: { title: 'Fed', text: '{i0} into {r1}, {r2} and {r3}.', part: 'Part', h: 'Hint', supply: { question: 'The voltage?' }, p3: { title: 'P3', question: 'The power of R3?' } },
   random: { title: 'Random', text: '{u} on {rs|list}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
   ladder: { title: 'Ladder', text: '{u} on {r} and {r2}.', part: 'Part', h: 'Hint', current: { question: 'The current?' } },
   bridge: { title: 'Bridge', text: '{u} on {r1}, {r2}, {r3}, {r4} and {r5}.', part: 'Part', h: 'Hint', star: { question: 'The star resistor at D?' } },
@@ -114,6 +146,18 @@ describe('workings', () => {
     expect(lines.slice(0, 3)).toEqual(['R_R2_R3', 'R_R1_R2_R3', 'I_R1_R2_R3']);
     expect(lines.at(-1)).toBe('P_R3');
     expect(lines).not.toContain('P_R2');
+  });
+
+  it('ends at the resistance between the source’s terminals, and leaves a broken part out', () => {
+    expect(station(stations, 'seen').working!.map((s) => s.quantity)).toEqual(['R_R2_R3', 'R_R1_R2_R3']);
+    expect(station(stations, 'broken').working!.map((s) => s.quantity)).toEqual(['R_R1_R2']);
+  });
+
+  it('goes down from the current of a current source', () => {
+    const fed = sheet(FED, '1').parts[0].stations;
+    const supply = station(fed, 'supply').working!;
+    expect(supply.at(-1)).toMatchObject({ quantity: 'U_R1_R2_R3', names: { U_R1_R2_R3: 'U' } });
+    expect(station(fed, 'p3').working!.at(-1)!.quantity).toBe('P_R3');
   });
 
   it('puts the lines of the stations it names first', () => {
@@ -153,6 +197,10 @@ describe('workings', () => {
 
 describe('network sheets', () => {
   for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(NETWORK, seed)));
+});
+
+describe('current-fed sheets', () => {
+  for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(FED, seed)));
 });
 
 describe('bridge sheets', () => {

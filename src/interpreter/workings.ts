@@ -39,10 +39,24 @@ interface Node {
   parallel?: Node[];
 }
 
-/** What a reduction asks to end at: a part's quantity. */
+/** What a reduction asks to end at: a part's quantity, or the resistance between a source's terminals; and the circuit's changes first. */
 export interface Asked {
-  part: string;
-  quantity: Quantity;
+  part?: string;
+  quantity?: Quantity;
+  between?: string;
+  /** The parts taken out (a broken one): a branch in parallel is gone, a path in series open. */
+  removed?: string[];
+}
+
+/** `entry` without the parts `removed`: a group in series with one gone is open, one in parallel loses that branch. */
+function without(entry: Entry, removed: string[]): Entry | null {
+  if (isPart(entry)) return removed.includes(String(entry.id)) ? null : entry;
+  if (Array.isArray(entry.series)) {
+    const kept = (entry.series as Entry[]).map((e) => without(e, removed));
+    return kept.some((e) => e === null) ? null : { series: kept as Entry[] };
+  }
+  const kept: Entry[] = ((entry.parallel ?? []) as Entry[]).flatMap((e) => without(e, removed) ?? []) as Entry[];
+  return kept.length === 0 ? null : kept.length === 1 ? kept[0] : { parallel: kept };
 }
 
 /** The reduction of the sheet's loop: the source on the left, the network on the right. */
@@ -52,7 +66,10 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
   const spec = written ? expanded(written, drawn) : undefined;
   const entries = spec?.loop as Entry[] | undefined;
   if (!entries || entries.length < 2) throw new Error('working reduce: the circuit is no loop of a source and a network');
-  const [source, ...rest] = entries;
+  const [source, ...written_] = entries;
+  const network = without(written_.length === 1 ? written_[0] : { series: written_ }, asked?.removed ?? []);
+  if (!network) return [];
+  const rest = [network];
   const values: Record<string, string> = {};
   const names: Record<string, string | Localized> = {};
   const steps: WorkingStep[] = [];
@@ -88,16 +105,18 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
   if (!top.part) names[top.key] = { en: 'R_{total}', de: 'R_{ges}' };
   if (steps.length) steps[steps.length - 1] = { ...steps[steps.length - 1], names: { [top.key]: names[top.key] } };
 
-  const sourceKey = `U_${String(source.id)}`;
-  values[sourceKey] = engineTex({ ...(evaluate(chosen(source.u, drawn) as string | number, drawn.values) as NumberValue), unit: 'V' });
-  names[sourceKey] = LETTER.voltage;
+  // The source's voltage, or a current source's current, given.
+  const fed = source.kind === 'currentSource' ? 'current' : 'voltage';
+  const sourceKey = `${LETTER[fed]}_${String(source.id)}`;
+  values[sourceKey] = engineTex({ ...(evaluate(chosen(fed === 'current' ? source.i : source.u, drawn) as string | number, drawn.values) as NumberValue), unit: fed === 'current' ? 'A' : 'V' });
+  names[sourceKey] = LETTER[fed];
 
   // Down the tree: the current and voltage of each group, then each part's U, I and P.
   const key = (n: Node, q: Quantity) => (n.part ? ofPart(n.part, q).key : `${LETTER[q]}_${n.ids.join('_')}`);
   const nameOf = (n: Node, q: Quantity) => (n.part ? ofPart(n.part, q).name : `${LETTER[q]}_{${n.ids.map(indexOf).join('')}}`);
   const line = (n: Node, q: Quantity, formula: string) => {
     const k = key(n, q);
-    names[k] = n === top && q === 'current' ? LETTER.current : nameOf(n, q);
+    names[k] = n === top && q !== 'power' ? LETTER[q] : nameOf(n, q);
     steps.push({ quantity: k, formula, names: { [k]: names[k] } });
   };
   const down = (n: Node, known: { current?: string; voltage?: string }) => {
@@ -116,7 +135,7 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
     for (const child of n.series ?? []) down(child, { current });
     for (const child of n.parallel ?? []) down(child, { voltage });
   };
-  down(top, { voltage: sourceKey });
+  down(top, { [fed]: sourceKey });
 
   // Each line with the values it uses (only results carry over); to what the station asks, no further.
   const filled = steps.map((step) => {
@@ -126,8 +145,10 @@ function reduction(drawn: Drawn, asked?: Asked): WorkingStep[] {
     const stepNames = Object.fromEntries([...step.formula.matchAll(/\\sym\{(\w+)\}/g)].map(([, k]) => [k, names[k]]));
     return { ...step, values: own, names: { ...stepNames, ...step.names } };
   });
-  if (!asked) return filled;
-  const end = filled.findIndex((s) => s.quantity === (asked.part === String(source.id) && asked.quantity === 'current' ? key(top, 'current') : ofPart(asked.part, asked.quantity).key));
+  // The resistance between the source's terminals: the merges, no further.
+  if (asked?.between !== undefined) return filled.slice(0, filled.findIndex((s) => s.quantity === top.key) + 1);
+  if (!asked?.part || !asked.quantity) return filled;
+  const end = filled.findIndex((s) => s.quantity === (asked.part === String(source.id) ? key(top, asked.quantity!) : ofPart(asked.part!, asked.quantity!).key));
   if (end < 0) return filled;
   // Only the lines the asked one rests on, from it backwards.
   const needed = new Set([filled[end].quantity]);
