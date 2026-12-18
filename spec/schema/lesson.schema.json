@@ -808,6 +808,12 @@
         "delta-of": {
           "type": "string"
         },
+        "resistance-of": {
+          "type": "string"
+        },
+        "parallel-part": {
+          "type": "string"
+        },
         "equation": {
           "type": "object",
           "properties": {
@@ -1014,6 +1020,16 @@
         {
           "required": [
             "delta-of"
+          ]
+        },
+        {
+          "required": [
+            "resistance-of"
+          ]
+        },
+        {
+          "required": [
+            "parallel-part"
           ]
         },
         {

@@ -664,6 +664,11 @@ circuit. Star–delta lessons use `bridge` with a `middle` and the value block `
 several; `box: true` hides the contents until A1 fills it; `terminals: [A, B]` names its
 terminals.
 
+**What a network shows its source** (B7): `{ resistance-of: circuit }` is the resistance the
+source of the loop sees, worked out from its parts; `{ parallel-part: circuit }` a part in a group
+in parallel whose break leaves the network joined, as a part (`.id`, `.r` with its symbol $R_k$),
+or an empty word where nothing is in parallel.
+
 **The delta of a bridge** (B23): `delta: { delta-of: circuit, side: side }` with `side` a picked
 word (`top`, `bottom`) gives the delta's `members` (three parts), its `corners` (three item
 names) and the arms `kept`.

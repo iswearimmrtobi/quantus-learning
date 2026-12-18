@@ -1,7 +1,7 @@
 import { terminals, type EditorElement } from '@quantus/circuit/model';
 import { bridged } from '@sdk/circuit';
 import type { Data } from '../format/lesson';
-import { circuitSpec, drawCircuit } from './circuit';
+import { circuitSpec, drawCircuit, expanded } from './circuit';
 import { chosen, valueAt, type Drawn, type ValueForm } from './draw-values';
 import { evaluate } from './expression';
 import { normalised, type Entry } from './layout';
@@ -133,6 +133,44 @@ function partValue(entry: Data, drawn: Drawn): Value {
   return { kind: 'record', id: String(entry.id), fields: { id: word(String(entry.id)), ...(r && r.kind === 'number' ? { r: { ...r, unit: 'Ω' } } : {}) } };
 }
 
+/** The network of a loop, the source first: the rest in series, as the source sees it. */
+function networkOfLoop(drawn: Drawn, form: string): Entry {
+  const written = circuitSpec(drawn);
+  const entries = written ? (expanded(written, drawn).loop as Entry[] | undefined) : undefined;
+  if (!entries || entries.length < 2) throw new Error(`${form}: the circuit is no loop of a source and a network`);
+  const rest = entries.slice(1);
+  return rest.length === 1 ? rest[0] : { series: rest };
+}
+
+const isPartEntry = (entry: Entry) => typeof entry.id === 'string' && typeof entry.kind === 'string';
+const branchesOf = (entry: Entry) => (Array.isArray(entry.series) ? entry.series : Array.isArray(entry.parallel) ? entry.parallel : []) as Entry[];
+
+/** A network's resistance, its parts' values worked out. */
+function resistanceOf(entry: Entry, drawn: Drawn): number {
+  if (isPartEntry(entry)) {
+    const r = evaluate(entry.r as string | number, drawn.values);
+    if (r.kind !== 'number') throw new Error(`resistance-of: ${String(entry.id)} has no resistance`);
+    return r.value;
+  }
+  const inner = branchesOf(entry).map((e) => resistanceOf(e, drawn));
+  return Array.isArray(entry.series) ? inner.reduce((a, b) => a + b, 0) : 1 / inner.reduce((a, b) => a + 1 / b, 0);
+}
+
+/** A part in a parallel group whose break leaves the network joined: the first of the last branch of the first group in parallel. */
+function inParallel(entry: Entry): Entry | undefined {
+  if (isPartEntry(entry)) return undefined;
+  if (Array.isArray(entry.parallel)) {
+    let last = (entry.parallel as Entry[]).at(-1)!;
+    while (!isPartEntry(last)) last = branchesOf(last)[0];
+    return last;
+  }
+  for (const inner of branchesOf(entry)) {
+    const found = inParallel(inner);
+    if (found) return found;
+  }
+  return undefined;
+}
+
 export const PICTURE_FORMS: Record<string, ValueForm> = {
   /** The delta of a bridge on a side: its three members, its corners, the arms kept. */
   'delta-of': (spec, drawn) => {
@@ -157,5 +195,18 @@ export const PICTURE_FORMS: Record<string, ValueForm> = {
         count: number(3),
       },
     };
+  },
+
+  /** The resistance the source of a loop sees: its network's, worked out. */
+  'resistance-of': (_spec, drawn) => ({ ...number(resistanceOf(networkOfLoop(drawn, 'resistance-of'), drawn)), unit: 'Ω' }),
+
+  /** A part whose break leaves the loop's network joined, as a part: its id, its resistance; none where nothing is in parallel. */
+  'parallel-part': (_spec, drawn) => {
+    const found = inParallel(networkOfLoop(drawn, 'parallel-part'));
+    if (!found) return { kind: 'word', word: '' };
+    const value = partValue(found, drawn) as Extract<Value, { kind: 'record' }>;
+    const id = String(found.id);
+    const r = value.fields.r;
+    return { ...value, fields: { ...value.fields, ...(r && r.kind === 'number' ? { r: { ...r, symbol: id.length > 1 ? `R_{${id.slice(1)}}` : 'R' } } : {}) } };
   },
 };
