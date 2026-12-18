@@ -2700,7 +2700,122 @@
                   "$ref": "#/$defs/stationFields"
                 }
               ],
-              "properties": {},
+              "properties": {
+                "working": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/templateId"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "formula": {
+                                "$ref": "common.schema.json#/$defs/expression"
+                              }
+                            },
+                            "required": [
+                              "of",
+                              "formula"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reduce": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "reduce"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "division": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "base": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "division"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "star": {
+                          "$ref": "common.schema.json#/$defs/valueName"
+                        }
+                      },
+                      "required": [
+                        "star"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/templateId"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "formula": {
+                                  "$ref": "common.schema.json#/$defs/expression"
+                                }
+                              },
+                              "required": [
+                                "of",
+                                "formula"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  ]
+                }
+              },
               "unevaluatedProperties": false
             },
             "signs": {
