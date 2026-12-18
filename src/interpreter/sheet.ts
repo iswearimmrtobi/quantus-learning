@@ -189,6 +189,26 @@ function withPlaceholders(figure: CircuitFigure, stations: Station[]): CircuitFi
   };
 }
 
+/**
+ * `working:` naming stations: their lines first, in the order named (power, then energy, then
+ * cost); in the sheet's order, so that a chain on a chain brings all of it.
+ */
+function chainWorkings(refs: StationRef[], stations: Station[]) {
+  const byId = new Map(stations.map((s) => [s.id, s]));
+  for (const ref of refs) {
+    const chain = ref.fields.working;
+    if (!Array.isArray(chain)) continue;
+    const station = byId.get(ref.id);
+    if (!station) continue;
+    const before = chain.flatMap((id) => {
+      const other = byId.get(String(id));
+      if (!other) throw new Error(`the station ${ref.id}: its working names no station ${String(id)}`);
+      return other.working ?? [];
+    });
+    station.working = [...before, ...(station.working ?? [])];
+  }
+}
+
 /** The worksheet of what has been drawn. */
 export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const scope = scopeOf(drawn, locales);
@@ -229,6 +249,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
     .map((station) => (station.after || !all.length ? station : { ...station, after: all }));
 
   const stations = [...parts.flatMap((p) => p.stations), ...further];
+  chainWorkings(refs, stations);
   const ids = stations.map((s) => s.id);
   const twice = ids.find((sid, k) => ids.indexOf(sid) !== k);
   if (twice) throw new Error(`two stations ${twice} on one sheet`);

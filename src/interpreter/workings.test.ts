@@ -1,0 +1,118 @@
+import { describe, expect, it } from 'vitest';
+import { Random } from '@sdk/random';
+import type { Station } from '@sdk/model';
+import { loadEngineNow } from '../test/engine';
+import { sheetChecks } from '../test/family-tests';
+import type { Data } from '../format/lesson';
+import { drawValues } from './draw-values';
+import './forms';
+import type { Locales } from './locales';
+import { sheetOf } from './sheet';
+
+loadEngineNow();
+
+const H = ['h', 'h', 'h'];
+const r = (id: string, value: string) => ({ id, kind: 'resistor', r: value });
+
+const NETWORK: Data = {
+  id: 'network',
+  family: 'B7',
+  values: {
+    u: { draw: '6..24 step 6', unit: 'V', symbol: 'U' },
+    r1: { draw: '10..50 step 10', unit: 'Ω', symbol: 'R_1' },
+    r2: { is: 100, unit: 'Ω', symbol: 'R_2' },
+    r3: { is: 150, unit: 'Ω', symbol: 'R_3' },
+    t: { is: 2, unit: 'h', symbol: 't' },
+    i: { is: 'u / (r1 + r2 * r3 / (r2 + r3))', unit: 'A', symbol: 'I' },
+    p: { is: 'u * i', unit: 'W', symbol: 'P' },
+    w: { is: 'p * t', unit: 'Wh', symbol: 'W' },
+    n: { draw: '20..60' },
+  },
+  circuit: { loop: [{ id: 'U', kind: 'voltageSource', u: 'u' }, r('R1', 'r1'), { parallel: [r('R2', 'r2'), r('R3', 'r3')] }] },
+  text: 'text',
+  parts: [
+    {
+      title: 'part',
+      stations: [
+        { given: ['u', 'r1', 'r2', 'r3', 't'] },
+        { asked: ['p', 'w'] },
+        { value: { id: 'p3', part: 'R3', quantity: 'power', working: { reduce: 'circuit' }, hints: H } },
+        { value: { id: 'power', of: 'p', formula: 'u * i', working: { reduce: 'circuit' }, hints: H } },
+        { value: { id: 'energy', of: 'w', formula: 'p * t', working: ['power'], hints: H } },
+        { number: { id: 'binary', value: 'n', format: { base: 2 }, working: { division: 'n', base: 2 }, hints: H } },
+      ],
+    },
+  ],
+};
+
+const BRIDGE: Data = {
+  id: 'bridge',
+  family: 'B23',
+  values: {
+    u: { is: 12, unit: 'V', symbol: 'U' },
+    r1: { is: 10, unit: 'Ω', symbol: 'R_1' },
+    r2: { is: 20, unit: 'Ω', symbol: 'R_2' },
+    r3: { is: 30, unit: 'Ω', symbol: 'R_3' },
+    r4: { is: 40, unit: 'Ω', symbol: 'R_4' },
+    r5: { draw: '50..90 step 10', unit: 'Ω', symbol: 'R_5' },
+    delta: { 'delta-of': 'circuit', side: 'top' },
+    rd: { is: 'r3 * r5 / (r1 + r3 + r5)', unit: 'Ω', symbol: 'R_D' },
+  },
+  circuit: { bridge: { source: { id: 'U', kind: 'voltageSource', u: 'u' }, arms: [r('R1', 'r1'), r('R2', 'r2'), r('R3', 'r3'), r('R4', 'r4')], middle: r('R5', 'r5') } },
+  text: 'text',
+  parts: [{ title: 'part', stations: [{ given: ['u', 'r1', 'r2', 'r3', 'r4', 'r5'] }, { asked: ['rd'] }, { value: { id: 'star', of: 'rd', working: { star: 'delta' }, hints: H } }] }],
+};
+
+const EN = {
+  network: {
+    title: 'Network',
+    text: '{u} on {r1}, {r2} and {r3}, for {t}.',
+    part: 'Part',
+    h: 'Hint',
+    p3: { title: 'P3', question: 'The power of R3?' },
+    power: { question: 'The power?' },
+    energy: { question: 'The energy?' },
+    binary: { title: 'Binary', question: 'In binary?' },
+  },
+  bridge: { title: 'Bridge', text: '{u} on {r1}, {r2}, {r3}, {r4} and {r5}.', part: 'Part', h: 'Hint', star: { question: 'The star resistor at D?' } },
+};
+const LOCALES: Locales = { languages: ['en', 'de'], fallback: 'en', files: { en: EN, de: EN } };
+
+const sheet = (lesson: Data, seed: string) => sheetOf(drawValues(lesson, lesson.id as string, `lessons/${lesson.id}.yaml`, 'default', new Random(seed)), LOCALES, lesson);
+const station = (stations: Station[], id: string) => stations.find((s) => s.id === id)!;
+
+describe('workings', () => {
+  const stations = sheet(NETWORK, '1').parts[0].stations;
+
+  it('reduces the network merge by merge, then goes down it to what is asked', () => {
+    const lines = station(stations, 'p3').working!.map((s) => s.quantity);
+    expect(lines.slice(0, 3)).toEqual(['R_R2_R3', 'R_R1_R2_R3', 'I_R1_R2_R3']);
+    expect(lines.at(-1)).toBe('P_R3');
+    expect(lines).not.toContain('P_R2');
+  });
+
+  it('puts the lines of the stations it names first', () => {
+    const power = station(stations, 'power').working!;
+    const energy = station(stations, 'energy').working!;
+    expect(energy.slice(0, power.length)).toEqual(power);
+    expect(energy.at(-1)!.quantity).toBe('w');
+  });
+
+  it('divides a number by its base line by line', () => {
+    const lines = station(stations, 'binary').working!.map((s) => s.line);
+    expect(lines.at(-1)).toBe('1 = 0 \\cdot 2 + 1');
+  });
+
+  it('works out the star resistors of a delta', () => {
+    const working = station(sheet(BRIDGE, '1').parts[0].stations, 'star').working!;
+    expect(working.map((s) => s.quantity)).toEqual(['R_A', 'R_C', 'R_D']);
+  });
+});
+
+describe('network sheets', () => {
+  for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(NETWORK, seed)));
+});
+
+describe('bridge sheets', () => {
+  for (const seed of ['1', '2']) describe(`?seed=${seed}`, () => sheetChecks(sheet(BRIDGE, seed)));
+});

@@ -15,6 +15,7 @@ import { FIELD_UNITS } from './layout';
 import { exampleOf, formOf, functionIn, tex as logicTex, type LogicValue } from './logic';
 import type { Locales } from './locales';
 import { pictureOf } from './pictures';
+import { derivedWorking } from './workings';
 import { scopeOf } from './scope';
 import { hasKey, perLanguage, textFor, textOf, type TextScope } from './texts';
 import type { NumberValue, Value } from './values';
@@ -599,6 +600,10 @@ export function buildStation(ref: Pick<StationRef, 'kind' | 'fields' | 'id'>, ct
   else throw new Error(`the station ${id}: no hints (${scope.namespace}.${id}.hint.1–3)`);
   if (hints.length !== 3) throw new Error(`the station ${id}: ${hints.length} hints, not three`);
 
+  // A working the app derives (a reduction, a division, a star) comes before the station's own lines.
+  const asked = made.check.type === 'value' && made.check.part && made.check.quantity ? { part: made.check.part, quantity: made.check.quantity } : undefined;
+  const working = [...derivedWorking(fields.working, ctx.drawn, asked), ...(made.working ?? [])];
+
   const solutionKey = key('solution');
   const solution = solutionKey ? textFor(scope, solutionKey) : (app('solution') ?? made.derived ?? hints[2].text);
   const captionKey = key('caption');
@@ -618,7 +623,7 @@ export function buildStation(ref: Pick<StationRef, 'kind' | 'fields' | 'id'>, ct
     check: made.check,
     hints: hints as Station['hints'],
     solution,
-    ...(made.working ? { working: made.working } : {}),
+    ...(working.length ? { working } : {}),
     ...(cards.length ? { cards } : {}),
     ...(Array.isArray(fields.after) ? { after: fields.after as string[] } : {}),
     ...(made.more ?? {}),

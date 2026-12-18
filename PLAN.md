@@ -194,7 +194,7 @@ release.
   - [x] Station blocks for maths: probe, rearrange, the equation template
   - [x] Station blocks for logic: kv-neighbours, row setting, implicant, consensus, minterm,
         operator and law choices, gates with mutant decoys
-  - [ ] Workings chained across stations; the derived ones (network reduction, division steps,
+  - [x] Workings chained across stations; the derived ones (network reduction, division steps,
         star resistors)
 - [x] 21.6 Tests and tooling
   - [x] One generic test over every lesson and exam: 8 seeds solve, answers in range, keys and
