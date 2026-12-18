@@ -8,6 +8,7 @@ import { SHARED_INTRODUCTION } from '../einfuehrung';
 import { fingerprint } from '../worksheet/fingerprint';
 import { makeExam, makeSheet } from '../worksheet/sheet';
 import { lessonsOf } from '../subjects';
+import { mergePorted } from '../packs/mixed';
 import { CONTENT, YAML_SUBJECTS } from './yaml-packs';
 
 /**
@@ -19,8 +20,18 @@ import { CONTENT, YAML_SUBJECTS } from './yaml-packs';
  */
 const SEEDS = ['1', '2', '3', 'a', 'zz', 'q7x2k1', 'seed', 'test'];
 const UPDATE = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_FINGERPRINTS === '1';
-/** The packs of content/, TypeScript ones and those of the format 2 (YAML, ./yaml-packs.ts) alike. */
-const SUBJECTS = [...Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' })), ...YAML_SUBJECTS];
+/**
+ * The packs of content/, TypeScript ones and those of the format 2 (YAML, ./yaml-packs.ts) alike;
+ * one being ported as the app shows it, its YAML lessons in the TypeScript ones' place.
+ */
+const TYPESCRIPT = Object.values(import.meta.glob<Subject>('../../content/*/subject.ts', { eager: true, import: 'default' }));
+const SUBJECTS = [
+  ...TYPESCRIPT.map((subject) => {
+    const ported = YAML_SUBJECTS.find((s) => s.id === subject.id);
+    return ported ? mergePorted(subject, ported) : subject;
+  }),
+  ...YAML_SUBJECTS.filter((subject) => !TYPESCRIPT.some((s) => s.id === subject.id)),
+];
 
 /** Every task the seeds give of `lessons` and `exams`, by its link: each lesson in each variant, each exam with each part. */
 function current({ lessons, exams = [] }: { lessons: readonly WorksheetGenerator[]; exams?: Subject['exams'] }): Record<string, string> {

@@ -8,6 +8,9 @@ import { DATA_FORMAT } from '@sdk/index';
 import { fingerprint } from '../worksheet/fingerprint';
 import { bakeWorld } from '../world/bake';
 import { makeExam, makeSheet } from '../worksheet/sheet';
+import { DRAWING } from '../interpreter/draw';
+import { checkPack, subjectOf } from '../interpreter/pack';
+import { mergePorted } from './mixed';
 // @ts-expect-error: a build script, plain JavaScript
 import { buildPack, packsIn } from '../../scripts/build-packs.mjs';
 
@@ -21,7 +24,10 @@ describe('a built pack', () => {
   beforeAll(async () => {
     for (const id of packsIn('content') as string[]) {
       const manifest = await buildPack('content', id, out);
-      built[id] = { ...(await import(/* @vite-ignore */ join(out, id, 'pack.js'))), manifest };
+      const module = await import(/* @vite-ignore */ join(out, id, 'pack.js'));
+      // Being ported: its pack.json takes the TypeScript lessons' place, as the loader does it.
+      const subject = manifest.pack ? mergePorted(module.default, subjectOf(checkPack(JSON.parse(readFileSync(join(out, id, manifest.pack), 'utf8'))), DRAWING)) : module.default;
+      built[id] = { ...module, default: subject, manifest };
     }
   }, 60_000);
 

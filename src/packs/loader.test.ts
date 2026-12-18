@@ -9,6 +9,7 @@ import { buildPack, type PackJson } from '../format/build';
 import { examplePack } from '../format/example-pack';
 import { FORMAT } from '../format/kinds';
 import { MAX_PACK_BYTES } from '../interpreter/pack';
+import { subjectBook } from '../book/model';
 
 const subject = (id: string, version = '1'): Subject => ({ ...NO_SUBJECT, id, version, title: { en: id } });
 
@@ -121,6 +122,23 @@ describe('the pack loader', () => {
     expect(electrical.introduction.map((w) => w.id)).toEqual(['intro-marking']);
     expect(electrical.milestones[0]).toMatchObject({ id: 'basics', families: ['B1'], title: { de: 'Grundlagen' } });
     expect(electrical.levels[3].name.de).toBe('4 Prüfung');
+  });
+
+  it('loads a pack being ported: its pack.js, with the lessons and the book of its pack.json in their place', async () => {
+    const pack = JSON.stringify(buildPack(examplePack()).pack!);
+    const fetching: Fetching = {
+      json: async (url) => (url.endsWith('config.json') ? { packs: ['electrical'] } : { subject: 'electrical', title: ELECTRICAL.title, version: '1', format: DATA_FORMAT, pack: 'pack.json' }),
+      module: async () => ({ default: ELECTRICAL, format: DATA_FORMAT }),
+      text: async () => pack,
+    };
+    const { subjects, problems } = await loadPacks('https://x.test/config.json', fetching);
+    expect(problems).toEqual([]);
+    const [electrical] = subjects;
+    expect(electrical.worksheets.map((w) => w.id)).toEqual(ELECTRICAL.worksheets.map((w) => w.id));
+    expect(electrical.worksheets.find((w) => w.id === 'ohm')!.given.map((g) => g.id)).toEqual(['ui', 'ur', 'ir']);
+    expect(electrical.worksheets.find((w) => w.id === 'series')).toBe(ELECTRICAL.worksheets.find((w) => w.id === 'series'));
+    expect(electrical.milestones).toBe(ELECTRICAL.milestones);
+    expect(subjectBook(electrical)?.pack).toBe('electrical');
   });
 
   it('refuses a pack of the format 2 that is not valid, too large, or uses what this app lacks', async () => {

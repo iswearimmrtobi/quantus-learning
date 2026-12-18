@@ -3,20 +3,22 @@ import { buildPack, formatIssue, type PackFiles } from '../format/build';
 import { DRAWING } from '../interpreter/draw';
 import { checkPack, subjectOf } from '../interpreter/pack';
 import type { PackProblem, Packs } from './loader';
+import { mergePorted } from './mixed';
 
 /**
  * The packs of content/ from their sources, for the dev server (`npm run dev`): no build step, and
  * an edit to a lesson reloads like any module. A TypeScript pack is its `subject.ts`; a pack of the
  * format 2 (a `pack.yaml`, no `subject.ts`) is built here from its files as `npm run packs` builds
- * it, then loaded as the site loads its `pack.json`. The built site never includes this (see
- * `store.ts`).
+ * it, then loaded as the site loads its `pack.json`. A pack being ported has both, and is the
+ * TypeScript one with what its YAML already has in its place (`mergePorted`). The built site never
+ * includes this (see `store.ts`).
  */
 export async function sourcePacks(): Promise<Packs> {
   const modules = import.meta.glob<{ default: Subject }>('../../content/*/subject.ts');
   const subjects = await Promise.all(Object.values(modules).map(async (load) => (await load()).default));
   const problems: PackProblem[] = [];
   for (const [id, files] of Object.entries(await yamlSources())) {
-    if (subjects.some((s) => s.id === id)) continue;
+    const typescript = subjects.findIndex((s) => s.id === id);
     const built = buildPack(files, id);
     if (!built.pack) {
       problems.push({ kind: 'import', url: `content/${id}/`, detail: built.errors.map(formatIssue).join('; ') });
@@ -24,7 +26,9 @@ export async function sourcePacks(): Promise<Packs> {
     }
     for (const warning of built.warnings) console.warn(`content/${id}: ${formatIssue(warning)}`);
     try {
-      subjects.push(subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))), DRAWING));
+      const subject = subjectOf(checkPack(JSON.parse(JSON.stringify(built.pack))), DRAWING);
+      if (typescript < 0) subjects.push(subject);
+      else subjects[typescript] = mergePorted(subjects[typescript], subject);
     } catch (error) {
       problems.push({ kind: 'import', url: `content/${id}/`, detail: error instanceof Error ? error.message : String(error) });
     }

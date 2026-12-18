@@ -5,6 +5,7 @@ import { DRAWING } from '../interpreter/draw';
 import { checkPack, MAX_PACK_BYTES, PackRefusal, subjectOf } from '../interpreter/pack';
 import type { Localized } from '../texts';
 import { rememberWorld, type BakedWorld } from '../world/bake';
+import { mergePorted } from './mixed';
 
 /**
  * The content packs, as the built site loads them: `config.json` next to the page lists their
@@ -46,7 +47,10 @@ export interface Manifest {
   debugOnly?: boolean;
   /** Its world map drawn ahead (`world.json`), relative to the pack. */
   world?: string;
-  /** The format 2: the pack as data, relative to the pack (`pack.json`). */
+  /**
+   * The format 2: the pack as data, relative to the pack (`pack.json`). Beside a `pack.js`, a pack
+   * being ported: its lessons there take the TypeScript ones' place (`mergePorted`).
+   */
   pack?: string;
 }
 
@@ -156,9 +160,16 @@ export async function loadPack(url: string, fetching: Fetching): Promise<{ subje
   }
   if (pack.format !== DATA_FORMAT) return { problem: { kind: 'format', url, title: manifest.title, format: pack.format } };
   if (pack.default?.id !== manifest.subject) return { problem: { kind: 'mismatch', url, title: manifest.title, subject: String(pack.default?.id) } };
+  let subject = pack.default;
+  // A pack being ported: what its pack.json already has takes the TypeScript lessons' place.
+  if (manifest.pack) {
+    const ported = await loadData(url, manifest, Promise.resolve(null), fetching);
+    if ('problem' in ported) return ported;
+    subject = mergePorted(subject, ported.subject);
+  }
   const baked = (await world) as BakedWorld | null;
-  if (baked) rememberWorld(pack.default, baked);
-  return { subject: pack.default };
+  if (baked) rememberWorld(subject, baked);
+  return { subject };
 }
 
 /** A pack of the format 2 at `url`: its `pack.json` fetched, checked and interpreted. */

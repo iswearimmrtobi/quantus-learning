@@ -2,7 +2,8 @@
 // <out>/../config.json listing them, unless told not to. A pack of TypeScript (subject.ts) becomes
 // pack.js, one ES module with the SDK and the Quantus helpers it uses bundled in, and its world map
 // drawn ahead (world.json); a pack of the format 2 (pack.yaml, spec/) is checked and becomes
-// pack.json (src/format/), its warnings listed, and its world is drawn ahead the same way.
+// pack.json (src/format/), its warnings listed, and its world is drawn ahead the same way. A pack
+// being ported has both: its pack.js, and a pack.json of what is already YAML (src/packs/mixed.ts).
 //
 //   node scripts/build-packs.mjs [--content content] [--out dist/packs] [--no-config]
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -84,6 +85,9 @@ export const packsIn = (content) =>
 /** Whether the pack `id` of `content` is of the format 2 (a `pack.yaml`) rather than TypeScript. */
 export const isYamlPack = (content, id) => existsSync(join(content, id, 'pack.yaml')) && !existsSync(join(content, id, 'subject.ts'));
 
+/** Whether the pack `id` of `content` has files of the format 2: a pack of it, or one being ported. */
+const hasYaml = (content, id) => existsSync(join(content, id, 'pack.yaml'));
+
 /** The files of a pack folder by their path in it, as bytes; none of its dotfiles or node_modules. */
 function filesOf(dir) {
   const files = {};
@@ -106,7 +110,7 @@ function filesOf(dir) {
 export async function linkTargetsIn(content) {
   const { readPack, linkTargets } = await formatBuild();
   const targets = {};
-  for (const id of packsIn(content).filter((id) => isYamlPack(content, id))) {
+  for (const id of packsIn(content).filter((id) => hasYaml(content, id))) {
     const { read } = readPack(filesOf(join(content, id)), id);
     if (read) targets[id] = linkTargets(read);
   }
@@ -118,13 +122,9 @@ export async function linkTargetsIn(content) {
  * into the packs of `others` checked; returns its manifest and warnings. Throws with every error.
  */
 async function buildYamlPack(content, id, out, others) {
-  const { buildPack: buildFormat, formatIssue, subjectOf } = await formatBuild();
-  const result = buildFormat(filesOf(join(content, id)), id, others);
-  if (!result.pack) throw new Error(`${result.errors.length} error${result.errors.length === 1 ? '' : 's'}:\n  ${result.errors.map(formatIssue).join('\n  ')}`);
+  const { subjectOf } = await formatBuild();
+  const { pack, warnings } = await writePackJson(content, id, out, others);
   const dir = join(out, id);
-  mkdirSync(dir, { recursive: true });
-  const { pack } = result;
-  writeFileSync(join(dir, 'pack.json'), JSON.stringify(pack));
   // The world map, laid out here once rather than on every learner's page, from the subject as the app lists it.
   const subject = subjectOf(pack);
   writeFileSync(join(dir, 'world.json'), JSON.stringify((await worldBaker()).bakeWorld(subject)));
@@ -138,7 +138,17 @@ async function buildYamlPack(content, id, out, others) {
     ...(pack.pack['debug-only'] ? { debugOnly: true } : {}),
   };
   writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  return { ...manifest, warnings: result.warnings.map(formatIssue) };
+  return { ...manifest, warnings };
+}
+
+/** The files of the format 2 of the pack `id` built into `<out>/<id>/pack.json`; the pack and its warnings. Throws with every error. */
+async function writePackJson(content, id, out, others) {
+  const { buildPack: buildFormat, formatIssue } = await formatBuild();
+  const result = buildFormat(filesOf(join(content, id)), id, others);
+  if (!result.pack) throw new Error(`${result.errors.length} error${result.errors.length === 1 ? '' : 's'}:\n  ${result.errors.map(formatIssue).join('\n  ')}`);
+  mkdirSync(join(out, id), { recursive: true });
+  writeFileSync(join(out, id, 'pack.json'), JSON.stringify(result.pack));
+  return { pack: result.pack, warnings: result.warnings.map(formatIssue) };
 }
 
 /**
@@ -194,16 +204,19 @@ export async function buildPack(content, id, out, others) {
     if (subject?.id !== id) throw new Error(`${id}/subject.ts must export the subject "${id}" by default, not "${subject?.id}"`);
     // The world map, laid out here once rather than on every learner's page.
     writeFileSync(join(dir, 'world.json'), JSON.stringify((await worldBaker()).bakeWorld(subject)));
+    // Being ported: what is already YAML goes beside it, and takes its lessons' place in the app.
+    const ported = hasYaml(content, id) ? await writePackJson(content, id, out, others) : undefined;
     const manifest = {
       subject: subject.id,
       title: subject.title,
       version: subject.version,
       format: pack.format,
       world: 'world.json',
+      ...(ported ? { pack: 'pack.json' } : {}),
       ...(subject.debugOnly ? { debugOnly: true } : {}),
     };
     writeFileSync(join(dir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-    return manifest;
+    return ported ? { ...manifest, warnings: ported.warnings } : manifest;
   } catch (error) {
     rmSync(dir, { recursive: true, force: true });
     throw error;

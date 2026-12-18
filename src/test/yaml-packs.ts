@@ -10,17 +10,17 @@ import { checkPack, subjectOf } from '../interpreter/pack';
 import { loadEngineNow } from './engine';
 
 /**
- * The packs of the format 2 in content/ for the tests: each folder with a `pack.yaml` and no
- * `subject.ts` (as the dev server and `npm run packs` tell them apart), built from its files as
- * `npm run packs` builds it and loaded as the app loads its `pack.json`, its lessons drawn by the
- * interpreter.
+ * The packs of the format 2 in content/ for the tests: each folder with a `pack.yaml`, those
+ * being ported (beside a `subject.ts`, src/packs/mixed.ts) with what they already have, built from
+ * its files as `npm run packs` builds it and loaded as the app loads its `pack.json`, its lessons
+ * drawn by the interpreter.
  */
 export const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../../content');
 
 /** The ids of the packs of the format 2 in `content`. */
 export const yamlPacksIn = (content = CONTENT): string[] =>
   readdirSync(content, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(content, entry.name, 'pack.yaml')) && !existsSync(join(content, entry.name, 'subject.ts')))
+    .filter((entry) => entry.isDirectory() && existsSync(join(content, entry.name, 'pack.yaml')))
     .map((entry) => entry.name)
     .sort();
 
