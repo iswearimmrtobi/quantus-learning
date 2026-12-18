@@ -1,0 +1,78 @@
+# Wohnmobil: a) the leisure battery modelled from two readings with the roof fan (B6); b) the
+# fridge on its cable, fed by the battery of a) (B3); c) every device on board: the total current
+# and the fuse (B5); d) how long the battery lasts the night (B2); e) the solar panel charging the
+# battery of a) while the fridge of b) runs on its cable (B10). Each part draws its lesson's own
+# motorhome scenario. Texts under motorhome.*.
+id: motorhome
+
+parts:
+  a:
+    lesson: real-source
+    variant: terminal
+    scenario: motorhome
+    stations: [given, asked, drop, inner, load-resistance]
+    asked: [r_i, r_l]
+
+  b:
+    lesson: line
+    variant: cable
+    scenario: motorhome
+    # The battery of a), with its inner resistance, feeds the cable.
+    values:
+      u: { is: u_n, unit: V, symbol: U_q }
+    circuit:
+      line:
+        source: { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: line }
+        inner:  { id: Ri, kind: resistor, r: r_i }
+        load:   { id: RL, kind: resistor, ratedU: u_n, ratedP: p, frame: load, label: scenario.load, card: ohm }
+        core:   { r: core, card: line, open: true }
+        out: core.out
+        back: core.back
+    with: { u: a.u_q }                 # the battery of a): its true open-circuit voltage
+    carry: { r_i: a.inner }            # the learner's own inner resistance from a) (Folgefehler)
+    continues: a                       # the drawing goes on from a): the battery stays, the fan goes
+    text: text.b
+    stations: [given, asked, model, core, current, drop, load-voltage]
+    asked: [du, u_l]
+
+  c:
+    lesson: parallel
+    variant: powers
+    scenario: motorhome
+    stations: [given, asked, branch-current, total-current, fuse]
+    asked: [i]
+
+  d:
+    lesson: energy
+    variant: power
+    scenario: motorhome
+    stations: [given, asked, first, energy, lasts]
+    asked: [lasts]
+
+  e:
+    lesson: kirchhoff-rules
+    variant: sources
+    scenario: motorhome
+    # The fridge of b) on its cable: the load's branch R_b is the fridge and the two cores.
+    values:
+      r_core:   { is: 0, unit: Ω, symbol: 'R_{\mathrm{L}}' }     # bound: one core of b)
+      r_fridge: { is: 0, unit: Ω, symbol: R_3 }                  # bound: the fridge of b)
+      r3:       { is: r_fridge + 2 * r_core, unit: Ω, symbol: R_b }
+    circuit:
+      two-loop:
+        left:   [{ id: V1, kind: voltageSource, u: u1 }, { id: R1, kind: resistor, r: r1 }]
+        middle:
+          - { id: L1, kind: resistor, r: r_core, frame: out, label: common.core.out }
+          - { id: R3, kind: resistor, r: r_fridge, open: true }
+          - { id: L2, kind: resistor, r: r_core, frame: back, label: common.core.back }
+        right:  [{ id: V2, kind: voltageSource, u: u2 }, { id: R2, kind: resistor, r: r2 }]
+      frames:
+        - { id: source1, parts: [V1, R1], label: scenario.label1, card: arrows }
+        - { id: load, parts: [R3], label: scenario.label3, card: arrows }
+        - { id: source2, parts: [V2, R2], label: scenario.label2, card: arrows }
+    with: { u2d: a.u_q, r_fridge: b.r_l }
+    carry: { r2: a.inner, r_core: b.core }
+    continues: b                       # the drawing goes on from b): the battery and the fridge stay, the solar panel comes
+    given: [u1, r1, u2]
+    text: text.e
+    stations: [given, asked, junctions, loops, arrows, load-current, source-current, charging]

@@ -83,7 +83,14 @@ parts:
           values: { cable: [u, p, l, a], measured: [u, p, a, core] }
           hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
       - asked:
+          when: r_i == 0
           values: { cable: [core, i, u_l], measured: [i, u_l, length] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      # On a real battery (an exam's), the drop across the cable is asked too.
+      - asked:
+          when: r_i > 0
+          values: { cable: [core, i, { of: du, names: ['\Delta U', 'U_{\mathrm{Ltg}}', 'U_{\mathrm{Kabel}}'] }, u_l], measured: [i, u_l, length] }
           after: [given]
           hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
       - choice:

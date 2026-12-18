@@ -2292,3 +2292,21 @@ intro-drawing:
     draw:
       palette: Drag the parts from here.
       canvas: "Build the circuit here: a wire runs from terminal to terminal."
+
+motorhome:
+  title: Motorhome
+  story: "A family travels in a motorhome. While it stands, the leisure battery supplies everything on board; by day a solar panel on the roof charges it."
+  task:
+    a: "Model the leisure battery from the two readings: its inner resistance, and the roof fan’s resistance."
+    b: "The roof fan is off. The fridge at the back hangs on a long cable from the battery. How much voltage drops across the cable, and how much is left for the fridge?"
+    c: "Every device on board is on: the total current, and does the fuse hold?"
+    d: How long does the full battery last the night?
+    e: "By day the solar panel charges the battery while the fridge runs: work out the currents with Kirchhoff’s rules."
+  text:
+    b: "{setting} {load.nom|capital} is rated {p} at {u_n}. Supply: the leisure battery from a), {u|equation}, with its inner resistance {r_i}. The cable is {l|equation} long and has two cores of {metal}, {a|equation} each."
+    e: "{setting} {source1.nom|capital} has {u1|equation} and an internal resistance {r1|equation}, {source2.nom} {u2|equation} with its internal resistance {r2}; {load.nom} is $R_3$ from b), on its cable from there."
+
+common:
+  core:
+    out: Core out
+    back: Core back

@@ -2561,3 +2561,21 @@ intro-drawing:
     draw:
       palette: Zieh die Bauteile von hier ins Bild.
       canvas: "Baue die Schaltung hier: Eine Leitung geht von Klemme zu Klemme."
+
+motorhome:
+  title: Wohnmobil
+  story: "Eine Familie ist mit dem Wohnmobil unterwegs. Solange es steht, versorgt die Bordbatterie alles an Bord; tagsüber lädt ein Solarmodul auf dem Dach sie nach."
+  task:
+    a: "Bestimmen Sie aus den beiden Messungen das Ersatzschaltbild der Bordbatterie: ihren Innenwiderstand und den Widerstand des Dachlüfters."
+    b: "Der Dachlüfter ist aus. Der Kühlschrank hinten hängt an einem langen Kabel von der Batterie. Wie groß ist der Spannungsabfall über dem Kabel, und wie viel Spannung bleibt für den Kühlschrank?"
+    c: "Alle Geräte an Bord laufen: Wie groß ist der Gesamtstrom, und hält die Sicherung?"
+    d: Wie lange reicht die volle Batterie über Nacht?
+    e: "Tagsüber lädt das Solarmodul die Batterie, während der Kühlschrank läuft: Berechnen Sie die Ströme mit den Kirchhoffschen Regeln."
+  text:
+    b: "{setting} {load.nom|capital} ist für {p} bei {u_n} ausgelegt. Versorgung: Bordbatterie aus a), {u|equation}, mit dem Innenwiderstand {r_i}. Das Kabel ist {l|equation} lang und hat zwei Adern aus {metal}, je {a|equation}."
+    e: "{setting} {source1.nom|capital} hat {u1|equation} und einen Innenwiderstand {r1|equation}, {source2.nom} {u2|equation} mit ihrem Innenwiderstand {r2}; der Verbraucher ({label3}) ist $R_3$ aus b), an seinem Kabel von dort."
+
+common:
+  core:
+    out: Hinleiter
+    back: Rückleiter

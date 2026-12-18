@@ -225,7 +225,7 @@ release.
   - [x] Print a chapter or its cards
   - [x] Read marks, local
   - [x] The generated glossary: topic titles, symbol names, marked terms, in both languages
-- [ ] 21.9 Port: electrical in YAML
+- [x] 21.9 Port: electrical in YAML
   - [x] Today's cards as stopgap topics in `book/`, under the ids the lessons link
   - [x] B0 circuit
   - [x] B1 Ohm
@@ -242,7 +242,7 @@ release.
   - [x] B23 star–delta
   - [x] B12 Thévenin
   - [x] The Einführung T3–T5: marking, working, drawing
-  - [ ] The Wohnmobil
+  - [x] The Wohnmobil
 - [ ] 21.10 Port: maths in YAML
   - [ ] Today's cards as stopgap topics
   - [ ] M1 linear equations
