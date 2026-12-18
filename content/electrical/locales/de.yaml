@@ -2360,3 +2360,94 @@ thevenin:
       load: Anzeige
       u0_formula: "$U_0 = I_{q} R_{2}$"
       ik_formula: "$I_k = I_{q}$"
+
+intro-marking:
+  title: Im Schaltbild zeichnen
+  summary: "Strom- und Spannungspfeile, Knoten und Maschen ins Schaltbild zeichnen."
+  variants:
+    any: Quelle und drei Widerstände
+  intro: "Pfeile, Knoten und Maschen zeichnest du mit den Werkzeugen über dem Bild."
+  learn:
+    - Wie du mit den Werkzeugen über dem Bild Strom- und Spannungspfeile zeichnest
+    - Wie du Knoten und Maschen markierst
+    - Wie die Vorzeichen in Knoten- und Maschenregel aus deinen Markierungen folgen
+    - Wie du Markierungen wegnimmst und zoomst
+  text: "Eine Quelle mit $\\val{u}$ und $R_1 = \\val{r1}$ speist zwei parallele Widerstände, $R_2 = \\val{r2}$ und $R_3 = \\val{r3}$."
+  caption: "Wähle ein Werkzeug über dem Bild, um hineinzuzeichnen. Tippe auf die Beschriftung eines Rahmens, um zu sehen, wofür er steht."
+  frame:
+    supply: Quelle
+  part:
+    a: Pfeile
+    b: Knoten und Maschen
+    c: Die Vorzeichen aus deinen Markierungen
+  task:
+    a: "Ein Klick auf eine Markierung nimmt sie weg, mit jedem Werkzeug; „Radieren“ nimmt alles weg, worüber du ziehst. + und − über dem Bild, oder das Mausrad, zoomen; „Alles“ zeigt wieder die ganze Zeichnung."
+    c: "Die Regeln stehen in deinen eigenen Pfeilen: Setze + oder − für jedes Glied."
+  currents:
+    title: Strompfeile
+    question: "Wähle „Strom I“ und zieh entlang eines Bauteils in Stromrichtung: Ein Pfeil erscheint. Gib jedem der drei Zweige einen. Ziehst du andersherum noch einmal, dreht sich der Pfeil um."
+    caption: Zieh entlang eines Bauteils in Stromrichtung.
+    hint:
+      1: In welche Richtung verlässt der Strom die Quelle?
+      2: "Jede Richtung zählt, solange ein Zweig einen Strom hat: Das Vorzeichen des Ergebnisses zeigt die wirkliche."
+      3: "Drei Zweige: die Quelle mit $R_1$, dann $R_2$, dann $R_3$. Gib jedem einen Pfeil, an einem seiner Bauteile."
+    solution: "Ein Strompfeil in jedem Zweig, in beliebiger Richtung."
+  voltages:
+    title: Spannungspfeile
+    question: "Jetzt „Spannung U“: Zieh entlang jedes Bauteils, um ihm einen Spannungspfeil zu geben, im Verbraucherzählpfeilsystem: am Widerstand mit seinem Strompfeil, an der Quelle gegen ihn."
+    caption: Zieh entlang jedes Bauteils für seinen Spannungspfeil.
+    hint:
+      1: Wie viele Bauteile gibt es? Jedes bekommt einen Spannungspfeil.
+      2: "Verbraucherzählpfeilsystem: Am Widerstand zeigt der Spannungspfeil mit dem Strompfeil."
+      3: An der Quelle zeigt er gegen ihren Strompfeil.
+    solution: "An jedem Widerstand mit seinem Strompfeil, an der Quelle gegen ihn."
+  junctions:
+    title: Knoten
+    question: "Wähle „Knoten“ und klick jeden Punkt an, an dem drei oder mehr Leitungen zusammenkommen."
+    caption: "Klick die Punkte an, an denen drei oder mehr Leitungen zusammenkommen."
+    hint:
+      1: Wo teilt sich der Strom auf?
+      2: Eine Ecke einer Leitung ist kein Knoten; ein Knoten verbindet drei Zweige.
+      3: "Zwei: wo $R_2$ an die obere und wo es an die untere Leitung stößt."
+    solution: "Die zwei Punkte, an denen der mittlere Zweig die obere und die untere Leitung trifft."
+  loops:
+    title: Maschen
+    question: "Wähle „Masche“ und zeichne einen Kreis in ein Fenster der Zeichnung, in die Richtung, in die der Umlauf gehen soll. Zeichne einen in jedes der beiden Fenster."
+    caption: Zeichne einen Kreis in jede Masche.
+    hint:
+      1: Wie viele Fenster hat die Zeichnung?
+      2: Zweige − Knoten + 1 = 3 − 2 + 1 = 2 Maschen.
+      3: "Kreise einmal zwischen Quelle und $R_2$, einmal zwischen $R_2$ und $R_3$; in beliebiger Richtung."
+    solution: "Ein Umlauf in jeder der beiden Maschen, in beliebiger Richtung."
+  junction-signs:
+    title: Vorzeichen in der Knotenregel
+    question: "Am oberen Knoten: Ein Strom, dessen Pfeil hineinzeigt, zählt $+$, einer, der hinauszeigt, $-$."
+    hint:
+      1: Welche deiner Pfeile zeigen zum oberen Knoten hin?
+      2: Der Pfeil eines Zweigs gilt den ganzen Zweig entlang.
+      3: "Hinein: $+$, hinaus: $-$; die Summe ist null."
+    solution: "In deinen Pfeilen lautet die Regel:"
+  loop-signs:
+    title: Vorzeichen in einer Maschenregel
+    question: "Dein erster Umlauf $M_1$: Eine Spannung, deren Pfeil mit dem Umlauf zeigt, zählt $+$, eine dagegen $-$."
+    hint:
+      1: Geh in Pfeilrichtung um die Masche.
+      2: "Mit dem Umlauf: $+$; dagegen: $-$."
+      3: Die Summe über den ganzen Umlauf ist null.
+    solution: "In deinen Pfeilen lautet die Regel:"
+  spot:
+    currents:
+      tool: Wähle zuerst dieses Werkzeug.
+      drag: "Zieh entlang jedes Bauteils, auf ihm beginnend."
+      check: "Drei Pfeile: Prüfe sie hier."
+    voltages:
+      tool: Nimm jetzt dieses Werkzeug.
+      drag: "Zieh entlang jedes Bauteils, in Richtung seines Spannungspfeils."
+    junctions:
+      tool: Das ist das Werkzeug für Knoten.
+      click: "Klick dort, wo drei oder mehr Leitungen zusammenkommen."
+    loops:
+      tool: Das ist das Werkzeug für Maschen.
+      zoom: Hier zoomen; „Alles“ zeigt die ganze Zeichnung.
+    junction-signs: Wähle + oder − für jeden Strom.
+    loop-signs: Wähle + oder − für jede Spannung.
