@@ -71,7 +71,7 @@ const BATTERY: Data = {
 const THEVENIN: Data = {
   id: 'thevenin',
   family: 'B20',
-  values: { u: { draw: '6..12', unit: 'V', symbol: 'U' }, r1: { is: 100, unit: 'Ω', symbol: 'R_1' }, r2: { is: 220, unit: 'Ω', symbol: 'R_2' }, rl: { is: 47, unit: 'Ω', symbol: 'R_L' }, u0: { is: 'u * r2 / (r1 + r2)', unit: 'V', symbol: 'U_0' } },
+  values: { u: { draw: '6..12', unit: 'V', symbol: 'U' }, r1: { is: 100, unit: 'Ω', symbol: 'R_1' }, r2: { is: 220, unit: 'Ω', symbol: 'R_2' }, rl: { is: 47, unit: 'Ω', symbol: 'R_L' }, u0: { is: 'u * r2 / (r1 + r2)', unit: 'V', symbol: 'U_0' }, u0b: { is: 'u0', unit: 'V', symbol: "U_{0}'" } },
   circuit: { thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 'u' }], above: [{ id: 'R1', kind: 'resistor', r: 'r1' }], middle: { id: 'R2', kind: 'resistor', r: 'r2' }, load: { id: 'RL', kind: 'resistor', r: 'rl' } } },
   text: 'text',
   parts: [
@@ -244,6 +244,9 @@ describe('station blocks', () => {
   it('works out an equation checked against a formula by writing that formula', () => {
     const s = station(sheet(THEVENIN, '1').parts[0].stations, 'law');
     expect(s.working).toEqual([{ line: 'U_{0} = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}' }]);
+    const values = Object.keys((s.check as { values: Record<string, string> }).values);
+    expect(values).toContain('U_0');
+    expect(values).not.toContain("U_{0}'");
   });
 });
 

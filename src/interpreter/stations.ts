@@ -417,7 +417,8 @@ export const KINDS: Record<string, KindBuilder> = {
   equation: (fields, { drawn }) => {
     // Every value with a symbol, in SI units from its unit, as the engine takes them.
     const values: Record<string, string> = {};
-    for (const value of Object.values(drawn.values)) if (value.kind === 'number' && value.symbol) values[value.symbol] = siOf(value);
+    // Not a primed one (B12's R_L' of the other load): the engine reads no prime in an equation.
+    for (const value of Object.values(drawn.values)) if (value.kind === 'number' && value.symbol && !value.symbol.includes("'")) values[value.symbol] = siOf(value);
     const expected = namesIn(fields.expected, drawn).map(String);
     return {
       kind: 'A9',
