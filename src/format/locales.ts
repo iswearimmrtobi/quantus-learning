@@ -193,7 +193,10 @@ export function localeIssues(read: ReadPack): { errors: Issue[]; warnings: Issue
   ctx.covered.add('pack');
 
   for (const [id, table] of Object.entries(read.tables)) {
-    for (const row of Object.keys((table.data.rows ?? {}) as Data)) require(`table.${id}.${row}`, table, ['rows', row]);
+    // A catalogue (its rows rated by `value` in a unit) is labelled by its ratings: its names are optional.
+    const rows = Object.values((table.data.rows ?? {}) as Data) as Data[];
+    const catalogue = ((table.data.units ?? {}) as Data).value !== undefined && rows.every((r) => typeof r?.value === 'number');
+    if (!catalogue) for (const row of Object.keys((table.data.rows ?? {}) as Data)) require(`table.${id}.${row}`, table, ['rows', row]);
     ctx.covered.add(`table.${id}`);
   }
 

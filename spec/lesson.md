@@ -566,6 +566,7 @@ rows:
 - `pick: table.materials` gives a row; `{ row: table.materials, id: scenario.metal }` looks one
   up by id. Its fields are read in expressions as `material.rho`.
 - A catalogue (A21) is a table whose rows have a `value`, the rating compared, in its `units`.
+  Its rows are labelled by their rating (`16 A`); names under `table.<id>.<row>` are optional.
 
 ## Units and money
 
