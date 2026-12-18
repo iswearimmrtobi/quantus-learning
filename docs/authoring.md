@@ -241,20 +241,20 @@ is generated from the lesson schema (`spec/schema/lesson.schema.json`) by `npm r
 <!-- yaml-kinds:start (npm run catalogue) -->
 | YAML kind | Code | Fields (`*` required) |
 |---|---|---|
-| `model` | A1 | `frame`*, `options`* |
+| `model` | A1 | `frame`*, `options`*, `turn` |
 | `arrows` | A2 | `currents`, `voltages`, `system` (`consumer`, `generator`), `spans`, `given` |
 | `junctions` | A3 | – (alone, as a word) |
 | `loops` | A4 | – (alone, as a word) |
 | `given` | A5 | `values`*, `decoys` (or the list itself) |
 | `choice` | A6 | `options`*, `multiple`, `shuffle`, `sample` |
-| `tendency` | A7 | `change`*, `ask`* |
+| `tendency` | A7 | `change`*, `ask`*, `symbols` |
 | `signs` | A8 | `rule`* (`junction`, `loop`), `index`* |
-| `equation` | A9 | `rules`, `expected`, `definitions`, `solved-for` |
+| `equation` | A9 | `rules`, `expected`, `definitions`, `solved-for`, `working` |
 | `value` | A10 | `of`, `quantity` (`current`, `voltage`, `power`, `resistance`), `symbol`, `part`, `between`, `expected`, `formula`, `unit`, `change`, `times`, `tolerance`, `factor`, `signed`, `working` |
 | `own` | A11 | – (alone, as a word) |
-| `table` | A12 | `rows`*, `quantities`* |
-| `balance` | A13 | – (alone, as a word) |
-| `build` | A15 | `remove`, `palette`*, `requirements`* |
+| `table` | A12 | `rows`, `quantities`, `working` |
+| `balance` | A13 | `working` (alone, as a word) |
+| `build` | A15 | `remove`, `palette`*, `requirements`*, `circuit` |
 | `reduce` | A16 | `source`* |
 | `fault` | A17 | `part`*, `readings`* |
 | `sketch` | A20 | `plot`*, `xs`*, `tolerance` |
@@ -271,8 +271,8 @@ is generated from the lesson schema (`spec/schema/lesson.schema.json`) by `npm r
 | `gates` | A34 | `function`*, `palette`*, `max-gates`, `max-levels` |
 | `bit-row` | A35 | `a`*, `b`*, `operation`* (`add`, `subtract`), `width`*, `representation` (`unsigned`, `twos-complement`), `asked`* |
 | `consensus` | block | `pair`* |
-| `equivalent-source` | block | `quantity`* (`voltage`, `resistance`, `current`), `between`, `symbol` |
-| `explore` | block | `of`, `quantity` (`current`, `voltage`, `power`, `resistance`), `symbol`, `part`, `between`, `expected`, `formula`, `unit`, `change`, `times`, `tolerance`, `factor`, `signed`, `working`, `slider`*, `at` |
+| `equivalent-source` | block | `quantity`* (`voltage`, `resistance`, `current`), `between`, `symbol`, `of`, `formula`, `change` |
+| `explore` | block | `of`, `quantity` (`current`, `voltage`, `power`, `resistance`), `symbol`, `part`, `between`, `expected`, `formula`, `unit`, `change`, `times`, `tolerance`, `factor`, `signed`, `working`, `slider`*, `at`, `asks`, `minus` |
 | `implicant` | block | `function`* |
 | `kv-neighbours` | block | `row`*, `inputs` |
 | `law` | block | `law`*, `table`*, `count` |
