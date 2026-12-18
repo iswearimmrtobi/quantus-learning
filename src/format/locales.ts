@@ -95,7 +95,8 @@ function collectKeys(
       const at = [...path, field];
       if (OPAQUE.has(field)) continue;
       if (field === 'hints' && Array.isArray(value)) {
-        value.forEach((hint, i) => (typeof hint === 'string' ? hint !== 'formula' && use(hint, [...at, i]) : visit(hint, [...at, i])));
+        // `formula`, alone or as `{ text: formula, card }`, is the station's formula, no key.
+        value.forEach((hint, i) => (typeof hint === 'string' ? hint !== 'formula' && use(hint, [...at, i]) : !(isMap(hint) && hint.text === 'formula') && visit(hint, [...at, i])));
       } else if ((fields.has(field) || (field === 'name' && fields === BOOK_KEY_FIELDS && 'symbol' in node)) && typeof value === 'string') use(value, at);
       else if (fields.has(field) && isMap(value) && fields === KEY_FIELDS)
         // A switch of keys.
