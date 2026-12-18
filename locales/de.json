@@ -428,6 +428,8 @@
     "book.back": "Zurück zur Karte",
     "book.needs": "Baut auf:",
     "book.linkedFrom": "Verwiesen von:",
+    "book.search": "Im Buch suchen",
+    "book.search.empty": "Kein Thema passt zu „{query}“.",
     "teacher.book.open": "Offen: Karten und das ganze Buch",
     "teacher.book.cards": "Nur Karten",
     "teacher.book.closed": "Geschlossen: keine Karten",

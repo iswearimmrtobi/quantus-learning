@@ -221,7 +221,7 @@ release.
         closed, the cards of a lesson printed as a handout
 - [ ] 21.8 Around the topics
   - [x] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
-  - [ ] Full-text search over topics
+  - [x] Full-text search over topics
   - [ ] Print a chapter or its cards
   - [ ] Read marks, local
   - [ ] The generated glossary: topic titles, symbol names, marked terms, in both languages

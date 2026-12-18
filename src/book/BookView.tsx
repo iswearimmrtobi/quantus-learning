@@ -8,6 +8,7 @@ import { useSubjects } from '../subjects';
 import { useLearnT, useLocalized } from '../texts';
 import { BlockView } from './blocks';
 import { topicLinks, type TopicLinks } from './links';
+import { searchBook } from './search';
 import { findTopic, parseRef, piecesOf, subjectBook, type Book, type Piece, type Topic } from './model';
 import type { ProseEnv } from './markdown';
 import { Prose } from './Prose';
@@ -131,6 +132,9 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
   const env = useProseEnv(book);
   const target = card ? parseRef(card) : undefined;
   const current = target && findTopic(book, target.topic)?.id;
+  const [query, setQuery] = useState('');
+  const found = useMemo(() => searchBook(book, query, language as Language), [book, query, language]);
+  const chapters = book.chapters.map((chapter) => ({ ...chapter, topics: chapter.topics.filter((topic) => found.has(topic.id)) })).filter((chapter) => chapter.topics.length > 0);
   // The lessons are drawn by the engine to find what they link: the links show once it is loaded.
   const [links, setLinks] = useState<Map<string, TopicLinks>>();
   useEffect(() => {
@@ -158,6 +162,7 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
           {t('formulas')}: {local(subject.title)}
         </h1>
         <div className="learn-formulary-tools">
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('book.search')} aria-label={t('book.search')} />
           <button type="button" onClick={() => window.print()}>
             {t('formulas.print')}
           </button>
@@ -166,7 +171,7 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
       <div className="learn-formulary-grid">
         <nav className="learn-formulary-nav" aria-label={t('formulas.chapters')}>
           <ol>
-            {book.chapters.map((chapter) => (
+            {chapters.map((chapter) => (
               <li key={chapter.id}>
                 <a href={routeHash({ kind: 'lessons', subject: subject.id, tab: 'formulas' })} onClick={(e) => (e.preventDefault(), document.getElementById(`chapter-${chapter.id}`)?.scrollIntoView())}>
                   {local(chapter.title)}
@@ -183,12 +188,13 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
           </ol>
         </nav>
         <div className="learn-formulary-cards">
-          {book.chapters.map((chapter) => {
+          {chapters.length === 0 && <p className="learn-muted">{t('book.search.empty', { query })}</p>}
+          {chapters.map((chapter) => {
             const intro = chapter.intro[language as Language] ?? chapter.intro[book.locales.fallback as Language] ?? [];
             return (
               <section key={chapter.id} id={`chapter-${chapter.id}`} className="learn-formulary-chapter">
                 <h2>{local(chapter.title)}</h2>
-                {intro.map((piece, index) => piece.kind === 'prose' && <Prose key={index} markdown={piece.markdown} env={env} />)}
+                {!query.trim() && intro.map((piece, index) => piece.kind === 'prose' && <Prose key={index} markdown={piece.markdown} env={env} />)}
                 {chapter.topics.map((topic) => (
                   <article key={topic.id} id={topicAnchor(topic.id)} className="learn-formulary-card learn-book-topic" aria-current={topic.id === current ? 'true' : undefined}>
                     <h3>

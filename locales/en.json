@@ -428,6 +428,8 @@
     "book.back": "Back to the card",
     "book.needs": "Builds on:",
     "book.linkedFrom": "Linked from:",
+    "book.search": "Search the book",
+    "book.search.empty": "No topic matches “{query}”.",
     "teacher.book.open": "Open: cards and the whole book",
     "teacher.book.cards": "Cards only",
     "teacher.book.closed": "Closed: no cards",

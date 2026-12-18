@@ -95,6 +95,27 @@ describe('the book of a pack', () => {
   });
 });
 
+describe('the search on the page', () => {
+  it('leaves the topics and chapters that hold the text, or says none does', () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    const input = host.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const type = (text: string) =>
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, text);
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    type('steeper');
+    expect([...host.querySelectorAll('article.learn-book-topic')].map((a) => a.id)).toEqual(['topic-ohm']);
+    expect([...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id)).toEqual(['chapter-basic-circuit']);
+    expect([...host.querySelectorAll('.learn-formulary-nav ol ol a')].map((a) => a.textContent)).toEqual(["Ohm's law"]);
+    type('nothing like this');
+    expect(host.querySelector('article.learn-book-topic')).toBeNull();
+    expect(host.textContent).toContain('No topic matches “nothing like this”.');
+  });
+});
+
 describe('the links under a topic', () => {
   it('lists the lessons that practise it, the topics it builds on and those that link it, once the engine drew the lessons', async () => {
     host = document.body.appendChild(document.createElement('div'));
