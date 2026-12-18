@@ -232,7 +232,7 @@ release.
   - [x] B2 energy
   - [x] B4 series
   - [x] B3 line
-  - [ ] B5 parallel
+  - [x] B5 parallel
   - [ ] B22 fuses
   - [ ] B8 divider
   - [ ] B11 Wheatstone

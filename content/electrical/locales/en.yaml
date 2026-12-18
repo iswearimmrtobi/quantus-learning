@@ -827,3 +827,161 @@ table:
   metals:
     copper: copper
     aluminium: aluminium
+
+parallel:
+  title: Parallel connection
+  summary: "Parts side by side: one voltage, the currents add up."
+  variants:
+    powers: Every device’s power
+    total: "Total current, all devices but one"
+  text:
+    powers: "{setting} At {u|equation} {known|one:runs|other:run} {devices|list}{known|one: as $R_1$|other:, in turn as $R_1$, $R_2$, …}, with {p|equations}."
+    total: "{setting} At {u|equation} {known|one:runs|other:run} {devices|list}{known|one: as $R_1$|other:, in turn as $R_1$, $R_2$, …}, with {p|equations}; and an unknown device $R_x$. A clamp meter on the supply line shows {i|equation}."
+  part:
+    a: Calculation
+    b: Switched off
+    c: Choosing the fuse
+  task:
+    a:
+      powers: "Calculate the current of each device, the total current and the total resistance."
+      total: Calculate the current and the power of the unknown device.
+  branch-current:
+    title: Current through $R_1$
+    question: "What current does {first} draw?"
+    hint:
+      1: What voltage is across it?
+      2: "In parallel, the full supply voltage; its power is on the rating plate."
+  total-current:
+    title: Total current $I$
+    question: "What current flows in the supply line, with every device on?"
+    hint:
+      1: What happens to the branch currents where they meet?
+      2: They add up; or add up the powers first.
+  total-resistance:
+    title: "Total resistance $R_{\\mathrm{ges}}$"
+    question: What resistance do all the devices together present to the supply?
+    hint:
+      1: You know the supply voltage and the total current.
+      2: "Ohm's law for the whole: the total resistance is smaller than any branch's."
+  unknown-current:
+    title: Current through $R_x$
+    question: What current does the unknown device $R_x$ draw?
+    hint:
+      1: What currents do the known devices draw?
+      2: "Each draws $I_k = \\frac{P_k}{U}$; together with the unknown one they make the total."
+  unknown-power:
+    title: Power of $R_x$
+    question: What power does the unknown device draw?
+    hint:
+      1: What voltage is across the unknown device?
+      2: "In parallel, the full supply voltage."
+  switched-off:
+    title: One device off
+    question:
+      powers: "$R_2$ is switched off. Does each quantity rise, fall or stay?"
+      total: "$R_x$ is switched off. Does each quantity rise, fall or stay?"
+    caption: Think through which branches the switch touches.
+    hint:
+      1: What does the other device still have across it?
+      2: "The full supply voltage, as before: its current does not change."
+      3: "The total is the sum of the branches: one branch fewer, less current."
+    solution: The other devices keep their voltage and current; only the total current falls.
+  rating:
+    title: Which fuse?
+    why:
+      low: "The devices together draw more: it would trip."
+      high: "It holds, but a smaller one does too, and protects the wiring better."
+      best: "It holds, but a smaller one does too, and protects the wiring better."
+    hint:
+      1: What current flows through the fuse?
+      2: The total current of all branches.
+      3: Take the smallest rating that is at least that current.
+    solution: The smallest rating of at least the total current $I = I_1 + I_2 + \dots$
+  fuse:
+    title: The fuse
+    question: "The circuit is protected by a fuse of {fuse}. With every device on, does it hold?"
+    option:
+      holds: It holds.
+      trips: It trips.
+    why:
+      holds: "The devices together draw about {about}, more than {fuse}."
+      trips: "The devices together draw only about {about}, less than {fuse}."
+    hint:
+      1: What current flows through the fuse?
+      2: "It sits in the supply line: the total current of all branches."
+      3: "Compare $I = \\frac{P_1 + P_2 + \\dots}{U}$ with the fuse's rating."
+    solution: "The total current is about {about}; the fuse of {fuse} {holds|1:holds|0:trips}."
+  break:
+    title: A broken device
+    question: "$R_1$ breaks inside and no longer conducts. What happens to the other devices?"
+    option:
+      carry-on: They carry on as before.
+      all-off: They all go off.
+      more: They get its share and draw more current.
+    why:
+      all-off: That is series. In parallel each device has its own path to the supply.
+      more: "Each has the full supply voltage across it, before and after: its current does not change."
+    hint:
+      1: How many paths are there from the supply through the devices?
+      2: "One per device, each between the same two lines."
+      3: A gap in one path leaves the others as they were.
+    solution: The others carry on unchanged; only the total current falls.
+  scenario:
+    kitchen:
+      setting: In a kitchen several devices run on the same circuit of sockets.
+      source: Mains
+      loads: Sockets
+      rating: The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?
+      devices:
+        kettle: the kettle
+        toaster: the toaster
+        coffee-machine: the coffee machine
+        radio: the radio
+        fridge: the fridge
+        mixer: the mixer
+    car:
+      setting: In a car the lights hang side by side on the on-board supply.
+      source: Car supply
+      loads: Lights
+      rating: The lights get a blade fuse of their own. Which is the smallest that holds with every light on?
+      devices:
+        left-headlight: the left headlight
+        right-headlight: the right headlight
+        left-tail-light: the left tail light
+        right-tail-light: the right tail light
+        fog-light: the fog light
+        number-plate-light: the number plate light
+    house:
+      setting: The lamps of a flat hang on one lighting circuit.
+      source: Mains
+      loads: Lamps
+      rating: The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?
+      devices:
+        ceiling-lamp: the ceiling lamp
+        reading-lamp: the reading lamp
+        hall-lamp: the hall lamp
+        bathroom-lamp: the bathroom lamp
+        led-strip: the LED strip
+    workbench:
+      setting: At a workbench several tools are plugged into one socket strip.
+      source: Mains
+      loads: Socket strip
+      rating: The circuit gets a circuit breaker of its own. Which is the smallest that holds with every device on?
+      devices:
+        drill: the drill
+        angle-grinder: the angle grinder
+        work-lamp: the work lamp
+        vacuum-cleaner: the vacuum cleaner
+        soldering-iron: the soldering iron
+    motorhome:
+      setting: In a motorhome the devices on board hang side by side on the leisure battery.
+      source: Leisure battery
+      loads: On board
+      rating: The devices get a blade fuse of their own. Which is the smallest that holds with every device on?
+      devices:
+        fridge: the fridge
+        water-pump: the water pump
+        interior-lights: the interior lights
+        heating-fan: the heating fan
+        television: the television
+        phone-charger: the phone charger

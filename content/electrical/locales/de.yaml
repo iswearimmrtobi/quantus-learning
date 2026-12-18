@@ -869,3 +869,245 @@ table:
   metals:
     copper: Kupfer
     aluminium: Aluminium
+
+parallel:
+  title: Parallelschaltung
+  summary: "Bauteile nebeneinander: eine Spannung, die Ströme addieren sich."
+  variants:
+    powers: Die Leistung jedes Geräts
+    total: "Gesamtstrom, alle Geräte bis auf eins"
+  text:
+    powers: "{setting} An {u|equation} {known|one:läuft|other:laufen} {devices|list}{known|one: als $R_1$|other:, der Reihe nach als $R_1$, $R_2$, …}, mit {p|equations}."
+    total: "{setting} An {u|equation} {known|one:läuft|other:laufen} {devices|list}{known|one: als $R_1$|other:, der Reihe nach als $R_1$, $R_2$, …}, mit {p|equations}; dazu ein unbekanntes Gerät $R_x$. Eine Stromzange an der Zuleitung zeigt {i|equation}."
+  part:
+    a: Berechnung
+    b: Ausgeschaltet
+    c: Die Sicherung wählen
+  task:
+    a:
+      powers: "Berechnen Sie den Strom jedes Geräts, den Gesamtstrom und den Gesamtwiderstand."
+      total: Berechnen Sie Strom und Leistung des unbekannten Geräts.
+  branch-current:
+    title: Strom durch $R_1$
+    question: "Welchen Strom zieht {first}?"
+    hint:
+      1: Welche Spannung liegt an ihm?
+      2: Parallel liegt an jedem Gerät die volle Versorgungsspannung; seine Leistung steht auf dem Typenschild.
+  total-current:
+    title: Gesamtstrom $I$
+    question: "Welcher Strom fließt in der Zuleitung, wenn alle Geräte laufen?"
+    hint:
+      1: "Was passiert mit den Zweigströmen, wo sie zusammenkommen?"
+      2: Sie addieren sich; oder addiere zuerst die Leistungen.
+  total-resistance:
+    title: "Gesamtwiderstand $R_{\\mathrm{ges}}$"
+    question: Welchen Widerstand bilden alle Geräte zusammen für die Versorgung?
+    hint:
+      1: Du kennst die Versorgungsspannung und den Gesamtstrom.
+      2: "Das ohmsche Gesetz fürs Ganze: Der Gesamtwiderstand ist kleiner als der Widerstand jedes Zweigs."
+  unknown-current:
+    title: Strom durch $R_x$
+    question: Welchen Strom zieht das unbekannte Gerät $R_x$?
+    hint:
+      1: Welche Ströme ziehen die bekannten Geräte?
+      2: "Jedes zieht $I_k = \\frac{P_k}{U}$; zusammen mit dem unbekannten ergeben sie den Gesamtstrom."
+  unknown-power:
+    title: Leistung von $R_x$
+    question: Welche Leistung nimmt das unbekannte Gerät auf?
+    hint:
+      1: Welche Spannung liegt am unbekannten Gerät?
+      2: Parallel liegt an jedem Gerät die volle Versorgungsspannung.
+  switched-off:
+    title: Ein Gerät aus
+    question:
+      powers: "$R_2$ wird ausgeschaltet. Steigt, sinkt oder bleibt jede Größe?"
+      total: "$R_x$ wird ausgeschaltet. Steigt, sinkt oder bleibt jede Größe?"
+    caption: "Überlege, welche Zweige der Schalter berührt."
+    hint:
+      1: Was liegt am anderen Gerät noch an?
+      2: "Die volle Versorgungsspannung, wie vorher: Sein Strom ändert sich nicht."
+      3: "Der Gesamtstrom ist die Summe der Zweige: ein Zweig weniger, weniger Strom."
+    solution: Die anderen Geräte behalten Spannung und Strom; nur der Gesamtstrom sinkt.
+  rating:
+    title: Welche Sicherung?
+    why:
+      low: "Die Geräte ziehen zusammen mehr: Sie würde auslösen."
+      high: "Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser."
+      best: "Sie hält, aber eine kleinere tut es auch und schützt die Leitungen besser."
+    hint:
+      1: Welcher Strom fließt durch die Sicherung?
+      2: Der Gesamtstrom aller Zweige.
+      3: "Nimm den kleinsten Nennstrom, der mindestens so groß ist."
+    solution: "Der kleinste Nennstrom, der mindestens so groß ist wie der Gesamtstrom $I = I_1 + I_2 + \\dots$"
+  fuse:
+    title: Die Sicherung
+    question: "Der Stromkreis ist mit {fuse} abgesichert. Hält die Sicherung, wenn alle Geräte laufen?"
+    option:
+      holds: Sie hält.
+      trips: Sie löst aus.
+    why:
+      holds: "Die Geräte ziehen zusammen etwa {about}, mehr als {fuse}."
+      trips: "Die Geräte ziehen zusammen nur etwa {about}, weniger als {fuse}."
+    hint:
+      1: Welcher Strom fließt durch die Sicherung?
+      2: "Sie sitzt in der Zuleitung: der Gesamtstrom aller Zweige."
+      3: "Vergleiche $I = \\frac{P_1 + P_2 + \\dots}{U}$ mit dem Nennstrom der Sicherung."
+    solution: "Der Gesamtstrom ist etwa {about}; die Sicherung mit {fuse} {holds|1:hält|0:löst aus}."
+  break:
+    title: Ein defektes Gerät
+    question: "$R_1$ geht innen kaputt und leitet nicht mehr. Was passiert mit den anderen Geräten?"
+    option:
+      carry-on: Sie laufen weiter wie vorher.
+      all-off: Sie gehen alle aus.
+      more: Sie bekommen seinen Anteil und ziehen mehr Strom.
+    why:
+      all-off: Das wäre in Reihe. Parallel hat jedes Gerät seinen eigenen Weg zur Versorgung.
+      more: "An jedem liegt vorher wie nachher die volle Versorgungsspannung: Sein Strom ändert sich nicht."
+    hint:
+      1: Wie viele Wege gibt es von der Versorgung durch die Geräte?
+      2: "Einen je Gerät, jeder zwischen denselben zwei Leitungen."
+      3: "Eine Lücke in einem Weg lässt die anderen, wie sie waren."
+    solution: Die anderen laufen unverändert weiter; nur der Gesamtstrom sinkt.
+  scenario:
+    kitchen:
+      setting: In einer Küche laufen mehrere Geräte am selben Steckdosenkreis.
+      source: Netz
+      loads: Steckdosen
+      rating: "Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?"
+      devices:
+        kettle:
+          nom: der Wasserkocher
+          acc: den Wasserkocher
+          gender: m
+        toaster:
+          nom: der Toaster
+          acc: den Toaster
+          gender: m
+        coffee-machine:
+          nom: die Kaffeemaschine
+          acc: die Kaffeemaschine
+          gender: f
+        radio:
+          nom: das Radio
+          acc: das Radio
+          gender: n
+        fridge:
+          nom: der Kühlschrank
+          acc: den Kühlschrank
+          gender: m
+        mixer:
+          nom: der Mixer
+          acc: den Mixer
+          gender: m
+    car:
+      setting: Im Auto hängen die Lampen nebeneinander am Bordnetz.
+      source: Bordnetz
+      loads: Beleuchtung
+      rating: "Die Beleuchtung bekommt eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Lampen brennen?"
+      devices:
+        left-headlight:
+          nom: der linke Scheinwerfer
+          acc: den linken Scheinwerfer
+          gender: m
+        right-headlight:
+          nom: der rechte Scheinwerfer
+          acc: den rechten Scheinwerfer
+          gender: m
+        left-tail-light:
+          nom: das linke Rücklicht
+          acc: das linke Rücklicht
+          gender: n
+        right-tail-light:
+          nom: das rechte Rücklicht
+          acc: das rechte Rücklicht
+          gender: n
+        fog-light:
+          nom: der Nebelscheinwerfer
+          acc: den Nebelscheinwerfer
+          gender: m
+        number-plate-light:
+          nom: die Kennzeichenleuchte
+          acc: die Kennzeichenleuchte
+          gender: f
+    house:
+      setting: Die Lampen einer Wohnung hängen an einem Lichtstromkreis.
+      source: Netz
+      loads: Lampen
+      rating: "Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?"
+      devices:
+        ceiling-lamp:
+          nom: die Deckenlampe
+          acc: die Deckenlampe
+          gender: f
+        reading-lamp:
+          nom: die Leselampe
+          acc: die Leselampe
+          gender: f
+        hall-lamp:
+          nom: die Flurlampe
+          acc: die Flurlampe
+          gender: f
+        bathroom-lamp:
+          nom: die Badlampe
+          acc: die Badlampe
+          gender: f
+        led-strip:
+          nom: der LED-Streifen
+          acc: den LED-Streifen
+          gender: m
+    workbench:
+      setting: An einer Werkbank stecken mehrere Werkzeuge in einer Steckdosenleiste.
+      source: Netz
+      loads: Steckdosenleiste
+      rating: "Der Stromkreis bekommt einen eigenen Leitungsschutzschalter. Welcher ist der kleinste, der hält, wenn alle Geräte laufen?"
+      devices:
+        drill:
+          nom: die Bohrmaschine
+          acc: die Bohrmaschine
+          gender: f
+        angle-grinder:
+          nom: der Winkelschleifer
+          acc: den Winkelschleifer
+          gender: m
+        work-lamp:
+          nom: die Arbeitsleuchte
+          acc: die Arbeitsleuchte
+          gender: f
+        vacuum-cleaner:
+          nom: der Staubsauger
+          acc: den Staubsauger
+          gender: m
+        soldering-iron:
+          nom: der Lötkolben
+          acc: den Lötkolben
+          gender: m
+    motorhome:
+      setting: In einem Wohnmobil hängen die Geräte an Bord nebeneinander an der Bordbatterie.
+      source: Bordbatterie
+      loads: Bordnetz
+      rating: "Die Geräte bekommen eine eigene Flachsicherung. Welche ist die kleinste, die hält, wenn alle Geräte laufen?"
+      devices:
+        fridge:
+          nom: der Kühlschrank
+          acc: den Kühlschrank
+          gender: m
+        water-pump:
+          nom: die Wasserpumpe
+          acc: die Wasserpumpe
+          gender: f
+        interior-lights:
+          nom: die Innenbeleuchtung
+          acc: die Innenbeleuchtung
+          gender: f
+        heating-fan:
+          nom: das Heizungsgebläse
+          acc: das Heizungsgebläse
+          gender: n
+        television:
+          nom: der Fernseher
+          acc: den Fernseher
+          gender: m
+        phone-charger:
+          nom: das Handy-Ladegerät
+          acc: das Handy-Ladegerät
+          gender: n
