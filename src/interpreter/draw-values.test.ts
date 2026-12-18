@@ -37,6 +37,13 @@ describe('drawing the values of a sheet', () => {
       }
   });
 
+  it('reads a list as long as the items as the item’s own inside each, but sum() as the list', () => {
+    const values = { ...(OHM.values as object), p: { each: [2, 3, 5], is: 'item' }, share: { each: [2, 3, 5], is: 'p / sum(p)' } };
+    const { values: drawn } = drawValues({ ...OHM, values }, 'ohm', 'lessons/ohm.yaml', 'ui', new Random('x'));
+    const share = drawn.share;
+    expect(share.kind === 'list' && share.items.map((v) => num(v).value)).toEqual([0.2, 0.3, 0.5]);
+  });
+
   it('gives up after so many draws, naming the lesson, variant and scenario', () => {
     const never = { ...OHM, require: ['u < 0'] };
     let error: unknown;

@@ -237,6 +237,26 @@ export function listItems(drawn: Drawn, source: unknown, what: string): Value[] 
 /** `drawn` with the values of one item: `item` (or the name `as` gives) and `index`, from 1. */
 export const withItem = (drawn: Drawn, item: Value, index: number, as = 'item'): Drawn => ({ ...drawn, values: { ...drawn.values, [as]: item, index: number(index, { exact: String(index) }) } });
 
+/**
+ * The values of item `index` of `count` with its own: a list value as long as the list stands for
+ * the item's (`p / u` is $P_k / U$, read as `p_k`); `sum(p)` and `count(p)` still read the list.
+ */
+export function itemScope(drawn: Drawn, index: number, count: number): { drawn: Drawn; own: (expression: string) => string } {
+  const lists = Object.entries(drawn.values).filter(([, v]) => v.kind === 'list' && v.items.length === count && v.items.every((x) => x.kind === 'number'));
+  const values = { ...drawn.values };
+  for (const [list, value] of lists) {
+    if (value.kind !== 'list') continue;
+    const one = value.items[index - 1];
+    values[`${list}_${index}`] = one.kind === 'number' ? { ...one, symbol: one.symbol ?? (value.symbol ?? list).replace(/#/g, String(index)) } : one;
+  }
+  const names = new Set(lists.map(([list]) => list));
+  const own = (expression: string) =>
+    expression.replace(/\b(sum|count)\(\s*[a-z_][a-z0-9_]*\s*\)|(?<![.\w])([a-z_][a-z0-9_]*)(?![\w.(])/g, (whole, fn: string | undefined, name: string | undefined) =>
+      fn || !name || !names.has(name) ? whole : `${name}_${index}`,
+    );
+  return { drawn: { ...drawn, values }, own };
+}
+
 /** `#` in an id, a symbol or a frame written as the item's number. */
 export const numbered = (text: string, index: number) => text.replace(/#/g, String(index));
 
@@ -248,8 +268,10 @@ export function drawValue(spec: unknown, drawn: Drawn, name: string): Value {
   if (isMap(resolved) && (resolved.each !== undefined || repeated)) {
     const { each, repeat, as, ...one } = resolved;
     const source = repeated ? Array.from({ length: (evaluate(chosen(repeat, drawn) as string | number, drawn.values) as NumberValue).value }, (_, k) => k + 1) : each;
-    const items = listItems(drawn, source, name).map((item, k) => {
-      const value = drawValue(one, withItem(drawn, item, k + 1, typeof as === 'string' ? as : 'item'), name);
+    const list = listItems(drawn, source, name);
+    const items = list.map((item, k) => {
+      const scope = itemScope(withItem(drawn, item, k + 1, typeof as === 'string' ? as : 'item'), k + 1, list.length);
+      const value = drawValue(typeof one.is === 'string' ? { ...one, is: scope.own(one.is) } : one, scope.drawn, name);
       return value.kind === 'number' && typeof one.symbol === 'string' ? { ...value, symbol: numbered(one.symbol, k + 1) } : value;
     });
     return { kind: 'list', items, ...(typeof one.unit === 'string' ? { unit: one.unit } : {}), ...(typeof one.symbol === 'string' ? { symbol: one.symbol } : {}) };

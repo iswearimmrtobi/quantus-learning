@@ -517,8 +517,9 @@ circuit:
   the locales under `scenario.<scenario>.<field>.<item>`. `sample` draws from it; `repeat: n`
   makes `n` plain items (B4's equal lamps), each with only its number.
 - **`each: <list>`** makes a value one per item. In it, `item` is the item and `index` its number
-  from 1. Outside, the value is a list; `sum(i)` and `count(i)` read it whole, `devices.p` is the
-  list of the items' `p`.
+  from 1, and a list value as long as the list is the item's own (`is: p / u` is $P_k / U$; `sum(p)`
+  is still the whole list). Outside, the value is a list; `sum(i)` and `count(i)` read it whole,
+  `devices.p` is the list of the items' `p`.
 - **`#`** in an id, a symbol or a frame stands for the item's number: `R#` is `R1`, `R2`, …;
   `P_#` is $P_1$, $P_2$, ….
 - **In the circuit**, `{ each: <list>, part: { … } }` stands for one part per item inside a

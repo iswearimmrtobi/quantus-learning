@@ -10,7 +10,7 @@ import { FIELD_UNITS, framesOf, layOut, normalised, PART_KEYS, partEntries, type
 import { localized, type Locales } from './locales';
 import { scopeOf } from './scope';
 import { textFor, textOf } from './texts';
-import { listItems, numbered, valueAt, withItem } from './draw-values';
+import { itemScope, listItems, numbered, valueAt, withItem } from './draw-values';
 import { fieldOf, number, type NumberValue, type Value } from './values';
 
 /**
@@ -50,8 +50,12 @@ export function expanded(written: Data, drawn: Drawn): Data {
           : Array.from({ length: Number((evaluate(chosen(entry.repeat, drawn) as string | number, drawn.values) as NumberValue).value) }, (_, k) => ({ kind: 'record', id: String(k + 1), fields: { index: number(k + 1) } }) as Value);
       return items.flatMap((item, k) => {
         const part = entry.part as Data;
-        const own = withItem(drawn, item, k + 1, typeof entry.as === 'string' ? entry.as : 'item');
-        const written: Expanded = Object.fromEntries(Object.entries(part).map(([key, value]) => [key, typeof value === 'string' && ['id', 'frame', 'label'].includes(key) ? numbered(value, k + 1) : value]));
+        // The item's values: a list as long as the items stands for the item's own (`ratedP: p`).
+        const scope = itemScope(withItem(drawn, item, k + 1, typeof entry.as === 'string' ? entry.as : 'item'), k + 1, items.length);
+        const own = scope.drawn;
+        const written: Expanded = Object.fromEntries(
+          Object.entries(part).map(([key, value]) => [key, typeof value !== 'string' ? value : ['id', 'frame', 'label'].includes(key) ? numbered(value, k + 1) : ['kind', 'card'].includes(key) ? value : scope.own(value)]),
+        );
         written[ITEM] = own;
         if (typeof part.id === 'string') templates.set(part.id, [...(templates.get(part.id) ?? []), written.id as string]);
         // A label naming the item (`label: item`) is its name in the locales.

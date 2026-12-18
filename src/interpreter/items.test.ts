@@ -27,13 +27,15 @@ const LESSON: Data = {
   values: {
     u: { is: 230, unit: 'V', symbol: 'U' },
     p: { each: 'scenario.devices', is: 'item.p', unit: 'W', symbol: 'P_#' },
-    i: { each: 'scenario.devices', is: 'item.p / u', unit: 'A', symbol: 'I_#' },
+    // In an each, a list as long as the items is the item's own: `p` is P_k; `sum(p)` the list's.
+    i: { each: 'scenario.devices', is: 'p / u', unit: 'A', symbol: 'I_#' },
+    share: { each: 'scenario.devices', is: 'p / sum(p)' },
     total: { is: 'sum(i)', unit: 'A', symbol: 'I' },
   },
   circuit: {
     loop: [
       { id: 'U', kind: 'voltageSource', u: 'u', frame: 'socket', label: 'scenario.source' },
-      { parallel: { each: 'scenario.devices', part: { id: 'R#', kind: 'resistor', r: 'u^2 / item.p', frame: 'device#', label: 'item', open: true } } },
+      { parallel: { each: 'scenario.devices', part: { id: 'R#', kind: 'resistor', r: 'u^2 / p', frame: 'device#', label: 'item', open: true } } },
     ],
   },
   parts: [
@@ -70,6 +72,7 @@ describe('item lists', () => {
   it('make a value, a part, a line and a station per item', () => {
     const sheet = makeSheet(KITCHEN, 'x', 'powers');
     expect(sheet.figure?.circuit.filter((e) => e.kind === 'resistor').map((e) => e.id)).toEqual(['R1', 'R2', 'R3']);
+    expect(sheet.figure?.circuit.find((e) => e.id === 'R2')?.r).toMatch(/^\\frac\{52900\}\{800\}|66\.125|529\}\{8\}/);
     expect(sheet.figure?.frames.map((f) => [f.id, f.label.en])).toEqual([['socket', 'Socket'], ['device1', 'Kettle'], ['device2', 'Toaster'], ['device3', 'Radio']]);
     const [given, asked] = sheet.parts[0].stations;
     expect(given.check.type === 'assign' && given.check.items.map((i) => i.answers)).toEqual([['u'], ['p_1'], ['p_2'], ['p_3']]);
