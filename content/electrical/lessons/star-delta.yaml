@@ -1,0 +1,236 @@
+# B23 Star–delta: the bridge of five resistors, four in its arms and a fifth across its middle,
+# not balanced. No two of its resistors are in series or in parallel, so the reduction of B7 gets
+# stuck; turning one of its two deltas (R1, R2, R5 at the top or R3, R4, R5 at the bottom) into a
+# star opens it up. The learner works out the star's three resistors, reduces the network to the
+# resistance the supply sees, and goes back for the current through R5. The task gives the
+# supply's voltage, or the current a lab supply holds constant. Texts under star-delta.*.
+id: star-delta
+family: B23
+cards: [star-delta, equivalent, series, parallel, ohm, quantities]
+
+variants:                      # "Gegeben"
+  voltage: {}                  # the supply voltage
+  current: {}                  # a lab supply holding the current constant
+
+scenarios:                     # low, high: the supply voltages a constant current may come to (half the lowest, 1.5 the highest)
+  meter-bridge: { arms: E12(100..1000),   middle: [100, 150, 220, 330, 470], voltage: 3..12,  current: 0.005..0.03 step 0.001,    low: 1.5, high: 18 }
+  seat-heating: { arms: E12(1..10),       middle: [1, 1.5, 2.2, 3.3],        voltage: 12..14, current: 2..6 step 0.5,          low: 6,   high: 21 }
+  test-load:    { arms: E12(10..100),     middle: [10, 15, 22, 33, 47],      voltage: 5..24,  current: 0.1..0.5 step 0.05,     low: 2.5, high: 36 }
+  lab-kit:      { arms: E12(1000..10000), middle: [1000, 2200, 3300, 4700],  voltage: 5..15,  current: 0.0005..0.003 step 0.0001, low: 2.5, high: 22.5 }
+
+values:
+  r1:   { draw: scenario.arms, unit: Ω, symbol: R_1 }
+  r2:   { draw: scenario.arms, unit: Ω, symbol: R_2 }
+  r3:   { draw: scenario.arms, unit: Ω, symbol: R_3 }
+  r4:   { draw: scenario.arms, unit: Ω, symbol: R_4 }
+  r5:   { draw: scenario.middle, unit: Ω, symbol: R_5 }
+  # The delta turned into a star: R1, R2, R5 at the top, or R3, R4, R5 at the bottom; its left and
+  # right members, and the arms it leaves as they are, left and right.
+  side: { pick: [top, bottom] }
+  da:
+    by: side
+    top:    { is: r1, unit: Ω, symbol: R_1 }
+    bottom: { is: r3, unit: Ω, symbol: R_3 }
+  db:
+    by: side
+    top:    { is: r2, unit: Ω, symbol: R_2 }
+    bottom: { is: r4, unit: Ω, symbol: R_4 }
+  ka:
+    by: side
+    top:    { is: r3, unit: Ω, symbol: R_3 }
+    bottom: { is: r1, unit: Ω, symbol: R_1 }
+  kb:
+    by: side
+    top:    { is: r4, unit: Ω, symbol: R_4 }
+    bottom: { is: r2, unit: Ω, symbol: R_2 }
+  # The star: at the outer corner (the supply's terminal), at the left and the right midpoint.
+  ry1:  { is: da * db / (da + db + r5), unit: Ω, symbol: 'R_{\mathrm{Y}1}' }
+  ry2:  { is: da * r5 / (da + db + r5), unit: Ω, symbol: 'R_{\mathrm{Y}2}' }
+  ry3:  { is: db * r5 / (da + db + r5), unit: Ω, symbol: 'R_{\mathrm{Y}3}' }
+  r_a:  { is: ry2 + ka, unit: Ω, symbol: R_a }
+  r_b:  { is: ry3 + kb, unit: Ω, symbol: R_b }
+  r_p:  { is: r_a * r_b / (r_a + r_b), unit: Ω, symbol: 'R_{\mathrm{p}}' }
+  r_ges: { is: ry1 + r_p, unit: Ω, symbol: 'R_{\mathrm{ges}}' }
+  # The supply: its voltage given, or the current a lab supply holds.
+  u_d:  { draw: scenario.voltage, unit: V }
+  i_d:  { draw: scenario.current, unit: A }
+  u:
+    by: variant
+    voltage: { is: u_d, unit: V, symbol: U }
+    current: { is: r_ges * i_d, unit: V, symbol: U }
+  i:
+    by: variant
+    voltage: { is: u / r_ges, unit: A, symbol: I }
+    current: { is: i_d, unit: A, symbol: I }
+  # Back in the real network: across the two paths, through the kept arms, across R5.
+  u_p:  { is: u - i * ry1, unit: V, symbol: 'U_{\mathrm{p}}' }
+  i_a:
+    by: side
+    top:    { is: u_p / r_a, unit: A, symbol: I_3 }
+    bottom: { is: u_p / r_a, unit: A, symbol: I_1 }
+  i_b:
+    by: side
+    top:    { is: u_p / r_b, unit: A, symbol: I_4 }
+    bottom: { is: u_p / r_b, unit: A, symbol: I_2 }
+  u_a:
+    by: side
+    top:    { is: ka * i_a, unit: V, symbol: U_3 }
+    bottom: { is: ka * i_a, unit: V, symbol: U_1 }
+  u_b:
+    by: side
+    top:    { is: kb * i_b, unit: V, symbol: U_4 }
+    bottom: { is: kb * i_b, unit: V, symbol: U_2 }
+  i5:   { is: abs(u_a - u_b) / r5, unit: A, symbol: I_5 }
+  # The arms' ratios, as a wrong option writes them; without R5; the R4 that balances the bridge.
+  left_ratio:  { is: r1 / r3, digits: 2 }
+  right_ratio: { is: r2 / r4, digits: 2 }
+  r13:  { is: r1 + r3, unit: Ω, symbol: 'R_{13}' }
+  r24:  { is: r2 + r4, unit: Ω, symbol: 'R_{24}' }
+  r_new: { is: r13 * r24 / (r13 + r24), unit: Ω, symbol: "R_{\\mathrm{ges}}'" }
+  r4_new: { is: r2 * r3 / r1, unit: Ω, symbol: "R_4'" }
+
+require:                       # far enough from balance that a current flows through R5 worth asking for; with the current given, a supply voltage of the scenario's size
+  current: [r1 * r4 / (r2 * r3) > 1.4 or r1 * r4 / (r2 * r3) < 1 / 1.4, u >= scenario.low, u <= scenario.high]
+  else: [r1 * r4 / (r2 * r3) > 1.4 or r1 * r4 / (r2 * r3) < 1 / 1.4]
+
+circuit:                       # by what is given: the supply's voltage, or a lab supply's current
+  by: variant
+  voltage:
+    bridge:
+      source: { id: U, kind: voltageSource, u: u }
+      arms:                    # top left, bottom left, top right, bottom right
+        - { id: R1, kind: resistor, r: r1 }
+        - { id: R3, kind: resistor, r: r3 }
+        - { id: R2, kind: resistor, r: r2 }
+        - { id: R4, kind: resistor, r: r4 }
+      middle: { id: R5, kind: resistor, r: r5 }
+  current:
+    bridge:
+      source: { id: U, kind: currentSource, i: i }
+      arms:
+        - { id: R1, kind: resistor, r: r1 }
+        - { id: R3, kind: resistor, r: r3 }
+        - { id: R2, kind: resistor, r: r2 }
+        - { id: R4, kind: resistor, r: r4 }
+      middle: { id: R5, kind: resistor, r: r5 }
+
+figure: { caption: figure.caption }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: { voltage: [r1, r2, r3, r4, r5, u], current: [r1, r2, r3, r4, r5, i] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { voltage: [r_ges, i, i5], current: [r_ges, u, i5] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - choice:
+          id: why
+          options:
+            - { id: none, right: true }
+            - { id: leave-out }
+            - { id: series }
+            - { id: parallel }
+          hints: [why.hint.1, { text: why.hint.2, card: equivalent }, { text: why.hint.3, card: star-delta }]
+      - value:
+          id: star-1
+          of: ry1
+          formula: da * db / (da + db + r5)
+          after: [why]
+          hints: [star.hint.1, { text: star.hint.2, card: star-delta }, formula]
+      - value:
+          id: star-2
+          of: ry2
+          formula: da * r5 / (da + db + r5)
+          after: [why]
+          hints: [star.hint.1, { text: star.hint.2, card: star-delta }, formula]
+      - value:
+          id: star-3
+          of: ry3
+          formula: db * r5 / (da + db + r5)
+          after: [why]
+          hints: [star.hint.1, { text: star.hint.2, card: star-delta }, formula]
+      - reduce:
+          id: reduce
+          source: U
+          after: [star-1, star-2, star-3]
+          hints: [reduce.hint.1, { text: reduce.hint.2, card: star-delta }, { text: reduce.hint.3, card: equivalent }]
+      - value:
+          id: equivalent
+          of: r_ges
+          between: U
+          formula: ry1 + r_p
+          after: [reduce]
+          working: [star-1, star-2, star-3, { of: r_a, formula: ry2 + ka }, { of: r_b, formula: ry3 + kb }, { of: r_p, formula: r_a * r_b / (r_a + r_b) }]
+          hints: [equivalent.hint.1, { text: equivalent.hint.2, card: equivalent }, equivalent.hint.3]
+
+  - title: part.b
+    task: task.b.{variant}
+    stations:
+      - value:
+          id: supply
+          when: variant == voltage
+          of: i
+          part: U
+          formula: u / r_ges
+          after: [equivalent]
+          working: [equivalent]
+          hints: [supply.hint.1, { text: supply.hint.2, card: ohm }, formula]
+      - value:
+          id: supply
+          when: variant == current
+          of: u
+          part: U
+          formula: r_ges * i
+          after: [equivalent]
+          working: [equivalent]
+          hints: [supply.hint.1, { text: supply.hint.2, card: ohm }, formula]
+      - value:
+          id: kept
+          when: side == top
+          of: i_a
+          part: R3
+          formula: u_p / r_a
+          after: [supply]
+          working: [supply, { of: u_p, formula: u - i * ry1 }]
+          hints: [kept.hint.1, { text: kept.hint.2, card: parallel }, kept.hint.3]
+      - value:
+          id: kept
+          when: side == bottom
+          of: i_a
+          part: R1
+          formula: u_p / r_a
+          after: [supply]
+          working: [supply, { of: u_p, formula: u - i * ry1 }]
+          hints: [kept.hint.1, { text: kept.hint.2, card: parallel }, kept.hint.3]
+      - value:
+          id: bridge
+          of: i5
+          part: R5
+          formula: abs(u_a - u_b) / r5
+          after: [kept]
+          working: [kept, { of: i_b, formula: u_p / r_b }, { of: u_a, formula: ka * i_a }, { of: u_b, formula: kb * i_b }]
+          hints: [bridge.hint.1, { text: bridge.hint.2, card: ohm }, bridge.hint.3]
+      - own:
+          after: [supply]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+further:
+  - value:
+      id: broken
+      of: r_new
+      between: U
+      change: { R5: remove }
+      formula: r13 * r24 / (r13 + r24)
+      after: [equivalent]
+      working: [{ of: r13, formula: r1 + r3 }, { of: r24, formula: r2 + r4 }]
+      hints: [broken.hint.1, { text: broken.hint.2, card: equivalent }, formula]
+  - value:
+      id: balance
+      of: r4_new
+      formula: r2 * r3 / r1
+      after: [bridge]
+      hints: [balance.hint.1, balance.hint.2, balance.hint.3]

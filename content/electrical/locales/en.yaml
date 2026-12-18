@@ -1849,3 +1849,111 @@ kirchhoff-rules:
       label2: Leisure battery
       load: the fridge
       label3: Fridge
+
+star-delta:
+  title: Star–delta
+  summary: "A bridge with a resistor across: turn a delta into a star and reduce it."
+  variants:
+    voltage: The supply voltage
+    current: A constant current
+  text:
+    voltage: "{setting} The resistors: {r1|equation}, {r2|equation}, {r3|equation}, {r4|equation}, {r5|equation}. The supply gives {u|equation}."
+    current: "{setting} The resistors: {r1|equation}, {r2|equation}, {r3|equation}, {r4|equation}, {r5|equation}. A lab supply holds the current at {i|equation}."
+  figure:
+    caption: "Four arms and $R_5$ across the middle: three resistors meet at every midpoint."
+  part:
+    a: Equivalent resistance
+    b: Currents
+  task:
+    a: "Convert the delta of {da|symbol}, {db|symbol}, $R_5$ into a star and give the equivalent resistance of the network."
+    b:
+      voltage: "Calculate the total current, the current through {ka|symbol} and the current through $R_5$."
+      current: "Calculate the supply voltage, the current through {ka|symbol} and the current through $R_5$."
+  why:
+    title: Why series and parallel get stuck
+    question: Why can this network not be reduced by series and parallel steps alone?
+    option:
+      none: "No two resistors carry the same current, and no two hang between the same two nodes."
+      leave-out: "$R_5$ carries no current and can simply be left out."
+      series: "$R_1$ and $R_3$ are in series, but too many to merge."
+      parallel: "$R_1$ and $R_2$ are in parallel, as both start at the plus terminal."
+    why:
+      leave-out: "Only a balanced bridge leaves $R_5$ without current, with $\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$. Here $\\frac{R_1}{R_3} \\approx \\val{left_ratio}$ but $\\frac{R_2}{R_4} \\approx \\val{right_ratio}$."
+      series: "They are not in series: at the left midpoint between them $R_5$ branches off, so their currents differ."
+      parallel: "Parallel needs both ends shared. Their other ends are the two midpoints, two different nodes."
+    hint:
+      1: "Try it: which two resistors would you merge first?"
+      2: In series means nothing branches off between them; in parallel means both ends are the same two nodes.
+      3: "Look at each midpoint: three resistors meet there."
+    solution: Every node joins three branches; the network needs a star–delta conversion.
+  star-1:
+    title: "Star resistor $R_{\\mathrm{Y}1}$"
+    question: "The delta {da|symbol}, {db|symbol}, $R_5$ becomes a star. What is its resistor $R_{\\mathrm{Y}1}$ at {side|top:the plus terminal at the top|else:the minus terminal at the bottom}, where {da|symbol} and {db|symbol} meet?"
+  star-2:
+    title: "Star resistor $R_{\\mathrm{Y}2}$"
+    question: "The delta {da|symbol}, {db|symbol}, $R_5$ becomes a star. What is its resistor $R_{\\mathrm{Y}2}$ at the left midpoint, where {da|symbol} and $R_5$ meet?"
+  star-3:
+    title: "Star resistor $R_{\\mathrm{Y}3}$"
+    question: "The delta {da|symbol}, {db|symbol}, $R_5$ becomes a star. What is its resistor $R_{\\mathrm{Y}3}$ at the right midpoint, where {db|symbol} and $R_5$ meet?"
+  star:
+    hint:
+      1: Which two resistors of the delta touch this corner?
+      2: "A star resistor is the product of the two delta resistors at its corner, over the sum of all three."
+  reduce:
+    title: Reduce step by step
+    question: "Turn the delta of {da|symbol}, {db|symbol}, $R_5$ into a star, then merge in series and in parallel until one resistance is left between the supply’s terminals."
+    hint:
+      1: "After the conversion, which resistors does the current from the supply pass one after the other?"
+      2: "The star resistor at the {side|top:plus|else:minus} terminal carries the whole current; {side|top:below|else:above} it the network splits into a left and a right path."
+      3: "Merge each path in series ({ka|symbol} with its star resistor, {kb|symbol} with its), the two paths in parallel, then that in series with the outer star resistor."
+    solution: "Reduced, the network is:"
+  equivalent:
+    title: Equivalent resistance
+    question: What resistance does the supply see?
+    hint:
+      1: "Go through your steps again, now with the star resistors’ values."
+      2: In series the resistances add up; in parallel their reciprocals do.
+      3: "$R_{\\mathrm{ges}} = R_{\\mathrm{Y}1} + \\frac{(R_{\\mathrm{Y}2} + \\sym{ka})(R_{\\mathrm{Y}3} + \\sym{kb})}{R_{\\mathrm{Y}2} + \\sym{ka} + R_{\\mathrm{Y}3} + \\sym{kb}}$"
+    solution: "Step by step:"
+  supply:
+    title: "{variant|voltage:Total current|else:Voltage across the supply}"
+    question: "{variant|voltage:What current does the supply deliver?|else:What voltage must the lab supply be set to, to drive that current?}"
+    hint:
+      1: For the supply the network is one resistance.
+      2: "Ohm's law for the whole network."
+  kept:
+    title: "Current through {ka|symbol}"
+    question: "What current flows through {ka|symbol}? It is not part of the delta, so it carries the same current in the star network as in the real one."
+    hint:
+      1: "In the star network, which path does it sit in, and what voltage lies across that path?"
+      2: "The two paths are in parallel: across them lies the supply’s voltage less what drops across the outer star resistor."
+      3: "$U_{\\mathrm{p}} = U - I \\cdot R_{\\mathrm{Y}1}$, $\\quad \\sym{i_a} = \\frac{U_{\\mathrm{p}}}{R_{\\mathrm{Y}2} + \\sym{ka}}$"
+  bridge:
+    title: Current through $R_5$
+    question: What current flows through $R_5$ across the middle?
+    hint:
+      1: "$R_5$ was turned into the star: back in the real network, what voltage lies across it?"
+      2: "It joins the two midpoints. {ka|symbol} and {kb|symbol} each run from one of them to the same terminal, so the voltage across $R_5$ is the difference of their voltages."
+      3: "$\\sym{u_a} = \\sym{ka} \\sym{i_a}$, $\\; \\sym{u_b} = \\sym{kb} \\sym{i_b}$, $\\quad I_5 = \\frac{|\\sym{u_a} - \\sym{u_b}|}{R_5}$"
+  broken:
+    title: "$R_5$ breaks"
+    question: "$R_5$ breaks and no longer conducts. What resistance does the supply see now?"
+    hint:
+      1: "Without $R_5$, is a star–delta conversion still needed?"
+      2: "No: the left and right arms are each a series pair, and the two are in parallel."
+  balance:
+    title: No current through $R_5$
+    question: To which value would $R_4$ have to be changed for no current to flow through $R_5$?
+    hint:
+      1: When does no current flow between the two midpoints?
+      2: "When both midpoints are at the same potential: the bridge is balanced, both arms divide alike."
+      3: "$\\frac{R_1}{R_3} = \\frac{R_2}{R_4} \\;\\Rightarrow\\; R_4 = \\frac{R_2 R_3}{R_1}$"
+  scenario:
+    meter-bridge:
+      setting: "A bridge of four resistors is read by a moving-coil meter between its two midpoints. The meter is not ideal: it has an internal resistance $R_5$, so a current flows through it."
+    seat-heating:
+      setting: "In the heating mat of a car seat, four heating wires form two paths from plus to minus. A fifth wire $R_5$ joins the two paths in their middle, so the mat still heats if one wire breaks."
+    test-load:
+      setting: "To test a power supply, five load resistors are screwed onto a board as a bridge: four in the arms, the fifth, $R_5$, across the middle."
+    lab-kit:
+      setting: "In the lab, five resistors from the kit are plugged into a bridge, the fifth, $R_5$, across the middle, to compare the star–delta conversion with a measurement."

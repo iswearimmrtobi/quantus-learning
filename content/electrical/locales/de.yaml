@@ -2118,3 +2118,111 @@ kirchhoff-rules:
         acc: den Kühlschrank
         gender: m
       label3: Kühlschrank
+
+star-delta:
+  title: Stern-Dreieck
+  summary: "Eine Brücke mit Querwiderstand: ein Dreieck in einen Stern wandeln und zusammenfassen."
+  variants:
+    voltage: Die Versorgungsspannung
+    current: Ein konstanter Strom
+  text:
+    voltage: "{setting} Die Widerstände: {r1|equation}, {r2|equation}, {r3|equation}, {r4|equation}, {r5|equation}. Die Versorgung liefert {u|equation}."
+    current: "{setting} Die Widerstände: {r1|equation}, {r2|equation}, {r3|equation}, {r4|equation}, {r5|equation}. Ein Labornetzteil hält den Strom konstant auf {i|equation}."
+  figure:
+    caption: "Vier Zweige und $R_5$ quer in der Mitte: An jedem Mittelpunkt treffen sich drei Widerstände."
+  part:
+    a: Ersatzwiderstand
+    b: Ströme
+  task:
+    a: "Wandeln Sie das Dreieck aus {da|symbol}, {db|symbol}, $R_5$ in einen Stern um, und geben Sie den Ersatzwiderstand des Netzwerks an."
+    b:
+      voltage: "Berechnen Sie den Gesamtstrom, den Strom durch {ka|symbol} und den Strom durch $R_5$."
+      current: "Berechnen Sie die Versorgungsspannung, den Strom durch {ka|symbol} und den Strom durch $R_5$."
+  why:
+    title: Warum Reihe und parallel nicht weiterkommen
+    question: Warum lässt sich dieses Netzwerk nicht allein mit Reihen- und Parallelschritten zusammenfassen?
+    option:
+      none: "Keine zwei Widerstände führen denselben Strom, und keine zwei hängen zwischen denselben zwei Knoten."
+      leave-out: "$R_5$ führt keinen Strom und kann einfach weggelassen werden."
+      series: "$R_1$ und $R_3$ liegen in Reihe, aber es sind zu viele zum Zusammenfassen."
+      parallel: "$R_1$ und $R_2$ liegen parallel, weil beide an der Plusklemme beginnen."
+    why:
+      leave-out: "Nur eine abgeglichene Brücke lässt $R_5$ stromlos, mit $\\frac{R_1}{R_3} = \\frac{R_2}{R_4}$. Hier ist $\\frac{R_1}{R_3} \\approx \\val{left_ratio}$, aber $\\frac{R_2}{R_4} \\approx \\val{right_ratio}$."
+      series: "Sie liegen nicht in Reihe: Am linken Mittelpunkt zwischen ihnen zweigt $R_5$ ab, ihre Ströme sind verschieden."
+      parallel: "Parallel heißt: beide Enden gemeinsam. Ihre anderen Enden sind die beiden Mittelpunkte, zwei verschiedene Knoten."
+    hint:
+      1: "Probier es: Welche zwei Widerstände würdest du zuerst zusammenfassen?"
+      2: "In Reihe heißt: Dazwischen zweigt nichts ab; parallel heißt: Beide Enden sind dieselben zwei Knoten."
+      3: "Sieh dir jeden Mittelpunkt an: Dort treffen sich drei Widerstände."
+    solution: Jeder Knoten verbindet drei Zweige; das Netzwerk braucht eine Stern-Dreieck-Umwandlung.
+  star-1:
+    title: "Sternwiderstand $R_{\\mathrm{Y}1}$"
+    question: "Das Dreieck aus {da|symbol}, {db|symbol}, $R_5$ wird zum Stern. Wie groß ist sein Widerstand $R_{\\mathrm{Y}1}$ an {side|top:der Plusklemme oben|else:der Minusklemme unten}, wo sich {da|symbol} und {db|symbol} treffen?"
+  star-2:
+    title: "Sternwiderstand $R_{\\mathrm{Y}2}$"
+    question: "Das Dreieck aus {da|symbol}, {db|symbol}, $R_5$ wird zum Stern. Wie groß ist sein Widerstand $R_{\\mathrm{Y}2}$ an dem linken Mittelpunkt, wo sich {da|symbol} und $R_5$ treffen?"
+  star-3:
+    title: "Sternwiderstand $R_{\\mathrm{Y}3}$"
+    question: "Das Dreieck aus {da|symbol}, {db|symbol}, $R_5$ wird zum Stern. Wie groß ist sein Widerstand $R_{\\mathrm{Y}3}$ an dem rechten Mittelpunkt, wo sich {db|symbol} und $R_5$ treffen?"
+  star:
+    hint:
+      1: Welche zwei Widerstände des Dreiecks berühren diese Ecke?
+      2: "Ein Sternwiderstand ist das Produkt der beiden Dreieckswiderstände an seiner Ecke, geteilt durch die Summe aller drei."
+  reduce:
+    title: Schrittweise zusammenfassen
+    question: "Wandle das Dreieck aus {da|symbol}, {db|symbol}, $R_5$ in einen Stern um, und fasse dann in Reihe und parallel zusammen, bis zwischen den Klemmen der Versorgung ein Widerstand übrig ist."
+    hint:
+      1: Durch welche Widerstände fließt der Strom der Versorgung nach der Umwandlung nacheinander?
+      2: "Der Sternwiderstand an der {side|top:Plusklemme|else:Minusklemme} führt den ganzen Strom; {side|top:unter|else:über} ihm teilt sich das Netzwerk in einen linken und einen rechten Weg."
+      3: "Fasse jeden Weg in Reihe zusammen ({ka|symbol} mit seinem Sternwiderstand, {kb|symbol} mit seinem), die beiden Wege parallel, dann das in Reihe mit dem äußeren Sternwiderstand."
+    solution: "Zusammengefasst ist das Netzwerk:"
+  equivalent:
+    title: Ersatzwiderstand
+    question: Welchen Widerstand sieht die Versorgung?
+    hint:
+      1: "Geh deine Schritte noch einmal durch, jetzt mit den Werten der Sternwiderstände."
+      2: "In Reihe addieren sich die Widerstände, parallel ihre Kehrwerte."
+      3: "$R_{\\mathrm{ges}} = R_{\\mathrm{Y}1} + \\frac{(R_{\\mathrm{Y}2} + \\sym{ka})(R_{\\mathrm{Y}3} + \\sym{kb})}{R_{\\mathrm{Y}2} + \\sym{ka} + R_{\\mathrm{Y}3} + \\sym{kb}}$"
+    solution: "Schritt für Schritt:"
+  supply:
+    title: "{variant|voltage:Gesamtstrom|else:Spannung an der Versorgung}"
+    question: "{variant|voltage:Welchen Strom liefert die Versorgung?|else:Welche Spannung stellt das Labornetzteil ein, um diesen Strom zu treiben?}"
+    hint:
+      1: Für die Versorgung ist das Netzwerk ein einziger Widerstand.
+      2: Das ohmsche Gesetz für das ganze Netzwerk.
+  kept:
+    title: "Strom durch {ka|symbol}"
+    question: "Welcher Strom fließt durch {ka|symbol}? Er gehört nicht zum Dreieck, führt also im Sternnetzwerk denselben Strom wie im echten."
+    hint:
+      1: "In welchem Weg sitzt er im Sternnetzwerk, und welche Spannung liegt an diesem Weg?"
+      2: "Die beiden Wege liegen parallel: An ihnen liegt die Spannung der Versorgung, abzüglich dessen, was am äußeren Sternwiderstand abfällt."
+      3: "$U_{\\mathrm{p}} = U - I \\cdot R_{\\mathrm{Y}1}$, $\\quad \\sym{i_a} = \\frac{U_{\\mathrm{p}}}{R_{\\mathrm{Y}2} + \\sym{ka}}$"
+  bridge:
+    title: Strom durch $R_5$
+    question: Welcher Strom fließt durch $R_5$ in der Mitte?
+    hint:
+      1: "$R_5$ steckt im Stern: Welche Spannung liegt im echten Netzwerk an ihm?"
+      2: "Er verbindet die beiden Mittelpunkte. {ka|symbol} und {kb|symbol} führen je von einem davon zur selben Klemme, also ist die Spannung an $R_5$ der Unterschied ihrer Spannungen."
+      3: "$\\sym{u_a} = \\sym{ka} \\sym{i_a}$, $\\; \\sym{u_b} = \\sym{kb} \\sym{i_b}$, $\\quad I_5 = \\frac{|\\sym{u_a} - \\sym{u_b}|}{R_5}$"
+  broken:
+    title: "$R_5$ geht kaputt"
+    question: "$R_5$ geht kaputt und leitet nicht mehr. Welchen Widerstand sieht die Versorgung jetzt?"
+    hint:
+      1: Braucht es ohne $R_5$ noch eine Stern-Dreieck-Umwandlung?
+      2: "Nein: Linker und rechter Zweig sind je eine Reihenschaltung, und beide liegen parallel."
+  balance:
+    title: Kein Strom durch $R_5$
+    question: "Auf welchen Wert müsste man $R_4$ ändern, damit durch $R_5$ kein Strom fließt?"
+    hint:
+      1: Wann fließt zwischen den beiden Mittelpunkten kein Strom?
+      2: "Wenn beide Mittelpunkte auf gleichem Potenzial liegen: Die Brücke ist abgeglichen, beide Zweige teilen gleich."
+      3: "$\\frac{R_1}{R_3} = \\frac{R_2}{R_4} \\;\\Rightarrow\\; R_4 = \\frac{R_2 R_3}{R_1}$"
+  scenario:
+    meter-bridge:
+      setting: "Eine Brücke aus vier Widerständen wird mit einem Drehspulmessgerät zwischen ihren beiden Mittelpunkten abgelesen. Das Messgerät ist nicht ideal: Es hat einen Innenwiderstand $R_5$, also fließt Strom hindurch."
+    seat-heating:
+      setting: "In der Heizmatte eines Autositzes bilden vier Heizdrähte zwei Wege von Plus nach Minus. Ein fünfter Draht $R_5$ verbindet die beiden Wege in ihrer Mitte, damit die Matte noch heizt, wenn ein Draht reißt."
+    test-load:
+      setting: "Um ein Netzteil zu prüfen, werden fünf Lastwiderstände als Brücke auf eine Platte geschraubt: vier in den Zweigen, der fünfte, $R_5$, quer in der Mitte."
+    lab-kit:
+      setting: "Im Labor werden fünf Widerstände aus dem Sortiment zu einer Brücke gesteckt, der fünfte, $R_5$, quer in der Mitte, um die Stern-Dreieck-Umwandlung mit einer Messung zu vergleichen."

@@ -239,7 +239,7 @@ release.
   - [x] B6 real source
   - [x] B7 mixed
   - [x] B10 Kirchhoff
-  - [ ] B23 star–delta
+  - [x] B23 star–delta
   - [ ] B12 Thévenin
   - [ ] The Einführung T3–T5: marking, working, drawing
   - [ ] The Wohnmobil
