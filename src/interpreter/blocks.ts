@@ -18,7 +18,7 @@ import { symKey } from './formula';
 import { engineTex, plainString, unitTex, valueTex } from './format';
 import { FIELD_UNITS } from './layout';
 import { localized } from './locales';
-import { formulaParts, KINDS, LETTER, SI, type KindBuilder, type StationContext } from './stations';
+import { changesOf, formulaParts, KINDS, LETTER, SI, type KindBuilder, type StationContext } from './stations';
 import { hasKey, perLanguage, textFor } from './texts';
 import type { NumberValue } from './values';
 
@@ -324,6 +324,8 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     const load = new Set([...pa.frame, ...pb.frame]);
     // Every part and wire but the load's: the engine solves just these between A and B.
     const network = ctx.elements.filter((e) => !load.has(e.id)).map((e) => e.id);
+    // The circuit changed so first: B12's share of one supply, the other bridged.
+    const changes = changesOf(chosen(fields.change, ctx.drawn, true), ctx.drawn);
     // `of` a value and its `formula`: the working, the solution and the hint `formula` from it, as a value station's.
     const of = typeof fields.of === 'string' ? fields.of : undefined;
     const formula = typeof fields.formula === 'string' ? fields.formula : undefined;
@@ -336,7 +338,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     if (!result) throw new Error(`equivalent-source: no ${quantity} between ${a} and ${b}`);
     return {
       kind: 'A10',
-      check: { type: 'value', source: quantity, at: [pa.at, pb.at], network },
+      check: { type: 'value', source: quantity, at: [pa.at, pb.at], network, ...(changes.length ? { changes } : {}) },
       title,
       placeholder: PLACEHOLDER[quantity],
       ...(of && formula ? formulaParts(of, formula, ctx) : { working: [{ quantity: key, formula: result, names: { [key]: symbol } }] }),

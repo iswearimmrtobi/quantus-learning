@@ -3961,6 +3961,53 @@
                       "minProperties": 1
                     }
                   ]
+                },
+                "change": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "minProperties": 1,
+                      "patternProperties": {
+                        "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "^[A-Za-z][A-Za-z0-9_#]*$": {
+                          "enum": [
+                            "remove",
+                            "bridge"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "required": [
+                        "by"
+                      ],
+                      "additionalProperties": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "patternProperties": {
+                          "^[A-Za-z][A-Za-z0-9_#]*\\.[A-Za-z]+$": {
+                            "$ref": "common.schema.json#/$defs/expression"
+                          },
+                          "^[A-Za-z][A-Za-z0-9_#]*$": {
+                            "enum": [
+                              "remove",
+                              "bridge"
+                            ]
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    }
+                  ]
                 }
               },
               "unevaluatedProperties": false,
