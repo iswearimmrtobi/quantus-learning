@@ -1307,3 +1307,150 @@ fuses:
         washer-1800:
           nom: die Waschmaschine
           gender: f
+
+divider:
+  title: Spannungs- und Stromteiler
+  summary: Spannung oder Strom im Verhältnis der Widerstände teilen.
+  variants:
+    resistances: Versorgungsspannung und Widerstände
+    output: Ausgangsspannung und oberer Widerstand
+  text:
+    resistances: "{setting} Versorgung: {u|equation}; {r1|equation}, {r2|equation}{load}."
+    output: "{setting} Versorgung: {u|equation}; {r1|equation}{load}; am Ausgang sollen {u2|equation} liegen."
+  supply:
+    title: Eine höhere Versorgung
+    question: "Die Versorgung wird auf {u_high} erhöht. Welche Spannung liegt jetzt an $R_2$?"
+    hint:
+      1: Ändert sich das Verhältnis des Teilers?
+      2: "Nein: Die Widerstände bleiben, also behält der Ausgang seinen Anteil an der Versorgung."
+      3: Bei anderthalbfacher Versorgung ist auch der Ausgang anderthalbmal so groß.
+    solution: "Der Ausgang wächst im selben Verhältnis: $1{,}5 \\cdot U_2$."
+    label: Versorgung
+  part:
+    a: Der Teiler
+    b: Berechnung
+    c: Eine Änderung
+    d: Mit der Schaltung arbeiten
+  task:
+    a: Zeichnen Sie den Teiler.
+    b:
+      resistances: "Berechnen Sie die Ausgangsspannung $U_2$ und den Strom durch $R_1${scenario|loaded:, sowie den Strom durch $R_L$|else:}."
+      output: Berechnen Sie den Strom durch $R_1$ und den nötigen Widerstand $R_2$.
+  model:
+    title: Was teilt die Spannung?
+    question: "Der Rahmen „{label}“ ist noch leer. Welche Schaltung passt?"
+    caption: "Wähle in „Was teilt die Spannung?“, was in den Rahmen „?“ gehört."
+    option:
+      divider: "$R_1$ und $R_2$ in Reihe, abgegriffen an $R_2$"
+      lower-only: "$R_2$ allein"
+      upper-only: "$R_1$ allein, ein Draht statt $R_2$"
+    why:
+      lower-only: "Dann hängt der Ausgang direkt an der Versorgung: Er zeigt immer die volle Versorgungsspannung{scenario|loaded:|else:, egal wie groß $R_2$ ist}. Nichts teilt sie."
+      upper-only: "An einem Draht liegt keine Spannung: Der Ausgang zeigte immer $0\\,\\mathrm{V}$."
+    hint:
+      1: "Am Ausgang soll ein Teil der Versorgungsspannung liegen, nicht alles und nicht nichts."
+      2: Zwei Widerstände in Reihe teilen sich die Spannung.
+      3: Abgegriffen wird am unteren.
+    solution: "$R_1$ und $R_2$ in Reihe; der Ausgang ist die Spannung an $R_2$."
+  output:
+    title: Ausgangsspannung $U_2$
+    question: Welche Spannung liegt an $R_2$?
+    caption: Verfolge die Versorgungsspannung abwärts durch $R_1$ und $R_2$.
+    hint:
+      1: Wie teilen sich zwei Widerstände in Reihe eine Spannung?
+      2: "Im Verhältnis ihrer Widerstände{scenario|loaded:; unten wirken $R_2$ und $R_L$ parallel wie einer|else:}."
+  current:
+    title: Strom durch $R_1$
+    question: Welcher Strom fließt durch $R_1$?
+    hint:
+      1: Welche Spannung liegt an $R_1$?
+      2: "Was nicht am Ausgang abfällt: $U_1 = U - U_2$."
+  lower:
+    title: Unterer Widerstand $R_2$
+    question: Welchen Widerstand muss $R_2$ haben?
+    hint:
+      1: Welcher Strom fließt durch $R_2$?
+      2: "{scenario|loaded:Der Strom aus $R_1$ teilt sich auf $R_2$ und $R_L$ auf.|else:In Reihe derselbe wie durch $R_1$.}"
+  load-current:
+    title: Strom durch $R_L$
+    question: Welcher Teil des Stroms fließt durch das Gerät $R_L$?
+    hint:
+      1: Welche Spannung liegt an $R_L$?
+      2: "Die Ausgangsspannung, wie an $R_2$."
+  tendency:
+    title: Was ändert sich?
+    question:
+      volume: "Der Regler wird aufgedreht: Der Schleifer wandert, sodass $R_2$ um so viel wächst, wie $R_1$ schrumpft. Steigt, sinkt oder bleibt jede Größe?"
+      ntc: "Es wird wärmer, und der Widerstand des NTC halbiert sich. Steigt, sinkt oder bleibt jede Größe?"
+      ldr: "Es dämmert, und der Widerstand des LDR wächst auf das Vierfache. Steigt, sinkt oder bleibt jede Größe?"
+      loaded: "Das Gerät $R_L$ wird abgesteckt. Steigt, sinkt oder bleibt jede Größe?"
+      level: "Für mehr Reserve wird $R_1$ gegen einen doppelt so großen getauscht. Steigt, sinkt oder bleibt jede Größe?"
+    hint:
+      1: "Was passiert mit dem Gesamtwiderstand, und damit mit dem Strom?"
+      2:
+        volume: "Die Bahn als Ganzes bleibt: Der Strom bleibt. Am unteren Teil fällt der größere Anteil der Spannung ab."
+        ntc: "An einem kleineren $R_2$ fällt ein kleinerer Teil der Spannung ab, und es lässt mehr Strom durch."
+        ldr: "An einem größeren $R_1$ fällt ein größerer Teil der Spannung ab, und es lässt weniger Strom durch."
+        loaded: "Ohne $R_L$ ist der untere Teil $R_2$ allein, größer als $R_2$ und $R_L$ parallel."
+        level: "An einem größeren $R_1$ fällt ein größerer Teil der $5\\,\\mathrm{V}$ ab."
+      3: "$U_1 + U_2 = U$: Was der eine gewinnt, verliert der andere."
+    solution:
+      volume: Der Strom bleibt; $U_2$ steigt und $U_1$ sinkt.
+      ntc: Der Strom steigt; $U_2$ sinkt und $U_1$ steigt.
+      ldr: Der Strom sinkt; $U_1$ steigt und $U_2$ sinkt.
+      loaded: "Der Strom sinkt; $U_2$ steigt auf den unbelasteten Wert, und $U_1$ sinkt."
+      level: "Der Strom sinkt; $U_1$ steigt, und das Signal $U_2$ sinkt."
+  build:
+    title: Den Teiler bauen
+    question: "Baue aus der Versorgung einen Teiler, der {feeds} die Ausgangsspannung der Aufgabe liefert. Die Widerstände wählst du selbst."
+    requirement:
+      1: 'An $R_L$ liegen $\sym{u2} = \val{out3}$, auf 2 % genau.'
+      2: "Die Versorgung gibt höchstens {i_max} ab."
+    choose: Bei welcher Schaltung liegt an $R_L$ die Ausgangsspannung der Aufgabe?
+    option:
+      divider: "$R_1$ oben, $R_2$ unten mit $R_L$ parallel dazu"
+      no-upper: "$R_2$ mit $R_L$ parallel dazu, ohne $R_1$"
+      swapped: "$R_2$ oben, $R_1$ unten mit $R_L$ parallel dazu"
+      across-supply: "$R_L$ direkt an der Versorgung, parallel zu $R_1$ und $R_2$"
+    why:
+      no-upper: "Ohne $R_1$ teilt nichts: An $R_L$ liegt die volle Versorgungsspannung."
+      swapped: "Dann liegt an $R_L$ der Anteil von $R_1$, nicht der von $R_2$."
+      across-supply: Dann liegt an $R_L$ die volle Versorgungsspannung; der Teiler daneben ändert nichts.
+    hint:
+      1: Welches Verhältnis müssen die beiden Hälften haben?
+      2: Unten wirken $R_2$ und $R_L$ zusammen; oben fällt an $R_1$ der Rest der Spannung ab.
+      3: "Wähle $R_1$, dann ist $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$."
+    solution: "Zum Beispiel der Teiler der Aufgabe; jedes $R_1$ und $R_2$ in diesem Verhältnis, nicht zu klein, geht ebenso."
+  explore:
+    title: "$R_2$ verstellen"
+    question: "Bewege den Schieberegler: Schaltbild und Diagramm folgen ihm. Bei welchem $R_2$ erreicht der Ausgang {u2_aim|equation}?"
+    hint:
+      1: Wo schneidet die Kurve die verlangte Höhe?
+      2: "Lies $R_2$ unter diesem Punkt ab, oder bewege den Regler, bis das Schaltbild es zeigt."
+      3: "Oder rechne: {scenario|loaded:$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$|else:$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$}."
+  scenario:
+    volume:
+      setting: "Ein Lautstärkeregler ist ein Potentiometer: Sein Schleifer teilt die Bahn in einen oberen Teil $R_1$ und einen unteren Teil $R_2$; abgegriffen wird an $R_2$."
+      label: Potentiometer
+      load: ""
+      feeds: "dem Eingang, den er speist, {r_in|equation}"
+    ntc:
+      setting: "Ein Thermometer misst die Temperatur mit einem Heißleiter (NTC) $R_2$ unter einem festen Widerstand $R_1$; ein NTC leitet umso besser, je wärmer er wird."
+      label: Sensor
+      load: ""
+      feeds: "dem Eingang, den er speist, {r_in|equation}"
+    ldr:
+      setting: "Ein Nachtlicht schaltet sich im Dunkeln ein. Es misst das Licht mit einem Fotowiderstand (LDR) $R_1$ über einem festen Widerstand $R_2$; ein LDR leitet umso besser, je heller es ist."
+      label: Sensor
+      load: ""
+      feeds: "dem Eingang, den er speist, {r_in|equation}"
+    loaded:
+      setting: "Ein Teiler aus $R_1$ und $R_2$ macht aus einer Versorgung mit $12\\,\\mathrm{V}$ eine kleinere Spannung. Ein kleines Gerät $R_L$ ist an $R_2$ angeschlossen; ein Teil des Stroms fließt durch das Gerät."
+      label: Spannungsteiler
+      load: ", {rl|equation}"
+      feeds: dem Gerät $R_L$
+    level:
+      setting: "Ein Sensor mit $5\\,\\mathrm{V}$ spricht mit einem Mikrocontroller für $3{,}3\\,\\mathrm{V}$. Ein Teiler aus $R_1$ und $R_2$ setzt sein Signal auf einen Pegel herab, den der Eingang verträgt."
+      label: Pegelwandler
+      load: ""
+      feeds: "dem Eingang, den er speist, {r_in|equation}"

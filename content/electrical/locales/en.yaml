@@ -1149,3 +1149,150 @@ fuses:
         washer-2000: the washing machine
         washer-2200: the washing machine
         washer-1800: the washing machine
+
+divider:
+  title: Voltage and current divider
+  summary: Split a voltage or a current in the ratio of the resistors.
+  variants:
+    resistances: Supply voltage and resistors
+    output: Output voltage and the upper resistor
+  text:
+    resistances: "{setting} Supply: {u|equation}; {r1|equation}, {r2|equation}{load}."
+    output: "{setting} Supply: {u|equation}; {r1|equation}{load}; the output is to be {u2|equation}."
+  supply:
+    title: A higher supply
+    question: "The supply is raised to {u_high}. Which voltage lies across $R_2$ now?"
+    hint:
+      1: Does the ratio of the divider change?
+      2: "No: the resistors stay, so the output keeps its share of the supply."
+      3: "One and a half times the supply, one and a half times the output."
+    solution: "The output grows in proportion: $1.5 \\cdot U_2$."
+    label: Supply
+  part:
+    a: The divider
+    b: Calculation
+    c: A change
+    d: Working with the circuit
+  task:
+    a: Draw the divider.
+    b:
+      resistances: "Calculate the output voltage $U_2$ and the current through $R_1${scenario|loaded:, and the current through $R_L$|else:}."
+      output: Calculate the current through $R_1$ and the resistance $R_2$ must have.
+  model:
+    title: What divides the voltage?
+    question: "The frame “{label}” is still empty. Which circuit fits?"
+    caption: Choose in “What divides the voltage?” what goes into the frame “?”.
+    option:
+      divider: "$R_1$ and $R_2$ in series, the output across $R_2$"
+      lower-only: "$R_2$ alone"
+      upper-only: "$R_1$ alone, a wire in place of $R_2$"
+    why:
+      lower-only: "Then the output is joined straight to the supply: it always shows the full supply voltage{scenario|loaded:|else:, whatever $R_2$ is}. Nothing divides it."
+      upper-only: "A wire has no voltage across it: the output would always show $0\\,\\mathrm{V}$."
+    hint:
+      1: "The output should be a part of the supply voltage, not all of it and not none."
+      2: Two resistors in series share the voltage between them.
+      3: The output is taken across the lower one.
+    solution: "$R_1$ and $R_2$ in series; the output is the voltage across $R_2$."
+  output:
+    title: Output voltage $U_2$
+    question: What voltage is across $R_2$?
+    caption: Follow the supply voltage down through $R_1$ and $R_2$.
+    hint:
+      1: How do two resistors in series share a voltage?
+      2: "In the ratio of their resistances{scenario|loaded:; below, $R_2$ and $R_L$ in parallel act as one|else:}."
+  current:
+    title: Current through $R_1$
+    question: What current flows through $R_1$?
+    hint:
+      1: What voltage is across $R_1$?
+      2: "What does not drop across the output: $U_1 = U - U_2$."
+  lower:
+    title: Lower resistor $R_2$
+    question: What resistance must $R_2$ have?
+    hint:
+      1: What current flows through $R_2$?
+      2: "{scenario|loaded:The current from $R_1$ splits between $R_2$ and $R_L$.|else:In series, the same as through $R_1$.}"
+  load-current:
+    title: Current through $R_L$
+    question: What share of the current goes through the device $R_L$?
+    hint:
+      1: What voltage is across $R_L$?
+      2: "The output voltage, as across $R_2$."
+  tendency:
+    title: What changes?
+    question:
+      volume: "The knob is turned up: the wiper moves so that $R_2$ grows by as much as $R_1$ shrinks. Does each quantity rise, fall or stay?"
+      ntc: "It gets warmer, and the NTC’s resistance halves. Does each quantity rise, fall or stay?"
+      ldr: "Dusk falls, and the LDR’s resistance grows to four times. Does each quantity rise, fall or stay?"
+      loaded: "The device $R_L$ is unplugged. Does each quantity rise, fall or stay?"
+      level: "For a safer margin, $R_1$ is swapped for one twice as large. Does each quantity rise, fall or stay?"
+    hint:
+      1: "What happens to the total resistance, and so to the current?"
+      2:
+        volume: "The track as a whole stays: the current stays. The larger share of the voltage drops across the lower part."
+        ntc: "A smaller share of the voltage drops across a smaller $R_2$, and it lets more current through."
+        ldr: "A larger share of the voltage drops across a larger $R_1$, and it lets less current through."
+        loaded: "Without $R_L$ the lower part is $R_2$ alone, larger than $R_2$ and $R_L$ in parallel."
+        level: "A larger share of the $5\\,\\mathrm{V}$ drops across a larger $R_1$."
+      3: "$U_1 + U_2 = U$: what one gains, the other loses."
+    solution:
+      volume: The current stays; $U_2$ rises and $U_1$ falls.
+      ntc: The current rises; $U_2$ falls and $U_1$ rises.
+      ldr: The current falls; $U_1$ rises and $U_2$ falls.
+      loaded: "The current falls; $U_2$ rises back to the unloaded value, and $U_1$ falls."
+      level: The current falls; $U_1$ rises and the signal $U_2$ falls.
+  build:
+    title: Build the divider
+    question: "Build a divider from the supply that gives {feeds} the output voltage of the task. Choose the resistors yourself."
+    requirement:
+      1: '$R_L$ gets $\sym{u2} = \val{out3}$, to within 2 %.'
+      2: "The supply gives at most {i_max}."
+    choose: In which circuit is the output voltage of the task across $R_L$?
+    option:
+      divider: "$R_1$ on top, $R_2$ below with $R_L$ across it"
+      no-upper: "$R_2$ with $R_L$ across it, without $R_1$"
+      swapped: "$R_2$ on top, $R_1$ below with $R_L$ across it"
+      across-supply: "$R_L$ across the supply, beside $R_1$ and $R_2$"
+    why:
+      no-upper: "Without $R_1$ nothing divides: $R_L$ has the full supply voltage across it."
+      swapped: "Then $R_L$ has the share of $R_1$ across it, not that of $R_2$."
+      across-supply: Then $R_L$ has the full supply voltage across it; the divider beside it changes nothing.
+    hint:
+      1: Which ratio must the two halves have?
+      2: "Below, $R_2$ and $R_L$ act together; above, the rest of the voltage drops across $R_1$."
+      3: "Choose $R_1$, then $R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$."
+    solution: "For example the task’s own divider; any $R_1$ and $R_2$ in that ratio, not too small, do as well."
+  explore:
+    title: Turn $R_2$
+    question: "Move the slider: the figure and the plot follow. At which $R_2$ does the output reach {u2_aim|equation}?"
+    hint:
+      1: Where does the curve cross the height asked?
+      2: "Read $R_2$ below that point, or move the slider until the figure shows it."
+      3: "Or work it out: {scenario|loaded:$R_2 \\parallel R_L = R_1 \\cdot \\frac{U_2}{U - U_2}$|else:$R_2 = R_1 \\cdot \\frac{U_2}{U - U_2}$}."
+  scenario:
+    volume:
+      setting: "A volume knob is a potentiometer: its wiper splits the track into an upper part $R_1$ and a lower part $R_2$; the output is taken across $R_2$."
+      label: Potentiometer
+      load: ""
+      feeds: "the input it feeds, {r_in|equation}"
+    ntc:
+      setting: A thermometer measures the temperature with an NTC thermistor $R_2$ under a fixed resistor $R_1$; an NTC conducts better the warmer it gets.
+      label: Sensor
+      load: ""
+      feeds: "the input it feeds, {r_in|equation}"
+    ldr:
+      setting: A night light switches on in the dark. It senses the light with a photoresistor (LDR) $R_1$ above a fixed resistor $R_2$; an LDR conducts better the brighter it is.
+      label: Sensor
+      load: ""
+      feeds: "the input it feeds, {r_in|equation}"
+    loaded:
+      setting: "A divider of $R_1$ and $R_2$ makes a lower voltage from a $12\\,\\mathrm{V}$ supply. A small device $R_L$ is connected across $R_2$, and part of the current flows through it."
+      label: Divider
+      load: ", {rl|equation}"
+      feeds: the device $R_L$
+    level:
+      setting: "A $5\\,\\mathrm{V}$ sensor talks to a $3.3\\,\\mathrm{V}$ microcontroller. A divider of $R_1$ and $R_2$ shifts its signal down to a level the input can take."
+      label: Level shifter
+      load: ""
+      feeds: "the input it feeds, {r_in|equation}"

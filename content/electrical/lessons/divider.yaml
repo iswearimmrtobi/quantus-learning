@@ -1,0 +1,297 @@
+# B8 Voltage and current divider: two resistors in series split the supply voltage; the output is
+# the voltage across the lower one. A volume knob, a temperature or a light sensor, a loaded divider
+# (whose load takes part of the current), level shifting. The task gives both resistors, or the
+# output voltage and the upper resistor. Texts under divider.*.
+id: divider
+family: B8
+cards: [quantities, divider, loaded-divider, series, ohm]
+
+variants:                      # "Gegeben"
+  resistances: {}              # the supply voltage and both resistors
+  output: { open: [R2] }       # the output voltage and the upper resistor: R2 is worked out
+
+scenarios:
+  volume:                      # a potentiometer's track split by its wiper
+    values:
+      u:     { pick: [3.3, 5], unit: V, symbol: U }
+      track: { pick: [1000, 4700, 10000, 22000, 47000], unit: Ω }
+      x:     { draw: 0.2..0.8 step 0.1 }
+      r1:    { is: (1 - x) * track, unit: Ω, symbol: R_1 }
+      r2d:   { is: x * track, unit: Ω }
+  ntc:
+    values:
+      u:   { pick: [3.3, 5], unit: V, symbol: U }
+      r1:  { draw: E12(4.7k..22k), unit: Ω, symbol: R_1 }
+      r2d: { draw: E12(2.2k..33k), unit: Ω }
+  ldr:
+    values:
+      u:   { is: 5, unit: V, symbol: U }
+      r1:  { draw: E12(1k..100k), unit: Ω, symbol: R_1 }
+      r2d: { draw: E12(4.7k..47k), unit: Ω }
+  loaded:
+    loaded: true
+    values:
+      u:     { is: 12, unit: V, symbol: U }
+      r1:    { draw: E12(1k..10k), unit: Ω, symbol: R_1 }
+      other: { draw: E12(1k..10k), unit: Ω }
+      r2d:   { pick: [r1, other], unit: Ω }
+      rl:    { draw: E12(2.2k..47k), unit: Ω, symbol: R_L }
+    circuit:
+      divider:
+        source: { id: U, kind: voltageSource, u: u, frame: source, label: supply.label, card: divider }
+        top: { id: R1, kind: resistor, r: r1 }
+        bottom: { id: R2, kind: resistor, r: r2 }
+        load: { id: RL, kind: resistor, r: rl }
+      frames:
+        - { id: divider, parts: [R1, R2], box: true, label: scenario.label, card: loaded-divider }
+  level:                       # high enough to read as a 1, no higher than the input takes
+    values:
+      u:   { is: 5, unit: V, symbol: U }
+      r1:  { draw: E12(1k..4.7k), unit: Ω, symbol: R_1 }
+      r2d: { draw: E12(1.8k..10k), unit: Ω }
+    require: [u2 >= 2.5, u2 <= 3.3]
+
+values:
+  # The lower half: R2, or R2 with the load in parallel; the output across it.
+  lower0:  { by: scenario, loaded: { is: r2d * rl / (r2d + rl) }, else: { is: r2d } }
+  u2:                          # given to a tenth of a volt, the lower resistor is what gives exactly that
+    by: variant
+    resistances: { is: u * lower0 / (r1 + lower0), unit: V, symbol: U_2 }
+    output:      { is: 'round(u * lower0 / (r1 + lower0), 1)', unit: V, symbol: U_2 }
+  lower:   { is: u2 * r1 / (u - u2), unit: Ω, symbol: 'R_2 \parallel R_L' }
+  r2:      { by: scenario, loaded: { is: lower * rl / (rl - lower), unit: Ω, symbol: R_2 }, else: { is: lower, unit: Ω, symbol: R_2 } }
+  i1:      { is: (u - u2) / r1, unit: A, symbol: I_1 }
+  il:      { by: scenario, loaded: { is: u2 / rl, unit: A, symbol: I_L }, else: { is: 0, unit: A, symbol: I_L } }
+  # A higher supply: the output keeps its share.
+  u_high:  { is: 1.5 * u, unit: V, symbol: "U'" }
+  u2_high: { is: u2 * u_high / u, unit: V, symbol: "U_2'" }
+  # A19: the share of the supply asked, the first a value of R2 reaches with the load across it.
+  share:   { by: scenario, loaded: { first: [0.5, 0.4, 0.3, 0.25, 0.2, 0.6], where: r1 * item / (1 - item) < 0.8 * rl }, else: { is: 0.5 } }
+  u2_aim:  { is: share * u, unit: V, symbol: U_2 }
+  half:    { is: r1 * share / (1 - share), unit: Ω, symbol: 'R_2 \parallel R_L' }
+  r2_aim:  { by: scenario, loaded: { is: 1 / (1 / half - 1 / rl), unit: Ω, symbol: R_2 }, else: { is: half, unit: Ω, symbol: R_2 } }
+  reach:   { is: 'max(3 * r1, 1.5 * r2_aim, 1.2 * r2) / 1000' }                 # kΩ, past both
+  magnitude: { is: 10 ^ floor(log(reach) / log(10)) }
+  top:     { is: ceil(reach / magnitude) * magnitude }
+  # A15: the output to three digits into the input it feeds, with at most twice the task's current.
+  r_in:    { is: 10000000, unit: Ω, symbol: R_L }                               # a microcontroller's or a meter's input
+  r_feed:  { by: scenario, loaded: { is: rl, unit: Ω }, else: { is: r_in, unit: Ω } }
+  out3:    { is: u2, digits: 3, unit: V, symbol: U_2 }
+  i_max:   { is: 2 * u / (r1 + lower), digits: 2, unit: A }
+
+require:                       # the output a tenth to nine tenths of the supply
+  - r2 > 0
+  - u2 / u > 0.1
+  - u2 / u < 0.9
+nice:
+  output: [u2]
+
+circuit:
+  divider:
+    source: { id: U, kind: voltageSource, u: u, frame: source, label: supply.label, card: divider }
+    top: { id: R1, kind: resistor, r: r1 }
+    bottom: { id: R2, kind: resistor, r: r2 }
+  frames:
+    - { id: divider, parts: [R1, R2], box: true, label: scenario.label, card: divider }
+
+pictures:
+  # The divider into the input it feeds, and the circuits offered beside it.
+  feed:
+    circuit:
+      divider:
+        source: { id: U, kind: voltageSource, u: u }
+        top: { id: R1, kind: resistor, r: r1 }
+        bottom: { id: R2, kind: resistor, r: r2 }
+        load: { id: RL, kind: resistor, r: r_feed }
+  swapped:
+    circuit:
+      divider:
+        source: { id: U, kind: voltageSource, u: u }
+        top: { id: R2, kind: resistor, r: r2 }
+        bottom: { id: R1, kind: resistor, r: r1 }
+        load: { id: RL, kind: resistor, r: r_feed }
+  no-upper:
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u }
+        - parallel: [{ id: R2, kind: resistor, r: r2 }, { id: RL, kind: resistor, r: r_feed }]
+  across:
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u }
+        - parallel:
+            - series: [{ id: R2, kind: resistor, r: r2 }, { id: R1, kind: resistor, r: r1 }]
+            - { id: RL, kind: resistor, r: r_feed }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          when: scenario.loaded
+          values: { resistances: [u, r1, r2, rl], output: [u, r1, u2, rl] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          when: not scenario.loaded
+          values: { resistances: [u, r1, r2], output: [u, r1, u2] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          when: scenario.loaded
+          values: { resistances: [u2, i1, il], output: [i1, r2] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - asked:
+          when: not scenario.loaded
+          values: { resistances: [u2, i1], output: [i1, r2] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - model:
+          id: model
+          frame: divider
+          after: []
+          caption: model.caption
+          options:
+            - { id: divider, right: true }
+            - { id: lower-only, swap: { R1: wire } }
+            - { id: upper-only, swap: { R2: wire } }
+          hints:
+            - model.hint.1
+            - { text: model.hint.2, card: series }
+            - { text: model.hint.3, card: divider }
+
+  - title: part.b
+    task: task.b.{variant}
+    stations:
+      - value:
+          id: output
+          when: variant == resistances
+          of: u2
+          part: R2
+          formula: { by: scenario, loaded: u * lower / (r1 + lower), else: u * r2 / (r1 + r2) }
+          after: [model]
+          on-figure: true
+          caption: output.caption
+          hints:
+            - output.hint.1
+            - { text: output.hint.2, card: divider }
+            - formula
+      - value:
+          id: current
+          of: i1
+          part: R1
+          formula: (u - u2) / r1
+          working: { by: variant, resistances: [output], output: [] }
+          after: { by: variant, resistances: [output], output: [model] }
+          hints:
+            - current.hint.1
+            - { text: current.hint.2, card: series }
+            - { text: formula, card: ohm }
+      - value:
+          id: lower
+          when: variant == output
+          of: r2
+          part: R2
+          formula: { by: scenario, loaded: u2 / (i1 - u2 / rl), else: u2 / i1 }
+          working: [current]
+          after: [current]
+          hints:
+            - lower.hint.1
+            - { text: lower.hint.2, card: divider }
+            - formula
+      - value:
+          id: load-current
+          when: variant == resistances and scenario.loaded
+          of: il
+          part: RL
+          formula: u2 / rl
+          working: [output]
+          after: [output]
+          hints:
+            - load-current.hint.1
+            - { text: load-current.hint.2, card: loaded-divider }
+            - formula
+      - own:
+          after: [model]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.c
+    stations:
+      - tendency:
+          id: tendency
+          after: [model]
+          question: tendency.question.{scenario}
+          solution: tendency.solution.{scenario}
+          change:
+            by: scenario
+            volume: { R1.r: r1 * 0.5, R2.r: r2 + r1 * 0.5 }
+            ntc: { R2.r: r2 / 2 }
+            ldr: { R1.r: 4 * r1 }
+            loaded: { RL: remove }
+            level: { R1.r: 2 * r1 }
+          ask: [R1.current, R1.voltage, R2.voltage]
+          hints:
+            - tendency.hint.1
+            - { text: 'tendency.hint.2.{scenario}', card: divider }
+            - tendency.hint.3
+
+  - title: part.d
+    stations:
+      - build:
+          id: build
+          circuit: feed
+          remove: [R1, R2]
+          palette: [resistor, wire]
+          after: [model]
+          requirements:
+            - { part: RL, quantity: voltage, min: out3 * 0.98, max: out3 * 1.02, text: build.requirement.1 }
+            - { part: U, quantity: current, max: i_max, text: build.requirement.2 }
+          hints:
+            - build.hint.1
+            - { text: build.hint.2, card: loaded-divider }
+            - build.hint.3
+          instead:
+            choice:
+              id: build
+              question: build.choose
+              options:
+                - { id: divider, right: true, picture: feed }
+                - { id: no-upper, when: r1 == r2, picture: no-upper }
+                - { id: swapped, when: r1 != r2, picture: swapped }
+                - { id: across-supply, picture: across }
+              hints:
+                - build.hint.1
+                - { text: build.hint.2, card: loaded-divider }
+                - build.hint.3
+      - explore:
+          id: explore
+          of: u2
+          part: R2
+          asks: r2_aim
+          formula: { by: scenario, loaded: 1 / (1 / half - 1 / rl), else: r1 * u2_aim / (u - u2_aim) }
+          slider:
+            part: R2
+            field: r
+            unit: 'k\Omega'
+            symbol: R_2
+            min: top / 100
+            max: top
+            step: top / 100
+            start: r2 / 1000
+          hints:
+            - explore.hint.1
+            - explore.hint.2
+            - { text: explore.hint.3, card: divider }
+
+further:
+  - value:
+      id: supply
+      of: u2_high
+      part: R2
+      change: { U.u: u_high }
+      formula: u2 * u_high / u
+      working: { by: variant, resistances: [output], output: [] }
+      after: [model]
+      hints:
+        - supply.hint.1
+        - { text: supply.hint.2, card: divider }
+        - supply.hint.3
