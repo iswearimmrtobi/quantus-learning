@@ -192,7 +192,8 @@ function workingOf(of: string, formula: string, drawn: Drawn, unit?: string): Wo
       });
     names[symKey(name)] = symbolOf(name, drawn);
   }
-  const own = unit ?? (plain ? (isMoney(unitOf(of)) ? '€' : unitOf(of)) : undefined);
+  // A share in percent is worked out in percent too, as money is in its own unit.
+  const own = unit ?? (plain ? (isMoney(unitOf(of)) ? '€' : unitOf(of)) : unitOf(of) === '%' ? '%' : undefined);
   return { quantity: symKey(of), formula: symbolic(formula, drawn), ...(Object.keys(values).length ? { values } : {}), names, ...(own ? { unit: own } : {}) };
 }
 

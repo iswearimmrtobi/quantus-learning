@@ -23,17 +23,18 @@ const LESSON: Data = {
     price: { draw: '0.25..0.40 step 0.01', unit: '€/kWh', symbol: 'k' },
     cost: { is: 'energy * price', unit: '€', symbol: 'K' },
     share: { is: 0.05, unit: '%', symbol: 'p' },
+    half: { is: 'energy / (2 * energy)', unit: '%', symbol: 'q' },
     speed: { is: 45, unit: 'km/h', 'unit-tex': '\\tfrac{km}{h}', symbol: 'v' },
   },
   text: 'text',
-  parts: [{ title: 'part', stations: [{ given: ['energy', 'price'] }, { asked: ['cost'] }, { value: { of: 'cost', formula: 'energy * price', hints: ['h', 'h', 'formula'] } }] }],
+  parts: [{ title: 'part', stations: [{ given: ['energy', 'price'] }, { asked: ['cost'] }, { value: { of: 'cost', formula: 'energy * price', hints: ['h', 'h', 'formula'] } }, { value: { id: 'half', of: 'half', formula: 'energy / (2 * energy)', hints: ['h', 'h', 'formula'] } }] }],
 };
 const LOCALES: Locales = {
   languages: ['de', 'en'],
   fallback: 'de',
   files: {
-    de: { table: { materials: { copper: { nom: 'Kupfer', gender: 'n' }, aluminium: { nom: 'Aluminium', gender: 'n' } } }, bill: { title: 'Rechnung', text: '{material} mit {material.rho}; {energy} zu {price} kosten {cost}; {share}; {speed}.', part: 'Teil', h: 'Hinweis', cost: { question: 'Was kostet es?' } } },
-    en: { table: { materials: { copper: 'copper', aluminium: 'aluminium' } }, bill: { title: 'Bill', text: '{material} with {material.rho}; {energy} at {price} cost {cost}; {share}; {speed}.', part: 'Part', h: 'Hint', cost: { question: 'What does it cost?' } } },
+    de: { table: { materials: { copper: { nom: 'Kupfer', gender: 'n' }, aluminium: { nom: 'Aluminium', gender: 'n' } } }, bill: { title: 'Rechnung', text: '{material} mit {material.rho}; {energy} zu {price} kosten {cost}; {share}; {speed}.', part: 'Teil', h: 'Hinweis', cost: { question: 'Was kostet es?' }, half: { question: 'Welcher Anteil?' } } },
+    en: { table: { materials: { copper: 'copper', aluminium: 'aluminium' } }, bill: { title: 'Bill', text: '{material} with {material.rho}; {energy} at {price} cost {cost}; {share}; {speed}.', part: 'Part', h: 'Hint', cost: { question: 'What does it cost?' }, half: { question: 'What share?' } } },
   },
 };
 
@@ -53,5 +54,10 @@ describe('tables, units and money', () => {
     const [given, , value] = sheet.parts[0].stations;
     expect(given.check.type === 'assign' && given.check.items.map((i) => !!i.currency)).toEqual([false, true]);
     expect(value.check).toEqual({ type: 'value', expected: String(cost), currency: true });
+  });
+
+  it('works a share in percent out in percent', () => {
+    const half = sheetOf(drawn, LOCALES, LESSON).parts[0].stations[3];
+    expect(half.working?.[0].unit).toBe('%');
   });
 });
