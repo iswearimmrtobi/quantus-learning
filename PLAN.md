@@ -151,7 +151,7 @@ release.
   - [x] `pack.json`, naming its format and the kinds and blocks it uses; errors and warnings as in
         the design's table
   - [x] `npm run packs` and the packs server build YAML packs
-- [ ] 21.5 The interpreter in the app
+- [x] 21.5 The interpreter in the app
   - [x] Loading: `fetch` and the schema check again, size limits, a clear refusal for unknown
         kinds, blocks or formats; on `dev` both formats side by side
   - [x] The world map of a YAML pack drawn ahead by the build (`world.json`), as for TypeScript
