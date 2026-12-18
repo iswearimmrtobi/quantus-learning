@@ -693,7 +693,7 @@ options and its working.
 | Block | Builds | Fields | Works out |
 |---|---|---|---|
 | `milliamperes` | A14 | `of`, `part` | the same current asked in mA |
-| `explore` | A19 (value) | `of` or `quantity`, `part`, `slider: { part, field, also, range, start, template }`, `at` | the slider, the plot of the quantity over the slider's value, its axes rounded from the values; the answer at the slider's value `at` |
+| `explore` | A19 (value) | `of` or `quantity`, `part`, `slider: { part, field, also, range, start, template }`, `at`, `asks` | the slider, the plot of the quantity over the slider's value, its axes rounded from the values; the answer at the slider's value `at`, or the value `asks` (a slider value read off the plot, its working the station's) |
 | `equivalent-source` | value | `quantity` (`voltage`, `resistance`, `current`), `between: [A, B]` | the network between A and B, from the topology |
 | `set-up` | A6 on levels 1–2, A9 on 3–4 | `equation`, `wrong` | the choice of the equation with the wrong ones and their why; then the equation typed |
 | `probe` | A6 | `equation`, `of`, `step`, `count` | candidates `x + k · step` (k = ±1…±3, positive), `count` sampled, each with its substitution as the why |
@@ -705,6 +705,10 @@ options and its working.
 | `minterm`, `maxterm` | A6 | `function`, `row` | the term and a short decoy |
 | `operator` | A6 | `expression`, `table`, `count` | the right operator and `count` others sampled, each with where it is 1 |
 | `law` | A6 | `law`, `table`, `count` | the law and `count` others sampled, each with what it says |
+
+The slider's values are a `range`, or `min`, `max` and `step`, expressions over the sheet's
+values; in `template`, `{x}` is the slider's value and `{name}` a value with its unit
+(`\frac{{rho} \cdot {x}\,\mathrm{m}}{{a}}`).
 
 **Registry kinds with derived fields:**
 - `model` options by swaps: `{ id: ideal, swap: { Ri: wire }, why: … }`; `right: true` on the

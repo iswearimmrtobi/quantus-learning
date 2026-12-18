@@ -3508,17 +3508,41 @@
                     },
                     "unit": {
                       "$ref": "common.schema.json#/$defs/unit"
+                    },
+                    "min": {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    "max": {
+                      "$ref": "common.schema.json#/$defs/expression"
+                    },
+                    "step": {
+                      "$ref": "common.schema.json#/$defs/expression"
                     }
                   },
                   "required": [
                     "part",
-                    "field",
-                    "range"
+                    "field"
                   ],
-                  "additionalProperties": false
+                  "additionalProperties": false,
+                  "oneOf": [
+                    {
+                      "required": [
+                        "range"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "min",
+                        "max"
+                      ]
+                    }
+                  ]
                 },
                 "at": {
                   "$ref": "common.schema.json#/$defs/expression"
+                },
+                "asks": {
+                  "$ref": "common.schema.json#/$defs/valueName"
                 }
               },
               "unevaluatedProperties": false,

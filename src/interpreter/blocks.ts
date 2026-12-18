@@ -207,12 +207,22 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     if (check.type !== 'value' || !check.part || !check.quantity) throw new Error(`explore ${id}: a part and its quantity are explored`);
     const { part, quantity } = check;
     const field = String(written.field) as Slider['field'];
-    const values = rangeValues(parseRange(String(written.range)));
-    const [min, max] = [values[0], values[values.length - 1]];
+    const numberOf = (x: unknown) => (evaluate(chosen(x, ctx.drawn) as string | number, ctx.drawn.values) as NumberValue).value;
+    // The slider's values: a range, or `min`, `max` and `step` worked out from the sheet's values.
+    const values = written.range !== undefined ? rangeValues(parseRange(String(written.range))) : [];
+    const [min, max] = values.length ? [values[0], values[values.length - 1]] : [numberOf(written.min), numberOf(written.max)];
+    const stepOf = () => (values.length > 1 ? Number((values[1] - values[0]).toPrecision(6)) : written.step !== undefined ? numberOf(written.step) : Number(((max - min) / 100).toPrecision(1)));
     const xUnit = engineUnit(typeof written.unit === 'string' ? written.unit : FIELD_UNITS[field] ?? '');
     const yUnitName = check.unit ?? QUANTITY_UNIT[quantity];
     const yUnit = engineUnit(yUnitName);
-    const template = typeof written.template === 'string' ? written.template : undefined;
+    // `{x}` in the template is the slider's value; `{name}` a value of the sheet, with its unit.
+    const template =
+      typeof written.template === 'string'
+        ? written.template.replace(/\{([a-z][a-z0-9_]*)\}/g, (whole, name: string) => {
+            const value = name === 'x' ? undefined : valueAt(ctx.drawn, name);
+            return value?.kind === 'number' ? engineTex(value) : whole;
+          })
+        : undefined;
     const also = words(written.also);
     const setAt = (x: number) => (template ? template.replace(/\{x\}/g, String(x)) : `${x}${xUnit}`);
     /** The quantity explored, with the slider at `x`, in the plot's unit. */
@@ -223,7 +233,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
       return inUnit(value, yUnit);
     };
     // The quantity is a Möbius function of the slider's value: (a + b x) / (c + d x), from three points.
-    const xs = [min || values[1] || 1, (min + max) / 2, max];
+    const xs = [min || values[1] || stepOf() || 1, (min + max) / 2, max];
     const ys = xs.map(y);
     const rows = xs.map((x, k) => [1, x, -ys[k], -ys[k] * x]);
     const minor = (skip: number) => {
@@ -268,9 +278,17 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
       unit: xUnit,
       min,
       max,
-      step: values.length > 1 ? Number((values[1] - values[0]).toPrecision(6)) : Number(((max - min) / 100).toPrecision(1)),
+      step: stepOf(),
       start: Math.min(max, Math.max(min, start)),
     };
+    // Another value asked (`asks`, a slider value read off the plot): the station is that value's,
+    // its working and solution too; `of` and `part` say only what is plotted.
+    if (typeof fields.asks === 'string') {
+      const { part: _part, asks, ...own } = rest;
+      const station = KINDS.value({ ...own, of: asks }, ctx, id);
+      if (station.check.type !== 'value') throw new Error(`explore ${id}: asks ${String(asks)}, no value`);
+      return { ...station, kind: 'A19', check: { ...station.check, tolerance: typeof fields.tolerance === 'number' ? fields.tolerance : 0.04 }, more: { slider, plot } };
+    }
     // Asked at a slider value: the quantity there, read off the plot.
     const asked =
       at !== undefined

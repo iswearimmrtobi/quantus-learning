@@ -51,6 +51,7 @@ const BATTERY: Data = {
         { build: { id: 'build', remove: ['R2'], palette: ['resistor', 'wire'], requirements: [{ part: 'R', quantity: 'current', min: 0.5, max: 5 }], hints: H, instead: { choice: { options: [{ id: 'closed', right: true, picture: 'circuit' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
         { component: { id: 'fuse', catalogue: [{ when: 'u0 > 100', table: 'nothing' }, { table: 'fuses' }], need: 'i', hints: H } },
         { explore: { id: 'explore', of: 'i', part: 'R', slider: { part: 'R', field: 'r', range: '1..20', symbol: 'R' }, at: 'r', formula: 'u0 * r2 / (ri * (r + r2) + r * r2)', hints: H } },
+        { explore: { id: 'reach', of: 'i', part: 'R', slider: { part: 'R', field: 'r', min: 1, max: 'r2 * 2', step: 'r2 / 10', template: '\\frac{{r2} \\cdot {x}}{10}' }, asks: 'i', formula: 'u0 * r2 / (ri * (r + r2) + r * r2)', hints: H } },
       ],
     },
   ],
@@ -78,7 +79,7 @@ const THEVENIN: Data = {
 
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
-  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['model', 'fault', 'fuse', 'explore', 'reach']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
   thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
 };
 // The checks read both languages: the same texts in each.
@@ -144,6 +145,14 @@ describe('station blocks', () => {
     const at = await api.evaluate(s.plot!.latex.replace(/x/g, '10'));
     expect(Number(at.value)).toBeCloseTo(120 / 110, 6);
     expect(s.check).toMatchObject({ type: 'value', tolerance: 0.04 });
+  });
+
+  it('takes a slider’s bounds from the values, a template with them, and may ask another value', () => {
+    const s = station(stations, 'reach');
+    expect(s.slider).toMatchObject({ min: 1, max: 20, step: 1 });
+    expect(s.slider!.template).toMatch(/^\\frac\{10\\Omega \\cdot \{x\}\}\{10\}$/);
+    expect(s.check).toMatchObject({ type: 'value', tolerance: 0.04 });
+    expect(s.check).not.toHaveProperty('part');
   });
 
   it('finds the equivalent source between the load’s terminals', () => {
