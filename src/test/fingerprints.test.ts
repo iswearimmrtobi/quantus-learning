@@ -60,7 +60,8 @@ describe.each(RECORDS)('the tasks the seeds give in %s', (_, file, tasks) => {
 
 describe('a fingerprint', () => {
   const LESSONS = SUBJECTS.flatMap(lessonsOf);
-  const sheet = makeSheet(LESSONS.find((l) => l.id === 'ohm') ?? LESSONS[0], '1', LESSONS[0].given[0].id);
+  const lesson = LESSONS.find((l) => l.id === 'ohm') ?? LESSONS[0];
+  const sheet = makeSheet(lesson, '1', lesson.given[0].id);
 
   it('ignores the wording', () => {
     const reworded = structuredClone(sheet);
