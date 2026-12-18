@@ -18,6 +18,9 @@ pack:
     basics:
       title: Basics
       how: "Finish the circuit, Ohm's law, energy, series connection, lines and parallel connection."
+    applications:
+      title: In practice
+      how: "Finish fuses, the voltage divider, the Wheatstone bridge and the real source."
 book:
   basics:
     quantities:
@@ -985,3 +988,164 @@ parallel:
         heating-fan: the heating fan
         television: the television
         phone-charger: the phone charger
+
+fuses:
+  title: Fuses and protection
+  summary: "Which fuse protects a cable and its loads, and when it trips."
+  variants:
+    powers: The devices’ power
+    currents: "The devices’ currents, measured"
+  text:
+    powers: "{setting} {devices|list|capital} {devices|count|one:runs|other:run} at {u}{devices|count|one: as $R_1$|other:, in turn as $R_1$, $R_2$, …}, with {p|equations}.{extra}"
+    currents: "{setting} {devices|list|capital} {devices|count|one:runs|other:run} at {u}{devices|count|one: as $R_1$|other:, in turn as $R_1$, $R_2$, …}; a clamp meter shows {i_k|equations}.{extra}"
+  part:
+    a: Protection
+  task:
+    a:
+      kitchen: "Calculate the current through the breaker, and say what the breaker protects."
+      workshop: "Calculate the current through the breaker, and say what the breaker protects."
+      short: "Calculate the current before and after the short circuit, and say how the breaker reacts."
+      rcd: "Estimate the current through a body, and say why an RCD protects."
+  total:
+    title: "{scenario|short:The lamp’s current|else:Current through the breaker}"
+    question: "{scenario|short:What current flows while the lamp is on and the cord is whole?|else:What current flows through the breaker with every device on?}"
+    hint:
+      1: Where does the breaker sit?
+      2: "In the line every device’s current flows through: it sees their sum."
+  rating:
+    title: Which breaker?
+    question: "Which breaker holds the tools’ current and still protects the $2.5\\,\\mathrm{mm^2}$ cable (rated for 20 A)?"
+    why:
+      low: "The tools draw more: it would trip in normal work."
+      high: "Above the cable’s rating: the cable could overheat before it trips."
+      best: "That one protects too, but a smaller one holds as well and trips sooner on an overload."
+    hint:
+      1: Which two currents must the breaker lie between?
+      2: "At least the tools’ current, at most what the cable is rated for."
+      3: "$I_B \\le I_n \\le I_Z = 20\\,\\mathrm{A}$"
+    solution: The smallest rating between the tools’ current and 20 A.
+  why:
+    title: What does the breaker protect?
+    question: What is the breaker of a circuit for?
+    option:
+      cable: "The cable: it must not carry more than it is made for, or it overheats."
+      devices: "The devices: each would break with too much current."
+      people: "People: it trips when someone touches a live part."
+    why:
+      devices: "Each device draws its own current, whatever the others do; the breaker watches their sum in the cable."
+      people: A current through a body is far too small for a breaker to notice; that is what an RCD is for.
+    hint:
+      1: What current does it watch?
+      2: "The sum of all devices, in the one cable they share."
+      3: What heats up when that sum is too large?
+    solution: It protects the cable from overheating.
+  short:
+    title: Short-circuit current
+    question: "The cores touch: the lamp is bridged. What current flows now, until the breaker trips?"
+    hint:
+      1: What is left in the loop when the lamp is bridged?
+      2: "Only the wiring, $R_S$."
+  instant:
+    title: How fast does it trip?
+    question: "The circuit has a 16 A breaker of type B, which trips at once from five times its rating. What happens?"
+    option:
+      at-once: "It trips at once: the current is far above 80 A."
+      later: "It trips after some minutes, as with an overload."
+      never: "It does not trip: the lamp is off, so no current flows."
+    why:
+      later: Some minutes are for a slight overload; this is many times 16 A.
+      never: "The lamp is bridged, not cut off: the current flows through the touching cores, and is huge."
+    hint:
+      1: How many times 16 A is the short-circuit current?
+      2: Far more than five times.
+      3: "From five times its rating, a type B breaker trips magnetically, in milliseconds."
+    solution: "It trips at once, before the cord can heat up."
+  body:
+    title: "Current through a body, roughly"
+    question: About how large would the current through a body touching the housing be? An estimate within a factor of 2 counts.
+    hint:
+      1: What voltage is across the body’s path?
+      2: "The full mains voltage, from the housing to earth."
+    solution: "About $0.2\\,\\mathrm{A}$: several times what is life-threatening."
+  what:
+    title: What does the RCD notice?
+    question: "Why does an RCD trip here, where the 16 A breaker does not?"
+    option:
+      difference: It notices that less current comes back than goes out.
+      large: "It trips at large currents, sooner than the breaker."
+      voltage: It notices the voltage on the housing.
+    why:
+      large: "The total current is hardly larger: the RCD looks at the difference, not the size."
+      voltage: "It measures currents only: it trips once current flows away to earth."
+    hint:
+      1: Where does the current through the body go?
+      2: "To earth: it does not come back on the neutral."
+      3: The breaker sees a little more current than usual; the RCD sees a difference of a few hundred mA.
+    solution: An RCD trips on the difference between the current out and the current back.
+  rcd-rating:
+    title: Which RCD for the sockets?
+    question: "Which rated trip current must an RCD for sockets have, to protect people?"
+    why:
+      low: Smaller than any RCD that is sold.
+      high: "That trips only at currents that can already be life-threatening: it protects against fire, not people."
+      best: "That protects too, but trips at the slightest leakage of healthy devices: the standard for sockets is the next one up."
+    hint:
+      1: From which current on does a current through the body become dangerous?
+      2: From a few tens of milliamperes.
+      3: Sockets get the one of 30 mA.
+    solution: "$I_{\\Delta n} = 30\\,\\mathrm{mA}$"
+  kettle:
+    title: And the kettle too
+    question: "A kettle of $2000\\,\\mathrm{W}$ is switched on as well. Does the 16 A breaker hold?"
+    option:
+      trips: It trips after a while.
+      holds: It holds.
+    why:
+      trips: The total stays below 16 A.
+      holds: "The kettle adds almost 9 A: together more than 16 A."
+    hint:
+      1: What current does the kettle draw?
+      2: "$I = \\frac{2000\\,\\mathrm{W}}{230\\,\\mathrm{V}} \\approx 8.7\\,\\mathrm{A}$"
+      3: Add it to the total and compare with 16 A.
+    solution: "Together more than 16 A: the breaker trips, and protects the cable."
+  scenario:
+    kitchen:
+      setting: "In a kitchen several devices run on one circuit, wired in $1.5\\,\\mathrm{mm^2}$ copper and protected by a $16\\,\\mathrm{A}$ breaker."
+      source: Mains
+      loads: Kitchen
+      extra: ""
+      devices:
+        toaster: the toaster
+        coffee-machine: the coffee machine
+        fridge: the fridge
+        microwave: the microwave
+        radio: the radio
+    short:
+      setting: "A floor lamp hangs on a long cord; the wiring from the meter to the lamp and back has a loop resistance $R_S$. The cord gets crushed under a cupboard, and its two cores touch."
+      source: Mains
+      loads: Lamp
+      extra: " The loop resistance is {rs|equation}."
+      devices:
+        lamp-60: the lamp
+        lamp-100: the lamp
+        lamp-40: the lamp
+    workshop:
+      setting: "A workshop gets a new circuit in $2.5\\,\\mathrm{mm^2}$ copper for its tools."
+      source: Mains
+      loads: Workshop
+      extra: ""
+      devices:
+        saw: the saw
+        drill: the drill
+        vacuum-cleaner: the vacuum cleaner
+        work-lamp: the work lamp
+        grinder: the grinder
+    rcd:
+      setting: The metal housing of an old washing machine has come in touch with the live core inside. Anyone touching it would close a second path through their body to earth.
+      source: Mains
+      loads: Washing machine
+      extra: " The path through a body to earth is about $R_K \\approx 1\\,\\mathrm{k\\Omega}$."
+      devices:
+        washer-2000: the washing machine
+        washer-2200: the washing machine
+        washer-1800: the washing machine

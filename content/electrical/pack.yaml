@@ -9,12 +9,14 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-lessons: [circuit, ohm, energy, series, line, parallel]
+lessons: [circuit, ohm, energy, series, line, parallel, fuses]
 builds-on:
   B1: [B0]
   B2: [B1]
   B4: [B1]
   B3: [B4]
   B5: [B4]
+  B22: [B5, B3]
 milestones:
   - { id: basics, sign: Ω, families: [B0, B1, B2, B4, B3, B5] }
+  - { id: applications, sign: ⏚, families: [B22] }

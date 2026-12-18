@@ -1,0 +1,217 @@
+# B22 Fuses and protection: a breaker watches the current and protects the cable; a short circuit
+# drives a current only the wiring limits; a residual current device (RCD) notices current that
+# does not come back. A kitchen circuit overloaded, a lamp cord shorted, a workshop's cable and its
+# breaker, a device with a faulty housing. Body currents appear only as orders of magnitude;
+# nothing here is about working on live parts. Texts under fuses.*.
+id: fuses
+family: B22
+cards: [fuse, rcd, parallel, power, ohm, quantities]
+
+variants:                      # "Gegeben"
+  powers: {}                   # the devices' power
+  currents: {}                 # the devices' currents, a clamp meter's
+
+scenarios:
+  kitchen:
+    count: 2..3
+    devices:
+      - { id: toaster, p: 800 }
+      - { id: coffee-machine, p: 1200 }
+      - { id: fridge, p: 150 }
+      - { id: microwave, p: 900 }
+      - { id: radio, p: 20 }
+  short:
+    count: 1
+    devices:
+      - { id: lamp-60, p: 60 }
+      - { id: lamp-100, p: 100 }
+      - { id: lamp-40, p: 40 }
+    # The loop resistance of the wiring in series; the frame holds the lamp alone.
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: fuse }
+        - { id: RS, kind: resistor, r: rs }
+        - { each: devices, part: { id: R#, kind: resistor, ratedU: u, ratedP: p, open: variant == currents, frame: loads, label: scenario.loads, card: parallel } }
+  workshop:
+    count: 2..3
+    devices:
+      - { id: saw, p: 1800 }
+      - { id: drill, p: 700 }
+      - { id: vacuum-cleaner, p: 1000 }
+      - { id: work-lamp, p: 60 }
+      - { id: grinder, p: 900 }
+  rcd:
+    count: 1
+    devices:
+      - { id: washer-2000, p: 2000 }
+      - { id: washer-2200, p: 2200 }
+      - { id: washer-1800, p: 1800 }
+    # The path through a body to earth beside the device.
+    circuit:
+      loop:
+        - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: fuse }
+        - parallel:
+            - { each: devices, part: { id: R#, kind: resistor, ratedU: u, ratedP: p, open: variant == currents } }
+            - { id: RK, kind: resistor, r: r_k }
+      frames:
+        - { id: loads, parts: [R#, RK], label: scenario.loads, card: rcd }
+
+values:
+  u:       { is: 230, unit: V, symbol: U }
+  devices: { sample: scenario.devices, count: scenario.count }
+  i_k:                         # a measured current is shown to a tenth of an ampere
+    by: variant
+    powers:   { each: devices, is: item.p / u, unit: A, symbol: I_# }
+    currents: { each: devices, is: 'max(round(item.p / u, 1), 0.1)', unit: A, symbol: I_# }
+  p:       { each: devices, is: u * i_k, unit: W, symbol: P_# }
+  i:       { is: sum(i_k), unit: A, symbol: I }
+  rs:      { draw: 0.4..1.2 step 0.1, unit: Ω, symbol: R_S }
+  i_short: { is: u / rs, unit: A, symbol: I_k }
+  r_k:     { is: 1000, unit: Ω, symbol: R_K }      # a body from hand to feet, an order of magnitude
+  i_body:  { is: u / r_k, unit: A, symbol: I_K }
+  kettle:  { is: 2000 / u, unit: A }
+  cable:   { is: 20, unit: A }                     # what 2.5 mm² copper in a wall may carry
+  rcd_max: { is: 30, unit: mA }
+
+require:                       # the kitchen holds until the kettle comes; the workshop's breaker lies below the cable's
+  - scenario != kitchen or (i < 0.9 * 16 and i + kettle > 16)
+  - scenario != workshop or (i > 6 and i < 19)
+
+circuit:
+  loop:
+    - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: fuse }
+    - parallel: { each: devices, part: { id: R#, kind: resistor, ratedU: u, ratedP: p, open: variant == currents } }
+  frames:
+    - { id: loads, parts: [R#], label: scenario.loads, card: parallel }
+
+parts:
+  - title: part.a
+    task: task.a.{scenario}
+    stations:
+      - given:
+          values: { powers: [u, p], currents: [u, i_k] }
+          when: scenario != short
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          values: { powers: [u, p, rs], currents: [u, i_k, rs] }
+          when: scenario == short
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { by: scenario, rcd: [i_body], short: [i, i_short], else: [i] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+
+      # The current the breaker sees: the devices' sum.
+      - value:
+          id: total
+          when: scenario != rcd
+          of: i
+          part: U
+          formula: { by: variant, powers: sum(p) / u, currents: sum(i_k) }
+          hints:
+            - { text: total.hint.1, card: fuse }
+            - { text: total.hint.2, card: parallel }
+            - formula
+
+      # The workshop's breaker, between the tools' current and the cable's.
+      - component:
+          id: rating
+          when: scenario == workshop
+          catalogue: breakers
+          need: i
+          most: cable
+          after: [total]
+          hints:
+            - { text: rating.hint.1, card: fuse }
+            - rating.hint.2
+            - rating.hint.3
+      - choice:
+          id: why
+          when: scenario == kitchen or scenario == workshop
+          after: []
+          options:
+            - { id: cable, right: true }
+            - { id: devices }
+            - { id: people }
+          hints:
+            - { text: why.hint.1, card: fuse }
+            - why.hint.2
+            - why.hint.3
+
+      # The short circuit: only the wiring is left.
+      - value:
+          id: short
+          when: scenario == short
+          of: i_short
+          part: U
+          change: { R1: bridge }
+          formula: u / rs
+          after: [total]
+          hints:
+            - short.hint.1
+            - { text: short.hint.2, card: fuse }
+            - formula
+      - choice:
+          id: instant
+          when: scenario == short
+          after: [short]
+          options:
+            - { id: at-once, right: true }
+            - { id: later }
+            - { id: never }
+          hints:
+            - instant.hint.1
+            - { text: instant.hint.2, card: fuse }
+            - instant.hint.3
+
+      # The faulty housing: the body's path, and what notices it.
+      - value:
+          id: body
+          when: scenario == rcd
+          of: i_body
+          part: RK
+          factor: 2
+          formula: u / r_k
+          hints:
+            - body.hint.1
+            - { text: body.hint.2, card: rcd }
+            - formula
+      - choice:
+          id: what
+          when: scenario == rcd
+          after: [body]
+          options:
+            - { id: difference, right: true }
+            - { id: large }
+            - { id: voltage }
+          hints:
+            - what.hint.1
+            - { text: what.hint.2, card: rcd }
+            - what.hint.3
+      - component:
+          id: rcd-rating
+          when: scenario == rcd
+          catalogue: rcds
+          most: rcd_max
+          best: largest
+          after: [what]
+          hints:
+            - rcd-rating.hint.1
+            - { text: rcd-rating.hint.2, card: rcd }
+            - rcd-rating.hint.3
+      - own:
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+further:
+  - choice:
+      id: kettle
+      when: scenario == kitchen
+      after: [total]
+      shuffle: false
+      options:
+        - { id: trips, right: i + kettle > 16 }
+        - { id: holds, right: i + kettle <= 16 }
+      hints:
+        - kettle.hint.1
+        - kettle.hint.2
+        - { text: kettle.hint.3, card: fuse }

@@ -18,6 +18,9 @@ pack:
     basics:
       title: Grundlagen
       how: "Schließe Stromkreis, Ohmsches Gesetz, Energie, Reihenschaltung, Leitungen und Parallelschaltung ab."
+    applications:
+      title: In der Praxis
+      how: "Schließe Sicherungen, Spannungsteiler, Wheatstone-Brücke und reale Quelle ab."
 book:
   basics:
     quantities:
@@ -1111,3 +1114,196 @@ parallel:
           nom: das Handy-Ladegerät
           acc: das Handy-Ladegerät
           gender: n
+
+fuses:
+  title: Sicherungen und Schutz
+  summary: "Welche Sicherung Leitung und Verbraucher schützt, und wann sie auslöst."
+  variants:
+    powers: Die Leistung der Geräte
+    currents: "Die Ströme der Geräte, gemessen"
+  text:
+    powers: "{setting} An {u} {devices|count|one:läuft|other:laufen} {devices|list}{devices|count|one: als $R_1$|other:, der Reihe nach als $R_1$, $R_2$, …}, mit {p|equations}.{extra}"
+    currents: "{setting} An {u} {devices|count|one:läuft|other:laufen} {devices|list}{devices|count|one: als $R_1$|other:, der Reihe nach als $R_1$, $R_2$, …}; eine Stromzange zeigt {i_k|equations}.{extra}"
+  part:
+    a: Schutz
+  task:
+    a:
+      kitchen: "Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt."
+      workshop: "Berechnen Sie den Strom durch den Schalter, und geben Sie an, was der Schalter schützt."
+      short: "Berechnen Sie den Strom vor und nach dem Kurzschluss, und geben Sie an, wie der Schalter reagiert."
+      rcd: "Schätzen Sie den Strom durch einen Körper ab, und begründen Sie, warum ein FI-Schalter schützt."
+  total:
+    title: "{scenario|short:Der Strom der Lampe|else:Strom durch den Schalter}"
+    question: "{scenario|short:Welcher Strom fließt, solange die Lampe brennt und die Leitung heil ist?|else:Welcher Strom fließt durch den Leitungsschutzschalter, wenn alle Geräte laufen?}"
+    hint:
+      1: Wo sitzt der Schalter?
+      2: "In der Leitung, durch die der Strom jedes Geräts fließt: Er sieht ihre Summe."
+  rating:
+    title: Welcher Schalter?
+    question: "Welcher Schalter hält den Strom der Werkzeuge und schützt doch die Leitung mit $2{,}5\\,\\mathrm{mm^2}$ (belastbar mit 20 A)?"
+    why:
+      low: "Die Werkzeuge ziehen mehr: Er würde schon bei normaler Arbeit auslösen."
+      high: "Größer als die Belastbarkeit der Leitung: Die Leitung könnte überhitzen, bevor er auslöst."
+      best: "Der schützt auch, aber ein kleinerer hält ebenso und löst bei Überlast früher aus."
+    hint:
+      1: Zwischen welchen zwei Strömen muss der Schalter liegen?
+      2: "Mindestens der Strom der Werkzeuge, höchstens die Belastbarkeit der Leitung."
+      3: "$I_B \\le I_n \\le I_Z = 20\\,\\mathrm{A}$"
+    solution: Der kleinste Nennstrom zwischen dem Strom der Werkzeuge und 20 A.
+  why:
+    title: Was schützt der Leitungsschutzschalter?
+    question: Wofür ist der Leitungsschutzschalter eines Stromkreises da?
+    option:
+      cable: "Die Leitung: Sie darf nicht mehr Strom führen, als sie verträgt, sonst überhitzt sie."
+      devices: "Die Geräte: Jedes ginge bei zu viel Strom kaputt."
+      people: "Menschen: Er löst aus, wenn jemand ein spannungsführendes Teil berührt."
+    why:
+      devices: "Jedes Gerät zieht seinen eigenen Strom, egal was die anderen tun; der Schalter überwacht ihre Summe in der Leitung."
+      people: "Ein Strom durch einen Körper ist viel zu klein, als dass ein Leitungsschutzschalter ihn bemerkte; dafür gibt es den FI-Schalter."
+    hint:
+      1: Welchen Strom überwacht er?
+      2: "Die Summe aller Geräte, in der einen Leitung, die sie teilen."
+      3: "Was wird heiß, wenn diese Summe zu groß ist?"
+    solution: Er schützt die Leitung vor Überhitzung.
+  short:
+    title: Kurzschlussstrom
+    question: "Die Adern berühren sich: Die Lampe ist überbrückt. Welcher Strom fließt jetzt, bis der Schalter auslöst?"
+    hint:
+      1: "Was bleibt im Stromkreis, wenn die Lampe überbrückt ist?"
+      2: "Nur die Leitungen, $R_S$."
+  instant:
+    title: Wie schnell löst er aus?
+    question: "Der Stromkreis hat einen 16-A-Schalter vom Typ B, der ab dem Fünffachen seines Nennstroms sofort auslöst. Was passiert?"
+    option:
+      at-once: "Er löst sofort aus: Der Strom liegt weit über 80 A."
+      later: "Er löst nach einigen Minuten aus, wie bei Überlast."
+      never: "Er löst nicht aus: Die Lampe ist aus, also fließt kein Strom."
+    why:
+      later: Minuten sind es bei leichter Überlast; das hier ist ein Vielfaches von 16 A.
+      never: "Die Lampe ist überbrückt, nicht abgetrennt: Der Strom fließt über die sich berührenden Adern, und er ist riesig."
+    hint:
+      1: Das Wievielfache von 16 A ist der Kurzschlussstrom?
+      2: Weit mehr als das Fünffache.
+      3: "Ab dem Fünffachen löst ein Typ-B-Schalter magnetisch aus, in Millisekunden."
+    solution: "Er löst sofort aus, bevor sich die Leitung erhitzen kann."
+  body:
+    title: "Strom durch einen Körper, ungefähr"
+    question: "Wie groß wäre ungefähr der Strom durch einen Körper, der das Gehäuse berührt? Eine Schätzung auf den Faktor 2 genau zählt."
+    hint:
+      1: Welche Spannung liegt am Weg durch den Körper?
+      2: "Die volle Netzspannung, vom Gehäuse zur Erde."
+    solution: "Etwa $0{,}2\\,\\mathrm{A}$: ein Vielfaches dessen, was lebensgefährlich ist."
+  what:
+    title: Was bemerkt der FI-Schalter?
+    question: "Warum löst hier ein FI-Schalter aus, der 16-A-Schalter aber nicht?"
+    option:
+      difference: "Er bemerkt, dass weniger Strom zurückkommt als hinfließt."
+      large: "Er löst bei großen Strömen aus, früher als der Leitungsschutzschalter."
+      voltage: Er bemerkt die Spannung am Gehäuse.
+    why:
+      large: "Der Gesamtstrom ist kaum größer: Der FI-Schalter schaut auf den Unterschied, nicht auf die Größe."
+      voltage: "Er misst nur Ströme: Er löst aus, sobald Strom zur Erde abfließt."
+    hint:
+      1: Wohin fließt der Strom durch den Körper?
+      2: "Zur Erde: Er kommt nicht über den Neutralleiter zurück."
+      3: Der Leitungsschutzschalter sieht etwas mehr Strom als sonst; der FI-Schalter einen Unterschied von einigen hundert mA.
+    solution: Ein FI-Schalter löst beim Unterschied zwischen Hin- und Rückstrom aus.
+  rcd-rating:
+    title: Welcher FI-Schalter für die Steckdosen?
+    question: "Welchen Bemessungsfehlerstrom muss ein FI-Schalter für Steckdosen haben, um Menschen zu schützen?"
+    why:
+      low: "Kleiner als jeder FI-Schalter, den es gibt."
+      high: "Der löst erst bei Strömen aus, die schon lebensgefährlich sein können: Er schützt vor Brand, nicht aber Menschen."
+      best: "Der schützt auch, löst aber schon beim kleinsten Ableitstrom gesunder Geräte aus: Für Steckdosen gilt der nächstgrößere."
+    hint:
+      1: Ab welchem Strom wird ein Strom durch den Körper gefährlich?
+      2: Ab einigen zehn Milliampere.
+      3: Für Steckdosen nimmt man den mit 30 mA.
+    solution: "$I_{\\Delta n} = 30\\,\\mathrm{mA}$"
+  kettle:
+    title: Und noch der Wasserkocher
+    question: "Dazu wird ein Wasserkocher mit $2000\\,\\mathrm{W}$ eingeschaltet. Hält der 16-A-Schalter?"
+    option:
+      trips: Er löst nach einer Weile aus.
+      holds: Er hält.
+    why:
+      trips: Die Summe bleibt unter 16 A.
+      holds: "Der Wasserkocher bringt fast 9 A dazu: zusammen mehr als 16 A."
+    hint:
+      1: Welchen Strom zieht der Wasserkocher?
+      2: "$I = \\frac{2000\\,\\mathrm{W}}{230\\,\\mathrm{V}} \\approx 8{,}7\\,\\mathrm{A}$"
+      3: Addiere ihn zur Summe und vergleiche mit 16 A.
+    solution: "Zusammen mehr als 16 A: Der Schalter löst aus und schützt die Leitung."
+  scenario:
+    kitchen:
+      setting: "In einer Küche laufen mehrere Geräte an einem Stromkreis, verlegt in $1{,}5\\,\\mathrm{mm^2}$ Kupfer und abgesichert mit $16\\,\\mathrm{A}$."
+      source: Netz
+      loads: Küche
+      extra: ""
+      devices:
+        toaster:
+          nom: der Toaster
+          gender: m
+        coffee-machine:
+          nom: die Kaffeemaschine
+          gender: f
+        fridge:
+          nom: der Kühlschrank
+          gender: m
+        microwave:
+          nom: die Mikrowelle
+          gender: f
+        radio:
+          nom: das Radio
+          gender: n
+    short:
+      setting: "Eine Stehlampe hängt an einer langen Leitung; die Leitungen vom Zähler zur Lampe und zurück haben den Schleifenwiderstand $R_S$. Die Leitung wird unter einem Schrank gequetscht, und ihre beiden Adern berühren sich."
+      source: Netz
+      loads: Lampe
+      extra: " Der Schleifenwiderstand ist {rs|equation}."
+      devices:
+        lamp-60:
+          nom: die Lampe
+          gender: f
+        lamp-100:
+          nom: die Lampe
+          gender: f
+        lamp-40:
+          nom: die Lampe
+          gender: f
+    workshop:
+      setting: "Eine Werkstatt bekommt einen neuen Stromkreis in $2{,}5\\,\\mathrm{mm^2}$ Kupfer für ihre Werkzeuge."
+      source: Netz
+      loads: Werkstatt
+      extra: ""
+      devices:
+        saw:
+          nom: die Säge
+          gender: f
+        drill:
+          nom: die Bohrmaschine
+          gender: f
+        vacuum-cleaner:
+          nom: der Staubsauger
+          gender: m
+        work-lamp:
+          nom: die Arbeitsleuchte
+          gender: f
+        grinder:
+          nom: der Schleifer
+          gender: m
+    rcd:
+      setting: "Das Metallgehäuse einer alten Waschmaschine hat innen Kontakt mit dem spannungsführenden Leiter bekommen. Wer es berührt, schlösse einen zweiten Weg durch seinen Körper zur Erde."
+      source: Netz
+      loads: Waschmaschine
+      extra: " Der Weg durch einen Körper zur Erde hat etwa $R_K \\approx 1\\,\\mathrm{k\\Omega}$."
+      devices:
+        washer-2000:
+          nom: die Waschmaschine
+          gender: f
+        washer-2200:
+          nom: die Waschmaschine
+          gender: f
+        washer-1800:
+          nom: die Waschmaschine
+          gender: f

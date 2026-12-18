@@ -1,0 +1,8 @@
+# Residual current devices by their rated trip current: what A21 offers to choose from.
+units: { value: mA }
+rows:
+  r10:  { value: 10 }
+  r30:  { value: 30 }
+  r100: { value: 100 }
+  r300: { value: 300 }
+  r500: { value: 500 }

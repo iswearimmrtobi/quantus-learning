@@ -233,7 +233,7 @@ release.
   - [x] B4 series
   - [x] B3 line
   - [x] B5 parallel
-  - [ ] B22 fuses
+  - [x] B22 fuses
   - [ ] B8 divider
   - [ ] B11 Wheatstone
   - [ ] B6 real source
