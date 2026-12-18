@@ -83,7 +83,7 @@ describe('item lists', () => {
     expect(stations[0].check).toMatchObject({ part: 'R1', quantity: 'current' });
     // The formula as a hint, with the card it opens.
     expect(stations[3].hints[2]).toMatchObject({ card: 'parallel', text: { en: expect.stringContaining('\\sym{i_1}') } });
-    expect(stations[3].working?.[0].formula).toBe('\\left(\\sym{i_1} + \\sym{i_2} + \\sym{i_3}\\right)');
+    expect(stations[3].working?.[0].formula).toBe('\\sym{i_1} + \\sym{i_2} + \\sym{i_3}');
     expect(sheet.scenario.de).toBe('Der Wasserkocher, der Toaster und das Radio laufen an $230\\,\\mathrm{V}$, mit $P_1 = 2\\,\\mathrm{kW}$, $P_2 = 800\\,\\mathrm{W}$ und $P_3 = 20\\,\\mathrm{W}$.');
     void Random;
   });

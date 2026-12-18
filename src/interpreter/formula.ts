@@ -106,7 +106,9 @@ const FUNCTIONS: Record<string, string> = { log: '\\ln', exp: '\\exp', sin: '\\s
  */
 export function formulaLatex(node: Node, name: (name: string) => string, sum?: (name: string) => string | undefined): string {
   const write = (n: Node): string => formulaLatex(n, name, sum);
-  const bracket = (n: Node, below: number) => (rank(n) < below ? `\\left(${write(n)}\\right)` : write(n));
+  // A list's sum written out is a sum: bracketed where a sum would be, not in a fraction.
+  const written = (n: Node) => n.op === 'call' && n.name === 'sum' && n.args[0]?.op === 'name' && !!sum?.(n.args[0].name);
+  const bracket = (n: Node, below: number) => ((written(n) ? RANK['+'] : rank(n)) < below ? `\\left(${write(n)}\\right)` : write(n));
   switch (node.op) {
     case 'number':
       return node.text;
@@ -135,8 +137,8 @@ export function formulaLatex(node: Node, name: (name: string) => string, sum?: (
       if (node.name === 'sqrt') return `\\sqrt{${write(first)}}`;
       if (node.name === 'abs') return `\\left|${write(first)}\\right|`;
       if ((node.name === 'sum' || node.name === 'count') && first?.op === 'name') {
-        const written = node.name === 'sum' ? sum?.(first.name) : undefined;
-        if (written) return `\\left(${written}\\right)`;
+        const terms = node.name === 'sum' ? sum?.(first.name) : undefined;
+        if (terms) return terms;
       }
       const fn = FUNCTIONS[node.name] ?? `\\operatorname{${node.name}}`;
       return `${fn}\\left(${node.args.map(write).join(', ')}\\right)`;

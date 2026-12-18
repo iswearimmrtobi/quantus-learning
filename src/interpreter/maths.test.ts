@@ -93,6 +93,16 @@ describe('the equation template', () => {
   });
 });
 
+describe('writing a formula', () => {
+  it('brackets a list’s sum written out where a sum needs it, not in a fraction', () => {
+    const terms = (name: string) => (name === 'p' ? 'P_1 + P_2' : undefined);
+    const latex = (formula: string) => formulaLatex(parseFormula(formula), (n) => n, terms);
+    expect(latex('sum(p) / u')).toBe('\\frac{P_1 + P_2}{u}');
+    expect(latex('sum(p) * u')).toBe('\\left(P_1 + P_2\\right) \\cdot u');
+    expect(latex('i - sum(p)')).toBe('i - \\left(P_1 + P_2\\right)');
+  });
+});
+
 describe('rearranging', () => {
   it('undoes operation after operation around the quantity asked', () => {
     const steps = isolate(parseFormula('v'), parseFormula('s / t'), 't');
