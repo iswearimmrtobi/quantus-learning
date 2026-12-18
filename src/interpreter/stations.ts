@@ -265,7 +265,12 @@ export const KINDS: Record<string, KindBuilder> = {
       if (same) same.names.push(name);
       else groups.push({ names: [name], value });
     }
-    const decoys = Array.isArray(fields.decoys) ? (fields.decoys as string[]).map((symbol) => ({ id: symbol.toLowerCase(), symbol })) : givenDecoys(drawn, new Set(symbols.map((s) => s.symbol[0])));
+    // A decoy written as a symbol goes by the value of that symbol, where the sheet has one (U_Kl asked later).
+    const decoyId = (symbol: string) => {
+      const named = Object.entries(drawn.values).find(([, v]) => v.kind === 'number' && v.symbol === symbol);
+      return named ? symKey(named[0]) : symbol.toLowerCase();
+    };
+    const decoys = Array.isArray(fields.decoys) ? (fields.decoys as string[]).map((symbol) => ({ id: decoyId(symbol), symbol })) : givenDecoys(drawn, new Set(symbols.map((s) => s.symbol[0])));
     return {
       kind: 'A5',
       appTexts: 'app.given',

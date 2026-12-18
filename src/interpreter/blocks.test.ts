@@ -48,7 +48,7 @@ const BATTERY: Data = {
     {
       title: 'part',
       stations: [
-        { given: ['u0', 'ri', 'r', 'r2'] },
+        { given: { values: ['u0', 'ri', 'r', 'r2'], decoys: ['I', 'P'] } },
         { asked: ['i'] },
         { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], turn: 3, hints: H } },
         { arrows: { id: 'arrows', currents: true, voltages: true, spans: ['A-B'], hints: H } },
@@ -108,6 +108,12 @@ describe('station blocks', () => {
     expect(check.options.find((o) => o.id === 'current')!.elements.some((e) => e.kind === 'currentSource')).toBe(true);
     expect(check.options.filter((o) => o.right).map((o) => o.id)).toEqual(['real']);
     expect(check.options.every((o) => o.picture && o.picture.length === o.elements.length)).toBe(true);
+  });
+
+  it('offers a decoy under the key of the value with its symbol', () => {
+    const check = stations[0].check;
+    if (check.type !== 'assign') throw new Error();
+    expect(check.symbols.filter((s) => ['I', 'P'].includes(s.symbol)).map((s) => s.id)).toEqual(['i', 'p']);
   });
 
   it('names a span between two terminals as the figure names it', () => {
