@@ -9,7 +9,7 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-einfuehrung: [intro-marking, intro-working]
+einfuehrung: [intro-marking, intro-working, intro-drawing]
 lessons: [circuit, ohm, energy, series, line, parallel, fuses, divider, wheatstone, real-source, mixed, kirchhoff-rules, star-delta, thevenin]
 builds-on:
   B1: [B0]

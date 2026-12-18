@@ -241,7 +241,7 @@ release.
   - [x] B10 Kirchhoff
   - [x] B23 star–delta
   - [x] B12 Thévenin
-  - [ ] The Einführung T3–T5: marking, working, drawing
+  - [x] The Einführung T3–T5: marking, working, drawing
   - [ ] The Wohnmobil
 - [ ] 21.10 Port: maths in YAML
   - [ ] Today's cards as stopgap topics

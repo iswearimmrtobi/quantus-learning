@@ -1,0 +1,58 @@
+# T5 Eine Schaltung zeichnen: the editor of level 3, on a battery feeding a lamp through a series
+# resistor. The lamp's value is not in the text, so it is drawn open; the battery and the lamp are
+# framed and labelled. At level 3, where the drawing (A27) comes first; on larger screens only.
+# Fixed values: those the clips record (spec/einfuehrung.md).
+id: intro-drawing
+family: T5
+cards: [quantities, ohm, series]
+level: 3
+intro: intro
+learn: learn
+variants:
+  any: {}
+
+values:
+  u:  { is: 12, unit: V, symbol: U }
+  r1: { is: 470, unit: Ω, symbol: 'R_{1}' }
+  i:  { is: 0.01, unit: A, symbol: I }
+  u1: { is: r1 * i, unit: V, symbol: 'U_{1}' }
+  u2: { is: u - u1, unit: V, symbol: 'U_{2}' }
+  r2: { is: u2 / i, unit: Ω, symbol: 'R_{2}' }       # the lamp, 730 Ω: not in the text
+
+circuit:
+  loop:
+    - { id: V, kind: voltageSource, u: u, frame: battery, label: frame.battery, card: quantities }
+    - series:
+        - { id: R1, kind: resistor, r: r1 }
+        - { id: R2, kind: resistor, r: r2, open: true, frame: lamp, label: frame.lamp, card: ohm }
+
+figure:
+  caption: caption
+  draw-note: draw-note
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - value:
+          id: voltage
+          of: u1
+          part: R1
+          formula: r1 * i
+          cards: [ohm]
+          hints: [voltage.hint.1, { text: voltage.hint.2, card: series }, { text: voltage.hint.3, card: ohm }]
+      - value:
+          id: lamp
+          of: r2
+          part: R2
+          formula: u2 / i
+          working: [voltage, { of: u2, formula: u - u1 }]
+          after: [voltage]
+          cards: [series]
+          hints: [lamp.hint.1, { text: lamp.hint.2, card: series }, { text: lamp.hint.3, card: ohm }]
+
+spotlights:
+  stations:
+    draw:
+      - { place: palette, until: grabbed, text: spot.draw.palette }
+      - { place: canvas, from: placed, text: spot.draw.canvas }

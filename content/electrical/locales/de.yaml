@@ -2520,3 +2520,44 @@ intro-working:
       figure: Die Werte an den Bauteilen folgen ihm.
     tendency: "Wähle ↑, ↓ oder = für jede Größe."
     try: "Schalte es ein, dann Doppelklick auf R2, um ihn zu ändern."
+
+intro-drawing:
+  title: Eine Schaltung zeichnen
+  summary: "Eine Schaltung nach Text aufbauen: Bauteile, Leitungen, Werte und Namen."
+  variants:
+    any: "Batterie, Widerstand und Lampe"
+  intro: "Ab Stufe 3 zeichnest du die Schaltung zuerst selbst: So geht der Editor."
+  learn:
+    - "Wie du im Editor eine Schaltung zeichnest: Bauteile, Leitungen und Werte"
+    - "Was du mit einem Bauteil machst, dessen Wert der Text nicht nennt"
+    - "Wie du die Bauteile, die ein reales Ding bilden, umrahmst und beschriftest"
+    - "Wie das Arbeitsblatt in deiner Zeichnung weitergeht, mit deinen Namen"
+  text: "Eine Batterie mit $\\val{u}$ bringt eine kleine Lampe über einen Vorwiderstand von $\\val{r1}$ zum Leuchten. Es fließt ein Strom von $\\val{i}$."
+  caption: Deine Zeichnung ist jetzt das Schaltbild.
+  draw-note: "Eine Leitung: Zieh von einer Klemme zur anderen. Die Lampe ist ein Widerstand ohne Wert: Der Text nennt keinen."
+  frame:
+    battery: Batterie
+    lamp: Lampe
+  part:
+    a: In deiner Zeichnung
+  task:
+    a: "Sobald die Zeichnung stimmt, geht das Arbeitsblatt in ihr weiter, mit deinen Namen."
+  voltage:
+    title: Spannung am Vorwiderstand
+    question: Welche Spannung liegt am Vorwiderstand?
+    hint:
+      1: Was weißt du über den Vorwiderstand?
+      2: "Seinen Widerstand, und den Strom durch ihn: In Reihe überall derselbe."
+      3: "$U = R \\cdot I$"
+  lamp:
+    title: Widerstand der Lampe
+    question: Welchen Widerstand hat die Lampe?
+    hint:
+      1: Welche Spannung bleibt für die Lampe?
+      2: Die Spannung der Batterie minus den Abfall am Vorwiderstand.
+      3: "Dann $R = \\frac{U}{I}$ an der Lampe."
+    solution: Die Spannung der Lampe geteilt durch den Strom.
+  spot:
+    draw:
+      palette: Zieh die Bauteile von hier ins Bild.
+      canvas: "Baue die Schaltung hier: Eine Leitung geht von Klemme zu Klemme."

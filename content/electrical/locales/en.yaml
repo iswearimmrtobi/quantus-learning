@@ -2251,3 +2251,44 @@ intro-working:
       figure: The values at the parts follow it.
     tendency: "↑, ↓ or = for each quantity."
     try: "Switch it on, then double-click R2 to change it."
+
+intro-drawing:
+  title: Drawing a circuit
+  summary: "Build a circuit from a text: parts, wires, values and names."
+  variants:
+    any: "Battery, resistor and lamp"
+  intro: "From level 3 you draw the circuit first: how the editor works."
+  learn:
+    - "How to draw a circuit in the editor: parts, wires and values"
+    - What to do with a part whose value the text does not give
+    - How to frame and label the parts that make up one real thing
+    - "How the worksheet goes on in your drawing, with your names"
+  text: "A battery of $\\val{u}$ lights a small lamp through a series resistor of $\\val{r1}$. A current of $\\val{i}$ flows."
+  caption: Your drawing is the figure now.
+  draw-note: "A wire: drag from one terminal to another. The lamp is a resistor without a value: the text gives none."
+  frame:
+    battery: Battery
+    lamp: Lamp
+  part:
+    a: In your drawing
+  task:
+    a: "Once the drawing is right, the worksheet goes on in it, with your names."
+  voltage:
+    title: Voltage at the series resistor
+    question: What voltage is there across the series resistor?
+    hint:
+      1: What do you know about the series resistor?
+      2: "Its resistance, and the current through it: the same everywhere in series."
+      3: "$U = R \\cdot I$"
+  lamp:
+    title: Resistance of the lamp
+    question: What resistance does the lamp have?
+    hint:
+      1: What voltage is left for the lamp?
+      2: The battery’s voltage less the drop at the series resistor.
+      3: "Then $R = \\frac{U}{I}$ at the lamp."
+    solution: The lamp’s voltage divided by the current.
+  spot:
+    draw:
+      palette: Drag the parts from here.
+      canvas: "Build the circuit here: a wire runs from terminal to terminal."
