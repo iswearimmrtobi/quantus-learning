@@ -439,7 +439,8 @@ options, sampled anew for every seed (D1's statements). The build checks the exp
 ## `further`
 
 Weiterdenken: a list of stations after the parts, written as a part's. Each waits for the parts'
-stations unless its `after` says otherwise.
+stations unless its `after` says otherwise, and is A22 whatever it asks (a choice, a tendency, a
+value).
 
 ## Scenarios that shape the task
 

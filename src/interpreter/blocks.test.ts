@@ -65,6 +65,7 @@ const BATTERY: Data = {
       ],
     },
   ],
+  further: [{ tendency: { id: 'further-tendency', change: { 'R2.r': 'r2 * 2' }, ask: ['Uq.voltage'], hints: H } }],
 };
 
 const THEVENIN: Data = {
@@ -89,7 +90,7 @@ const THEVENIN: Data = {
 
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
-  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['without', 'drawn', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['further-tendency', 'without', 'drawn', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
   thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
 };
 // The checks read both languages: the same texts in each.
@@ -124,6 +125,12 @@ describe('station blocks', () => {
     const check = station(stations, 'without').check;
     const broken = sheetDrawn.values.broken as { word: string };
     expect(check).toMatchObject({ type: 'tendency', changes: [{ part: broken.word, remove: true }] });
+  });
+
+  it('makes a station further on A22, thinking further, whatever it asks', () => {
+    const made = sheet(BATTERY, 'x');
+    expect(made.further.map((s) => s.kind)).toEqual(['A22']);
+    expect(station(made.parts[0]!.stations, 'tendency').kind).not.toBe('A22');
   });
 
   it('draws the current arrows of the parts listed, in random directions', () => {

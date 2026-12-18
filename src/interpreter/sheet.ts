@@ -273,6 +273,8 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const further = refs
     .filter((ref) => ref.further)
     .flatMap(build)
+    // Weiterdenken: a station further on is A22, whatever it asks (its own working and A27 stay).
+    .map((station) => (station.kind === 'A11' || station.kind === 'A27' ? station : { ...station, kind: 'A22' as const }))
     .map((station) => (station.after || !all.length ? station : { ...station, after: all }));
 
   const stations = [...parts.flatMap((p) => p.stations), ...further];
