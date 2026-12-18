@@ -1,0 +1,136 @@
+# B7 Mixed networks and equivalent resistance: resistors in series and in parallel, nested, or an
+# R-2R ladder; nothing that needs a star–delta conversion. The learner reduces the network step by
+# step to the one resistance the supply sees, then works out the currents and voltages of every
+# resistor. The task gives the supply's voltage, or the constant current of a lab supply.
+# Texts under mixed.*.
+id: mixed
+family: B7
+cards: [equivalent, series, parallel, ohm, quantities]
+
+variants:                      # "Gegeben"
+  voltage: {}                  # the supply voltage
+  current: {}                  # a lab supply holding the current constant
+
+scenarios:                     # shape: a random network (mixed), or an R-2R ladder of `count` rungs
+  speakers:     { shape: mixed,  count: 3..4, resistances: [4, 8, 16],      voltage: 8..16,          current: 0.5..2.5 step 0.1 }
+  seat-heating: { shape: mixed,  count: 3..5, resistances: E12(1..10),      voltage: 12..14,         current: 1..6 step 0.5 }
+  ladder:                      # its own circuit: the ladder of `count` rungs
+    shape: ladder
+    count: 2..3
+    resistances: E12(1k..10k)
+    voltage: 2..5 step 0.5
+    current: 0.0001..0.001 step 0.0001
+    circuit:
+      by: variant
+      voltage: { ladder: { source: { id: U, kind: voltageSource, u: u_d }, rungs: n, r: r } }
+      current: { ladder: { source: { id: U, kind: currentSource, i: i_d }, rungs: n, r: r } }
+  test-load:    { shape: mixed,  count: 3..5, resistances: E12(10..100),    voltage: 5..24,          current: 0.1..1 step 0.05 }
+
+values:
+  shape:  { is: scenario.shape }                               # a word
+  n:      { draw: scenario.count }
+  rs:     { repeat: n, draw: scenario.resistances, unit: Ω, symbol: 'R_#' }
+  r:      { draw: scenario.resistances, unit: Ω, symbol: R }  # the ladder's R along the line
+  r2:     { is: 2 * r, unit: Ω }                               # and 2R to ground
+  u_d:    { draw: scenario.voltage, unit: V }
+  i_d:    { draw: scenario.current, unit: A }
+  r_ges:  { resistance-of: circuit, unit: Ω, symbol: 'R_{\mathrm{ges}}' }
+  u:      { by: variant, voltage: { is: u_d, unit: V, symbol: U }, current: { is: i_d * r_ges, unit: V, symbol: U } }
+  i:      { by: variant, voltage: { is: u / r_ges, unit: A, symbol: I }, current: { is: i_d, unit: A, symbol: I } }
+  # Weiterdenken: a resistor in parallel breaks.
+  broken: { parallel-part: circuit }
+  r_new:  { resistance-of: circuit, without: broken, unit: Ω, symbol: "R_{\\mathrm{ges}}'" }
+
+require:                       # with the current given, a supply voltage of the scenario's size
+  current: [u >= 0.5 * u_d, u <= 2 * u_d]
+  else: []
+
+circuit:                       # by what is given: the supply's voltage, or a lab supply's current
+  by: variant
+  voltage: { network: { source: { id: U, kind: voltageSource, u: u_d }, count: n, values: rs } }
+  current: { network: { source: { id: U, kind: currentSource, i: i_d }, count: n, values: rs } }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          when: shape == mixed
+          values: { voltage: [rs, u], current: [rs, i] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          when: shape == ladder
+          values: { voltage: [r, u], current: [r, i] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { voltage: [r_ges, i], current: [r_ges, u] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - reduce:
+          id: reduce
+          source: U
+          caption: reduce.caption
+          hints:
+            - reduce.hint.1
+            - { text: reduce.hint.2, card: equivalent }
+            - { text: reduce.hint.3, card: equivalent }
+      - value:
+          id: equivalent
+          of: r_ges
+          between: U
+          after: [reduce]
+          working: { reduce: circuit }
+          hints:
+            - equivalent.hint.1
+            - { text: equivalent.hint.2, card: equivalent }
+            - equivalent.hint.3
+
+  - title: part.b
+    task: task.b.{variant}
+    stations:
+      - value:
+          id: supply
+          when: variant == voltage
+          of: i
+          part: U
+          after: [equivalent]
+          working: { reduce: circuit }
+          hints:
+            - supply.hint.1
+            - { text: supply.hint.2, card: ohm }
+            - supply.voltage.hint.3
+      - value:
+          id: supply
+          when: variant == current
+          of: u
+          part: U
+          after: [equivalent]
+          working: { reduce: circuit }
+          hints:
+            - supply.hint.1
+            - { text: supply.hint.2, card: ohm }
+            - supply.current.hint.3
+      - table:
+          id: table
+          after: [supply]
+          working: { reduce: circuit }
+          hints:
+            - table.hint.1
+            - { text: table.hint.2, card: equivalent }
+            - { text: table.hint.3, card: ohm }
+      - own:
+          after: [supply]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+further:
+  - value:
+      id: broken
+      of: r_new
+      between: U
+      change: { broken: remove }
+      after: [equivalent]
+      working: { reduce: circuit }
+      hints:
+        - broken.hint.1
+        - { text: broken.hint.2, card: equivalent }
+        - broken.hint.3

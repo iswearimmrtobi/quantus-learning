@@ -237,7 +237,7 @@ release.
   - [x] B8 divider
   - [x] B11 Wheatstone
   - [x] B6 real source
-  - [ ] B7 mixed
+  - [x] B7 mixed
   - [ ] B10 Kirchhoff
   - [ ] B23 star–delta
   - [ ] B12 Thévenin

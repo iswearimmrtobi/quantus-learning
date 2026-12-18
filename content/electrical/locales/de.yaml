@@ -21,6 +21,9 @@ pack:
     applications:
       title: In der Praxis
       how: "Schließe Sicherungen, Spannungsteiler, Wheatstone-Brücke und reale Quelle ab."
+    networks:
+      title: Netzwerke
+      how: Schließe gemischte Schaltungen, Kirchhoffsche Regeln, Stern-Dreieck und Ersatzquelle ab.
 book:
   basics:
     quantities:
@@ -1818,3 +1821,79 @@ real-source:
         at: am Motor
         to: beim Motor
         gender: m
+
+mixed:
+  title: Gemischte Schaltungen
+  summary: "Reihe und parallel gemischt: ein Netz Schritt für Schritt zusammenfassen."
+  variants:
+    voltage: Die Versorgungsspannung
+    current: Ein konstanter Strom
+  text:
+    voltage: "{setting} {resistors} Die Versorgung liefert {u}."
+    current: "{setting} {resistors} Ein Labornetzteil hält den Strom konstant auf {i}."
+  part:
+    a: Ersatzwiderstand
+    b: Ströme und Spannungen
+  task:
+    a: "Fassen Sie das Netzwerk schrittweise zusammen, und geben Sie seinen Ersatzwiderstand an."
+    b:
+      voltage: "Berechnen Sie den Gesamtstrom, dann U, I und P jedes Widerstands."
+      current: "Berechnen Sie die Versorgungsspannung, dann U, I und P jedes Widerstands."
+  reduce:
+    title: Schrittweise zusammenfassen
+    question: "Fasse Schritt für Schritt zwei Widerstände in Reihe oder parallel zusammen, bis zwischen den Klemmen der Versorgung einer übrig ist."
+    caption: "Folge dem Strom von der Versorgung: Wo teilt er sich, wo kommt er wieder zusammen?"
+    hint:
+      1: "Welche zwei Widerstände führen denselben Strom, ohne dass dazwischen etwas abzweigt?"
+      2: "Die liegen in Reihe. Zwei, die zwischen denselben zwei Knoten hängen, liegen parallel."
+      3: Fang am von der Versorgung entfernten Ende an und arbeite dich zu ihr zurück.
+    solution: "Zusammengefasst ist das Netzwerk:"
+  equivalent:
+    title: Ersatzwiderstand
+    question: Welchen Widerstand sieht die Versorgung?
+    hint:
+      1: "Geh deine Schritte noch einmal durch, jetzt mit Zahlen."
+      2: "In Reihe addieren sich die Widerstände, parallel ihre Kehrwerte."
+      3: "$R_{12} = R_1 + R_2$, $\\quad R_{12} = \\frac{R_1 R_2}{R_1 + R_2}$"
+    solution: "Schritt für Schritt:"
+  supply:
+    title: "{variant|voltage:Gesamtstrom|else:Spannung an der Versorgung}"
+    question: "{variant|voltage:Welchen Strom liefert die Versorgung?|else:Welche Spannung stellt das Labornetzteil ein, um diesen Strom zu treiben?}"
+    hint:
+      1: Für die Versorgung ist das Netzwerk ein einziger Widerstand.
+      2: Das ohmsche Gesetz für das ganze Netzwerk.
+    voltage:
+      hint:
+        3: "$I = \\frac{U}{R_{\\mathrm{ges}}}$"
+    current:
+      hint:
+        3: "$U = R_{\\mathrm{ges}} \\cdot I$"
+  table:
+    title: Tabelle ausfüllen
+    question: "Gib Spannung, Strom und Leistung jedes Widerstands an."
+    hint:
+      1: "Geh deine Schritte zurück, vom ganzen Netzwerk zu den einzelnen Widerständen."
+      2: Ein in Reihe zusammengefasster Widerstand führt den Strom seiner beiden Teile; ein parallel zusammengefasster hat die Spannung seiner beiden Teile.
+      3: "$U_k = R_k I_k$, $\\quad P_k = U_k I_k$"
+    solution: "Widerstand für Widerstand:"
+  broken:
+    title: "{broken.r|symbol} geht kaputt"
+    question: "{broken.r|symbol} geht kaputt und leitet nicht mehr. Welchen Widerstand sieht die Versorgung jetzt?"
+    hint:
+      1: "Was bleibt vom Netzwerk, wenn dieser Weg fehlt?"
+      2: Lass den kaputten Widerstand weg und fasse neu zusammen.
+      3: Mit einem Weg weniger kann der Widerstand nur steigen.
+    solution: "Ohne ihn zusammengefasst:"
+  scenario:
+    speakers:
+      setting: "Mehrere Lautsprecher hängen an einem Verstärkerausgang, manche in Reihe, manche parallel. Der Verstärker darf keinen zu kleinen Lastwiderstand sehen."
+      resistors: "Die Widerstände: {rs|equations}."
+    seat-heating:
+      setting: "Die Sitzheizung eines Autos besteht aus Heizdrähten, die in Reihe und parallel geschaltet sind."
+      resistors: "Die Widerstände: {rs|equations}."
+    ladder:
+      setting: "Ein Digital-Analog-Umsetzer teilt seine Referenz mit einem R-2R-Netzwerk: Widerstände $R$ entlang der Leitung, $2R$ nach Masse."
+      resistors: 'Entlang der Leitung {r|equation}, nach Masse $2R = \val{r2}$.'
+    test-load:
+      setting: "Um ein Netzteil zu prüfen, werden Lastwiderstände in Reihe und parallel zu einer Prüflast verschaltet."
+      resistors: "Die Widerstände: {rs|equations}."

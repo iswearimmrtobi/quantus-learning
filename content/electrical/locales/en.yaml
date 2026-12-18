@@ -21,6 +21,9 @@ pack:
     applications:
       title: In practice
       how: "Finish fuses, the voltage divider, the Wheatstone bridge and the real source."
+    networks:
+      title: Networks
+      how: "Finish mixed networks, Kirchhoff's rules, star–delta and the equivalent source."
 book:
   basics:
     quantities:
@@ -1594,3 +1597,79 @@ real-source:
       source: the battery
       label: Battery
       load: the motor
+
+mixed:
+  title: Mixed networks
+  summary: "Series and parallel together: reduce a network step by step."
+  variants:
+    voltage: The supply voltage
+    current: A constant current
+  text:
+    voltage: "{setting} {resistors} The supply gives {u}."
+    current: "{setting} {resistors} A lab supply holds the current at {i}."
+  part:
+    a: Equivalent resistance
+    b: Currents and voltages
+  task:
+    a: Reduce the network step by step and give its equivalent resistance.
+    b:
+      voltage: "Calculate the total current, then U, I and P of every resistor."
+      current: "Calculate the supply voltage, then U, I and P of every resistor."
+  reduce:
+    title: Reduce step by step
+    question: "Merge two resistances in series or in parallel, step by step, until one is left between the supply’s terminals."
+    caption: "Follow the current from the supply: where does it split, where does it meet again?"
+    hint:
+      1: "Which two resistors carry the same current, with nothing branching off between them?"
+      2: Those are in series. Two that hang between the same two nodes are in parallel.
+      3: Start at the far end from the supply and work back towards it.
+    solution: "Reduced, the network is:"
+  equivalent:
+    title: Equivalent resistance
+    question: What resistance does the supply see?
+    hint:
+      1: "Go through your steps again, now with numbers."
+      2: In series the resistances add up; in parallel their reciprocals do.
+      3: "$R_{12} = R_1 + R_2$, $\\quad R_{12} = \\frac{R_1 R_2}{R_1 + R_2}$"
+    solution: "Step by step:"
+  supply:
+    title: "{variant|voltage:Total current|else:Voltage across the supply}"
+    question: "{variant|voltage:What current does the supply deliver?|else:What voltage must the lab supply be set to, to drive that current?}"
+    hint:
+      1: For the supply the network is one resistance.
+      2: "Ohm's law for the whole network."
+    voltage:
+      hint:
+        3: "$I = \\frac{U}{R_{\\mathrm{ges}}}$"
+    current:
+      hint:
+        3: "$U = R_{\\mathrm{ges}} \\cdot I$"
+  table:
+    title: Fill in the table
+    question: "Give voltage, current and power of each resistor."
+    hint:
+      1: "Go back through your steps, from the whole network to the single resistors."
+      2: A merged resistance in series carries the current of its two parts; one in parallel has the voltage of its two parts.
+      3: "$U_k = R_k I_k$, $\\quad P_k = U_k I_k$"
+    solution: "Resistor by resistor:"
+  broken:
+    title: "{broken.r|symbol} breaks"
+    question: "{broken.r|symbol} breaks and no longer conducts. What resistance does the supply see now?"
+    hint:
+      1: What is left of the network once that path is gone?
+      2: Leave the broken resistor out and reduce again.
+      3: With one path fewer the resistance can only rise.
+    solution: "Reduced without it:"
+  scenario:
+    speakers:
+      setting: "Several loudspeakers are wired to one amplifier output, some in series, some in parallel. The amplifier must not see too small a load resistance."
+      resistors: "The resistors: {rs|equations}."
+    seat-heating:
+      setting: The heating of a car seat is made of heating wires joined in series and in parallel.
+      resistors: "The resistors: {rs|equations}."
+    ladder:
+      setting: "A digital-to-analog converter divides its reference with an R-2R ladder: resistors $R$ along the line, $2R$ to ground."
+      resistors: 'Along the line {r|equation}, to ground $2R = \val{r2}$.'
+    test-load:
+      setting: "To test a power supply, load resistors are joined in series and in parallel into one test load."
+      resistors: "The resistors: {rs|equations}."
