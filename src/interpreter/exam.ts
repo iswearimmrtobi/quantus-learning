@@ -59,8 +59,8 @@ function askedBy(lesson: Data, station: string, drawn: Drawn): string {
 }
 
 /** The parts of a circuit whose field reads `name`, as the carries that set them. */
-function carriesOf(lesson: Data, name: string, from: number, station: string): Carry[] {
-  const circuit = isMap(lesson.circuit) ? lesson.circuit : {};
+function carriesOf(written: unknown, name: string, from: number, station: string): Carry[] {
+  const circuit = isMap(written) ? written : {};
   // A circuit by variant: the parts of each of its circuits.
   const circuits = typeof circuit.by === 'string' ? Object.entries(circuit).flatMap(([key, c]) => (key !== 'by' && isMap(c) ? [c] : [])) : [circuit];
   const carries = circuits.flatMap((c) => partEntries(c)).flatMap((entry) =>
@@ -74,6 +74,13 @@ function carriesOf(lesson: Data, name: string, from: number, station: string): C
     }),
   );
   return carries.filter((c, k) => carries.findIndex((d) => d.element === c.element && d.field === c.field) === k);
+}
+
+/** The lesson with its Given station (or stations) listing `values` only. */
+function withGiven(lesson: Data, values: unknown[]): Data {
+  const restated = (station: unknown) => (isMap(station) && isMap(station.given) ? { given: { ...station.given, values } } : isMap(station) && Array.isArray(station.given) ? { given: values } : station);
+  const parts = Array.isArray(lesson.parts) ? lesson.parts.map((part) => (isMap(part) && Array.isArray(part.stations) ? { ...part, stations: part.stations.map(restated) } : part)) : lesson.parts;
+  return { ...lesson, parts };
 }
 
 /** Draws the exam `id` for the seed's `random`. */
@@ -143,6 +150,7 @@ export function drawExam(pack: PackJson, id: string, data: Data, random: Random)
       else bound.values![name] = value;
     }
     const carries: Carry[] = [];
+    const pendingCarries: { name: string; from: number; station: string }[] = [];
     for (const [name, source] of Object.entries((written.carry ?? {}) as Data)) {
       const [other, station] = String(source).split('.');
       const from = drawnParts[indexOf(other)];
@@ -150,10 +158,22 @@ export function drawExam(pack: PackJson, id: string, data: Data, random: Random)
       const value = from.drawn.values[asks];
       if (!value) throw new Error(`${where}: carry ${name}: part ${other} has no value ${asks}`);
       bound.values![name] = value.kind === 'number' ? { ...value, from: other } : value;
-      carries.push(...carriesOf(lesson, name, indexOf(other), station));
+      pendingCarries.push({ name, from: indexOf(other), station });
     }
 
-    const data2 = scenarios ? { ...lesson, scenarios } : lesson;
+    // The part's own `values` and `circuit`, added to its scenario as a lesson scenario's own: a value
+    // of a name the lesson has takes its place, the circuit the lesson's (the Wohnmobil's e): the
+    // fridge of b) on its cable). `given`: what its Given lists, in place of the lesson's.
+    if (isMap(written.values) || isMap(written.circuit)) {
+      if (!scenarios) throw new Error(`${where}: values or a circuit of its own need a scenario`);
+      const [[key, own]] = Object.entries(scenarios);
+      scenarios = { [key]: { ...own, ...(isMap(written.values) ? { values: { ...(isMap(own.values) ? own.values : {}), ...written.values } } : {}), ...(isMap(written.circuit) ? { circuit: written.circuit } : {}) } };
+    }
+    const scenarioData = scenarios ? Object.values(scenarios)[0] : undefined;
+    const circuit = isMap(scenarioData?.circuit) ? scenarioData.circuit : lesson.circuit;
+    for (const carry of pendingCarries) carries.push(...carriesOf(circuit, carry.name, carry.from, carry.station));
+    const givenOnly = Array.isArray(written.given) ? withGiven(lesson, written.given) : lesson;
+    const data2 = scenarios ? { ...givenOnly, scenarios } : givenOnly;
     const drawn = drawValues(data2, lessonId, `${where} (lessons/${lessonId}.yaml)`, variant, random, pack.tables as Record<string, Data>, bound, scenarioTexts);
     const lessonLocales2 = lessonLocales(pack, lesson);
     let sheet = sheetOf(drawn, lessonLocales2, data2);

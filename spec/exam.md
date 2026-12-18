@@ -52,6 +52,9 @@ The exam is offered once the lessons of its parts are done; the file doesn't lis
 | `scenario` | a scenario with the fields of the lesson's scenarios, `exam`: the exam scenario drawn, or a scenario of the lesson by its id (`motorhome`), its texts the lesson's |
 | `stations` | the stations kept, by id, from anywhere in the lesson (parts and `further`) |
 | `asked` | narrows Asked (A28) to these values |
+| `given` | the values Given (A5) lists, in place of the lesson's (those an earlier part works out left out) |
+| `values` | values of its own, added to its scenario's as a lesson scenario's: one of a name the lesson has takes its place, a new one comes first |
+| `circuit` | a circuit of its own, in place of the lesson's: the Wohnmobil's e) hangs the fridge of b) on its cable |
 | `with` | lesson values (or scenario fields) bound to earlier values instead of drawn |
 | `carry` | lesson values bound to the learner's answers of earlier value stations |
 | `continues` | the earlier part whose drawing A27 starts from |

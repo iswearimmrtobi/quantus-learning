@@ -155,6 +155,22 @@
         },
         "when": {
           "$ref": "common.schema.json#/$defs/expression"
+        },
+        "values": {
+          "description": "values of its own, added to its scenario's as a lesson scenario's: one of a name the lesson has takes its place",
+          "$ref": "lesson.schema.json#/$defs/values"
+        },
+        "circuit": {
+          "description": "a circuit of its own, in place of the lesson's (the Wohnmobil's e))",
+          "$ref": "lesson.schema.json#/$defs/circuit"
+        },
+        "given": {
+          "description": "the values its Given lists, in place of the lesson's",
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/valueName"
+          },
+          "minItems": 1
         }
       },
       "additionalProperties": false,
