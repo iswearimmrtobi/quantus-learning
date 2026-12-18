@@ -322,6 +322,8 @@ hints:
   - formula                        # the station's formula, written out
 ```
 
+`{ text: formula, card: ohm }` is the formula with the topic it links.
+
 Always three, in order: thought prompt, hint, approach. Each is a key, a key with the topic it
 links, or `formula`: the station's formula as an equation in symbols
 (`$I = \frac{U}{R}$`).

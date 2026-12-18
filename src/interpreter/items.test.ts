@@ -42,7 +42,7 @@ const LESSON: Data = {
       title: 'part.b',
       stations: [
         { value: { each: 'scenario.devices', id: 'current-{item}', of: 'i', part: 'R{index}', formula: 'p / u', hints: ['hint', 'hint', 'formula'] } },
-        { value: { id: 'total', of: 'total', part: 'U', formula: 'sum(i)', hints: ['hint', 'hint', 'formula'] } },
+        { value: { id: 'total', of: 'total', part: 'U', formula: 'sum(i)', hints: ['hint', 'hint', { text: 'formula', card: 'parallel' }] } },
       ],
     },
   ],
@@ -78,6 +78,8 @@ describe('item lists', () => {
     expect(stations.map((s) => s.id)).toEqual(['current-kettle', 'current-toaster', 'current-radio', 'total']);
     expect(stations[1].after).toEqual(['current-kettle']);
     expect(stations[0].check).toMatchObject({ part: 'R1', quantity: 'current' });
+    // The formula as a hint, with the card it opens.
+    expect(stations[3].hints[2]).toMatchObject({ card: 'parallel', text: { en: expect.stringContaining('\\sym{i_1}') } });
     expect(stations[3].working?.[0].formula).toBe('\\left(\\sym{i_1} + \\sym{i_2} + \\sym{i_3}\\right)');
     expect(sheet.scenario.de).toBe('Der Wasserkocher, der Toaster und das Radio laufen an $230\\,\\mathrm{V}$, mit $P_1 = 2\\,\\mathrm{kW}$, $P_2 = 800\\,\\mathrm{W}$ und $P_3 = 20\\,\\mathrm{W}$.');
     void Random;
