@@ -148,6 +148,14 @@ describe('the topologies written shorter', () => {
     const figure = circuitFigure(drawn({ loop: [source, { repeat: 3, part: { id: 'R#', kind: 'resistor', r: 10 } }], frames: [{ id: 'chain', parts: ['R#'], label: 'scenario.device' }] }), LOCALES)!;
     expect(figure.frames.find((f) => f.id === 'chain')?.members.filter((id) => id.startsWith('R'))).toEqual(['R1', 'R2', 'R3']);
   });
+
+  it('frames parts no run holds around them as laid: a loaded divider’s R1 and R2, the load outside', () => {
+    const divider = { divider: { source, top: r('R1', 10), bottom: r('R2', 10), load: r('RL', 100) }, frames: [{ id: 'divider', parts: ['R1', 'R2'], box: true, label: 'scenario.device' }] };
+    const frame = circuitFigure(drawn(divider), LOCALES)!.frames.find((f) => f.id === 'divider')!;
+    expect(frame.members).toEqual(expect.arrayContaining(['R1', 'R2']));
+    expect(frame.members).not.toContain('RL');
+    expect(frame.members.some((id) => /^W/.test(id))).toBe(true);
+  });
 });
 
 describe('parts and frames', () => {

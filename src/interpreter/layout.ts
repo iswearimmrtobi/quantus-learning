@@ -1,6 +1,6 @@
-import type { EditorElement } from '@quantus/circuit/model';
-import type { FrameTerminal } from '@quantus/schematic/frames';
-import { bridge, ladder, loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
+import { terminals, type EditorElement } from '@quantus/circuit/model';
+import { frameAround, type FrameTerminal } from '@quantus/schematic/frames';
+import { bridge, FRAME_KIT, ladder, loop, parallel, part, series, type Net, type Part } from '@sdk/circuit';
 import { Random } from '@sdk/random';
 import type { Data } from '../format/lesson';
 
@@ -234,7 +234,30 @@ export function layOut(written: Data, partOf: (entry: Entry) => Part): LaidOut |
   const leftNets = seriesOf(entries.slice(0, split), partOf, multi);
   const rightNets = spec.loop ? seriesOf(entries.slice(split), partOf, multi) : [netOf({ parallel: entries.slice(split) }, partOf, multi)];
   const side = (nets: Net[]) => (nets.length === 1 ? nets[0] : series(nets));
-  return withSpecs(loop(side(leftNets), side(rightNets)), frames);
+  return withSpecs(aroundTheRest(loop(side(leftNets), side(rightNets)), multi), frames);
+}
+
+type Laid = { elements: EditorElement[]; frames: { id: string; members: string[]; terminals: FrameTerminal[] }[] };
+
+/**
+ * The frames of several parts no run of the circuit holds (B8's loaded divider: R1 and R2 with the
+ * load branching off between them): around the parts as laid, with every element whose ends lie
+ * within their span, the wires between them; its terminals wherever the rest meets it.
+ */
+function aroundTheRest(laid: Laid, left: FrameSpec[]): Laid {
+  const frames = [...laid.frames];
+  for (const spec of left) {
+    if (frames.some((f) => f.id === spec.id)) continue;
+    const parts = laid.elements.filter((e) => spec.parts.includes(e.id));
+    if (parts.length !== spec.parts.length) continue;
+    const ends = (e: EditorElement) => Object.values(terminals(e)).filter((p): p is { x: number; y: number } => !!p);
+    const points = parts.flatMap(ends);
+    const [x0, x1, y0, y1] = [Math.min(...points.map((p) => p.x)), Math.max(...points.map((p) => p.x)), Math.min(...points.map((p) => p.y)), Math.max(...points.map((p) => p.y))];
+    const members = laid.elements.filter((e) => ends(e).every((p) => p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1)).map((e) => e.id);
+    const around = frameAround(laid.elements, members, FRAME_KIT, '', []);
+    frames.push({ id: spec.id, members: around.members, terminals: around.terminals });
+  }
+  return { ...laid, frames };
 }
 
 /** The frames laid out, each with what was written of it. */
