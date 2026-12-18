@@ -207,7 +207,12 @@ function seriesOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: Fram
 }
 
 function netOf(entry: Entry, partOf: (entry: Entry) => Part, frames: FrameSpec[]): Net {
-  if (isPart(entry)) return part(partOf(entry), typeof entry.frame === 'string' ? { id: entry.frame, ...(Array.isArray(entry.terminals) ? { terminals: entry.terminals as [string, string] } : {}) } : undefined);
+  if (isPart(entry)) {
+    // Its frame: `frame:` on it, or one of `frames:` around it alone.
+    const alone = frames.find((f) => f.parts.length === 1 && f.parts[0] === entry.id);
+    const frame = typeof entry.frame === 'string' ? { id: entry.frame, terminals: entry.terminals } : alone ? { id: alone.id, terminals: alone.terminals } : undefined;
+    return part(partOf(entry), frame ? { id: frame.id, ...(Array.isArray(frame.terminals) ? { terminals: frame.terminals as [string, string] } : {}) } : undefined);
+  }
   if (Array.isArray(entry.series)) {
     const nets = seriesOf(entry.series as Entry[], partOf, frames);
     return nets.length === 1 ? nets[0] : series(nets);
@@ -231,8 +236,10 @@ export function layOut(written: Data, partOf: (entry: Entry) => Part): LaidOut |
   const leftFrame = multi.find((f) => f.parts.includes(idsOf(entries[0])[0]));
   let split = 1;
   if (leftFrame) while (split < entries.length && entries.slice(0, split).flatMap(idsOf).length < leftFrame.parts.length) split++;
-  const leftNets = seriesOf(entries.slice(0, split), partOf, multi);
-  const rightNets = spec.loop ? seriesOf(entries.slice(split), partOf, multi) : [netOf({ parallel: entries.slice(split) }, partOf, multi)];
+  // The runs place every frame: those of several parts, and those around one part alone.
+  const placed = [...frames];
+  const leftNets = seriesOf(entries.slice(0, split), partOf, placed);
+  const rightNets = spec.loop ? seriesOf(entries.slice(split), partOf, placed) : [netOf({ parallel: entries.slice(split) }, partOf, placed)];
   const side = (nets: Net[]) => (nets.length === 1 ? nets[0] : series(nets));
   return withSpecs(aroundTheRest(loop(side(leftNets), side(rightNets)), multi), frames);
 }
@@ -266,7 +273,7 @@ function withSpecs(laid: { elements: EditorElement[]; frames: { id: string; memb
   return { elements: laid.elements, frames: laid.frames.map((f) => ({ id: f.id, members: f.members, terminals: f.terminals, ...(byId.has(f.id) ? { spec: byId.get(f.id) } : {}) })) };
 }
 
-/** A run of parts in series as one net, its frames of several parts placed. */
+/** A run of parts in series as one net, its frames placed. */
 function runOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: FrameSpec[]): Net {
   const nets = seriesOf(entries, partOf, frames);
   return nets.length === 1 ? nets[0] : series(nets);
@@ -278,18 +285,19 @@ function runOf(entries: Entry[], partOf: (entry: Entry) => Part, frames: FrameSp
  * top right, bottom right, with a `middle` across or open there); null for a loop or a parallel.
  */
 function shapes(spec: Data, partOf: (entry: Entry) => Part): { elements: EditorElement[]; frames: { id: string; members: string[]; terminals: FrameTerminal[] }[] } | null {
-  const multi = framesOf(spec).filter((f) => f.parts.length > 1);
-  if (Array.isArray(spec.branches)) return ladder((spec.branches as unknown[]).map((branch) => runOf(listOf(branch), partOf, multi)));
+  // Every frame: those of several parts, and those around one part alone.
+  const frames = framesOf(spec);
+  if (Array.isArray(spec.branches)) return ladder((spec.branches as unknown[]).map((branch) => runOf(listOf(branch), partOf, frames)));
   if (spec['two-loop']) {
     const t = spec['two-loop'] as Data;
-    return ladder([t.left, t.middle, t.right].map((side) => runOf(listOf(side), partOf, multi)));
+    return ladder([t.left, t.middle, t.right].map((side) => runOf(listOf(side), partOf, frames)));
   }
   if (spec.bridge) {
     const b = spec.bridge as Data;
-    const arms = ((b.arms ?? []) as unknown[]).map((arm) => runOf(listOf(arm), partOf, multi));
+    const arms = ((b.arms ?? []) as unknown[]).map((arm) => runOf(listOf(arm), partOf, frames));
     if (arms.length !== 4) throw new Error('a bridge has four arms: top left, bottom left, top right, bottom right');
-    const middle = b.middle ? runOf(listOf(b.middle), partOf, multi) : null;
-    return bridge(runOf(listOf(b.source), partOf, multi), { topLeft: arms[0], bottomLeft: arms[1], topRight: arms[2], bottomRight: arms[3] }, middle);
+    const middle = b.middle ? runOf(listOf(b.middle), partOf, frames) : null;
+    return bridge(runOf(listOf(b.source), partOf, frames), { topLeft: arms[0], bottomLeft: arms[1], topRight: arms[2], bottomRight: arms[3] }, middle);
   }
   return null;
 }

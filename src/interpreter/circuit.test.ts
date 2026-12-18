@@ -50,6 +50,19 @@ describe('the further topologies', () => {
     await solves(figure.circuit);
   });
 
+  it('frames a part alone as `frames:` writes it, with its terminals', () => {
+    const figure = circuitFigure(
+      drawn({
+        'two-loop': { left: [{ id: 'V1', kind: 'voltageSource', u: 12 }, r('R1', 10)], middle: [r('R3', 47)], right: [{ id: 'V2', kind: 'voltageSource', u: 'u' }, r('R2', 22)] },
+        frames: [{ id: 'load', parts: ['R3'], terminals: ['A', 'B'] }],
+      }),
+      LOCALES,
+    )!;
+    const load = figure.frames.find((f) => f.id === 'load')!;
+    expect(load.members).toContain('R3');
+    expect(load.terminals.map((t) => t.name)).toEqual(['A', 'B']);
+  });
+
   it('lays out a bridge with and without its middle, a frame around a run of parts', async () => {
     const arms = [r('R1', 100), r('R2', 200), r('R3', 150), r('R4', 'r')];
     const source = { id: 'U', kind: 'voltageSource', u: 'u', frame: 'source', label: 'scenario.source' };

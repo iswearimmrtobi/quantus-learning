@@ -662,7 +662,7 @@ circuit. Star–delta lessons use `bridge` with a `middle` and the value block `
 - `{ repeat: n, part: … }` and `{ each: list, part: … }`: [§ Item lists](#item-lists)
 
 **Frames:** `frame:` on a part is an open frame around it alone; `frames:` with `parts` around
-several; `box: true` hides the contents until A1 fills it; `terminals: [A, B]` names its
+several, or around one alone (with its `terminals`, as B10's load); `box: true` hides the contents until A1 fills it; `terminals: [A, B]` names its
 terminals.
 
 **What a network shows its source** (B7): `{ resistance-of: circuit }` is the resistance the
