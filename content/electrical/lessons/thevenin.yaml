@@ -1,0 +1,248 @@
+# B12 Equivalent source and superposition: whatever sits between two terminals A and B, seen from
+# there, is a voltage source U_0 with R_i in series (Thévenin), or a current source I_k with R_i
+# beside it (Norton). A sensor's divider seen by the input it feeds, an amplifier behind an
+# attenuator, two supplies on one heated blanket (by superposition), a current-loop transmitter
+# with its measuring resistor. The task asks for the Thévenin or the Norton source.
+# Texts under thevenin.*.
+id: thevenin
+family: B12
+cards: [thevenin, norton, superposition, series, parallel, ohm, quantities]
+
+variants:                      # what is asked; the network is given alike in both
+  thevenin: {}                 # the equivalent voltage source, U_0 and R_i
+  norton: {}                   # the equivalent current source, I_k and R_i
+
+scenarios:                     # each its own network: its sources and resistors, U_0, R_i and I_k in them
+  sensor:
+    values:
+      u:   { pick: [3.3, 5, 10], unit: V, symbol: U }
+      r1:  { draw: E12(1k..22k), unit: Ω, symbol: 'R_{1}' }
+      r2:  { draw: E12(1k..47k), unit: Ω, symbol: 'R_{2}' }
+      rl:  { draw: E12(4.7k..100k), unit: Ω, symbol: 'R_{L}' }
+      u0:  { is: u * r2 / (r1 + r2), unit: V, symbol: 'U_{0}' }
+      r_i: { is: r1 * r2 / (r1 + r2), unit: Ω, symbol: 'R_{i}' }
+      i_k: { is: u / r1, unit: A, symbol: 'I_{k}' }
+    circuit:
+      by: variant
+      else:
+        thevenin:
+          sources: [{ id: U, kind: voltageSource, u: u }]
+          above: [{ id: R1, kind: resistor, r: r1 }]
+          middle: { id: R2, kind: resistor, r: r2 }
+          load: { id: RL, kind: resistor, r: rl }
+        frames:
+          - { id: network, parts: [U, R1, R2], label: scenario.network, card: { thevenin: thevenin, norton: norton } }
+          - { id: load, parts: [RL], terminals: [A, B], label: scenario.load, card: ohm }
+  pad:
+    values:
+      u:   { draw: 4..12, unit: V, symbol: U }
+      ra:  { pick: [0.5, 1, 2], unit: Ω, symbol: 'R_{a}' }
+      r1:  { draw: E12(2.2..10), unit: Ω, symbol: 'R_{1}' }
+      r2:  { draw: E12(4.7..22), unit: Ω, symbol: 'R_{2}' }
+      rl:  { pick: [4, 8], unit: Ω, symbol: 'R_{L}' }
+      u0:  { is: u * r2 / (ra + r1 + r2), unit: V, symbol: 'U_{0}' }
+      r_i: { is: (ra + r1) * r2 / (ra + r1 + r2), unit: Ω, symbol: 'R_{i}' }
+      i_k: { is: u / (ra + r1), unit: A, symbol: 'I_{k}' }
+    circuit:
+      by: variant
+      else:
+        thevenin:
+          sources: [{ id: U, kind: voltageSource, u: u }]
+          above: [[{ id: Ra, kind: resistor, r: ra }, { id: R1, kind: resistor, r: r1 }]]
+          middle: { id: R2, kind: resistor, r: r2 }
+          load: { id: RL, kind: resistor, r: rl }
+        frames:
+          - { id: network, parts: [U, Ra, R1, R2], label: scenario.network, card: { thevenin: thevenin, norton: norton } }
+          - { id: load, parts: [RL], terminals: [A, B], label: scenario.load, card: ohm }
+  chargers:                    # two supplies: U_0 by superposition, each one's share with the other a wire
+    values:
+      u1:  { pick: [12, 13.8, 14.4], unit: V, symbol: 'U_{1}' }
+      u2:  { pick: [12, 13.8, 14.4], unit: V, symbol: 'U_{2}' }
+      r1:  { pick: [0.5, 1, 1.5, 2], unit: Ω, symbol: 'R_{1}' }
+      r2:  { pick: [0.5, 1, 1.5, 2], unit: Ω, symbol: 'R_{2}' }
+      rl:  { draw: 4..10, unit: Ω, symbol: 'R_{L}' }
+      u0a: { is: u1 * r2 / (r1 + r2), unit: V, symbol: "U_{0}'" }
+      u0b: { is: u2 * r1 / (r1 + r2), unit: V, symbol: "U_{0}''" }
+      u0:  { is: (u1 * r2 + u2 * r1) / (r1 + r2), unit: V, symbol: 'U_{0}' }
+      r_i: { is: r1 * r2 / (r1 + r2), unit: Ω, symbol: 'R_{i}' }
+      i_k: { is: u1 / r1 + u2 / r2, unit: A, symbol: 'I_{k}' }
+    require: [u1 != u2]
+    circuit:
+      by: variant
+      else:
+        thevenin:
+          sources: [{ id: U1, kind: voltageSource, u: u1 }, { id: U2, kind: voltageSource, u: u2 }]
+          above: [{ id: R1, kind: resistor, r: r1 }, { id: R2, kind: resistor, r: r2 }]
+          load: { id: RL, kind: resistor, r: rl }
+        frames:
+          - { id: network, parts: [U1, R1, U2, R2], label: scenario.network, card: { thevenin: thevenin, norton: norton } }
+          - { id: load, parts: [RL], terminals: [A, B], label: scenario.load, card: ohm }
+  transmitter:
+    values:
+      iq:  { draw: 0.004..0.02 step 0.001, unit: A, symbol: 'I_{q}' }
+      r1:  { pick: [10, 22, 47, 100], unit: Ω, symbol: 'R_{1}' }
+      r2:  { pick: [100, 250, 500], unit: Ω, symbol: 'R_{2}' }
+      rl:  { draw: E12(1k..10k), unit: Ω, symbol: 'R_{L}' }
+      u0:  { is: iq * r2, unit: V, symbol: 'U_{0}' }
+      r_i: { is: r2, unit: Ω, symbol: 'R_{i}' }
+      i_k: { is: iq, unit: A, symbol: 'I_{k}' }
+    circuit:
+      by: variant
+      else:
+        thevenin:
+          sources: [{ id: Iq, kind: currentSource, i: iq, flipped: true }]
+          above: [{ id: R1, kind: resistor, r: r1 }]
+          middle: { id: R2, kind: resistor, r: r2 }
+          load: { id: RL, kind: resistor, r: rl }
+        frames:
+          - { id: network, parts: [Iq, R1, R2], label: scenario.network, card: { thevenin: thevenin, norton: norton } }
+          - { id: load, parts: [RL], terminals: [A, B], label: scenario.load, card: ohm }
+
+values:                        # after each scenario's own: the load's current, and another load's
+  i_l:  { is: u0 / (r_i + rl), unit: A, symbol: 'I_{L}' }
+  rl2:  { is: rl * 2, unit: Ω, symbol: "R_{L}'" }
+  i_l2: { is: u0 / (r_i + rl2), unit: A, symbol: "I_{L}'" }
+
+pictures:                      # what may replace the network, seen from A and B
+  thevenin-model:
+    circuit: { loop: [{ id: U0, kind: voltageSource, u: 1 }, { series: [{ id: RL, kind: resistor, r: 1 }, { id: Ri, kind: resistor, r: 1 }] }] }
+  norton-model:
+    circuit: { loop: [{ id: Ik, kind: currentSource, i: 1, flipped: true }, { parallel: [{ id: Ri, kind: resistor, r: 1 }, { id: RL, kind: resistor, r: 1 }] }] }
+  ideal-model:
+    circuit: { loop: [{ id: U0, kind: voltageSource, u: 1 }, { id: RL, kind: resistor, r: 1 }] }
+  beside-model:
+    circuit: { loop: [{ id: U0, kind: voltageSource, u: 1 }, { parallel: [{ id: Ri, kind: resistor, r: 1 }, { id: RL, kind: resistor, r: 1 }] }] }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: { by: scenario, sensor: [u, r1, r2, rl], pad: [u, ra, r1, r2, rl], chargers: [u1, u2, r1, r2, rl], transmitter: [iq, r1, r2, rl] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { thevenin: [{ of: u0, names: ['U_0', U_q] }, r_i, i_l], norton: [{ of: i_k, names: [I_k, I_K] }, r_i, i_l] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - choice:
+          id: model
+          multiple: true
+          caption: model.caption
+          options:
+            - { id: thevenin, right: true, picture: thevenin-model }
+            - { id: norton, right: true, picture: norton-model }
+            - { id: ideal, picture: ideal-model }
+            - { id: beside, picture: beside-model }
+          hints: [model.hint.1, { text: model.hint.2, card: thevenin }, { text: model.hint.3, card: norton }]
+
+  - title: part.b.{variant}
+    task: task.b.{variant}
+    stations:
+      # Two supplies: each one's share alone, the other a wire.
+      - equivalent-source:
+          id: share-u1
+          when: scenario == chargers
+          quantity: voltage
+          of: u0a
+          formula: u1 * r2 / (r1 + r2)
+          change: { U2: bridge }
+          after: [model]
+          hints: [{ text: share.hint.1, card: superposition }, { text: share.hint.2, card: series }, formula]
+          cards: [superposition]
+      - equivalent-source:
+          id: share-u2
+          when: scenario == chargers
+          quantity: voltage
+          of: u0b
+          formula: u2 * r1 / (r1 + r2)
+          change: { U1: bridge }
+          after: [model]
+          hints: [{ text: share.hint.1, card: superposition }, { text: share.hint.2, card: series }, formula]
+          cards: [superposition]
+      - equivalent-source:
+          id: source
+          when: variant == thevenin
+          quantity: voltage
+          of: u0
+          formula: { by: scenario, sensor: u * r2 / (r1 + r2), pad: u * r2 / (ra + r1 + r2), chargers: (u1 * r2 + u2 * r1) / (r1 + r2), transmitter: iq * r2 }
+          after: { by: scenario, chargers: [share-u1, share-u2], else: [model] }
+          hints: [source.thevenin.hint.1, { text: source.thevenin.hint.2, card: { by: scenario, chargers: superposition, else: thevenin } }, formula]
+          cards: [thevenin]
+      - equivalent-source:
+          id: source
+          when: variant == norton
+          quantity: current
+          of: i_k
+          formula: { by: scenario, sensor: u / r1, pad: u / (ra + r1), chargers: u1 / r1 + u2 / r2, transmitter: iq }
+          after: { by: scenario, chargers: [share-u1, share-u2], else: [model] }
+          hints: [source.norton.hint.1, { text: source.norton.hint.2, card: norton }, formula]
+      - equation:
+          id: equation
+          when: variant == thevenin
+          expected:
+            by: scenario
+            sensor: ['U_{0} = U \cdot \frac{R_{2}}{R_{1} + R_{2}}']
+            pad: ['U_{0} = U \cdot \frac{R_{2}}{R_{a} + R_{1} + R_{2}}']
+            chargers: ['U_{0} = \frac{U_{1} R_{2} + U_{2} R_{1}}{R_{1} + R_{2}}']
+            transmitter: ['U_{0} = I_{q} R_{2}']
+          placeholder: equation.placeholder.thevenin
+          after: [source]
+          hints: [source.thevenin.hint.1, { text: source.thevenin.hint.2, card: { by: scenario, chargers: superposition, else: thevenin } }, equation.hint.thevenin]
+          cards: [thevenin]
+      - equation:
+          id: equation
+          when: variant == norton
+          expected:
+            by: scenario
+            sensor: ['I_{k} = \frac{U}{R_{1}}']
+            pad: ['I_{k} = \frac{U}{R_{a} + R_{1}}']
+            chargers: ['I_{k} = \frac{U_{1}}{R_{1}} + \frac{U_{2}}{R_{2}}']
+            transmitter: ['I_{k} = I_{q}']
+          placeholder: equation.placeholder.norton
+          after: [source]
+          hints: [source.norton.hint.1, { text: source.norton.hint.2, card: norton }, equation.hint.norton]
+      - equivalent-source:
+          id: resistance
+          quantity: resistance
+          of: r_i
+          formula: { by: scenario, sensor: r1 * r2 / (r1 + r2), pad: (ra + r1) * r2 / (ra + r1 + r2), chargers: r1 * r2 / (r1 + r2), transmitter: r2 }
+          after: [model]
+          hints: [{ text: resistance.hint.1, card: thevenin }, { text: resistance.hint.2, card: parallel }, formula]
+      - value:
+          id: load
+          of: i_l
+          part: RL
+          formula: { by: variant, thevenin: u0 / (r_i + rl), norton: i_k * r_i / (r_i + rl) }
+          after: [source, resistance]
+          working: [source, resistance]
+          hints: [{ text: load.hint.1, card: { thevenin: thevenin, norton: norton } }, 'load.hint.2.{variant}', formula]
+      - own:
+          after: [model]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.c
+    stations:
+      - order:
+          id: order
+          when: scenario != chargers
+          steps: [off, source, zero, resistance, load]
+          free: [[source, zero], [source, resistance]]
+          hints: [order.hint.1, order.hint.2, order.hint.3]
+      - order:
+          id: order
+          when: scenario == chargers
+          steps: [one, two, add, resistance, load]
+          free: [[one, two], [resistance, one], [resistance, two], [resistance, add]]
+          cards: [superposition]
+          hints: [order.hint.1, order.hint.2, order.hint.3]
+
+further:
+  - value:
+      id: other-load
+      of: i_l2
+      part: RL
+      change: { RL.r: rl2 }
+      formula: { by: variant, thevenin: u0 / (r_i + rl2), norton: i_k * r_i / (r_i + rl2) }
+      after: [load]
+      working: [source, resistance]
+      hints: [other-load.hint.1, { text: other-load.hint.2, card: thevenin }, other-load.hint.3]

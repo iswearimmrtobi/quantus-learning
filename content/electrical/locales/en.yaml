@@ -1957,3 +1957,137 @@ star-delta:
       setting: "To test a power supply, five load resistors are screwed onto a board as a bridge: four in the arms, the fifth, $R_5$, across the middle."
     lab-kit:
       setting: "In the lab, five resistors from the kit are plugged into a bridge, the fifth, $R_5$, across the middle, to compare the star–delta conversion with a measurement."
+
+thevenin:
+  title: Equivalent source and superposition
+  summary: "Replace a whole network by one source and a resistor, or solve it source by source."
+  variants:
+    thevenin: "Asked: Thévenin source, U₀ and Rᵢ"
+    norton: "Asked: Norton source, Iₖ and Rᵢ"
+  text: "{setting} {given}."
+  part:
+    a: Seen from A and B
+    b:
+      thevenin: The equivalent voltage source
+      norton: The equivalent current source
+    c: The method
+  task:
+    a: "Say what can replace the network, seen from A and B."
+    b:
+      thevenin: "Calculate $U_0$ and $R_i$ of the equivalent voltage source, and the current through the load."
+      norton: "Calculate $I_k$ and $R_i$ of the equivalent current source, and the current through the load."
+  model:
+    title: What replaces the network?
+    question: "Seen from A and B, the network in the frame acts like a simpler circuit. Which ones can replace it? Choose every one that can."
+    caption: Look at the network in the frame from A and B only.
+    option:
+      thevenin: "$U_0$ with $R_i$ in series"
+      norton: "$I_k$ with $R_i$ in parallel"
+      ideal: "$U_0$ alone"
+      beside: "$U_0$ with $R_i$ in parallel"
+    why:
+      ideal: Then the voltage at A and B would never sag under load; the network’s resistors make it sag.
+      beside: "A resistance in parallel with an ideal voltage source changes nothing at the load: it must lie in series."
+    hint:
+      1: What does the load notice of the network?
+      2: "A voltage that sags as more current is drawn: a source with an inner resistance."
+      3: "That can be a voltage source with $R_i$ in series, or a current source with $R_i$ in parallel."
+    solution: "Both equivalent sources: $U_0$ with $R_i$ in series, and $I_k$ with $R_i$ in parallel."
+  share-u1:
+    title: "The share of {u1|symbol}"
+    question: "Replace {u2|symbol} by a wire. What voltage $U_0'$ does {u1|symbol} alone produce between A and B, with the load off?"
+  share-u2:
+    title: "The share of {u2|symbol}"
+    question: "Replace {u1|symbol} by a wire. What voltage $U_0''$ does {u2|symbol} alone produce between A and B, with the load off?"
+  share:
+    hint:
+      1: What is left with the other source a wire?
+      2: A divider of the two cables.
+  source:
+    title: "{variant|norton:Short-circuit current $I_k$|else:Open-circuit voltage $U_0$}"
+    question: "{variant|norton:A and B are joined by a wire. What current flows through it?|else:With the load taken off, what voltage is there between A and B?}"
+    thevenin:
+      hint:
+        1: "With nothing on A and B, what does the network look like?"
+        2: "{scenario|chargers:Two sources: work out each one’s share alone, then add.|else:A divider, or a source feeding a resistor.}"
+    norton:
+      hint:
+        1: What happens to the branch between A and B when a wire joins them?
+        2: "It is bridged: the whole current comes through the wire."
+  equation:
+    title: "{variant|norton:The formula for $I_k$|else:The formula for $U_0$}"
+    question: "Write {variant|norton:$I_k$|else:$U_0$} as a formula of the parts, with their symbols."
+    placeholder:
+      thevenin: "U_0 = U \\cdot \\frac{{R_2}}{{R_1+R_2}}"
+      norton: "I_k = \\frac{{U}}{{R_1}}"
+    hint:
+      thevenin: "{u0_formula}"
+      norton: "{ik_formula}"
+  resistance:
+    title: Internal resistance $R_i$
+    question: What resistance is there between A and B with every source set to zero?
+    hint:
+      1: "What does a voltage source become when set to zero, and a current source?"
+      2: "{scenario|transmitter:A current source becomes a gap: what is in series with it carries no current.|else:A wire: then look from A and B at what is left, in series and in parallel.}"
+  load:
+    title: Current through the load
+    question: The load is back on A and B. What current flows through it?
+    hint:
+      1: Replace the network by its equivalent source.
+      2:
+        thevenin: "$U_0$ drives the current through $R_i$ and $R_L$ in series."
+        norton: "$I_k$ splits between $R_i$ and $R_L$."
+  order:
+    title: The method in order
+    question: Put the steps of the method in the order you take them.
+    step:
+      off: Take the load off A and B.
+      source: "{variant|norton:Join A and B with a wire; the current through it is $I_k$.|else:Work out the voltage between A and B: that is $U_0$.}"
+      zero: "Set every source to zero: a voltage source becomes a wire, a current source a gap."
+      resistance: "{scenario|chargers:Replace both sources by wires; work out $R_i$ between A and B.|else:Work out the resistance between A and B: that is $R_i$.}"
+      load: '{scenario|chargers:Put the load back: $I_L = \frac{U_0}{R_i + R_L}$.|else:Put the load back on the equivalent source and work out its current.}'
+      one: "Keep $U_1$, replace $U_2$ by a wire; work out the share $U_0'$ between A and B."
+      two: "Keep $U_2$, replace $U_1$ by a wire; work out the share $U_0''$."
+      add: "Add the shares: $U_0 = U_0' + U_0''$."
+    hint:
+      1: What must be off before you look from A and B?
+      2: "The load: the equivalent source is the network without it."
+      3: The source value and $R_i$ may come in either order; the load comes back last.
+    solution: In the order shown in the info card.
+  other-load:
+    title: Another load
+    question: "The load is swapped for one of {rl2}. Which current flows through it now?"
+    hint:
+      1: Does the equivalent source change when the load does?
+      2: "No: $U_0$ and $R_i$ belong to the network. Only $R_L$ is new."
+      3: "$I_L = \\frac{U_0}{R_i + R_L}$ with the new $R_L$."
+    solution: "$I_L = \\frac{U_0}{R_i + R_L}$, the equivalent source as before."
+  scenario:
+    sensor:
+      setting: A temperature sensor $R_2$ sits under a fixed resistor $R_1$; the input of a measuring device $R_L$ reads the voltage across the sensor.
+      given: "{u|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Sensor circuit
+      load: Input
+      u0_formula: "$U_0 = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U}{R_{1}}$"
+    pad:
+      setting: An amplifier with the output resistance $R_a$ drives a loudspeaker $R_L$ through an attenuator of $R_1$ in series and $R_2$ across the speaker.
+      given: "{u|equation}, {ra|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Amplifier and attenuator
+      load: Speaker
+      u0_formula: "$U_0 = U \\cdot \\frac{R_{2}}{R_{a} + R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U}{R_{a} + R_{1}}$"
+    chargers:
+      setting: "In a motorhome the alternator, with $U_1$ through its cable $R_1$, and a charger, with $U_2$ through its cable $R_2$, feed a heated blanket $R_L$ together."
+      given: "{u1|equation}, {u2|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Alternator and charger
+      load: Heated blanket
+      u0_formula: "$U_0 = \\frac{U_{1} R_{2} + U_{2} R_{1}}{R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U_{1}}{R_{1}} + \\frac{U_{2}}{R_{2}}$"
+    transmitter:
+      setting: "A pressure transmitter drives a current $I_q$ down a long cable $R_1$; a measuring resistor $R_2$ turns it into a voltage, which a display $R_L$ reads."
+      given: "{iq|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Transmitter and cable
+      load: Display
+      u0_formula: "$U_0 = I_{q} R_{2}$"
+      ik_formula: "$I_k = I_{q}$"

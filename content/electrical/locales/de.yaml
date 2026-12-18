@@ -2226,3 +2226,137 @@ star-delta:
       setting: "Um ein Netzteil zu prüfen, werden fünf Lastwiderstände als Brücke auf eine Platte geschraubt: vier in den Zweigen, der fünfte, $R_5$, quer in der Mitte."
     lab-kit:
       setting: "Im Labor werden fünf Widerstände aus dem Sortiment zu einer Brücke gesteckt, der fünfte, $R_5$, quer in der Mitte, um die Stern-Dreieck-Umwandlung mit einer Messung zu vergleichen."
+
+thevenin:
+  title: Ersatzquelle und Überlagerung
+  summary: "Ein ganzes Netz durch eine Quelle und einen Widerstand ersetzen, oder es Quelle für Quelle lösen."
+  variants:
+    thevenin: "Gesucht: Ersatzspannungsquelle, U₀ und Rᵢ"
+    norton: "Gesucht: Ersatzstromquelle, Iₖ und Rᵢ"
+  text: "{setting} {given}."
+  part:
+    a: Von A und B aus gesehen
+    b:
+      thevenin: Die Ersatzspannungsquelle
+      norton: Die Ersatzstromquelle
+    c: Das Verfahren
+  task:
+    a: "Geben Sie an, was das Netz, von A und B aus gesehen, ersetzen kann."
+    b:
+      thevenin: Berechnen Sie $U_0$ und $R_i$ der Ersatzspannungsquelle und den Strom durch die Last.
+      norton: Berechnen Sie $I_k$ und $R_i$ der Ersatzstromquelle und den Strom durch die Last.
+  model:
+    title: Was ersetzt das Netz?
+    question: "Von A und B aus gesehen wirkt das Netz im Rahmen wie eine einfachere Schaltung. Welche können es ersetzen? Wähle jede, die es kann."
+    caption: Sieh das Netz im Rahmen nur von A und B aus an.
+    option:
+      thevenin: "$U_0$ mit $R_i$ in Reihe"
+      norton: "$I_k$ mit $R_i$ parallel"
+      ideal: "$U_0$ allein"
+      beside: "$U_0$ mit $R_i$ parallel"
+    why:
+      ideal: Dann sänke die Spannung an A und B unter Last nie; die Widerstände des Netzes lassen sie sinken.
+      beside: "Ein Widerstand parallel zu einer idealen Spannungsquelle ändert an der Last nichts: Er muss in Reihe liegen."
+    hint:
+      1: Was merkt die Last vom Netz?
+      2: "Eine Spannung, die sinkt, je mehr Strom gezogen wird: eine Quelle mit Innenwiderstand."
+      3: "Das kann eine Spannungsquelle mit $R_i$ in Reihe sein, oder eine Stromquelle mit $R_i$ parallel dazu."
+    solution: "Beide Ersatzquellen: $U_0$ mit $R_i$ in Reihe, und $I_k$ mit $R_i$ parallel."
+  share-u1:
+    title: "Der Anteil von {u1|symbol}"
+    question: "Ersetze {u2|symbol} durch einen Draht. Welche Spannung $U_0'$ erzeugt {u1|symbol} allein zwischen A und B, ohne Last?"
+  share-u2:
+    title: "Der Anteil von {u2|symbol}"
+    question: "Ersetze {u1|symbol} durch einen Draht. Welche Spannung $U_0''$ erzeugt {u2|symbol} allein zwischen A und B, ohne Last?"
+  share:
+    hint:
+      1: "Was bleibt übrig, wenn die andere Quelle ein Draht ist?"
+      2: Ein Teiler aus den beiden Kabeln.
+  source:
+    title: "{variant|norton:Kurzschlussstrom $I_k$|else:Leerlaufspannung $U_0$}"
+    question: "{variant|norton:A und B werden mit einem Draht verbunden. Welcher Strom fließt hindurch?|else:Welche Spannung liegt zwischen A und B, wenn die Last abgenommen ist?}"
+    thevenin:
+      hint:
+        1: "Wie sieht das Netz aus, wenn an A und B nichts hängt?"
+        2: "{scenario|chargers:Zwei Quellen: Rechne den Anteil jeder allein, dann addiere.|else:Ein Teiler, oder eine Quelle an einem Widerstand.}"
+    norton:
+      hint:
+        1: "Was passiert mit dem Zweig zwischen A und B, wenn ein Draht sie verbindet?"
+        2: "Er ist überbrückt: Der ganze Strom kommt durch den Draht."
+  equation:
+    title: "{variant|norton:Die Formel für $I_k$|else:Die Formel für $U_0$}"
+    question: "Schreibe {variant|norton:$I_k$|else:$U_0$} als Formel der Bauteile, mit ihren Formelzeichen."
+    placeholder:
+      thevenin: "U_0 = U \\cdot \\frac{{R_2}}{{R_1+R_2}}"
+      norton: "I_k = \\frac{{U}}{{R_1}}"
+    hint:
+      thevenin: "{u0_formula}"
+      norton: "{ik_formula}"
+  resistance:
+    title: Innenwiderstand $R_i$
+    question: "Welcher Widerstand liegt zwischen A und B, wenn jede Quelle null gesetzt ist?"
+    hint:
+      1: "Was wird aus einer Spannungsquelle, wenn sie null gesetzt ist, und aus einer Stromquelle?"
+      2: "{scenario|transmitter:Eine Stromquelle wird zur Lücke: Was mit ihr in Reihe liegt, führt keinen Strom.|else:Ein Draht: Dann sieh von A und B aus, was übrig bleibt, in Reihe und parallel.}"
+  load:
+    title: Strom durch die Last
+    question: Die Last hängt wieder an A und B. Welcher Strom fließt durch sie?
+    hint:
+      1: Ersetze das Netz durch seine Ersatzquelle.
+      2:
+        thevenin: "$U_0$ treibt den Strom durch $R_i$ und $R_L$ in Reihe."
+        norton: "$I_k$ teilt sich auf $R_i$ und $R_L$ auf."
+  order:
+    title: Das Verfahren in Reihenfolge
+    question: "Bringe die Schritte des Verfahrens in die Reihenfolge, in der du sie ausführst."
+    step:
+      off: Nimm die Last von A und B ab.
+      source: "{variant|norton:Verbinde A und B mit einem Draht; der Strom hindurch ist $I_k$.|else:Rechne die Spannung zwischen A und B aus: Das ist $U_0$.}"
+      zero: "Setze jede Quelle null: Eine Spannungsquelle wird zum Draht, eine Stromquelle zur Lücke."
+      resistance: "{scenario|chargers:Ersetze beide Quellen durch Drähte; rechne $R_i$ zwischen A und B aus.|else:Rechne den Widerstand zwischen A und B aus: Das ist $R_i$.}"
+      load: '{scenario|chargers:Schließe die Last wieder an: $I_L = \frac{U_0}{R_i + R_L}$.|else:Schließe die Last an die Ersatzquelle an und rechne ihren Strom aus.}'
+      one: "Behalte $U_1$, ersetze $U_2$ durch einen Draht; rechne den Anteil $U_0'$ zwischen A und B aus."
+      two: "Behalte $U_2$, ersetze $U_1$ durch einen Draht; rechne den Anteil $U_0''$ aus."
+      add: "Addiere die Anteile: $U_0 = U_0' + U_0''$."
+    hint:
+      1: "Was muss weg sein, bevor du von A und B aus schaust?"
+      2: "Die Last: Die Ersatzquelle ist das Netz ohne sie."
+      3: Quellenwert und $R_i$ dürfen in beliebiger Reihenfolge kommen; die Last wird zuletzt wieder angeschlossen.
+    solution: In der Reihenfolge der Infokarte.
+  other-load:
+    title: Eine andere Last
+    question: "Die Last wird gegen eine mit {rl2} getauscht. Welcher Strom fließt jetzt durch sie?"
+    hint:
+      1: "Ändert sich die Ersatzquelle, wenn sich die Last ändert?"
+      2: "Nein: $U_0$ und $R_i$ gehören zum Netz. Nur $R_L$ ist neu."
+      3: "$I_L = \\frac{U_0}{R_i + R_L}$ mit dem neuen $R_L$."
+    solution: "$I_L = \\frac{U_0}{R_i + R_L}$, mit der Ersatzquelle wie vorher."
+  scenario:
+    sensor:
+      setting: Ein Temperatursensor $R_2$ sitzt unter einem festen Widerstand $R_1$; der Eingang eines Messgeräts $R_L$ misst die Spannung am Sensor.
+      given: "{u|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Sensorschaltung
+      load: Eingang
+      u0_formula: "$U_0 = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U}{R_{1}}$"
+    pad:
+      setting: Ein Verstärker mit dem Ausgangswiderstand $R_a$ treibt einen Lautsprecher $R_L$ über einen Abschwächer aus $R_1$ in Reihe und $R_2$ parallel zum Lautsprecher.
+      given: "{u|equation}, {ra|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Verstärker und Abschwächer
+      load: Lautsprecher
+      u0_formula: "$U_0 = U \\cdot \\frac{R_{2}}{R_{a} + R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U}{R_{a} + R_{1}}$"
+    chargers:
+      setting: Im Wohnmobil speisen die Lichtmaschine mit $U_1$ über ihr Kabel $R_1$ und ein Ladegerät mit $U_2$ über sein Kabel $R_2$ gemeinsam eine Heizdecke $R_L$.
+      given: "{u1|equation}, {u2|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Lichtmaschine und Ladegerät
+      load: Heizdecke
+      u0_formula: "$U_0 = \\frac{U_{1} R_{2} + U_{2} R_{1}}{R_{1} + R_{2}}$"
+      ik_formula: "$I_k = \\frac{U_{1}}{R_{1}} + \\frac{U_{2}}{R_{2}}$"
+    transmitter:
+      setting: "Ein Drucktransmitter treibt einen Strom $I_q$ durch ein langes Kabel $R_1$; ein Messwiderstand $R_2$ macht daraus eine Spannung, die eine Anzeige $R_L$ anzeigt."
+      given: "{iq|equation}, {r1|equation}, {r2|equation}, {rl|equation}"
+      network: Transmitter und Kabel
+      load: Anzeige
+      u0_formula: "$U_0 = I_{q} R_{2}$"
+      ik_formula: "$I_k = I_{q}$"

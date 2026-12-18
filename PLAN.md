@@ -240,7 +240,7 @@ release.
   - [x] B7 mixed
   - [x] B10 Kirchhoff
   - [x] B23 star–delta
-  - [ ] B12 Thévenin
+  - [x] B12 Thévenin
   - [ ] The Einführung T3–T5: marking, working, drawing
   - [ ] The Wohnmobil
 - [ ] 21.10 Port: maths in YAML
