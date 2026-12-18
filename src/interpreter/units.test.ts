@@ -56,8 +56,9 @@ describe('tables, units and money', () => {
     expect(value.check).toEqual({ type: 'value', expected: String(cost), currency: true });
   });
 
-  it('works a share in percent out in percent', () => {
+  it('works a share in percent out in percent, and checks it as the ratio times 100 %', () => {
     const half = sheetOf(drawn, LOCALES, LESSON).parts[0].stations[3];
     expect(half.working?.[0].unit).toBe('%');
+    expect(half.check).toMatchObject({ type: 'value', expected: '\\frac{1}{2} \\cdot 100\\,\\%' });
   });
 });

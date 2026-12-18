@@ -84,6 +84,8 @@ export function valueTex(v: NumberValue, language: string): string {
 /** A value as the engine reads it in a part's field or an expression: `4.7k\Omega`, `20mA`, exactly where known. */
 export function engineTex(v: NumberValue): string {
   const unit = v.unit ? unitTex(v.unit).replace(/^\\mathrm\{(.*)\}$/, '$1') : '';
+  // A share is held as the ratio: 0.94 is 94 %.
+  if (v.unit === '%') return `${engineTex({ ...v, unit: '' })} \\cdot 100\\,\\%`;
   if (v.exact && v.exact.includes('/')) {
     const [p, q] = v.exact.split('/');
     return `\\frac{${p}}{${q}}${unit}`;
