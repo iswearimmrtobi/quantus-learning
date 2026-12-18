@@ -173,7 +173,7 @@ function sumOf(name: string, drawn: Drawn, item: (k: number) => string): string 
 }
 
 /** The working of a value station: its formula with the values put in, worked out by the engine. */
-function workingOf(of: string, formula: string, drawn: Drawn, unit?: string): WorkingStep {
+export function workingOf(of: string, formula: string, drawn: Drawn, unit?: string): WorkingStep {
   const tree = parseFormula(rightSide(formula));
   const values: Record<string, string> = {};
   const names: Record<string, string> = { [symKey(of)]: symbolOf(of, drawn) };

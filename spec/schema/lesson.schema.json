@@ -2294,7 +2294,27 @@
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "common.schema.json#/$defs/templateId"
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/templateId"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "formula": {
+                                "$ref": "common.schema.json#/$defs/expression"
+                              }
+                            },
+                            "required": [
+                              "of",
+                              "formula"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
                       }
                     },
                     {
@@ -2356,7 +2376,27 @@
                       "additionalProperties": {
                         "type": "array",
                         "items": {
-                          "$ref": "common.schema.json#/$defs/templateId"
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/templateId"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "formula": {
+                                  "$ref": "common.schema.json#/$defs/expression"
+                                }
+                              },
+                              "required": [
+                                "of",
+                                "formula"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
                         }
                       },
                       "minProperties": 1
@@ -2777,7 +2817,27 @@
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "common.schema.json#/$defs/templateId"
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/templateId"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "formula": {
+                                "$ref": "common.schema.json#/$defs/expression"
+                              }
+                            },
+                            "required": [
+                              "of",
+                              "formula"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
                       }
                     },
                     {
@@ -2839,7 +2899,27 @@
                       "additionalProperties": {
                         "type": "array",
                         "items": {
-                          "$ref": "common.schema.json#/$defs/templateId"
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/templateId"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "formula": {
+                                  "$ref": "common.schema.json#/$defs/expression"
+                                }
+                              },
+                              "required": [
+                                "of",
+                                "formula"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
                         }
                       },
                       "minProperties": 1
@@ -3518,7 +3598,27 @@
                     {
                       "type": "array",
                       "items": {
-                        "$ref": "common.schema.json#/$defs/templateId"
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/templateId"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "of": {
+                                "$ref": "common.schema.json#/$defs/valueName"
+                              },
+                              "formula": {
+                                "$ref": "common.schema.json#/$defs/expression"
+                              }
+                            },
+                            "required": [
+                              "of",
+                              "formula"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
                       }
                     },
                     {
@@ -3580,7 +3680,27 @@
                       "additionalProperties": {
                         "type": "array",
                         "items": {
-                          "$ref": "common.schema.json#/$defs/templateId"
+                          "anyOf": [
+                            {
+                              "$ref": "common.schema.json#/$defs/templateId"
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "of": {
+                                  "$ref": "common.schema.json#/$defs/valueName"
+                                },
+                                "formula": {
+                                  "$ref": "common.schema.json#/$defs/expression"
+                                }
+                              },
+                              "required": [
+                                "of",
+                                "formula"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
                         }
                       },
                       "minProperties": 1

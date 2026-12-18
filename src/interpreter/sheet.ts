@@ -16,7 +16,7 @@ import { scopeOf } from './scope';
 import './blocks';
 import './logicblocks';
 import { setUpParts } from './maths';
-import { buildStation, type StationContext } from './stations';
+import { buildStation, workingOf, type StationContext } from './stations';
 import { hasKey, listOf, perLanguage, textFor, type TextScope } from './texts';
 
 /**
@@ -192,7 +192,8 @@ function withPlaceholders(figure: CircuitFigure, stations: Station[]): CircuitFi
 /**
  * `working:` naming stations: their lines first, in the order named (power, then energy, then
  * cost); in the sheet's order, so that a chain on a chain brings all of it. The list may be a
- * switch (by variant: a variant without the station chains none).
+ * switch (by variant: a variant without the station chains none). An entry `{ of, formula }` is a
+ * line of its own, a value worked out.
  */
 function chainWorkings(refs: StationRef[], stations: Station[], drawn: Drawn) {
   const byId = new Map(stations.map((s) => [s.id, s]));
@@ -205,6 +206,11 @@ function chainWorkings(refs: StationRef[], stations: Station[], drawn: Drawn) {
     const station = byId.get(ref.id);
     if (!station) continue;
     const before = chain.flatMap((id) => {
+      // A line of its own: a value worked out by its formula (U_AB before the currents it gives).
+      if (id && typeof id === 'object' && !Array.isArray(id)) {
+        const line = id as Data;
+        return [workingOf(String(line.of), String(line.formula), drawn)];
+      }
       const other = byId.get(String(id));
       if (!other) throw new Error(`the station ${ref.id}: its working names no station ${String(id)}`);
       return other.working ?? [];

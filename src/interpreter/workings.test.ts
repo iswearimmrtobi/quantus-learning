@@ -41,6 +41,7 @@ const NETWORK: Data = {
         { value: { id: 'p3', part: 'R3', quantity: 'power', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'power', of: 'p', formula: 'u * i', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'energy', of: 'w', formula: 'p * t', working: ['power'], hints: H } },
+        { value: { id: 'cost', of: 'w', formula: 'p * t', working: [{ of: 'p', formula: 'u * i' }], hints: H } },
         { table: { id: 'table', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'seen', of: 'rt', between: 'U', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'broken', of: 'rb', between: 'U', change: { R3: 'remove' }, working: { reduce: 'circuit' }, hints: H } },
@@ -151,6 +152,7 @@ const EN = {
     p3: { title: 'P3', question: 'The power of R3?' },
     power: { question: 'The power?' },
     energy: { question: 'The energy?' },
+    cost: { title: 'Cost', question: 'The energy, from the power?' },
     binary: { title: 'Binary', question: 'In binary?' },
     seen: { question: 'What does the supply see?' },
     table: { title: 'Table', question: 'Each resistor?' },
@@ -205,6 +207,10 @@ describe('workings', () => {
     (parts[0].stations as Data[]).push({ value: { id: 'energy', when: 'n < 0', of: 'w', formula: 'p * t', working: ['nowhere'], hints: H } });
     const energy = station(sheet({ ...NETWORK, parts }, '1').parts[0].stations, 'energy').working!;
     expect(energy.at(-1)!.quantity).toBe('w');
+  });
+
+  it('puts a line of its own first, a value worked out by its formula', () => {
+    expect(station(stations, 'cost').working!.map((s) => s.quantity)).toEqual(['p', 'w']);
   });
 
   it('chains the stations a switch names for the variant, none where it names none', () => {
