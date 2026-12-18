@@ -1,0 +1,243 @@
+# B3 Line resistance and voltage drop: a cable's two cores, out and back, are resistances of their
+# own, of the metal's specific resistance, their length and cross-section, and warmer more. The
+# load gets what they leave of the supply. An extension reel, a garden pump far from the house, a
+# car's cable to a compressor, an aluminium cable to a shed, a solar cable on a hot roof. The task
+# gives the cable's data, or each core's resistance as an ohmmeter shows it. An exam may feed the
+# load from a real battery (`r_i`, carried); the drop station is then asked too. Texts under line.*.
+id: line
+family: B3
+cards: [line, temperature, series, ohm, quantities]
+
+variants:                      # "Gegeben"
+  cable: {}                    # material, length and cross-section
+  measured: {}                 # each core measured with an ohmmeter (at 20 °C)
+
+scenarios:
+  reel:      { voltages: [230], power: 1500..2300 step 100, metal: copper,    length: 25..50 step 5,   cross-sections: [1.5],    temperature: 20 }
+  pump:      { voltages: [230], power: 600..1200 step 100,  metal: copper,    length: 40..80 step 10,  cross-sections: [1, 1.5], temperature: 20 }
+  car:       { voltages: [12],  power: 120..180 step 10,    metal: copper,    length: 3..6 step 0.5,   cross-sections: [1.5, 2.5], temperature: 20 }
+  shed:      { voltages: [230], power: 2000..3600 step 200, metal: aluminium, length: 100..200 step 20, cross-sections: [16, 25], temperature: 20 }
+  roof:      { voltages: [24],  power: 240..480 step 40,    metal: copper,    length: 10..20 step 2,   cross-sections: [4, 6],   temperature: 60, hot: true }
+  motorhome: { voltages: [12],  power: 40..70 step 5,       metal: copper,    length: 3..6 step 0.5,   cross-sections: [1.5, 2.5], temperature: 20 }
+
+values:
+  u_n:   { pick: scenario.voltages, unit: V, symbol: U_N }      # what the load is rated at
+  u:     { is: u_n, unit: V, symbol: U }
+  r_i:   { is: 0, unit: Ω, symbol: R_i }                         # a real battery's, in an exam
+  p:     { draw: scenario.power, unit: W, symbol: P }
+  l:     { draw: scenario.length, unit: m, symbol: l }
+  a:     { pick: scenario.cross-sections, unit: mm^2, symbol: A }
+  metal: { row: table.metals, id: scenario.metal }
+  temp:                        # an ohmmeter measures a cable lying in the cool shed
+    by: variant
+    measured: { is: 20, unit: °C, symbol: \vartheta }
+    else:     { is: scenario.temperature, unit: °C, symbol: \vartheta }
+  alpha: { is: metal.alpha, unit: 1/K, symbol: \alpha }
+  rho20: { is: metal.rho, unit: Ω*mm^2/m, symbol: '\rho_{20}' }
+  rho:   { is: rho20 * (1 + alpha * (temp - 20)), unit: Ω*mm^2/m, symbol: \rho }
+  core:
+    by: variant
+    measured: { is: rho * l / a, digits: 3, unit: Ω, symbol: 'R_{\mathrm{Ltg}}' }
+    else:     { is: rho * l / a, unit: Ω, symbol: 'R_{\mathrm{Ltg}}' }
+  r_l:   { is: u_n^2 / p, unit: Ω, symbol: R_L }
+  i:     { is: u / (r_i + 2 * core + r_l), unit: A, symbol: I }
+  du:    { is: 2 * core * i, unit: V, symbol: \Delta U }
+  u_l:   { is: r_l * i, unit: V, symbol: U_L }
+  length: { is: core * a / rho20, unit: m, symbol: l }           # a core measured, read back
+  r20:   { is: rho20 * l / a, unit: Ω, symbol: 'R_{20}' }
+  dt:    { is: -30, unit: K, symbol: \Delta T }                 # a cold night: 20 °C down to −10 °C
+  r_cold: { is: r20 * (1 + alpha * dt), unit: Ω, symbol: 'R_{-10}' }
+  u_l2:  { is: u * r_l / (r_i + 4 * core + r_l), unit: V, symbol: U_L' }
+  l_max: { is: 0.03 / 0.97 * r_l * a / (2 * rho), unit: m, symbol: 'l_{\mathrm{max}}' }
+  need:  { is: 2 * rho * length * 0.97 / (0.03 * r_l), unit: mm^2 }
+  reach: { is: 'max(2 * l, 1.5 * l_max)' }                         # the slider reaches past both
+  magnitude: { is: 10 ^ floor(log(reach) / log(10)) }
+  top:   { is: ceil(reach / magnitude) * magnitude }
+
+require:                       # the cable takes a noticeable share, and a shop sells the cable that keeps 3 %
+  - 2 * core / (r_i + 2 * core + r_l) > 0.01
+  - 2 * core / (r_i + 2 * core + r_l) < 0.15
+  - need <= 25
+
+circuit:
+  line:
+    source: { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: line }
+    load:   { id: RL, kind: resistor, ratedU: u_n, ratedP: p, frame: load, label: scenario.load, card: ohm }
+    core:   { r: core, card: line, open: variant == cable }
+    out: core.out
+    back: core.back
+
+figure:
+  draw-note: draw-note.{variant}
+
+pictures:
+  one:    { bridge: L2 }
+  ideal:  { bridge: [L1, L2] }
+  beside: { remove: L2, arrange: parallel }
+
+parts:
+  - title: part.a
+    task: task.a
+    stations:
+      - given:
+          values: { cable: [u, p, l, a], measured: [u, p, a, core] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          values: { cable: [core, i, u_l], measured: [i, u_l, length] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - choice:
+          id: model
+          after: [given]
+          options:
+            - { id: both, right: true, picture: circuit }
+            - { id: one, picture: one }
+            - { id: ideal, picture: ideal }
+            - { id: parallel, picture: beside }
+          hints:
+            - model.hint.1
+            - { text: model.hint.2, card: line }
+            - { text: model.hint.3, card: series }
+
+  - title: part.b
+    task: task.b.{variant}
+    stations:
+      - value:
+          id: core
+          when: variant == cable
+          of: core
+          part: L1
+          formula: rho * l / a
+          placeholder: core.placeholder
+          after: [model]
+          hints:
+            - { text: core.hint.1, card: line }
+            - { text: core.hint.2, card: line }
+            - core.hint.3
+      - value:
+          id: current
+          when: r_i == 0
+          of: i
+          part: RL
+          formula: u / (2 * core + r_l)
+          working: { cable: [core], else: [] }
+          after: { cable: [core], else: [model] }
+          hints:
+            - current.hint.1
+            - { text: current.hint.2, card: series }
+            - { text: formula, card: ohm }
+      - value:
+          id: current
+          when: r_i > 0
+          of: i
+          part: RL
+          formula: u / (r_i + 2 * core + r_l)
+          working: { cable: [core], else: [] }
+          after: { cable: [core], else: [model] }
+          hints:
+            - current.hint.1
+            - { text: current.real, card: series }
+            - { text: formula, card: ohm }
+      - value:
+          id: drop
+          when: r_i > 0
+          of: du
+          part: L1
+          times: 2
+          formula: 2 * core * i
+          working: [current]
+          after: [current]
+          hints:
+            - drop.hint.1
+            - { text: drop.hint.2, card: line }
+            - formula
+      - value:
+          id: load-voltage
+          of: u_l
+          part: RL
+          formula: r_l * i
+          working: [current]
+          after: [current]
+          hints:
+            - load-voltage.hint.1
+            - { text: load-voltage.hint.2, card: line }
+            - load-voltage.hint.3
+      - value:
+          id: length
+          when: variant == measured
+          of: length
+          formula: core * a / rho20
+          placeholder: length.placeholder
+          after: [model]
+          hints:
+            - { text: length.hint.1, card: line }
+            - length.hint.2
+            - length.hint.3
+      - own:
+          after: [model]
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.c
+    task: task.c
+    when: r_i == 0                # the slider and the choice take the supply as ideal
+    stations:
+      - explore:
+          id: explore
+          when: variant == cable
+          of: u_l
+          part: RL
+          asks: l_max
+          slider:
+            part: L1
+            also: [L2]
+            field: r
+            min: top / 100
+            max: top
+            step: top / 100
+            start: l
+            template: '\frac{{rho} \cdot {x}\,\mathrm{m}}{{a}}'
+            symbol: l
+            unit: m
+          formula: 0.03 / 0.97 * r_l * a / (2 * rho)
+          placeholder: length.placeholder
+          after: [load-voltage]
+          hints:
+            - explore.hint.1
+            - explore.hint.2
+            - { text: explore.hint.3, card: line }
+      - component:
+          id: rating
+          catalogue: cross-sections
+          need: need
+          after: [load-voltage]
+          hints:
+            - rating.hint.1
+            - { text: rating.hint.2, card: line }
+            - rating.hint.3
+
+further:
+  - value:
+      id: cold
+      when: temp != 20
+      of: r_cold
+      part: L1
+      change: { L1.r: r_cold, L2.r: r_cold }
+      formula: r20 * (1 + alpha * dt)
+      placeholder: core.placeholder
+      after: [core]
+      hints:
+        - cold.hint.1
+        - { text: cold.hint.2, card: temperature }
+        - formula
+  - value:
+      id: longer
+      when: temp == 20
+      of: u_l2
+      part: RL
+      change: { L1.r: 2 * core, L2.r: 2 * core }
+      formula: u * r_l / (4 * core + r_l)
+      after: [load-voltage]
+      hints:
+        - longer.hint.1
+        - { text: longer.hint.2, card: line }
+        - longer.hint.3

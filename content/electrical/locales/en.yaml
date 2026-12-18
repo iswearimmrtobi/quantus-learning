@@ -684,3 +684,146 @@ series:
       2: "Just one, through every part in turn."
       3: A gap anywhere in that one path stops the current everywhere.
     solution: "The loop is open: no current flows, and every part goes off."
+
+line:
+  title: Line resistance and voltage drop
+  summary: "Why long, thin cables lose voltage, and which cross-section a load needs."
+  variants:
+    cable: "Material, length and cross-section"
+    measured: Each core measured with an ohmmeter
+  scenario:
+    reel:
+      setting: A fan heater runs in the garden shed on a long extension reel.
+      source: Socket
+      load: the fan heater
+    pump:
+      setting: "A garden pump stands by a pond far from the house, on a cable laid through the lawn."
+      source: Socket
+      load: the pump
+    car:
+      setting: A tyre compressor runs from the car battery on a cable to the boot.
+      source: Car battery
+      load: the compressor
+    shed:
+      setting: A workshop at the end of a long garden gets its supply through an aluminium cable.
+      source: House supply
+      load: the workshop
+    roof:
+      setting: "A battery charger runs from a solar system on a cable across a roof, which the sun heats to 60 °C."
+      source: Solar system
+      load: the charger
+    motorhome:
+      setting: "In a motorhome the fridge stands at the back, on a cable from the leisure battery at the front."
+      source: Leisure battery
+      load: the fridge
+  core:
+    out: Core out
+    back: Core back
+    title: Resistance of one core
+    question: What resistance does one core of the cable have?
+    placeholder: 0.5Ohm
+    hint:
+      1: What makes a wire’s resistance?
+      2: "{scenario.hot|1:Its metal, length and cross-section; and it is warm, which raises $\\rho$.|0:Its metal, length and cross-section.}"
+      3: "$R = \\frac{\\rho \\cdot l}{A}$ with {rho|equation}"
+    solution: "$R = \\frac{\\rho \\cdot l}{A}$, for one core of length $l$."
+  text:
+    cable: "{setting} {load.nom|capital} is rated {p} at {u_n}; the supply gives {u|equation}. The cable is {l|equation} long and has two cores of {metal}, {a|equation} each.{scenario.hot|1: It is $60\\,°\\mathrm{C}$ warm.|0:}"
+    measured: "{setting} {load.nom|capital} is rated {p} at {u_n}; the supply gives {u|equation}. The cable has two cores of {metal}, {a|equation} each. An ohmmeter shows {core} for each core."
+  draw-note:
+    measured: "Each core of the cable is a resistor of its own, with the value the ohmmeter shows: draw each as a resistor and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other."
+    cable: "Each core of the cable is a resistor of its own: draw each as a resistor, without a value (or with the one you work out), and frame it on its own, “Core out” from the plus terminal of the source to the load, “Core back” the other."
+  part:
+    a: The model
+    b: Calculation
+    c: Working with the cable
+  task:
+    a: Draw the cable’s model.
+    b:
+      measured: "Calculate the current, the voltage at the load and the cable’s length."
+      cable: "Calculate a core’s resistance, the current and the voltage at the load."
+    c: "Choose a cable that keeps the drop within 3 %."
+  model:
+    title: The cable’s model
+    question: Which circuit models the cable and the load?
+    option:
+      both: "A resistance for each core, in series with the load"
+      one: One resistance for the cable
+      ideal: "The load alone: the cable is ideal"
+      parallel: A resistance beside the load
+    why:
+      one: "The current runs out and back: part of the voltage drops across each core."
+      ideal: "A long, thin cable is no ideal wire: it holds the current back like any resistor."
+      parallel: "The cores lie in the path of the current, not beside it: in series."
+    hint:
+      1: Which way does the current take from the supply to the load and back?
+      2: "Out through one core, back through the other."
+      3: Each core is a resistance in that one path.
+    solution: "Two line resistances, one per core, in series with the load."
+  current:
+    title: Current $I$
+    question: What current flows through the cable?
+    hint:
+      1: What does the current pass on its way?
+      2: "Both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U^2}{P}$."
+    real: "The battery’s inner resistance $R_i$, both cores and the load, in series; the load’s resistance from its rating: $R_L = \\frac{U_N^2}{P}$."
+  drop:
+    title: Voltage drop across the cable
+    question: "How much voltage drops across the cable, both cores together?"
+    hint:
+      1: What does each core take of the voltage?
+      2: "Each core is a resistor $R$ with the current $I$ through it: $R \\cdot I$; there are two."
+  load-voltage:
+    title: Voltage at the load
+    question: "What voltage is left across {load.acc}?"
+    hint:
+      1: How much of the supply voltage drops across the two cores?
+      2: The drop $\Delta U = 2R \cdot I$.
+      3: "$U_L = U - 2R \\cdot I$, or $R_L \\cdot I$."
+  length:
+    title: How long is the cable?
+    question: The label with the cable’s length is gone. How long is it?
+    placeholder: 25m
+    hint:
+      1: Which formula links a core’s resistance to its length?
+      2: "$R = \\frac{\\rho \\cdot l}{A}$, with {rho20|equation}."
+      3: "Solved for $l$: $l = \\frac{R \\cdot A}{\\rho}$."
+  explore:
+    title: Lengthen the cable
+    question: "Change the cable’s length with the slider: the figure and the plot of the load’s voltage follow. Up to which length is at least 97 % of the supply voltage across the load?"
+    hint:
+      1: "What voltage is 97 % of the supply?"
+      2: "Find where the curve falls to that height, and read the length below it."
+      3: "Or work it out: across the cores may drop $\\frac{3}{97}$ of the voltage across the load, $2R = \\frac{0.03}{0.97} R_L$."
+  rating:
+    title: A better cable
+    question: "Which cross-section is the smallest that keeps the drop within 3 % of the supply, at the same length and of {metal}?"
+    why:
+      low: "Too thin: more than 3 % still drops across the cores."
+      high: "That one keeps the drop low, but a thinner one does too, and costs less."
+      best: "That one keeps the drop low, but a thinner one does too, and costs less."
+    hint:
+      1: "How large may the two cores together be, against the load?"
+      2: "3 % of the supply voltage may drop across them, 97 % across the load: $2R \\le \\frac{0.03}{0.97} R_L$."
+      3: "$A \\ge \\frac{2 \\rho l}{\\frac{0.03}{0.97} R_L}$; take the next cross-section up."
+    solution: "The smallest cross-section of at least $\\frac{2 \\rho l \\cdot 0.97}{0.03 \\cdot R_L}$."
+  cold:
+    title: A cold night
+    question: At night the cable cools to −10 °C. What resistance does one core have now?
+    hint:
+      1: Does a metal conduct better or worse when it is cold?
+      2: "Better: its resistance falls by $\\alpha$ per kelvin."
+    solution: "About 12 % less than at 20 °C, and much less than on the hot roof."
+  longer:
+    title: Twice as long
+    question: "The cable is swapped for one twice as long. What voltage is left across {load.acc} now?"
+    hint:
+      1: What does twice the length do to each core?
+      2: "Twice the resistance: $R = \\frac{\\rho \\cdot l}{A}$."
+      3: "Work the current out again, with $4R + R_L$."
+    solution: "$U_L = U \\cdot \\frac{R_L}{4R + R_L}$"
+
+table:
+  metals:
+    copper: copper
+    aluminium: aluminium

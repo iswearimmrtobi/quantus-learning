@@ -702,3 +702,170 @@ series:
       2: "Nur einen, durch jedes Bauteil nacheinander."
       3: Eine Lücke irgendwo auf diesem einen Weg stoppt den Strom überall.
     solution: "Der Kreis ist offen: Es fließt kein Strom, und alle Bauteile gehen aus."
+
+line:
+  title: Leitungswiderstand und Spannungsabfall
+  summary: "Warum lange, dünne Leitungen Spannung kosten, und welchen Querschnitt ein Verbraucher braucht."
+  variants:
+    cable: "Material, Länge und Querschnitt"
+    measured: Jede Ader mit dem Ohmmeter gemessen
+  scenario:
+    reel:
+      setting: Ein Heizlüfter läuft im Gartenhaus an einer langen Kabeltrommel.
+      source: Steckdose
+      load:
+        nom: der Heizlüfter
+        acc: den Heizlüfter
+        at: am Heizlüfter
+        gender: m
+    pump:
+      setting: "Eine Gartenpumpe steht an einem Teich weit vom Haus, an einem Kabel durch den Rasen."
+      source: Steckdose
+      load:
+        nom: die Pumpe
+        acc: die Pumpe
+        at: an der Pumpe
+        gender: f
+    car:
+      setting: "Ein Reifenkompressor läuft an der Autobatterie, mit einem Kabel bis in den Kofferraum."
+      source: Autobatterie
+      load:
+        nom: der Kompressor
+        acc: den Kompressor
+        at: am Kompressor
+        gender: m
+    shed:
+      setting: Eine Werkstatt am Ende eines langen Gartens wird über ein Aluminiumkabel versorgt.
+      source: Hausanschluss
+      load:
+        nom: die Werkstatt
+        acc: die Werkstatt
+        at: an der Werkstatt
+        gender: f
+    roof:
+      setting: "Ein Ladegerät läuft an einer Solaranlage, über ein Kabel auf dem Dach, das die Sonne auf 60 °C aufheizt."
+      source: Solaranlage
+      load:
+        nom: das Ladegerät
+        acc: das Ladegerät
+        at: am Ladegerät
+        gender: n
+    motorhome:
+      setting: "In einem Wohnmobil steht der Kühlschrank hinten, an einem Kabel von der Bordbatterie vorne."
+      source: Bordbatterie
+      load:
+        nom: der Kühlschrank
+        acc: den Kühlschrank
+        at: am Kühlschrank
+        gender: m
+  core:
+    out: Hinleiter
+    back: Rückleiter
+    title: Widerstand einer Ader
+    question: Welchen Widerstand hat eine Ader des Kabels?
+    placeholder: 0.5Ohm
+    hint:
+      1: Wovon hängt der Widerstand eines Drahts ab?
+      2: "{scenario.hot|1:Von Metall, Länge und Querschnitt; und das Kabel ist warm, was $\\rho$ erhöht.|0:Von Metall, Länge und Querschnitt.}"
+      3: "$R = \\frac{\\rho \\cdot l}{A}$ mit {rho|equation}"
+    solution: "$R = \\frac{\\rho \\cdot l}{A}$, für eine Ader der Länge $l$."
+  text:
+    cable: "{setting} {load.nom|capital} ist für {p} bei {u_n} ausgelegt; die Versorgung liefert {u|equation}. Das Kabel ist {l|equation} lang und hat zwei Adern aus {metal}, je {a|equation}.{scenario.hot|1: Es ist $60\\,°\\mathrm{C}$ warm.|0:}"
+    measured: "{setting} {load.nom|capital} ist für {p} bei {u_n} ausgelegt; die Versorgung liefert {u|equation}. Das Kabel hat zwei Adern aus {metal}, je {a|equation}. Ein Ohmmeter zeigt für jede Ader {core}."
+  draw-note:
+    measured: "Jede Ader des Kabels ist ein Widerstand für sich, mit dem Wert, den das Ohmmeter zeigt: Zeichne jede als Widerstand und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere."
+    cable: "Jede Ader des Kabels ist ein Widerstand für sich: Zeichne jede als Widerstand, ohne Wert (oder mit dem, den du ausrechnest), und rahme sie einzeln ein, „Hinleiter“ vom Pluspol der Quelle zur Last, „Rückleiter“ die andere."
+  part:
+    a: Das Modell
+    b: Berechnung
+    c: Mit dem Kabel arbeiten
+  task:
+    a: Zeichnen Sie das Ersatzschaltbild des Kabels.
+    b:
+      measured: "Berechnen Sie den Strom, die Spannung an der Last und die Länge des Kabels."
+      cable: "Berechnen Sie den Widerstand einer Ader, den Strom und die Spannung an der Last."
+    c: "Wählen Sie ein Kabel, das den Spannungsabfall unter 3 % hält."
+  model:
+    title: Das Ersatzschaltbild des Kabels
+    question: Welche Schaltung bildet Kabel und Last nach?
+    option:
+      both: "Ein Widerstand je Ader, in Reihe mit der Last"
+      one: Ein Widerstand für das Kabel
+      ideal: "Nur die Last: Das Kabel ist ideal"
+      parallel: Ein Widerstand neben der Last
+    why:
+      one: "Der Strom fließt hin und zurück: An jeder Ader fällt ein Teil der Spannung ab."
+      ideal: "Ein langes, dünnes Kabel ist kein idealer Draht: Es hemmt den Strom wie jeder Widerstand."
+      parallel: "Die Adern liegen im Weg des Stroms, nicht daneben: in Reihe."
+    hint:
+      1: Welchen Weg nimmt der Strom von der Versorgung zur Last und zurück?
+      2: "Hin durch die eine Ader, zurück durch die andere."
+      3: Jede Ader ist ein Widerstand auf diesem einen Weg.
+    solution: "Zwei Leitungswiderstände, einer je Ader, in Reihe mit der Last."
+  current:
+    title: Strom $I$
+    question: Welcher Strom fließt durch das Kabel?
+    hint:
+      1: Was durchfließt der Strom auf seinem Weg?
+      2: "Beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U^2}{P}$."
+    real: "Der Innenwiderstand $R_i$ der Batterie, beide Adern und die Last, in Reihe; der Widerstand der Last aus ihrer Nennleistung: $R_L = \\frac{U_N^2}{P}$."
+  drop:
+    title: Spannungsabfall am Kabel
+    question: "Wie viel Spannung fällt am Kabel ab, an beiden Adern zusammen?"
+    hint:
+      1: Wie viel Spannung nimmt jede Ader?
+      2: "Jede Ader ist ein Widerstand $R$, durch den $I$ fließt: $R \\cdot I$; es sind zwei."
+  load-voltage:
+    title: Spannung an der Last
+    question: "Welche Spannung liegt noch {load.at}?"
+    hint:
+      1: Wie viel der Versorgungsspannung fällt an den beiden Adern ab?
+      2: Der Spannungsabfall $\Delta U = 2R \cdot I$.
+      3: "$U_L = U - 2R \\cdot I$, oder $R_L \\cdot I$."
+  length:
+    title: Wie lang ist das Kabel?
+    question: Das Etikett mit der Kabellänge ist weg. Wie lang ist es?
+    placeholder: 25m
+    hint:
+      1: Welche Formel verbindet den Widerstand einer Ader mit ihrer Länge?
+      2: "$R = \\frac{\\rho \\cdot l}{A}$, mit {rho20|equation}."
+      3: "Nach $l$ umgestellt: $l = \\frac{R \\cdot A}{\\rho}$."
+  explore:
+    title: Das Kabel verlängern
+    question: "Ändere die Kabellänge mit dem Schieberegler: Schaltbild und Diagramm der Spannung an der Last folgen. Bis zu welcher Länge liegen an der Last mindestens 97 % der Versorgungsspannung?"
+    hint:
+      1: "Welche Spannung sind 97 % der Versorgung?"
+      2: "Suche, wo die Kurve auf diese Höhe fällt, und lies die Länge darunter ab."
+      3: "Oder rechne: An den Adern dürfen $\\frac{3}{97}$ der Spannung an der Last abfallen, $2R = \\frac{0{,}03}{0{,}97} R_L$."
+  rating:
+    title: Ein besseres Kabel
+    question: "Welcher Querschnitt ist der kleinste, der den Spannungsabfall unter 3 % der Versorgung hält, bei gleicher Länge und aus {metal}?"
+    why:
+      low: "Zu dünn: An den Adern fallen noch mehr als 3 % ab."
+      high: "Dieses hält den Spannungsabfall klein, aber ein dünneres tut es auch und kostet weniger."
+      best: "Dieses hält den Spannungsabfall klein, aber ein dünneres tut es auch und kostet weniger."
+    hint:
+      1: "Wie groß dürfen beide Adern zusammen sein, gemessen an der Last?"
+      2: "An ihnen dürfen 3 % der Versorgungsspannung abfallen, an der Last 97 %: $2R \\le \\frac{0{,}03}{0{,}97} R_L$."
+      3: "$A \\ge \\frac{2 \\rho l}{\\frac{0{,}03}{0{,}97} R_L}$; nimm den nächstgrößeren Querschnitt."
+    solution: "Der kleinste Querschnitt von mindestens $\\frac{2 \\rho l \\cdot 0{,}97}{0{,}03 \\cdot R_L}$."
+  cold:
+    title: Eine kalte Nacht
+    question: Nachts kühlt das Kabel auf −10 °C ab. Welchen Widerstand hat eine Ader jetzt?
+    hint:
+      1: Leitet ein Metall kalt besser oder schlechter?
+      2: "Besser: Sein Widerstand sinkt um $\\alpha$ je Kelvin."
+    solution: "Etwa 12 % weniger als bei 20 °C, und viel weniger als auf dem heißen Dach."
+  longer:
+    title: Doppelt so lang
+    question: "Das Kabel wird gegen eines mit doppelter Länge getauscht. Welche Spannung liegt jetzt noch {load.at}?"
+    hint:
+      1: Was macht die doppelte Länge mit jeder Ader?
+      2: "Den doppelten Widerstand: $R = \\frac{\\rho \\cdot l}{A}$."
+      3: "Rechne den Strom neu, mit $4R + R_L$."
+    solution: "$U_L = U \\cdot \\frac{R_L}{4R + R_L}$"
+
+table:
+  metals:
+    copper: Kupfer
+    aluminium: Aluminium

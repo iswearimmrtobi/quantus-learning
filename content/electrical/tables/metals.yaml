@@ -1,0 +1,5 @@
+# The metals of cables: specific resistance at 20 °C and its temperature coefficient.
+units: { rho: Ω*mm^2/m, alpha: 1/K }
+rows:
+  copper:    { rho: 0.0172, alpha: 0.0039 }
+  aluminium: { rho: 0.0282, alpha: 0.0039 }

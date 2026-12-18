@@ -231,7 +231,7 @@ release.
   - [x] B1 Ohm
   - [x] B2 energy
   - [x] B4 series
-  - [ ] B3 line
+  - [x] B3 line
   - [ ] B5 parallel
   - [ ] B22 fuses
   - [ ] B8 divider

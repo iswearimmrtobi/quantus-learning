@@ -9,10 +9,11 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-lessons: [circuit, ohm, energy, series]
+lessons: [circuit, ohm, energy, series, line]
 builds-on:
   B1: [B0]
   B2: [B1]
   B4: [B1]
+  B3: [B4]
 milestones:
-  - { id: basics, sign: Ω, families: [B0, B1, B2, B4] }
+  - { id: basics, sign: Ω, families: [B0, B1, B2, B4, B3] }
