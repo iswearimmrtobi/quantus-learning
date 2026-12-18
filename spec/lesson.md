@@ -738,8 +738,8 @@ unknown: x } }`. `set-up` and `probe` read it; texts show it in symbols (`\sym`)
 
 ## Workings
 
-A value station's Lösungsweg is its `formula` worked out. `working:` adds to it (a table, A12, and a balance, A13, have
-only what `working:` gives):
+A value station's Lösungsweg is its `formula` worked out. `working:` adds to it (a table, A12, a balance, A13, and an
+equation, A9, have only what `working:` gives):
 - a list of station ids: their lines come first (power → energy → cost), a later line taking what
   an earlier one works out from it, not the value put in again; an entry
   `{ of: u_ab, formula: … }` in it is a line of its own, a value worked out by its formula;
