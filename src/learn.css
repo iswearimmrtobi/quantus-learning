@@ -4636,6 +4636,9 @@ details.learn-introduction > * + * {
 .learn-book-topic {
   scroll-margin-top: 12px;
 }
+.learn-book-print {
+  margin: 0 0 12px;
+}
 /* Under a topic: the lessons that practise it, what it builds on, what links it. */
 .learn-book-links {
   margin-top: 12px;

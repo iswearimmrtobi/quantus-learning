@@ -134,7 +134,24 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
   const current = target && findTopic(book, target.topic)?.id;
   const [query, setQuery] = useState('');
   const found = useMemo(() => searchBook(book, query, language as Language), [book, query, language]);
-  const chapters = book.chapters.map((chapter) => ({ ...chapter, topics: chapter.topics.filter((topic) => found.has(topic.id)) })).filter((chapter) => chapter.topics.length > 0);
+  /** What is being printed: one chapter, whole or only its cards; null prints what the page shows. */
+  const [printing, setPrinting] = useState<{ chapter: string; cards: boolean } | null>(null);
+  const hasCard = (topic: Topic) => piecesOf(book, topic, language as Language, true).length > 0;
+  const chapters = printing
+    ? book.chapters.filter((chapter) => chapter.id === printing.chapter).map((chapter) => ({ ...chapter, topics: printing.cards ? chapter.topics.filter(hasCard) : chapter.topics }))
+    : book.chapters.map((chapter) => ({ ...chapter, topics: chapter.topics.filter((topic) => found.has(topic.id)) })).filter((chapter) => chapter.topics.length > 0);
+  useEffect(() => {
+    if (!printing) return;
+    // The circuits and the logic load apart; print once they are drawn, and show the page again after.
+    let current = true;
+    const done = () => setPrinting(null);
+    window.addEventListener('afterprint', done, { once: true });
+    void import('./figures').then(() => requestAnimationFrame(() => current && window.print()));
+    return () => {
+      current = false;
+      window.removeEventListener('afterprint', done);
+    };
+  }, [printing]);
   // The lessons are drawn by the engine to find what they link: the links show once it is loaded.
   const [links, setLinks] = useState<Map<string, TopicLinks>>();
   useEffect(() => {
@@ -194,14 +211,24 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
             return (
               <section key={chapter.id} id={`chapter-${chapter.id}`} className="learn-formulary-chapter">
                 <h2>{local(chapter.title)}</h2>
-                {!query.trim() && intro.map((piece, index) => piece.kind === 'prose' && <Prose key={index} markdown={piece.markdown} env={env} />)}
+                {!printing && (
+                  <div className="learn-formulary-tools learn-book-print">
+                    <button type="button" onClick={() => setPrinting({ chapter: chapter.id, cards: false })}>
+                      {t('book.print.chapter')}
+                    </button>
+                    <button type="button" onClick={() => setPrinting({ chapter: chapter.id, cards: true })}>
+                      {t('book.print.cards')}
+                    </button>
+                  </div>
+                )}
+                {!query.trim() && !printing?.cards && intro.map((piece, index) => piece.kind === 'prose' && <Prose key={index} markdown={piece.markdown} env={env} />)}
                 {chapter.topics.map((topic) => (
                   <article key={topic.id} id={topicAnchor(topic.id)} className="learn-formulary-card learn-book-topic" aria-current={topic.id === current ? 'true' : undefined}>
                     <h3>
                       <Prose markdown={local(topic.title)} env={env} inline />
                     </h3>
-                    <TopicBody book={book} topic={topic} />
-                    {links?.get(topic.id) && <TopicLinksView subject={subject} book={book} links={links.get(topic.id)!} />}
+                    <TopicBody book={book} topic={topic} card={printing?.cards} />
+                    {!printing?.cards && links?.get(topic.id) && <TopicLinksView subject={subject} book={book} links={links.get(topic.id)!} />}
                   </article>
                 ))}
               </section>

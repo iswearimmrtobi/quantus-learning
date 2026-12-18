@@ -430,6 +430,8 @@
     "book.linkedFrom": "Verwiesen von:",
     "book.search": "Im Buch suchen",
     "book.search.empty": "Kein Thema passt zu „{query}“.",
+    "book.print.chapter": "Kapitel drucken",
+    "book.print.cards": "Seine Karten drucken",
     "teacher.book.open": "Offen: Karten und das ganze Buch",
     "teacher.book.cards": "Nur Karten",
     "teacher.book.closed": "Geschlossen: keine Karten",

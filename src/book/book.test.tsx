@@ -116,6 +116,37 @@ describe('the search on the page', () => {
   });
 });
 
+describe('printing from the page', () => {
+  it('prints one chapter whole, or only its cards, then shows the whole page again', async () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    act(() => root!.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    const printed: { chapters: string[]; blocks: string[] }[] = [];
+    const print = vi.spyOn(window, 'print').mockImplementation(() =>
+      void 
+      printed.push({
+        chapters: [...host.querySelectorAll('section.learn-formulary-chapter')].map((s) => s.id),
+        blocks: [...host.querySelectorAll('#topic-ohm [data-block]')].map((b) => b.getAttribute('data-block')!),
+      }),
+    );
+    const press = async (chapter: string, label: string) => {
+      const button = [...host.querySelectorAll(`#chapter-${chapter} .learn-book-print button`)].find((b) => b.textContent === label)!;
+      await act(async () => (button as HTMLButtonElement).click());
+      await vi.waitFor(() => expect(printed).toHaveLength(press.count + 1));
+      press.count++;
+      act(() => window.dispatchEvent(new Event('afterprint')));
+    };
+    press.count = 0;
+    await press('basic-circuit', 'Print its cards');
+    expect(printed[0]).toEqual({ chapters: ['chapter-basic-circuit'], blocks: ['law', 'symbols', 'ui-plot'] });
+    await press('basic-circuit', 'Print the chapter');
+    expect(printed[1].chapters).toEqual(['chapter-basic-circuit']);
+    expect(printed[1].blocks).toContain('solve');
+    expect(host.querySelectorAll('section.learn-formulary-chapter')).toHaveLength(2);
+    print.mockRestore();
+  });
+});
+
 describe('the links under a topic', () => {
   it('lists the lessons that practise it, the topics it builds on and those that link it, once the engine drew the lessons', async () => {
     host = document.body.appendChild(document.createElement('div'));
