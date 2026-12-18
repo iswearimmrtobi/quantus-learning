@@ -1480,7 +1480,7 @@
           "$ref": "common.schema.json#/$defs/key"
         },
         "card": {
-          "$ref": "common.schema.json#/$defs/topicRef"
+          "$ref": "#/$defs/topicChoice"
         },
         "box": {
           "type": "boolean"
@@ -4456,7 +4456,7 @@
                     "$ref": "common.schema.json#/$defs/key"
                   },
                   "card": {
-                    "$ref": "common.schema.json#/$defs/topicRef"
+                    "$ref": "#/$defs/topicChoice"
                   }
                 },
                 "required": [
@@ -4577,6 +4577,21 @@
         "base"
       ],
       "additionalProperties": false
+    },
+    "topicChoice": {
+      "description": "A topic, or one by variant or by a value: a switch of topics.",
+      "anyOf": [
+        {
+          "$ref": "common.schema.json#/$defs/topicRef"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/topicRef"
+          },
+          "minProperties": 1
+        }
+      ]
     }
   }
 }

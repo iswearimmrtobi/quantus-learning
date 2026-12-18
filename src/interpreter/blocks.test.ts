@@ -85,7 +85,7 @@ const THEVENIN: Data = {
         { 'equivalent-source': { id: 'ik', quantity: 'current', hints: H } },
         { 'equivalent-source': { id: 'formula', quantity: 'voltage', of: 'u0', formula: 'u * r2 / (r1 + r2)', hints: ['h', 'h', 'formula'] } },
         { 'equivalent-source': { id: 'share', quantity: 'voltage', change: { 'R1.r': 'r1 * 2' }, of: 'u0', formula: 'u * r2 / (2 * r1 + r2)', hints: H } },
-        { equation: { id: 'law', expected: ['U_{0} = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}'], hints: H } },
+        { equation: { id: 'law', expected: ['U_{0} = U \\cdot \\frac{R_{2}}{R_{1} + R_{2}}'], hints: ['h', { text: 'h', card: { by: 'r1', '100': 'ohm', else: 'thevenin' } }, 'h'] } },
       ],
     },
   ],
@@ -247,6 +247,7 @@ describe('station blocks', () => {
     const values = Object.keys((s.check as { values: Record<string, string> }).values);
     expect(values).toContain('U_0');
     expect(values).not.toContain("U_{0}'");
+    expect(s.hints[1].card).toBe('ohm');
   });
 });
 

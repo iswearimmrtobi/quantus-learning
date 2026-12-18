@@ -51,7 +51,7 @@ describe('the further topologies', () => {
     const figure = circuitFigure(
       drawn({
         thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 12 }], above: [r('R1', 100)], middle: r('R2', 220), load: r('RL', 47) },
-        frames: [{ id: 'network', parts: ['U', 'R1', 'R2'] }],
+        frames: [{ id: 'network', parts: ['U', 'R1', 'R2'], card: { by: 'r', else: 'thevenin' } }],
       }),
       LOCALES,
     )!;
@@ -59,6 +59,8 @@ describe('the further topologies', () => {
     expect(network.members).toEqual(expect.arrayContaining(['U', 'R1', 'R2']));
     expect(network.members).not.toContain('RL');
     expect(network.terminals.map((t) => t.name)).toEqual(['A', 'B']);
+    // Its card a switch, chosen.
+    expect(figure.frameCards).toEqual({ network: 'thevenin' });
   });
 
   it('lays out two loops side by side, each branch a list of parts', async () => {

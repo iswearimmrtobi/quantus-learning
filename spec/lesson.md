@@ -199,7 +199,7 @@ circuit:
 | `u`, `i`, `r`, `temp`, `length`, `area`, `internalResistance` … | its fields, each an expression (`u: u`, `r: 2 * r1`) |
 | `frame` | an open frame of this id around the part alone |
 | `label` | the frame's label, a text key; a name with grammar forms shows its plain form |
-| `card` | the topic the frame's label opens |
+| `card` | the topic the frame's label opens; a switch by variant or a value too |
 | `open` | the part is open (A27 accepts it without a value): `true` in every variant, or where an expression holds (`variant == current`) |
 
 **A value reaches a part exactly:** a part's field gets the expression of its value over the drawn
@@ -322,7 +322,8 @@ hints:
   - formula                        # the station's formula, written out
 ```
 
-`{ text: formula, card: ohm }` is the formula with the topic it links.
+`{ text: formula, card: ohm }` is the formula with the topic it links. A card may be a switch, by variant or
+by a value: `card: { thevenin: thevenin, norton: norton }` (B12); so may a frame's.
 
 Always three, in order: thought prompt, hint, approach. Each is a key, a key with the topic it
 links, or `formula`: the station's formula as an equation in symbols

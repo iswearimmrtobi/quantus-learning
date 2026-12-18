@@ -575,13 +575,15 @@ export const builtKinds = () => Object.keys(KINDS);
 /** A hint as written: a key, a key with its topic, or `formula`. */
 function hintOf(written: unknown, ctx: StationContext, formula: string | undefined): Hint {
   // `formula`, or `{ text: formula, card }`: the station's formula, with a card.
-  const card = isMap(written) && typeof written.card === 'string' ? { card: written.card } : {};
+  // Its card may be a switch (B12's thevenin or norton, by variant).
+  const chosenCard = isMap(written) ? chosen(written.card, ctx.drawn) : undefined;
+  const card = typeof chosenCard === 'string' ? { card: chosenCard } : {};
   if (written === 'formula' || (isMap(written) && written.text === 'formula')) {
     if (!formula) throw new Error('the hint formula: the station has no formula');
     return { text: perLanguage(ctx.scope, () => `$${formula}$`), ...card };
   }
   if (typeof written === 'string') return { text: textFor(ctx.scope, written) };
-  if (isMap(written) && typeof written.text === 'string') return { text: textFor(ctx.scope, written.text), ...(typeof written.card === 'string' ? { card: written.card } : {}) };
+  if (isMap(written) && typeof written.text === 'string') return { text: textFor(ctx.scope, written.text), ...card };
   throw new Error(`a hint is a key, { text, card } or formula`);
 }
 

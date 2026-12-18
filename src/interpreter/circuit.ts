@@ -178,7 +178,8 @@ export function circuitFigure(drawn: Drawn, locales: Locales): CircuitFigure | u
     ...(frame.spec?.box ? { closed: true } : {}),
     label: frame.spec?.label ? labelOf(frame.spec.label, drawn, locales) : { en: '' },
   }));
-  const frameCards = Object.fromEntries(laid.frames.flatMap((frame) => (frame.spec?.card ? [[frame.id, frame.spec.card]] : [])));
+  // A frame's card may be a switch (B12's network: thevenin or norton, by variant).
+  const frameCards = Object.fromEntries(laid.frames.flatMap((frame) => (frame.spec?.card ? [[frame.id, String(chosen(frame.spec.card, drawn))]] : [])));
   const open = openParts(spec, drawn);
   const caption = typeof figure.caption === 'string' ? textFor(scope, figure.caption) : textFor(scope, 'app.caption');
   return {
