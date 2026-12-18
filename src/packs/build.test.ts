@@ -11,6 +11,7 @@ import { makeExam, makeSheet } from '../worksheet/sheet';
 import { DRAWING } from '../interpreter/draw';
 import { checkPack, subjectOf } from '../interpreter/pack';
 import { mergePorted } from './mixed';
+import { loadEngineForTests } from '../test/engine';
 // @ts-expect-error: a build script, plain JavaScript
 import { buildPack, packsIn } from '../../scripts/build-packs.mjs';
 
@@ -22,6 +23,8 @@ afterAll(() => rmSync(out, { recursive: true, force: true }));
 describe('a built pack', () => {
   const built: Record<string, { default: Subject; format: number; manifest: Record<string, unknown> }> = {};
   beforeAll(async () => {
+    // A pack being ported draws its YAML lessons by the engine.
+    await loadEngineForTests();
     for (const id of packsIn('content') as string[]) {
       const manifest = await buildPack('content', id, out);
       const module = await import(/* @vite-ignore */ join(out, id, 'pack.js'));
