@@ -271,7 +271,8 @@ export function joined(items: string[], language: string, kind = 'and'): string 
 
 /** What a found value or text writes, with its filters, in `language`. */
 function written(scope: TextScope, found: NonNullable<Found>, filters: string[], language: string): string {
-  if (!('value' in found)) return plain(inLanguage(scope, found.node, language)) ?? '';
+  // A text of the scenario may have placeholders of its own (its use: `{minutes}` a day for `{price}`).
+  if (!('value' in found)) return render(scope, plain(inLanguage(scope, found.node, language)) ?? '', language);
   const { value, name } = found;
   const filter = filters[0];
   if (filter?.startsWith('list')) {

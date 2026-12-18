@@ -9,12 +9,13 @@ const locales: Locales = {
   files: {
     de: {
       ohm: {
-        scenario: { toaster: { setting: 'Ein Toaster.', device: { nom: 'das Heizelement', acc: 'das Heizelement', gender: 'n' } } },
+        scenario: { toaster: { setting: 'Ein Toaster.', use: 'Er läuft an {u}.', device: { nom: 'das Heizelement', acc: 'das Heizelement', gender: 'n' } } },
         text: '{setting} {device.nom|capital} liegt an {u} und nimmt {i} auf.',
         rows: '{n} {n|one:Zeile|other:Zeilen}',
         gender: '{device.gender|m:seinen|f:ihren|n:seinen} Akku',
         math: '$\\sym{r} = \\frac{\\val{u}}{\\val{i}}$',
         list: '{p|list} und {p|equations}',
+        use: '{setting} {use}',
       },
     },
     en: { ohm: { scenario: { toaster: { setting: 'A toaster.', device: 'the heating element' } }, text: '{setting} {device.nom|capital} runs at {u}.' } },
@@ -36,6 +37,9 @@ describe('the texts of a sheet', () => {
       en: 'A toaster. The heating element runs at $230\\,\\mathrm{V}$.',
       de: 'Ein Toaster. Das Heizelement liegt an $230\\,\\mathrm{V}$ und nimmt $12{,}5\\,\\mathrm{mA}$ auf.',
     });
+  });
+  it('fill the placeholders of a scenario text, too', () => {
+    expect(textOf(scope, 'use')?.de).toBe('Ein Toaster. Er läuft an $230\\,\\mathrm{V}$.');
   });
   it('choose by a count or a word, and write lists', () => {
     expect(textOf(scope, 'rows')?.de).toBe('$1$ Zeile');
