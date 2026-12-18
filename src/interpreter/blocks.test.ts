@@ -52,6 +52,7 @@ const BATTERY: Data = {
         { asked: ['i'] },
         { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], turn: 3, hints: H } },
         { arrows: { id: 'arrows', currents: true, voltages: true, spans: ['A-B'], hints: H } },
+        { arrows: { id: 'drawn', currents: true, voltages: true, given: ['Ri', 'R2'], hints: H } },
         { tendency: { id: 'without', change: { broken: 'remove' }, ask: ['Uq.current'], hints: H } },
         { fault: { id: 'fault', part: 'broken', readings: ['Uq.current', 'R2.voltage'], hints: H } },
         { tendency: { id: 'tendency', change: { 'R2.r': 'r2 * 2' }, ask: ['Uq.voltage', 'R2.current'], symbols: { 'Uq.voltage': 'U_q' }, hints: H } },
@@ -88,7 +89,7 @@ const THEVENIN: Data = {
 
 const texts = (ids: string[]) => Object.fromEntries(ids.map((id) => [id, { title: `T ${id}`, question: `Q ${id}?` }]));
 const EN = {
-  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['without', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
+  battery: { title: 'Battery', text: 'A battery of {u0} with {ri} on {r} and {r2}.',  part: 'Part', h: 'Hint', ...texts(['without', 'drawn', 'arrows', 'model', 'fault', 'fuse', 'explore', 'reach', 'lamp', 'difference']), build: { title: 'Build', question: 'Build it.', option: { closed: 'Closed', opened: 'Opened' }, why: { opened: 'It is open.' } }, tendency: { question: 'What changes?' }, model: { title: 'Model', question: 'Which?', option: { real: 'Real', ideal: 'Ideal', current: 'Current source' } } },
   thevenin: { title: 'Thévenin', text: 'At {u}, with {r1}, {r2} and {rl}.', part: 'Part', h: 'Hint', u0: { question: 'The open-circuit voltage?' }, ri: { question: 'Its resistance?' }, ik: { question: 'The short-circuit current?' } },
 };
 // The checks read both languages: the same texts in each.
@@ -123,6 +124,12 @@ describe('station blocks', () => {
     const check = station(stations, 'without').check;
     const broken = sheetDrawn.values.broken as { word: string };
     expect(check).toMatchObject({ type: 'tendency', changes: [{ part: broken.word, remove: true }] });
+  });
+
+  it('draws the current arrows of the parts listed, in random directions', () => {
+    const check = station(stations, 'drawn').check;
+    if (check.type !== 'arrows') throw new Error();
+    expect(check.given?.map((g) => g.id)).toEqual(['Ri', 'R2']);
   });
 
   it('names a span between two terminals as the figure names it', () => {

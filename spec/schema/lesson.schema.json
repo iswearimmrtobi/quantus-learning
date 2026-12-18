@@ -2645,20 +2645,27 @@
                     {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
+                        "anyOf": [
+                          {
                             "$ref": "common.schema.json#/$defs/partId"
                           },
-                          "forward": {
-                            "type": "boolean"
+                          {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "$ref": "common.schema.json#/$defs/partId"
+                              },
+                              "forward": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "forward"
+                            ],
+                            "additionalProperties": false
                           }
-                        },
-                        "required": [
-                          "id",
-                          "forward"
-                        ],
-                        "additionalProperties": false
+                        ]
                       }
                     }
                   ]

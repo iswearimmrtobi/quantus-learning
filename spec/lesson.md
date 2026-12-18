@@ -343,7 +343,7 @@ the app works out itself (answers, wrong options, the Lösungsweg) the lesson do
 | `choice` | A6 | `options`, `multiple`, `shuffle` (default true), `sample` | the order; with `sample: n`, `n` of the wrong options |
 | `tendency` | A7 | `change`, `ask: [R.current, R.resistance]`; `symbols: { LED.voltage: U_F }` where a part's id gives none | the right tendencies, by solving both circuits; the shuffled rows |
 | `model` | A1 | `frame` (a box frame), `options`; `turn`: the options' pictures turned by quarter turns (a battery standing in the figure shown lying across) | the pictures, placed in the frame |
-| `arrows` | A2 | `currents`, `voltages` (flags), `system` (`consumer`, `generator`), `spans` (terminal pairs `A-B`), `given: random` | the given arrows' random directions |
+| `arrows` | A2 | `currents`, `voltages` (flags), `system` (`consumer`, `generator`), `spans` (terminal pairs `A-B`), `given: random` (every part), `given: [R1, R3, R2]` (one part a branch) or `[{ id: R1, forward: true }]` as written | the given arrows' random directions |
 | `junctions`, `loops`, `balance` | A3, A4, A13 | – | – |
 | `signs` | A8 | `rule` (`junction`, `loop`), `index` | – |
 | `equation` | A9 | `rules`, `expected` (LaTeX), `definitions`, `solved-for` | `values`: every value with a symbol, in SI units from its unit |
@@ -721,7 +721,8 @@ values; in `template`, `{x}` is the slider's value and `{name}` a value with its
 **Registry kinds with derived fields:**
 - `model` options by swaps: `{ id: ideal, swap: { Ri: wire }, why: … }`; `right: true` on the
   frame's own contents.
-- `arrows` with `given: random`: the current arrows drawn, in random directions.
+- `arrows` with `given: random`, or a list of parts (one a branch): their current arrows drawn,
+  in random directions.
 - `fault` with `part: broken` and its `readings` computed.
 - `build` with `requirements: [{ part, quantity, min, max, text }]` (expressions, either bound
   open), and `instead: { choice: … }` with pictures for a phone.

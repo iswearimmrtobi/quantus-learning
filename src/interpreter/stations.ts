@@ -387,10 +387,9 @@ export const KINDS: Record<string, KindBuilder> = {
     return { kind: 'A7', appTexts: 'app.tendency', check: { type: 'tendency', changes, quantities: drawn.random.shuffle(quantities) } };
   },
   arrows: (fields, ctx) => {
-    const given =
-      fields.given === 'random'
-        ? ctx.elements.filter((e) => e.kind !== 'wire').map((e) => ({ id: e.id, forward: ctx.drawn.random.chance(0.5) }))
-        : undefined;
+    // The current arrows drawn already: as written (`{ id, forward }`), or in random directions on the parts listed (one a branch) or on every part.
+    const listed = Array.isArray(fields.given) ? (fields.given as (string | { id: string; forward: boolean })[]) : fields.given === 'random' ? ctx.elements.filter((e) => e.kind !== 'wire').map((e) => e.id) : [];
+    const given = listed.length ? listed.map((g) => (typeof g === 'string' ? { id: g, forward: ctx.drawn.random.chance(0.5) } : { id: g.id, forward: g.forward })) : undefined;
     return {
       kind: 'A2',
       check: {
