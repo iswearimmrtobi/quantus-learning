@@ -1,6 +1,6 @@
 import { Random } from '@sdk/random';
 import type { Level, Moment, Place, Spotlight } from '@sdk/subject';
-import type { CircuitFigure, LogicFigure, Part, Station, Worksheet } from '@sdk/model';
+import type { CircuitFigure, LogicFigure, Part, Station, Worksheet, WorkingStep } from '@sdk/model';
 import { latex } from '@sdk/logic';
 import type { Localized } from '@sdk/text';
 import type { PackJson } from '../format/build';
@@ -219,6 +219,23 @@ function chainWorkings(refs: StationRef[], stations: Station[], drawn: Drawn) {
   }
 }
 
+/**
+ * A working whose lines take what an earlier line works out from that line, carried exactly, not
+ * put in again as the value drawn: $U_{\mathrm{AB}}$ worked out, then the currents from it.
+ * A line in a unit of its own (money, a share in percent) keeps its values: they are plain numbers.
+ */
+function carried(working: WorkingStep[]): WorkingStep[] {
+  const known = new Set<string>();
+  return working.map((step) => {
+    // A line worked out in a unit of its own (money, as plain numbers) keeps the values it puts in.
+    const values = step.values && Object.fromEntries(Object.entries(step.values).filter(([key]) => !known.has(key)));
+    if (step.quantity) known.add(step.quantity);
+    if (!step.values || step.unit) return step;
+    const { values: _, ...rest } = step;
+    return Object.keys(values!).length ? { ...rest, values: values! } : rest;
+  });
+}
+
 /** The worksheet of what has been drawn. */
 export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
   const scope = scopeOf(drawn, locales);
@@ -260,6 +277,7 @@ export function sheetOf(drawn: Drawn, locales: Locales, data: Data): Worksheet {
 
   const stations = [...parts.flatMap((p) => p.stations), ...further];
   chainWorkings(refs, stations, drawn);
+  for (const station of stations) if (station.working) station.working = carried(station.working);
   const ids = stations.map((s) => s.id);
   const twice = ids.find((sid, k) => ids.indexOf(sid) !== k);
   if (twice) throw new Error(`two stations ${twice} on one sheet`);

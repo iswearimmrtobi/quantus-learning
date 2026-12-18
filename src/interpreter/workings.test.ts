@@ -213,6 +213,12 @@ describe('workings', () => {
     expect(station(stations, 'cost').working!.map((s) => s.quantity)).toEqual(['p', 'w']);
   });
 
+  it('carries what an earlier line works out, not putting it in again', () => {
+    const [power, energy] = station(stations, 'cost').working!;
+    expect(Object.keys(power!.values ?? {})).toEqual(['u', 'i']);
+    expect(Object.keys(energy!.values ?? {})).toEqual(['t']);
+  });
+
   it('chains the stations a switch names for the variant, none where it names none', () => {
     const lesson = { ...NETWORK, variants: { chained: {}, alone: {} } } as Data;
     const parts = structuredClone(lesson.parts) as Data[];
