@@ -124,6 +124,8 @@ describe('station blocks', () => {
     const right = check.options.filter((o) => o.value >= check.min!).sort((p, q) => p.value - q.value)[0];
     expect(right.value).toBeGreaterThanOrEqual(check.min!);
     expect(check.why.low.en).toBeTruthy();
+    // Labelled as a text writes a value: with its unit, the decimal comma in German.
+    expect(check.options.every((o) => o.label.de?.includes('\\,\\mathrm{'))).toBe(true);
   });
 
   it('explores a slider with the plot of the quantity over it, asked at a value', async () => {

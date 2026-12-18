@@ -13,7 +13,7 @@ import { parseRange, rangeValues } from '../format/ranges';
 import { circuitSpec, drawCircuit } from './circuit';
 import { chosen, valueAt } from './draw-values';
 import { evaluate, holds } from './expression';
-import { engineTex, plainString, unitTex } from './format';
+import { engineTex, plainString, unitTex, valueTex } from './format';
 import { FIELD_UNITS } from './layout';
 import { localized } from './locales';
 import { KINDS, LETTER, SI, type KindBuilder, type StationContext } from './stations';
@@ -182,7 +182,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     const from = Math.max(0, Math.min(at - 2, rows.length - 5));
     const options: ComponentOption[] = rows.slice(from, from + 5).map(({ row, value }) => ({
       id: row,
-      label: localized(ctx.locales, `table.${tableId}.${row}`) ?? perLanguage(ctx.scope, () => engineTex({ kind: 'number', value, unit: unit || undefined })),
+      label: localized(ctx.locales, `table.${tableId}.${row}`) ?? perLanguage(ctx.scope, (language) => valueTex({ kind: 'number', value, ...(unit ? { unit } : {}) }, language)),
       value,
     }));
     return {
