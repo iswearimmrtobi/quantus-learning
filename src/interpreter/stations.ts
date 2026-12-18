@@ -123,7 +123,10 @@ export function changesOf(change: unknown, drawn: Drawn): Change[] {
   if (!isMap(change)) return [];
   const byPart = new Map<string, Change>();
   for (const [target, what] of Object.entries(change)) {
-    const [part, field] = target.split('.');
+    const [named, field] = target.split('.');
+    // A part named by a value: a part (`parallel-part`) or a word.
+    const value = /^[a-z]/.test(named) ? valueAt(drawn, named) : undefined;
+    const part = value?.kind === 'record' && value.id ? value.id : value?.kind === 'word' ? value.word : named;
     const entry = byPart.get(part) ?? { part };
     if (!field) {
       if (what === 'remove') entry.remove = true;

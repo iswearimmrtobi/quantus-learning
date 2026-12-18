@@ -409,6 +409,7 @@ change: { U.u: lower }                     # a field set
 change: { L1.r: 2 * r_l, L2.r: 2 * r_l }   # several at once
 change: { R1: remove }                     # taken out
 change: { R2: bridge }                     # replaced by a wire
+change: { broken: remove }                 # the part a value names (a picked word, a `parallel-part`)
 ```
 
 ### `choice`
