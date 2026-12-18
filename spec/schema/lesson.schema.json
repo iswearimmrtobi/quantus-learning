@@ -2771,6 +2771,80 @@
                     ]
                   },
                   "minItems": 1
+                },
+                "working": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/$defs/templateId"
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "reduce": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "reduce"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "division": {
+                          "$ref": "common.schema.json#/$defs/expression"
+                        },
+                        "base": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "division"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "star": {
+                          "$ref": "common.schema.json#/$defs/valueName"
+                        }
+                      },
+                      "required": [
+                        "star"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "by": {
+                          "$ref": "common.schema.json#/$defs/word"
+                        }
+                      },
+                      "propertyNames": {
+                        "anyOf": [
+                          {
+                            "$ref": "common.schema.json#/$defs/word"
+                          },
+                          {
+                            "const": "else"
+                          }
+                        ]
+                      },
+                      "additionalProperties": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/$defs/templateId"
+                        }
+                      },
+                      "minProperties": 1
+                    }
+                  ]
                 }
               },
               "unevaluatedProperties": false

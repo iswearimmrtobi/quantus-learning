@@ -736,7 +736,8 @@ unknown: x } }`. `set-up` and `probe` read it; texts show it in symbols (`\sym`)
 
 ## Workings
 
-A value station's Lösungsweg is its `formula` worked out. `working:` adds to it:
+A value station's Lösungsweg is its `formula` worked out. `working:` adds to it (a table, A12, has
+only what `working:` gives):
 - a list of station ids: their lines come first (power → energy → cost);
 - `{ reduce: circuit }`: the network's reduction, merge by merge up the tree, then U, I, P down
   it from the source's voltage, or a current source's current, to what the station asks; for a
