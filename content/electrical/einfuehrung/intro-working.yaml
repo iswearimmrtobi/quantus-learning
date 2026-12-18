@@ -1,0 +1,101 @@
+# T4 Mit der Schaltung arbeiten: what the learner does with the circuit itself. Reduce it step by
+# step, tap the lamp that is broken, move a slider, say what a change does, and try it out on a
+# copy. Three lamps in parallel on 12 V, whose currents come out round. Fixed values: those the
+# clips record (spec/einfuehrung.md).
+id: intro-working
+family: T4
+cards: [quantities, ohm, parallel, equivalent]
+level: 2
+intro: intro
+learn: learn
+variants:
+  any: {}
+
+values:
+  u:      { is: 12, unit: V, symbol: U }
+  r1:     { is: 60, unit: Ω, symbol: 'R_{1}' }
+  r2:     { is: 12, unit: Ω, symbol: 'R_{2}' }
+  r3:     { is: 10, unit: Ω, symbol: 'R_{3}' }
+  left:   { is: u / r2 + u / r3, unit: A, symbol: I }        # R1 broken: what the supply still gives
+  r_set:  { is: 15, unit: Ω, symbol: "R_{3}'" }              # R3 on the slider
+  i_set:  { is: u / r1 + u / r2 + u / r_set, unit: A, symbol: I }
+  r_try:  { is: 2 * r2, unit: Ω, symbol: "R_{2}'" }          # R2 doubled on the copy
+  i_try:  { is: u / r1 + u / r_try + u / r3, unit: A, symbol: I }
+
+circuit:
+  loop:
+    - { id: U, kind: voltageSource, u: u, frame: supply, label: frame.supply, card: quantities }
+    - parallel:
+        - { id: R1, kind: resistor, r: r1 }
+        - { id: R2, kind: resistor, r: r2 }
+        - { id: R3, kind: resistor, r: r3 }
+  frames:
+    - { id: lamps, parts: [R1, R2, R3], label: frame.lamps, card: parallel }
+
+figure:
+  caption: caption
+
+parts:
+  - title: part.a
+    stations:
+      - reduce:
+          id: reduce
+          source: U
+          cards: [equivalent]
+          hints: [reduce.hint.1, { text: reduce.hint.2, card: parallel }, { text: reduce.hint.3, card: equivalent }]
+  - title: part.b
+    stations:
+      - fault:
+          id: fault
+          part: R1
+          readings: [U.current]
+          on-figure: true
+          after: [reduce]
+          cards: [parallel]
+          hints: [fault.hint.1, { text: fault.hint.2, card: parallel }, fault.hint.3]
+  - title: part.c
+    stations:
+      - explore:
+          id: slider
+          of: i_set
+          part: U
+          change: { R3.r: r_set }
+          formula: u / r1 + u / r2 + u / r_set
+          slider: { part: R3, field: r, symbol: R_3, min: 5, max: 100, step: 1, start: r3 }
+          after: [reduce]
+          cards: [parallel]
+          hints: [slider.hint.1, { text: slider.hint.2, card: parallel }, slider.hint.3]
+      - tendency:
+          id: tendency
+          change: { R1: remove }
+          ask: [U.current, R2.voltage, R2.current]
+          symbols: { U.current: I, R2.voltage: U_2, R2.current: I_2 }
+          after: [reduce]
+          cards: [parallel]
+          hints: [tendency.hint.1, { text: tendency.hint.2, card: parallel }, tendency.hint.3]
+
+further:
+  - value:
+      id: try
+      of: i_try
+      part: U
+      change: { R2.r: r_try }
+      formula: u / r1 + u / r_try + u / r3
+      after: [tendency]
+      clips: [try]
+      cards: [parallel]
+      hints: [try.hint.1, { text: try.hint.2, card: ohm }, try.hint.3]
+
+spotlights:
+  stations:
+    reduce:
+      - { place: chips, text: spot.reduce }
+    fault:
+      - { place: figure, text: spot.fault }
+    slider:
+      - { place: slider, text: spot.slider.drag }
+      - { place: figure, text: spot.slider.figure }
+    tendency:
+      - { place: input, text: spot.tendency }
+    try:
+      - { place: try, text: spot.try }

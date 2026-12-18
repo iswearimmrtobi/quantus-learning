@@ -2182,3 +2182,72 @@ intro-marking:
       zoom: Zoom here; “Fit” shows the whole drawing.
     junction-signs: "+ or − for each current."
     loop-signs: "+ or − for each voltage."
+
+intro-working:
+  title: Working with the circuit
+  summary: "Reduce a circuit, find a fault, move a slider and see what changes."
+  variants:
+    any: Three lamps in parallel
+  intro: "Merge parts, tap a part, move a slider, try a change."
+  learn:
+    - How to reduce a network step by step
+    - How to answer by tapping a part in the figure
+    - How to move a slider and say what a change does
+    - How to try a change out on a copy of the circuit
+  text: "Three lamps hang in parallel on a supply of $\\val{u}$: $R_1 = \\val{r1}$, $R_2 = \\val{r2}$ and $R_3 = \\val{r3}$."
+  caption: The stations say what to do on the figure.
+  frame:
+    supply: Supply
+    lamps: Lamps
+  part:
+    a: Reduce
+    b: Find the fault
+    c: A slider and a change
+  reduce:
+    title: Reduce step by step
+    question: "Choose two resistances below that are in parallel, then “In parallel”: the result takes their place. Go on until one is left, then “Check”. A step that does not hold is shown; “Undo” takes the last one back."
+    hint:
+      1: Which two resistors hang between the same two wires?
+      2: "All three do: start with any two of them."
+      3: "Two merges: first two lamps, then the result with the third."
+    solution: "Reduced, the network is:"
+  fault:
+    title: Which lamp is broken?
+    question: "One lamp has failed: the supply now gives only $\\val{left}$. Tap the broken lamp in the figure, then press “Check”."
+    caption: Tap the lamp you think is broken.
+    hint:
+      1: What current does each lamp draw on its own?
+      2: "In parallel each lamp has the full voltage: $I = \\frac{U}{R}$ each; they add up."
+      3: Which two lamps together give the current measured?
+    solution: "Lamp $R_1$: the other two together draw the current measured."
+  slider:
+    title: Turn $R_3$
+    question: "Move the slider: the figure and the plot follow it. Set $R_3 = \\val{r_set}$: what current does the supply give then?"
+    hint:
+      1: Read the plot above the slider at that $R_3$.
+      2: "Or work it out: the three lamp currents add up."
+      3: "$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$"
+    solution: "$I = \\frac{U}{R_1} + \\frac{U}{R_2} + \\frac{U}{R_3}$ with the new $R_3$."
+  tendency:
+    title: If $R_1$ fails
+    question: "Lamp $R_1$ fails. For each quantity, choose whether it rises (↑), falls (↓) or stays (=)."
+    hint:
+      1: "What voltage does $R_2$ have, with or without $R_1$?"
+      2: "The full supply voltage either way: so its current stays too."
+      3: "The supply’s current is the sum: one lamp less, less current."
+    solution: "$U_2$ and $I_2$ stay; the total current $I$ falls by the current of $R_1$."
+  try:
+    title: Try it out
+    question: "Now the switch “Try it out” above the figure works: double-click $R_2$ and give it $\\val{r_try}$, and the values at the parts follow. What current does the supply give then? “Reset” brings the task’s circuit back."
+    hint:
+      1: "Read it off at the supply, once $R_2$ is changed on the copy."
+      2: "Twice the resistance: half the current through $R_2$."
+      3: "$I = \\frac{U}{R_1} + \\frac{U}{2 R_2} + \\frac{U}{R_3}$"
+  spot:
+    reduce: "Choose two that are in parallel, then “In parallel”."
+    fault: Tap the lamp you think is broken.
+    slider:
+      drag: Drag the slider.
+      figure: The values at the parts follow it.
+    tendency: "↑, ↓ or = for each quantity."
+    try: "Switch it on, then double-click R2 to change it."
