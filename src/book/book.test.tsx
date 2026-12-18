@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { InfoCards } from '../InfoCards';
 import { LessonList } from '../LessonList';
 import { SubjectContext } from '../subjects';
+import { loadEngineForTests } from '../test/engine';
 import { exampleSubject } from './example';
 import { findTopic, parseChapter, piecesOf, subjectBook } from './model';
 import { proseHtml } from './markdown';
@@ -13,6 +14,9 @@ import { derivationTex } from './text-blocks';
 // MathLive needs a browser; a circuit block loads the editor that brings it.
 vi.mock('@quantus/components/MathField', () => ({ MathField: () => null }));
 vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
+
+// The page draws the subject's lessons by the engine to find the topics they link.
+beforeAll(loadEngineForTests);
 
 beforeAll(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -88,6 +92,19 @@ describe('the book of a pack', () => {
     expect(ohm.querySelector('#topic-ohm-solved-for')).not.toBeNull();
     expect(ohm.querySelectorAll('[data-block]')).toHaveLength(5);
     expect(Element.prototype.scrollIntoView).toHaveBeenCalled();
+  });
+});
+
+describe('the links under a topic', () => {
+  it('lists the lessons that practise it, the topics it builds on and those that link it, once the engine drew the lessons', async () => {
+    host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    await act(async () => root!.render(<LessonList subject={exampleSubject()} game={false} tab="formulas" />));
+    const lines = (id: string) => [...host.querySelectorAll(`#topic-${id} .learn-book-links p`)].map((p) => p.textContent);
+    expect(lines('quantities')).toEqual(['Practised in: T3 Marking the figure, B1 Ohm\'s law', "Linked from: Ohm's law"]);
+    expect(lines('ohm')).toEqual(["Practised in: B1 Ohm's law", 'Builds on: Quantities']);
+    expect(host.querySelector('#topic-ohm .learn-book-links a')!.getAttribute('href')).toBe('#/electrical/lesson/ohm');
+    expect(lines('power')).toEqual(["Builds on: Ohm's law"]);
   });
 });
 

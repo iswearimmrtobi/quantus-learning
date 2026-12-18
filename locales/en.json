@@ -426,6 +426,8 @@
     "book.quick.placeholder": "A value in {unit}",
     "book.open": "Open in the book",
     "book.back": "Back to the card",
+    "book.needs": "Builds on:",
+    "book.linkedFrom": "Linked from:",
     "teacher.book.open": "Open: cards and the whole book",
     "teacher.book.cards": "Cards only",
     "teacher.book.closed": "Closed: no cards",

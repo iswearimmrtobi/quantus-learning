@@ -220,7 +220,7 @@ release.
   - [x] Teachers: quick-check answers in the answer key, a link setting the book to cards only or
         closed, the cards of a lesson printed as a handout
 - [ ] 21.8 Around the topics
-  - [ ] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
+  - [x] Derived links: lessons that practise a topic, prerequisites (`needs:`), `[[topic]]` links
   - [ ] Full-text search over topics
   - [ ] Print a chapter or its cards
   - [ ] Read marks, local

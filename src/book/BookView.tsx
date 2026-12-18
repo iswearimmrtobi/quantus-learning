@@ -1,11 +1,13 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useT } from '@quantus/i18n';
 import type { Language } from '@sdk/text';
+import { loadEngine } from '../engine/tauri-core';
 import { routeHash } from '../route';
 import type { Subject } from '../subjects';
 import { useSubjects } from '../subjects';
 import { useLearnT, useLocalized } from '../texts';
 import { BlockView } from './blocks';
+import { topicLinks, type TopicLinks } from './links';
 import { findTopic, parseRef, piecesOf, subjectBook, type Book, type Piece, type Topic } from './model';
 import type { ProseEnv } from './markdown';
 import { Prose } from './Prose';
@@ -74,6 +76,53 @@ export function TopicBody({ book, topic, card = false }: { book: Book; topic: To
   );
 }
 
+/** Under a topic on the page: the lessons that practise it, the topics it builds on, those that link it. */
+function TopicLinksView({ subject, book, links }: { subject: Subject; book: Book; links: TopicLinks }) {
+  const t = useLearnT();
+  const local = useLocalized();
+  const env = useProseEnv(book);
+  const topic = (ref: string) => {
+    const target = env.topic(ref);
+    return target ? <a href={target.href}>{target.title}</a> : ref;
+  };
+  const list = <T,>(items: T[], show: (item: T) => ReactNode, key: (item: T) => string) =>
+    items.map((item, index) => (
+      <span key={key(item)}>
+        {index > 0 && ', '}
+        {show(item)}
+      </span>
+    ));
+  if (!links.lessons.length && !links.needs.length && !links.linkedFrom.length) return null;
+  return (
+    <div className="learn-formulary-used learn-book-links">
+      {links.lessons.length > 0 && (
+        <p>
+          {t('formulas.usedIn')}{' '}
+          {list(
+            links.lessons,
+            (lesson) => (
+              <a href={routeHash({ kind: 'lesson', subject: subject.id, id: lesson.id })}>
+                {lesson.family} {local(lesson.title)}
+              </a>
+            ),
+            (lesson) => lesson.id,
+          )}
+        </p>
+      )}
+      {links.needs.length > 0 && (
+        <p>
+          {t('book.needs')} {list(links.needs, topic, (ref) => ref)}
+        </p>
+      )}
+      {links.linkedFrom.length > 0 && (
+        <p>
+          {t('book.linkedFrom')} {list(links.linkedFrom, topic, (ref) => ref)}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** A subject's book as its Formelsammlung page; `card` (a topic link) marks and scrolls to that topic. */
 export function BookPage({ subject, book, card }: { subject: Subject; book: Book; card?: string }) {
   const t = useLearnT();
@@ -82,6 +131,18 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
   const env = useProseEnv(book);
   const target = card ? parseRef(card) : undefined;
   const current = target && findTopic(book, target.topic)?.id;
+  // The lessons are drawn by the engine to find what they link: the links show once it is loaded.
+  const [links, setLinks] = useState<Map<string, TopicLinks>>();
+  useEffect(() => {
+    let current = true;
+    void loadEngine().then(
+      () => current && setLinks(topicLinks(subject, book)),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [subject, book]);
 
   useEffect(() => {
     if (current) document.getElementById(topicAnchor(current, target?.section))?.scrollIntoView({ block: 'start' });
@@ -134,6 +195,7 @@ export function BookPage({ subject, book, card }: { subject: Subject; book: Book
                       <Prose markdown={local(topic.title)} env={env} inline />
                     </h3>
                     <TopicBody book={book} topic={topic} />
+                    {links?.get(topic.id) && <TopicLinksView subject={subject} book={book} links={links.get(topic.id)!} />}
                   </article>
                 ))}
               </section>

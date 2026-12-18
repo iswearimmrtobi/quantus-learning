@@ -426,6 +426,8 @@
     "book.quick.placeholder": "Ein Wert in {unit}",
     "book.open": "Im Buch öffnen",
     "book.back": "Zurück zur Karte",
+    "book.needs": "Baut auf:",
+    "book.linkedFrom": "Verwiesen von:",
     "teacher.book.open": "Offen: Karten und das ganze Buch",
     "teacher.book.cards": "Nur Karten",
     "teacher.book.closed": "Geschlossen: keine Karten",

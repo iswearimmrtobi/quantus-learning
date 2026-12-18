@@ -4636,6 +4636,15 @@ details.learn-introduction > * + * {
 .learn-book-topic {
   scroll-margin-top: 12px;
 }
+/* Under a topic: the lessons that practise it, what it builds on, what links it. */
+.learn-book-links {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--learn-line);
+}
+.learn-book-links p {
+  margin: 0 0 4px;
+}
 .learn-book-section {
   margin: 16px 0 6px;
   font-size: 1.05em;

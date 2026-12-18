@@ -28,7 +28,8 @@ export interface Topic {
   /** The chapter it stands in. */
   chapter: string;
   title: Localized;
-  needs: string[];
+  /** The topics it builds on, as the YAML writes them; undefined derives them from its lessons. */
+  needs?: string[];
   aliases: string[];
   /** Its blocks by id, as the chapter's YAML writes them. */
   blocks: Record<string, Data>;
@@ -127,7 +128,7 @@ export function bookOf(pack: PackJson): Book | undefined {
         id: topic,
         chapter: id,
         title: per((p) => p.topics.find((t) => t.id === topic)?.title) as Localized,
-        needs: (data?.needs ?? []) as string[],
+        ...(Array.isArray(data?.needs) ? { needs: data.needs as string[] } : {}),
         aliases: (data?.aliases ?? []) as string[],
         blocks: (data?.blocks ?? {}) as Record<string, Data>,
         body: per((p) => p.topics.find((t) => t.id === topic)?.pieces),
