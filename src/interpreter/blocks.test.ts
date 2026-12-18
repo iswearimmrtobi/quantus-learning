@@ -50,7 +50,7 @@ const BATTERY: Data = {
       stations: [
         { given: ['u0', 'ri', 'r', 'r2'] },
         { asked: ['i'] },
-        { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], hints: H } },
+        { model: { id: 'model', frame: 'battery', options: [{ id: 'real', right: true }, { id: 'ideal', swap: { Ri: 'wire' } }, { id: 'current', swap: { Uq: 'currentSource' } }], turn: 3, hints: H } },
         { fault: { id: 'fault', part: 'broken', readings: ['Uq.current', 'R2.voltage'], hints: H } },
         { tendency: { id: 'tendency', change: { 'R2.r': 'r2 * 2' }, ask: ['Uq.voltage', 'R2.current'], symbols: { 'Uq.voltage': 'U_q' }, hints: H } },
         { build: { id: 'build', remove: ['R2'], palette: ['resistor', 'wire'], requirements: [{ part: 'R', quantity: 'current', min: 0.5, max: 5 }], hints: H, instead: { choice: { options: [{ id: 'closed', right: true, picture: 'circuit' }, { id: 'opened', picture: 'opened' }], hints: H } } } },
@@ -106,6 +106,7 @@ describe('station blocks', () => {
     expect(ideal.elements.filter((e) => e.id !== 'W1').map((e) => e.kind).sort()).toEqual(['voltageSource', 'wire']);
     expect(check.options.find((o) => o.id === 'current')!.elements.some((e) => e.kind === 'currentSource')).toBe(true);
     expect(check.options.filter((o) => o.right).map((o) => o.id)).toEqual(['real']);
+    expect(check.options.every((o) => o.picture && o.picture.length === o.elements.length)).toBe(true);
   });
 
   it('names a tendency by the symbols written, else by the part', () => {

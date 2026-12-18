@@ -2538,6 +2538,11 @@
                     "additionalProperties": false
                   },
                   "minItems": 2
+                },
+                "turn": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 3
                 }
               },
               "unevaluatedProperties": false,

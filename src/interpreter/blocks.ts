@@ -87,7 +87,7 @@ const textOr = (ctx: StationContext, key: string, app: string): Localized => tex
 // The blocks
 
 export const BLOCK_KINDS: Record<string, KindBuilder> = {
-  /** A1: the frame's contents and the options made of them by swaps; right the one marked so. */
+  /** A1: the frame's contents and the options made of them by swaps; right the one marked so; their pictures turned by `turn` quarter turns. */
   model: (fields, ctx, id) => {
     const frameId = String(fields.frame);
     const frame = laidFrames(ctx).find((f) => f.id === frameId);
@@ -111,7 +111,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
       };
     });
     if (specs.filter((s) => s.right).length !== 1) throw new Error(`model ${id}: one option is right`);
-    return { kind: 'A1', check: { type: 'model', frame: frameId, options: modelChoice(ctx.drawn.random, inside, frame.terminals, specs) } };
+    return { kind: 'A1', check: { type: 'model', frame: frameId, options: modelChoice(ctx.drawn.random, inside, frame.terminals, specs, Number(fields.turn ?? 0)) } };
   },
 
   /** A17: the part broken, and what the meters then read, by solving the circuit without it. */
