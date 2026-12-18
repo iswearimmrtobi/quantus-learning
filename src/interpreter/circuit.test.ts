@@ -41,6 +41,20 @@ describe('the further topologies', () => {
   const solves = async (elements: Parameters<typeof toKirchhoffRequest>[0]) => expect((await api.solveKirchhoff(toKirchhoffRequest(elements))).error).toBeFalsy();
   const r = (id: string, value: number | string) => ({ id, kind: 'resistor', r: value });
 
+  it('frames a network across branches as laid, its terminals A and B where the load meets it', () => {
+    const figure = circuitFigure(
+      drawn({
+        thevenin: { sources: [{ id: 'U', kind: 'voltageSource', u: 12 }], above: [r('R1', 100)], middle: r('R2', 220), load: r('RL', 47) },
+        frames: [{ id: 'network', parts: ['U', 'R1', 'R2'] }],
+      }),
+      LOCALES,
+    )!;
+    const network = figure.frames.find((f) => f.id === 'network')!;
+    expect(network.members).toEqual(expect.arrayContaining(['U', 'R1', 'R2']));
+    expect(network.members).not.toContain('RL');
+    expect(network.terminals.map((t) => t.name)).toEqual(['A', 'B']);
+  });
+
   it('lays out two loops side by side, each branch a list of parts', async () => {
     const figure = circuitFigure(
       drawn({ 'two-loop': { left: [{ id: 'V1', kind: 'voltageSource', u: 12 }, r('R1', 10)], middle: [r('R3', 47)], right: [{ id: 'V2', kind: 'voltageSource', u: 'u' }, r('R2', 22)] } }),

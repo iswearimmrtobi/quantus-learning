@@ -228,7 +228,8 @@ function netOf(entry: Entry, partOf: (entry: Entry) => Part, frames: FrameSpec[]
 export function layOut(written: Data, partOf: (entry: Entry) => Part): LaidOut | null {
   const spec = normalised(written);
   const shaped = shapes(spec, partOf);
-  if (shaped) return withSpecs(shaped, framesOf(spec));
+  // Branches side by side too: a frame of several parts no branch holds goes around them as laid (B12's network).
+  if (shaped) return withSpecs(aroundTheRest(shaped, framesOf(spec).filter((f) => f.parts.length > 1)), framesOf(spec));
   const entries = topEntries(spec);
   if (!entries?.length) return null;
   const frames = framesOf(spec);
