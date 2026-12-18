@@ -96,6 +96,11 @@
               "const": "exam"
             },
             {
+              "description": "a scenario of the lesson, by its id",
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$"
+            },
+            {
               "$ref": "lesson.schema.json#/$defs/scenario"
             }
           ]

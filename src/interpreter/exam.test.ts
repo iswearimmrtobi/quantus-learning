@@ -29,10 +29,15 @@ parts:
     continues: a
     stations: [given, asked, asks]
     text: text.b
+  c:
+    lesson: ohm
+    variant: ui
+    scenario: toaster
+    stations: [given, asked, asks]
 `;
   const texts = {
-    en: 'desk:\n  title: The desk lamp\n  story: A desk lamp on a lab supply.\n  task: { a: Its resistance., b: Its current. }\n  text: { b: "The lamp of a) at {u}, its resistance {r}." }\n  scenario:\n    a: { setting: A lamp., source: Supply, device: the lamp }\n    b: { setting: The same lamp., source: Supply, device: the lamp }\n',
-    de: 'desk:\n  title: Die Schreibtischlampe\n  story: Eine Schreibtischlampe am Labornetzteil.\n  task: { a: Ihr Widerstand., b: Ihr Strom. }\n  text: { b: "Die Lampe aus a) an {u}, ihr Widerstand {r}." }\n  scenario:\n    a: { setting: Eine Lampe., source: Netzteil, device: die Lampe }\n    b: { setting: Dieselbe Lampe., source: Netzteil, device: die Lampe }\n',
+    en: 'desk:\n  title: The desk lamp\n  story: A desk lamp on a lab supply.\n  task: { a: Its resistance., b: Its current., c: A toaster. }\n  text: { b: "The lamp of a) at {u}, its resistance {r}." }\n  scenario:\n    a: { setting: A lamp., source: Supply, device: the lamp }\n    b: { setting: The same lamp., source: Supply, device: the lamp }\n',
+    de: 'desk:\n  title: Die Schreibtischlampe\n  story: Eine Schreibtischlampe am Labornetzteil.\n  task: { a: Ihr Widerstand., b: Ihr Strom., c: Ein Toaster. }\n  text: { b: "Die Lampe aus a) an {u}, ihr Widerstand {r}." }\n  scenario:\n    a: { setting: Eine Lampe., source: Netzteil, device: die Lampe }\n    b: { setting: Dieselbe Lampe., source: Netzteil, device: die Lampe }\n',
   };
   for (const language of ['de', 'en'] as const) files[`locales/${language}.yaml`] = String(files[`locales/${language}.yaml`]).replace(/\nbook:\n/, `\n${texts[language]}book:\n`);
   const built = buildPack(files, 'electrical');
@@ -44,6 +49,11 @@ const SUBJECT = examPack();
 const EXAM = SUBJECT.exams[0];
 
 describe('an exam of the format 2', () => {
+  it("draws a scenario of the lesson named by its id, with the lesson's texts", () => {
+    const c = makeExam(EXAM, 'lamp').parts[2];
+    expect(c.worksheet.scenario.en).toMatch(/^A toaster browns two slices of bread with its heating element\./);
+  });
+
   it('draws its parts from its lessons in its own scenarios, bound to earlier parts', () => {
     const exam = makeExam(EXAM, 'lamp');
     expect(exam.title.en).toBe('The desk lamp');

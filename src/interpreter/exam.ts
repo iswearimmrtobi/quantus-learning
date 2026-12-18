@@ -2,7 +2,7 @@ import { examPart, type Carry, type Exam, type ExamPart } from '@sdk/exam';
 import type { Random } from '@sdk/random';
 import type { Worksheet } from '@sdk/model';
 import type { PackJson } from '../format/build';
-import { readStation, stationsOf, variantsOf, type Data } from '../format/lesson';
+import { readStation, scenariosOf, stationsOf, variantsOf, type Data } from '../format/lesson';
 import './forms';
 import { drawValues, type Bound, type Drawn } from './draw-values';
 import { evaluate, holds } from './expression';
@@ -128,6 +128,11 @@ export function drawExam(pack: PackJson, id: string, data: Data, random: Random)
     } else if (isMap(written.scenario)) {
       scenarios = { [letter]: written.scenario };
       scenarioTexts = `${id}.scenario.${letter}`;
+    } else if (typeof written.scenario === 'string') {
+      // A scenario of the lesson, by its id (the motorhome's): its texts the lesson's.
+      const own = scenariosOf(lesson)[written.scenario];
+      if (!own) throw new Error(`${where}: the lesson ${lessonId} has no scenario ${written.scenario}`);
+      scenarios = { [written.scenario]: own };
     }
 
     // `with`: values and scenario fields of earlier parts or the exam; `carry`: the value an earlier station asks.

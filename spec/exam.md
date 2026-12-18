@@ -49,7 +49,7 @@ The exam is offered once the lessons of its parts are done; the file doesn't lis
 |---|---|
 | `lesson` | the lesson, by id |
 | `variant` | the lesson's variant; a list: one is drawn |
-| `scenario` | a scenario with the fields of the lesson's scenarios, or `exam`: the exam scenario drawn |
+| `scenario` | a scenario with the fields of the lesson's scenarios, `exam`: the exam scenario drawn, or a scenario of the lesson by its id (`motorhome`), its texts the lesson's |
 | `stations` | the stations kept, by id, from anywhere in the lesson (parts and `further`) |
 | `asked` | narrows Asked (A28) to these values |
 | `with` | lesson values (or scenario fields) bound to earlier values instead of drawn |
@@ -61,7 +61,8 @@ The exam is offered once the lessons of its parts are done; the file doesn't lis
 
 - **`scenario:`** has the lesson's scenario shape; its texts are the exam's
   (`motorhome.scenario.b.setting`). A scenario that only an exam uses lives in the exam, not in the
-  lesson (the lessons' `motorhome` scenarios become the exam's own).
+  lesson. One the lesson draws too is named by its id (`scenario: motorhome`, the Wohnmobil's
+  parts): the lesson's, with its texts.
 - **`stations:`** keeps stations by id. The models (A1) that complete the figure stay without
   being named, and `after` passes through the stations left out.
 - **`with: { v: x.w }`:** the lesson value `v` is not drawn but takes part `x`'s value `w`, or the
