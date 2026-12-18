@@ -3557,6 +3557,10 @@
                 },
                 "asks": {
                   "$ref": "common.schema.json#/$defs/valueName"
+                },
+                "minus": {
+                  "$ref": "common.schema.json#/$defs/partId",
+                  "description": "Another part whose quantity is taken off the plotted one."
                 }
               },
               "unevaluatedProperties": false,

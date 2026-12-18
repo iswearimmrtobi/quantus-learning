@@ -203,7 +203,7 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
 
   /** A19: the slider over a part's field, the plot of the quantity asked over it, the answer at `at`. */
   explore: (fields, ctx, id) => {
-    const { slider: written, at, ...rest } = fields;
+    const { slider: written, at, minus, ...rest } = fields;
     if (!isMap(written)) throw new Error(`explore ${id}: no slider`);
     const base = KINDS.value(rest, ctx, id);
     const check = base.check;
@@ -231,9 +231,13 @@ export const BLOCK_KINDS: Record<string, KindBuilder> = {
     /** The quantity explored, with the slider at `x`, in the plot's unit. */
     const y = (x: number) => {
       const elements = ctx.elements.map((e) => (e.id === written.part || also.includes(e.id) ? { ...e, [field]: setAt(x) } : e));
-      const value = quantityIn(solveNow(elements), part, quantity)?.result;
+      const solved = solveNow(elements);
+      const value = quantityIn(solved, part, quantity)?.result;
       if (!value) throw new Error(`explore ${id}: no ${quantity} at ${part} with ${String(written.part)} at ${x}`);
-      return inUnit(value, yUnit);
+      // `minus`: another part's quantity taken off (B11's bridge voltage, U_3 − U_4).
+      const less = typeof minus === 'string' ? quantityIn(solved, minus, quantity)?.result : undefined;
+      if (typeof minus === 'string' && !less) throw new Error(`explore ${id}: no ${quantity} at ${minus}`);
+      return inUnit(value, yUnit) - (less ? inUnit(less, yUnit) : 0);
     };
     // The quantity is a Möbius function of the slider's value: (a + b x) / (c + d x), from three points.
     const xs = [min || values[1] || stepOf() || 1, (min + max) / 2, max];
