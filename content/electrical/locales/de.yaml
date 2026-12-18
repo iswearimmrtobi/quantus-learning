@@ -303,3 +303,190 @@ ohm:
       3: "$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: der halbe Strom."
     solution: "Der halbe Strom: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
 
+energy:
+  title: Leistung und Energie
+  summary: "Die Leistung eines Geräts, und über die Zeit die Kilowattstunden und ihre Kosten."
+  variants:
+    power: "Typenschild: Spannung und Leistung"
+    current: Spannung und Strom gemessen
+    meter: Die Energie laut Zähler
+  scenario:
+    kettle:
+      setting: Ein Wasserkocher kocht mehrmals am Tag Wasser für Tee.
+      source: Steckdose
+      device: Wasserkocher
+      name:
+        nom: der Wasserkocher
+        acc: den Wasserkocher
+        at: am Wasserkocher
+      heating: das Heizelement des Wasserkochers
+      use: "Er läuft {times}-mal am Tag {minutes} Minuten lang, das ganze Jahr. Strom kostet {price}."
+      period: in einem Jahr
+    heater:
+      setting: Ein Heizlüfter wärmt im Winter eine kalte Werkstatt.
+      source: Steckdose
+      device: Heizlüfter
+      name:
+        nom: der Heizlüfter
+        acc: den Heizlüfter
+        at: am Heizlüfter
+      heating: das Heizelement des Heizlüfters
+      use: "Er läuft {daily} Stunden am Tag an {days} Wintertagen. Strom kostet {price}."
+      period: im Winter
+    car:
+      setting: "Ein E-Auto lädt über Nacht an einer Wallbox, an einer Phase des Netzes."
+      source: Wallbox
+      device: E-Auto
+      name:
+        nom: das Auto
+        acc: das Auto
+        at: am Auto
+      use: "Eine Ladung dauert {hours|number} Stunden. Strom kostet {price}."
+      period: für eine Ladung
+    standby:
+      setting: "Fernseher, Soundbar und Spielkonsole eines Wohnzimmers warten im Standby, wenn sie aus sind."
+      source: Steckdosenleiste
+      device: Standby
+      name:
+        nom: der Standby
+        acc: den Standby
+        at: am Standby
+      use: "Sie sind {daily} Stunden am Tag im Standby, das ganze Jahr. Strom kostet {price}."
+      period: in einem Jahr
+    solar:
+      setting: Ein Solarmodul auf dem Balkon speist über einen Wechselrichter ins Netz; der belastet es wie ein Widerstand.
+      source: Solarmodul
+      device: Wechselrichter
+      name:
+        nom: der Wechselrichter
+        acc: den Wechselrichter
+        at: am Wechselrichter
+      use: "Im Sommer bringt es so viel wie {sun} Stunden volle Sonne am Tag, einen Monat von 30 Tagen lang. Jede eingespeiste kWh bringt {price}."
+      period: im Monat
+    motorhome:
+      setting: "Ein Wohnmobil steht über Nacht ohne Landstrom: Kühlschrank, Licht und Heizungsgebläse werden von der Bordbatterie versorgt."
+      source: Bordbatterie
+      device: Bordnetz
+      name:
+        nom: das Bordnetz
+        acc: das Bordnetz
+        at: am Bordnetz
+      use: "Die Nacht dauert {hours|number} Stunden. Die volle Batterie speichert {wh|equation}. Strom kostet {price}."
+      period: in einer Nacht
+  text:
+    power: "{setting} {name.nom|capital} nimmt bei {u} eine Leistung von {p} auf. {use}"
+    current: "{setting} {name.nom|capital} liegt an {u} und nimmt {i} auf. {use}"
+    meter: "{setting} {name.nom|capital} liegt an {u}. Ein Energiezähler zählt {period} {w}. {use}"
+  part:
+    a: Das Gerät
+    b: Energie und Kosten
+    c: Auswählen
+  task:
+    a:
+      power: "Berechnen Sie den Strom{scenario.heating|1: und den Widerstand des Heizelements|0:}."
+      current: "Berechnen Sie die Leistung{scenario.heating|1: und den Widerstand des Heizelements|0:}."
+      meter: "Berechnen Sie die Leistung{scenario.heating|1: und den Widerstand des Heizelements|0:}."
+    b:
+      power: "Berechnen Sie die Energie {period} und was sie {scenario.sells|1:einbringt|0:kostet}.{scenario.battery|1: Berechnen Sie, wie lange die volle Batterie reicht.|0:}"
+      current: "Berechnen Sie die Energie {period} und was sie {scenario.sells|1:einbringt|0:kostet}.{scenario.battery|1: Berechnen Sie, wie lange die volle Batterie reicht.|0:}"
+      meter: "Geben Sie die Energie in Megajoule an, und berechnen Sie, was sie {scenario.sells|1:einbringt|0:kostet}.{scenario.battery|1: Berechnen Sie, wie lange die volle Batterie reicht.|0:}"
+  current:
+    question: "Welcher Strom fließt durch {name.acc}?"
+    hint:
+      1: "Was verbindet Leistung, Spannung und Strom?"
+      2: Leistung ist Spannung mal Strom.
+  power:
+    question: "Welche Leistung nimmt {name.nom} auf?"
+    hint:
+      1: "Der Zähler zählt Energie: Leistung über eine Zeit."
+      2: "{period|capital} läuft das Gerät {hours}."
+      3: "$P = \\frac{W}{t}$; kWh durch Stunden ergibt kW."
+  resistance:
+    question: "Welchen Widerstand hat {heating}?"
+    hint:
+      1: "Welche zwei von Spannung, Strom und Leistung kennst du jetzt?"
+      2: "Das ohmsche Gesetz mit dem Strom, oder die Leistung mit der Spannung im Quadrat."
+      3: "$R = \\frac{U}{I} = \\frac{U^2}{P}$"
+  energy:
+    title: Energie $W$
+    question: "Wie viel Energie wird {period} umgesetzt? Gib sie in Kilowattstunden an."
+    placeholder: 12kWh
+    hint:
+      1: Wie lange läuft das Gerät insgesamt?
+      2: "{hours|equation}; Energie ist Leistung mal Zeit."
+      3: "$W = P \\cdot t$; Watt mal Stunden, dann durch 1000 für kWh."
+  joules:
+    title: In Megajoule
+    question: Die Physik misst Energie in Joule. Gib die Energie in Megajoule an.
+    placeholder: 43MJ
+    hint:
+      1: Wie viele Joule sind eine Wattstunde?
+      2: Ein Joule ist ein Watt eine Sekunde lang; eine Stunde hat 3600 Sekunden.
+      3: "$1\\,\\mathrm{kWh} = 3{,}6\\,\\mathrm{MJ}$"
+    solution: "kWh mal 3,6 ergibt MJ."
+  cost:
+    title: "{scenario.sells|1:Was es bringt|0:Was es kostet}"
+    question: "Wie viel {scenario.sells|1:bringt|0:kostet} die Energie {period}, in Euro?"
+    placeholder: 12.50 €
+    hint:
+      1: Was ist eine Kilowattstunde wert?
+      2: "Der Preis gilt je kWh: Zähle die kWh."
+      3: Energie in kWh mal den Preis.
+    solution: Energie in kWh mal den Preis je kWh.
+  lasts:
+    title: Wie lange die Batterie reicht
+    question: "Wie viele Stunden kann die volle Batterie {name.acc} versorgen?"
+    placeholder: 10h
+    hint:
+      1: Wie viel Energie steckt in der vollen Batterie?
+      2: "Sie gibt ihre Energie mit der Leistung ab, die die Verbraucher aufnehmen."
+      3: "$W = P \\cdot t$, nach der Zeit aufgelöst: $t = \\frac{W_B}{P}$."
+  breaker:
+    title: Der Leitungsschutzschalter
+    question: "{name.nom|capital} bekommt einen eigenen Stromkreis. Welcher Leitungsschutzschalter ist der kleinste, der hält, während er läuft?"
+    why:
+      low: "Das Gerät zieht mehr Strom: Dieser würde auslösen."
+      high: "Das ginge, aber ein kleineres reicht auch."
+      best: "Das ginge, aber ein kleineres reicht auch."
+    hint:
+      1: Was überwacht ein Leitungsschutzschalter?
+      2: "Den Strom: Er löst aus, wenn mehr fließt als sein Nennstrom."
+      3: "$I = \\frac{P}{U}$; nimm den kleinsten Nennstrom, der mindestens so groß ist."
+    solution: "Der kleinste Schalter mit einem Nennstrom von mindestens $I = \\frac{P}{U}$."
+  storage:
+    title: Ein Heimspeicher
+    question: "Statt ihn zu verkaufen, will der Haushalt den Ertrag eines Tages für den Abend speichern. Welcher Speicher ist der kleinste, der ihn fasst?"
+    why:
+      low: "Er ist voll, bevor der Tag vorbei ist."
+      high: "Das ginge, aber ein kleineres reicht auch."
+      best: "Das ginge, aber ein kleineres reicht auch."
+    hint:
+      1: Wie viel Energie kommt an einem Tag?
+      2: Der Ertrag eines Monats durch seine 30 Tage.
+      3: Nimm den kleinsten Speicher mit mindestens so vielen Wattstunden.
+    solution: Der kleinste Speicher mit mindestens $P$ mal den Stunden voller Sonne eines Tages.
+  price:
+    title: Ein anderer Preis
+    placeholder: 1.20 €
+    question: "{scenario.sells|1:Die Vergütung steigt um 2 ct je kWh. Wie viel mehr bringt die Energie {period}, in Euro?|0:Der Preis steigt um 5 ct je kWh. Wie viel mehr kostet die Energie {period}, in Euro?}"
+    hint:
+      1: Ändert sich die Energie?
+      2: "Nein: Nur jede kWh ist mehr wert."
+      3: Die kWh mal den Preisunterschied.
+    solution: Energie in kWh mal die Preiserhöhung.
+  lower:
+    title: Ein Zehntel weniger Spannung
+    question: "Am Ende eines langen Kabels kommen nur noch {lower} an. Steigt, sinkt oder bleibt jede Größe?"
+    hint:
+      1: Welche der drei Größen gehört zum Heizelement selbst?
+      2: Sein Widerstand bleibt; mit weniger Spannung fließt weniger Strom.
+      3: "$P = U \\cdot I$: Beide Faktoren werden kleiner, also sinkt $P = \\frac{U^2}{R}$ um etwa ein Fünftel."
+    solution: "$R$ bleibt, $I$ sinkt um ein Zehntel, $P$ um etwa ein Fünftel: $0{,}9^2 = 0{,}81$."
+  double:
+    title: Doppelter Widerstand
+    question: "In {name.acc} kommt ein Heizelement mit doppeltem Widerstand, an derselben Spannung. Welche Leistung nimmt es auf?"
+    hint:
+      1: Was macht der doppelte Widerstand bei gleicher Spannung mit dem Strom?
+      2: "Es fließt der halbe Strom, bei gleicher Spannung."
+      3: "$P = \\frac{U^2}{R}$: doppeltes $R$ ergibt die halbe Leistung."
+    solution: "Die halbe Leistung: $P = \\frac{U^2}{2R}$."

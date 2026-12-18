@@ -229,7 +229,7 @@ release.
   - [x] Today's cards as stopgap topics in `book/`, under the ids the lessons link
   - [x] B0 circuit
   - [x] B1 Ohm
-  - [ ] B2 energy
+  - [x] B2 energy
   - [ ] B4 series
   - [ ] B3 line
   - [ ] B5 parallel

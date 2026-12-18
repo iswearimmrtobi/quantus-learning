@@ -9,8 +9,9 @@ languages: [en, de]
 fallback: de
 world: schematic
 aids: [junctions, current-arrows, voltage-arrows, loops, working]
-lessons: [circuit, ohm]
+lessons: [circuit, ohm, energy]
 builds-on:
   B1: [B0]
+  B2: [B1]
 milestones:
-  - { id: basics, sign: Ω, families: [B0, B1] }
+  - { id: basics, sign: Ω, families: [B0, B1, B2] }

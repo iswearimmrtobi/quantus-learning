@@ -1,0 +1,13 @@
+# Circuit breakers of a house (B characteristic): what A21 offers to choose from.
+units: { value: A }
+rows:
+  b6:  { value: 6 }
+  b10: { value: 10 }
+  b13: { value: 13 }
+  b16: { value: 16 }
+  b20: { value: 20 }
+  b25: { value: 25 }
+  b32: { value: 32 }
+  b40: { value: 40 }
+  b50: { value: 50 }
+  b63: { value: 63 }

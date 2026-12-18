@@ -303,3 +303,172 @@ ohm:
       3: "$\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$: half the current."
     solution: "Half the current: $\\sym{i} = \\frac{\\sym{u}}{2\\sym{r}}$."
 
+energy:
+  title: Power and energy
+  summary: "The power a device draws, and over time the kilowatt-hours and what they cost."
+  variants:
+    power: "Rating plate: voltage and power"
+    current: Voltage and current measured
+    meter: The energy a meter counted
+  scenario:
+    kettle:
+      setting: A kettle boils water for tea several times a day.
+      source: Socket
+      device: Kettle
+      name: the kettle
+      heating: the heating element of the kettle
+      use: "It runs {times} times a day for {minutes} minutes, all year. Electricity costs {price}."
+      period: a year
+    heater:
+      setting: A fan heater warms a cold workshop in winter.
+      source: Socket
+      device: Fan heater
+      name: the fan heater
+      heating: the heating element of the fan heater
+      use: "It runs {daily} hours a day on {days} days of winter. Electricity costs {price}."
+      period: the winter
+    car:
+      setting: An e-car charges overnight from a wallbox on one phase of the mains.
+      source: Wallbox
+      device: E-car
+      name: the car
+      use: "One charge takes {hours|number} hours. Electricity costs {price}."
+      period: one charge
+    standby:
+      setting: "The television, the sound bar and the games console of a living room wait in standby when they are off."
+      source: Socket strip
+      device: Standby
+      name: the standby
+      use: "They are in standby {daily} hours a day, all year. Electricity costs {price}."
+      period: a year
+    solar:
+      setting: "A solar panel on a balcony feeds the grid through an inverter, which loads it like a resistance."
+      source: Solar panel
+      device: Inverter
+      name: the inverter
+      use: "In summer it gives as much as {sun} hours of full sun a day, for a month of 30 days. Each kWh fed in earns {price}."
+      period: the month
+    motorhome:
+      setting: "A motorhome stands overnight without shore power: the fridge, the lights and the heating fan run from the leisure battery."
+      source: Leisure battery
+      device: On-board loads
+      name: the on-board supply
+      use: "The night lasts {hours|number} hours. The full battery stores {wh|equation}. Electricity costs {price}."
+      period: one night
+  text:
+    power: "{setting} {name.nom|capital} takes {p} at {u}. {use}"
+    current: "{setting} {name.nom|capital} gets {u} and draws {i}. {use}"
+    meter: "{setting} {name.nom|capital} runs at {u}. An energy meter counts {w} in {period}. {use}"
+  part:
+    a: The device
+    b: Energy and cost
+    c: Choosing
+  task:
+    a:
+      power: "Calculate the current{scenario.heating|1: and the resistance of the heating element|0:}."
+      current: "Calculate the power{scenario.heating|1: and the resistance of the heating element|0:}."
+      meter: "Calculate the power{scenario.heating|1: and the resistance of the heating element|0:}."
+    b:
+      power: "Calculate the energy in {period} and what it {scenario.sells|1:earns|0:costs}.{scenario.battery|1: Calculate how long the full battery lasts.|0:}"
+      current: "Calculate the energy in {period} and what it {scenario.sells|1:earns|0:costs}.{scenario.battery|1: Calculate how long the full battery lasts.|0:}"
+      meter: "Write the energy in megajoules, and work out what it {scenario.sells|1:earns|0:costs}.{scenario.battery|1: Calculate how long the full battery lasts.|0:}"
+  current:
+    question: "What current flows through {name.acc}?"
+    hint:
+      1: "What links power, voltage and current?"
+      2: Power is voltage times current.
+  power:
+    question: "What power does {name.nom} draw?"
+    hint:
+      1: "The meter counts energy: power over a time."
+      2: "Over {period} it runs {hours}."
+      3: "$P = \\frac{W}{t}$; kWh over hours give kW."
+  resistance:
+    question: "What resistance does {heating} have?"
+    hint:
+      1: "Which two of voltage, current and power do you know now?"
+      2: "Ohm's law with the current, or the power with the voltage squared."
+      3: "$R = \\frac{U}{I} = \\frac{U^2}{P}$"
+  energy:
+    title: Energy $W$
+    question: "How much energy is converted in {period}? Give it in kilowatt-hours."
+    placeholder: 12kWh
+    hint:
+      1: How long does it run in all?
+      2: "{hours|equation}; energy is power times time."
+      3: "$W = P \\cdot t$; watts times hours, then divided by 1000 for kWh."
+  joules:
+    title: In megajoules
+    question: Physics measures energy in joules. Give the energy in megajoules.
+    placeholder: 43MJ
+    hint:
+      1: How many joules is one watt-hour?
+      2: A joule is a watt for a second; an hour has 3600 seconds.
+      3: "$1\\,\\mathrm{kWh} = 3.6\\,\\mathrm{MJ}$"
+    solution: kWh times 3.6 gives MJ.
+  cost:
+    title: "{scenario.sells|1:What it earns|0:What it costs}"
+    question: "How much does the energy of {period} {scenario.sells|1:earn|0:cost}, in euros?"
+    placeholder: 12.50 €
+    hint:
+      1: What is one kilowatt-hour worth?
+      2: "The price is per kWh: count the kWh."
+      3: Energy in kWh times the price.
+    solution: Energy in kWh times the price per kWh.
+  lasts:
+    title: How long the battery lasts
+    question: "How many hours can the full battery run {name.acc}?"
+    placeholder: 10h
+    hint:
+      1: How much energy does the full battery hold?
+      2: It gives its energy away at the power the loads draw.
+      3: "$W = P \\cdot t$, solved for the time: $t = \\frac{W_B}{P}$."
+  breaker:
+    title: The breaker
+    question: "{name.nom|capital} gets a circuit of its own. Which breaker is the smallest that holds while it runs?"
+    why:
+      low: "The device draws more current: this one would trip."
+      high: "That would do, but a smaller one does too."
+      best: "That would do, but a smaller one does too."
+    hint:
+      1: What does a breaker watch?
+      2: "The current: it trips when more flows than its rating."
+      3: "$I = \\frac{P}{U}$; take the smallest rating of at least that."
+    solution: "The smallest breaker rated for at least $I = \\frac{P}{U}$."
+  storage:
+    title: A home battery
+    question: "Rather than sell it, the household wants to store one day’s yield for the evening. Which battery is the smallest that holds it?"
+    why:
+      low: It is full before the day is over.
+      high: "That would do, but a smaller one does too."
+      best: "That would do, but a smaller one does too."
+    hint:
+      1: How much energy comes in one day?
+      2: A month’s yield over its 30 days.
+      3: Take the smallest battery of at least that many watt-hours.
+    solution: The smallest battery of at least $P$ times the hours of full sun of one day.
+  price:
+    title: Another price
+    placeholder: 1.20 €
+    question: "{scenario.sells|1:The tariff rises by 2 ct per kWh. How much more does {period} earn, in euros?|0:The price rises by 5 ct per kWh. How much more does {period} cost, in euros?}"
+    hint:
+      1: Does the energy change?
+      2: "No: only each kWh is worth more."
+      3: The kWh times the difference in price.
+    solution: Energy in kWh times the rise in price.
+  lower:
+    title: A tenth less voltage
+    question: "At the end of a long cable only {lower} reach {name.acc}. Does each quantity rise, fall or stay?"
+    hint:
+      1: Which of the three belongs to the heating element itself?
+      2: "Its resistance stays; with less voltage, less current flows."
+      3: "$P = U \\cdot I$: both factors are smaller, so $P = \\frac{U^2}{R}$ falls by about a fifth."
+    solution: "$R$ stays, $I$ falls by a tenth, $P$ by about a fifth: $0.9^2 = 0.81$."
+  double:
+    title: Twice the resistance
+    question: "A heating element of twice the resistance goes into {name.acc}, at the same voltage. What power does it draw?"
+    hint:
+      1: "At the same voltage, what does twice the resistance do to the current?"
+      2: "Half the current flows, at the same voltage."
+      3: "$P = \\frac{U^2}{R}$: twice $R$ gives half the power."
+    solution: "Half the power: $P = \\frac{U^2}{2R}$."

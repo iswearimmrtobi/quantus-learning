@@ -1,0 +1,313 @@
+# B2 Power and energy: what a device draws is its power, P = U·I (and for a heating element, whose
+# resistance stays, P = U²/R); its power over the time it runs is energy, in kilowatt-hours, and
+# energy has a price. A kettle used every day, a fan heater in winter, an e-car's charge, the
+# standby of a living room over a year, a solar panel's yield. The task gives the power from the
+# rating plate, the voltage and the current measured, or the energy a meter counted. Texts under
+# energy.* in the locales; each scenario's use (how long it runs, its battery, its price) is its
+# own text.
+id: energy
+family: B2
+cards: [energy, cost, power, units, ohm, quantities]
+
+variants:                      # "Gegeben"
+  power: {}                    # the rating plate: voltage and power
+  current: { open: [R] }       # voltage and current measured
+  meter: { open: [R] }         # the energy a meter counted
+
+scenarios:
+  kettle:
+    voltages: [230]
+    power: 1800..3000 step 200
+    current: 8..13 step 0.5
+    price: 0.28..0.4 step 0.01
+    breaker: true
+    heating: true
+    values:
+      times:   { draw: 2..4 }
+      minutes: { draw: 3..5 }
+      hours:   { is: times * minutes * 365 / 60, unit: h, symbol: t }
+  heater:
+    voltages: [230]
+    power: 1000..2000 step 500
+    current: 4..9 step 0.5
+    price: 0.28..0.4 step 0.01
+    breaker: true
+    heating: true
+    values:
+      daily: { draw: 2..4 }
+      days:  { pick: [60, 90, 120] }
+      hours: { is: daily * days, unit: h, symbol: t }
+  car:
+    voltages: [230]
+    power: 2300..3680 step 230
+    current: 10..16
+    price: 0.28..0.4 step 0.01
+    breaker: true
+    values:
+      hours: { draw: 4..8, unit: h, symbol: t }
+  standby:
+    voltages: [230]
+    power: 2..15 step 0.5
+    current: 0.01..0.06 step 0.005
+    price: 0.28..0.4 step 0.01
+    values:
+      daily: { draw: 18..22 }
+      hours: { is: daily * 365, unit: h, symbol: t }
+  solar:
+    voltages: [30, 32, 34, 36, 38, 40]
+    power: 300..440 step 20
+    current: 8..12 step 0.5
+    price: 0.06..0.09 step 0.005
+    sells: true
+    storage: true
+    values:
+      sun:   { draw: 3..5 }
+      hours: { is: sun * 30, unit: h, symbol: t }
+  motorhome:
+    voltages: [12]
+    power: 60..120 step 5
+    current: 5..10 step 0.5
+    price: 0.5..0.8 step 0.05
+    battery: true
+    values:
+      hours: { draw: 10..14, unit: h, symbol: t }
+      wh:    { draw: 1000..1500 step 100, unit: Wh, symbol: W_B }
+
+values:
+  u:      { pick: scenario.voltages, unit: V, symbol: U }
+  price:  { draw: scenario.price, unit: €/kWh, symbol: k }
+  rated:  { draw: scenario.power, unit: W }
+  i_m:    { draw: scenario.current, unit: A }
+  kwh:    { is: rated * hours / 1000, unit: kWh, digits: 2 }    # as a meter shows it
+  p:
+    by: variant
+    power:   { is: rated, unit: W, symbol: P }
+    current: { is: u * i_m, unit: W, symbol: P }
+    meter:   { is: kwh * 1000 / hours, unit: W, symbol: P }    # the power that gives exactly what it counts
+  i:      { is: p / u, unit: A, symbol: I }
+  r:      { is: u^2 / p, unit: Ω, symbol: R }
+  w:      { is: p * hours / 1000, unit: kWh, symbol: W }
+  cost:   { is: w * price, unit: €, symbol: K }
+  rise:   { is: 0.05 - 0.03 * scenario.sells, unit: €/kWh, symbol: \Delta k }
+  more:   { is: w * rise, unit: €, symbol: \Delta K }
+  lower:  { is: u * 0.9, unit: V, digits: 3 }
+  p2:     { is: u^2 / (2 * r), unit: W, symbol: P' }
+  daily_w: { is: p * hours / 30, unit: Wh }                      # a solar day's yield
+  lasts:
+    by: scenario
+    motorhome: { is: wh / p, unit: h, symbol: t }
+    else:      { is: 0, unit: h, symbol: t }
+
+require:                       # some cents at least; a winter or a charge not more than a few hundred euros
+  - cost >= 0.5 and cost < 1000
+
+tables:
+  storage:                     # home batteries, by what they store
+    units: { value: Wh }
+    rows:
+      s500:  { value: 500 }
+      s1000: { value: 1000 }
+      s1500: { value: 1500 }
+      s2000: { value: 2000 }
+      s2500: { value: 2500 }
+      s3000: { value: 3000 }
+      s4000: { value: 4000 }
+      s5000: { value: 5000 }
+
+circuit:
+  by: variant
+  power:                       # by its rating plate
+    loop:
+      - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: power }
+      - { id: R, kind: resistor, ratedU: u, ratedP: p, frame: device, label: scenario.device, card: energy }
+  else:                        # measured or metered: the text gives no resistance
+    loop:
+      - { id: U, kind: voltageSource, u: u, frame: source, label: scenario.source, card: power }
+      - { id: R, kind: resistor, r: r, frame: device, label: scenario.device, card: energy }
+
+parts:
+  - title: part.a
+    task: task.a.{variant}
+    stations:
+      - given:
+          when: not scenario.battery
+          values: { power: [u, p], current: [u, i], meter: [u, w] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - given:
+          when: scenario.battery
+          values: { power: [u, p, wh], current: [u, i, wh], meter: [u, w, wh] }
+          hints: [app.given.hint.1, { text: app.given.hint.2, card: quantities }, app.given.hint.3]
+      - asked:
+          when: scenario.heating
+          values: { power: [i, r, w], current: [p, r, w], meter: [p, r] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - asked:
+          when: scenario.battery
+          values: { power: [i, w, lasts], current: [p, w, lasts], meter: [p, lasts] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - asked:
+          when: not scenario.heating and not scenario.battery
+          values: { power: [i, w], current: [p, w], meter: [p] }
+          after: [given]
+          hints: [app.asked.hint.1, { text: app.asked.hint.2, card: quantities }, app.asked.hint.3]
+      - value:
+          id: first
+          when: variant == power
+          question: current.question
+          of: i
+          part: R
+          formula: p / u
+          hints:
+            - { text: current.hint.1, card: power }
+            - { text: current.hint.2, card: power }
+            - formula
+      - value:
+          id: first
+          when: variant == current
+          question: power.question
+          of: p
+          part: R
+          formula: u * i
+          hints:
+            - { text: current.hint.1, card: power }
+            - { text: current.hint.2, card: power }
+            - formula
+      - value:
+          id: first
+          when: variant == meter
+          question: power.question
+          of: p
+          part: R
+          formula: w / hours
+          hints:
+            - { text: power.hint.1, card: energy }
+            - power.hint.2
+            - power.hint.3
+      - value:
+          id: resistance
+          when: scenario.heating
+          of: r
+          part: R
+          formula: { current: u / i, else: u^2 / p }
+          working: { meter: [first], else: [] }
+          after: [first]
+          hints:
+            - resistance.hint.1
+            - { text: resistance.hint.2, card: power }
+            - resistance.hint.3
+      - own:
+          hints: [app.own.hint.1, app.own.hint.2, { text: app.own.hint.3, card: ohm }]
+
+  - title: part.b
+    task: task.b.{variant}
+    stations:
+      - value:
+          id: energy
+          when: variant != meter
+          of: w
+          unit: kWh
+          formula: p * hours
+          working: { current: [first], else: [] }
+          placeholder: energy.placeholder
+          after: [first]
+          hints:
+            - energy.hint.1
+            - { text: energy.hint.2, card: energy }
+            - energy.hint.3
+      - value:
+          id: joules
+          of: w
+          unit: MJ
+          formula: w
+          working: { meter: [], else: [energy] }
+          placeholder: joules.placeholder
+          after: { meter: [first], else: [energy] }
+          hints:
+            - joules.hint.1
+            - { text: joules.hint.2, card: units }
+            - { text: joules.hint.3, card: energy }
+      - value:
+          id: cost
+          of: cost
+          formula: w * price
+          working: { meter: [], else: [energy] }
+          placeholder: cost.placeholder
+          after: { meter: [first], else: [energy] }
+          hints:
+            - cost.hint.1
+            - { text: cost.hint.2, card: cost }
+            - cost.hint.3
+      - value:
+          id: lasts
+          when: scenario.battery
+          of: lasts
+          formula: wh / p
+          working: { power: [], else: [first] }
+          placeholder: lasts.placeholder
+          after: [first]
+          hints:
+            - lasts.hint.1
+            - { text: lasts.hint.2, card: energy }
+            - lasts.hint.3
+
+  - title: part.c
+    when: scenario.breaker or scenario.storage
+    stations:
+      - component:
+          id: breaker
+          when: scenario.breaker
+          catalogue: breakers
+          need: i
+          after: [first]
+          hints:
+            - breaker.hint.1
+            - breaker.hint.2
+            - { text: breaker.hint.3, card: power }
+      - component:
+          id: storage
+          when: scenario.storage
+          catalogue: storage
+          need: daily_w
+          after: [first]
+          hints:
+            - storage.hint.1
+            - { text: storage.hint.2, card: energy }
+            - storage.hint.3
+
+further:
+  - value:
+      id: price
+      of: more
+      formula: w * rise
+      working: { meter: [], else: [energy] }
+      placeholder: price.placeholder
+      after: [cost]
+      hints:
+        - price.hint.1
+        - { text: price.hint.2, card: cost }
+        - price.hint.3
+  - tendency:
+      id: lower
+      when: scenario.heating
+      change: { U.u: lower }
+      ask: [R.resistance, R.current, R.power]
+      after: [resistance]
+      hints:
+        - lower.hint.1
+        - { text: lower.hint.2, card: ohm }
+        - lower.hint.3
+  - value:
+      id: double
+      when: scenario.heating
+      of: p2
+      part: R
+      change: { by: variant, power: { R.ratedP: p / 2 }, else: { R.r: 2 * r } }
+      formula: u^2 / (2 * r)
+      working: [resistance]
+      after: [resistance]
+      hints:
+        - double.hint.1
+        - { text: double.hint.2, card: ohm }
+        - { text: double.hint.3, card: power }
