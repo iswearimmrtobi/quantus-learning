@@ -204,9 +204,11 @@ export function workingOf(of: string, formula: string, drawn: Drawn, unit?: stri
 function derivedSolution(of: string, formula: string, ctx: StationContext): Localized {
   const tree = parseFormula(rightSide(formula));
   return perLanguage(ctx.scope, (language) => {
+    // A negative value put in stands in brackets: $R_2 \cdot \left(-14\,\mathrm{A}\right)$.
     const write = (name: string) => {
       const value = valueAt(ctx.drawn, name);
-      return value?.kind === 'number' ? valueTex(value, language) : `\\sym{${symKey(name)}}`;
+      if (value?.kind !== 'number') return `\\sym{${symKey(name)}}`;
+      return value.value < 0 ? `\\left(${valueTex(value, language)}\\right)` : valueTex(value, language);
     };
     const sum = (name: string) => {
       const list = valueAt(ctx.drawn, name);

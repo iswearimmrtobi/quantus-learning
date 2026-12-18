@@ -29,6 +29,8 @@ const NETWORK: Data = {
     n: { draw: '20..60' },
     rt: { 'resistance-of': 'circuit', unit: 'Ω', symbol: 'R' },
     rb: { is: 'r1 + r2', unit: 'Ω', symbol: "R'" },
+    back: { is: '-i', unit: 'A', symbol: 'I_b' },
+    ud: { is: 'r1 * i', unit: 'V', symbol: 'U_1' },
   },
   circuit: { loop: [{ id: 'U', kind: 'voltageSource', u: 'u' }, r('R1', 'r1'), { parallel: [r('R2', 'r2'), r('R3', 'r3')] }] },
   text: 'text',
@@ -42,6 +44,7 @@ const NETWORK: Data = {
         { value: { id: 'power', of: 'p', formula: 'u * i', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'energy', of: 'w', formula: 'p * t', working: ['power'], hints: H } },
         { value: { id: 'cost', of: 'w', formula: 'p * t', working: [{ of: 'p', formula: 'u * i' }], hints: H } },
+        { value: { id: 'drop', of: 'ud', formula: '-r1 * back', hints: H } },
         { table: { id: 'table', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'seen', of: 'rt', between: 'U', working: { reduce: 'circuit' }, hints: H } },
         { value: { id: 'broken', of: 'rb', between: 'U', change: { R3: 'remove' }, working: { reduce: 'circuit' }, hints: H } },
@@ -153,6 +156,7 @@ const EN = {
     power: { question: 'The power?' },
     energy: { question: 'The energy?' },
     cost: { title: 'Cost', question: 'The energy, from the power?' },
+    drop: { title: 'Drop', question: 'The drop?' },
     binary: { title: 'Binary', question: 'In binary?' },
     seen: { question: 'What does the supply see?' },
     table: { title: 'Table', question: 'Each resistor?' },
@@ -211,6 +215,10 @@ describe('workings', () => {
 
   it('puts a line of its own first, a value worked out by its formula', () => {
     expect(station(stations, 'cost').working!.map((s) => s.quantity)).toEqual(['p', 'w']);
+  });
+
+  it('writes a negative value put in in brackets', () => {
+    expect(station(stations, 'drop').solution.en).toContain('\\cdot \\left(-');
   });
 
   it('carries what an earlier line works out, not putting it in again', () => {
